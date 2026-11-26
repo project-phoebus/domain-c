@@ -63,8 +63,6 @@ lang2/source/be_com/ra_utils.pas	s/^(            \{ A new live range for the rel
 # gap 28 (ra_utils, translator PB5): add_spill_code's values outlive dpc's registers: the store's later readers' linking left out of the check (a conditional variable not set)
 lang2/source/be_com/ra_utils.pas	s/^(          \{ The later readers linked to the stored register\. \})$/%var gap28w;\n%if gap28w %then { gap 28 }\n$1/
 lang2/source/be_com/ra_utils.pas	s/^(          \{ A TST made of the writing move reads no register\. \})$/%endif { gap 28 }\n$1/
-# gap 4 (isc_main): write, writeln, read and readln (a self-assignment of the trace flag instead, for the check)
-moon_unit/isc_prism_dervobjs/dseeaggs/iscg_input/hd69fbe76.000/iscg_input/isc_main.pas	s/\b(write|read)(ln)?(\(.*\))?;\s*$/isc_user_routines_354 := isc_user_routines_354; { gap 4 }\n/
 # gap 4 (isc_debug): write and writeln (a self-assignment of the trace flag instead, for the check: also after `then' and `do')
 moon_unit/isc_prism_dervobjs/dseeaggs/iscg_input/hd69fbe76.000/iscg_input/isc_debug.pas	s/\bwrite(ln)?(\(.*\))?;\s*$/isc_user_routines_354 := isc_user_routines_354; { gap 4 }\n/
 # gap 32 (isc.pvt.pas and isc_types.ins.pas, translator GB): the sections isc_vars defines, named as their variables (renamed, for the check)

@@ -39,8 +39,6 @@
   The span after isc_$end_routine (0x0DA5B4 .. 0x0DB25A) holds its
   strings and il$t's name table (0x0DA74A); no code.
 
-  The writes and the read are dpc gap 4 (docs/dpc-gaps.md 4).
-
   Not known from the original: the parameters' and locals' names, the
   module data's names. }
 module isc_main;

@@ -82,8 +82,9 @@ when this tree is merged).
   function's result in D0; a double result still refused): fixed in
   ece74d5.**  99 rules removed (cg_tree's gap 25 ones with them).
 - **Gap 4 (write and writeln to the standard output): fixed in
-  498d8b1.**  45 rules removed; kept for isc_main (read/readln) and
-  isc_debug (a routine over 32 KB once its writes stay, gap 46).
+  498d8b1.**  45 rules removed; kept for isc_debug (a routine over
+  32 KB once its writes stay, gap 46).  isc_main's (its read and readln)
+  removed with dpc 161d429 (read and readln, PAS_$READ code 0xA31).
   isc_pattern_matcher and isc_pass_1_04, _09, _10 kept theirs a while
   because their data check differed with the writes compiled.  The
   cause was the checker's: a module whose trace strings lie past a
