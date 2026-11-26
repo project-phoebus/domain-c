@@ -70,7 +70,10 @@ for f in "$@"; do
     config=
     [ "$bin" = "$a88k" ] && config="-config cc_a88k"
     keep=$scratch/obj/$(printf '%s' "${f%.pas}" | tr / _).$(basename "$bin")
-    out=$(cd "$inc" && python3 "$here/tools/coff_compare.py" --keep "$keep" --binary "$here/$bin" --unit "${f%.pas}" "$src" -- -I "$here" $config 2>&1)
+    # every unit was built by Pascal Rev 8.89: its PAS_$WRITE format
+    # words' size field for chars and char arrays (dpc's default is
+    # SR10.2's 0; docs/rev889-patterns.md 170)
+    out=$(cd "$inc" && python3 "$here/tools/coff_compare.py" --keep "$keep" --binary "$here/$bin" --unit "${f%.pas}" "$src" -- --rev889-format-words -I "$here" $config 2>&1)
     rc=$?
     case "$out" in
       *"no single unit"*) continue ;;
