@@ -78,10 +78,11 @@ but it is not byte-identical.  The Rev 8.89 forms met are collected in
   comments) is Markdown: lists for several points, `code` for names,
   paths, commands and commit hashes, fenced blocks for output or
   disassembly.
-  No bd daemon (`.beads/config.yaml`).  Before `git add
-  .beads/issues.jsonl`, run `bd sync --flush-only` (it writes the
-  comments, which bd's auto-flush and `bd export` drop); never `bd
-  sync`'s git steps or `bd export -o`.
+  No bd daemon (`.beads/config.yaml`).  After every batch of bd
+  changes, and before `git add .beads/issues.jsonl`, run `bd sync
+  --flush-only` (it writes the comments, which bd's auto-flush and `bd
+  export` drop, and the owner watches the working-tree file live);
+  never `bd sync`'s git steps or `bd export -o`.
 
 ## Status
 
