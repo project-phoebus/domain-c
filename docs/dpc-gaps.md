@@ -7,6 +7,9 @@ that the unit's other routines are still compared.  Report these to the
 domain-pascal project (and to `../source/docs/pascal-translation-notes.md`
 when this tree is merged).
 
+The gaps still open are tracked in beads (`bd list -l dpc-gap`), one
+issue per gap; this file keeps the evidence and the fix history.
+
 ## Status (dpc fixes)
 
 - **Gaps 2, 8, 12, 24: fixed in domain-pascal eaddf6c; their remaining

@@ -3,6 +3,9 @@
 Decisions taken conservatively while working unattended; each can be
 revisited.
 
+The questions still waiting on the owner are tracked in beads (`bd list
+-l owner`); this file keeps each question's evidence and answer.
+
 **Policy (the owner, 2026-11-12): "keep as found".**  While the project
 is in archaeology mode, apparent slips in the original (dead tests,
 unset results, wrong indices, misspelt messages, inverted comparisons)
