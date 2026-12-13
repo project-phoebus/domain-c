@@ -69,6 +69,15 @@ but it is not byte-identical.  The Rev 8.89 forms met are collected in
 - Comments are `{ }` and contain no braces.
 - Gate: `tools/cc_check.sh [FILE.pas ...]` must show no dpc errors (set
   `DPC` to a current dpc; the default is the domain-pascal debug build).
+- Tracker: beads (`.beads/`, prefix `domain-c`; `bd list`).  An issue
+  goes to `in_progress` when work on it starts and is closed, with the
+  commit, when the fix lands.  A title is a short name for the issue:
+  about 60 characters, 80 at most, saying what, not how or why.  Detail,
+  evidence, addresses and reasoning go in the description, and all
+  tracker text (descriptions, design, acceptance, notes, close reasons,
+  comments) is Markdown: lists for several points, `code` for names,
+  paths, commands and commit hashes, fenced blocks for output or
+  disassembly.
 
 ## Status
 

@@ -19,6 +19,14 @@ priority order.  Everything else is here.
   `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`.
 - Work unattended: decide conservatively and append questions for the
   owner to `docs/questions.md` instead of stopping.
+- The tracker is beads (`.beads/` in the main tree, prefix `domain-c`).
+  The lead moves your issue to `in_progress` before you start and closes
+  it with your commit once the work is merged; name the issue in your
+  report.  Any tracker text you write (an issue you file, a note) is
+  Markdown: lists for several points, `code` for names, paths, commands
+  and commit hashes, fenced blocks for output or disassembly.  A title
+  is a short name, about 60 characters and 80 at most, saying what, not
+  how or why; detail, evidence and addresses go in the description.
 
 ## Read first
 
