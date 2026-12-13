@@ -83,6 +83,10 @@ but it is not byte-identical.  The Rev 8.89 forms met are collected in
   --flush-only` (it writes the comments, which bd's auto-flush and `bd
   export` drop, and the owner watches the working-tree file live);
   never `bd sync`'s git steps or `bd export -o`.
+  Every bd command that writes names its agent with `--actor`: the
+  lead `domain-c-lead`, a worker `domain-c-<worker name>` (the same for
+  its whole task); `toshok` is left for the owner, and config.yaml sets
+  no default.
 
 ## Status
 
