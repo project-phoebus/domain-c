@@ -27,6 +27,8 @@ priority order.  Everything else is here.
   and commit hashes, fenced blocks for output or disassembly.  A title
   is a short name, about 60 characters and 80 at most, saying what, not
   how or why; detail, evidence and addresses go in the description.
+  Never commit `.beads/issues.jsonl` yourself; the lead does, after
+  `bd sync --flush-only`.
 
 ## Read first
 
