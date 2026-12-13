@@ -86,7 +86,9 @@ but it is not byte-identical.  The Rev 8.89 forms met are collected in
   Every bd command that writes names its agent with `--actor`: the
   lead `domain-c-lead`, a worker `domain-c-<worker name>` (the same for
   its whole task); `toshok` is left for the owner, and config.yaml sets
-  no default.
+  no default.  A comment also needs `--author` (bd 0.46 ignores
+  `--actor` for it): `bd --actor domain-c-lead comments add <id>
+  --author domain-c-lead "..."`.
 
 ## Status
 

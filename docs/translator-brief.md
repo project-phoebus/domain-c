@@ -30,8 +30,9 @@ priority order.  Everything else is here.
   Never commit `.beads/issues.jsonl` yourself; the lead does, after
   `bd sync --flush-only`.
   Every bd command you run that writes takes `--actor domain-c-<your
-  name>`, the name in your launch message (e.g. `bd --actor
-  domain-c-rn10 comments add <id> "..."`).
+  name>`, the name in your launch message; a comment also takes
+  `--author` with the same name (e.g. `bd --actor domain-c-rn10
+  comments add <id> --author domain-c-rn10 "..."`).
 
 ## Read first
 
