@@ -3,11 +3,7 @@
 # Each line names its gap in docs/dpc-gaps.md.
 # gap 1: whole varying assignment (copy the length only, for the check)
 lang/common/source/diag.pas	s/^(\s*)line_prefix := prefix;/$1line_prefix.length := prefix.length; { gap 1 }/
-# gap 10: ordering arrays of char (compare the lengths instead)
-lang/lang/source/sortidntk.pas	s/\^\.idnt_name ([<>]) pivot\^\.idnt_name/^.idnt_len $1 pivot^.idnt_len { gap 10 }/g
 lang/bind/source/objio.pas	s/^(\s*)writeln\(.*\);\s*$/$1; { gap 4 }\n/
-# gap 14: a non-local goto (an assignment instead, for the check)
-lang/c_compiler/source/c_lex_pp.pas	s/goto 99;  \{ non-local \}/ch := chr(0); { gap 14 }/
 # gap 16: ptoc and ctop (dropped, for the check)
 lang/c_compiler/source/c_main.pas	s/^(\s*)(ptoc|ctop)\((\w+)\);/${1}{ gap 16 }/
 # gap 1 (c_main): whole varying assignment (the length only, for the check)
@@ -17,12 +13,6 @@ lang/c_compiler/source/c_expr_syn.pas	s/^(\s*)check\(102, follow \+ \[ctk_lparen
 lang/c_compiler/source/c_expr_syn.pas	s/^(\s*)eval_expr\(s \+ \[ctk_rparen\]\);/${1}eval_expr(s); { gap 20 }/
 # gap 21 (debug_sym_dmp): nested routines passed as routine parameters (nil, for the check) [still needed with dpc 78f475b]
 lang/lang/source/debug_sym_dmp.pas	s/spos_\$apply_over_(marked_)?source_files\((add_file_table_entry|write_string_for_file_table_entry|add_unit_table_entry|add_file_entry)\);/spos_\$apply_over_$1source_files(nil); { gap 21 }/
-# gap 14 (c_expr_sem): non-local gotos (an assignment instead, for the check)
-lang/c_compiler/source/c_expr_sem.pas	s/goto 99;  \{ non-local \}/cexs_23be := false; { gap 14 }/
-lang/c_compiler/source/c_expr_sem.pas	s/((?:\w+(?:\[[^\]]*\])?\.)*\w+)\^\.kind in \[blogical_ob\.\.char_ob, char16_ob, binteger_ob\]/((($1^.kind >= blogical_ob) and ($1^.kind <= char_ob)) or ($1^.kind = char16_ob) or ($1^.kind = binteger_ob)) { gap 8 }/g
-lang/c_compiler/source/c_expr_sem.pas	s/((?:\w+(?:\[[^\]]*\])?\.)*\w+)\^\.kind in \[integer_type, real_type, enum_type, set_type, null_set_type\]/(($1^.kind = integer_type) or ($1^.kind = real_type) or ($1^.kind = enum_type) or ($1^.kind = set_type) or ($1^.kind = null_set_type)) { gap 8 }/g
-lang/c_compiler/source/c_expr_sem.pas	s/\bop in \[18, 27, 28, 32, 37\.\.42, 51\.\.61, 65\]/((op = 18) or (op = 27) or (op = 28) or (op = 32) or ((op >= 37) and (op <= 42)) or ((op >= 51) and (op <= 61)) or (op = 65)) { gap 8 }/g
-lang/c_compiler/source/c_expr_sem.pas	s/\bop in \[18, 27, 28, 44, 65\]/((op = 18) or (op = 27) or (op = 28) or (op = 44) or (op = 65)) { gap 8 }/g
 # subtraction on left out of the check by a conditional variable that is not set)
 # gap 26 (outbin): substr (the length compared instead, for the check)
 lang/lang/source/outbin.pas	s/:= substr\(fpx_chars_ptr_t\(addr\(s\^\.str_chars\)\)\^, 1, s\^\.str_len\) = 'CommandCIR';/:= s^.str_len = 10; { gap 26 }/
@@ -30,20 +20,12 @@ lang/lang/source/outbin.pas	s/:= substr\(fpx_chars_ptr_t\(addr\(s\^\.str_chars\)
 lang/c_compiler/source/c_syntax.pas	BEGIN { undef $/ } s{([(]|,\s+)(\w+)((?:\s*\+\s*(?:\w+|\[[^\]]*\]))+)(?=\s*[,)])}{$1$2}g
 # gap 27 (c_syntax): set constants passed to in parameters (a module variable gap25_s passed, for the check)
 lang/c_compiler/source/c_syntax.pas	BEGIN { undef $/ } s#\n(  legal_specs: )#\n  gap25_s: c_tokset_t;\n$1#; s#(\(|, +)\[[^\]\[]*\](?=\s*[,)])#${1}gap25_s#g
-# gap 29 (list_tree): in on a 32-byte set with a longword element (the range test only, for the check)
-lang/lang/source/list_tree.pas	s/\(i in t\^\.st_used\^\)/(i <= 255) { gap 29 }/
 # gap 21 (reg_color_68k): nested routines passed to walkconflicts (a routine pointer, nil, for the check) [still needed with dpc 78f475b]
 lang/lang/source/reg_color_68k.pas	s/^(\s*)procedure p\(var x: reg_range_t\);/$1p: rc_walk_t; { gap 21 }/
 lang/lang/source/reg_color_68k.pas	s/^(\s*)p\(reg_ranges\^\[c\^\.num\]\);/$1p^(reg_ranges^[c^.num]); { gap 21 }/
 lang/lang/source/reg_color_68k.pas	s/walkconflicts\((checkout|targetfunctionresult|computecommonregs|setcommonregs), /walkconflicts(nil, /
 # gap 26 (final): substr (the length compared instead, for the check)
 lang/lang/source/final.pas	s/^(\s*)substr\(fn_chars_ptr_t\(addr\(n\^\.xc\[12\]\)\)\^, 1, 7\) = 'fp040_\$'/$1n^.xw[4] = 7 { gap 26 }/
-# gap 29 (opt_main): recompute_usedef_for_uplevel_addressing's and reviseuses' guarded tests of a word in a 32-byte set (the range test only, for the check)
-lang/lang/source/opt_main.pas	s/if (n|v) in s\^\.vset\^ then( begin)?$/if $1 <= 255 then$2 { gap 29 }/
-# gap 29 (opt_main): make_new_postorder_node_list's guarded test of a word in a 32-byte set (the range test only, for the check)
-lang/lang/source/opt_main.pas	s/\(k in e\^\.vset\^\)/(k <= 255) { gap 29 }/
-# gap 31 (final): an 8-byte set expression compared with [] (the low longword masked, for the check)
-lang/lang/source/final.pas	s/\(v\.s \* \[0\.\.28\] = \[\]\)/((v.l[2] \& 16#1FFFFFFF) = 0) { gap 31 }/
 # gap 32 (backend.ins.pas, translator PB2): an initialized overlay section named as its variable (the sections the .init files define renamed, for the check)
 lang2/source/be_com/backend.ins.pas	s/^var \((instruction_mnemonic|instruction_mnemonic_length|instruction_assembly|operand_string|operand_string_length|of_string|of_string_length|instruction_attributes|operand_forms_mask|amse_premod_immed_low|amse_premod_immed_high|amse_postmod_immed_low|amse_postmod_immed_high)\)/var (${1}_s) { gap 32 }/
 # gap 21 (lir_utils, translator PA4): fix_store_through_lrs's nested new_db_lts passed to flesh_out_new_load_or_store (a module-level stand-in, for the check) [still needed with dpc ca0dd28]
@@ -51,15 +33,9 @@ lang2/source/be_com/lir_utils.pas	s/^procedure lir_utils_\$fix_store_through_lrs
 lang2/source/be_com/lir_utils.pas	s/^(\s*)new_db_lts\);/$1lir_utils_gap21); { gap 21 }/
 # gap 32 (lir.pvt.pas, translator PA4): the initialized section spill_instr_forms named as its variable (renamed, for the check)
 lang2/source/be_com/lir.pvt.pas	s/^var \(spill_instr_forms\)/var (spill_instr_forms_s) { gap 32 }/
-# gap 25 (lir_utils, translator PA4): fix_store_through_lrs exceeds dpc's virtual registers (the stores after a written store-through register left out of the check)
-lang2/source/be_com/lir_utils.pas	s/^(        \{ The stores after the instruction\. \})$/%var gap25a;\n%if gap25a %then { gap 25 }\n$1/
-lang2/source/be_com/lir_utils.pas	s/^(        \{ The stores done\. \})$/%endif { gap 25 }\n$1/
 # gap 21 (ra_utils, translator PB5): add_spill_code's nested new_db_lts passed to flesh_out_new_load_or_store (a module-level stand-in, for the check) [still needed with dpc ca0dd28]
 lang2/source/be_com/ra_utils.pas	s/^procedure ra_utils_\$add_spill_code;$/function ra_utils_gap21: lts_ptr_t; begin ra_utils_gap21 := nil; end; { gap 21 }\nprocedure ra_utils_\$add_spill_code;/
 lang2/source/be_com/ra_utils.pas	s/dbref, tmp88, new_db_lts\);/dbref, tmp88, ra_utils_gap21); { gap 21 }/
-# gap 25 (ra_utils, translator PB5): add_spill_code exceeds the virtual registers: the reads that keep their live range or are narrowed to a smaller load left out of the check (a conditional variable not set)
-lang2/source/be_com/ra_utils.pas	s/^(            \{ Reads that need no new live range or a narrower load\. \})$/%var gap25r;\n%if gap25r %then { gap 25 }\n$1/
-lang2/source/be_com/ra_utils.pas	s/^(            \{ A new live range for the reload\. \})$/%endif { gap 25 }\n$1/
 # gap 28 (ra_utils, translator PB5): add_spill_code's values outlive dpc's registers: the store's later readers' linking left out of the check (a conditional variable not set)
 lang2/source/be_com/ra_utils.pas	s/^(          \{ The later readers linked to the stored register\. \})$/%var gap28w;\n%if gap28w %then { gap 28 }\n$1/
 lang2/source/be_com/ra_utils.pas	s/^(          \{ A TST made of the writing move reads no register\. \})$/%endif { gap 28 }\n$1/

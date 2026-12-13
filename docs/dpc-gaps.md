@@ -100,6 +100,13 @@ when this tree is merged).
   loader's pas_$output address; the image keeps each routine's strings
   right after it, `pea (d16,pc)', e.g. cc.a88k 0x10A0BE).  The other pass-1 modules have no far constant, so no
   header.
+- **Gaps 8 (c_expr_sem's `in' on constant sets), 10 (ordering arrays
+  of char), 14 (non-local `goto'), 25 (lir_utils' and ra_utils' last
+  rules), 29 (a word `in' a 32-byte set) and 31 (an 8-byte set
+  expression compared with `[]'): compile with dpc ef89745**
+  (2026-12-13; the likely fixes are 9623238 for 10, c97f681 and 621700c
+  for 14, f13c14a for 31).  Their 15 rules removed; the gate, with the
+  data check, is clean on the eight units without them.
 - Gap 28 is gap 25 in another form (domain-pascal's diagnosis): the
   spiller finds values to spill but runs out of virtual register
   numbers (240 per class) adding the reloads, and the colouring's
