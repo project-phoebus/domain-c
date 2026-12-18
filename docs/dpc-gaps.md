@@ -137,6 +137,8 @@ issue per gap; this file keeps the evidence and the fix history.
   string constant): fixed in b440da4** (2026-12-17), by a call of
   pas_$str_compare as the image has it.  Its two rules removed (outbin,
   final).
+- **Gap 16 (`ptoc' and `ctop'): fixed in 4b56f3c** (2026-12-18).  Its
+  rule removed; c_main's three calls are the image's.
 - Still refused by dpc cf33d0c, each checked with only its own rules
   left out: 1, 16, 20, 21 (nested routines), 26 (as above), 28
   (ra_utils), 32, 46.

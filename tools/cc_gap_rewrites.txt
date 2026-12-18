@@ -1,8 +1,6 @@
 # dpc gap rewrites for tools/cc_check.sh: FILE<TAB>PERL-SUBSTITUTION
 # Applied to a scratch copy only; the tree keeps the original construct.
 # Each line names its gap in docs/dpc-gaps.md.
-# gap 16: ptoc and ctop (dropped, for the check)
-lang/c_compiler/source/c_main.pas	s/^(\s*)(ptoc|ctop)\((\w+)\);/${1}{ gap 16 }/
 # gap 21 (debug_sym_dmp): nested routines passed as routine parameters (nil, for the check) [still needed with dpc 78f475b]
 lang/lang/source/debug_sym_dmp.pas	s/spos_\$apply_over_(marked_)?source_files\((add_file_table_entry|write_string_for_file_table_entry|add_unit_table_entry|add_file_entry)\);/spos_\$apply_over_$1source_files(nil); { gap 21 }/
 # subtraction on left out of the check by a conditional variable that is not set)
