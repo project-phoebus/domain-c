@@ -127,6 +127,12 @@ issue per gap; this file keeps the evidence and the fix history.
   228eaae** (2026-12-17).  Its two rules removed (diag, c_main); both
   copies have the image's form (cc.m68k 0x06843E and 0x05AAA0: the
   length, `addq.w #2; lsr.w #2', then `move.l (A0)+,(A1)+; dbf').
+- **Gap 20 (a set expression passed to an `in' parameter): fixed in
+  58bf8b8 for call statements** (2026-12-17), all the sites c_expr_syn
+  and c_syntax have; inside an expression's call it is still refused.
+  Its three rules removed.  The set is the image's, the form is not:
+  dpc copies the variable and sets each constant member with `bset',
+  the image ors the constant's longwords (cc.m68k 0x050974).
 - Still refused by dpc cf33d0c, each checked with only its own rules
   left out: 1, 16, 20, 21 (nested routines), 26 (as above), 28
   (ra_utils), 32, 46.

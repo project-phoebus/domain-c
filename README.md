@@ -168,7 +168,7 @@ rows are those of the dpc of the time; the gate prints the current ones.
 | `lang/lang/source/coff_syms.pas` | 16 | translated (best effort; nodes by offset; unix_objmod's cells) |
 | `lang/lang/source/runbackend.pas` | 24 | translated (best effort; nodes by offset) |
 | `lang/lang/source/commit_top_node.pas` | 7 | translated (best effort; nodes by offset) |
-| `lang/c_compiler/source/c_expr_syn.pas` | 28 | translated (best effort; dpc gap 20) |
+| `lang/c_compiler/source/c_expr_syn.pas` | 28 | translated (best effort) |
 | `lang/c_compiler/source/c_stmt_sem.pas` | 52 | translated (best effort; IL nodes through c_objtype views) |
 | `lang/lang/source/attributes.pas` | 19 | translated (best effort; nodes by offset) |
 | `lang/lang/source/alias.pas` | 19 | translated (best effort; nodes by offset; tables initialized) |
@@ -177,7 +177,7 @@ rows are those of the dpc of the time; the gate prints the current ones.
 | `lang/c_compiler/source/c_expr_sem.pas` | 43 | translated (best effort; tables initialized) |
 | `lang/lang/source/kfold.pas` | 14 | translated (best effort; nodes through kf_tree_t and il views) |
 | `lang/lang/source/outbin.pas` | 70 | translated (cc.m68k only; best effort; nodes by offset, cells through codegen's variants; dpc gap 26) |
-| `lang/c_compiler/source/c_syntax.pas` | 59 | translated (best effort; IL nodes through c_objtype views; dpc gap 20) |
+| `lang/c_compiler/source/c_syntax.pas` | 59 | translated (best effort; IL nodes through c_objtype views) |
 | `lang/lang/source/cg_fp.pas` | 9 | translated (cc.m68k only; best effort; nodes by offset and cg.ins.pas's tree view) |
 | `lang/lang/source/cg_call.pas` | 10 | translated (cc.m68k only; best effort; nodes by offset and cg.ins.pas's views) |
 | `lang/lang/source/add_node.pas` | 23 | translated (best effort; nodes through an_node_t, the kinds' names from the image) |
