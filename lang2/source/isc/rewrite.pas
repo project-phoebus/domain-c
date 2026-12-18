@@ -242,24 +242,20 @@ type
     each an op (rw_op_tab's tree operator, after a left shift by
     rw_shift_tab's count for ops 3..5, 7..12) on the values a and b
     (0 the multiplicand, k the result of step k; for ops 0 and 1 b is a
-    shift count, 8 more for op 1).  rw_steps_t reads the steps whole
-    (zero: no more steps), as the image does (`and.l #16#3FF000' of the
-    first longword for step 2); not a variant of rw_seq_t because dpc
-    does not take a positional initializer for a variant record. }
+    shift count, 8 more for op 1).  The second variant reads the steps
+    whole (zero: no more steps), as the image does (`and.l #16#3FF000'
+    of the first longword for step 2). }
   rw_seq_ptr_t = ^rw_seq_t;
   rw_seq_t = packed record
-    op1: 0..15; a1: 0..7; b1: 0..7;
-    op2: 0..15; a2: 0..7; b2: 0..7;
-    op3: 0..15; a3: 0..7; b3: 0..7;
-    op4: 0..15; a4: 0..7; b4: 0..7;
-    op5: 0..15; a5: 0..7; b5: 0..7;
-    op6: 0..15; a6: 0..7; b6: 0..7;
-    pad: 0..15;
-  end;
-  rw_steps_ptr_t = ^rw_steps_t;
-  rw_steps_t = packed record
-    s1, s2, s3, s4, s5, s6: 0..1023;
-    pad: 0..15;
+    case integer of
+      0: (op1: 0..15; a1: 0..7; b1: 0..7;
+          op2: 0..15; a2: 0..7; b2: 0..7;
+          op3: 0..15; a3: 0..7; b3: 0..7;
+          op4: 0..15; a4: 0..7; b4: 0..7;
+          op5: 0..15; a5: 0..7; b5: 0..7;
+          op6: 0..15; a6: 0..7; b6: 0..7;
+          pad: 0..15);
+      1: (s1, s2, s3, s4, s5, s6: 0..1023);
   end;
   rw_seq_table_t = array [0..1023] of rw_seq_t;
 
@@ -1182,11 +1178,11 @@ var
   n: rw_ptr_t;
 begin
   case k of
-    1: begin op := e^.op1; a := e^.a1; b := e^.b1; rest := rw_steps_ptr_t(e)^.s2; end;
-    2: begin op := e^.op2; a := e^.a2; b := e^.b2; rest := rw_steps_ptr_t(e)^.s3; end;
-    3: begin op := e^.op3; a := e^.a3; b := e^.b3; rest := rw_steps_ptr_t(e)^.s4; end;
-    4: begin op := e^.op4; a := e^.a4; b := e^.b4; rest := rw_steps_ptr_t(e)^.s5; end;
-    5: begin op := e^.op5; a := e^.a5; b := e^.b5; rest := rw_steps_ptr_t(e)^.s6; end;
+    1: begin op := e^.op1; a := e^.a1; b := e^.b1; rest := e^.s2; end;
+    2: begin op := e^.op2; a := e^.a2; b := e^.b2; rest := e^.s3; end;
+    3: begin op := e^.op3; a := e^.a3; b := e^.b3; rest := e^.s4; end;
+    4: begin op := e^.op4; a := e^.a4; b := e^.b4; rest := e^.s5; end;
+    5: begin op := e^.op5; a := e^.a5; b := e^.b5; rest := e^.s6; end;
     6: begin op := e^.op6; a := e^.a6; b := e^.b6; rest := 0; end;
   end;
   if neg or (rest <> 0) then
@@ -1314,7 +1310,7 @@ begin
       e := addr(rw_m16[m]);
     if m > 1023 then
       goto 1;
-    if (rw_steps_ptr_t(e)^.s1 = 0) and not (more and (m = 1)) then
+    if (e^.s1 = 0) and not (more and (m = 1)) then
       goto 1;
     node^.op := 3;
     t := make_tree_node;
@@ -1344,7 +1340,7 @@ begin
       u^.uses := 0;
       ops[0] := u;
     end;
-    if rw_steps_ptr_t(e)^.s1 = 0 then begin
+    if e^.s1 = 0 then begin
       if m <> 1 then
         bug_check('REWRITE_$CONST_MUL: Unexpected multiplier ');
       k := 0;

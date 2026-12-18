@@ -110,6 +110,22 @@ issue per gap; this file keeps the evidence and the fix history.
   (2026-12-13; the likely fixes are 9623238 for 10, c97f681 and 621700c
   for 14, f13c14a for 31).  Their 15 rules removed; the gate, with the
   data check, is clean on the eight units without them.
+- **Gaps 27 (a set constant passed to an `in' parameter) and 42 (a
+  positional initializer for a variant record): compile with dpc
+  cf33d0c** (2026-12-17; 27 by 010bf19, 42 seemingly by 07c9faa).  Gap
+  27's rule removed.  rewrite.pas's step table is the variant record
+  again (rw_seq_t; rw_steps_t gone): dpc's output is the same, byte for
+  byte.
+- **Gap 4: its last rules gone.**  objio's `writeln' compiles; what
+  stops isc_debug with its writes is its length (gap 46), and its rule
+  is named for that now.
+- Gap 26: `substr' itself compiles now; what dpc cf33d0c still refuses
+  is the comparison of a varying string with a string constant
+  ("operands of the comparison are not compatible"), also without
+  `substr': `b := a = 'CommandCIR'' with a `varying [120] of char'.
+- Still refused by dpc cf33d0c, each checked with only its own rules
+  left out: 1, 16, 20, 21 (nested routines), 26 (as above), 28
+  (ra_utils), 32, 46.
 - Gap 28 is gap 25 in another form (domain-pascal's diagnosis): the
   spiller finds values to spill but runs out of virtual register
   numbers (240 per class) adding the reloads, and the colouring's
