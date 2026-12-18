@@ -133,6 +133,10 @@ issue per gap; this file keeps the evidence and the fix history.
   Its three rules removed.  The set is the image's, the form is not:
   dpc copies the variable and sets each constant member with `bset',
   the image ors the constant's longwords (cc.m68k 0x050974).
+- **Gap 26 (a varying string, `substr' of one included, compared with a
+  string constant): fixed in b440da4** (2026-12-17), by a call of
+  pas_$str_compare as the image has it.  Its two rules removed (outbin,
+  final).
 - Still refused by dpc cf33d0c, each checked with only its own rules
   left out: 1, 16, 20, 21 (nested routines), 26 (as above), 28
   (ra_utils), 32, 46.

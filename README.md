@@ -176,7 +176,7 @@ rows are those of the dpc of the time; the gate prints the current ones.
 | `lang/c_compiler/source/c_def_sem.pas` | 59 | translated (best effort; IL nodes through c_objtype views and il.ins.pas's) |
 | `lang/c_compiler/source/c_expr_sem.pas` | 43 | translated (best effort; tables initialized) |
 | `lang/lang/source/kfold.pas` | 14 | translated (best effort; nodes through kf_tree_t and il views) |
-| `lang/lang/source/outbin.pas` | 70 | translated (cc.m68k only; best effort; nodes by offset, cells through codegen's variants; dpc gap 26) |
+| `lang/lang/source/outbin.pas` | 70 | translated (cc.m68k only; best effort; nodes by offset, cells through codegen's variants) |
 | `lang/c_compiler/source/c_syntax.pas` | 59 | translated (best effort; IL nodes through c_objtype views) |
 | `lang/lang/source/cg_fp.pas` | 9 | translated (cc.m68k only; best effort; nodes by offset and cg.ins.pas's tree view) |
 | `lang/lang/source/cg_call.pas` | 10 | translated (cc.m68k only; best effort; nodes by offset and cg.ins.pas's views) |
@@ -211,7 +211,7 @@ rows are those of the dpc of the time; the gate prints the current ones.
 | `lang/lang/source/emit.pas` | 11 | translated (cc.m68k only; best effort; opinfo's instruction lists (insind) through final.ins.pas's opinfo_entry_t, cells through codegen.ins.pas, nodes by offset) |
 | `lang/lang/source/fpa.pas` | 20 | translated (cc.m68k only; best effort; descriptors through codegen_$uads_t, trees through cg_tree_t, the module's data initialized) |
 | `lang/lang/source/banshee.pas` | 1 | translated (cc.m68k only; best effort; cells through codegen.ins.pas, the module's descriptors initialized) |
-| `lang/lang/source/final.pas` | 120 | translated (best effort; translators GG, JJ; cc.m68k only; cells through codegen_$cell_t; peepholer_ops nested in peepholer; dpc gap 26) |
+| `lang/lang/source/final.pas` | 120 | translated (best effort; translators GG, JJ; cc.m68k only; cells through codegen_$cell_t; peepholer_ops nested in peepholer) |
 | `lang/lang/source/opt_inline.pas` | 62 | translated (best effort; translators KK, NN; both binaries one body; nodes by offset) |
 | `us1/us1/lib/dblib/loc/src/loc_build.c` | 33 | reconstructed (C; not checked by the gate: read against the disassembly, syntax-checked with a host C compiler; headers loc_private.h and loc_build.h, the others stubs) |
 | `lang2/source/ftn/source/const_op.ftn` | 14 | reconstructed (FORTRAN 77; not checked by the gate: read against the disassembly; r8_math's operations 9, 11, 12 by guess, docs/questions.md 145) |
