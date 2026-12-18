@@ -214,14 +214,8 @@ class Image:
         return sum(1 for k in range(a, b) if self.origin[k - self.lo] == 'r')
 
     def section(self, name):
-        """The image section of dpc's name (case aside; the gate's gap-32
-        `_S' rename undone)."""
-        n = name.lower()
-        if n in self.sections:
-            return self.sections[n]
-        if n.endswith('_s') and n[:-2] in self.sections:
-            return self.sections[n[:-2]]
-        return None
+        """The image section of dpc's name (case aside)."""
+        return self.sections.get(name.lower())
 
     def cells(self):
         """{NAME: image address} of the cells other units' comments place

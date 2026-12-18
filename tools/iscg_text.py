@@ -554,8 +554,7 @@ VARS_HEAD = '''{ isc_vars - the ISC's read-only tables (a DSEE derived object of
   The image's record lists the back end's other named sections too
   (amse_premod_immed_low .. instruction_assembly: backend.ins.pas
   declares them, asm, lst and tm_utils define them).  The two sections'
-  variables are named as the sections: dpc gap 32 (docs/dpc-gaps.md
-  32; the gate renames them).
+  variables are named as the sections (docs/dpc-gaps.md 32).
 
   Not known from the original: the tables' structure inside
   isc_readonly_tables (written as words), the opcode maps' names. }

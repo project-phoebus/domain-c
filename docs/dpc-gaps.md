@@ -139,9 +139,13 @@ issue per gap; this file keeps the evidence and the fix history.
   final).
 - **Gap 16 (`ptoc' and `ctop'): fixed in 4b56f3c** (2026-12-18).  Its
   rule removed; c_main's three calls are the image's.
-- Still refused by dpc cf33d0c, each checked with only its own rules
-  left out: 1, 16, 20, 21 (nested routines), 26 (as above), 28
-  (ra_utils), 32, 46.
+- **Gap 32 (an initialized overlay section named as its variable):
+  fixed in c80e771** (2026-12-18), one symbol for both.  Its four rules
+  removed (backend.ins.pas, lir.pvt.pas, isc.pvt.pas,
+  isc_types.ins.pas); no insert needs a rewrite now.  The data check
+  finds each section under its own name.
+- Open after that: 28 (ra_utils, refused by cf33d0c), and on the
+  owner's hold 21 (nested routines) and 46.
 - Gap 28 is gap 25 in another form (domain-pascal's diagnosis): the
   spiller finds values to spill but runs out of virtual register
   numbers (240 per class) adding the reloads, and the colouring's

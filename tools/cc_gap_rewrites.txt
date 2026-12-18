@@ -3,18 +3,13 @@
 # Each line names its gap in docs/dpc-gaps.md.
 # gap 21 (debug_sym_dmp): nested routines passed as routine parameters (nil, for the check) [still needed with dpc 78f475b]
 lang/lang/source/debug_sym_dmp.pas	s/spos_\$apply_over_(marked_)?source_files\((add_file_table_entry|write_string_for_file_table_entry|add_unit_table_entry|add_file_entry)\);/spos_\$apply_over_$1source_files(nil); { gap 21 }/
-# subtraction on left out of the check by a conditional variable that is not set)
 # gap 21 (reg_color_68k): nested routines passed to walkconflicts (a routine pointer, nil, for the check) [still needed with dpc 78f475b]
 lang/lang/source/reg_color_68k.pas	s/^(\s*)procedure p\(var x: reg_range_t\);/$1p: rc_walk_t; { gap 21 }/
 lang/lang/source/reg_color_68k.pas	s/^(\s*)p\(reg_ranges\^\[c\^\.num\]\);/$1p^(reg_ranges^[c^.num]); { gap 21 }/
 lang/lang/source/reg_color_68k.pas	s/walkconflicts\((checkout|targetfunctionresult|computecommonregs|setcommonregs), /walkconflicts(nil, /
-# gap 32 (backend.ins.pas, translator PB2): an initialized overlay section named as its variable (the sections the .init files define renamed, for the check)
-lang2/source/be_com/backend.ins.pas	s/^var \((instruction_mnemonic|instruction_mnemonic_length|instruction_assembly|operand_string|operand_string_length|of_string|of_string_length|instruction_attributes|operand_forms_mask|amse_premod_immed_low|amse_premod_immed_high|amse_postmod_immed_low|amse_postmod_immed_high)\)/var (${1}_s) { gap 32 }/
 # gap 21 (lir_utils, translator PA4): fix_store_through_lrs's nested new_db_lts passed to flesh_out_new_load_or_store (a module-level stand-in, for the check) [still needed with dpc ca0dd28]
 lang2/source/be_com/lir_utils.pas	s/^procedure lir_utils_\$fix_store_through_lrs\($/function lir_utils_gap21: lts_ptr_t; begin lir_utils_gap21 := nil; end; { gap 21 }\nprocedure lir_utils_\$fix_store_through_lrs(/
 lang2/source/be_com/lir_utils.pas	s/^(\s*)new_db_lts\);/$1lir_utils_gap21); { gap 21 }/
-# gap 32 (lir.pvt.pas, translator PA4): the initialized section spill_instr_forms named as its variable (renamed, for the check)
-lang2/source/be_com/lir.pvt.pas	s/^var \(spill_instr_forms\)/var (spill_instr_forms_s) { gap 32 }/
 # gap 21 (ra_utils, translator PB5): add_spill_code's nested new_db_lts passed to flesh_out_new_load_or_store (a module-level stand-in, for the check) [still needed with dpc ca0dd28]
 lang2/source/be_com/ra_utils.pas	s/^procedure ra_utils_\$add_spill_code;$/function ra_utils_gap21: lts_ptr_t; begin ra_utils_gap21 := nil; end; { gap 21 }\nprocedure ra_utils_\$add_spill_code;/
 lang2/source/be_com/ra_utils.pas	s/dbref, tmp88, new_db_lts\);/dbref, tmp88, ra_utils_gap21); { gap 21 }/
@@ -23,6 +18,3 @@ lang2/source/be_com/ra_utils.pas	s/^(          \{ The later readers linked to th
 lang2/source/be_com/ra_utils.pas	s/^(          \{ A TST made of the writing move reads no register\. \})$/%endif { gap 28 }\n$1/
 # gap 46 (isc_debug): with its write and writeln isc_print_il_node is longer than 32 KB (a self-assignment of the trace flag instead, for the check: also after `then' and `do')
 moon_unit/isc_prism_dervobjs/dseeaggs/iscg_input/hd69fbe76.000/iscg_input/isc_debug.pas	s/\bwrite(ln)?(\(.*\))?;\s*$/isc_user_routines_354 := isc_user_routines_354; { gap 46 }\n/
-# gap 32 (isc.pvt.pas and isc_types.ins.pas, translator GB): the sections isc_vars defines, named as their variables (renamed, for the check)
-moon_unit/isc_prism_dervobjs/dseeaggs/iscg_input/hd69fbe76.000/iscg_input/isc.pvt.pas	s/^var \((isc_tool_generated_readonly_tables)\)/var (${1}_s) { gap 32 }/
-lang2/source/isc/isc_types.ins.pas	s/^var \((isc_readonly_tables)\)/var (${1}_s) { gap 32 }/
