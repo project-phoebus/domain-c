@@ -1733,9 +1733,9 @@ begin
     zero_longwords(rd_gen^[b], rd_used);
     zero_longwords(rd_kill^[b], rd_used);
     if blk^.first_stmt <> nil then
-      if blk^.last_stmt <> nil then
-        if blk^.last_stmt^.hdr.region >= blk^.first_stmt^.hdr.region then begin
-          last := blk^.last_stmt^.hdr.region;
+      if blk^.last_tree_ptr <> nil then
+        if blk^.last_tree_ptr^.hdr.region >= blk^.first_stmt^.hdr.region then begin
+          last := blk^.last_tree_ptr^.hdr.region;
           for r := blk^.first_stmt^.hdr.region to last do
             if opt_4009c[r]^.block = blk then begin
               s := opt_4009c[r];

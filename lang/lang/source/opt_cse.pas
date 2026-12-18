@@ -318,7 +318,7 @@ end;
 
   0x0D4C12, 0x1CE bytes: the first block's position k in opt_dfs_block
   is searched first (D5 left as it was when it is not there); a
-  block's statements from first_stmt (+84) to last_stmt's next (+88);
+  block's statements from first_stmt (+84) to last_tree_ptr's next (+88);
   each operand patched with the statement as x. }
 
 procedure csecleanup;
@@ -376,7 +376,7 @@ begin
         otherwise ;
       end;
       s := s^.next;
-    until (s = nil) or (s = b^.last_stmt^.next);
+    until (s = nil) or (s = b^.last_tree_ptr^.next);
   end;
   if lo <> opt_first_block then begin
     hi := lo - 1;

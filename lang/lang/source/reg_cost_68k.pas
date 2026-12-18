@@ -230,11 +230,11 @@ begin
       if b <> nil then begin
         nb := g_opt_blocks_ptr_t(il_11c)^[b^.bnum];
         s1 := nb^.first_stmt^.hdr.region;
-        s2 := nb^.last_stmt^.hdr.region;
+        s2 := nb^.last_tree_ptr^.hdr.region;
         depth := opt_4009c[s1]^.block^.depth;
         bn := b^.bnum;
         if s2 = 0 then begin
-          x := g_opt_blocks_ptr_t(il_11c)^[b^.bnum]^.last_stmt;
+          x := g_opt_blocks_ptr_t(il_11c)^[b^.bnum]^.last_tree_ptr;
           while x^.hdr.region = 0 do
             x := x^.next;
           s2 := x^.hdr.region;
@@ -425,7 +425,7 @@ begin
                         if (x^.kind = assign_node)
                             and (x^.asg_lhs = rr^.node) then
                           defs := defs + 1;
-                        if g_opt_blocks_ptr_t(il_11c)^[bn]^.last_stmt = x then
+                        if g_opt_blocks_ptr_t(il_11c)^[bn]^.last_tree_ptr = x then
                           exit;
                         x := x^.next;
                       until x = nil;
@@ -441,7 +441,7 @@ begin
         if v <> 0 then
           if assigned or (8 in rr^.flags) then begin
             nb := g_opt_blocks_ptr_t(il_11c)^[bn];
-            if test_stmt(rr, 2 * nb^.last_stmt^.hdr.region) then
+            if test_stmt(rr, 2 * nb^.last_tree_ptr^.hdr.region) then
               if nb^.nsucc <> 0 then
                 for j := 1 to nb^.nsucc do
                   if not test_stmt(rr, 2 * nb^.succ^[j]^.first_stmt^.hdr.region) then

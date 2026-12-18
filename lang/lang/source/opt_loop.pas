@@ -427,7 +427,7 @@ begin
               end;
       s := s^.next;
     until (s = nil) or
-          (s = g_opt_blocks_ptr_t(il_11c)^[opt_last_block]^.last_stmt);
+          (s = g_opt_blocks_ptr_t(il_11c)^[opt_last_block]^.last_tree_ptr);
 end;
 
 { add_constant - count constant t once more in block b's list of
@@ -1156,7 +1156,7 @@ begin
           l2 := l2^.link;
         end;
         if not leave then begin
-          last := l^.last_stmt^.hdr.region;
+          last := l^.last_tree_ptr^.hdr.region;
           first := l^.first_stmt^.hdr.region;
           if first <= last then
             for r := first to last do
@@ -1319,7 +1319,7 @@ begin
             otherwise
           end;
           s := s^.next;
-        until (s = nil) or (s = l^.last_stmt^.next);
+        until (s = nil) or (s = l^.last_tree_ptr^.next);
       end;
       l := l^.link;
     end;

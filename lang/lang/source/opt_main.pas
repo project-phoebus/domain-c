@@ -1283,8 +1283,8 @@ var
 begin
   for i := 1 to il_124 do begin
     b := g_opt_blocks_ptr_t(il_11c)^[i];
-    if assert_is_fortran_assigned_goto(il_$node_ptr_t(b^.last_stmt)) then begin
-      s := b^.last_stmt;
+    if assert_is_fortran_assigned_goto(il_$node_ptr_t(b^.last_tree_ptr)) then begin
+      s := b^.last_tree_ptr;
       for k := 1 to b^.nsucc do begin
         l := b^.succ^[k]^.first_stmt;
         if assert_is_label(il_$node_ptr_t(l)) then
@@ -1516,10 +1516,10 @@ var
 begin
   if b = nil then
     bug_check('OPT_MAIN_\COMPUTE_SUCCESSORS -- NIL block%.');
-  if b^.last_stmt = nil then
+  if b^.last_tree_ptr = nil then
     bug_check('OPT_MAIN_\COMPUTE_SUCCESSORS -- NIL block^.last_tree_ptr%.');
   next := g_opt_blocks_ptr_t(il_11c)^[b^.num + 1];
-  s := b^.last_stmt;
+  s := b^.last_tree_ptr;
   case s^.kind of
     branch_node:
       add_successor(b, g_opt_block_ptr_t(s^.br_target^.xp[13]));
@@ -1652,7 +1652,7 @@ begin
         lang := il_180^.blk_atts.call;
         done := false;
         if lang in [1, 2, 6] then begin
-          e := s^.last_stmt;
+          e := s^.last_tree_ptr;
           if e^.kind = cbranch_node then begin
             c := g_opt_tree_ptr_t(e^.br_cond);
             if (c^.kind = cmp_tree_node) and (c^.op = compare_top) then begin
@@ -1685,7 +1685,7 @@ begin
               assert_cleanup_body(s^.succ^[m]);
         end
         else if lang = 3 then begin
-          e := s^.last_stmt;
+          e := s^.last_tree_ptr;
           if e^.kind = cbranch_node then begin
             c := g_opt_tree_ptr_t(e^.br_cond);
             if (c^.kind = cmp_tree_node) and (c^.op = compare_top) then begin
@@ -3665,7 +3665,7 @@ begin
         else if not il_utils_$is_strength_reduction_temp(x) then
           r := r + 1;
       end;
-    b^.last_stmt := s;
+    b^.last_tree_ptr := s;
     s := s^.next;
     if assert_is_label(il_$node_ptr_t(s)) then
       if il_$node_ptr_t(s)^.lab_atts.class = lbl_proc then
@@ -4531,7 +4531,7 @@ var
       if cur^.hdr.begins_basic_block then
         if cur^.prev <> nil then
           cur^.prev^.hdr.ends_basic_block := true;
-      blk^.last_stmt := cur;
+      blk^.last_tree_ptr := cur;
       blk^.last := cnt;
       cur^.block := blk;
       cur := cur^.next;

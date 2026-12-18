@@ -554,13 +554,13 @@ var
     b := r^.blocks;
     if b = nil then begin
       s1 := r^.first;
-      s2 := opt_4009c[r^.last]^.block^.last_stmt^.hdr.region;
+      s2 := opt_4009c[r^.last]^.block^.last_tree_ptr^.hdr.region;
     end;
     repeat
       if b <> nil then begin
         nb := g_opt_blocks_ptr_t(il_11c)^[b^.bnum];
         s1 := nb^.first_stmt^.hdr.region;
-        s2 := nb^.last_stmt^.hdr.region;
+        s2 := nb^.last_tree_ptr^.hdr.region;
       end;
       if b <> nil then begin
         if s2 = 0 then

@@ -3390,6 +3390,16 @@ answered by this policy and needs no reply.
    code); dpc gives the same `ble' from the integer parameters.  Its
    legal, though, is zero-extended for number_of_one_bits (`clr.l D5;
    move.w D4,D5', 0x2124CC): question 342.
+   **(c) lead, provisional (2026-12-18, for the owner to confirm):
+   nothing changes in the source.**  The likelier reading is one
+   declaration, a subrange that cannot be negative (0..563 or 1..563,
+   the rules), not two: the image prints a 0.. subrange longword
+   unsigned too (pattern 170, 16#0A79), and a word known to be below
+   32768 may be widened either way, where a 0..65535 one needs the
+   `clr.l' that (b) of question 321 found.  Not proved: dpc prints a
+   1..563 word with 16#0A60, and no other word subrange of that kind is
+   known to be printed in the image.  As they stand the two views give
+   the image's code at both places (0x18C786, 0x0D6324).
 336. Translator RN7 (2026-11-12): **two of the original's field names
    in messages.**  commit_top_node's pack_aop_to_mem reports
    'node^.assign_node.op <> pack_aop' and lir_main's
@@ -3402,6 +3412,25 @@ answered by this policy and needs no reply.
    il_$node_t's variants records named after the kinds (node^.
    assign_node.op, node^.var_name.vat, ...)?  That is a re-layout of
    every view of the node, not a renaming.
+   **Lead, provisional (2026-12-18, for the owner to confirm): no
+   re-layout.**  The messages attest a record per kind for five kinds
+   only, whose names are not the kinds' (varn, fsym, ecr); the other
+   records' names and nesting would be ours, and every view of the node
+   would change for no difference in the code.  The paths quoted, for
+   whoever names those fields next (both binaries, runbackend's
+   messages, unless noted):
+   - var_name: .varn.n.bp +20, .varn.vattr_vals.size +36; .vat +72
+     (an allocation, lir_main);
+   - cs_temp: .cs_temp.bp +8, .cs_temp.size +22 (a word);
+   - fortran_symbol: .fsym.ecr.blk_ptr +40, .fsym.ecr.lbl_root (cc.a88k,
+     isc_user_routines; list_tree's fs_lbl_root, +48);
+   - assign_node: .assign_node.op +76 (il_utils);
+   - a tree: tree_node.op (cc.a88k, rewrite and exs).
+   Two fields outside the node were named by a message and called
+   otherwise here; they have the original's names now: a basic block's
+   last_tree_ptr (g_opt.ins.pas +88, was last_stmt; first_stmt is not
+   attested and stays) and a live range segment's definition_descriptor
+   (konst.pas +40, was dd).
 337. Translator RN7: **an inner block's +292.**  print_tree_ref prints
    an inner block (172) as 'ib' when its longword at +292 is set (or,
    through the nil pointer, of kind error_ob: the slip kept), else

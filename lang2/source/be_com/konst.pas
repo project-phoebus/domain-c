@@ -120,7 +120,8 @@ type
                                           reaches (chained at their +28) }
     queue: ko_lts_ptr_t;                { +32: next on its queue }
     space36: array [36..39] of char;
-    dd: ko_dd_ptr_t;                    { +40 }
+    definition_descriptor: ko_dd_ptr_t; { +40: propagate_definition's
+                                          message names it }
     l44: univ_ptr;                      { +44: the final segment reaching
                                           an exposed one; a definition's
                                           join inputs (ko_jbi_t) }
@@ -488,8 +489,8 @@ procedure apply_output_value(
 var
   k: integer32;
 begin
-  if lts^.dd <> dd then begin
-    lts^.dd := dd;
+  if lts^.definition_descriptor <> dd then begin
+    lts^.definition_descriptor := dd;
     if lts^.queue = nil then begin
       k := ord(dd^.k.kind);
       if ko_last[k] = nil then
@@ -600,7 +601,7 @@ begin
         res := ko_bottom;
         exit;
       end;
-      res := merge_definitions(res, j^.lts^.dd);
+      res := merge_definitions(res, j^.lts^.definition_descriptor);
       if res = ko_bottom then
         exit;
     end;
@@ -732,9 +733,9 @@ begin
     operand$inscrutable_memory, operand$well_behaved_memory: begin
       lts := ko_lts_ptr_t(op^.lts);
       if lts^.rrp * [rrp$modify, rrp$write] <> [] then
-        dd := lts^.dd
+        dd := lts^.definition_descriptor
       else if lts^.l44 <> nil then
-        dd := ko_lts_ptr_t(lts^.l44)^.dd
+        dd := ko_lts_ptr_t(lts^.l44)^.definition_descriptor
       else
         dd := ko_top;
       if dd = nil then
@@ -742,7 +743,7 @@ begin
       end;
     operand$ip_reg_like, operand$fp_reg_like, operand$fp_reg_pair_like,
     operand$case_jump_base:
-      dd := ko_lts_ptr_t(op^.lts)^.dd;
+      dd := ko_lts_ptr_t(op^.lts)^.definition_descriptor;
     operand$displacement_routine, operand$displacement_arg_block,
     operand$displacement_stack_frame, operand$displacement_literal_pool,
     operand$displacement_XSB_base, operand$bind_time_immediate:
@@ -1026,7 +1027,7 @@ begin
       if not (op^.h.kind in [operand$ip_condition_codes,
               operand$fp_condition_codes]) then
         bug_check('KONST_\EVALUATE_INSTRUCTION -- condition codes operands not at expected index%$');
-      dd := ko_lts_ptr_t(op^.lts)^.dd;
+      dd := ko_lts_ptr_t(op^.lts)^.definition_descriptor;
       if dd = nil then
         bug_check('KONST_\EVALUATE_INSTRUCTION -- no definition descriptor for CC input%$');
       if not can_predict_conditional_branch(i, dd) then begin
@@ -1055,7 +1056,7 @@ begin
     n := i^.h.nopnds;
     done := done + [n];
     apply_output_value(ip_rel_to_0_ccs_from_dd(
-        ko_lts_ptr_t(i^.opnds[res].lts)^.dd, 0, 16#30000000),
+        ko_lts_ptr_t(i^.opnds[res].lts)^.definition_descriptor, 0, 16#30000000),
         ko_lts_ptr_t(i^.opnds[n].lts));
   end;
   for k := 1 to i^.h.nopnds do
@@ -1117,7 +1118,7 @@ var
 begin
   if lts^.rrp * [rrp$modify, rrp$write] = [] then
     bug_check('KONST_\PROPAGATE_DEFINITION -- lts is not a definition%');
-  if lts^.dd = nil then
+  if lts^.definition_descriptor = nil then
     bug_check('KONST_\PROPAGATE_DEFINITION -- lts^.definition_descriptor is NIL%');
   mark_reader_instructions(lts);
   s := lts^.reached;
@@ -1351,14 +1352,14 @@ begin
       while s <> nil do begin
         if s^.bb^.f.executable then
           if s^.rrp * [rrp$modify, rrp$write] <> [] then begin
-            dd := s^.dd;
+            dd := s^.definition_descriptor;
             if dd = nil then
               dd := ko_bottom;
             k := ord(dd^.k.kind);
             r := s^.reached;
             while r <> nil do begin
               if r^.bb^.f.executable then begin
-                r^.dd := dd;
+                r^.definition_descriptor := dd;
                 if k > 1 then
                   update_constant_operands(dd, r^.refs);
               end;
@@ -1367,7 +1368,7 @@ begin
             update_constant_operands(dd, s^.refs^.link);
           end
           else if s^.l44 = nil then
-            s^.dd := ko_top;
+            s^.definition_descriptor := ko_top;
         s := s^.next;
       end;
     end;

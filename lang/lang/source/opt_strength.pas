@@ -1268,7 +1268,7 @@ begin
     b := g_opt_blocks_ptr_t(il_11c)^[i];
     if b^.serial <> cur_loop^.serial then begin
       s := b^.first_stmt;
-      while s <> b^.last_stmt^.next do begin
+      while s <> b^.last_tree_ptr^.next do begin
         case s^.kind of
           eval_node:
             for k := 1 to s^.eval_count do
@@ -1475,7 +1475,7 @@ begin
                                     s^.x48, 1);
         otherwise
       end;
-    until s = b^.last_stmt;
+    until s = b^.last_tree_ptr;
     b := b^.link;
   end;
 end;
@@ -1750,7 +1750,7 @@ begin
     while b <> nil do begin
       s := b^.first_stmt;
       while s <> nil do begin
-        if s = b^.last_stmt^.next then
+        if s = b^.last_tree_ptr^.next then
           exit;
         if s^.hdr.vnum = v then begin
           opt_str_$is_loop_invariant := false;
@@ -1850,7 +1850,7 @@ begin
     s := b^.first_stmt;
     if s = nil then
       return;
-    while s <> b^.last_stmt^.next do begin
+    while s <> b^.last_tree_ptr^.next do begin
       if s^.kind = assign_node then
         if s^.asg_lhs = t then begin
           s2 := s;
@@ -2196,7 +2196,7 @@ begin
               end;
       end;
       s := il_$node_ptr_t(g_opt_stmt_ptr_t(s)^.next);
-    until g_opt_stmt_ptr_t(s) = b^.last_stmt^.next;
+    until g_opt_stmt_ptr_t(s) = b^.last_tree_ptr^.next;
     b := b^.link;
   end;
 end;
@@ -2379,7 +2379,7 @@ begin
                 opt_4009c[reg]^.block^.first_stmt := n;
               opt_4009c[reg] := n;
               if opt_4009c[reg]^.next^.hdr.begins_basic_block then
-                opt_4009c[reg]^.block^.last_stmt := n;
+                opt_4009c[reg]^.block^.last_tree_ptr := n;
               n^.prev^.next := n;
               n^.next^.prev := n;
               g_opt_nodes_ptr_t(il_120)^[opt_4009c[reg]^.hdr.num] :=
@@ -2555,7 +2555,7 @@ var
   end;
 
 begin
-  lastreg := g_opt_blocks_ptr_t(il_11c)^[preheader_num]^.last_stmt^.hdr.region;
+  lastreg := g_opt_blocks_ptr_t(il_11c)^[preheader_num]^.last_tree_ptr^.hdr.region;
   reg := r;
   if v = 0 then
     return;
@@ -2615,7 +2615,7 @@ begin
         for k := 1 to h^.npreds do
           if h^.pred[k]^.serial = h^.serial then
             exit;
-        lt := h^.pred[k]^.last_stmt;
+        lt := h^.pred[k]^.last_tree_ptr;
         rhs := g_opt_tree_ptr_t(e^.asg_rhs);
         nv := e^.asg_rhs;
         if rhs^.kind = tree_node then begin
@@ -2796,13 +2796,13 @@ begin
   end;
   if not done then begin
     op := scalar_aop;
-    x := g_opt_blocks_ptr_t(il_11c)^[preheader_num]^.last_stmt;
+    x := g_opt_blocks_ptr_t(il_11c)^[preheader_num]^.last_tree_ptr;
     if (x^.kind = branch_node) or (x^.kind = nlbranch_node)
         or (x^.kind = cbranch_node) then
-      add_assign(g_opt_blocks_ptr_t(il_11c)^[preheader_num]^.last_stmt,
+      add_assign(g_opt_blocks_ptr_t(il_11c)^[preheader_num]^.last_tree_ptr,
                  temp, iv, nil, factor, op, d)
     else
-      add_assign(g_opt_blocks_ptr_t(il_11c)^[preheader_num]^.last_stmt^.next,
+      add_assign(g_opt_blocks_ptr_t(il_11c)^[preheader_num]^.last_tree_ptr^.next,
                  temp, iv, nil, factor, op, d);
   end;
 end;
@@ -3217,7 +3217,7 @@ begin
         b := loop;
         while b <> nil do begin
           s := b^.first_stmt;
-          while s <> b^.last_stmt^.next do begin
+          while s <> b^.last_tree_ptr^.next do begin
             case s^.kind of
               eval_node:
                 for k := s^.eval_count downto 1 do

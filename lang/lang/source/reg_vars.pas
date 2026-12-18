@@ -404,7 +404,7 @@ begin
   b := g_opt_blocks_ptr_t(il_11c)^[opt_first_block];
   while b <> nil do begin
     s := b^.first_stmt;
-    last := b^.last_stmt^.next;
+    last := b^.last_tree_ptr^.next;
     done := false;
     while (s^.prev <> nil) and not done do
       if s^.prev^.kind = reg_list_ob then
@@ -466,7 +466,7 @@ begin
     until s = last;
     for k := 1 to nvars do
       if vars^[k].stmt <> nil then
-        bit_range_set(k, false, vars^[k].stmt, b^.last_stmt);
+        bit_range_set(k, false, vars^[k].stmt, b^.last_tree_ptr);
     b := b^.post_prev;
   end;
   propagate_availability;
@@ -474,7 +474,7 @@ begin
   while b <> nil do begin
     k := find_next(vecs^[b^.num - opt_first_block].v[1], 0);
     while k <> 0 do begin
-      bit_range_set(k, true, b^.first_stmt, b^.last_stmt);
+      bit_range_set(k, true, b^.first_stmt, b^.last_tree_ptr);
       k := find_next(vecs^[b^.num - opt_first_block].v[1], k);
     end;
     b := b^.post_prev;

@@ -109,7 +109,8 @@ type
                                           variables (109) whose address
                                           may be taken }
       contains_user_call: boolean;      { .4 }
-      ends_basic_block: boolean;        { .3: its block's last_stmt }
+      ends_basic_block: boolean;        { .3: its block's
+                                          last_tree_ptr }
       ends_proc: boolean;               { .2 }
       begins_basic_block: boolean;      { .1: its block's first_stmt }
       begins_proc: boolean;             { .0: a routine's entry (148)
@@ -285,7 +286,7 @@ type
     pre_depth: g_opt_num_t;             { +80 }
     num: g_opt_num_t;                   { +82 }
     first_stmt: g_opt_stmt_ptr_t;       { +84 }
-    last_stmt: g_opt_stmt_ptr_t;        { +88 }
+    last_tree_ptr: g_opt_stmt_ptr_t;    { +88: opt_main's message names it }
     link: g_opt_block_ptr_t;            { +92 }
     serial: integer;                    { +96 }
     cse_serial: integer;                { +98: cse's walk }

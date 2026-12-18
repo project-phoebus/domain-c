@@ -292,7 +292,7 @@ begin
       otherwise
     end;
     s := s^.next;
-  until s = g_opt_blocks_ptr_t(il_11c)^[opt_last_block]^.last_stmt;
+  until s = g_opt_blocks_ptr_t(il_11c)^[opt_last_block]^.last_tree_ptr;
 end;
 
 { check_cse_uses - drop the cse parents made at statement r's entry
@@ -548,7 +548,7 @@ begin
       bn := opt_dfs_block^[i];
       b := g_opt_blocks_ptr_t(il_11c)^[bn];
       first := b^.first_stmt^.hdr.region;
-      last := b^.last_stmt^.hdr.region;
+      last := b^.last_tree_ptr^.hdr.region;
       if (bn <> 1) and (first = 0) then begin
         p := b^.first_stmt;
         while p^.hdr.region = 0 do
@@ -556,7 +556,7 @@ begin
         first := p^.hdr.region;
       end;
       if last = 0 then begin
-        p := g_opt_blocks_ptr_t(il_11c)^[bn]^.last_stmt;
+        p := g_opt_blocks_ptr_t(il_11c)^[bn]^.last_tree_ptr;
         while p^.hdr.region = 0 do
           p := p^.next;
         last := p^.hdr.region;
@@ -668,7 +668,7 @@ begin
             t^.next^.prev := t;
             g_opt_nodes_ptr_t(il_120)^[s^.hdr.num] := il_$node_ptr_t(t);
             s^.block^.first_stmt := t;
-            s^.block^.last_stmt := t;
+            s^.block^.last_tree_ptr := t;
             opt_4009c[r]^.eval_opnd[1] := smcontk(integer_ob, 0);
             if s^.vset <> nil then
               s^.vset^ := [];
@@ -681,7 +681,7 @@ begin
             if s^.hdr.begins_basic_block then
               s^.block^.first_stmt := t;
             if s^.hdr.ends_basic_block then
-              s^.block^.last_stmt := t;
+              s^.block^.last_tree_ptr := t;
             opt_4009c[r]^.eval_opnd[1] := x;
           end;
           if t <> nil then
@@ -733,10 +733,10 @@ begin
             s^.hdr.ends_basic_block := false;
             if (nr = 0) and (s^.prev^.kind = assign_node) and
                il_utils_$is_strength_reduction_temp(s^.prev^.asg_lhs) then
-              s^.block^.last_stmt := s^.prev
+              s^.block^.last_tree_ptr := s^.prev
             else begin
               opt_4009c[nr]^.hdr.ends_basic_block := true;
-              s^.block^.last_stmt := opt_4009c[nr];
+              s^.block^.last_tree_ptr := opt_4009c[nr];
             end;
           end;
           if s^.vset <> nil then
@@ -981,7 +981,7 @@ begin
     repeat
       bn := opt_dfs_block^[i];
       b := g_opt_blocks_ptr_t(il_11c)^[bn];
-      if is_c and (b^.last_stmt^.kind = nlbranch_node) then
+      if is_c and (b^.last_tree_ptr^.kind = nlbranch_node) then
         live := [0..255]
       else begin
         live := [];
@@ -1196,7 +1196,7 @@ begin
                   count := count - 1;
         end;
       s := s^.next;
-    until s = b^.last_stmt^.next;
+    until s = b^.last_tree_ptr^.next;
   end;
   if il_180^.xw[145] > 0 then begin
     buildsets;
