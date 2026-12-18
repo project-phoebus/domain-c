@@ -1958,7 +1958,7 @@ end;
 procedure struct_union_type(
     ctx: integer;
     first: boolean;
-    kind: il_$kind_t;
+    kind: integer;
     var d: c_decl_t); options(val_param); internal;
 label
   body;
@@ -2110,7 +2110,7 @@ end;
 
 procedure member_list(
     ctx: integer;
-    kind: il_$kind_t;
+    kind: integer;
     var fl: c_fldlist_t;
     var d: c_decl_t); options(val_param); internal;
 var
