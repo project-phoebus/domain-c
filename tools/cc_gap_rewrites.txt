@@ -1,12 +1,8 @@
 # dpc gap rewrites for tools/cc_check.sh: FILE<TAB>PERL-SUBSTITUTION
 # Applied to a scratch copy only; the tree keeps the original construct.
 # Each line names its gap in docs/dpc-gaps.md.
-# gap 1: whole varying assignment (copy the length only, for the check)
-lang/common/source/diag.pas	s/^(\s*)line_prefix := prefix;/$1line_prefix.length := prefix.length; { gap 1 }/
 # gap 16: ptoc and ctop (dropped, for the check)
 lang/c_compiler/source/c_main.pas	s/^(\s*)(ptoc|ctop)\((\w+)\);/${1}{ gap 16 }/
-# gap 1 (c_main): whole varying assignment (the length only, for the check)
-lang/c_compiler/source/c_main.pas	s/^(\s*)arg := tmp;/${1}arg.length := tmp.length; { gap 1 }/
 # gap 20: a set expression passed by address (the set variable passed instead, for the check)
 lang/c_compiler/source/c_expr_syn.pas	s/^(\s*)check\(102, follow \+ \[ctk_lparen\]\);/${1}check(102, follow); { gap 20 }/
 lang/c_compiler/source/c_expr_syn.pas	s/^(\s*)eval_expr\(s \+ \[ctk_rparen\]\);/${1}eval_expr(s); { gap 20 }/

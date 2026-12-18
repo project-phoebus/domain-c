@@ -123,6 +123,10 @@ issue per gap; this file keeps the evidence and the fix history.
   is the comparison of a varying string with a string constant
   ("operands of the comparison are not compatible"), also without
   `substr': `b := a = 'CommandCIR'' with a `varying [120] of char'.
+- **Gap 1 (a whole varying string assigned to another): fixed in
+  228eaae** (2026-12-17).  Its two rules removed (diag, c_main); both
+  copies have the image's form (cc.m68k 0x06843E and 0x05AAA0: the
+  length, `addq.w #2; lsr.w #2', then `move.l (A0)+,(A1)+; dbf').
 - Still refused by dpc cf33d0c, each checked with only its own rules
   left out: 1, 16, 20, 21 (nested routines), 26 (as above), 28
   (ra_utils), 32, 46.

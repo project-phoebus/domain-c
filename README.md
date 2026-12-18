@@ -115,7 +115,7 @@ rows are those of the dpc of the time; the gate prints the current ones.
 | unit | routines | state |
 |------|----------|-------|
 | `lang/common/source/std.pas` | 11 | translated (best effort) |
-| `lang/common/source/diag.pas` | 13 | translated (best effort; dpc gap 1) |
+| `lang/common/source/diag.pas` | 13 | translated (best effort) |
 | `lang/common/source/ass.pas` | 14 | translated (best effort) |
 | `lang/common/source/token.pas` | 8 | translated (best effort) |
 | `lang/common/source/ecb.pas` | 1 | translated (best effort; st.ins.pas fields named by use) |
@@ -155,7 +155,7 @@ rows are those of the dpc of the time; the gate prints the current ones.
 | `lang/c_compiler/source/c_sym_map.pas` | 11 | translated (best effort; blocks by offset) |
 | `lang/c_compiler/source/c_macro_read.pas` | 23 | translated (best effort) |
 | `lang/c_compiler/source/c_lex_pp.pas` | 38 | translated (best effort) |
-| `lang/c_compiler/source/c_main.pas` | 13 | translated (best effort; program cc; dpc gaps 1, 16) |
+| `lang/c_compiler/source/c_main.pas` | 13 | translated (best effort; program cc; dpc gap 16) |
 | `lang/lang/source/cargs.pas` | 24 | translated (best effort; the binaries' variants by `%if cc_a88k`) |
 | `lang/lang/source/prfpkg.pas` | 11 | translated (best effort) |
 | `lang/lang/source/target_68k_dummies.pas` | 8 | translated (cc.m68k only) |
