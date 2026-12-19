@@ -6296,7 +6296,7 @@ var
           end;
           m68881_reg_reg_instyp: begin
             if sameaddr(p^.ads1, p^.ads2) then
-              if p^.op in [224..229] then begin
+              if (p^.op >= 224) and (p^.op <= 229) then begin
                 t := p;
                 p := p^.prev;
                 detach(t);
@@ -6331,7 +6331,8 @@ var
               p := p^.next;
           m68881_reg_reg_instyp: begin
             q := prvlcc(p);
-            if (q^.kind = m68881_reg_reg_instyp) and (p^.op in [224..229]) and
+            if (q^.kind = m68881_reg_reg_instyp) and
+               (p^.op >= 224) and (p^.op <= 229) and
                (p^.op = q^.op) and sameaddr(p^.ads1, q^.ads2) and
                sameaddr(p^.ads2, q^.ads1) then begin
               t := p;
@@ -6342,8 +6343,10 @@ var
           end;
           m68881_dst_ext_instyp: begin
             q := prvlcc(p);
-            if (q^.kind = m68881_src_ext_instyp) and (p^.op in [231..235]) and
-               (q^.op in [225..229]) and (q^.op - 225 = p^.op - 231) and
+            if (q^.kind = m68881_src_ext_instyp) and
+               (p^.op >= 231) and (p^.op <= 235) and
+               (q^.op >= 225) and (q^.op <= 229) and
+               (q^.op - 225 = p^.op - 231) and
                sameaddr(p^.ads1, q^.ads2) and sameaddr(q^.ads1, p^.ads2) and
                not (p^.ads1.f1 in [8, 9, 11, 12]) and
                not has_untouchable_mem_attrs(p^.ads2) then begin
