@@ -134,6 +134,21 @@ type
   kf_nodes_t = array [1..16383] of il_$node_ptr_t;
   kf_nodes_ptr_t = ^kf_nodes_t;
 
+  { A constant narrowed to a byte or a word: stored in the frame and
+    read back, signed or unsigned. }
+  kf_signed_t = packed record
+    case integer of
+      1: (b: -128..127);                { +0 }
+      2: (w: -32768..32767);            { +0 }
+      4: (l: integer32);                { +0 }
+  end;
+  kf_unsigned_t = packed record
+    case integer of
+      1: (b: 0..255);                   { +0 }
+      2: (w: 0..65535);                 { +0 }
+      4: (l: integer32);                { +0 }
+  end;
+
 var
   masks: array [1..4] of integer32 := [255, 65535, 0, -1];  { +0x0:
                                           dfetch's, by length }
@@ -405,6 +420,8 @@ var
   b: double;                            { -488 }
   a: double;                            { -496 }
   status: status_$t;                    { -512 }
+  uv: kf_unsigned_t;                    { -508 }
+  sv: kf_signed_t;                      { -504 }
   v1: integer32;                        { -528 }
   s1: il_$node_ptr_t;                   { -544 }
   kind: il_$kind_t;                     { -558 }
@@ -1302,20 +1319,34 @@ begin { kfold_$general }
                                binteger_ob]) then
     goto 90;
   v1 := t^.opnd[1]^.int_value;
-  if t^.desc.flags.signed then begin
-    if t^.desc.w6 = 1 then
-      v1 := arshft(lshft(v1, 24), 24)
-    else if t^.desc.w6 = 2 then
-      v1 := arshft(lshft(v1, 16), 16)
-    else if t^.desc.w6 <> 4 then
-      goto 90;
-  end
-  else if t^.desc.w6 = 1 then
-    v1 := v1 & 255
-  else if t^.desc.w6 = 2 then
-    v1 := v1 & 65535
-  else if t^.desc.w6 <> 4 then
-    goto 90;
+  if t^.desc.flags.signed then
+    case t^.desc.w6 of
+      1: begin
+        sv.b := v1;
+        v1 := sv.b;
+      end;
+      2: begin
+        sv.w := v1;
+        v1 := sv.w;
+      end;
+      4: ;
+      otherwise
+        goto 90;
+    end
+  else
+    case t^.desc.w6 of
+      1: begin
+        uv.b := v1;
+        v1 := uv.b;
+      end;
+      2: begin
+        uv.w := v1;
+        v1 := uv.w;
+      end;
+      4: ;
+      otherwise
+        goto 90;
+    end;
   case t^.desc.rlen of
     rlen_byte: if t^.desc.flags.signed then kind := binteger_ob else kind := ubinteger_ob;
     rlen_word: if t^.desc.flags.signed then kind := sinteger_ob else kind := usinteger_ob;

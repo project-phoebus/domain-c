@@ -1516,3 +1516,14 @@ cc.m68k unless marked.
     packed field of 5 bits is not masked (c_stmt_sem's add_ldfn `move.b
     il_c6+1,D1; add.b D1,D1; or.b', 0x05C230: il_c6 an
     il_$label_class_t), where a 0..31 integer is (`andi.b #0x3E').
+207. **A constant narrowed through the frame.**  Where an integral
+    conversion of a constant is folded, the longword is stored as a byte
+    or a word in a 4-byte local and read back, one local signed and one
+    unsigned: `move.b (-197,A6),(-180,A6); move.b (-180,A6),D0; ext.w
+    D0; ext.l D0', unsigned `clr.l D0; move.b (-184,A6),D0'.  Four
+    places: add_node's add_tn twice (cc.m68k 0x0A2958, 0x0A456E), kfold
+    (0x0AF138, -504 and -508), opt_reachdef's evalforeffect (0x0E3A8C,
+    -48 and -44; from a register, `move.b D3,(-48,A6); ext.w D3').  The
+    source is a record with the byte and the word as variants, not a
+    mask or a pair of shifts, which the image has where they are written
+    (kfold's dfetch, 0x0ACECA).

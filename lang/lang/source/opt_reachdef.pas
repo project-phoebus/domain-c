@@ -150,6 +150,21 @@ type
   rd_longs_ptr_t = ^integer32;
   rd_bytes_ptr_t = ^char;
 
+  { A constant narrowed to a byte or a word: stored in the frame and
+    read back, signed or unsigned. }
+  rd_signed_t = packed record
+    case integer of
+      1: (b: -128..127);                { +0 }
+      2: (w: -32768..32767);            { +0 }
+      4: (l: integer32);                { +0 }
+  end;
+  rd_unsigned_t = packed record
+    case integer of
+      1: (b: 0..255);                   { +0 }
+      2: (w: 0..65535);                 { +0 }
+      4: (l: integer32);                { +0 }
+  end;
+
 var
   line: rd_line_t;                      { +0: the dump's line }
   unused_258: integer;                  { +258 }
@@ -1059,8 +1074,7 @@ end;
   compared in turn (26, 47, 16, 15, 11); the second of two calls takes
   the first's pad (docs/rev889-patterns.md 51); the integer constant's
   narrowing through a byte or word in the frame (-48 signed, -44
-  unsigned), written here with masks; il_180's convention (+377 bits
-  6..4). }
+  unsigned); il_180's convention (+377 bits 6..4). }
 
 procedure evalforeffect(
     var t: univ il_$node_ptr_t;
@@ -1072,6 +1086,8 @@ var
   s, a, o: il_$node_ptr_t;
   v, i, j: integer;
   k: integer32;
+  sv: rd_signed_t;                      { -48 }
+  uv: rd_unsigned_t;                    { -44 }
   vt: g_opt_vtypes_ptr_t;
 
   { propagate - variable v's known value put in the parent's t (a use
@@ -1298,21 +1314,25 @@ begin
           if (vt^[v].low < 0) or else (vt^[v].base^.kind = bool_type) then
             case vt^[v].size of
               1: begin
-                k := k & 16#FF;
-                if k > 127 then
-                  k := k - 256;
+                sv.b := k;
+                k := sv.b;
               end;
               2: begin
-                k := k & 16#FFFF;
-                if k > 32767 then
-                  k := k - 65536;
+                sv.w := k;
+                k := sv.w;
               end;
               otherwise
             end
           else
             case vt^[v].size of
-              1: k := k & 16#FF;
-              2: k := k & 16#FFFF;
+              1: begin
+                uv.b := k;
+                k := uv.b;
+              end;
+              2: begin
+                uv.w := k;
+                k := uv.w;
+              end;
               otherwise
             end;
           value^[v] := smcontk(integer_ob, k);

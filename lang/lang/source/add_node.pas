@@ -172,6 +172,21 @@ type
   an_std_lib_words_ptr_t = ^an_std_lib_words_t;
   an_std_lib_words_t = array [0..365] of integer;  { std_lib as words }
 
+  { A constant narrowed to a byte or a word: stored in the frame and
+    read back, signed or unsigned. }
+  an_signed_t = packed record
+    case integer of
+      1: (b: -128..127);                { +0 }
+      2: (w: -32768..32767);            { +0 }
+      4: (l: integer32);                { +0 }
+  end;
+  an_unsigned_t = packed record
+    case integer of
+      1: (b: 0..255);                   { +0 }
+      2: (w: 0..65535);                 { +0 }
+      4: (l: integer32);                { +0 }
+  end;
+
 var
   { +0: the condition code of a comparison whose operands add_tn
     swaps, by the code (a code of a word less, 6 and 7 equal and not
@@ -1187,6 +1202,8 @@ var
   t208: il_$node_ptr_t;                 { -208 }
   res: il_$node_ptr_t;                  { -204 }
   v1: integer32;                        { -200 }
+  uv: an_unsigned_t;                    { -184 }
+  sv: an_signed_t;                      { -180 }
   status: status_$t;                    { -176 }
   a: double;                            { -168 }
   b: double;                            { -160 }
@@ -1619,26 +1636,34 @@ begin { add_tn }
       else
         v1 := 1;
     f_extend_top: begin
-      if d.flags.signed then begin
-        if d.w6 = 1 then begin
-          v1 := v1 & 16#FF;
-          if v1 > 127 then
-            v1 := v1 - 256;
+      if d.flags.signed then
+        case d.w6 of
+          1: begin
+            sv.b := v1;
+            v1 := sv.b;
+          end;
+          2: begin
+            sv.w := v1;
+            v1 := sv.w;
+          end;
+          4: ;
+          otherwise
+            return;
         end
-        else if d.w6 = 2 then begin
-          v1 := v1 & 16#FFFF;
-          if v1 > 32767 then
-            v1 := v1 - 65536;
-        end
-        else if d.w6 <> 4 then
-          return;
-      end
-      else if d.w6 = 1 then
-        v1 := v1 & 16#FF
-      else if d.w6 = 2 then
-        v1 := v1 & 16#FFFF
-      else if d.w6 <> 4 then
-        return;
+      else
+        case d.w6 of
+          1: begin
+            uv.b := v1;
+            v1 := uv.b;
+          end;
+          2: begin
+            uv.w := v1;
+            v1 := uv.w;
+          end;
+          4: ;
+          otherwise
+            return;
+        end;
       if d.flags.signed then rr := v1 else if v1 < 0 then rr := v1 + 4294967296.0 else rr := v1;
       a := rr;
       if d.rlen = rlen_r8 then
@@ -2296,26 +2321,34 @@ begin { add_tn }
     end;
     if res^.kind in [blogical_ob..char_ob, char16_ob, binteger_ob] then begin
       v1 := x^.int_value;
-      if d.flags.signed then begin
-        if d.w6 = 1 then begin
-          v1 := v1 & 16#FF;
-          if v1 > 127 then
-            v1 := v1 - 256;
+      if d.flags.signed then
+        case d.w6 of
+          1: begin
+            sv.b := v1;
+            v1 := sv.b;
+          end;
+          2: begin
+            sv.w := v1;
+            v1 := sv.w;
+          end;
+          4: ;
+          otherwise
+            return;
         end
-        else if d.w6 = 2 then begin
-          v1 := v1 & 16#FFFF;
-          if v1 > 32767 then
-            v1 := v1 - 65536;
-        end
-        else if d.w6 <> 4 then
-          return;
-      end
-      else if d.w6 = 1 then
-        v1 := v1 & 16#FF
-      else if d.w6 = 2 then
-        v1 := v1 & 16#FFFF
-      else if d.w6 <> 4 then
-        return;
+      else
+        case d.w6 of
+          1: begin
+            uv.b := v1;
+            v1 := uv.b;
+          end;
+          2: begin
+            uv.w := v1;
+            v1 := uv.w;
+          end;
+          4: ;
+          otherwise
+            return;
+        end;
       res := smcontk(integer_ob, v1);
       goto 40;
     end;

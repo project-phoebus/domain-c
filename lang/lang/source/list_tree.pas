@@ -152,6 +152,16 @@ type
 
   lt_ptr_t = ^lt_node_t;
 
+  { A statement's index as the sanity checks read it: signed, the 16
+    bits at +43 of the longword at +42. }
+  lt_stmt_index_ptr_t = ^lt_stmt_index_t;
+  lt_stmt_index_t = packed record
+    unused_0: array [0..20] of integer; { +0 }
+    b42: 0..255;                        { +42 }
+    index: -32768..32767;               { +43 }
+    b45: 0..255;                        { +45 }
+  end;
+
   { A statement's variables (+22): each entry points at a record whose
     +0 is the variable. }
   lt_pp_t = ^lt_ptr_t;
@@ -3108,7 +3118,6 @@ var
       t: lt_ptr_t): boolean; options(val_param);
   var
     v: integer32;
-    x: integer32;
   begin
     countdown := countdown - 1;
     if countdown <= 0 then begin
@@ -3130,10 +3139,7 @@ var
                     dindex_node..disp_node, cs_node, cc_call, pf_call,
                     cse_use_ob, sym_disp_node])
                     and then (t^.xp[3] <> nil) then begin
-      x := t^.xp[3]^.xl2[10];
-      v := rshft(lshft(x, 8), 16);
-      if v > 32767 then
-        v := v - 65536;
+      v := lt_stmt_index_ptr_t(t^.xp[3])^.index;
       vfmt_$write('    STMT INDEX: %8LD%$', v);
     end
     else if t^.kind in [eval_node..cbranch_node, label_node,
@@ -3142,10 +3148,7 @@ var
                         exception_handler_entry..release_dynamic_space,
                         insert_bit_field..bit_field_assign, spine_mark,
                         pa_mmu_bip] then begin
-      x := t^.xl2[10];
-      v := rshft(lshft(x, 8), 16);
-      if v > 32767 then
-        v := v - 65536;
+      v := lt_stmt_index_ptr_t(t)^.index;
       vfmt_$write('    STMT INDEX: %8LD%$', v);
     end;
     vfmt_$write('    node address: 0x%8ZLH%.', t);

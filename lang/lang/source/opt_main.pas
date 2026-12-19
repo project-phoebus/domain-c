@@ -187,6 +187,14 @@ type
   om_bytes_ptr_t = ^char;
   { A longword's bits (convert_exponentiation's exponent). }
   om_bits_t = set of 0..31;
+  { An indexed reference (146) as makedindex reads it: +22 a signed
+    byte (`ext.w'), +23 an unsigned one. }
+  om_index_ptr_t = ^om_index_t;
+  om_index_t = packed record
+    unused_0: array [0..21] of char;    { +0 }
+    align: -128..127;                   { +22 }
+    b23: 0..255;                        { +23 }
+  end;
   { A routine's parameter list (its +12; var_is_param_of_routine): the
     count at +10, 12-byte entries from +12, the variable first. }
   om_parm_t = record
@@ -2159,7 +2167,6 @@ var
   x: il_$node_ptr_t;
   y: il_$node_ptr_t;
   r: il_$node_ptr_t;
-  al: integer;
 begin
   if il_180^.blk_atts.call <> call_ftn then
     if t <> nil then begin
@@ -2168,15 +2175,13 @@ begin
         a := g_opt_tree_ptr_t(n^.xp[6]);
         if (a^.kind = tree_node) and then (a^.op = add_top) and then (a^.rlen = rlen_addr) then begin
           x := a^.opnd[1];
-          al := ord(n^.xc[22]);
-          if al > 127 then
-            al := al - 256;
           if (x^.kind = var_name) and then
              ((a^.opnd[2]^.kind = var_name) or else (a^.opnd[2]^.kind = dindex_node)
               or else
               (a^.opnd[2]^.kind = disp_node)
                   or else (a^.opnd[2]^.kind = ptr_node)) then
-            r := add_dindexn(a^.opnd[2], n^.xp[7], x, 0, 4, al, ord(n^.xc[23]))
+            r := add_dindexn(a^.opnd[2], n^.xp[7], x, 0, 4,
+                              om_index_ptr_t(n)^.align, om_index_ptr_t(n)^.b23)
           else begin
             y := a^.opnd[2];
             if y^.kind <> var_name then
@@ -2185,7 +2190,8 @@ begin
                     or else (x^.kind = disp_node) or else
                     (x^.kind = ptr_node)) then
               return;
-            r := add_dindexn(x, n^.xp[7], y, 0, 4, al, ord(n^.xc[23]));
+            r := add_dindexn(x, n^.xp[7], y, 0, 4,
+                              om_index_ptr_t(n)^.align, om_index_ptr_t(n)^.b23);
           end;
           r^.xw[8] := 0;
           il_utils_$do_substitution(p, t, r);

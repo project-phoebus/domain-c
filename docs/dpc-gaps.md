@@ -1543,3 +1543,22 @@ an_kind_t(...), '>')', PAS_$WRITE with the run time's name table).
     `or else' or `and then'.  Still different: the image loads an opcode
     tested for several ranges once (reversecond, 0x10B89A), dpc for
     each; domain-pascal has that as domain-pascal-yyh0.
+
+57. **A constant in a register compared with a register: operands the
+    other way.**  Since dpc 0796a4b a constant compared several times is
+    loaded once.  When the other side is in a register too, dpc writes
+    `cmp.w D1,D0' with the constant in D0; Rev 8.89 writes `cmp.w D0,D1',
+    the tested object as the destination (opt_main's makedindex, cc.m68k
+    0x0DD18C and 0x0DD1D2).  Register compares with a constant loaded in
+    the same run of code, both images: the object is the destination 128
+    times; the constant is in the bound check of a set test (`moveq
+    #31,D2; cmp.w D1,D2; bcs', 154 times) and in a `max' (0x251FCA in
+    cc.a88k).  Compiles, and the code is right; it differs.
+
+58. **A signed field of a packed record, read into a longword.**  dpc
+    (a best effort by its own warning: no site was known) has `move.l
+    #0xFFFF00,D0; and.l (42,A0),D0; lsr.l #8,D0; ext.l D0'; Rev 8.89
+    `move.l (42,A2),D0; lsl.l #8,D0; swap D0; ext.l D0' (list_tree's
+    sanity_check_countdown, cc.m68k 0x085E70, cc.a88k the same; one
+    site, a -32768..32767 at bit 8 of the longword).  Compiles, and the
+    code is right; it differs.
