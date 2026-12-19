@@ -13,6 +13,9 @@
   (il.ins.pas's il_$node_t has no variant for these kinds). }
 
 type
+  { A basic block's number, written unsigned (16#0A68, 0x209500). }
+  isc_block_number_t = 0..65535;
+
   { How a node's value is computed (arithmetic_from_il_node; the
     inherited attributes' +38). }
   arith$t = (

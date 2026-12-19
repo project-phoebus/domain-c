@@ -124,7 +124,7 @@ begin
         solution$literal_32_bits, solution$sc_reg: ;
         otherwise begin
           write('guarantee_has_live_range: unrecognized s^.kind "');
-          write(s^.kind);
+          write(s^.kind:1);
           write('".');
           writeln;
         end;
@@ -242,7 +242,7 @@ end;
   0x20949C, 0xCC bytes: n a word at 8 (written by address, width 1). }
 
 procedure begin_basic_block(
-    n: integer); options(val_param);
+    n: isc_block_number_t); options(val_param);
 begin
   if at_backend_switches.sw3 then begin
     writeln(tl_bb_rule);
@@ -260,7 +260,7 @@ end;
   0x2095D2, 0xCC bytes: n a word at 8. }
 
 procedure end_basic_block(
-    n: integer); options(val_param);
+    n: isc_block_number_t); options(val_param);
 begin
   if at_backend_switches.sw3 then begin
     writeln(tl_bb_rule);

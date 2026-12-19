@@ -160,14 +160,18 @@ const
   no_phase = 43;
 
 type
+  { A count or a time in seconds, written unsigned (16#0A79); the peak
+    space is an integer32 (16#0A71, 0x0971E6). }
+  prf_count_t = 0..2147483647;
+
   { A phase's statistics. }
   prf_phase_t = record
     cpu: time_$clock_t;                 { +0 }
     elapsed: time_$clock_t;             { +6 }
-    faults: integer32;                  { +12 }
-    align_traps: integer32;             { +16: set by nothing here }
-    disk_io: integer32;                 { +20 }
-    net_io: integer32;                  { +24 }
+    faults: prf_count_t;                { +12 }
+    align_traps: prf_count_t;           { +16: set by nothing here }
+    disk_io: prf_count_t;               { +20 }
+    net_io: prf_count_t;                { +24 }
     dynamic: integer32;                 { +28: the peak GSPACE space }
     mrh_bytes: integer32;               { +32 }
     never: boolean;                     { +36: not run }
@@ -493,17 +497,17 @@ var
 
   procedure print_meter_results;
   var
-    cpu_sum: integer32;                 { -36 }
-    elapsed_sum: integer32;             { -32 }
-    faults_sum: integer32;              { -28 }
-    traps_sum: integer32;               { -24 }
-    disk_io_sum: integer32;             { -20 }
-    net_io_sum: integer32;              { -16 }
+    cpu_sum: prf_count_t;                { -36 }
+    elapsed_sum: prf_count_t;            { -32 }
+    faults_sum: prf_count_t;             { -28 }
+    traps_sum: prf_count_t;              { -24 }
+    disk_io_sum: prf_count_t;            { -20 }
+    net_io_sum: prf_count_t;             { -16 }
     dynamic_most: integer32;            { -12 }
-    last_mrh: integer32;                { -8 }
+    last_mrh: prf_count_t;               { -8 }
     hh, mm, ss: integer;                { -50, -48, -46 }
-    cpu_seconds: integer32;             { D4 }
-    elapsed_seconds: integer32;         { D2 }
+    cpu_seconds: prf_count_t;            { D4 }
+    elapsed_seconds: prf_count_t;        { D2 }
     j: integer;
   begin
     write('print_meter_results:');
@@ -528,7 +532,7 @@ var
       with phases[j] do
         if not never then begin
           write('  phase: ');
-          write(phase_names[j]: 32);
+          write(phase_names[j]);
           write(' ');
           convert_time_$clock_t_to_hh_mm_ss(cpu, hh, mm, ss);
           cpu_seconds := (hh * 60 + mm) * 60 + ss;
@@ -577,7 +581,7 @@ var
             dynamic_most := dynamic;
         end;
     write('  phase: ');
-    write(phase_names[43]: 32);
+    write(phase_names[43]);
     write(' ');
     write('cpu: ');
     write(cpu_sum: 8);

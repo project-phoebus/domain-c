@@ -1152,7 +1152,7 @@ begin
           if op^.link = nil then
             vfmt_$write('<nil object>%$')
           else if not sym_$display_symbol_print_name(op^.link) then
-            write('<object.kind= ', dmp_node_ptr_t(op^.link)^.kind, '>');
+            write('<object.kind= ', dmp_node_ptr_t(op^.link)^.kind:1, '>');
         end;
         if op^.value <> 0 then
           vfmt_$write('%PLD%$', op^.value);

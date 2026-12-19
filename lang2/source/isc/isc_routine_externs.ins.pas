@@ -206,11 +206,11 @@ procedure end_routine; extern;
 
 { BEGIN_BASIC_BLOCK - isc_to_lir 0x20949C. }
 procedure begin_basic_block(
-    n: integer); options(val_param); extern;
+    n: isc_block_number_t); options(val_param); extern;
 
 { END_BASIC_BLOCK - isc_to_lir 0x2095D2. }
 procedure end_basic_block(
-    n: integer); options(val_param); extern;
+    n: isc_block_number_t); options(val_param); extern;
 
 { BEGIN_STATEMENT - isc_to_lir 0x2096B2. }
 procedure begin_statement; extern;

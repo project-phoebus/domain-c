@@ -808,7 +808,13 @@ type
       15: (tr_x4: array [1..5] of integer32;        { +4: the phase,
                                                       ..., the size }
            tr_rlen: 0..32767;                       { +24 }
-           tr_x26: array [13..17] of integer;       { +26 }
+           tr_w26: 0..65535;                        { +26: the second
+                                                      class; a bit
+                                                      field's offset }
+           tr_w28: 0..65535;                        { +28: the condition
+                                                      code; a bit
+                                                      field's width }
+           tr_x30: array [15..17] of integer;       { +30 }
            tr_op: il_$top_t;                        { +36 }
            tr_count: integer;                       { +38 }
            tr_opnd: array [1..64] of il_$node_ptr_t);  { +40 }
@@ -848,7 +854,12 @@ type
         il_$aop_t; g_opt.ins.pas's asg_op, list_tree's st_aop).  The
         original's field is op (commit_top_node's message
         'node^.assign_node.op <> pack_aop'). }
-      21: (asg_x4: array [1..18] of integer32;      { +4 }
+      21: (asg_x4: array [1..12] of integer32;      { +4 }
+           asg_x52: integer;                        { +52 }
+           asg_w54: 0..65535;                       { +54: a bit field's
+                                                      offset }
+           asg_w56: 0..65535;                       { +56: and its width }
+           asg_x58: array [29..37] of integer;      { +58 }
            asg_op: il_$aop_t);                      { +76 }
       9: (xp: array [1..94] of il_$node_ptr_t);     { +4 }
       10: (xp2_pad: integer;                        { +4 }

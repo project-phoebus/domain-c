@@ -156,6 +156,10 @@ function dbl_to_real(
     line: integer): real; options(val_param); extern;
 
 type
+  { A data register's number (dump_expr_bit_field's, written unsigned:
+    16#0A68, 0x0BD60C). }
+  ob_reg_num_t = 0..65535;
+
   { Opcode ranges tested with in_range (`subi.l #304,D0; cmpi.l #5,D0;
     bhi').  The names are ours. }
   ops_224_229_t = 224..229;
@@ -1311,23 +1315,23 @@ var
 begin
   prtcatc(s, '{');
   if p^.kind = assign_node then begin
-    if (p^.xw[27] >= 8) and then (p^.xw[27] + p^.xw[28] <= 16) and then
+    if (p^.asg_w54 >= 8) and then (p^.asg_w54 + p^.asg_w56 <= 16) and then
         (size <> 1) then
-      off := p^.xw[27] - 8
+      off := p^.asg_w54 - 8
     else
-      off := p^.xw[27];
+      off := p^.asg_w54;
     prtint(s, off, 5, false);
     prtcatc(s, ':');
-    prtint(s, p^.xw[28], 5, false);
+    prtint(s, p^.asg_w56, 5, false);
   end
   else if p^.kind = gen_tree_node then begin
-    if (p^.xw[13] >= 8) and then (p^.xw[13] + p^.xw[14] <= 16) then
-      off := p^.xw[13] - 8
+    if (p^.tr_w26 >= 8) and then (p^.tr_w26 + p^.tr_w28 <= 16) then
+      off := p^.tr_w26 - 8
     else
-      off := p^.xw[13];
+      off := p^.tr_w26;
     prtint(s, off, 5, false);
     prtcatc(s, ':');
-    prtint(s, p^.xw[14], 5, false);
+    prtint(s, p^.tr_w28, 5, false);
   end
   else begin
     prtint(s, p^.xl[2], 5, false);
@@ -1355,7 +1359,7 @@ begin
   prtcatc(s, '{');
   if mode <> 14 then begin
     k := p^.xp[11];
-    if (k^.int_value >= 8) and then (p^.xw[14] + k^.int_value <= 16) then
+    if (k^.int_value >= 8) and then (p^.tr_w28 + k^.int_value <= 16) then
       off := k^.xw[5] - 8
     else
       off := k^.xw[5];
@@ -1366,7 +1370,7 @@ begin
     prtint(s, reg, 1, true);
   end;
   prtcatc(s, ':');
-  prtint(s, p^.xw[14], 5, false);
+  prtint(s, p^.tr_w28, 5, false);
   prtcatc(s, '}');
 end;
 
@@ -1385,21 +1389,21 @@ var
   off: integer;
 begin
   if p^.kind = assign_node then begin
-    if (p^.xw[27] >= 8) and then (p^.xw[27] + p^.xw[28] <= 16) and then
+    if (p^.asg_w54 >= 8) and then (p^.asg_w54 + p^.asg_w56 <= 16) and then
         (size <> 1) then
-      off := p^.xw[27] - 8
+      off := p^.asg_w54 - 8
     else
-      off := p^.xw[27];
+      off := p^.asg_w54;
     writeln('                field  offset = ', off);
-    write('                field  width  = ', p^.xw[28]);
+    write('                field  width  = ', p^.asg_w56);
   end
   else if p^.kind = gen_tree_node then begin
-    if (p^.xw[13] >= 8) and then (p^.xw[13] + p^.xw[14] <= 16) then
-      off := p^.xw[13] - 8
+    if (p^.tr_w26 >= 8) and then (p^.tr_w26 + p^.tr_w28 <= 16) then
+      off := p^.tr_w26 - 8
     else
-      off := p^.xw[13];
+      off := p^.tr_w26;
     writeln('                field offset  = ', off);
-    write('                field  width  = ', p^.xw[14]);
+    write('                field  width  = ', p^.tr_w28);
   end
   else begin
     writeln('                field offset = ', p^.xl[2]);
@@ -1410,7 +1414,7 @@ end;
 
 procedure dump_expr_bit_field(
     in p: il_$node_ptr_t;
-    in reg: integer;
+    in reg: ob_reg_num_t;
     in mode: integer);
 var
   off: integer;
@@ -1418,7 +1422,7 @@ var
 begin
   if mode <> 14 then begin
     k := p^.xp[11];
-    if (k^.int_value >= 8) and then (p^.xw[14] + k^.int_value <= 16) then
+    if (k^.int_value >= 8) and then (p^.tr_w28 + k^.int_value <= 16) then
       off := k^.xw[5] - 8
     else
       off := k^.xw[5];
@@ -1427,7 +1431,7 @@ begin
   else
     write('                field offset in register D', reg:1);
   writeln;
-  write('                field  width  = ', p^.xw[14]);
+  write('                field  width  = ', p^.tr_w28);
   writeln;
 end;
 
@@ -3364,11 +3368,11 @@ var
               off := c^.ads2.f3 + 32
             else begin
               off := saved^.xp[11]^.xw[5];
-              if (off >= 8) and then (saved^.xw[14] + off <= 16) then
+              if (off >= 8) and then (saved^.tr_w28 + off <= 16) then
                 off := off - 8;
             end;
-            if saved^.xw[14] <> 32 then
-              w := lshft(c^.ads2.f2, 12) + lshft(off, 6) + saved^.xw[14]
+            if saved^.tr_w28 <> 32 then
+              w := lshft(c^.ads2.f2, 12) + lshft(off, 6) + saved^.tr_w28
             else
               w := lshft(c^.ads2.f2, 12) + lshft(off, 6);
           end;
