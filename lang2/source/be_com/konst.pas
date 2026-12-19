@@ -247,10 +247,14 @@ var
   slot: ^ko_dd_ptr_t;
 begin
   case kind of
-    0:
-      goto 40;
-    1:
-      goto 30;
+    5: begin
+      enter_dd_in_hash_table := ko_top;
+      return;
+      end;
+    4:
+      goto 10;
+    3:
+      goto 20;
     2:
       if dd.known = 0 then begin
         kind := 1;
@@ -272,14 +276,10 @@ begin
         kind := 3;
         goto 20;
       end;
-    3:
-      goto 20;
-    4:
-      goto 10;
-    5: begin
-      enter_dd_in_hash_table := ko_top;
-      return;
-      end;
+    1:
+      goto 30;
+    0:
+      goto 40;
     otherwise
   end;
   goto 50;
@@ -406,20 +406,6 @@ begin
   if ord(b^.k.kind) < k then
     k := ord(b^.k.kind);
   case k of
-    1: begin
-      dd.lo := 16#80000000;
-      dd.hi := 16#7FFFFFFF;
-      dd.value := 0;
-      dd.known := 0;
-      end;
-    2: begin
-      dd.lo := 16#80000000;
-      dd.hi := 16#7FFFFFFF;
-      x := xor(a^.value, b^.value);
-      goto 20;
-      end;
-    3:
-      goto 10;
     4:
       if a^.lo = b^.lo then begin
         dd.lo := a^.lo;
@@ -430,6 +416,20 @@ begin
       else begin
         k := 3;
         goto 10;
+      end;
+    3:
+      goto 10;
+    2: begin
+      dd.lo := 16#80000000;
+      dd.hi := 16#7FFFFFFF;
+      x := xor(a^.value, b^.value);
+      goto 20;
+      end;
+    1: begin
+      dd.lo := 16#80000000;
+      dd.hi := 16#7FFFFFFF;
+      dd.value := 0;
+      dd.known := 0;
       end;
     otherwise
   end;
@@ -727,10 +727,10 @@ var
 begin
   case op^.h.kind of
     operand$ip_reg, operand$fp_reg, operand$fp_reg_pair,
-    operand$ip_reg_physical, operand$fp_reg_physical,
-    operand$fp_reg_pair_physical, operand$ip_condition_codes,
-    operand$fp_condition_codes, operand$argument_block_memory,
-    operand$inscrutable_memory, operand$well_behaved_memory: begin
+        operand$ip_reg_physical, operand$fp_reg_physical,
+        operand$fp_reg_pair_physical, operand$ip_condition_codes,
+        operand$fp_condition_codes, operand$argument_block_memory,
+        operand$inscrutable_memory, operand$well_behaved_memory: begin
       lts := ko_lts_ptr_t(op^.lts);
       if lts^.rrp * [rrp$modify, rrp$write] <> [] then
         dd := lts^.definition_descriptor
@@ -742,18 +742,18 @@ begin
         dd := ko_top;
       end;
     operand$ip_reg_like, operand$fp_reg_like, operand$fp_reg_pair_like,
-    operand$case_jump_base:
+        operand$case_jump_base:
       dd := ko_lts_ptr_t(op^.lts)^.definition_descriptor;
-    operand$displacement_routine, operand$displacement_arg_block,
-    operand$displacement_stack_frame, operand$displacement_literal_pool,
-    operand$displacement_XSB_base, operand$bind_time_immediate:
-      dd := ko_bottom;
     operand$immediate:
       dd := dd_for_constant(op^.value);
-    operand$none, operand$forward_label_reference,
-    operand$flow_graph_edge, operand$symbol_definition,
-    operand$label_reference, operand$join_birthpoint_inputs,
-    operand$exception_information, operand$spare_2:
+    operand$displacement_routine, operand$displacement_arg_block,
+        operand$displacement_stack_frame, operand$displacement_literal_pool,
+        operand$displacement_XSB_base, operand$bind_time_immediate:
+      dd := ko_bottom;
+    operand$none, operand$forward_label_reference, operand$flow_graph_edge,
+        operand$symbol_definition, operand$label_reference,
+        operand$join_birthpoint_inputs, operand$exception_information,
+        operand$spare_2:
       bug_check('KONST_\DD_FROM_OPERAND -- illegal operand kind%$');
     otherwise
       bug_check('KONST_\DD_FROM_OPERAND -- unrecognized operand kind%$');
@@ -827,8 +827,8 @@ begin
   case off of
     0: v := w0;
     4: v := w1;
-    8: v := w2;
     12: v := w3;
+    8: v := w2;
     otherwise begin
       dd_literal_pool_reference := ko_bottom;
       return;

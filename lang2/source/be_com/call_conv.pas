@@ -426,20 +426,36 @@ begin
       get_proto := cc_blk_ptr_t(t)^.params;
     cc_func_returning_type:
       get_proto := c_parlist_ptr_t(t^.xp[3]);
-    ptr_type, record_type: begin
+    ptr_type: begin
       t := t^.xp[1];
       goto 10;
     end;
-    type_name, disp_node, var_name: begin
+    type_name: begin
       t := t^.xp[7];
       goto 10;
     end;
-    field_name, param_name: begin
+    record_type: begin
+      t := t^.xp[1];
+      goto 10;
+    end;
+    field_name: begin
       t := t^.xp[4];
       goto 10;
     end;
     ptr_node: begin
       t := t^.xp[6];
+      goto 10;
+    end;
+    disp_node: begin
+      t := t^.xp[7];
+      goto 10;
+    end;
+    var_name: begin
+      t := t^.xp[7];
+      goto 10;
+    end;
+    param_name: begin
+      t := t^.xp[4];
       goto 10;
     end;
     addr_con:

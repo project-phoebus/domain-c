@@ -5786,10 +5786,10 @@ begin
           value, op, kind);
       a^.mv.kind := kind;
       case kind of
-        0: a^.mv.ptr := nil;
         1: a^.mv.ptr := lr;
-        2: a^.mv.ptr := op;
         3: a^.mv.value := value;
+        2: a^.mv.ptr := op;
+        0: a^.mv.ptr := nil;
         otherwise
       end;
       iv_utils_$delete_expression(e);

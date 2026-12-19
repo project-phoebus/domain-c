@@ -3045,7 +3045,9 @@ begin
   if n = nil then
     cgerr_no_source(9, 0);
   case mode of
-    2, 1, 0:
+    2, 0:
+      p := s;
+    1:
       p := s;
     3: begin
       p := s^.next;
@@ -4246,7 +4248,12 @@ var
         end;
         new_postorder_node_list_entry(cnt, t);
       end;
-      disp_node, sym_disp_node: begin
+      disp_node: begin
+        add_interior_node_to_postorder_node_list(t^.xp[6]);
+        note_variable_use(t^.xp[7], opt_4009c[om_stmt_num]^.vset);
+        new_postorder_node_list_entry(cnt, t);
+      end;
+      sym_disp_node: begin
         add_interior_node_to_postorder_node_list(t^.xp[6]);
         note_variable_use(t^.xp[7], opt_4009c[om_stmt_num]^.vset);
         new_postorder_node_list_entry(cnt, t);

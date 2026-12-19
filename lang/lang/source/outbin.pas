@@ -1657,8 +1657,7 @@ var
   t: codegen_$uads_t;
 begin
   case u.f1 of
-    0: prtcats(s, 'EMPTY_ADS', 9);
-    1: prtcats(s, regs[u.f2], 2);
+    13: prtcats(s, fp_names[u.f2], 3);
     2: begin
       if u.x = 0 then begin
         if (u.y > 32767) or else (u.y < -32768) then
@@ -1692,6 +1691,13 @@ begin
         prtcatc(s, '+');
         prtint(s, u.y, 5, true);
       end;
+    end;
+    12, 16: begin
+      prtobj(s, il_$node_ptr_t(u.x));
+      if u.f6 <> 2 then
+        prtcats(s, '.W', 2)
+      else
+        prtcats(s, '.L', 2);
     end;
     4, 6: begin
       if u.x <> 0 then begin
@@ -1736,24 +1742,18 @@ begin
       prtcats(s, regs[u.f2], 2);
       prtcatc(s, ')');
     end;
+    0: prtcats(s, 'EMPTY_ADS', 9);
     10: prtcats(s, 'SR', 2);
     11: begin
       fpa_reg := u.y;
       prtcats(s, fpa_ops[fpa_reg], 6);
     end;
-    12, 16: begin
-      prtobj(s, il_$node_ptr_t(u.x));
-      if u.f6 <> 2 then
-        prtcats(s, '.W', 2)
-      else
-        prtcats(s, '.L', 2);
-    end;
-    13: prtcats(s, fp_names[u.f2], 3);
     14: begin
       prtcats(s, regs[u.f3], 2);
       prtcatc(s, ':');
       prtcats(s, regs[u.f2], 2);
     end;
+    1: prtcats(s, regs[u.f2], 2);
     15: prtobj(s, il_$node_ptr_t(u.x));
     otherwise
       prtcats(s, 'UNRECOGNIZED_ADS', 16);
@@ -2212,8 +2212,8 @@ begin
         w := w + 2048;
       w := w + gen_ea_bits(c^.ads2);
     end;
-    dest1_sz_instyp, i_instyp, dest1_instyp, logicize_instyp,
-        moverm_instyp, case_instyp:
+    dest1_sz_instyp, i_instyp, dest1_instyp, logicize_instyp, moverm_instyp,
+        case_instyp:
       w := w + gen_ea_bits(c^.ads2);
     movemr_instyp:
       w := w + (gen_ea_bits(c^.ads1) + 1024);
@@ -2225,12 +2225,12 @@ begin
       w := fpa_opword[c^.op];
     dbcc_instyp:
       w := w + c^.ads1.f2;
-    tern_32u_instyp:
-      w := w + (lshft(c^.ads2.f2, 9) + c^.ads1.f2);
     tern_src_ext_instyp:
       w := gen_ea_bits(c^.ads1) - 1024;   { 16#FC00 }
     tern_reg_reg_instyp:
       w := -1024;
+    tern_32u_instyp:
+      w := w + (lshft(c^.ads2.f2, 9) + c^.ads1.f2);
     m68881_src_ext_instyp, m881_movemr_instyp:
       w := gen_ea_bits(c^.ads1) - 3584;   { 16#F200 }
     m68881_reg_reg_instyp, m68881_tst_reg_instyp, m68881_i_instyp:
@@ -2241,8 +2241,7 @@ begin
       w := gen_ea_bits(c^.ads2) - 3520;   { 16#F240 }
     fpa_reg_reg_instyp:
       w := w + gen_ea_bits(c^.ads2);
-    fpa_load_instyp, fpa_store_instyp, fpa_mem_2reg_instyp,
-        fpa_cmp_instyp: begin
+    fpa_load_instyp, fpa_store_instyp, fpa_mem_2reg_instyp, fpa_cmp_instyp: begin
       dst := gen_ea_bits(c^.ads2);
       w := w + (gen_ea_bits(c^.ads1) + (lshft(dst & 7, 9) +
           lshft(dst & 56, 3)));

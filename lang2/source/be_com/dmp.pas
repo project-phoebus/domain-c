@@ -1121,6 +1121,11 @@ begin
       vfmt_$write('[%$');
     vfmt_$write(' ]%$');
     case op^.kind of
+      23:
+        vfmt_$write('  (#%SLD / #x%8ZLH /%WF)%$', op^.value, op^.value,
+                    op^.value);
+      16:
+        vfmt_$write('  (L$%WD)%$', op^.edge^.target^.w8);
       1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 17: begin
         if op^.last_use then
           vfmt_$write(' last_use%$');
@@ -1143,8 +1148,6 @@ begin
         print_register_if_assigned(lr);
         vfmt_$write(')%$');
       end;
-      16:
-        vfmt_$write('  (L$%WD)%$', op^.edge^.target^.w8);
       18, 19, 20, 21: begin
         if op^.kind = 21 then
           vfmt_$write('  (literal%$')
@@ -1161,9 +1164,6 @@ begin
           vfmt_$write(', bytes= %LD%$', integer32(op^.bytes));
         vfmt_$write(')%$');
       end;
-      23:
-        vfmt_$write('  (#%SLD / #x%8ZLH /%WF)%$', op^.value, op^.value,
-                    op^.value);
       27:
         print_jbi_list(op^.link);
       28:
@@ -1428,49 +1428,18 @@ begin
       c := ' ';
     vfmt_$write('%m1a%m1za%$', operand_letter[operand$t(op^.kind)], c);
     case op^.kind of
-      1, 2, 3, 7, 8, 9, 10, 11:
-        if at_backend_phase >= phase$post then
-          vfmt_$write('reg  = %M4A%$',
-                      dmp_$three_char_lr_name_from_lr(op^.lts^.lr))
-        else begin
-          lts := op^.lts;
-          hi := ' ';
-          r := lts^.refs;
-          lo := 'a';
-          while r <> opnd_ptr_t(op) do begin
-            if r = nil then begin
-              hi := '?';
-              lo := hi;
-              goto 7;
-            end;
-            lo := succ(lo);
-            if lo = '{' then begin
-              lo := 'a';
-              if hi = ' ' then
-                hi := lo
-              else
-                hi := succ(hi);
-            end;
-            r := r^.link;
-          end;
-        7:
-          vfmt_$write('(%M4A.%2ZLD%M1ZA%M1ZA)%$',
-                      dmp_$three_char_lr_name_from_lr(op^.lts^.lr),
-                      integer32(lts^.f2.num), hi, lo);
-        end;
-      12, 17:
-        vfmt_$write('reg  = %M4A%$',
-                    dmp_$three_char_lr_name_from_lr(op^.lts^.lr));
-      13:
-        vfmt_$write('reg  = %M4A%$',
-                    dmp_$three_char_lr_name_from_lr(op^.lts^.lr));
-      14:
-        vfmt_$write('pair = %M4A%$',
-                    dmp_$three_char_lr_name_from_lr(op^.lts^.lr));
-      15:
-        vfmt_$write('?UNRESOLVED%$');
+      23: begin
+        if (op^.value <> 0) and then (op^.w10 = 0) then
+          vfmt_$write('#x%8ZLH%$', op^.value)
+        else
+          vfmt_$write('#%9JSLD%$', op^.value);
+        if instruction_attributes[instr^.opc].nresults >= k then
+          sym := op^.link;
+      end;
       16:
         vfmt_$write('BB#%3ZWD    %$', op^.edge^.target^.num);
+      15:
+        vfmt_$write('?UNRESOLVED%$');
       18, 19, 20: begin
         dmp_line.length := 0;
         for v := 1 to 256 do
@@ -1548,14 +1517,45 @@ begin
           off := op^.value;
         end;
       end;
-      23: begin
-        if (op^.value <> 0) and then (op^.w10 = 0) then
-          vfmt_$write('#x%8ZLH%$', op^.value)
-        else
-          vfmt_$write('#%9JSLD%$', op^.value);
-        if instruction_attributes[instr^.opc].nresults >= k then
-          sym := op^.link;
-      end;
+      12, 17:
+        vfmt_$write('reg  = %M4A%$',
+                    dmp_$three_char_lr_name_from_lr(op^.lts^.lr));
+      13:
+        vfmt_$write('reg  = %M4A%$',
+                    dmp_$three_char_lr_name_from_lr(op^.lts^.lr));
+      14:
+        vfmt_$write('pair = %M4A%$',
+                    dmp_$three_char_lr_name_from_lr(op^.lts^.lr));
+      1, 2, 3, 7, 8, 9, 10, 11:
+        if at_backend_phase >= phase$post then
+          vfmt_$write('reg  = %M4A%$',
+                      dmp_$three_char_lr_name_from_lr(op^.lts^.lr))
+        else begin
+          lts := op^.lts;
+          hi := ' ';
+          r := lts^.refs;
+          lo := 'a';
+          while r <> opnd_ptr_t(op) do begin
+            if r = nil then begin
+              hi := '?';
+              lo := hi;
+              goto 7;
+            end;
+            lo := succ(lo);
+            if lo = '{' then begin
+              lo := 'a';
+              if hi = ' ' then
+                hi := lo
+              else
+                hi := succ(hi);
+            end;
+            r := r^.link;
+          end;
+        7:
+          vfmt_$write('(%M4A.%2ZLD%M1ZA%M1ZA)%$',
+                      dmp_$three_char_lr_name_from_lr(op^.lts^.lr),
+                      integer32(lts^.f2.num), hi, lo);
+        end;
       25: begin
         dmp_line.length := 0;
         for v := 1 to 256 do
@@ -1784,10 +1784,10 @@ begin
       end;
       if k <> nil then begin
         case ord(k^.kind) of
-          1: vfmt_$write('%/    SYMBOLIC:%$');
-          2: vfmt_$write('%/    B_K/B_T: %$');
-          3: vfmt_$write('%/    CS RANGE:%$');
           4: vfmt_$write('%/    CONSTANT:%$');
+          3: vfmt_$write('%/    CS RANGE:%$');
+          2: vfmt_$write('%/    B_K/B_T: %$');
+          1: vfmt_$write('%/    SYMBOLIC:%$');
           otherwise
             goto 5;
         end;

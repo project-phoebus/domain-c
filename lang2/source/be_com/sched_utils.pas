@@ -156,11 +156,11 @@ function sched_utils_$kodiak_delay(
 begin
   if instruction_attributes[opc].class in su_fp_ops then
     case opc of
+      185: d := 8;                      { divd }
       179: d := 9;                      { divi }
-      180: d := 8;                      { sqrts }
       182: d := 4;                      { divs }
       183: d := 15;                     { sqrtd }
-      185: d := 8;                      { divd }
+      180: d := 8;                      { sqrts }
       otherwise
         d := 0;
     end;

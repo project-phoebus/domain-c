@@ -1408,10 +1408,10 @@ begin
   while (token_kind = ctk_le) or else (token_kind = ctk_lt) or else
         (token_kind = ctk_gt) or else (token_kind = ctk_ge) do begin
     case token_kind of
-      ctk_le: op := 2;
+      ctk_gt: op := 5;
       ctk_lt: op := 4;
       ctk_ge: op := 3;
-      ctk_gt: op := 5;
+      ctk_le: op := 2;
     end;
     name.id := lex_token;
     name.line := lex_line;

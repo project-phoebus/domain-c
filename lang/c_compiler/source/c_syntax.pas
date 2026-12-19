@@ -4080,15 +4080,15 @@ begin
   case t^.kind of
     blk_end_node:
       ;
+    cbranch_node: begin
+      cc_walk_it(t^.xp[12], walker, pre);
+      cc_walk_it(t^.xp[14], walker, pre);
+    end;
     return_node, block_entry_node, nlbranch_node, branch_node:
       cc_walk_it(t^.xp[12], walker, pre);
     label_node, assign_node: begin
       cc_walk_it(t^.xp[16], walker, pre);
       cc_walk_it(t^.xp[17], walker, pre);
-    end;
-    cbranch_node: begin
-      cc_walk_it(t^.xp[12], walker, pre);
-      cc_walk_it(t^.xp[14], walker, pre);
     end;
     eval_node:
       for i := 1 to c_top_ptr_t(t)^.eval_count do
@@ -4140,14 +4140,14 @@ begin
         else
           for i := 1 to count do
             cc_walk_it(opnd[i], walker, pre);
-    ptr_node, disp_node, sym_disp_node: begin
-      cc_walk_it(t^.xp[6], walker, pre);
-      cc_walk_it(t^.xp[7], walker, pre);
-    end;
     dindex_node: begin
       cc_walk_it(t^.xp[6], walker, pre);
       cc_walk_it(t^.xp[7], walker, pre);
       cc_walk_it(t^.xp[9], walker, pre);
+    end;
+    ptr_node, disp_node, sym_disp_node: begin
+      cc_walk_it(t^.xp[6], walker, pre);
+      cc_walk_it(t^.xp[7], walker, pre);
     end;
     pf_call: begin
       cc_walk_it(t^.xp[4], walker, pre);

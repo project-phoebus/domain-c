@@ -919,18 +919,20 @@ var
         else
           put_name(p^.xp[1]);
         case p^.vr_vat of
-          static_vat: begin
-            s := p^.xp[5]^.xp[48];
-            map^.n_scnum := s^.xw[23];
-            map^.n_value := map^.n_value + p^.xl[14] - s^.xl[4];
-            map^.n_sclass := chr(3);
-          end;
           xstatic_vat: begin
             s := p^.xp[5]^.xp[48];
             map^.n_scnum := s^.xw[23];
             map^.n_value := map^.n_value + p^.xl[14] + s^.xl[5] - s^.xl[4];
             map^.n_sclass := chr(3);
           end;
+          static_vat: begin
+            s := p^.xp[5]^.xp[48];
+            map^.n_scnum := s^.xw[23];
+            map^.n_value := map^.n_value + p^.xl[14] - s^.xl[4];
+            map^.n_sclass := chr(3);
+          end;
+          sect_vat:
+            map^.n_scnum := p^.xp[20]^.xw[17];
           extern_vat: begin
             map^.n_scnum := 0;
             if var_$bss in p^.vr_attr then begin
@@ -946,8 +948,6 @@ var
             else
               map^.n_value := map^.n_value + p^.xl[14] + s^.xl[5] - s^.xl[4];
           end;
-          sect_vat:
-            map^.n_scnum := p^.xp[20]^.xw[17];
           otherwise
             ;
         end;

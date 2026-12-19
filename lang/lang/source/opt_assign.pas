@@ -122,8 +122,6 @@ begin
   shift := (ssize - tsize - off) * 8;
   v := rshft(v, shift);
   case t^.asg_op of
-    scalar_aop:
-      v := w;
     add_to_aop:
       v := v + w;
     sub_from_aop:
@@ -147,10 +145,12 @@ begin
                        pos), pos);
       v := (v & ~m) ! (lshft(w, pos) & full & m);
     end;
-    not_to_aop:
-      v := ~v;
+    scalar_aop:
+      v := w;
     neg_to_aop:
       v := -v;
+    not_to_aop:
+      v := ~v;
     otherwise
       cgerr_no_source(28, integer32(strtk('unknown aop in merge_assignments', 32)));
   end;

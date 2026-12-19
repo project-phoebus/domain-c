@@ -1454,6 +1454,12 @@ begin
                 k := 3;
           end;
           case k of
+            4: begin
+              il_114 := il_114 - v^.var_offset;
+              v^.var_vat := vat_extdef;
+              v^.var_flags := v^.var_flags - [16];
+              v^.var_offset := 0;
+            end;
             1: begin
               il_144 := il_144 + 1;
               v^.var_vat := vat_sect;
@@ -1467,12 +1473,6 @@ begin
             3: begin
               il_144 := il_144 + 1;
               alloc_bss(s);
-            end;
-            4: begin
-              il_114 := il_114 - v^.var_offset;
-              v^.var_vat := vat_extdef;
-              v^.var_flags := v^.var_flags - [16];
-              v^.var_offset := 0;
             end;
             otherwise
               ;

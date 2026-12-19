@@ -601,8 +601,6 @@ begin
         case n^.vr_vat of
           based_vat:
             ok := false;
-          local_vat:
-            d.class := alias_never_invalidated;
           dynm_vat: begin
             if alias_bits_t(n^.xl[8]) * [0, 8, 12] <> [] then
               d.class := alias_dynamic
@@ -612,6 +610,8 @@ begin
           end;
           extern_vat, externdef_vat, xextrndef_vat, absolute_vat:
             d.class := alias_external;
+          local_vat:
+            d.class := alias_never_invalidated;
           param_vat:
             d.class := alias_dynamic_param_ptr;
           sect_vat: begin

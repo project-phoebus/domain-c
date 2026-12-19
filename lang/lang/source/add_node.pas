@@ -1909,12 +1909,12 @@ begin { add_tn }
       c := c + 1;
     if (c <> 0) and then (c <> 4) then begin
       case c of
-        5, 1: cexs_stack[r].node := y^.opnd[1];
         6, 2: cexs_stack[l].node := x^.opnd[1];
         7, 3: begin
           cexs_stack[l].node := x^.opnd[1];
           cexs_stack[r].node := y^.opnd[1];
         end;
+        5, 1: cexs_stack[r].node := y^.opnd[1];
         otherwise ;
       end;
       case c of

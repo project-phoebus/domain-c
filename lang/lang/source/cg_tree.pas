@@ -2069,26 +2069,26 @@ var
     begin
       case how of
         0: ;
-        1:
-          emit(29, 2, a, cg_null_ads, 0);
         2:
           if n^.desc.rlen = rlen_long then begin
             anyconst(65535, 4, c);
             emit(3, 4, a, c, 0);
           end;
-        3:
-          if n^.desc.rlen = rlen_long then
-            emit(30, 4, a, cg_null_ads, 0);
         4: begin
           if n^.desc.rlen >= rlen_long then
             emit(3, 2, a, cg_zero_ads, 0);
           emit(29, 2, a, cg_null_ads, 0);
         end;
+        1:
+          emit(29, 2, a, cg_null_ads, 0);
         5: begin
           emit(29, 2, a, cg_null_ads, 0);
           if n^.desc.rlen = rlen_long then
             emit(30, 4, a, cg_null_ads, 0);
         end;
+        3:
+          if n^.desc.rlen = rlen_long then
+            emit(30, 4, a, cg_null_ads, 0);
         otherwise ;
       end;
     end;

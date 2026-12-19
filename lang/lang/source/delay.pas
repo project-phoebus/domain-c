@@ -476,15 +476,16 @@ begin { delay_$divide_attributes }
     if not narrow then begin
       if (desc.w6 = 4) and then (lsize < 4) then
         case dd of
-          0, 2: begin
+          2, 0: begin
             dd := 4;
             goto 10;
           end;
-          1, 3: begin
+          3, 1: begin
             dd := 5;
             goto 10;
           end;
-          4, 5: bug_check('delay_$divide_attributes: bad table lookup%$');
+          4: bug_check('delay_$divide_attributes: bad table lookup%$');
+          5: bug_check('delay_$divide_attributes: bad table lookup%$');
           otherwise ;
         end;
       if (desc.w8 = 4) and then (rsize < 4) then

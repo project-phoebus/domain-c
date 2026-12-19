@@ -1500,16 +1500,6 @@ var
       sym := get_reloc_symndx(t, sym);
     value := offset + p^.xl[3];
     case ord(p^.xc[20]) of
-      1: begin
-        t := p^.xp[2];
-        value := value + t^.xl[5] - t^.xl[4];
-        v := value;
-        if direct then
-          off := uobj_direct_index + uobj_direct_base
-        else
-          off := uobj_obj_pos + data_count + 10;
-        store_fixup_info(p^.xp[2], off, v);
-      end;
       2: begin
         t := p^.xp[2];
         if (t^.kind = var_name) and then (t^.vr_vat = externdef_vat) then begin
@@ -1537,6 +1527,25 @@ var
             off := uobj_obj_pos + data_count + 10;
           store_fixup_info(t^.xp[20], off, v);
         end;
+      end;
+      1: begin
+        t := p^.xp[2];
+        value := value + t^.xl[5] - t^.xl[4];
+        v := value;
+        if direct then
+          off := uobj_direct_index + uobj_direct_base
+        else
+          off := uobj_obj_pos + data_count + 10;
+        store_fixup_info(p^.xp[2], off, v);
+      end;
+      10: begin
+        value := value - p^.xp[2]^.xl[4];
+        v := value;
+        if direct then
+          off := uobj_direct_index + uobj_direct_base
+        else
+          off := uobj_obj_pos + data_count + 10;
+        store_fixup_info(p^.xp[2], off, v);
       end;
       3: begin
         v := value;
@@ -1641,15 +1650,6 @@ var
       8: begin
         emit_32(0);
         return;
-      end;
-      10: begin
-        value := value - p^.xp[2]^.xl[4];
-        v := value;
-        if direct then
-          off := uobj_direct_index + uobj_direct_base
-        else
-          off := uobj_obj_pos + data_count + 10;
-        store_fixup_info(p^.xp[2], off, v);
       end;
       11: begin
         t := p^.xp[2];

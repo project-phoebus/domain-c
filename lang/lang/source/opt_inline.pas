@@ -593,30 +593,6 @@ begin
       end;
       fortran_symbol:
         case ord(n^.xc[10]) & 15 of
-          1, 8: begin
-            d.size := 1;
-            d.rlen := rlen_byte;
-          end;
-          2, 9: begin
-            d.size := 2;
-            d.rlen := rlen_word;
-          end;
-          3, 10: begin
-            d.size := 4;
-            d.rlen := rlen_long;
-          end;
-          4: begin
-            d.size := 4;
-            d.rlen := rlen_r4;
-          end;
-          5: begin
-            d.size := 8;
-            d.rlen := rlen_r8;
-          end;
-          6: begin
-            d.size := 8;
-            d.rlen := rlen_c8;
-          end;
           7: begin
             d.rlen := rlen_byte;
             if ord(n^.xc[10]) >= 128 then
@@ -629,6 +605,30 @@ begin
           11: begin
             d.size := 4;
             d.rlen := rlen_addr;
+          end;
+          2, 9: begin
+            d.size := 2;
+            d.rlen := rlen_word;
+          end;
+          3, 10: begin
+            d.size := 4;
+            d.rlen := rlen_long;
+          end;
+          1, 8: begin
+            d.size := 1;
+            d.rlen := rlen_byte;
+          end;
+          4: begin
+            d.size := 4;
+            d.rlen := rlen_r4;
+          end;
+          5: begin
+            d.size := 8;
+            d.rlen := rlen_r8;
+          end;
+          6: begin
+            d.size := 8;
+            d.rlen := rlen_c8;
           end;
           13: begin
             d.size := 16;
@@ -667,23 +667,17 @@ begin
           if d.rlen = rlen_agg then
             d.rlen := rlen_r8;
       end;
-      ptr_node, dindex_node, disp_node, sym_disp_node:
+      ptr_node:
+        next := n^.xp[7];
+      dindex_node:
+        next := n^.xp[7];
+      disp_node:
+        next := n^.xp[7];
+      sym_disp_node:
         next := n^.xp[7];
       cs_node: begin
         d.size := n^.xw[15];
         d.rlen := rlen_byte;
-      end;
-      blogical_ob, binteger_ob, char_ob: begin
-        d.size := 1;
-        d.rlen := rlen_byte;
-      end;
-      slogical_ob, sinteger_ob: begin
-        d.size := 2;
-        d.rlen := rlen_word;
-      end;
-      llogical_ob, linteger_ob: begin
-        d.size := 4;
-        d.rlen := rlen_long;
       end;
       integer_ob:
         if cargs_$options.i_star_2 then begin
@@ -694,6 +688,18 @@ begin
           d.size := 4;
           d.rlen := rlen_long;
         end;
+      slogical_ob, sinteger_ob: begin
+        d.size := 2;
+        d.rlen := rlen_word;
+      end;
+      llogical_ob, linteger_ob: begin
+        d.size := 4;
+        d.rlen := rlen_long;
+      end;
+      blogical_ob, binteger_ob, char_ob: begin
+        d.size := 1;
+        d.rlen := rlen_byte;
+      end;
       real_ob: begin
         d.size := 4;
         d.rlen := rlen_r4;

@@ -570,8 +570,21 @@ begin
   else
     attr.bits := attr.bits + [code];
   case code of
-    0:
-      volatile_check;
+    11:
+      attr.size := value;
+    13:
+      if 12 in attr.bits then
+        error1(cerr_code_map[66], lex_line,
+            idntk(id_ob, 'Alignment', 9))
+      else
+        attr.bits := attr.bits + [12];
+    12:
+      if value > 10 then begin
+        error1(cerr_code_map[67], lex_line, smcontk(integer_ob, 10));
+        attr.align := 10;
+      end
+      else
+        attr.align := value;
     5, 8, 9:
       attr.value := value;
     6: begin
@@ -583,21 +596,8 @@ begin
       attr.value_hi := rshft(value, 16);
       attr.value_lo := value;
     end;
-    11:
-      attr.size := value;
-    12:
-      if value > 10 then begin
-        error1(cerr_code_map[67], lex_line, smcontk(integer_ob, 10));
-        attr.align := 10;
-      end
-      else
-        attr.align := value;
-    13:
-      if 12 in attr.bits then
-        error1(cerr_code_map[66], lex_line,
-            idntk(id_ob, 'Alignment', 9))
-      else
-        attr.bits := attr.bits + [12];
+    0:
+      volatile_check;
     otherwise
       ;
   end;
@@ -659,8 +659,8 @@ begin
       param_name:
         case node^.xw[22] of
           0, 2: mask := [1, 3..5, 8..10, 14..17];
-          1: mask := [1, 5, 6, 8..10, 14..17];
           3, 4: mask := [1, 5, 8..10, 14..17];
+          1: mask := [1, 5, 6, 8..10, 14..17];
         end;
       ptr_type, offset_type:
         mask := [5..10, 14..17];

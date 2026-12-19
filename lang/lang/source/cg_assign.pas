@@ -208,7 +208,12 @@ begin
       case n^.kind of
         cse_parent_ob:
           r := target(n^.xp[1]);
-        pf_call, cc_call:
+        pf_call:
+          if target(n^.xp[4]) then
+            n^.xw[3] := n^.xw[3] ! 16#4000
+          else
+            r := false;
+        cc_call:
           if target(n^.xp[4]) then
             n^.xw[3] := n^.xw[3] ! 16#4000
           else
@@ -1316,18 +1321,10 @@ memory:
     purge_fp;
   rlen := s.desc.rlen;
   case s.asnop of
-    0, 2:
+    0:
       goto generic;
-    1:
-      if (s.right = s.left) and (rlen = rlen_word) then begin
-        address(s.left, 0, opa);
-        shift(opa, rlen, 1, 1);
-        invalidate(opa, rlen);
-        goto done;
-      end
-      else
-        goto generic;
-
+    2:
+      goto generic;
     { Constant masks: and, or, exclusive or. }
     3: begin
       if not (s.right^.kind in [blogical_ob..char_ob, char16_ob,
@@ -1600,6 +1597,18 @@ memory:
         goto done;
       end;
 
+    1:
+      if (s.right = s.left) and (rlen = rlen_word) then begin
+        address(s.left, 0, opa);
+        shift(opa, rlen, 1, 1);
+        invalidate(opa, rlen);
+        goto done;
+      end
+      else
+        goto generic;
+
+    25:
+      agg_len_assign_proc(s);
     { Aggregates, sets, bit fields, the floating operators. }
     6:
       if (cg_fp_count <> 0) and then (s.desc.size = 8) then begin
@@ -1613,8 +1622,6 @@ memory:
       set_aops(s);
     10, 12:
       pack_assign_proc(s);
-    11:
-      goto floating;
     21, 19: begin
       if (cargs_$options.cpu * [2, 4] <> []) and then
           ((rlen = rlen_r4) or else (rlen = rlen_r8)) and then (cg_fp_count <> 0) then
@@ -1661,16 +1668,16 @@ memory:
       invalidate(opb, delay_378[rlen]);
       goto done;
     end;
-    25:
-      agg_len_assign_proc(s);
-    27:
-      cbuiltin_strcat(il_$node_ptr_t(addr(s)));
+    11:
+      goto floating;
     28:
       cbuiltin_strcpy(il_$node_ptr_t(addr(s)));
-    29:
-      cbuiltin_strncat(il_$node_ptr_t(addr(s)));
     30:
       cbuiltin_strncpy(il_$node_ptr_t(addr(s)));
+    27:
+      cbuiltin_strcat(il_$node_ptr_t(addr(s)));
+    29:
+      cbuiltin_strncat(il_$node_ptr_t(addr(s)));
     otherwise ;
   end;
   return;

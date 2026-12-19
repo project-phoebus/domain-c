@@ -314,15 +314,15 @@ begin
     return;
   s := size;
   case s of
-    1, 2, 4:
-      if r in [8..15] then
-        s := 5
-      else if not (r in [0..7]) then
-        return;
     5:
       if r in [0..7] then
         s := 4
       else if not (r in [8..15]) then
+        return;
+    1, 2, 4:
+      if r in [8..15] then
+        s := 5
+      else if not (r in [0..7]) then
         return;
     6:
       if not (r in [0..7, 16..23]) then
@@ -1708,8 +1708,8 @@ begin
     release(t);
     get_temp_register(m, 5, a);
     case m^.kind of
-      sinteger_ob, usinteger_ob: emit(22, 2, a, t, 0);
       integer_ob, linteger_ob, uinteger_ob, ulinteger_ob: emit(22, 4, a, t, 0);
+      sinteger_ob, usinteger_ob: emit(22, 2, a, t, 0);
       otherwise
         emit(22, 1, a, t, 0);
     end;

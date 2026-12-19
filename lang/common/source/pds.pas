@@ -1654,7 +1654,37 @@ begin
   if r = nil then
     bug_check('\\PDS_\GET_NAME_P -- rec_p is NIL.%$');
   case r^.kind of
-    0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17:
+    0, 1:
+      get_name_p := r^.name;
+    2:
+      get_name_p := r^.name;
+    3:
+      get_name_p := r^.name;
+    4:
+      get_name_p := r^.name;
+    5:
+      get_name_p := r^.name;
+    6:
+      get_name_p := r^.name;
+    7, 8:
+      get_name_p := r^.name;
+    9:
+      get_name_p := r^.name;
+    10:
+      get_name_p := r^.name;
+    11:
+      get_name_p := r^.name;
+    12:
+      get_name_p := r^.name;
+    13:
+      get_name_p := r^.name;
+    14:
+      get_name_p := r^.name;
+    15:
+      get_name_p := r^.name;
+    16:
+      get_name_p := r^.name;
+    17:
       get_name_p := r^.name;
     18, 19, 20, 21, 22:
       get_name_p := nil;
@@ -2103,8 +2133,6 @@ var
   i: 0..65535;
 begin
   case r^.kind of
-    0, 1, 2, 3, 4, 9, 10, 11, 12, 13, 14, 15, 16:
-      add_string(b, r^.name);
     implicit_enum_kind: begin
       add_string(b, r^.name);
       for i := 1 to r^.enum_nelements do
@@ -2125,6 +2153,8 @@ begin
       for i := 1 to r^.rec_nfields do
         add_string(b, r^.fields[i]^.name);
     end;
+    0, 1, 2, 3, 4, 9, 10, 11, 12, 13, 14, 15, 16:
+      add_string(b, r^.name);
     signature_kind: begin
       add_string(b, r^.name);
       if r^.sig_result <> nil then
@@ -3091,7 +3121,7 @@ begin
     bug_check('\\PDS_\ADD_REFERENCES -- record has not yet been written.%$');
   d := r^.dst;
   case r^.kind of
-    pointer_kind, alias_kind, file_kind: begin
+    pointer_kind: begin
       d^.name := make_name_ref(r, r^.name);
       d^.src_loc.file_index := r^.src_loc^.file_index;
       d^.src_loc.line := r^.src_loc^.line;
@@ -3139,6 +3169,12 @@ begin
         d^.sig_args[i].var_ref := make_rec_ref(r, r^.args[i]^.var_rec);
         d^.sig_args[i].attrs := get_arg_attrs(r^.args[i]^.attrs);
       end;
+    end;
+    alias_kind: begin
+      d^.name := make_name_ref(r, r^.name);
+      d^.src_loc.file_index := r^.src_loc^.file_index;
+      d^.src_loc.line := r^.src_loc^.line;
+      d^.type_ref := make_type_ref(r, r^.type_p);
     end;
     incl_start_scope_kind: begin
       if r^.root = nil then
@@ -3189,6 +3225,12 @@ begin
       d^.set_type_ref := make_type_ref(r, r^.type_p);
       d^.set_nelements := r^.set_nelements;
       d^.set_size := r^.set_size;
+    end;
+    file_kind: begin
+      d^.name := make_name_ref(r, r^.name);
+      d^.src_loc.file_index := r^.src_loc^.file_index;
+      d^.src_loc.line := r^.src_loc^.line;
+      d^.type_ref := make_type_ref(r, r^.type_p);
     end;
     offset_kind: begin
       d^.name := make_name_ref(r, r^.name);
@@ -3742,9 +3784,37 @@ procedure pool_local_file_table_entries(
 begin
   if cargs_$options.cd then
     case r^.kind of
-      variable_kind, label_kind, entry_kind:
+      0:
+        add_local_file_entry(b, r, r^.src_loc);
+      variable_kind:
         add_local_file_entry(b, r, r^.obj_src_loc);
-      0, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 17:
+      13:
+        add_local_file_entry(b, r, r^.src_loc);
+      label_kind:
+        add_local_file_entry(b, r, r^.obj_src_loc);
+      17:
+        add_local_file_entry(b, r, r^.src_loc);
+      11:
+        add_local_file_entry(b, r, r^.src_loc);
+      entry_kind:
+        add_local_file_entry(b, r, r^.obj_src_loc);
+      7, 8:
+        add_local_file_entry(b, r, r^.src_loc);
+      4:
+        add_local_file_entry(b, r, r^.src_loc);
+      9:
+        add_local_file_entry(b, r, r^.src_loc);
+      10:
+        add_local_file_entry(b, r, r^.src_loc);
+      2:
+        add_local_file_entry(b, r, r^.src_loc);
+      12:
+        add_local_file_entry(b, r, r^.src_loc);
+      5:
+        add_local_file_entry(b, r, r^.src_loc);
+      6:
+        add_local_file_entry(b, r, r^.src_loc);
+      3:
         add_local_file_entry(b, r, r^.src_loc);
       end_scope_kind, incl_start_scope_kind, incl_end_scope_kind:
         ;
@@ -3867,14 +3937,22 @@ begin
       order_this_rec(b, root, r^.type_p^.rec);
     file_kind:
       order_this_rec(b, root, r^.type_p^.rec);
-    offset_kind, array_kind, string_kind: begin
+    offset_kind: begin
+      order_this_rec(b, root, r^.type_p^.rec);
+      order_this_rec(b, root, r^.type2^.rec);
+    end;
+    array_kind: begin
+      order_this_rec(b, root, r^.type_p^.rec);
+      order_this_rec(b, root, r^.type2^.rec);
+    end;
+    string_kind: begin
       order_this_rec(b, root, r^.type_p^.rec);
       order_this_rec(b, root, r^.type2^.rec);
     end;
     subrange_kind:
       order_this_rec(b, root, r^.type_p^.rec);
     implicit_enum_kind, explicit_enum_kind, label_kind, end_scope_kind,
-    incl_start_scope_kind, incl_end_scope_kind:
+        incl_start_scope_kind, incl_end_scope_kind:
       ;
     otherwise
       bug_check('\\PDS_\ORDER_THIS_REC -- unknown rec type.%$');

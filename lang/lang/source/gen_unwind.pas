@@ -801,26 +801,6 @@ var
             ass_$precondition_fail(
                 'GEN_UNWIND_\WRITE_UNWIND_INFO_REC -- max offset exceeded%$');
         end;
-        11: begin
-          r := allocate(offset, 4);
-          r^.r11_aregs := rshft(integer(p^.scope.aregs), 2);
-          r^.r11_dregs := rshft(integer(p^.scope.dregs), 2);
-          r^.r11_fregs := rshft(integer(p^.scope.fregs), 2);
-          r^.r11_off := p^.scope.x8 div 4;
-          if (p^.scope.x8 & 3) <> 0 then
-            ass_$precondition_fail(
-                'GEN_UNWIND_\WRITE_UNWIND_INFO_REC -- saved_reg_off must be multiple of 4%$');
-        end;
-        12: begin
-          r := allocate(offset, 8);
-          r^.r12_aregs := p^.scope.aregs;
-          r^.r12_dregs := p^.scope.dregs;
-          r^.r12_fregs := p^.scope.fregs;
-          r^.r12_off := p^.scope.x8 div 4;
-          if (p^.scope.x8 & 3) <> 0 then
-            ass_$precondition_fail(
-                'GEN_UNWIND_\WRITE_UNWIND_INFO_REC -- saved_reg_off must be multiple of 4%$');
-        end;
         15, 16: begin
           r := allocate(offset, 4);
           contiguous := reg_mask_is_contiguous(
@@ -867,6 +847,26 @@ var
           r^.r19_w32 := p^.scope.pa_w32 div 4;
           if kind = 19 then
             r^.r19_frame := p^.scope.pa_frame_size div 16;
+        end;
+        12: begin
+          r := allocate(offset, 8);
+          r^.r12_aregs := p^.scope.aregs;
+          r^.r12_dregs := p^.scope.dregs;
+          r^.r12_fregs := p^.scope.fregs;
+          r^.r12_off := p^.scope.x8 div 4;
+          if (p^.scope.x8 & 3) <> 0 then
+            ass_$precondition_fail(
+                'GEN_UNWIND_\WRITE_UNWIND_INFO_REC -- saved_reg_off must be multiple of 4%$');
+        end;
+        11: begin
+          r := allocate(offset, 4);
+          r^.r11_aregs := rshft(integer(p^.scope.aregs), 2);
+          r^.r11_dregs := rshft(integer(p^.scope.dregs), 2);
+          r^.r11_fregs := rshft(integer(p^.scope.fregs), 2);
+          r^.r11_off := p^.scope.x8 div 4;
+          if (p^.scope.x8 & 3) <> 0 then
+            ass_$precondition_fail(
+                'GEN_UNWIND_\WRITE_UNWIND_INFO_REC -- saved_reg_off must be multiple of 4%$');
         end;
         otherwise
           ass_$precondition_fail(

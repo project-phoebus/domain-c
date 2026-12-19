@@ -554,6 +554,40 @@ begin
                       sym_disp_node] then
     il_180^.xw[136] := il_180^.xw[136] + 1;
   case n^.kind of
+    block_entry_node:
+      ref_stmt := n^.xp[12];
+    blk_end_node:
+      ref_stmt := n^.xp[12]^.xp[2];
+    nlbranch_node:
+      build_call_graph_walk_il(n^.xp[12]);
+    cbranch_node:
+      build_call_graph_walk_il(n^.xp[14]);
+    raise_exception:
+      build_call_graph_walk_il(n^.xp[12]);
+    release_dynamic_space:
+      build_call_graph_walk_il(n^.xp[12]);
+    return_node:
+      build_call_graph_walk_il(n^.xp[12]);
+    eval_node:
+      for i := n^.xw[25] downto 1 do
+        build_call_graph_walk_il(n^.xp[i + 12]);
+    assign_node: begin
+      build_call_graph_walk_il(n^.xp[16]);
+      build_call_graph_walk_il(n^.xp[17]);
+      build_call_graph_walk_il(n^.xp[18]);
+    end;
+    insert_bit_field: begin
+      build_call_graph_walk_il(n^.xp[16]);
+      build_call_graph_walk_il(n^.xp[17]);
+      build_call_graph_walk_il(n^.xp[18]);
+    end;
+    bit_field_assign: begin
+      build_call_graph_walk_il(n^.xp[12]);
+      build_call_graph_walk_il(n^.xp[13]);
+      build_call_graph_walk_il(n^.xp[14]);
+      build_call_graph_walk_il(n^.xp[15]);
+      build_call_graph_walk_il(n^.xp[16]);
+    end;
     tree_node, gen_tree_node, cmp_tree_node: begin
       if (n^.tr_op = func_call_top) or else (n^.tr_op = call_top) then
         first := 2
@@ -570,56 +604,39 @@ begin
       if first = 2 then
         analyze_call_site_for_call_graph(t);
     end;
-    eval_node:
-      for i := n^.xw[25] downto 1 do
-        build_call_graph_walk_il(n^.xp[i + 12]);
-    assign_node, insert_bit_field: begin
-      build_call_graph_walk_il(n^.xp[16]);
-      build_call_graph_walk_il(n^.xp[17]);
-      build_call_graph_walk_il(n^.xp[18]);
-    end;
-    cbranch_node:
-      build_call_graph_walk_il(n^.xp[14]);
-    dindex_node: begin
-      build_call_graph_walk_il(n^.xp[6]);
-      build_call_graph_walk_il(n^.xp[9]);
-    end;
-    ptr_node, disp_node, sym_disp_node:
-      build_call_graph_walk_il(n^.xp[6]);
-    block_entry_node:
-      ref_stmt := n^.xp[12];
-    blk_end_node:
-      ref_stmt := n^.xp[12]^.xp[2];
-    nlbranch_node, return_node, raise_exception, release_dynamic_space:
-      build_call_graph_walk_il(n^.xp[12]);
-    addr_con:
-      if il_$nibble_t(ord(n^.xc[20])) in [4, 5, 6, 9] then
-        if is_routine_reference_addr_con(n) then
-          build_call_graph_walk_block(n^.xp[2]);
     cs_node: begin
       build_call_graph_walk_il(n^.xp[5]);
       build_call_graph_walk_il(n^.xp[6]);
     end;
+    cc_call:
+      build_call_graph_walk_il(n^.xp[4]);
+    pf_call:
+      build_call_graph_walk_il(n^.xp[4]);
+    isc_fetch, isc_convert, isc_share:
+      build_call_graph_walk_il(n^.xp[1]);
+    sym_disp_node:
+      build_call_graph_walk_il(n^.xp[6]);
+    disp_node:
+      build_call_graph_walk_il(n^.xp[6]);
+    ptr_node:
+      build_call_graph_walk_il(n^.xp[6]);
+    dindex_node: begin
+      build_call_graph_walk_il(n^.xp[6]);
+      build_call_graph_walk_il(n^.xp[9]);
+    end;
+    reloc_absolute_addr_con:
+      if il_$nibble_t(n^.xw[10]) in [4, 5, 6, 9] then
+        if is_routine_reference_addr_con(n) then
+          build_call_graph_walk_block(n^.xp[3]);
+    addr_con:
+      if il_$nibble_t(ord(n^.xc[20])) in [4, 5, 6, 9] then
+        if is_routine_reference_addr_con(n) then
+          build_call_graph_walk_block(n^.xp[2]);
     cs_temp: begin
       if n^.xp[2] = nil then
         bug_check('\\runbackend\build_call_graph_walk_il -- cs_temp has NIL .cs_temp.bp%$');
       if n^.xw[11] = 0 then
         bug_check('\\runbackend\build_call_graph_walk_il -- cs_temp has 0 .cs_temp.size%$');
-    end;
-    cc_call, pf_call:
-      build_call_graph_walk_il(n^.xp[4]);
-    reloc_absolute_addr_con:
-      if il_$nibble_t(n^.xw[10]) in [4, 5, 6, 9] then
-        if is_routine_reference_addr_con(n) then
-          build_call_graph_walk_block(n^.xp[3]);
-    isc_fetch, isc_convert, isc_share:
-      build_call_graph_walk_il(n^.xp[1]);
-    bit_field_assign: begin
-      build_call_graph_walk_il(n^.xp[12]);
-      build_call_graph_walk_il(n^.xp[13]);
-      build_call_graph_walk_il(n^.xp[14]);
-      build_call_graph_walk_il(n^.xp[15]);
-      build_call_graph_walk_il(n^.xp[16]);
     end;
     var_name: begin
       if n^.xp[5] = nil then
@@ -854,6 +871,45 @@ begin
     if t^.xw[10] <> 0 then
       last_line := t^.xw[10];
   case t^.kind of
+    nlbranch_node:
+      normalize_il(t^.xp[12], fold);
+    cbranch_node:
+      normalize_il(t^.xp[14], fold);
+    raise_exception:
+      normalize_il(t^.xp[12], fold);
+    release_dynamic_space:
+      normalize_il(t^.xp[12], fold);
+    return_node:
+      normalize_il(t^.xp[12], fold);
+    eval_node:
+      for i := t^.xw[25] downto 1 do
+        normalize_il(t^.xp[i + 12], fold);
+    assign_node: begin
+      if not (8 in cargs_$options.opt_on) then
+        if phase_atm in getphase(t^.xp[16]) then begin
+          q := t^.xp[17];
+          commit_top_$convert_aops_to__aop_to_mem(t);
+          if t^.xp[17] <> q then begin
+            tmp := q;
+            normalize_il(tmp, fold);
+          end;
+        end;
+      normalize_il(t^.xp[16], fold);
+      normalize_il(t^.xp[17], fold);
+      normalize_il(t^.xp[18], fold);
+    end;
+    insert_bit_field: begin
+      normalize_il(t^.xp[16], fold);
+      normalize_il(t^.xp[17], fold);
+      normalize_il(t^.xp[18], fold);
+    end;
+    bit_field_assign: begin
+      normalize_il(t^.xp[12], fold);
+      normalize_il(t^.xp[13], fold);
+      normalize_il(t^.xp[14], fold);
+      normalize_il(t^.xp[15], fold);
+      normalize_il(t^.xp[16], fold);
+    end;
     tree_node, gen_tree_node, cmp_tree_node: begin
       t^.xw[8] := 0;
       for i := t^.xw[19] downto 1 do
@@ -875,69 +931,16 @@ begin
         end;
       end;
     end;
-    eval_node:
-      for i := t^.xw[25] downto 1 do
-        normalize_il(t^.xp[i + 12], fold);
-    assign_node: begin
-      if not (8 in cargs_$options.opt_on) then
-        if phase_atm in getphase(t^.xp[16]) then begin
-          q := t^.xp[17];
-          commit_top_$convert_aops_to__aop_to_mem(t);
-          if t^.xp[17] <> q then begin
-            tmp := q;
-            normalize_il(tmp, fold);
-          end;
-        end;
-      normalize_il(t^.xp[16], fold);
-      normalize_il(t^.xp[17], fold);
-      normalize_il(t^.xp[18], fold);
-    end;
-    cbranch_node:
-      normalize_il(t^.xp[14], fold);
-    dindex_node: begin
-      t^.xw[8] := 0;
-      normalize_il(t^.xp[6], fold);
-      normalize_il(t^.xp[9], fold);
-    end;
-    ptr_node: begin
-      t^.xw[8] := 0;
-      normalize_il(t^.xp[6], fold);
-    end;
-    disp_node: begin
-      t^.xw[8] := 0;
-      normalize_il(t^.xp[6], fold);
-      d := t^.xp[6];
-      if d^.kind = disp_node then begin
-        t^.xl[8] := t^.xl[8] + d^.xl[8];
-        t^.xl[1] := t^.xl[1] ! (d^.xl[1] & 16#19001F);
-        t^.xp[6] := d^.xp[6];
-        if t^.xp[7] = d then
-          t^.xp[7] := d^.xp[6];
-        if t^.xp[7] = nil then
-          t^.xp[7] := d^.xp[7];
-      end;
-      if fold then
-        if assert_is_useless_disp(t) then
-          t := t^.xp[6];
-    end;
-    nlbranch_node, return_node, raise_exception, release_dynamic_space:
-      normalize_il(t^.xp[12], fold);
     cs_node: begin
       t^.xw[8] := 0;
       normalize_il(t^.xp[5], fold);
       normalize_il(t^.xp[6], fold);
     end;
-    cs_temp: begin
-      if t^.xp[2] = nil then
-        bug_check('\\runbackend\normalize_il -- cs_temp has NIL .cs_temp.bp%$');
-      if t^.xw[11] = 0 then
-        bug_check('\\runbackend\normalize_il -- cs_temp has 0 .cs_temp.size%$');
-    end;
-    cc_call, pf_call:
+    cc_call:
       normalize_il(t^.xp[4], fold);
-    cse_use_ob:
-      normalize_il(t^.xp[5], fold);
-    cse_parent_ob, isc_fetch, isc_convert, isc_share:
+    pf_call:
+      normalize_il(t^.xp[4], fold);
+    isc_fetch, isc_convert, isc_share:
       normalize_il(t^.xp[1], fold);
     sym_disp_node: begin
       t^.xw[8] := 0;
@@ -975,17 +978,41 @@ begin
             t := t^.xp[6];
       end;
     end;
-    insert_bit_field: begin
-      normalize_il(t^.xp[16], fold);
-      normalize_il(t^.xp[17], fold);
-      normalize_il(t^.xp[18], fold);
+    disp_node: begin
+      t^.xw[8] := 0;
+      normalize_il(t^.xp[6], fold);
+      d := t^.xp[6];
+      if d^.kind = disp_node then begin
+        t^.xl[8] := t^.xl[8] + d^.xl[8];
+        t^.xl[1] := t^.xl[1] ! (d^.xl[1] & 16#19001F);
+        t^.xp[6] := d^.xp[6];
+        if t^.xp[7] = d then
+          t^.xp[7] := d^.xp[6];
+        if t^.xp[7] = nil then
+          t^.xp[7] := d^.xp[7];
+      end;
+      if fold then
+        if assert_is_useless_disp(t) then
+          t := t^.xp[6];
     end;
-    bit_field_assign: begin
-      normalize_il(t^.xp[12], fold);
-      normalize_il(t^.xp[13], fold);
-      normalize_il(t^.xp[14], fold);
-      normalize_il(t^.xp[15], fold);
-      normalize_il(t^.xp[16], fold);
+    ptr_node: begin
+      t^.xw[8] := 0;
+      normalize_il(t^.xp[6], fold);
+    end;
+    dindex_node: begin
+      t^.xw[8] := 0;
+      normalize_il(t^.xp[6], fold);
+      normalize_il(t^.xp[9], fold);
+    end;
+    cse_parent_ob:
+      normalize_il(t^.xp[1], fold);
+    cse_use_ob:
+      normalize_il(t^.xp[5], fold);
+    cs_temp: begin
+      if t^.xp[2] = nil then
+        bug_check('\\runbackend\normalize_il -- cs_temp has NIL .cs_temp.bp%$');
+      if t^.xw[11] = 0 then
+        bug_check('\\runbackend\normalize_il -- cs_temp has 0 .cs_temp.size%$');
     end;
     var_name: begin
       if t^.xp[5] = nil then

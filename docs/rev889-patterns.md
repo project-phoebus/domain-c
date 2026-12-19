@@ -1614,3 +1614,13 @@ cc.m68k unless marked.
     is often kept (build_call_graph_walk_il 0x0B0FA6, 0x0B0FC6), and so
     are tails with a call inside (body_opr 0x04B8F0, 0x04B9B4).
     domain-pascal-acbl.
+216. **The arms of a `case' lie in the order the source has them.**  The
+    jump table, or the chain of `cmpi.w; beq', says which label goes to
+    which arm, and the arms' addresses their order.  Labels with the
+    same code in arms of their own were written so: rlen_code_from_type_node
+    (cc.a88k 0x214CCC) has one for each of 22 kinds, get_name_p
+    (cc.m68k 0x06CD08) sixteen `moveal (32,A2),A0; bra'.  706 cases of
+    the two images compared with ours: 550 were the same, 58 others
+    joined what the image splits, 91 differed only in order; 54 changed.
+    Not where the compiler merged the arms (item 215): the survivor's
+    address is not the place of the others (exitwalk, cc.m68k 0x0EA292).

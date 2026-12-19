@@ -3232,18 +3232,28 @@ var
   r: integer;
 begin
   case t^.kind of
-    array_type, file_type, offset_type, parray_type, set_type,
-        subr_type: r := rlen_code_from_type_node(t^.xp[1]);
+    array_type: r := rlen_code_from_type_node(t^.xp[1]);
     cc_func_returning_type: r := rlen_code_from_type_node(t^.xp[2]);
+    file_type: r := rlen_code_from_type_node(t^.xp[1]);
+    offset_type: r := rlen_code_from_type_node(t^.xp[1]);
     param_name: r := rlen_code_from_type_node(t^.xp[4]);
+    parray_type: r := rlen_code_from_type_node(t^.xp[1]);
+    set_type: r := rlen_code_from_type_node(t^.xp[1]);
+    subr_type: r := rlen_code_from_type_node(t^.xp[1]);
     type_name: r := rlen_code_from_type_node(t^.xp[7]);
-    bool_type, char_type: r := 1;
+    bool_type: r := 1;
+    char_type: r := 1;
     enum_type: r := 2;
     integer_type: r := 4;
-    ptr_type, univ_ptr_type: r := 5;
+    ptr_type: r := 5;
+    univ_ptr_type: r := 5;
     real_type: r := 7;
-    void_type, record_type, varying_type, char_string_con_type,
-        char_array_type, null_set_type: r := 0;
+    void_type: r := 0;
+    record_type: r := 0;
+    varying_type: r := 0;
+    char_string_con_type: r := 0;
+    char_array_type: r := 0;
+    null_set_type: r := 0;
     otherwise begin
       write('*******************************************************');
       writeln;
@@ -3355,9 +3365,18 @@ begin
     char_string_ob: p := (il_$node_ptr_t(n)^.str_len * 8) & 16#FFFF;
     rec_const_ob: p := n^.xl[2] * 8;
     set_con_ob: p := (il_$node_ptr_t(n)^.set_len * 8) & 16#FFFF;
-    binteger_ob, ubinteger_ob, blogical_ob, char_ob: p := 8;
-    sinteger_ob, usinteger_ob, slogical_ob: p := 16;
-    integer_ob, uinteger_ob, linteger_ob, ulinteger_ob, llogical_ob: p := 32;
+    binteger_ob: p := 8;
+    ubinteger_ob: p := 8;
+    blogical_ob: p := 8;
+    char_ob: p := 8;
+    sinteger_ob: p := 16;
+    usinteger_ob: p := 16;
+    slogical_ob: p := 16;
+    integer_ob: p := 32;
+    uinteger_ob: p := 32;
+    linteger_ob: p := 32;
+    ulinteger_ob: p := 32;
+    llogical_ob: p := 32;
     complex_ob: p := 64;
     dpcomplex_ob: p := 128;
     dpreal_ob: p := 64;

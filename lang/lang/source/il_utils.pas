@@ -301,7 +301,7 @@ begin
   p := t;
   while p <> nil do
     case p^.kind of
-      assign_node, insert_bit_field: begin
+      assign_node: begin
         il_utils_$adjust_uc(p^.xp[16], delta);
         il_utils_$adjust_uc(p^.xp[17], delta);
         il_utils_$adjust_uc(p^.xp[18], delta);
@@ -312,14 +312,30 @@ begin
           il_utils_$adjust_uc(p^.xp[12 + i], delta);
         return;
       end;
-      nlbranch_node, return_node, case_node_range_check,
-          case_node_no_range_check, raise_exception,
-          release_dynamic_space: begin
+      nlbranch_node: begin
         il_utils_$adjust_uc(p^.xp[12], delta);
         return;
       end;
       cbranch_node: begin
         il_utils_$adjust_uc(p^.xp[14], delta);
+        return;
+      end;
+      return_node: begin
+        il_utils_$adjust_uc(p^.xp[12], delta);
+        return;
+      end;
+      raise_exception: begin
+        il_utils_$adjust_uc(p^.xp[12], delta);
+        return;
+      end;
+      release_dynamic_space: begin
+        il_utils_$adjust_uc(p^.xp[12], delta);
+        return;
+      end;
+      insert_bit_field: begin
+        il_utils_$adjust_uc(p^.xp[16], delta);
+        il_utils_$adjust_uc(p^.xp[17], delta);
+        il_utils_$adjust_uc(p^.xp[18], delta);
         return;
       end;
       bit_field_assign: begin
@@ -328,6 +344,10 @@ begin
         il_utils_$adjust_uc(p^.xp[14], delta);
         il_utils_$adjust_uc(p^.xp[15], delta);
         il_utils_$adjust_uc(p^.xp[16], delta);
+        return;
+      end;
+      case_node_range_check, case_node_no_range_check: begin
+        il_utils_$adjust_uc(p^.xp[12], delta);
         return;
       end;
       tree_node, gen_tree_node, cmp_tree_node: begin
@@ -368,12 +388,16 @@ begin
           il_utils_$adjust_uc(p^.xp[9], delta);
         return;
       end;
-      pf_call, cc_call:
+      pf_call:
         p := p^.xp[4];
-      cse_parent_ob, isc_fetch, isc_convert, isc_share:
+      cc_call:
+        p := p^.xp[4];
+      cse_parent_ob:
         p := p^.xp[1];
       cse_use_ob:
         p := p^.xp[5];
+      isc_fetch, isc_convert, isc_share:
+        p := p^.xp[1];
       otherwise
         return;
     end;
@@ -569,7 +593,9 @@ var
           search_point(t, t^.xp[18]);
           search_point(t, t^.xp[16]);
         end;
-        return_node, use_def_ob:
+        return_node:
+          search_point(t, t^.xp[12]);
+        use_def_ob:
           search_point(t, t^.xp[12]);
         cmp_tree_node, tree_node:
           for i := 1 to t^.xw[19] do
@@ -584,7 +610,9 @@ var
           search_point(t, t^.xp[5]);
           search_point(t, t^.xp[6]);
         end;
-        pf_call, cc_call:
+        pf_call:
+          search_point(t, t^.xp[4]);
+        cc_call:
           search_point(t, t^.xp[4]);
         otherwise
       end;

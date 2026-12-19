@@ -1043,12 +1043,14 @@ begin
     r := true
   else if (a.f1 = b.f1) and (a.f5 = b.f5) and then (a.f1 < 16) then
     case a.f1 of
-      0, 10:
-        r := true;
       1, 8, 9, 13:
         r := a.f2 = b.f2;
       2:
         r := (a.f2 = b.f2) and (a.y = b.y);
+      12:
+        r := a.x = b.x;
+      15:
+        r := (a.y = b.y) and (a.x = b.x);
       3: begin
         na := il_$node_ptr_t(a.x);
         if na = il_$node_ptr_t(b.x) then
@@ -1073,12 +1075,10 @@ begin
         if (a.y <> 0) and then (b.y <> 0) then
           r := codegen_$cell_ptr_t(a.y)^.owner =
                codegen_$cell_ptr_t(b.y)^.owner;
-      12:
-        r := a.x = b.x;
+      0, 10:
+        r := true;
       14:
         r := (a.f2 = b.f2) and (a.f3 = b.f3);
-      15:
-        r := (a.y = b.y) and (a.x = b.x);
     end;
   sameaddr := r;
 end;
@@ -1941,14 +1941,6 @@ begin
         mask := mask & ~15;
         c := nxtcc(c);
       end;
-      2: begin
-        if (mask & ~2) = 0 then begin
-          r := false;
-          goto 9;
-        end;
-        mask := mask & ~2;
-        c := nxtcc(c);
-      end;
       3: begin
         if (mask & ~48) = 0 then begin
           r := false;
@@ -1960,6 +1952,14 @@ begin
       4: begin
         r := false;
         goto 9;
+      end;
+      2: begin
+        if (mask & ~2) = 0 then begin
+          r := false;
+          goto 9;
+        end;
+        mask := mask & ~2;
+        c := nxtcc(c);
       end;
       otherwise
         ;
@@ -2805,14 +2805,14 @@ begin
   z := (s & 2) <> 0;
   r := n;
   case c^.op of
-    140, 144: r := not z;
-    141, 145: r := z;
     142, 146: r := true;
     143, 147: r := false;
+    141, 145: r := z;
     148, 150: r := not n;
-    149, 151: r := n;
     152: r := not (n or z);
+    140, 144: r := not z;
     153: r := n or z;
+    149, 151: r := n;
     otherwise
       ;
   end;
@@ -4328,14 +4328,14 @@ begin
         if s1 = '+' then begin
           s1 := '-';
           case c^.op of
-            17: c^.op := 34;
-            18: c^.op := 35;
-            19: c^.op := 28;
-            20: c^.op := 29;
-            21: c^.op := 30;
             22: c^.op := 31;
             23: c^.op := 32;
             24: c^.op := 33;
+            19: c^.op := 28;
+            20: c^.op := 29;
+            21: c^.op := 30;
+            17: c^.op := 34;
+            18: c^.op := 35;
             otherwise
               ;
           end;
@@ -4343,12 +4343,12 @@ begin
         else begin
           s1 := '+';
           case c^.op of
-            28: c^.op := 19;
-            29: c^.op := 20;
-            30: c^.op := 21;
             31: c^.op := 22;
             32: c^.op := 23;
             33: c^.op := 24;
+            28: c^.op := 19;
+            29: c^.op := 20;
+            30: c^.op := 21;
             34: c^.op := 17;
             35: c^.op := 18;
             otherwise

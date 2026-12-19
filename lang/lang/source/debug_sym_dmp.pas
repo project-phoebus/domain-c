@@ -849,10 +849,24 @@ begin
   else begin
     failed := false;
     case v^.vr_vat of
+      externdef_vat: begin
+        force_add_string(strings_28, v^.xp[1]);
+        pds_$add_var_attr(v^.xp[16], 2);
+        pds_$add_var_attr(v^.xp[16], 4);
+        loc := loc_build__relative_loc(1, v^.xp[5]^.xp[48]^.xw[21],
+                                       v^.xl[14], nil);
+      end;
       static_vat: begin
         pds_$add_var_attr(v^.xp[16], 4);
         loc := loc_build__relative_loc(1, v^.xp[5]^.xp[48]^.xw[21],
                                        v^.xl[14], nil);
+      end;
+      sect_vat: begin
+        force_add_string(strings_28, v^.xp[1]);
+        pds_$add_var_attr(v^.xp[16], 2);
+        pds_$add_var_attr(v^.xp[16], 4);
+        loc := loc_build__relative_loc(1, v^.xp[20]^.xw[26], v^.xl[14],
+                                       nil);
       end;
       dynm_vat: begin
         flag := false;
@@ -882,26 +896,6 @@ begin
         else
           loc := loc_build__relative_loc(2, reg, v^.xl[14], nil);
       end;
-      extern_vat: begin
-        zero := 0;
-        pds_$add_var_attr(v^.xp[16], 4);
-        con := check_for_addr_con(8, v, zero, blk^.xp[48]);
-        if con = nil then begin
-          failed := true;
-          return;
-        end;
-        if (v^.xl[14] <> 0) and then (not (var_$bss in v^.vr_attr)) then
-          bug_check('\\DEBUG_SYM_DMP_\GET_MEMORY_LOC -- Compiler failure, bad address constant.%$');
-        loc := loc_build__relative_loc(1, blk^.xp[48]^.xw[21], con^.xl[4],
-                                       addr(indirect_cell), nil);
-      end;
-      externdef_vat: begin
-        force_add_string(strings_28, v^.xp[1]);
-        pds_$add_var_attr(v^.xp[16], 2);
-        pds_$add_var_attr(v^.xp[16], 4);
-        loc := loc_build__relative_loc(1, v^.xp[5]^.xp[48]^.xw[21],
-                                       v^.xl[14], nil);
-      end;
       param_vat: begin
         flag := false;
         if (target_properties.p_10 >= 1) and then
@@ -922,6 +916,33 @@ begin
           loc := loc_build__relative_loc(2, reg, v^.xl[14],
                                          addr(indirect_cell), nil);
       end;
+      extern_vat: begin
+        zero := 0;
+        pds_$add_var_attr(v^.xp[16], 4);
+        con := check_for_addr_con(8, v, zero, blk^.xp[48]);
+        if con = nil then begin
+          failed := true;
+          return;
+        end;
+        if (v^.xl[14] <> 0) and then (not (var_$bss in v^.vr_attr)) then
+          bug_check('\\DEBUG_SYM_DMP_\GET_MEMORY_LOC -- Compiler failure, bad address constant.%$');
+        loc := loc_build__relative_loc(1, blk^.xp[48]^.xw[21], con^.xl[4],
+                                       addr(indirect_cell), nil);
+      end;
+      xextrndef_vat: begin
+        force_add_string(strings_28, v^.xp[1]);
+        pds_$add_var_attr(v^.xp[16], 4);
+        pds_$add_var_attr(v^.xp[16], 2);
+        s := v^.xp[5]^.xp[48];
+        loc := loc_build__relative_loc(1, s^.xw[21], s^.xl[5] + v^.xl[14],
+                                       nil);
+      end;
+      xstatic_vat: begin
+        pds_$add_var_attr(v^.xp[16], 4);
+        s := v^.xp[5]^.xp[48];
+        loc := loc_build__relative_loc(1, s^.xw[21], s^.xl[5] + v^.xl[14],
+                                       nil);
+      end;
       xdynm_vat: begin
         if (target_properties.p_10 >= 1) and then
            (target_properties.p_10 <= 3) then begin
@@ -941,28 +962,7 @@ begin
                                          nil);
         end;
       end;
-      xstatic_vat: begin
-        pds_$add_var_attr(v^.xp[16], 4);
-        s := v^.xp[5]^.xp[48];
-        loc := loc_build__relative_loc(1, s^.xw[21], s^.xl[5] + v^.xl[14],
-                                       nil);
-      end;
-      xextrndef_vat: begin
-        force_add_string(strings_28, v^.xp[1]);
-        pds_$add_var_attr(v^.xp[16], 4);
-        pds_$add_var_attr(v^.xp[16], 2);
-        s := v^.xp[5]^.xp[48];
-        loc := loc_build__relative_loc(1, s^.xw[21], s^.xl[5] + v^.xl[14],
-                                       nil);
-      end;
       based_vat: loc := loc_build__relative_loc(4, 0, v^.xl[14], nil);
-      sect_vat: begin
-        force_add_string(strings_28, v^.xp[1]);
-        pds_$add_var_attr(v^.xp[16], 2);
-        pds_$add_var_attr(v^.xp[16], 4);
-        loc := loc_build__relative_loc(1, v^.xp[20]^.xw[26], v^.xl[14],
-                                       nil);
-      end;
       absolute_vat: begin
         if (v^.xw[21] & 16#400) <> 0 then begin
           reg := reg_translate_at(rshft(v^.xl[14] & 16#7FFF0000, 16),

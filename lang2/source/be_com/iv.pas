@@ -918,14 +918,14 @@ begin
   if e <> nil then
     if not e^.canonical then
       case e^.kind of
-        iv_neg:
-          e := canonicalize_neg_expression(e);
         iv_add:
           e := canonicalize_add_expression(e);
         iv_sub:
           e := canonicalize_sub_expression(e);
         iv_mul:
           e := canonicalize_mul_expression(e);
+        iv_neg:
+          e := canonicalize_neg_expression(e);
         iv_rsub:
           e := canonicalize_rsub_expression(e);
         otherwise

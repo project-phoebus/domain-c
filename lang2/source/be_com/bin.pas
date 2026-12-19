@@ -571,7 +571,11 @@ begin
           rv.r := r;
           bin_$put_long_to_pure_text(rv.l);
           end;
-        13, 14: begin
+        13: begin
+          bin_$put_long_to_pure_text(lit^.value);
+          bin_$put_long_to_pure_text(lit^.l12);
+          end;
+        14: begin
           bin_$put_long_to_pure_text(lit^.value);
           bin_$put_long_to_pure_text(lit^.l12);
           end;

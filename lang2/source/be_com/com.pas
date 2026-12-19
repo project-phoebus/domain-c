@@ -4225,9 +4225,13 @@ begin
           case kind of
             operand$none:
               ;
+            operand$ip_reg_like, operand$fp_reg_like,
+                operand$fp_reg_pair_like:
+              if a2^.lts <> a3^.lts then
+                goto 20;
             operand$ip_reg, operand$fp_reg, operand$fp_reg_pair,
-            operand$ip_condition_codes, operand$fp_condition_codes,
-            operand$inscrutable_memory, operand$well_behaved_memory:
+                operand$ip_condition_codes, operand$fp_condition_codes,
+                operand$inscrutable_memory, operand$well_behaved_memory:
               if a2^.h.read then begin
                 same := true;
                 if com_level >= 6 then begin
@@ -4302,22 +4306,6 @@ begin
                     or else (rrp$intend_to_modify in a2^.lts^.rrp) then
                   ok := false;
               end;
-            operand$ip_reg_like, operand$fp_reg_like, operand$fp_reg_pair_like:
-              if a2^.lts <> a3^.lts then
-                goto 20;
-            operand$displacement_routine, operand$displacement_arg_block,
-            operand$displacement_stack_frame, operand$displacement_XSB_base:
-              if (a2^.link <> a3^.link) or else (a2^.value <> a3^.value) then
-                goto 20;
-            operand$displacement_literal_pool: begin
-              if a2^.value <> a3^.value then
-                goto 20;
-              if (opnd_bytes_ptr_t(a2)^.b3 & 16#E0)
-                  <> (opnd_bytes_ptr_t(a3)^.b3 & 16#E0) then
-                goto 20;
-              if com_int_ptr_t(a2^.link)^ <> com_int_ptr_t(a3^.link)^ then
-                goto 20;
-            end;
             operand$immediate: begin
               if a2^.value <> a3^.value then
                 goto 20;
@@ -4332,6 +4320,20 @@ begin
                     if not lr^.f2.b3_1 then
                       ok := false;
                 end;
+            end;
+            operand$displacement_routine, operand$displacement_arg_block,
+                operand$displacement_stack_frame,
+                operand$displacement_XSB_base:
+              if (a2^.link <> a3^.link) or else (a2^.value <> a3^.value) then
+                goto 20;
+            operand$displacement_literal_pool: begin
+              if a2^.value <> a3^.value then
+                goto 20;
+              if (opnd_bytes_ptr_t(a2)^.b3 & 16#E0)
+                  <> (opnd_bytes_ptr_t(a3)^.b3 & 16#E0) then
+                goto 20;
+              if com_int_ptr_t(a2^.link)^ <> com_int_ptr_t(a3^.link)^ then
+                goto 20;
             end;
             otherwise
               goto 20;

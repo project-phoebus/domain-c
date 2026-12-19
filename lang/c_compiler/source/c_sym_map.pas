@@ -415,8 +415,8 @@ var
       prtobj(line, b^.xp[74]);
       prtcatc(line, ' ');
       case b^.kind of
-        program_blk: print_10('program', 7);
         module_blk: print_10('module', 6);
+        program_blk: print_10('program', 7);
         procedure_blk: print_10('procedure', 9);
         function_blk: print_10('function', 8);
       end;
@@ -460,17 +460,17 @@ var
   begin
     prtcats(line, ', vat=', 6);
     case vat of
-      vat_local: prtcats(line, 'local    ', 9);
-      vat_stat: prtcats(line, 'stat     ', 9);
-      vat_dynm: prtcats(line, 'dynm     ', 9);
+      vat_sect: prtcats(line, 'sect     ', 9);
       vat_ext: prtcats(line, 'ext      ', 9);
       vat_extdef: prtcats(line, 'extdef   ', 9);
-      vat_param: prtcats(line, 'param    ', 9);
-      vat_xdynm: prtcats(line, 'xdynm    ', 9);
-      vat_xstat: prtcats(line, 'xstat    ', 9);
       vat_xextdef: prtcats(line, 'xextdef  ', 9);
+      vat_stat: prtcats(line, 'stat     ', 9);
+      vat_xstat: prtcats(line, 'xstat    ', 9);
+      vat_dynm: prtcats(line, 'dynm     ', 9);
+      vat_xdynm: prtcats(line, 'xdynm    ', 9);
+      vat_local: prtcats(line, 'local    ', 9);
+      vat_param: prtcats(line, 'param    ', 9);
       vat_based: prtcats(line, 'based    ', 9);
-      vat_sect: prtcats(line, 'sect     ', 9);
       vat_abs: prtcats(line, 'abs      ', 9);
     end;
   end;
@@ -491,17 +491,17 @@ var
   begin
     prtcats(line, ', key=', 6);
     case key of
-      0: prtcats(line, 'xsb      ', 9);
-      1: prtcats(line, 'xdb      ', 9);
-      2: prtcats(line, 'ext      ', 9);
       3: prtcats(line, 'comm     ', 9);
+      2: prtcats(line, 'ext      ', 9);
+      10: prtcats(line, 'db       ', 9);
+      1: prtcats(line, 'xdb      ', 9);
+      0: prtcats(line, 'xsb      ', 9);
       4: prtcats(line, 'xproc_arg', 9);
       5: prtcats(line, 'lproc_arg', 9);
       6: prtcats(line, 'proc     ', 9);
+      9: prtcats(line, 'lproc    ', 9);
       7: prtcats(line, 'jmp      ', 9);
       8: prtcats(line, 'nil      ', 9);
-      9: prtcats(line, 'lproc    ', 9);
-      10: prtcats(line, 'db       ', 9);
       11: prtcats(line, 'str      ', 9);
     end;
   end;

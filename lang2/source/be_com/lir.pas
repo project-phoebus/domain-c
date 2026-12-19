@@ -1845,11 +1845,12 @@ begin
     5: goto 50;
     6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18: goto 10;
     19: goto 60;
+    26: goto 70;
     24: goto 71;
     25: goto 72;
-    26: goto 70;
     27, 28: goto 20;
-    20, 21, 22, 23: goto 75;
+    20: goto 75;
+    21, 22, 23: goto 75;
     otherwise goto 85;
   end;
 50:
