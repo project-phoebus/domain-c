@@ -2510,13 +2510,9 @@ begin
         b := i;
         discard(pass_bundle(b, cand_last, 2, addr(conf)));
         i := b;
-        if not (instruction_attributes[cand^.opc].class in post_shadow_ok) then
-          cand := nil
-        else if sw^.sw12 then
-          cand := nil
-        else if cand <> cand_last then
-          cand := nil
-        else if cand^.opc = ord(opc$nop) then
+        if not (instruction_attributes[cand^.opc].class in post_shadow_ok)
+            or else sw^.sw12 or else (cand <> cand_last)
+            or else (cand^.opc = ord(opc$nop)) then
           cand := nil;
       end
       else begin
@@ -3615,11 +3611,8 @@ begin
     trace_block_entry(bb);
     i := flush_labels(bb);
     get_safe_instr(i);
-    if bb^.preds = nil then
-      restart := true
-    else if bb^.preds^.next_pred <> nil then
-      restart := true
-    else if bb^.preds^.source <> bb^.next114 then
+    if (bb^.preds = nil) or else (bb^.preds^.next_pred <> nil)
+        or else (bb^.preds^.source <> bb^.next114) then
       restart := true;
     while i <> nil do begin
       trace_instruction(i);

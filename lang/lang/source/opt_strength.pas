@@ -2129,9 +2129,7 @@ begin
       if walkuses(n^.xp[6], r) or else walkuses(n^.xp[9], r) then
         found := true;
     cs_node:
-      if walkuses(n^.xp[5], r) then
-        found := true
-      else if walkuses(n^.xp[6], r) then
+      if walkuses(n^.xp[5], r) or else walkuses(n^.xp[6], r) then
         found := true;
     pf_call, cc_call:
       if walkuses(n^.xp[4], r) then

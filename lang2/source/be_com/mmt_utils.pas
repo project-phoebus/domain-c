@@ -285,16 +285,15 @@ end;
 function mmt_utils_$lr_is_for_memory(
     lr: lr_ptr_t): boolean;
 begin
-  if lr^.f2.physical_register or else ((lr^.rrp * [rrp$fp_reg, rrp$ip_reg]) <> []) then
-    mmt_utils_$lr_is_for_memory := false
-  else if lr^.ltss = nil then
-    mmt_utils_$lr_is_for_memory := true
-  else if lr^.ltss^.refs = nil then
-    mmt_utils_$lr_is_for_memory := true
-  else if lr^.ltss^.refs^.h.kind = operand$argument_block_memory then
-    mmt_utils_$lr_is_for_memory := false
+  if not lr^.f2.physical_register
+      and then ((lr^.rrp * [rrp$fp_reg, rrp$ip_reg]) = []) then
+    if (lr^.ltss = nil) or else (lr^.ltss^.refs = nil)
+        or else (lr^.ltss^.refs^.h.kind <> operand$argument_block_memory) then
+      mmt_utils_$lr_is_for_memory := true
+    else
+      mmt_utils_$lr_is_for_memory := false
   else
-    mmt_utils_$lr_is_for_memory := true;
+    mmt_utils_$lr_is_for_memory := false;
 end;
 
 { mmt_utils_$save_mmt_seq_instruction - an MMT_SEQ instruction kept for

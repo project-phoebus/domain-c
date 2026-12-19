@@ -166,10 +166,9 @@ begin
       n := rshft(ord(v^.xc[11]) & 16#F0, 4);
       if (v^.xp[8] <> nil) and then (n <> 5) then
         res := 7
-      else if (v^.xl[7] <> 0) or else (v^.xl2[14] <> 0) then
-        res := 7
-      else if v^.fs_attr * [var_$volatile, var_$address_exposed,
-                            var_$nooptimize] <> [] then
+      else if (v^.xl[7] <> 0) or else (v^.xl2[14] <> 0)
+          or else (v^.fs_attr * [var_$volatile, var_$address_exposed,
+            var_$nooptimize] <> []) then
         res := 7
       else if (n in [1, 3, 4, 7, 8, 10, 11]) and then
               (not blk^.blk_atts.never_entered_recursively) then

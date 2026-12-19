@@ -3302,9 +3302,7 @@ begin
         if other^.w56 > ra_unconstrained then
           if not other^.f2.physical_register then
             if not other^.f8.b10_5 then begin
-              if best = nil then
-                best := lr
-              else if best^.w56 > lr^.w56 then
+              if (best = nil) or else (best^.w56 > lr^.w56) then
                 best := lr;
               goto 10;
             end;
@@ -4132,10 +4130,10 @@ begin
     avail.lo := avail.lo + bit;
     used.lo := used.lo + bit;
     needed := ra_$extra_registers_needed(chrom, avail, used, ra_save_ip);
-    if lir_main_da4 or else rtn^.f226.contains_call or else
-       ((ord(ra_bytes_ptr_t(rtn^.node)^[378]) & 16) <> 0) then
-      rtn^.f226.needs_frame := true
-    else if ra_save_bytes + ra_save_ip + ra_rtn_ptr_t(rtn)^.frame_size > 24 then
+    if lir_main_da4 or else rtn^.f226.contains_call
+        or else ((ord(ra_bytes_ptr_t(rtn^.node)^[378]) & 16) <> 0)
+        or else (ra_save_bytes + ra_save_ip + ra_rtn_ptr_t(rtn)^.frame_size >
+          24) then
       rtn^.f226.needs_frame := true;
     if not rtn^.f226.save_rpc then
       avail.lo := avail.lo + [conv^.w14 & 31];

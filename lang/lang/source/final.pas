@@ -466,12 +466,10 @@ function dfetch(
 function assert_is_lea(
     c: codegen_$cell_ptr_t): boolean; options(val_param); internal;
 begin
-  if c = nil then
-    assert_is_lea := false
-  else if c^.kind <> a_instyp then
-    assert_is_lea := false
+  if (c <> nil) and then (c^.kind = a_instyp) then
+    assert_is_lea := c^.op = 12
   else
-    assert_is_lea := c^.op = 12;
+    assert_is_lea := false;
 end;
 
 { assert_modifies_object - c writes (its kind in a set of 0..63, its
@@ -797,9 +795,7 @@ end;
 function final_$sets_m881_codes_for_fp0(
     c: codegen_$cell_ptr_t): boolean; options(val_param); internal;
 begin
-  if c = nil then
-    final_$sets_m881_codes_for_fp0 := false
-  else if (c^.ads2.f1 = 13) and then (c^.ads2.f2 = 16) then
+  if (c <> nil) and then ((c^.ads2.f1 = 13) and then (c^.ads2.f2 = 16)) then
     final_$sets_m881_codes_for_fp0 := not (c^.op in [304..309])
   else
     final_$sets_m881_codes_for_fp0 := false;
@@ -815,9 +811,7 @@ end;
 function assert_is_fp040_libname(
     n: il_$node_ptr_t): boolean; options(val_param); internal;
 begin
-  if n = nil then
-    assert_is_fp040_libname := false
-  else if (n^.kind = lib_dsc) and then (n^.xw[4] > 7) then
+  if (n <> nil) and then ((n^.kind = lib_dsc) and then (n^.xw[4] > 7)) then
     assert_is_fp040_libname :=
         substr(fn_chars_ptr_t(addr(n^.xc[12]))^, 1, 7) = 'fp040_$'
   else
@@ -1167,27 +1161,22 @@ function final_$reg_is_killed(
     reg: cg_regnum_t): boolean; options(val_param); internal;
 var
   r: boolean;
-  n: il_$node_ptr_t;
 begin
-  if involves(c^.ads1, reg) and then (c^.ads1.f1 in [8, 9]) then
-    r := true
-  else if involves(c^.ads2, reg) and then (c^.ads2.f1 in [1, 8, 9, 14]) and then
-          ((c^.ads2.f1 <> 1) or else (c^.kind <> src2_sz_instyp) or
-           not in_range(ops_102_104_t(c^.op))) then
-    r := true
-  else begin
-    n := il_$node_ptr_t(c^.ads2.x);
-    if (c^.kind = moverm_instyp) and then ((c^.op = 207) or else (c^.op = 206)) and then
-       (c^.ads2.f1 = 3) and then (n^.kind = integer_ob) and then (reg in [0..15]) and then
-       odd(n^.int_value div fn_regmask[reg]) then
-      r := true
-    else if c^.kind = bsr_instyp then
-      r := true
-    else if (c^.kind = dest1_instyp) and then (c^.op = 119) then
-      r := true
-    else
-      r := false;
-  end;
+  r := (involves(c^.ads1, reg) and then (c^.ads1.f1 in [8, 9]))
+      or else
+       (involves(c^.ads2, reg) and then (c^.ads2.f1 in [1, 8, 9, 14])
+        and then ((c^.ads2.f1 <> 1) or else (c^.kind <> src2_sz_instyp)
+                  or not in_range(ops_102_104_t(c^.op))))
+      or else
+       ((c^.kind = moverm_instyp)
+        and then ((c^.op = 207) or else (c^.op = 206))
+        and then (c^.ads2.f1 = 3)
+        and then (il_$node_ptr_t(c^.ads2.x)^.kind = integer_ob)
+        and then (reg in [0..15])
+        and then odd(il_$node_ptr_t(c^.ads2.x)^.int_value
+                     div fn_regmask[reg]))
+      or else (c^.kind = bsr_instyp)
+      or else ((c^.kind = dest1_instyp) and then (c^.op = 119));
   final_$reg_is_killed := r;
 end;
 
@@ -1204,25 +1193,19 @@ function final_$fp_reg_is_killed(
     reg: cg_regnum_t): boolean; options(val_param); internal;
 var
   r: boolean;
-  n: il_$node_ptr_t;
 begin
   if not (reg in [16..23]) then
     r := false
-  else begin
-    n := il_$node_ptr_t(c^.ads2.x);
-    if involves(c^.ads2, reg) and then (c^.ads2.f1 = 13) then
-      r := true
-    else if ((c^.kind = m881_moverm_instyp) or else (c^.op in [358..363])) and then
-            (c^.ads2.f1 = 3) and then (n^.kind = integer_ob) and then
-            odd(n^.int_value div fn_regmask[reg]) then
-      r := true
-    else if c^.kind = bsr_instyp then
-      r := true
-    else if (c^.kind = dest1_instyp) and then (c^.op = 119) then
-      r := true
-    else
-      r := false;
-  end;
+  else
+    r := (involves(c^.ads2, reg) and then (c^.ads2.f1 = 13))
+        or else
+         (((c^.kind = m881_moverm_instyp) or else (c^.op in [358..363]))
+          and then (c^.ads2.f1 = 3)
+          and then (il_$node_ptr_t(c^.ads2.x)^.kind = integer_ob)
+          and then odd(il_$node_ptr_t(c^.ads2.x)^.int_value
+                       div fn_regmask[reg]))
+        or else (c^.kind = bsr_instyp)
+        or else ((c^.kind = dest1_instyp) and then (c^.op = 119));
   final_$fp_reg_is_killed := r;
 end;
 
@@ -3092,12 +3075,9 @@ begin
     if (k in [17, 18, 19, 23, 29]) and then
        (p^.op in [120..123, 134..139, 148..153, 162..167, 176..181, 192..197]) then
       done := true
-    else if k = def_lbl_instyp then
-      done := true
-    else if final_$is_call_or_branch(p) then
-      done := true
     else
-      done := assert_n_bit_is_modified(p);
+      done := (k = def_lbl_instyp) or else final_$is_call_or_branch(p)
+          or else assert_n_bit_is_modified(p);
     p := nxtlcc(p);
     if done then
       goto 1;
@@ -6097,16 +6077,16 @@ var
       while (oka or okb) and then (i <= 5) do begin
         p := nxtlcc(p);
         cells[i] := p;
-        if not (p^.kind in fn_fabs_a[i].kinds) then
-          oka := false
-        else if fn_fabs_a[i].check_op and then not (p^.op in fn_fabs_a[i].ops) then
+        if not (p^.kind in fn_fabs_a[i].kinds)
+            or else (fn_fabs_a[i].check_op
+            and then not (p^.op in fn_fabs_a[i].ops)) then
           oka := false
         else if fn_fabs_a[i].check_size then
           if final_$sizeof(p, 1) <> final_$sizeof(c, 1) then
             oka := false;
-        if not (p^.kind in fn_fabs_b[i].kinds) then
-          okb := false
-        else if fn_fabs_b[i].check_op and then not (p^.op in fn_fabs_b[i].ops) then
+        if not (p^.kind in fn_fabs_b[i].kinds)
+            or else (fn_fabs_b[i].check_op
+            and then not (p^.op in fn_fabs_b[i].ops)) then
           okb := false
         else if fn_fabs_b[i].check_size then
           if final_$sizeof(p, 1) <> final_$sizeof(c, 1) then

@@ -3157,9 +3157,8 @@ begin
         else begin
           if (n_out = 0) and then (t^.l24 <> 0) then
             v := iv_lts_ptr_t(t^.l24)^.ivar
-          else if t^.l24 = 0 then
-            v := nil
-          else if v <> iv_lts_ptr_t(t^.l24)^.ivar then
+          else if (t^.l24 = 0)
+              or else (v <> iv_lts_ptr_t(t^.l24)^.ivar) then
             v := nil;
           last := t;
           n_out := n_out + 1;

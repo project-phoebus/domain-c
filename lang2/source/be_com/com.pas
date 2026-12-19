@@ -1587,7 +1587,7 @@ function is_invariant(
     in o: opnd_t;
     mark: integer32): boolean; options(val_param); internal;
 var
-  l, f: lts_ptr_t;
+  l: lts_ptr_t;
 begin
   if o.h.kind = operand$ip_reg_like then
     is_invariant := true
@@ -1598,13 +1598,10 @@ begin
     if not l^.f2.exposed then
       is_invariant := false
     else begin
-      f := l^.l44;
-      if f = nil then
+      if (l^.l44 = nil) or else (lts_ptr_t(l^.l44)^.bb^.mark146 <> mark) then
         is_invariant := true
-      else if f^.bb^.mark146 = mark then
-        is_invariant := false
       else
-        is_invariant := true;
+        is_invariant := false;
     end;
   end;
 end;

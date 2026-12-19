@@ -2666,9 +2666,8 @@ begin
   if s <> c_sym_ptr_t(il_178) then
     if s^.var_type^.kind = function_blk then begin
       b := c_blk_ptr_t(s^.var_type);
-      if b^.params <> nil then
-        proto := true
-      else if b^.bits.bat = 2 then
+      if (b^.params <> nil)
+          or else ((b^.params = nil) and then (b^.bits.bat = 2)) then
         proto := true;
     end;
   proto := proto or (protos <> nil);

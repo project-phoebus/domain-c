@@ -1295,9 +1295,8 @@ var
   i: instr_ptr_t;
 begin
   l := utils_$find_final_lts(lr, from_bb);
-  if (l = nil) or else (l^.refs = nil) then
-    get_omega_candidate := nil
-  else if ((opnd_bytes_ptr_t(l^.refs)^.rrp & 12) = 0)
+  if (l = nil) or else (l^.refs = nil)
+      or else ((opnd_bytes_ptr_t(l^.refs)^.rrp & 12) = 0)
       or else (trans_bb_v_ptr_t(to_bb)^.l42 <> trans_bb_v_ptr_t(from_bb)^.l42)
       or else from_bb^.f.atomic
       or else (to_bb^.f.depth > from_bb^.f.depth) then
@@ -1696,9 +1695,8 @@ begin
   ok := true;
   if cur = nil then begin
     l := utils_$find_exposed_lts(lr, from_bb);
-    if (l = nil) or else (l^.refs = nil) then
-      ok := false
-    else if ((opnd_bytes_ptr_t(l^.refs)^.rrp & 12) <> 0)
+    if (l = nil) or else (l^.refs = nil)
+        or else ((opnd_bytes_ptr_t(l^.refs)^.rrp & 12) <> 0)
         or else from_bb^.f.atomic then
       ok := false
     else
@@ -1777,13 +1775,10 @@ begin
               e := b^.succs;
               while ok and then (e <> nil) do begin
                 t := e^.target;
-                if t^.preds = nil then
-                  ok := false
-                else if t^.preds^.next_pred <> nil then
-                  ok := false
-                else if b^.f.depth > t^.f.depth then
-                  ok := false
-                else if trans_bb_v_ptr_t(b)^.l42 <> trans_bb_v_ptr_t(t)^.l42 then
+                if (t^.preds = nil) or else (t^.preds^.next_pred <> nil)
+                    or else (b^.f.depth > t^.f.depth)
+                    or else (trans_bb_v_ptr_t(b)^.l42 <>
+                      trans_bb_v_ptr_t(t)^.l42) then
                   ok := false
                 else
                   e := e^.next_succ;

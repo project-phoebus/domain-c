@@ -505,9 +505,8 @@ end;
 function assert_disp_over_ptr(
     t: il_$node_ptr_t): boolean; options(val_param); internal;
 begin
-  if t = nil then
-    assert_disp_over_ptr := false
-  else if (t^.kind = sym_disp_node) or else (t^.kind = disp_node) then
+  if (t <> nil) and then ((t^.kind = sym_disp_node)
+      or else (t^.kind = disp_node)) then
     assert_disp_over_ptr := t^.xp[6]^.kind = ptr_node
   else
     assert_disp_over_ptr := false;
@@ -745,9 +744,8 @@ end;
 function assert_zombie_tree(
     t: g_opt_tree_ptr_t): boolean; options(val_param); internal;
 begin
-  if t = nil then
-    assert_zombie_tree := false
-  else if (t^.kind = cmp_tree_node) or else (t^.kind = tree_node) then
+  if (t <> nil) and then ((t^.kind = cmp_tree_node)
+      or else (t^.kind = tree_node)) then
     assert_zombie_tree := t^.uses <= 0
   else
     assert_zombie_tree := false;

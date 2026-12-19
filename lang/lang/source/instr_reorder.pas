@@ -108,9 +108,8 @@ var
        (c^.op = 123) or else (c^.op = 119) or else (c^.op = 13) or else (c^.op = 116) or else
        (c^.op = 117) or else ((c^.ads1.f5 & 5) <> 0) or else
        ((c^.ads2.f5 & 5) <> 0) or else
-       ((c^.ads2.f1 = 1) and then (c^.ads2.f2 = 13)) then
-      r := true
-    else if final_$is_unmoveable_fp_inst(c) then
+       ((c^.ads2.f1 = 1) and then (c^.ads2.f2 = 13)) or else
+       final_$is_unmoveable_fp_inst(c) then
       r := true
     else begin
       p := c^.prev;

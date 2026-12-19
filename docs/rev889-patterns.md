@@ -1557,3 +1557,30 @@ cc.m68k unless marked.
     `ext.l') it decides a loop variable.  63 locals were changed so, each
     in a routine whose widenings and guards came nearer the image's
     counts; 32 more that only scored better were left.
+211. **A pop and the next call's pad are one instruction.**  When a call
+    of 8 or 12 bytes of arguments is followed by `subq.l #2,SP' (item
+    8's pad), the pop takes two bytes less and the pad is gone:
+    `addq.l #6,SP', `lea (10,SP),SP' (lst_$prtlit, cc.a88k 0x24F97C).
+    A small folded pop is `addq.l', a plain one `addq.w'.  They stay
+    apart when the pad is a branch's target; with nothing between, the
+    two images have 5424 folded and three apart (0x04BACC, 0x0BDEC4 in
+    cc.m68k, 0x04BD4C in cc.a88k).  The rule behind items 51, 130 and
+    180; domain-pascal-djlu.
+212. **A condition with one arm.**  Where two tests branch to the same
+    arm the source joins them (`and then', `or else'); an arm written
+    twice is there twice, unless it ends with a call (gap 61).  Both
+    are common: assert_is_entry_block_entry (0x0DB72A) has one `false'
+    for two tests, il_node_has_float_value and sym_$has_displacement
+    keep theirs apart.  One shared tail without a call is known
+    (il_utils_$is_strength_reduction_temp, cc.m68k 0x07E1F4,
+    domain-pascal-acbl).
+    Two sources test the same thing again after `or else': `(p = nil)
+    or else ((p <> nil) and then ...)' has the second `cmpa.w #0' in
+    int_const_in_fp_reg (cc.a88k 0x25BA72) and def_blk_skeleton
+    (cc.m68k 0x04858A).
+213. **A condition kept as a value.**  `st D2' before the first test,
+    every test that holds jumping to the end, `clr.b D2' last, is one
+    boolean expression assigned (final_$reg_is_killed, cc.m68k
+    0x1095DC, the `st' inside the first call's arguments;
+    final_$fp_reg_is_killed 0x1096FE), not a chain of `if's with an arm
+    each.

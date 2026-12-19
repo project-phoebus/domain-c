@@ -655,9 +655,8 @@ function assert_is_artificial_statement(
 begin
   if not assert_is_top_level_statement(n) then
     assert_is_artificial_statement := false
-  else if assert_is_childless_eval(n) then
-    assert_is_artificial_statement := true
-  else if assert_is_artificial_label(n) then
+  else if assert_is_childless_eval(n)
+      or else assert_is_artificial_label(n) then
     assert_is_artificial_statement := true
   else
     assert_is_artificial_statement := assert_is_branch_to_artificial_label(n);
@@ -785,9 +784,8 @@ end;
 function assert_is_call_tree(
     n: il_$node_ptr_t): boolean; options(val_param); internal;
 begin
-  if n = nil then
-    assert_is_call_tree := false
-  else if (n^.kind = cmp_tree_node) or else (n^.kind = tree_node) then
+  if (n <> nil) and then ((n^.kind = cmp_tree_node)
+      or else (n^.kind = tree_node)) then
     assert_is_call_tree := (g_opt_tree_ptr_t(n)^.op = func_call_top) or
                            (g_opt_tree_ptr_t(n)^.op = call_top)
   else
@@ -1007,9 +1005,7 @@ end;
 function assert_is_entry_block_entry(
     n: il_$node_ptr_t): boolean; options(val_param); internal;
 begin
-  if n = nil then
-    assert_is_entry_block_entry := false
-  else if n^.kind = block_entry_node then
+  if (n <> nil) and then (n^.kind = block_entry_node) then
     assert_is_entry_block_entry :=
       assert_is_entry_block(g_opt_stmt_ptr_t(n)^.x48)
   else
@@ -1023,9 +1019,7 @@ end;
 function assert_is_entry_label(
     n: il_$node_ptr_t): boolean; options(val_param); internal;
 begin
-  if not assert_is_label(n) then
-    assert_is_entry_label := false
-  else if n^.lab_atts.class = lbl_proc then
+  if assert_is_label(n) and then (n^.lab_atts.class = lbl_proc) then
     assert_is_entry_label := assert_is_entry_block_entry(n^.xp[2])
   else
     assert_is_entry_label := false;
@@ -1113,9 +1107,8 @@ begin
   if assert_is_label(il_$node_ptr_t(s)) then
     s^.hdr.begins_basic_block := true
   else if s^.prev <> nil then
-    if assert_is_branch(il_$node_ptr_t(s^.prev)) then
-      s^.hdr.begins_basic_block := true
-    else if assert_is_childless_eval(il_$node_ptr_t(s)) then
+    if assert_is_branch(il_$node_ptr_t(s^.prev))
+        or else assert_is_childless_eval(il_$node_ptr_t(s)) then
       s^.hdr.begins_basic_block := true;
 end;
 
@@ -1566,9 +1559,7 @@ end;
 function assert_is_pointer_deref_of_volatile_object(
     n: il_$node_ptr_t): boolean; options(val_param); internal;
 begin
-  if n = nil then
-    assert_is_pointer_deref_of_volatile_object := false
-  else if n^.kind = ptr_node then
+  if (n <> nil) and then (n^.kind = ptr_node) then
     assert_is_pointer_deref_of_volatile_object := (n^.xl[1] & 30) = 0
   else
     assert_is_pointer_deref_of_volatile_object := false;
@@ -1931,9 +1922,7 @@ begin
   while s <> nil do begin
     if s^.hdr.region <> 0 then
       om_stmt_num := s^.hdr.region;
-    if s^.vset = nil then
-      s := s^.next
-    else if s^.vset^ = [] then
+    if (s^.vset = nil) or else (s^.vset^ = []) then
       s := s^.next
     else begin
       for v := 1 to il_180^.xw[145] do
@@ -3340,11 +3329,8 @@ begin
       end;
     if b^.kind = entry_blk then
       b := b^.xp[37]
-    else if b^.xp[1] = nil then
-      b := nil
-    else if rtn^.kind = inner_blk then
-      b := nil
-    else if b^.xp[1]^.kind = inner_blk then
+    else if (b^.xp[1] <> nil) and then (rtn^.kind <> inner_blk)
+        and then (b^.xp[1]^.kind = inner_blk) then
       b := b^.xp[1]
     else
       b := nil;
@@ -3514,9 +3500,7 @@ begin
           v^.xw[37] := 0;
         v := v^.xp[4];
       end;
-    if r^.xp[1] = nil then
-      r := nil
-    else if r^.xp[1]^.kind = inner_blk then
+    if (r^.xp[1] <> nil) and then (r^.xp[1]^.kind = inner_blk) then
       r := r^.xp[1]
     else
       r := nil;
@@ -3586,11 +3570,8 @@ begin
       end;
       v := next;
     end;
-    if v <> nil then
-      r := nil
-    else if r^.xp[1] = nil then
-      r := nil
-    else if r^.xp[1]^.kind = inner_blk then
+    if (v = nil) and then (r^.xp[1] <> nil)
+        and then (r^.xp[1]^.kind = inner_blk) then
       r := r^.xp[1]
     else
       r := nil;
@@ -4309,9 +4290,7 @@ var
             e := opt_4009c[om_stmt_num];
             opt_4009c[opt_region]^.vars^[v]^.count :=
               opt_4009c[opt_region]^.vars^[v]^.count + 1;
-            if cur^.kind <> assign_node then
-              note_variable_use(t, e^.vset)
-            else if not in_asg then
+            if (cur^.kind <> assign_node) or else not in_asg then
               note_variable_use(t, e^.vset)
             else if cur^.asg_lhs = t then
               e^.hdr.vnum := v
@@ -4403,9 +4382,8 @@ var
             if p^.kind <> branch_node then
               if (p^.kind <> nlbranch_node) or else
                  (il_180^.blk_atts.call = call_ftn) then
-                if p^.kind <> blk_end_node then
-                  npred := 1
-                else if p^.x48^.kind = inner_blk then
+                if (p^.kind <> blk_end_node)
+                    or else (p^.x48^.kind = inner_blk) then
                   npred := 1;
           if (cur^.kind = label_node)
               and then not il_$node_ptr_t(cur)^.abnormal and then
@@ -4418,9 +4396,7 @@ var
             cur^.prev := tmp;
             t^.hdr.begins_basic_block := false;
             t^.hdr.stmt_eliminated := true;
-            if cur^.hdr.begins_basic_block then
-              il_124 := il_124 - 1
-            else if new_block(cur) then
+            if not cur^.hdr.begins_basic_block and then new_block(cur) then
               cur^.hdr.begins_basic_block := true
             else
               il_124 := il_124 - 1;

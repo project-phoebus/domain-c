@@ -81,10 +81,8 @@ end;
 function assert_is_scrutable_tree_not_used_elsewhere(
     t: g_opt_tree_ptr_t): boolean; options(val_param); internal;
 begin
-  if t = nil then
-    assert_is_scrutable_tree_not_used_elsewhere := false
-  else if ((t^.kind = cmp_tree_node) or else (t^.kind = tree_node))
-      and then (t^.uses = 1) then
+  if (t <> nil) and then (((t^.kind = cmp_tree_node)
+      or else (t^.kind = tree_node)) and then (t^.uses = 1)) then
     assert_is_scrutable_tree_not_used_elsewhere := t^.flags * [phase_devrd, phase_devwt, phase_sd_eff] = []
   else
     assert_is_scrutable_tree_not_used_elsewhere := false;
@@ -100,10 +98,9 @@ end;
 function assert_is_explicitly_useless_object(
     t: g_opt_tree_ptr_t): boolean; options(val_param); internal;
 begin
-  if t = nil then
-    assert_is_explicitly_useless_object := false
-  else if t^.kind in [tree_node, gen_tree_node, cmp_tree_node,
-                      dindex_node..disp_node, cs_node, sym_disp_node] then
+  if (t <> nil)
+      and then (t^.kind in [tree_node, gen_tree_node, cmp_tree_node,
+        dindex_node..disp_node, cs_node, sym_disp_node]) then
     assert_is_explicitly_useless_object := t^.uses = 0
   else
     assert_is_explicitly_useless_object := false;

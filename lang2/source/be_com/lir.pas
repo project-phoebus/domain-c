@@ -1809,9 +1809,7 @@ begin
           writeln('physical_register                    ', sol^.f78.physical_register:5, '   ', sol^.live_range^.f2.physical_register:5);
           writeln('physical_register_is_no_modify       ', sol^.f78.physical_register_is_no_modify:5, '   ', sol^.live_range^.f2.physical_register_is_no_modify:5);
           writeln('physical_register_user_declared      ', sol^.f78.physical_register_user_declared:5, '   ', sol^.live_range^.f2.physical_register_user_declared:5);
-          v1 := sol^.f78.physical_register_number;
-          v2 := sol^.live_range^.f2.physical_register_number;
-          writeln('physical_register_number             ', v1:5, '   ', v2:5);
+          writeln('physical_register_number             ', sol^.f78.physical_register_number:5, '   ', sol^.live_range^.f2.physical_register_number:5);
           writeln('solution_kind                        ', sol^.kind);
           writeln;
           sol^.f78.physical_register := sol^.live_range^.f2.physical_register;
@@ -1919,17 +1917,13 @@ begin
       if (disp < build_low_bound[action]) or else (disp > build_high_bound[action]) then
         goto 90;
       nd := sol^.object_with_name;
-      if nd = nil then
-        nd := sol^.il
-      else if not (nd^.kind in [blogical_ob, slogical_ob, llogical_ob,
-                                sinteger_ob, integer_ob, linteger_ob,
-                                usinteger_ob, uinteger_ob, ulinteger_ob,
-                                ubinteger_ob, char_ob, real_ob,
-                                dpreal_ob, complex_ob, char_string_ob,
-                                    char32_string_ob, char16_ob, var_name,
-                                    fortran_symbol, set_con_ob, addr_con,
-                                    rec_const_ob,
-                                dpcomplex_ob, binteger_ob]) then
+      if (nd = nil)
+          or else not (nd^.kind in [blogical_ob, slogical_ob, llogical_ob,
+            sinteger_ob, integer_ob, linteger_ob, usinteger_ob, uinteger_ob,
+            ulinteger_ob, ubinteger_ob, char_ob, real_ob, dpreal_ob,
+            complex_ob, char_string_ob, char32_string_ob, char16_ob, var_name,
+            fortran_symbol, set_con_ob, addr_con, rec_const_ob, dpcomplex_ob,
+            binteger_ob]) then
         nd := sol^.il;
       op^.link := sym_$object_with_immediate_disp(nd);
       op^.value := disp;

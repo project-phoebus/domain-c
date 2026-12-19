@@ -887,9 +887,7 @@ begin
           blk^.blk_atts.local_call_different_db or blk^.blk_atts.save_db;
   if not nested then
     props^.w16 := 2
-  else if blk = nil then
-    props^.w16 := 21
-  else if blk^.blk_atts.local_call_different_db then
+  else if (blk <> nil) and then blk^.blk_atts.local_call_different_db then
     props^.w16 := 2
   else
     props^.w16 := 21;
@@ -971,9 +969,7 @@ begin
     d^.by_value := true;
     d^.f22.mode := 0;
     d^.f22.reg := 0;
-    if node^.kind = function_blk then
-      d^.sym := cc_blk_ptr_t(node)^.ret_var
-    else if ftn_alt_rtn(node) then
+    if (node^.kind = function_blk) or else ftn_alt_rtn(node) then
       d^.sym := cc_blk_ptr_t(node)^.ret_var
     else if (node^.kind = entry_blk)
             and then (cc_blk_ptr_t(node)^.blk148^.kind = function_blk) then

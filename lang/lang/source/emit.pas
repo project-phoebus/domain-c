@@ -827,9 +827,8 @@ begin
         if size = 4 then
           size := 6;
       end
-      else if size = 6 then
-        size := 4
-      else if (8 in cargs_$options.cpu) and then (size = 7) then
+      else if (size = 6) or else ((8 in cargs_$options.cpu)
+          and then (size = 7)) then
         size := 4;
     if (op >= 14) and then (op <= 17) then
       if (dst.f1 = 1) and then (dst.f2 < 8) then

@@ -399,9 +399,7 @@ begin
       lev := oi_level_ptr_t(n)^.level;
       repeat
         n := n^.xp[1];
-        if n = nil then
-          lev := -1000
-        else if oi_level_ptr_t(n)^.level < lev then
+        if (n = nil) or else (oi_level_ptr_t(n)^.level < lev) then
           lev := -1000
         else if oi_level_ptr_t(n)^.level = lev then
           if n^.kind <> entry_blk then
@@ -1225,9 +1223,8 @@ function inline_$compatible_types(
     in a: add_node_$desc_t;
     in b: add_node_$desc_t): boolean; internal;
 begin
-  if a.rlen = b.rlen then
-    inline_$compatible_types := true
-  else if (a.rlen = rlen_agg) and then (a.size = b.size) then
+  if (a.rlen = b.rlen) or else ((a.rlen = rlen_agg)
+      and then (a.size = b.size)) then
     inline_$compatible_types := true
   else if b.rlen = rlen_agg then
     inline_$compatible_types := b.size = a.size
@@ -2236,12 +2233,9 @@ begin
         if blk^.xp[74] <> e^.caller^.xp[74] then begin
           more := true;
           while more do
-            if q = nil then
-              more := false
-            else if q^.xp[1] = d^.xp[1] then
-              more := false
-            else if oi_level_ptr_t(find_block(e^.caller, q^.xp[1]))^.level <
-                    oi_level_ptr_t(blk)^.level then
+            if (q = nil) or else (q^.xp[1] = d^.xp[1])
+                or else (oi_level_ptr_t(find_block(e^.caller,
+                  q^.xp[1]))^.level < oi_level_ptr_t(blk)^.level) then
               more := false
             else begin
               prev := q;
@@ -4004,10 +3998,9 @@ begin
       return;
   n := b^.xp[1];
   while n <> nil do
-    if oi_level_ptr_t(n)^.level < oi_level_ptr_t(b)^.level then
-      n := nil
-    else if (oi_level_ptr_t(n)^.level = oi_level_ptr_t(b)^.level) and then
-            (n^.kind <> entry_blk) then
+    if (oi_level_ptr_t(n)^.level < oi_level_ptr_t(b)^.level)
+        or else ((oi_level_ptr_t(n)^.level = oi_level_ptr_t(b)^.level)
+        and then (n^.kind <> entry_blk)) then
       n := nil
     else if n^.kind = entry_blk then begin
       callee_status := 42;

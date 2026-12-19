@@ -184,12 +184,10 @@ end;
 function assert_is_fortran_array(
     n: il_$node_ptr_t): boolean; options(val_param); internal;
 begin
-  if n = nil then
-    assert_is_fortran_array := false
-  else if n^.kind <> fortran_symbol then
-    assert_is_fortran_array := false
+  if (n <> nil) and then (n^.kind = fortran_symbol) then
+    assert_is_fortran_array := n^.xp[8] <> nil
   else
-    assert_is_fortran_array := n^.xp[8] <> nil;
+    assert_is_fortran_array := false;
 end;
 
 { routine_reference_class - what n refers to: 0 a block with a body (its
@@ -723,11 +721,9 @@ end;
 function assert_is_inlineable_utility_routine_in_include_file(
     b: il_$node_ptr_t): boolean; options(val_param); internal;
 begin
-  if b = nil then
-    assert_is_inlineable_utility_routine_in_include_file := false
-  else if ((b^.kind = program_blk) or else (b^.kind = function_blk)
-           or else (b^.kind = procedure_blk)) and then
-          b^.blk_atts.inline then
+  if (b <> nil) and then ((b^.kind = program_blk)
+      or else (b^.kind = function_blk) or else (b^.kind = procedure_blk))
+      and then b^.blk_atts.inline then
     assert_is_inlineable_utility_routine_in_include_file :=
         not spos_$line_is_in_main_source_file(b^.xw[150])
   else

@@ -1490,9 +1490,7 @@ end;
 function assert_predecessor_is_me(
     b: g_opt_block_ptr_t): boolean; options(val_param); internal;
 begin
-  if b = nil then
-    assert_predecessor_is_me := false
-  else if b^.npreds = 1 then
+  if (b <> nil) and then (b^.npreds = 1) then
     assert_predecessor_is_me := b^.pred[1] = b
   else
     assert_predecessor_is_me := false;

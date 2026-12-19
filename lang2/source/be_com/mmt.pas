@@ -836,9 +836,7 @@ begin
     for c := 0 to 16 do begin
       s := p^.reads + p^.writes;
       hit := false;
-      if c in [12, 13] then
-        hit := true
-      else if c in s then
+      if (c in [12, 13]) or else (c in s) then
         hit := true;
       if hit then begin
         if c in [8, 10] then

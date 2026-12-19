@@ -471,9 +471,8 @@ function has_ecb(
 begin
   if p^.kind = entry_blk then
     p := p^.xp[37];
-  if 7 in cargs_$options.flags_286 then
-    has_ecb := false
-  else if target_properties.p_7f and then (not p^.blk_atts.use_db) then
+  if (7 in cargs_$options.flags_286)
+      or else (target_properties.p_7f and then not p^.blk_atts.use_db) then
     has_ecb := false
   else
     has_ecb := true;

@@ -472,9 +472,7 @@ function interesting_variable(
 var
   v: dbg_sym_ptr_t;
 begin
-  if lr = nil then
-    interesting_variable := false
-  else if lr^.node20 = nil then
+  if (lr = nil) or else (lr^.node20 = nil) then
     interesting_variable := false
   else begin
     v := lr^.node20;

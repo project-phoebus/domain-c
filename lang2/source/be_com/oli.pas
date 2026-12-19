@@ -3180,9 +3180,7 @@ var
   k: integer32;
 begin
   p := oli_fp_consts;
-  if p = nil then
-    p := nil
-  else if v < p^.value then
+  if (p = nil) or else ((p <> nil) and then (v < p^.value)) then
     p := nil
   else begin
     if v = p^.value then begin

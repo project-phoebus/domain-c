@@ -1573,15 +1573,14 @@ an_kind_t(...), '>')', PAS_$WRITE with the run time's name table).
     as one number.  Rev 8.89 widens it, `clr.l D0; move.b (78,A2),D0;
     move.l D0,(-16,A6); pea (-16,A6)', 16#0A79 (solution_to_string,
     cc.a88k 0x21A2F4).  In every mode of dpc up to 15a2e7c;
-    domain-pascal-cbm2.  Not rewritten: solution_to_string's numbers are
-    wrong until the fix.  lir_$build_operand goes round it with two
-    integer32 locals (v1, v2), to be dropped then.
+    domain-pascal-cbm2.  **Fixed in f084982**; lir_$build_operand's
+    way round it (two integer32 locals) dropped.
 
 60. **An integer literal written.**  `write(0:5)' stores a word in the
     frame and passes 16#0A60; Rev 8.89 passes the address of a longword
     in the code with 16#0A79 (9 of 9, each the literal 0 with a width:
     cc.m68k 0x097268, cc.a88k 0x20B438 and seven more).  The output is
-    the same.  domain-pascal-v0qn.
+    the same.  domain-pascal-v0qn.  **Fixed in f084982.**
 
 61. **Identical case arms merged.**  dpc gives arms (and `if' branches)
     with the same instructions one copy; Rev 8.89 leaves those without a
@@ -1590,5 +1589,7 @@ an_kind_t(...), '>')', PAS_$WRITE with the run time's name table).
     isc_user_routines' il_node_has_integer_value, cc.a88k 0x21224E).
     Groups of identical arms kept, both images against ours: without a
     call 510 and 33, with one 54 and 46 (dpc 94ea7de).
-    domain-pascal-qlz1.  The code is right; it differs.  Shared tails
+    domain-pascal-qlz1.  The code is right; it differs.  **Fixed in
+    f084982**, which shows the arms our sources repeat where the image
+    has one (rev889-patterns.md 212).  Shared tails
     with a call: rev889-patterns.md 23, 78, 172.

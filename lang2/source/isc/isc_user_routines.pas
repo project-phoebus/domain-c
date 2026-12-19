@@ -3824,13 +3824,11 @@ begin
     r := expression_has_side_effects(node^.xp[6]);
     r := expression_has_side_effects(node^.xp[9]) or r;
   end
-  else if node^.kind in [tree_node, gen_tree_node, cmp_tree_node, dindex_node,
-                         ptr_node, disp_node, cs_node, cc_call, pf_call,
-                         cse_use_ob, sym_disp_node] then
-    r := true
-  else if node^.kind = fortran_symbol then
-    r := true
-  else if node^.kind = var_name then
+  else if (node^.kind in [tree_node, gen_tree_node, cmp_tree_node,
+      dindex_node, ptr_node, disp_node, cs_node, cc_call, pf_call, cse_use_ob,
+      sym_disp_node])
+      or else (node^.kind = fortran_symbol)
+      or else (node^.kind = var_name) then
     r := true
   else
     r := true;

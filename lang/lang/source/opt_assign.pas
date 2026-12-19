@@ -331,13 +331,12 @@ var
             or else te.flags.ranged or else
            (te.base^.kind = real_type) or else (te.base^.kind = set_type) or else
            (te.base^.kind = ptr_type) then begin
-          if (v^.vr_vat = static_vat) and then (il_180^.kind = program_blk) then
+          if ((v^.vr_vat = static_vat) and then (il_180^.kind = program_blk))
+              or else not (v^.vr_vat in [static_vat, extern_vat, externdef_vat,
+                                         xstatic_vat, xextrndef_vat]) then
             var_is_ok := false
-          else if v^.vr_vat in [static_vat, extern_vat, externdef_vat,
-                                xstatic_vat, xextrndef_vat] then
-            var_is_ok := true
           else
-            var_is_ok := false;
+            var_is_ok := true;
         end
         else
           var_is_ok := true;
@@ -546,10 +545,9 @@ begin
           (prev^.asg_rhs^.kind in [blogical_ob..char_ob, char16_ob,
                                    binteger_ob]);
   if t^.kind = assign_node then begin
-    if t^.asg_rhs = nil then
-      both := false
-    else if not (t^.asg_rhs^.kind in [blogical_ob..char_ob, char16_ob,
-                                      binteger_ob]) then
+    if (t^.asg_rhs = nil)
+        or else not (t^.asg_rhs^.kind in [blogical_ob..char_ob, char16_ob,
+          binteger_ob]) then
       both := false;
   end
   else

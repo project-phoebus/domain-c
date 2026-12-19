@@ -397,11 +397,9 @@ begin { delay_$divide_attributes }
       if (desc.rlen <= rlen_word) and then (op = div_top) then
         k := k - 1
       else if delay_$value_guaranteed_between(opnd[1], -32767, 32767, true)
-      then
-        k := k - 1
-      else if delay_$value_guaranteed_between(opnd[2], -32768, -2, true) then
-        k := k - 1
-      else if delay_$value_guaranteed_between(opnd[2], 1, 32767, true) then
+          or else delay_$value_guaranteed_between(opnd[2], -32768, -2, true)
+          or else delay_$value_guaranteed_between(opnd[2], 1, 32767, true)
+            then
         k := k - 1;
     if not narrow and then (desc.w6 = 2) and then (desc.w8 = 2) and then
        (cargs_$options.cpu * [2, 3] = []) then
@@ -1387,14 +1385,12 @@ begin
     index_top: begin
       delay_$propagate_index_long(il_$node_ptr_t(n));
       discard(delay(n^.opnd[1], 5, 5, true));
-      if phase_indx_lng in n^.phase then
-        w := n^.desc.w6
-      else if not (n^.opnd[2]^.kind in [tree_node, gen_tree_node,
-                                        cmp_tree_node, dindex_node..disp_node,
-                                        cs_node, cc_call, pf_call, cse_use_ob,
-                                        sym_disp_node]) then
-        w := n^.desc.w6
-      else if phase_indx_lng in (getphase(n^.opnd[1]) + getphase(n^.opnd[2])) then
+      if (phase_indx_lng in n^.phase)
+          or else not (n^.opnd[2]^.kind in [tree_node, gen_tree_node,
+            cmp_tree_node, dindex_node..disp_node, cs_node, cc_call, pf_call,
+            cse_use_ob, sym_disp_node])
+          or else (phase_indx_lng in (getphase(n^.opnd[1]) +
+            getphase(n^.opnd[2]))) then
         w := n^.desc.w6
       else
         w := 2;

@@ -592,11 +592,9 @@ begin
         n := vi^.node;
         keep := false;
         if n^.kind = var_name then begin
-          if n^.vr_vat = param_vat then
-            keep := true
-          else if n^.vr_attr * [var_$volatile, var_$uplevel,
-                                var_$address_exposed,
-                                var_$nooptimize] <> [] then
+          if (n^.vr_vat = param_vat)
+              or else (n^.vr_attr * [var_$volatile, var_$uplevel,
+                var_$address_exposed, var_$nooptimize] <> []) then
             keep := true
           else begin
             if n^.vr_vat in [static_vat, extern_vat, externdef_vat,
