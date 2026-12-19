@@ -13,8 +13,5 @@ lang2/source/be_com/lir_utils.pas	s/^(\s*)new_db_lts\);/$1lir_utils_gap21); { ga
 # gap 21 (ra_utils, translator PB5): add_spill_code's nested new_db_lts passed to flesh_out_new_load_or_store (a module-level stand-in, for the check) [still needed with dpc ca0dd28]
 lang2/source/be_com/ra_utils.pas	s/^procedure ra_utils_\$add_spill_code;$/function ra_utils_gap21: lts_ptr_t; begin ra_utils_gap21 := nil; end; { gap 21 }\nprocedure ra_utils_\$add_spill_code;/
 lang2/source/be_com/ra_utils.pas	s/dbref, tmp88, new_db_lts\);/dbref, tmp88, ra_utils_gap21); { gap 21 }/
-# gap 28 (ra_utils, translator PB5): add_spill_code's values outlive dpc's registers: the store's later readers' linking left out of the check (a conditional variable not set)
-lang2/source/be_com/ra_utils.pas	s/^(          \{ The later readers linked to the stored register\. \})$/%var gap28w;\n%if gap28w %then { gap 28 }\n$1/
-lang2/source/be_com/ra_utils.pas	s/^(          \{ A TST made of the writing move reads no register\. \})$/%endif { gap 28 }\n$1/
 # gap 46 (isc_debug): with its write and writeln isc_print_il_node is longer than 32 KB (a self-assignment of the trace flag instead, for the check: also after `then' and `do')
 moon_unit/isc_prism_dervobjs/dseeaggs/iscg_input/hd69fbe76.000/iscg_input/isc_debug.pas	s/\bwrite(ln)?(\(.*\))?;\s*$/isc_user_routines_354 := isc_user_routines_354; { gap 46 }\n/

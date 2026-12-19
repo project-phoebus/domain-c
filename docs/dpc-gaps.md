@@ -899,6 +899,9 @@ met in debug_sym_dmp.pas (translator N), where it differs in two ways:
    0x270F0C, 0xD5E bytes, after gap 25's cut): the linking of a
    store's later readers to the stored register is left out of the
    check (a conditional variable that is not set).
+   All of it compiles now: the last rules, ra_utils's, went with dpc
+   15a2e7c (2026-12-19).  The whole add_spill_code is accepted from
+   fe5e254 on; cf33d0c still refused it.
 
 29. **`in` on a 32-byte set variable with an element beyond 0..255.**
    list_tree.pas print_top_node (cc.m68k 0x08356A): `i in
@@ -1554,6 +1557,7 @@ an_kind_t(...), '>')', PAS_$WRITE with the run time's name table).
     times; the constant is in the bound check of a set test (`moveq
     #31,D2; cmp.w D1,D2; bcs', 154 times) and in a `max' (0x251FCA in
     cc.a88k).  Compiles, and the code is right; it differs.
+    Fixed in dpc 15a2e7c (stable, 2026-12-19).
 
 58. **A signed field of a packed record, read into a longword.**  dpc
     (a best effort by its own warning: no site was known) has `move.l
