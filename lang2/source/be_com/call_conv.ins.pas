@@ -67,19 +67,19 @@ type
     size: integer32;                    { +8 }
     sym: univ_ptr;                      { +12 }
     f16: packed record                  { +16 }
-      rlen: 0..255;
+      rlen: [byte] 0..255;
       b17: 0..255;
       end;
     f18: packed record                  { +18 }
-      loc: 0..255;
+      loc: [byte] 0..255;
       b19: 0..255;
       end;
     f20: packed record                  { +20 }
-      kind: 0..255;
+      kind: [byte] 0..255;
       b21: 0..255;
       end;
     f22: packed record                  { +22 }
-      mode: 0..255;
+      mode: [byte] 0..255;
       reg: 0..255;
       end;
     by_value: boolean;                  { +24 }

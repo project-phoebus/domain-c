@@ -82,7 +82,7 @@ type
   mmt_lr_v_t = record
     space0: array [0..7] of char;
     f8: packed record                   { +8 }
-      kind: 0..255;
+      kind: [byte] 0..255;
       b9: 0..255;
       end;
     space10: array [10..43] of char;

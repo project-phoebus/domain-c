@@ -84,7 +84,7 @@ type
     ixt_); a kind 4's induction expression at +20. }
   iv_lts_t = record
     h: packed record                    { +0 }
-      kind: 0..255;
+      kind: [byte] 0..255;
       stale: boolean;                   { +1 .7 }
       known: boolean;                   { .6 }
       used_known: boolean;              { .5 }

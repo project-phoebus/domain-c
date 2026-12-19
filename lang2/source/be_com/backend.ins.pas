@@ -430,10 +430,10 @@ type
                                           (PA): was w12, batch C (PC):
                                           w12) }
     f14: packed record                  { +14 }
-      kind: 0..255;                     { block$t (dmp's kind; tr_utils
+      kind: [byte] 0..255;              { block$t (dmp's kind; tr_utils
                                           compares with 1 and 2; batch
                                           A, PA4: was b14) }
-      path_to: 0..255;                  { +15: block$t, dmp's path_to
+      path_to: [byte] 0..255;           { +15: block$t, dmp's path_to
                                           (was b15) }
       end;
     f: bb_flags_t;                      { +16 (utils: +19 bit 1 marks a
@@ -631,7 +631,7 @@ type
   lr_t = record
     rrp: rrp$set_t;                     { +0 }
     f2: packed record                   { +2 }
-      physical_register_number: 0..255; { +2: its register, of a live
+      physical_register_number: [byte] 0..255;  { +2: its register, of a live
                                           range of a physical register
                                           (asm; sanity excepts 30 and
                                           31; batch A (PA3): was b2) }
@@ -916,7 +916,7 @@ type
                                           position (the instruction's
                                           +0 bit 1) }
     b0_0: boolean;
-    opc: 0..255;                        { +1 }
+    opc: [byte] 0..255;                 { +1 }
     b2: 0..255;                         { +2 }
     b3_7, b3_6: boolean;                { +3 }
     is_label: boolean;                  { .5 }
@@ -979,8 +979,8 @@ type
     bytes: integer;                     { +56 }
     space58: array [58..77] of char;    { +58 }
     f78: packed record                  { +78 }
-      physical_register_number: 0..255; { +78 }
-      scale: 0..255;                    { +79 }
+      physical_register_number: [byte] 0..255;  { +78 }
+      scale: [byte] 0..255;             { +79 }
       slevel_attribute: 0..255;         { +80 }
       b81: 0..255;                      { +81 }
       has_a_symbolic_displacement: boolean;     { +82 .7: with
