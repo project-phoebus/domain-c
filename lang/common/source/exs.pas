@@ -1057,11 +1057,11 @@ begin
     exs_$frame_is_lexically_nested := false
   else if o = nil then
     exs_$frame_is_lexically_nested := true
-  else if o^.depth < f^.depth then begin
+  else if o^.depth >= f^.depth then
+    exs_$frame_is_lexically_nested := false
+  else begin
     for k := 1 to f^.depth - o^.depth do
       f := f^.parent;
     exs_$frame_is_lexically_nested := f = o;
-  end
-  else
-    exs_$frame_is_lexically_nested := false;
+  end;
 end;

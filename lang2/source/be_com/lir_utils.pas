@@ -692,7 +692,7 @@ begin
   lr^.memory_home := m;
   if lr^.mate <> nil then
     lr^.mate^.memory_home := m;
-  m^.xc[32] := chr(ord(m^.xc[32]) ! 16#20);
+  m^.xb[16].b13 := true;
   if static then
     sym_$allocate_static_variable(m, newsz);
   assign_spill_id(rtn, m^.xw[37]);
@@ -1092,7 +1092,7 @@ begin
           if rrp$store_through in lr^.rrp then
             next;
           if lr^.memory_home <> nil then
-            if (ord(il_$node_ptr_t(lr^.memory_home)^.xc[11]) & 16#F0) div 16 <> 1 then
+            if il_$node_ptr_t(lr^.memory_home)^.xn[5].n2 <> 1 then
               next;
           wr := integer(lr^.rrp) & 12;
           lr^.rrp := lr^.rrp + [rrp$store_through];
@@ -1457,7 +1457,7 @@ begin
           f := node^.xl[8];
         end
         else if node^.kind = fortran_symbol then begin
-          vat := (ord(node^.xc[11]) & 16#F0) div 16;
+          vat := node^.xn[5].n2;
           f := node^.xl[6];
         end
         else begin

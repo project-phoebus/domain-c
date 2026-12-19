@@ -2262,8 +2262,12 @@ begin
   if (a.f1 = 3) and then (a.f6 = 3) and
       not pc_disp_ok(il_$node_ptr_t(a.x)^.xp[2]^.xl[3]) then
     fardisp := true
-  else if a.f1 = 7 then
-    fardisp := not pc_disp_ok(codegen_$cell_ptr_t(a.y)^.owner^.addr)
+  else if a.f1 = 7 then begin
+    if pc_disp_ok(codegen_$cell_ptr_t(a.y)^.owner^.addr) then
+      fardisp := false
+    else
+      fardisp := true;
+  end
   else
     fardisp := false;
 end;

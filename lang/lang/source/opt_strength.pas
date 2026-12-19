@@ -364,7 +364,7 @@ begin
     case t^.kind of
       fortran_symbol:
         opt_str_$opmod_of_operand :=
-          sizeof_dataclass(ord(t^.xc[10]) & 15, size);
+          sizeof_dataclass(t^.xn[5].n1, size);
       var_name:
         if (t^.xw[37] > 0) and then (opt_var_types <> nil) then begin
           if opt_var_types^[t^.xw[37]].size > 2 then
@@ -1607,7 +1607,7 @@ begin
   end;
   lhs := s1^.asg_lhs;
   if lhs^.kind = fortran_symbol then
-    lhs^.xc[10] := chr(ord(lhs^.xc[10]) & 16#F0 ! 11);
+    lhs^.xn[5].n1 := 11;
   if t^.kind = tree_node then
     g_opt_tree_ptr_t(t)^.opnd[2] := s1^.asg_rhs;
   if t^.kind = dindex_node then
@@ -1898,9 +1898,9 @@ begin
     v := t^.xp[7];
   end;
   if v^.kind = fortran_symbol then
-    v^.xc[26] := chr(ord(v^.xc[26]) ! 16#10)
+    v^.xb[13].b12 := true
   else if v^.kind = var_name then
-    v^.xc[34] := chr(ord(v^.xc[34]) ! 16#10)
+    v^.xb[17].b12 := true
   else
     return;
   doinsert(s1, s2, t, ptr);
@@ -2121,7 +2121,7 @@ begin
       if walkuses(n^.xp[6], r) then
         found := true;
     dindex_node:
-      if walkuses(n^.xp[6], r) or else walkuses(n^.xp[9], r) then
+      if walkuses(n^.xp[6], r) or walkuses(n^.xp[9], r) then
         found := true;
     cs_node:
       if walkuses(n^.xp[5], r) or else walkuses(n^.xp[6], r) then
@@ -2865,10 +2865,10 @@ begin
   else begin
     n := gspace(83);
     n^.kind := fortran_symbol;
-    n^.xc[44] := chr(ord(n^.xc[44]) & 16#0F ! 16#30);
+    n^.xn[22].n0 := 3;
     n^.xp[1] := nil;
-    n^.xc[10] := chr(ord(n^.xc[10]) & 16#F0 ! 2);
-    n^.xc[11] := chr(ord(n^.xc[11]) & 16#0F ! 16#20);
+    n^.xn[5].n1 := 2;
+    n^.xn[5].n2 := 2;
     n^.xw[34] := -1;
     n^.xp[10] := il_180;
     n^.xp2[11] := il_$node_ptr_t(t);
@@ -2892,9 +2892,9 @@ begin
   if n <> nil then
     if (n^.kind = fortran_symbol) or else (n^.kind = var_name) then
       if n^.kind = var_name then
-        n^.xc[33] := chr(ord(n^.xc[33]) ! 16#10)
+        n^.xb[16].b4 := true
       else
-        n^.xc[25] := chr(ord(n^.xc[25]) ! 16#10);
+        n^.xb[12].b4 := true;
 end;
 
 { removeflag - the mark of setflag cleared.
@@ -2907,9 +2907,9 @@ begin
   if n <> nil then
     if (n^.kind = fortran_symbol) or else (n^.kind = var_name) then
       if n^.kind = var_name then
-        n^.xc[33] := chr(ord(n^.xc[33]) & 16#EF)
+        n^.xb[16].b4 := false
       else
-        n^.xc[25] := chr(ord(n^.xc[25]) & 16#EF);
+        n^.xb[12].b4 := false;
 end;
 
 { newexpr - tree t added at the end of the candidate expressions
@@ -3421,9 +3421,9 @@ begin
       n := opt_4009c[opt_region]^.vars^[v]^.node;
       newindvar(n);
       if n^.kind = var_name then
-        n^.xc[33] := chr(ord(n^.xc[33]) ! 16#10)
+        n^.xb[16].b4 := true
       else
-        n^.xc[25] := chr(ord(n^.xc[25]) ! 16#10);
+        n^.xb[12].b4 := true;
       found := true;
     end;
   recognize_induction_variables := found;
@@ -3600,7 +3600,7 @@ begin
                       goto 90;
                     temp := create_sr_temp_var(nil, h);
                     if x^.rlen = rlen_long then
-                      temp^.xc[10] := chr(ord(temp^.xc[10]) & 16#F0 ! 3);
+                      temp^.xn[5].n1 := 3;
                     rg := x^.owner^.hdr.region;
                     sr_temp_ptr_t(temp^.xp2[11])^.tree := x;
                     findvalues(rg, n, hb, temp,
@@ -3627,8 +3627,7 @@ begin
                                    (s^.asg_rhs^.int_value < -32768))) or else
                                  (x^.rlen = rlen_long) then begin
                                 s^.asg_rlen := rlen_long;
-                                s^.asg_lhs^.xc[10] :=
-                                  chr(ord(s^.asg_lhs^.xc[10]) & 16#F0 ! 3);
+                                s^.asg_lhs^.xn[5].n1 := 3;
                               end;
                             exit;
                           end;
@@ -3651,8 +3650,7 @@ begin
                                    (s^.asg_rhs^.int_value < -32768))) or else
                                  (x^.rlen = rlen_long) then begin
                                 s^.asg_rlen := rlen_long;
-                                s^.asg_lhs^.xc[10] :=
-                                  chr(ord(s^.asg_lhs^.xc[10]) & 16#F0 ! 3);
+                                s^.asg_lhs^.xn[5].n1 := 3;
                               end;
                             exit;
                           end;
@@ -3665,11 +3663,11 @@ begin
                     if x^.rlen = rlen_long then begin
                       w := x^.opnd[1];
                       if w^.kind = fortran_symbol then
-                        if ((ord(w^.xc[10]) & 15) = 2) or else
-                           ((ord(w^.xc[10]) & 15) = 1) then begin
+                        if (w^.xn[5].n1 = 2) or else
+                           (w^.xn[5].n1 = 1) then begin
                           ops[1] := w;
                           dd.rlen := rlen_long;
-                          if (ord(w^.xc[10]) & 15) = 1 then
+                          if w^.xn[5].n1 = 1 then
                             dd.w6 := 1
                           else
                             dd.w6 := 2;
@@ -3682,11 +3680,11 @@ begin
                     if x^.rlen = rlen_long then begin
                       w := x^.opnd[2];
                       if w^.kind = fortran_symbol then
-                        if ((ord(w^.xc[10]) & 15) = 2) or else
-                           ((ord(w^.xc[10]) & 15) = 1) then begin
+                        if (w^.xn[5].n1 = 2) or else
+                           (w^.xn[5].n1 = 1) then begin
                           ops[1] := w;
                           dd.rlen := rlen_long;
-                          if (ord(w^.xc[10]) & 15) = 1 then
+                          if w^.xn[5].n1 = 1 then
                             dd.w6 := 1
                           else
                             dd.w6 := 2;
@@ -3762,7 +3760,7 @@ begin
                           n := iv^.xw[8];
                           temp := create_sr_temp_var(nil, h);
                           if x^.rlen = rlen_long then
-                            temp^.xc[10] := chr(ord(temp^.xc[10]) & 16#F0 ! 3);
+                            temp^.xn[5].n1 := 3;
                           sr_temp_ptr_t(temp^.xp2[11])^.tree := x;
                         end
                         else if iv^.kind = var_name then begin
@@ -3871,7 +3869,7 @@ begin
             goto 90;
           temp := create_sr_temp_var(nil, h);
           if x^.rlen = rlen_long then
-            temp^.xc[10] := chr(ord(temp^.xc[10]) & 16#F0 ! 3);
+            temp^.xn[5].n1 := 3;
           sr_temp_ptr_t(temp^.xp2[11])^.tree := x;
         end;
         rg := x^.owner^.hdr.region;
@@ -3961,7 +3959,7 @@ begin
             goto 90;
           temp := create_sr_temp_var(nil, h);
           if x^.rlen = rlen_long then
-            temp^.xc[10] := chr(ord(temp^.xc[10]) & 16#F0 ! 3);
+            temp^.xn[5].n1 := 3;
           sr_temp_ptr_t(temp^.xp2[11])^.tree := x;
         end;
         rg := x^.owner^.hdr.region;

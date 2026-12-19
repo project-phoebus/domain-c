@@ -4163,7 +4163,7 @@ begin
               ((t^.kind = gen_tree_node) or else (t^.kind = tree_node)) and then
               (cg_tree_ptr_t(t)^.op = f_extend_top) and then
               (cg_tree_ptr_t(t)^.opnd[1]^.kind = fortran_symbol) and then
-              ((ord(cg_tree_ptr_t(t)^.opnd[1]^.xc[10]) & 15) = 6) and then
+              (cg_tree_ptr_t(t)^.opnd[1]^.xn[5].n1 = 6) and then
               not (8 in cargs_$options.cpu) then begin
             address(cg_tree_ptr_t(t)^.opnd[1], 8, ops);
             get_register(t, 6, opr);
@@ -4594,7 +4594,7 @@ begin
       if p^.xw[10] = 4 then begin
         m := p^.xp[3];
         if m^.kind = fortran_symbol then
-          if rshft(ord(m^.xc[44]) & 16#F0, 4) = 1 then
+          if m^.xn[22].n0 = 1 then
             if m^.xp[10] <> nil then
               p^.xp[3] := m^.xp[10];
       end;
@@ -4602,7 +4602,7 @@ begin
       if p^.xc[20] = chr(4) then begin
         m := p^.xp[2];
         if m^.kind = fortran_symbol then
-          if rshft(ord(m^.xc[44]) & 16#F0, 4) = 1 then
+          if m^.xn[22].n0 = 1 then
             if m^.xp[10] <> nil then
               p^.xp[2] := m^.xp[10];
       end;

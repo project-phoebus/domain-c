@@ -342,17 +342,17 @@ var
           var_is_ok := true;
       end
       else if k = fortran_symbol then begin
-        f := rshft(ord(v^.xc[44]) & 16#F0, 4);
+        f := v^.xn[22].n0;
         if (f = 3) or else
-           (((ord(v^.xc[44]) & 16#08) <> 0) and then (f = 1) and then
+           (v^.xb[22].b11 and then (f = 1) and then
             (rshft(ord(v^.xc[45]) & 16#38, 3) = 1)) then
           if (v^.xp[8] = nil) or else
              ((v^.xp[8] <> nil) and then
-              (rshft(ord(v^.xc[11]) & 16#F0, 4) = 5)) then
+              (v^.xn[5].n2 = 5)) then
             if v^.xp[7] = nil then
               if v^.xp2[14] = nil then
                 begin
-                  f := rshft(ord(v^.xc[11]) & 16#F0, 4);
+                  f := v^.xn[5].n2;
                   if not (f in [3, 4, 8]) then
                     if v^.fs_attr * [var_$volatile, var_$address_exposed,
                                      var_$nooptimize] = [] then

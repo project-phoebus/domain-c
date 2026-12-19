@@ -1644,13 +1644,18 @@ end;
 function can_encode_as_register(
     e: iv_expr_ptr_t): boolean; options(val_param); internal;
 begin
-  if e^.kind = iv_value then
-    can_encode_as_register := false
-  else if e^.kind = iv_operand then
-    can_encode_as_register := e^.opnd.h.kind in [operand$ip_reg_like,
-        operand$fp_reg_like, operand$fp_reg_pair_like, operand$case_jump_base]
-  else
-    can_encode_as_register := true;
+  case e^.kind of
+    iv_value:
+      can_encode_as_register := false;
+    iv_operand:
+      if e^.opnd.h.kind in [operand$ip_reg_like, operand$fp_reg_like,
+          operand$fp_reg_pair_like, operand$case_jump_base] then
+        can_encode_as_register := true
+      else
+        can_encode_as_register := false;
+    otherwise
+      can_encode_as_register := true;
+  end;
 end;
 
 { first_operand_can_change - the child that becomes e's operand 1 can be

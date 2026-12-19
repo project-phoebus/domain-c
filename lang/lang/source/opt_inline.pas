@@ -592,7 +592,7 @@ begin
         end;
       end;
       fortran_symbol:
-        case ord(n^.xc[10]) & 15 of
+        case n^.xn[5].n1 of
           7: begin
             d.rlen := rlen_byte;
             if ord(n^.xc[10]) >= 128 then
@@ -830,11 +830,11 @@ begin
       v := get_referenced_symbol(t^.xp[10 + j]);
       if v <> nil then
         if v^.kind = var_name then begin
-          v^.xc[34] := chr(ord(v^.xc[34]) ! 32);
+          v^.xb[17].b13 := true;
           s^.st_flags.b42_6 := true;
         end
         else if v^.kind = fortran_symbol then begin
-          v^.xc[26] := chr(ord(v^.xc[26]) ! 32);
+          v^.xb[13].b13 := true;
           s^.st_flags.b42_6 := true;
         end;
     end;
@@ -865,12 +865,12 @@ begin
       v := get_referenced_symbol(t^.xp[10 + j]);
       if v <> nil then
         if v^.kind = var_name then begin
-          v^.xc[34] := chr(ord(v^.xc[34]) ! 32);
+          v^.xb[17].b13 := true;
           if r^.kind <> lib_dsc then
             s^.st_flags.b42_6 := true;
         end
         else if v^.kind = fortran_symbol then begin
-          v^.xc[26] := chr(ord(v^.xc[26]) ! 32);
+          v^.xb[13].b13 := true;
           if r^.kind <> lib_dsc then
             s^.st_flags.b42_6 := true;
         end;
@@ -902,8 +902,8 @@ begin
       v := b^.xp[4];
       while v <> nil do begin
         if language = 2 then begin
-          if (rshft(ord(v^.xc[44]) & 16#F0, 4) = 1) and then
-             (rshft(ord(v^.xc[11]) & 16#F0, 4) = 5) then begin
+          if (v^.xn[22].n0 = 1) and then
+             (v^.xn[5].n2 = 5) then begin
             r := v;
             v := nil;
           end
@@ -1296,7 +1296,7 @@ begin
     get_size_rlen(e^.call, d2);
     if not inline_$compatible_types(d1, d2) and then (d2.rlen <> rlen_null) then begin
       val := v;
-      coerce(e, val, d1.rlen, d2.rlen, (ord(e^.call^.xc[30]) & 64) <> 0);
+      coerce(e, val, d1.rlen, d2.rlen, e^.call^.xb[15].b14);
       v := val;
       if v^.kind = tree_node then
         v^.xw[8] := e^.call^.xw[8];
@@ -1473,7 +1473,7 @@ procedure put_on_bct(
 begin
   if v^.kind = fortran_symbol then begin
     v^.xp[1] := nil;
-    if rshft(ord(v^.xc[44]) & 16#F0, 4) <> 1 then
+    if v^.xn[22].n0 <> 1 then
       v^.xp[10] := e^.caller;
   end
   else begin
@@ -1724,25 +1724,25 @@ begin
     size := size + 1;
   allocate_space(e, size, n, static, class, offset);
   if language = 2 then begin
-    v^.xc[11] := chr((ord(v^.xc[11]) & 15) ! (lshft(class, 4) & 16#F0));
+    v^.xn[5].n2 := class;
     v^.xl[3] := v^.xl[3] - low + offset;
-    v^.xc[25] := chr(ord(v^.xc[25]) ! 4);
-    v^.xc[44] := chr(ord(v^.xc[44]) ! 1);
-    v^.xc[44] := chr((ord(v^.xc[44]) & 15) ! 16#30);
+    v^.xb[12].b2 := true;
+    v^.xb[22].b8 := true;
+    v^.xn[22].n0 := 3;
     w := v^.xp[7];
     if w <> nil then
       while w <> v do begin
-        w^.xc[11] := chr((ord(w^.xc[11]) & 15) ! (lshft(class, 4) & 16#F0));
+        w^.xn[5].n2 := class;
         w^.xl[3] := w^.xl[3] - low + offset;
-        w^.xc[25] := chr(ord(w^.xc[25]) ! 4);
-        w^.xc[44] := chr(ord(w^.xc[44]) ! 1);
+        w^.xb[12].b2 := true;
+        w^.xb[22].b8 := true;
         w := w^.xp[7];
       end;
   end
   else begin
     v^.vr_vat := il_$vat_t(class);
     v^.xl[14] := offset;
-    v^.xc[33] := chr(ord(v^.xc[33]) ! 4);
+    v^.xb[16].b2 := true;
   end;
 end;
 
@@ -1766,15 +1766,15 @@ begin
   x := t^.xp[10];
   case x^.kind of
     fortran_symbol:
-      x^.xc[26] := chr(ord(x^.xc[26]) ! 16);
+      x^.xb[13].b12 := true;
     var_name:
-      x^.xc[34] := chr(ord(x^.xc[34]) ! 16);
+      x^.xb[17].b12 := true;
     dindex_node, ptr_node, sym_disp_node, disp_node: begin
       y := x^.xp[7];
       if y^.kind = fortran_symbol then
-        y^.xc[26] := chr(ord(y^.xc[26]) ! 16)
+        y^.xb[13].b12 := true
       else if y^.kind = var_name then
-        y^.xc[34] := chr(ord(y^.xc[34]) ! 16);
+        y^.xb[17].b12 := true;
     end;
     otherwise
       ;
@@ -1864,7 +1864,7 @@ procedure process_parameters(
         if (rhs^.kind = cmp_tree_node) or else (rhs^.kind = tree_node) then
           if rhs^.tr_rlen <> d.rlen then
             coerce(e, s^.xp[17], rhs^.tr_rlen, d.rlen,
-                   (ord(rhs^.xc[30]) & 64) <> 0);
+                   rhs^.xb[15].b14);
     end;
     if (s^.xw[26] = 6) or else (s^.xw[26] = 7) or else (s^.xw[26] = 12) or else
        (s^.xw[26] = 8) then
@@ -1937,15 +1937,15 @@ procedure process_parameters(
         size := 83;
       v := gspace(size);
       v^.kind := fortran_symbol;
-      v^.xc[10] := chr(ord(v^.xc[10]) ! 32);
-      v^.xc[10] := chr((ord(v^.xc[10]) & 16#F0) ! 3);
-      v^.xc[44] := chr((ord(v^.xc[44]) & 15) ! 16#30);
-      v^.xc[44] := chr(ord(v^.xc[44]) ! 1);
+      v^.xb[5].b13 := true;
+      v^.xn[5].n1 := 3;
+      v^.xn[22].n0 := 3;
+      v^.xb[22].b8 := true;
       v^.xw[34] := -1;
       assign_name(addr(f^.xc[72]), f^.xw[35],
                   oi_chars_ptr_t(addr(v^.xc[72])), v^.xw[35]);
       allocate_local_var(e, v);
-      v^.xc[26] := chr(ord(v^.xc[26]) ! 64);
+      v^.xb[13].b14 := true;
       put_on_bct(e, e^.scope, v);
     end
     else begin
@@ -2024,12 +2024,12 @@ begin
           v := copy_var(e, f);
           put_on_bct(e, caller_blk, v);
           v^.xw[5] := v^.xw[5] & 16#BFFD;
-          v^.xc[44] := chr((ord(v^.xc[44]) & 15) ! 16#30);
+          v^.xn[22].n0 := 3;
         end
         else begin
           v := copy_var(e, f);
           put_on_bct(e, caller_blk, v);
-          v^.xc[34] := chr(ord(v^.xc[34]) & 16#FB);
+          v^.xb[17].b10 := false;
         end;
         allocate_local_var(e, v);
         val := v;
@@ -2054,9 +2054,9 @@ begin
           c := copy_var(e, f);
           put_on_bct(e, caller_blk, c);
           c^.xw[5] := c^.xw[5] & 16#BFFD;
-          if rshft(ord(c^.xc[44]) & 16#F0, 4) = 0 then
-            c^.xc[44] := chr((ord(c^.xc[44]) & 15) ! 16#30);
-          c^.xc[11] := chr((ord(c^.xc[11]) & 15) ! 16#90);
+          if c^.xn[22].n0 = 0 then
+            c^.xn[22].n0 := 3;
+          c^.xn[5].n2 := 9;
           c^.xp2[14] := pv;
         end
         else begin
@@ -2096,12 +2096,12 @@ begin
           if a^.kind = fortran_symbol then begin
             v := copy_var(e, f);
             put_on_bct(e, caller_blk, v);
-            v^.xc[11] := chr((ord(v^.xc[11]) & 16#FD) ! (ord(a^.xc[11]) & 2));
-            v^.xc[10] := chr((ord(v^.xc[10]) & 16#BF) ! (ord(a^.xc[10]) & 64));
-            v^.xc[11] := chr((ord(v^.xc[11]) & 15) ! (ord(a^.xc[11]) & 16#F0));
+            v^.xb[5].b1 := a^.xb[5].b1;
+            v^.xb[5].b14 := a^.xb[5].b14;
+            v^.xn[5].n2 := a^.xn[5].n2;
             v^.xl[3] := a^.xl[3];
-            if (ord(v^.xc[11]) & 2) = 0 then
-              v^.xc[44] := chr((ord(v^.xc[44]) & 15) ! 16#30);
+            if not v^.xb[5].b1 then
+              v^.xn[22].n0 := 3;
             v^.xl[6] := (f^.xl[6] & 16#803FFFFF) ! a^.xl[6];
             v^.xl[8] := a^.xl[8];
           end;
@@ -2127,7 +2127,7 @@ begin
         ;
     end;
     if f^.kind = fortran_symbol then
-      cls := rshft(ord(f^.xc[11]) & 16#F0, 4)
+      cls := f^.xn[5].n2
     else
       cls := ord(f^.vr_vat);
     if (p <> nil) and then (p^.xw[22] = 0) then begin
@@ -2173,10 +2173,10 @@ begin
     v := copy_var(e, f);
     put_on_bct(e, e^.scope, v);
     if v^.kind = fortran_symbol then
-      v^.xc[44] := chr((ord(v^.xc[44]) & 15) ! 16#30);
+      v^.xn[22].n0 := 3;
     allocate_local_var(e, v);
     if f^.kind = fortran_symbol then
-      cls := rshft(ord(f^.xc[11]) & 16#F0, 4)
+      cls := f^.xn[5].n2
     else
       cls := ord(f^.vr_vat);
     if cls = 5 then
@@ -2326,8 +2326,7 @@ begin
       end
       else if language = 2 then begin
         if nv = nil then
-          if (v^.kind = fortran_symbol) and then (rshft(ord(v^.xc[44]) & 16#F0,
-              4) = 6) then begin
+          if (v^.kind = fortran_symbol) and then (v^.xn[22].n0 = 6) then begin
             get_hash_info(e, v^.xp[12], x, fl, info);
             if x <> nil then begin
               nv := copy_var(e, v);
@@ -2337,7 +2336,7 @@ begin
             end;
           end
           else if v^.kind = fortran_symbol then begin
-            k := rshft(ord(v^.xc[11]) & 16#F0, 4);
+            k := v^.xn[5].n2;
             if k in [1, 2, 6, 7] then
               if not (var_$display_ptr in v^.fs_attr) then begin
                 nv := copy_var(e, v);
@@ -2355,7 +2354,7 @@ begin
                   end;
                   last^.xp[7] := first;
                 end;
-                k := rshft(ord(v^.xc[11]) & 16#F0, 4);
+                k := v^.xn[5].n2;
                 if k in [2, 6] then
                   allocate_local_var(e, nv);
                 put_hash_info(e, v, nv, [], empty_info);
@@ -2727,7 +2726,7 @@ var
         else
           aoff := a.v^.xl[14];
         if b.v^.kind = fortran_symbol then begin
-          cls := rshft(ord(b.v^.xc[11]) & 16#F0, 4);
+          cls := b.v^.xn[5].n2;
           boff := b.v^.xl[3];
         end
         else begin
@@ -2740,7 +2739,7 @@ var
               (oi_level_ptr_t(e^.caller)^.level <
                oi_level_ptr_t(e^.callee)^.level) then begin
         boff := b.v^.xl[3];
-        cls := rshft(ord(b.v^.xc[11]) & 16#F0, 4);
+        cls := b.v^.xn[5].n2;
         aoff := a.v^.xl[3];
       end
       else if (n^.kind = var_name) and then (var_$display_ptr in n^.vr_attr) and then
@@ -2751,7 +2750,7 @@ var
       end
       else if (n^.kind = tree_node) and then (n^.tr_op = addr_top) and then
               (n^.xp[10]^.kind = fortran_symbol) then begin
-        cls := rshft(ord(b.v^.xc[11]) & 16#F0, 4);
+        cls := b.v^.xn[5].n2;
         boff := b.v^.xl[3];
         rebase := false;
       end
@@ -2893,7 +2892,7 @@ var
       else
         off := raw.v^.xl[14];
       if sub.v^.kind = fortran_symbol then
-        cls := rshft(ord(sub.v^.xc[11]) & 16#F0, 4)
+        cls := sub.v^.xn[5].n2
       else
         cls := ord(sub.v^.vr_vat);
       get_hash_info(e, base, val, flags, info);
@@ -2935,7 +2934,7 @@ var
               (base^.xp[6]^.kind = fortran_symbol) and then
               (var_$display_ptr in base^.xp[6]^.fs_attr) and then
               (ctx.sdn <> nil) and then (ctx.sdn^.xp[8]^.kind = fortran_symbol) and then
-              (integer(rshft(ord(ctx.sdn^.xp[8]^.xc[11]) & 16#F0, 4)) in [2, 5]) and then
+              (ctx.sdn^.xp[8]^.xn[5].n2 in [2, 5]) and then
               (ctx.sdn^.xp[8]^.xl[3] > 0) and then
               (oi_level_ptr_t(e^.caller)^.level <
                oi_level_ptr_t(e^.callee)^.level) then begin
@@ -3513,7 +3512,7 @@ begin
       0: begin
         if language = 2 then
           if f^.kind = fortran_symbol then
-            if (ord(f^.xc[10]) & 15) = 7 then
+            if f^.xn[5].n1 = 7 then
               if ord(f^.xc[10]) >= 128 then begin
                 call_status := 35;
                 return;
@@ -3995,7 +3994,7 @@ begin
   if language = 2 then begin
     v := b^.xp[4];
     while v <> nil do begin
-      if rshft(ord(v^.xc[44]) & 16#F0, 4) = 7 then begin
+      if v^.xn[22].n0 = 7 then begin
         callee_status := 47;
         return;
       end;
@@ -4038,12 +4037,12 @@ begin
     else
       f := find_varn(b, p);
     if f^.kind = fortran_symbol then begin
-      if rshft(ord(f^.xc[44]) & 16#F0, 4) = 1 then begin
+      if f^.xn[22].n0 = 1 then begin
         callee_status := 41;
         return;
       end;
       if cargs_$options.db = 2 then
-        if (ord(f^.xc[10]) & 15) = 7 then
+        if f^.xn[5].n1 = 7 then
           if ord(f^.xc[10]) >= 128 then begin
             callee_status := 41;
             return;
@@ -4069,7 +4068,7 @@ begin
   v := function_return(b);
   if v <> nil then
     if v^.kind = fortran_symbol then
-      if (ord(v^.xc[10]) & 15) = 7 then
+      if v^.xn[5].n1 = 7 then
         if ord(v^.xc[10]) >= 128 then
           return;
   if assert_routine_contains_symbolically_opaque_addressing(b) then

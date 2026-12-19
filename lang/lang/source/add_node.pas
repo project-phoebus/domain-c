@@ -145,6 +145,7 @@ type
            xl2: array [1..93] of integer32);        { +6 }
       13: (xw: array [2..189] of integer);          { +4 }
       14: (xc: array [4..379] of char);             { +4 }
+      22: (xn: array [2..189] of il_$nibs_t);       { +4 }
   end;
 
   { A double and its two longwords (add_tn's division by a power of
@@ -555,7 +556,7 @@ begin
         f := an_ptr_t(t^.opnd[1]);
         case f^.kind of
           fortran_symbol: begin
-            cls := ord(f^.xc[10]) & 15;
+            cls := f^.xn[5].n1;
             if cls = 7 then
               len := f^.xw[4];
           end;
@@ -566,7 +567,7 @@ begin
           end;
           function_blk: begin
             g := an_ptr_t(f^.xp[24]);
-            cls := ord(g^.xc[10]) & 15;
+            cls := g^.xn[5].n1;
             if cls = 7 then
               len := g^.xw[4];
           end;
@@ -575,7 +576,7 @@ begin
             if g^.kind = ptr_node then begin
               g := an_ptr_t(g^.base);
               if g^.kind = fortran_symbol then begin
-                cls := ord(g^.xc[10]) & 15;
+                cls := g^.xn[5].n1;
                 if cls = 7 then
                   len := g^.xw[4];
               end

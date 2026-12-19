@@ -432,8 +432,7 @@ begin
                     char16_ob, set_con_ob, addr_con, rec_const_ob,
                     reloc_absolute_addr_con, dpcomplex_ob, binteger_ob] then
         w1 := 1
-      else if (k = fortran_symbol) and then (rshft(ord(obj^.xc[11]) & 16#F0,
-                                              4) = 5) then
+      else if (k = fortran_symbol) and then (obj^.xn[5].n2 = 5) then
         w1 := 1
       else
         w1 := w12 + 2;
@@ -2133,13 +2132,13 @@ begin
       cg_addr_used[a.f2] := true;
     end;
     fortran_symbol:
-      if rshft(ord(n^.xc[44]) & 16#F0, 4) = 6 then begin
+      if n^.xn[22].n0 = 6 then begin
         address(n^.xp[12], size, a);
         return;
       end
       else begin
         a.f1 := 2;
-        k := rshft(ord(n^.xc[11]) & 16#F0, 4);
+        k := n^.xn[5].n2;
         if k in [1, 4] then
           a.f2 := cg_data_reg
         else

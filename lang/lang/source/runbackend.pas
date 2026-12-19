@@ -213,7 +213,7 @@ begin
       cc_call:
         n := n^.xp[4];
       fortran_symbol:
-        if rshft(ord(n^.xc[44]) & 16#F0, 4) = 1 then begin
+        if n^.xn[22].n0 = 1 then begin
           if n^.xp[10] = nil then begin
             blk := n;
             ref := n;
@@ -646,7 +646,7 @@ begin
     end;
     fortran_symbol:
       if n^.xp[10] = nil then
-        if rshft(ord(n^.xc[44]) & 16#F0, 4) = 3 then
+        if n^.xn[22].n0 = 3 then
           bug_check('\\runbackend\build_call_graph_walk_il -- fortran_symbol has NIL .fsym.ecr.blk_ptr%$');
     otherwise
       ;
@@ -1022,7 +1022,7 @@ begin
     end;
     fortran_symbol:
       if t^.xp[10] = nil then
-        if rshft(ord(t^.xc[44]) & 16#F0, 4) = 3 then
+        if t^.xn[22].n0 = 3 then
           bug_check('\\runbackend\normalize_il -- fortran_symbol has NIL .fsym.ecr.blk_ptr%$');
     otherwise
       ;

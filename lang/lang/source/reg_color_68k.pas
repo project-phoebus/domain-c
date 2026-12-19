@@ -687,7 +687,7 @@ begin
             t^.xp[1]^.tr_rlen := rlen_long
           else if t^.kind = fortran_symbol then begin
             if var_$strength_reduction in t^.fs_attr then
-              t^.xc[10] := chr((ord(t^.xc[10]) & 16#F0) ! 3);
+              t^.xn[5].n1 := 3;
           end
           else if t^.kind = tree_node then
             t^.tr_rlen := rlen_long

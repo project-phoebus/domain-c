@@ -1656,3 +1656,22 @@ cc.m68k unless marked.
     `repeat ... i := i + 1; until i > last' and `while'; 14 routines came
     nearer, none further.  With no bits at all such a loop still does
     one word.
+
+219. **A nibble or a bit of a node is read as a packed field.**  `move.w
+    #240,D0; and.b (11,A1),D0; lsr.w #4' reads a four-bit field
+    (get_variable_rep, cc.m68k 0x0A9D0C), `btst #6,(10,A1)' a boolean
+    (0x0A9D1C), and `andi.b #$0F; or.b' stores one.  `(ord(x) & 16#F0)
+    div 16' gives a signed division instead, and `(ord(x) & 64) <> 0' a
+    byte loaded before its `btst'.  il_$node_t has two more views of the
+    node's words for this, four nibbles (xn) and sixteen bits (xb); our
+    names, for fields whose own names are not known.  Some 270 reads and
+    stores in 35 units changed; 80 routines nearer, 6 further (the
+    largest -.015).
+220. **A boolean function sets its result where it returns.**  Each
+    failing test of utils_$instr_is_ref_to_memory_home (cc.a88k 0x28768A,
+    0x2876BC, 0x28770C, 0x28771E) has `clr.b D0; bra' of its own: the
+    source says `f := false; return' each time, not once before the
+    first test.  So too consider_all_defs, look_for_path,
+    every_interval_block_exits, instr_ok_as_trapcc_driver and
+    instr_can_be_moved_along_all_edges, which had one assignment before
+    the tests or a `goto' to one after them.

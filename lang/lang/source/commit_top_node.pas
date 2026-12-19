@@ -78,7 +78,7 @@ begin
     bug_check('IL_UTILS_$\PACK_AOP_TO_MEM --- node^.kind is not an assign_node.%.');
   if n^.asg_op <> pack_aop then
     bug_check('IL_UTILS_$\PACK_AOP_TO_MEM --- node^.assign_node.op <> pack_aop.%.');
-  if (ord(n^.xc[58]) & 16#40) <> 0 then
+  if n^.xb[29].b14 then
     return;
   r := n^.xp[17];
   if r^.kind = cse_parent_ob then
@@ -354,8 +354,7 @@ begin
     b := b^.xp[1];
   if (b^.kind in [var_name, dindex_node, ptr_node, disp_node, sym_disp_node])
       or else
-     ((b^.kind = fortran_symbol) and then (rshft(ord(b^.xc[44]) & 16#F0,
-                                            4) = 3)) then begin
+     ((b^.kind = fortran_symbol) and then (b^.xn[22].n0 = 3)) then begin
     if il_utils_$trees_equivalent(a, b) = 0 then
       r := true;
   end
@@ -446,8 +445,8 @@ begin
         if (op = pack_aop) or else (op = agg_aop) then begin
           l := t^.xp[17];
           case l^.kind of
-            var_name: l^.xc[33] := chr(ord(l^.xc[33]) ! 16#20);
-            fortran_symbol: l^.xc[25] := chr(ord(l^.xc[25]) ! 16#20);
+            var_name: l^.xb[16].b5 := true;
+            fortran_symbol: l^.xb[12].b5 := true;
             otherwise
               ;
           end;

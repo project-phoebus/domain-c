@@ -427,6 +427,15 @@ type
   { A four-bit field read through a byte or word view: the image tests
     one in a set with no range check.  Our name. }
   il_$nibble_t = 0..15;
+  { A node's words as four nibbles and as sixteen bits, for the packed
+    fields its variants share.  Our names. }
+  il_$nibs_t = packed record
+    n0, n1, n2, n3: il_$nibble_t;
+  end;
+  il_$bits_t = packed record
+    b15, b14, b13, b12, b11, b10, b9, b8,
+    b7, b6, b5, b4, b3, b2, b1, b0: boolean;
+  end;
   il_$vat_t = (
     local_vat,                        { 0 }
     static_vat,                       { 1 }
@@ -869,6 +878,8 @@ type
            xl2: array [1..93] of integer32);        { +6 }
       13: (xw: array [2..189] of integer);          { +4 }
       14: (xc: array [4..379] of char);             { +4 }
+      22: (xn: array [2..189] of il_$nibs_t);       { +4 }
+      23: (xb: array [2..189] of il_$bits_t);       { +4 }
   end;
 
 var

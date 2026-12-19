@@ -1598,7 +1598,21 @@ an_kind_t(...), '>')', PAS_$WRITE with the run time's name table).
     isc_user_routines_30c (isc_to_lir; +0x30C) is counted as a longword
     (`addq.l #1', cc.a88k 0x209746) and indexes arrays of 16 longwords
     by its low word (`move.w 0x48110E,D0; lsl.w #2', 0x20975E), at every
-    index in the unit.  Either it is `[long] 0..16', which dpc ef936e0
-    refuses (a size attribute larger than the type's storage), or an
-    integer32 whose index goes by the array's bounds; dpc gives that a
-    longword index.  Open; kept integer32.
+    index in the unit.  It is `[long] 0..16' (domain-pascal's reading): a
+    longword whose range says the index fits a word.  dpc 116965b accepts
+    the form and gives the image's code; ef936e0 and the stable f084982
+    refuse it.  Kept integer32 until a stable dpc takes it.
+
+63. **A longword expression passed or assigned to a word is computed in
+    words.**  `take(n * 4)' with n an integer32 and the parameter an
+    integer value: the image reads n's low word and multiplies that
+    (`move.w (11834,A5),D0; lsl.w #2; move.w D0,-(SP)', cc.a88k
+    0x25C114; two variables by `muls.w', 0x25C1AC; `addq.w #1; lsl.w
+    #2', 0x25CC8C), and so for an assignment (0x22CB1A).  dpc computes
+    the longword (`move.l; lsl.l #2', M$MIS$LLL for two variables) and
+    takes its low word.  Neither image has a `lsl.l' or `muls.l' whose
+    result is then stored or pushed as a word.  Sites: oli
+    (excess_register_pressure, build_bookkeeping_structures,
+    build_final_lr_in_col_list, add_reduction_partial_sums), dbg_life's
+    write_spilled_var and read_spilled_var, c_syntax's init_with_string
+    (cc.m68k 0x064A58).  Open.

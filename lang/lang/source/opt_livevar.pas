@@ -601,7 +601,7 @@ begin
                              xstatic_vat, xextrndef_vat, sect_vat,
                              absolute_vat] then
               if (il_180^.kind <> program_blk) or else
-                 ((ord(n^.xc[35]) & 16#40) <> 0) then
+                 n^.xb[17].b6 then
                 keep := true;
             if not keep then
               if il_180^.blk_atts.call = call_c then
@@ -611,16 +611,16 @@ begin
           end;
         end
         else if n^.kind = fortran_symbol then begin
-          if rshft(ord(n^.xc[44]) & 16#F0, 4) = 3 then begin
-            f := rshft(ord(n^.xc[11]) & 16#F0, 4);
+          if n^.xn[22].n0 = 3 then begin
+            f := n^.xn[5].n2;
             if (f = 5) or (n^.fs_attr * [var_$volatile, var_$uplevel,
                                          var_$address_exposed,
                                          var_$nooptimize] <> []) or
-               ((ord(n^.xc[44]) & 16#04) <> 0) then
+               n^.xb[22].b10 then
               keep := true
             else if f in [1, 3, 4, 7, 8, 10, 11] then
               if (il_180^.kind <> program_blk) or else
-                 ((ord(n^.xc[44]) & 16#08) <> 0) then
+                 n^.xb[22].b11 then
                 keep := true;
           end;
           if not keep then
@@ -870,13 +870,13 @@ begin
     end;
     fortran_symbol: begin
       v := find_var(n);
-      if rshft(ord(n^.xc[44]) & 16#F0, 4) = 3 then
+      if n^.xn[22].n0 = 3 then
         if 17 in g_opt_regs_t(n^.xl[6]) then begin
           c := n;
           add_constant(c, opt_4009c[lv_cur]^.block);
         end;
       if v <> 0 then
-        if rshft(ord(n^.xc[44]) & 16#F0, 4) <> 6 then
+        if n^.xn[22].n0 <> 6 then
           addvaruse(v, ff);
     end;
     var_name: begin
@@ -1214,9 +1214,9 @@ begin
              ((v in opt_live_out^[k]) and (v in opt_not_killed^[k])) then begin
             n := opt_4009c[opt_region]^.vars^[v]^.node;
             if n^.kind = var_name then
-              n^.xc[33] := chr(ord(n^.xc[33]) ! 16#20)
+              n^.xb[16].b5 := true
             else if n^.kind = fortran_symbol then
-              n^.xc[25] := chr(ord(n^.xc[25]) ! 16#20);
+              n^.xb[12].b5 := true;
           end;
     end;
     remove_bad_parents;

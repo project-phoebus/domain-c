@@ -199,7 +199,7 @@ begin
           if d^.xw[3] = 1 then
             r := smcontk(linteger_ob, 1)
           else if (d^.xw[3] & 16#FFFF) > 1 then
-            if (ord(d^.xc[32]) & 16#80) <> 0 then
+            if d^.xb[16].b15 then
               r := smcontk(linteger_ob, d^.xl[6] - d^.xl[3] + 1)
             else
               r := d^.xp[9];
@@ -1044,7 +1044,7 @@ begin
     return;
   if lhs^.kind <> fortran_symbol then
     return;
-  if not (il_$nibble_t(ord(lhs^.xc[10]) & 15) in [1..3]) then
+  if not (lhs^.xn[5].n1 in [1..3]) then
     return;
   st := s^.next;
   if st^.kind <> assign_node then

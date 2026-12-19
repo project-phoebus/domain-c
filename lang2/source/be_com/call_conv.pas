@@ -196,8 +196,8 @@ begin
       end;
     end;
     fortran_symbol: begin
-      rlen := runbackend_18[ord(t^.xc[10]) & 15];
-      if (ord(t^.xc[10]) & 15) <> 7 then
+      rlen := runbackend_18[t^.xn[5].n1];
+      if t^.xn[5].n1 <> 7 then
         size := class_size[rlen] & 16#FFFF
       else if ord(t^.xc[10]) >= 128 then
         size := 0
@@ -387,7 +387,7 @@ procedure ftn_param_vat_check(
     var size: integer32);
 begin
   if n^.kind = fortran_symbol then
-    if rshft(ord(n^.xc[11]) & 16#F0, 4) = 5 then begin
+    if n^.xn[5].n2 = 5 then begin
       rlen := rlen_addr;
       size := 4;
     end;
@@ -807,7 +807,7 @@ begin
       t := callee^.xp[5];
       opr := t^.xp[1];
       preset := addr(t^.xp[8]);
-      nested := (ord(t^.xc[76]) & 1) <> 0;
+      nested := t^.xb[38].b8;
       vats := addr(t^.xp[20]);
       goto 100;
     end
@@ -884,7 +884,7 @@ begin
       props^.no_memory_read := true;
       props^.no_arg_block_read := true;
     end;
-    if (ord(node^.xc[48]) & 16#40) = 0 then begin
+    if not node^.xb[24].b14 then begin
       props^.no_memory_write := true;
       props^.no_arg_block_write := true;
     end;
@@ -1108,7 +1108,7 @@ begin
       else
         d^.sym := nil;
       if (opr^.kind = param_name)
-         and then (((ord(opr^.xc[27]) & 16#40) <> 0)
+         and then (opr^.xb[13].b6
               or else (ord(opr^.xc[27]) >= 128)) then begin
         { A parameter declared in a register. }
         d^.f22.reg := ord(opr^.xc[43]);
@@ -1123,7 +1123,7 @@ begin
             ;
         end;
         d^.f22.mode := ord(opr^.xc[45]);
-        if (ord(opr^.xc[27]) & 16#40) <> 0 then begin
+        if opr^.xb[13].b6 then begin
           d^.by_value := true;
           if d^.size < 4 then
             d^.offset := offs + 4 - d^.size;
@@ -1132,7 +1132,7 @@ begin
           d^.by_value := false;
       end
       else if (blk <> nil) and then (blk^.blk_atts.call = call_ftn) then begin
-        d^.by_value := rshft(ord(il_$node_ptr_t(d^.sym)^.xc[11]) & 16#F0, 4)
+        d^.by_value := il_$node_ptr_t(d^.sym)^.xn[5].n2
                        = 2;
         if d^.by_value then begin
           d^.f22.mode := 2;
@@ -1557,8 +1557,8 @@ begin
         end
         else if t^.kind = fortran_symbol then begin
           t^.xl[3] := d^.offset + 16;
-          t^.xc[26] := chr(ord(t^.xc[26]) ! 4);
-          vat := rshft(ord(t^.xc[11]) & 16#F0, 4);
+          t^.xb[13].b10 := true;
+          vat := t^.xn[5].n2;
         end;
         if (d^.by_value and then (vat = 5))
            or else (not d^.by_value and then (vat = 2)) then begin

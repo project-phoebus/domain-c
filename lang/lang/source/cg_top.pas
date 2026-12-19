@@ -425,12 +425,12 @@ var
         pf_call: n := n^.xp[4];
         var_name: begin
           if cg_pass = 1 then
-            n^.xc[32] := chr(ord(n^.xc[32]) & 16#FE);
+            n^.xb[16].b8 := false;
           exit;
         end;
         fortran_symbol: begin
           if cg_pass = 1 then
-            n^.xc[24] := chr(ord(n^.xc[24]) & 16#FE);
+            n^.xb[12].b8 := false;
           exit;
         end;
         otherwise

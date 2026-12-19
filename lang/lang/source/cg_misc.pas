@@ -245,7 +245,7 @@ begin
         end;
         char_string_ob, common_block_name: ;
         fortran_symbol: begin
-          if (rshft(ord(d.base^.xc[11]) & 16#F0, 4) = 5)
+          if (d.base^.xn[5].n2 = 5)
               or else odd(ord(d.base^.xc[15])) then
             r := true;
         end;

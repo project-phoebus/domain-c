@@ -487,7 +487,7 @@ begin
           if r^[k].reg = 31 then
             if not (var_$allocated in r^[k].node^.fs_attr) then begin
               sz := 0;
-              case ord(v^.xc[10]) & 15 of
+              case v^.xn[5].n1 of
                 1: sz := 1;
                 2: sz := 2;
                 3, 4, 11: sz := 4;
@@ -498,10 +498,10 @@ begin
               if 2 in r^[k].flags then
                 sz := 4;
               if sz >= a then begin
-                v^.xc[11] := chr((ord(v^.xc[11]) & 16#0F) ! 16#60);
+                v^.xn[5].n2 := 6;
                 v := r^[k].node;
                 v^.fs_attr := v^.fs_attr + [var_$allocated];
-                cls := rshft(ord(v^.xc[11]) & 16#F0, 4);
+                cls := v^.xn[5].n2;
                 if cls in [1, 4, 7, 8, 11] then begin
                   sect := il_180^.xp[48];
                   if (sz + sect^.xl[5] > 24576) and then
@@ -510,20 +510,20 @@ begin
                     align(sect^.xl[6], shift, 0);
                     v^.xl[3] := il_180^.xp[48]^.xl[6];
                     il_180^.xp[48]^.xl[6] := il_180^.xp[48]^.xl[6] + sz;
-                    v^.xc[11] := chr((ord(v^.xc[11]) & 16#0F) ! 16#70);
+                    v^.xn[5].n2 := 7;
                   end
                   else begin
                     align(sect^.xl[5], shift, 0);
                     v^.xl[3] := il_180^.xp[48]^.xl[5];
                     il_180^.xp[48]^.xl[5] := il_180^.xp[48]^.xl[5] + sz;
-                    v^.xc[11] := chr((ord(v^.xc[11]) & 16#0F) ! 16#10);
+                    v^.xn[5].n2 := 1;
                   end;
                 end
                 else if (il_180^.xl[28] - sz < -24576) and then
                         (rshft(il_180^.xl[28] + 31000, 2) < sz) and then
                         not (3 in cargs_$options.cpu) then begin
                   align(il_180^.xl[44], shift, 0);
-                  v^.xc[11] := chr((ord(v^.xc[11]) & 16#0F) ! 16#60);
+                  v^.xn[5].n2 := 6;
                   v^.xl[3] := il_180^.xl[44];
                   il_180^.xl[44] := il_180^.xl[44] + sz;
                 end
@@ -766,7 +766,7 @@ var
           return;
     end
     else if t^.kind = fortran_symbol then begin
-      if rshft(ord(t^.xc[44]) & 16#F0, 4) <> 3 then
+      if t^.xn[22].n0 <> 3 then
         return;
       if (t^.xw[13] & 16#100) <> 0 then
         return;
@@ -774,14 +774,14 @@ var
                        var_$nooptimize] <> [] then
         return;
       if t^.xl[8] <> 0 then
-        if rshft(ord(t^.xc[11]) & 16#F0, 4) = 5 then
+        if t^.xn[5].n2 = 5 then
           t^.fs_attr := t^.fs_attr - [var_$nooptimize];
       t := e^.node;
-      sz := ord(t^.xc[10]) & 15;
+      sz := t^.xn[5].n1;
       if sz in [6, 13] then
-        if rshft(ord(t^.xc[11]) & 16#F0, 4) <> 5 then
+        if t^.xn[5].n2 <> 5 then
           return;
-      cls := rshft(ord(t^.xc[11]) & 16#F0, 4);
+      cls := t^.xn[5].n2;
       if (cls <> 5) and then (sz in [4, 5]) then begin
         if cargs_$options.cpu * [2, 4, 8..10] = [] then
           return;
@@ -794,7 +794,7 @@ var
       if (opt_4009c[opt_region]^.vars^[v]^.flags & 8) <> 0 then
         return;
       t := e^.node;
-      if rshft(ord(t^.xc[44]) & 16#F0, 4) = 3 then
+      if t^.xn[22].n0 = 3 then
         if sz = 7 then
           return;
       if not (sz in [4..6]) then

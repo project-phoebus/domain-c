@@ -724,8 +724,6 @@ begin
     return;
   end;
   ord := bb^.order;
-  l := nil;
-  prev := nil;
   if lir_main_c8d then begin
     if (lr^.exposed_hint <> nil) and then
        (lr^.exposed_hint^.bb^.order >= ord) then begin
@@ -738,8 +736,12 @@ begin
             (lr^.exposed_prev^.bb^.order > ord) then begin
       l := lr^.exposed_prev;
       prev := nil;
-    end;
-  end;
+    end
+    else
+      l := nil;
+  end
+  else
+    l := nil;
   if l = nil then begin
     l := lr^.exposed;
     prev := nil;
@@ -778,8 +780,6 @@ begin
     return;
   end;
   ord := bb^.order;
-  l := nil;
-  prev := nil;
   if lir_main_c8d then begin
     if (lr^.final_hint <> nil) and then
        (lr^.final_hint^.bb^.order <= ord) then begin
@@ -792,8 +792,12 @@ begin
             (lr^.final_prev^.bb^.order < ord) then begin
       l := lr^.final_prev;
       prev := nil;
-    end;
-  end;
+    end
+    else
+      l := nil;
+  end
+  else
+    l := nil;
   if l = nil then begin
     l := lr^.finals;
     prev := nil;
@@ -918,7 +922,6 @@ var
   ord: integer32;
 begin
   ord := bb^.order;
-  p := nil;
   if lir_main_c8d then begin
     if (lr^.exposed_prev <> nil) and then
        (lr^.exposed_prev^.bb^.order < ord) then begin
@@ -929,8 +932,12 @@ begin
             (lr^.final_hint^.bb^.order <= ord) then begin
       p := lr^.final_hint;
       l := p^.next;
-    end;
-  end;
+    end
+    else
+      p := nil;
+  end
+  else
+    p := nil;
   if p = nil then
     l := lr^.ltss;
   while l <> nil do
@@ -1627,15 +1634,18 @@ function look_for_path(
 var
   e: fg_edge_ptr_t;
 begin
-  look_for_path := false;
-  if to_bb = from then
+  if to_bb = from then begin
+    look_for_path := false;
     return;
+  end;
   if to_bb = target_bb then begin
     look_for_path := true;
     return;
   end;
-  if target_bb^.mark146 = path_mark then
+  if target_bb^.mark146 = path_mark then begin
+    look_for_path := false;
     return;
+  end;
   if path_mark + 1 = target_bb^.mark146 then begin
     look_for_path := true;
     return;
@@ -1650,6 +1660,7 @@ begin
     e := e^.next_pred;
   end;
   to_bb^.mark146 := path_mark;
+  look_for_path := false;
 end;
 
 { no_path_through_target_bb - utils_$remove_spurious_active_on_exit's
@@ -2123,18 +2134,19 @@ var
   i: instr_ptr_t;
   j: ut_jbi_ptr_t;
 begin
-  consider_all_defs := false;
-  if lts = nil then
+  if (lts = nil) or else (lts^.refs = nil) then begin
+    consider_all_defs := false;
     return;
-  if lts^.refs = nil then
+  end;
+  if lts^.mark = mark then begin
+    consider_all_defs := true;
     return;
-  consider_all_defs := true;
-  if lts^.mark = mark then
-    return;
+  end;
   lts^.mark := mark;
   i := utils_ins_$operands_instruction(lts^.refs);
   if i^.opc <> 203 then begin
     add_use_def(list, lts, orig);
+    consider_all_defs := true;
     return;
   end;
   if i^.opnds[3].h.kind <> operand$join_birthpoint_inputs then
@@ -2148,6 +2160,7 @@ begin
     end;
     j := j^.next_op;
   end;
+  consider_all_defs := true;
 end;
 
 { utils_$apply_func_to_all_defs - f applied to every (definition, lts)
@@ -2163,6 +2176,8 @@ function utils_$apply_func_to_all_defs(
     rtn: rtn_ptr_t;
     f: utils_$pair_func_t;
     lts: lts_ptr_t): boolean;
+label
+  10, 20;
 var
   l: lts_ptr_t;
   d: lts_ptr_t;
@@ -2198,27 +2213,29 @@ begin
       d := l^.l44;
   end;
   if d = nil then begin
-    utils_$apply_func_to_all_defs := false;
-    return;
+    ok := false;
+    goto 20;
   end;
   rtn^.marks := rtn^.marks + 1;
   mark := rtn^.marks;
   m := mrh_$mark(use_def_heap);
   list := nil;
-  if not consider_all_defs(list, d, lts, mark) then
-    ok := false
-  else begin
-    ok := true;
-    while ok and then (list <> nil) do begin
-      for k := 1 to list^.count do
-        if not f^(list^.e[k].x, list^.e[k].y) then begin
-          ok := false;
-          exit;
-        end;
-      list := list^.next;
-    end;
+  if not consider_all_defs(list, d, lts, mark) then begin
+    ok := false;
+    goto 10;
   end;
+  while list <> nil do begin
+    for k := 1 to list^.count do
+      if not f^(list^.e[k].x, list^.e[k].y) then begin
+        ok := false;
+        goto 10;
+      end;
+    list := list^.next;
+  end;
+  ok := true;
+10:
   mrh_$release_to_mark(use_def_heap, m);
+20:
   utils_$apply_func_to_all_defs := ok;
 end;
 
@@ -2242,9 +2259,10 @@ var
   jn: ut_jbi_ptr_t;
   i: instr_ptr_t;
 begin
-  consider_all_uses := true;
-  if lts^.refs = nil then
+  if lts^.refs = nil then begin
+    consider_all_uses := true;
     return;
+  end;
   lts^.mark := mark;
   if lts <> orig then
     if lts^.refs^.link <> nil then
@@ -2273,6 +2291,7 @@ begin
       j := jn;
     end;
   end;
+  consider_all_uses := true;
 end;
 
 { utils_$apply_func_to_all_uses - f applied to every (lts, use) pair
@@ -2285,6 +2304,8 @@ function utils_$apply_func_to_all_uses(
     rtn: rtn_ptr_t;
     f: utils_$pair_func_t;
     lts: lts_ptr_t): boolean;
+label
+  10, 20;
 var
   mark: integer32;
   m: mrh_$mark_t;
@@ -2299,27 +2320,29 @@ begin
               lts^.lr^.num, n);
   end;
   if (lts^.l28 = nil) and then (lts^.l44 = nil) then begin
-    utils_$apply_func_to_all_uses := false;
-    return;
+    ok := false;
+    goto 20;
   end;
   rtn^.marks := rtn^.marks + 1;
   mark := rtn^.marks;
   m := mrh_$mark(use_def_heap);
   list := nil;
-  if not consider_all_uses(list, lts, lts, mark) then
-    ok := false
-  else begin
-    ok := true;
-    while ok and then (list <> nil) do begin
-      for k := 1 to list^.count do
-        if not f^(list^.e[k].x, list^.e[k].y) then begin
-          ok := false;
-          exit;
-        end;
-      list := list^.next;
-    end;
+  if not consider_all_uses(list, lts, lts, mark) then begin
+    ok := false;
+    goto 10;
   end;
+  while list <> nil do begin
+    for k := 1 to list^.count do
+      if not f^(list^.e[k].x, list^.e[k].y) then begin
+        ok := false;
+        goto 10;
+      end;
+    list := list^.next;
+  end;
+  ok := true;
+10:
   mrh_$release_to_mark(use_def_heap, m);
+20:
   utils_$apply_func_to_all_uses := ok;
 end;
 
@@ -2423,14 +2446,12 @@ var
   data: lts_ptr_t;
   k: integer32;
   base: lr_ptr_t;
-  conv: ut_conv_ptr_t;
   lr: lr_ptr_t;
   op: opnd_ptr_t;
   disp: integer32;
   s: univ_ptr;
   size: integer32;
 begin
-  utils_$instr_is_ref_to_memory_home := false;
   cls := instruction_attributes[instr^.opc].class;
   if cls = class$load then begin
     data := instr^.opnds[3].lts;
@@ -2440,14 +2461,17 @@ begin
     data := instr^.opnds[1].lts;
     k := 2;
   end
-  else
+  else begin
+    utils_$instr_is_ref_to_memory_home := false;
     return;
+  end;
   base := instr^.opnds[k + 1].lts^.lr;
-  if not (rrp$safe_base_address in base^.rrp) then
+  if not (rrp$safe_base_address in base^.rrp) or else
+      ((ut_conv_ptr_t(at_backend_4fc)^.lr116 <> base) and then
+       (ut_conv_ptr_t(at_backend_4fc)^.lr108 <> base)) then begin
+    utils_$instr_is_ref_to_memory_home := false;
     return;
-  conv := at_backend_4fc;
-  if (conv^.lr116 <> base) and then (conv^.lr108 <> base) then
-    return;
+  end;
   lr := data^.lr;
   op := addr(instr^.opnds[k]);
   if op^.h.kind = operand$displacement_stack_frame then begin
@@ -2461,10 +2485,14 @@ begin
       disp := sym_$displacement(op^.link) - op^.value;
     s := op^.link;
   end
-  else
+  else begin
+    utils_$instr_is_ref_to_memory_home := false;
     return;
-  if (s = nil) or else (s <> lr^.memory_home) then
+  end;
+  if (s = nil) or else (s <> lr^.memory_home) then begin
+    utils_$instr_is_ref_to_memory_home := false;
     return;
+  end;
   size := sym_$allocation_size_in_bytes(s);
   case instruction_attributes[instr^.opc].w18 & 7 of
     0:
@@ -2479,7 +2507,7 @@ begin
     3:
       utils_$instr_is_ref_to_memory_home := (size = 8) and (disp = 0);
     otherwise
-      ;
+      utils_$instr_is_ref_to_memory_home := false;
   end;
 end;
 

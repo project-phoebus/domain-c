@@ -581,10 +581,10 @@ begin
     if b^.kind = entry_blk then
       b := b^.xp[37];
   v^.xp[5] := b;
-  k := (ord(sym^.xc[11]) & 16#F0) div 16;
+  k := sym^.xn[5].n2;
   if k = 3 then
     v^.vr_vat := sect_vat
-  else if (k = 5) and then ((ord(sym^.xc[44]) & 2) <> 0) then
+  else if (k = 5) and then sym^.xb[22].b9 then
     v^.vr_vat := dynm_vat
   else
     v^.vr_vat := il_$vat_t(k);
@@ -630,8 +630,8 @@ begin
   l^.xp[5] := blk;
   l^.xp[7] := sym^.xp[12];
   l^.xw[16] := 0;
-  l^.xc[37] := chr((ord(l^.xc[37]) & 16#7F) ! ((ord(sym^.xc[44]) & 2) * 64));
-  l^.xc[37] := chr((ord(l^.xc[37]) & 16#BF) ! ((ord(sym^.xc[44]) & 1) * 64));
+  l^.xb[18].b7 := sym^.xb[22].b9;
+  l^.xb[18].b6 := sym^.xb[22].b8;
   label_from_fortran_symbol := l;
 end;
 
@@ -1399,6 +1399,7 @@ var
   attr: pds_$attrs_p_t;
   r: univ_ptr;
   t: il_$node_ptr_t;
+  pair: boolean;
 begin
   if vp = nil then begin
     get_variable_rep := nil;
@@ -1420,7 +1421,7 @@ begin
     typ := get_type_rep(t);
   r := pds_$make_variable_rec(name, nil, src, typ, attr);
   add_obj_to_loc_fixup_list(vp, blk, r);
-  if (ord(vp^.xc[43]) & 1) <> 0 then
+  if vp^.xb[21].b0 then
     pds_$add_var_attr(r, 1);
   if var_$strength_reduction in vp^.vr_attr then
     pds_$add_var_attr(r, 3);
@@ -1428,10 +1429,15 @@ begin
   if vp^.xp[7]^.kind = fortran_symbol then
     vp^.xp[7]^.xp2[12] := r;
   t := vp^.xp[7];
-  if ((t^.kind = param_name) and then (t^.xp[4]^.kind <> dope_vector)) or else
-     ((t^.kind = fortran_symbol)
-      and then (((ord(t^.xc[11]) & 16#F0) div 16 = 5) or else
-                                ((ord(t^.xc[10]) & 16#40) <> 0))) then begin
+  if (t^.kind = param_name) and then (t^.xp[4]^.kind <> dope_vector) then
+    pair := true
+  else if (t^.kind = fortran_symbol)
+      and then ((t^.xn[5].n2 = 5) or else
+                                t^.xb[5].b14) then
+    pair := true
+  else
+    pair := false;
+  if pair then begin
     npairs := npairs + 1;
     pairs[npairs].typ := vp^.xp[7];
     pairs[npairs].v := vp;
@@ -1615,13 +1621,13 @@ begin
         offset := (ord(f^.xc[48]) & 63) div 8 + f^.xl[11];
         fld := pds_$make_field(name, typ, 1, offset,
                                (ord(f^.xc[48]) & 63) & 7, ord(f^.xc[49]),
-                               (ord(f^.xc[48]) & 16#40) <> 0);
+                               f^.xb[24].b14);
       end
       else begin
         offset := f^.xl[11];
         fld := pds_$make_field(name, typ, 0, offset,
                                (ord(f^.xc[48]) & 63) & 7, ord(f^.xc[49]),
-                               (ord(f^.xc[48]) & 16#40) <> 0);
+                               f^.xb[24].b14);
       end;
       pds_$add_field(rec, i, fld);
       f := f^.xp[1];
@@ -2119,13 +2125,13 @@ begin
       else if (o^.kind = label_name) and then (o^.xp[1]^.kind = id_ob) then
         rec := get_label_rep(o)
       else if o^.kind = fortran_symbol then begin
-        cls := (ord(o^.xc[44]) & 16#F0) div 16;
+        cls := o^.xn[22].n0;
         if ((cls = 3) and then (((o^.xw[13] & 16#4000) = 0) or else
                            (o = blk^.xp[24]))) or else
            ((cls = 1) and then (o = blk^.xp[24])) then begin
           v := varn_from_fortran_symbol(o, blk, true);
           if (o = blk^.xp[24]) and then
-             ((ord(o^.xc[44]) & 16#F0) div 16 = 3) then begin
+             (o^.xn[22].n0 = 3) then begin
             v^.xp[1] := blk^.xp[74];
             v^.xw[4] := blk^.xw[150];
             v^.xl[8] := o^.xl[8] & ~16#4000;

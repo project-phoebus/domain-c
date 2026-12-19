@@ -177,12 +177,12 @@ begin
     if d.class = 1 then begin
       if d.sym <> nil then
         if d.sym^.kind = fortran_symbol then
-          d.size := delay_378[runbackend_18[ord(d.sym^.xc[10]) & 15]];
+          d.size := delay_378[runbackend_18[d.sym^.xn[5].n1]];
     end
     else if d.base <> nil then begin
       v := d.base;
       if v^.kind = fortran_symbol then
-        d.size := delay_378[runbackend_18[ord(v^.xc[10]) & 15]]
+        d.size := delay_378[runbackend_18[v^.xn[5].n1]]
       else if (v^.kind = tree_node) or else (v^.kind = cmp_tree_node)
           or else (v^.kind = gen_tree_node) then
         d.size := delay_378[v^.tr_rlen];
@@ -584,7 +584,7 @@ begin
       if arg^.kind = reloc_absolute_addr_con then begin
         v := arg^.xp[3];
         if v^.kind = fortran_symbol then
-          if rshft(ord(v^.xc[44]) & 16#F0, 4) = 1 then
+          if v^.xn[22].n0 = 1 then
             if v^.xp[10] <> nil then
               arg^.xp[3] := v^.xp[10];
       end;
@@ -963,9 +963,9 @@ begin
   if (4 in cargs_$options.flags_286) and then (n <> nil) then
     if (n^.kind = tree_node) and then (cg_pass = 1) then begin
       if (pushed & 3) <> 0 then
-        n^.xc[7] := chr(ord(n^.xc[7]) ! 16#80)
+        n^.xb[3].b7 := true
       else
-        n^.xc[7] := chr(ord(n^.xc[7]) & 16#7F);
+        n^.xb[3].b7 := false;
     end;
   if pushed <> 0 then begin
     address_reg(15, op1);

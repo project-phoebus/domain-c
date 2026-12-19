@@ -209,7 +209,7 @@ begin
           end;
     end
     else if t^.kind = fortran_symbol then begin
-      cls := rshft(ord(t^.xc[11]) & 16#F0, 4);
+      cls := t^.xn[5].n2;
       if (cls in [0, 2]) or else ((cls = 1) and then (il_180^.kind = program_blk)) then
         assigned := false
       else
@@ -351,9 +351,9 @@ begin
                   rr^.flags := rr^.flags + [3];
               end
               else if rr^.node^.kind = fortran_symbol then begin
-                if rshft(ord(rr^.node^.xc[11]) & 16#F0, 4) = 5 then
+                if rr^.node^.xn[5].n2 = 5 then
                   rr^.flags := rr^.flags + [2]
-                else if (ord(rr^.node^.xc[10]) & 15) in [4, 5] then begin
+                else if rr^.node^.xn[5].n1 in [4, 5] then begin
                   if cargs_$options.cpu * [2, 4, 8, 9, 10] <> [] then
                     rr^.flags := rr^.flags + [4]
                   else
@@ -486,7 +486,7 @@ begin
           if rr^.node^.kind = var_name then
             rr^.flags := [3]
           else begin
-            cls := ord(rr^.node^.xc[10]) & 15;
+            cls := rr^.node^.xn[5].n1;
             if cls in [1, 2, 3] then
               rr^.flags := [3]
             else if cls in [4, 5] then
@@ -542,10 +542,10 @@ begin
              ((t^.xp[6]^.kind = ptr_node)
               or else (t^.xp[6]^.kind = reloc_absolute_addr_con) or else
               (t^.xp[6]^.kind = addr_con)) and then
-             (rshft(ord(t2^.xc[44]) & 16#F0, 4) = 3) and then
+             (t2^.xn[22].n0 = 3) and then
              (t2^.xl[7] = 0) and then (t2^.xl[8] = 0) and then (t2^.xl2[14] <> 0) and then
-             ((ord(t2^.xc[10]) & 15) in [1..5]) then begin
-            cls := ord(t2^.xc[10]) & 15;
+             (t2^.xn[5].n1 in [1..5]) then begin
+            cls := t2^.xn[5].n1;
             if (t^.xp[6]^.kind = ptr_node) and then
                ((t^.xp[6]^.xp[6]^.kind = cse_parent_ob) or else
                 (t^.xp[6]^.xp[6]^.kind = tree_node)) then
@@ -567,10 +567,10 @@ begin
                 or else (t^.xp[6]^.kind = tree_node) then
               rr^.flags := rr^.flags + [2]
             else if (t3^.kind = fortran_symbol) and then
-                    ((ord(t3^.xc[10]) & 15) in [1, 2, 3]) then
+                    (t3^.xn[5].n1 in [1, 2, 3]) then
               rr^.flags := rr^.flags + [3]
             else if (t3^.kind = fortran_symbol) and then
-                    ((ord(t3^.xc[10]) & 15) in [4, 5]) and then
+                    (t3^.xn[5].n1 in [4, 5]) and then
                     (cargs_$options.cpu * [2, 4, 8, 9, 10] <> []) then
               rr^.flags := rr^.flags + [4]
             else

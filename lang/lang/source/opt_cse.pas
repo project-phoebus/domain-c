@@ -1049,8 +1049,8 @@ begin
                     q := xs^.asg_lhs;
                   if (p^.kind = fortran_symbol)
                       and then (q^.kind = fortran_symbol) then
-                    if rshft(ord(p^.xc[44]) & 16#F0, 4) = 3 then
-                      if rshft(ord(q^.xc[44]) & 16#F0, 4) = 3 then begin
+                    if p^.xn[22].n0 = 3 then
+                      if q^.xn[22].n0 = 3 then begin
                         r := p^.xp[7];
                         if r <> nil then
                           while r <> p do begin

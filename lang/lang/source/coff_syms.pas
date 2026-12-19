@@ -477,7 +477,7 @@ begin
         else if (a^.xc[20] = chr(4))
             and then (a^.xp[2]^.kind = fortran_symbol) then begin
           v := a^.xp[2];
-          if ((ord(v^.xc[44]) & 16#F0) div 16 = 1) and then (v^.xp[10] <> nil) then
+          if (v^.xn[22].n0 = 1) and then (v^.xp[10] <> nil) then
             a^.xp[2] := v^.xp[10]
           else
             count_global_sym(v);
@@ -901,10 +901,10 @@ var
           map_name(id^.idnt_name, id^.idnt_len);
         put_name(id);
         map^.n_scnum := 0;
-        if (ord(p^.xc[11]) & 16#F0) div 16 = 7 then
+        if p^.xn[5].n2 = 7 then
           map^.n_value := map^.n_value + il_184^.xp[48]^.xl[5] -
                           il_184^.xp[48]^.xl[4]
-        else if (ord(p^.xc[11]) & 16#F0) div 16 = 1 then
+        else if p^.xn[5].n2 = 1 then
           map^.n_value := map^.n_value - il_184^.xp[48]^.xl[4];
       end;
       var_name: begin

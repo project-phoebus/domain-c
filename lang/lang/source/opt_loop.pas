@@ -863,11 +863,11 @@ begin
                 if (t^.xp[6]^.kind = ptr_node)
                     or else (t^.xp[6]^.kind = reloc_absolute_addr_con) or else
                    (t^.xp[6]^.kind = addr_con) then
-                  if rshft(ord(v^.xc[44]) & 16#F0, 4) = 3 then
+                  if v^.xn[22].n0 = 3 then
                     if v^.xp[7] = nil then
                       if v^.xp[8] = nil then
                         if v^.xp2[14] <> nil then begin
-                          sz := ord(v^.xc[10]) & 15;
+                          sz := v^.xn[5].n1;
                           if sz in [1..5] then
                             ok := true;
                         end;
@@ -881,17 +881,17 @@ begin
                      (t^.xp[6]^.kind = addr_con) then begin
                     v := t^.xp[7]^.xp[3];
                     if v^.kind = fortran_symbol then
-                      if rshft(ord(v^.xc[44]) & 16#F0, 4) = 3 then
+                      if v^.xn[22].n0 = 3 then
                         if v^.xp[7] = nil then
                           if v^.xp[8] = nil then
                             if v^.xp2[14] <> nil then begin
-                              sz := ord(v^.xc[10]) & 15;
+                              sz := v^.xn[5].n1;
                               if sz in [1..5] then
                                 ok := true;
                             end;
                   end;
           if ok then begin
-            sz := ord(v^.xc[10]) & 15;
+            sz := v^.xn[5].n1;
             if (sz in [4, 5]) and then
                (cargs_$options.cpu * [2, 4, 8, 9, 10] = []) then begin
               moveinvariants(t^.xp[6], h2);

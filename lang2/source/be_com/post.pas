@@ -1518,9 +1518,7 @@ function instr_can_be_moved_along_all_edges(
     instr: instr_ptr_t;
     bb: bb_ptr_t;
     from: bb_ptr_t): boolean; options(val_param, internal);
-label 8, 9;
 var
-  res: boolean;
   b, last, ins: instr_ptr_t;
   conf, conf2: post_conf_t;
   e: fg_edge_ptr_t;
@@ -1535,28 +1533,28 @@ begin
       if need_copy_in_this_bb(bb, e^.source, from, addr(conf)) then begin
         get_insertion_point_and_conflicts(bb, e^.source, ins, addr(conf2),
                                           count);
-        if ins = nil then
-          goto 8;
-        if check_conflicts_for_interaction(addr(conf), addr(conf2)) then
-          goto 8;
+        if (ins = nil) or else
+            check_conflicts_for_interaction(addr(conf), addr(conf2)) then begin
+          instr_can_be_moved_along_all_edges := false;
+          return;
+        end;
         src := e^.source;
         if not (src^.f.depth < bb^.f.depth) then
           if ins^.opc <> ord(opc$ipccnop) then
             if not (instruction_attributes[ins^.opc].class in post_fp_ops)
-            then
-              goto 8;
+            then begin
+              instr_can_be_moved_along_all_edges := false;
+              return;
+            end;
         if src^.f.depth > from^.f.depth then
-          if ins^.opc = ord(opc$ipccnop) then
-            goto 8;
+          if ins^.opc = ord(opc$ipccnop) then begin
+            instr_can_be_moved_along_all_edges := false;
+            return;
+          end;
       end;
     e := e^.next_pred;
   end;
-  res := true;
-  goto 9;
-8:
-  res := false;
-9:
-  instr_can_be_moved_along_all_edges := res;
+  instr_can_be_moved_along_all_edges := true;
 end;
 
 { ipccnop_with_branches - the IPCCNOP ipcc (or, nil, the slot) at the

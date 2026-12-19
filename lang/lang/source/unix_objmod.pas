@@ -2056,7 +2056,7 @@ var
       var_name:
         get_section_id := p^.xp[5]^.xp[48]^.xw[23];
       fortran_symbol: begin
-        k := (ord(p^.xc[44]) & 16#F0) div 16;
+        k := p^.xn[22].n0;
         if k = 1 then
           get_section_id := p^.xp[10]^.xp[48]^.xw[23]
         else if k = 3 then
@@ -2226,7 +2226,7 @@ var
               else if not only_externals then
                 cgerr_no_source(20, integer32(idntk(id_ob, 'var_name', 8)));
             fortran_symbol: begin
-              k := (ord(t^.xc[44]) & 16#F0) div 16;
+              k := t^.xn[22].n0;
               if k = 1 then begin
                 if only_externals then
                   k2 := create_global_reference(t)
@@ -2237,7 +2237,7 @@ var
                   cgerr_no_source(20, integer32(idntk(id_ob, 'CASE', 4)));
               end
               else begin
-                k2 := (ord(t^.xc[11]) & 16#F0) div 16;
+                k2 := t^.xn[5].n2;
                 if (k2 = 1) and then not only_externals then begin
                   s := il_$node_ptr_t(il_184)^.xp[48];
                   p := putobj(q^.vaddr, 4);
@@ -2630,7 +2630,7 @@ var
             if t^.xp2[14] <> nil then
               d := e^.xl[3] + t^.xl[3]
             else begin
-              k := (ord(t^.xc[11]) & 16#F0) div 16;
+              k := t^.xn[5].n2;
               if k = 1 then
                 d := e^.xl[3] + t^.xl[3] - il_$node_ptr_t(il_184)^.xp[48]^.xl[4]
               else if k = 7 then
@@ -2803,7 +2803,7 @@ var
           if t^.xp2[14] <> nil then
             init_data(t^.xp2[14]^.xw[13], e^.xl[3] + t^.xl[3])
           else begin
-            k := (ord(t^.xc[11]) & 16#F0) div 16;
+            k := t^.xn[5].n2;
             s := il_$node_ptr_t(il_184)^.xp[48];
             if k = 1 then
               init_data(s^.xw[20], e^.xl[3] + t^.xl[3] - s^.xl[4])

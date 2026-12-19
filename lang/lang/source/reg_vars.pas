@@ -713,7 +713,7 @@ var
           else begin
             nq^.next := rv_lr_ptr_t(t^.xp2[13]);
             t^.xp2[13] := il_$node_ptr_t(nq);
-            cls5 := rshft(ord(t^.xc[11]) & 16#F0, 4) = 5;
+            cls5 := t^.xn[5].n2 = 5;
           end;
           if cls5 then
             nq^.loc.kind := 1;
@@ -802,7 +802,7 @@ var
         goto 10;
       end;
       vnum := t^.xw[8];
-      cls := rshft(ord(t^.xc[11]) & 16#F0, 4);
+      cls := t^.xn[5].n2;
     end;
     reg := rr.reg;
     res := true;
@@ -837,11 +837,11 @@ var
       x := fill_avail_heap(rv_words_ptr_t(rr.live), vnum, reg);
       if x <> 0 then
         if t^.kind = var_name then begin
-          t^.xc[32] := chr(ord(t^.xc[32]) ! 4);
+          t^.xb[16].b10 := true;
           t^.xw[39] := x;
         end
         else begin
-          t^.xc[24] := chr(ord(t^.xc[24]) ! 4);
+          t^.xb[12].b10 := true;
           t^.xw[34] := x;
         end;
     end

@@ -474,17 +474,21 @@ function interesting_variable(
 var
   v: dbg_sym_ptr_t;
 begin
-  if (lr = nil) or else (lr^.node20 = nil) then
-    interesting_variable := false
-  else begin
-    v := lr^.node20;
-    if v^.kind = var_name then
-      interesting_variable := not (14 in v^.vflags)
-    else if v^.kind = fortran_symbol then
-      interesting_variable := true
-    else
-      interesting_variable := false;
-  end;
+  if lr <> nil then begin
+    if lr^.node20 = nil then
+      interesting_variable := false
+    else begin
+      v := lr^.node20;
+      if v^.kind = var_name then
+        interesting_variable := not (14 in v^.vflags)
+      else if v^.kind = fortran_symbol then
+        interesting_variable := true
+      else
+        interesting_variable := false;
+    end;
+  end
+  else
+    interesting_variable := false;
 end;
 
 { dbg_life_$initialize - the phase's data flow: a live range or slot is

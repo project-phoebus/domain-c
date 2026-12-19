@@ -1277,20 +1277,24 @@ var
   m: bb_ptr_t;
   i: instr_ptr_t;
 begin
-  every_interval_block_exits := false;
   n := 1;
   m := h^.l74;
   while m <> nil do begin
-    if not m^.f.loop_exit then
+    if not m^.f.loop_exit then begin
+      every_interval_block_exits := false;
       return;
+    end;
     n := n + 1;
     m := m^.l78;
   end;
-  every_interval_block_exits := true;
-  if n > 2 then
+  if n > 2 then begin
+    every_interval_block_exits := true;
     return;
-  if mark = h^.mark146 then
+  end;
+  if mark = h^.mark146 then begin
+    every_interval_block_exits := true;
     return;
+  end;
   i := h^.first;
   while i <> nil do begin
     if i^.h.may_generate_an_exception and then not i^.h.volatile_location then begin
@@ -1311,6 +1315,7 @@ begin
     end;
     m := m^.l78;
   end;
+  every_interval_block_exits := true;
 end;
 
 { make_loops_unconditional - each block on list (chained at l78), its

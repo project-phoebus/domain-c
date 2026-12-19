@@ -402,7 +402,7 @@ begin
         sol^.object_with_name := sym;
         sol^.live_range^.node20 := sym;
         sym^.xp[15] := il_$node_ptr_t(sol);
-        sym^.xc[32] := chr(ord(sym^.xc[32]) ! 2);
+        sym^.xb[16].b9 := true;
       end;
     end;
   end;
@@ -429,7 +429,7 @@ begin
     flags := sym^.xl[8];
   end
   else begin
-    vat := (ord(sym^.xc[11]) & 16#F0) div 16;
+    vat := sym^.xn[5].n2;
     if vat = 5 then
       n := 32
     else
@@ -738,11 +738,11 @@ begin
                 sym := arg^.sym;
                 if not (var_$already_seen_this_formal in sym^.fs_attr)
                 then begin
-                  sym^.xc[25] := chr(ord(sym^.xc[25]) ! 8);
+                  sym^.xb[12].b3 := true;
                   sym^.xl2[14] := arg^.offset;
                 end;
                 if ((sym^.xw[13] & 16#100) <> 0) or else (sym^.xl2[14] <> arg^.offset) then
-                  sym^.xc[24] := chr(ord(sym^.xc[24]) ! 16#40);
+                  sym^.xb[12].b14 := true;
               end;
               3, 4: begin
                 p := arg^.sym;

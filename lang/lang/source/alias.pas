@@ -894,12 +894,17 @@ begin
   if assert_is_fortran_external_routine_parameter(a.base) or else
       assert_is_fortran_external_routine_parameter(b.base) then
     formal_may_alias_actual := true
-  else if alias_blk_ptr_t(ra)^.level > alias_blk_ptr_t(rb)^.level then
-    formal_may_alias_actual := not ((b.class in [0, 4, 6, 8, 10]) and then not b.f19_3)
+  else if alias_blk_ptr_t(ra)^.level > alias_blk_ptr_t(rb)^.level then begin
+    if (b.class in [0, 4, 6, 8, 10]) and then not b.f19_3 then
+      formal_may_alias_actual := false
+    else
+      formal_may_alias_actual := true;
+  end
   else if b.class in [7..11, 15, 16] then
     formal_may_alias_actual := false
-  else if b.class in [0, 4, 6, 8, 10] then
-    formal_may_alias_actual := b.f19_3 and then not alias_blk_ptr_t(rb)^.b379_4
+  else if (b.class in [0, 4, 6, 8, 10]) and then
+      (not b.f19_3 or else alias_blk_ptr_t(rb)^.b379_4) then
+    formal_may_alias_actual := false
   else
     formal_may_alias_actual := true;
 end;

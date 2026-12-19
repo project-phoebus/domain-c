@@ -2817,9 +2817,9 @@ begin
   exs_$exception_raise_strategy(frame, site, handled, exc, handler);
   if handled then
     lir_$use_trap_for_exception_raise := true
-  else if exc <> nil then
-    lir_$use_trap_for_exception_raise :=
-        exs_$map_to_predefined_exception(exc) <> 7
+  else if (exc <> nil) and then
+      (exs_$map_to_predefined_exception(exc) <> 7) then
+    lir_$use_trap_for_exception_raise := true
   else
     lir_$use_trap_for_exception_raise := false;
 end;
@@ -3322,8 +3322,8 @@ begin
   for k := 0 to node^.xw[19] - 2 do begin
     e := node^.xp[11 + k];
     if e <> nil then begin
-      if (e^.kind <> fortran_symbol) or else (rshft(ord(e^.xc[44]) & 16#F0, 4) <> 6)
-         or else ((ord(e^.xc[45]) & 16#10) <> 0) then
+      if (e^.kind <> fortran_symbol) or else (e^.xn[22].n0 <> 6)
+         or else e^.xb[22].b4 then
         bug_check('LIR_$BEGIN_FORTRAN_IO_SEQUENCE -- unexpected symbol.%$');
       cnt := cnt + 1;
       lab := isc_$get_label(e^.xp[12]);

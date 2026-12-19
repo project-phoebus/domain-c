@@ -222,8 +222,8 @@ function memory_home_is_initialized_fsym(
     sym: il_$node_ptr_t): boolean; options(val_param); internal;
 begin
   if (sym <> nil) and then (sym^.kind = fortran_symbol)
-     and then (rshft(ord(sym^.xc[44]) & 16#F0, 4) = 3) then
-    memory_home_is_initialized_fsym := (ord(sym^.xc[44]) & 8) <> 0
+     and then (sym^.xn[22].n0 = 3) then
+    memory_home_is_initialized_fsym := sym^.xb[22].b11
   else
     memory_home_is_initialized_fsym := false;
 end;

@@ -1024,15 +1024,12 @@ function instr_ok_as_trapcc_driver(
     i: sc_instr_ptr_t;
     lr_a: sc_lr_ptr_t;
     lr_b: sc_lr_ptr_t): boolean; options(val_param, internal);
-label
-  99;
 var
   k: integer32;
   op: sc_opnd_ptr_t;
   lts: sc_lts_ptr_t;
   lr: sc_lr_ptr_t;
 begin
-  instr_ok_as_trapcc_driver := false;
   for k := 1 to i^.h.nopnds do begin
     op := addr(i^.opnds[k]);
     if op^.h.kind in [operand$ip_reg .. operand$fp_reg_pair_physical,
@@ -1043,22 +1040,27 @@ begin
       if (lr <> lr_a) and then (lr <> lr_b) then begin
         if (opnd_bytes_ptr_t(op)^.rrp & 16#30) = 16#10 then begin
           if not lts^.f2.locked then
-            if lr^.f2.locked or else (rrp$intend_to_modify in lts^.rrp) then
-              goto 99;
+            if lr^.f2.locked or else (rrp$intend_to_modify in lts^.rrp) then begin
+              instr_ok_as_trapcc_driver := false;
+              return;
+            end;
         end
         else if (opnd_bytes_ptr_t(op)^.rrp & 16#0C) <> 0 then begin
-          if not lts^.f2.locked then begin
-            if lr^.f2.locked or else (rrp$intend_to_modify in lts^.rrp) then
-              goto 99;
-            if (op^.link <> nil) or else lts^.f2.final then
-              goto 99;
+          if not lts^.f2.locked and then
+              (lr^.f2.locked or else (rrp$intend_to_modify in lts^.rrp)) then begin
+            instr_ok_as_trapcc_driver := false;
+            return;
+          end;
+          if not lts^.f2.locked and then
+              ((op^.link <> nil) or else lts^.f2.final) then begin
+            instr_ok_as_trapcc_driver := false;
+            return;
           end;
         end;
       end;
     end;
   end;
   instr_ok_as_trapcc_driver := true;
-99:
 end;
 
 { test_p1_trapcc_lock - whether the conditional trap i must stay where
@@ -2616,15 +2618,21 @@ label
   10, 20, 98, 99;
 var
   k: integer32;
+  res: boolean;
   kind: integer;
   d: integer32;
 begin
   if (fp_registers_busy[i^.opc * 2] + sc_fp_reads > sched_3158) or else
      (fp_registers_busy[i^.opc * 2 + 1] + sc_fp_writes + ord(i^.b41) >
-      sched_3158) then
-    goto 99;
-  if sc_seq_slot <> nil then
-    goto 99;
+      sched_3158) then begin
+    res := false;
+    goto 98;
+  end;
+  if sc_seq_slot <> nil then begin
+    res := false;
+    goto 98;
+  end;
+  res := true;
   case ord(instruction_attributes[i^.opc].class) of
     class$fp_double, class$fp_single: begin
       if not i^.h.fp_ccs and i^.h.preference and then not i^.h.sets_cc then
@@ -2736,10 +2744,9 @@ begin
       goto 99;
   end;
 99:
-  instr_would_fit := false;
-  return;
+  res := false;
 98:
-  instr_would_fit := true;
+  instr_would_fit := res;
 end;
 
 { fix_even_odd_property - bits (the even-only and odd-only properties)

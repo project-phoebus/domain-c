@@ -677,7 +677,7 @@ begin
               p := p^.xp[1];
             c := p^.xw[22];
           end
-          else if (ord(r^.xc[76]) & 2) <> 0 then
+          else if r^.xb[38].b9 then
             c := 2;
         3:
           c := 2;
@@ -1682,12 +1682,12 @@ var
                   if s^.arg_call = nil then begin
                     a := s^.x48;
                     if a^.kind = fortran_symbol then
-                      if (ord(a^.xc[44]) & 8) <> 0 then
+                      if a^.xb[22].b11 then
                         if (opt_4009c[opt_region]^.vars^[vv]^.flags & 16) = 0 then begin
                           case s^.x48^.kind of
                             fortran_symbol:
-                              if (ord(s^.x48^.xc[44]) & 8) <> 0 then
-                                if (ord(s^.x48^.xc[44]) & 4) = 0 then
+                              if s^.x48^.xb[22].b11 then
+                                if not s^.x48^.xb[22].b10 then
                                   if ftn_data_init(s^.x48) then
                                     next;
                             var_name:
@@ -1809,7 +1809,7 @@ begin
                         if n^.kind = fortran_symbol then
                           mark := (var_$display_ptr in n^.fs_attr) or else
                                   (n^.xp[7] <> nil) or else
-                                  (rshft(ord(n^.xc[11]) & 16#F0, 4) <> 1)
+                                  (n^.xn[5].n2 <> 1)
                         else if n^.kind = var_name then
                           mark := (n^.vr_vat <> static_vat) or else
                                   (var_$display_ptr in n^.vr_attr)
@@ -1887,13 +1887,13 @@ begin
               if (d^.vars^[v]^.flags & 16) = 0 then begin
                 n := d^.x48;
                 if n^.kind = fortran_symbol then begin
-                  if (ord(n^.xc[44]) & 8) <> 0 then
+                  if n^.xb[22].b11 then
                     if not assigned^[n^.xw[8]] then
                       if ftn_data_init(d^.x48) then
                         mark := false;
                 end
                 else if n^.kind = var_name then
-                  if (ord(n^.xc[35]) & 16#40) <> 0 then
+                  if n^.xb[17].b6 then
                     if not assigned^[n^.xw[37]] then
                       if ftn_data_init(d^.x48) then
                         mark := false;
@@ -1966,9 +1966,9 @@ begin
                  not seen^[v] then begin
                 n := s0^.vars^[v]^.node;
                 if (conv = 2) and then
-                   (rshft(ord(n^.xc[44]) & 16#F0, 4) = 3) and then
-                   ((rshft(ord(n^.xc[11]) & 16#F0, 4) = 5) or else
-                    ((ord(n^.xc[44]) & 4) <> 0)) then begin
+                   (n^.xn[22].n0 = 3) and then
+                   ((n^.xn[5].n2 = 5) or else
+                    n^.xb[22].b10) then begin
                   seen^[v] := true;
                   s0^.vars^[v]^.flags := s0^.vars^[v]^.flags ! 16#80;
                   next;
@@ -2016,7 +2016,7 @@ begin
                 if n^.fs_attr * [var_$volatile, var_$address_exposed,
                                  var_$nooptimize] <> [] then
                   next;
-                if (ord(n^.xc[44]) & 4) <> 0 then
+                if n^.xb[22].b10 then
                   next;
                 if (n^.xw[13] & 16#100) <> 0 then
                   next;

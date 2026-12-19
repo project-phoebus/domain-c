@@ -217,9 +217,9 @@ var
 begin
   case node^.kind of
     fortran_symbol: begin
-      if (ord(node^.xc[44]) & 16#F0) div 16 <> 1 then
+      if node^.xn[22].n0 <> 1 then
         node^.xp[10] := rtn^.node;
-      case (ord(node^.xc[44]) & 16#F0) div 16 of
+      case node^.xn[22].n0 of
         3: begin
           f := node^.xl[6] & 16#D1F3FFFF;
           if (f & 16#01000000) <> 0 then
@@ -227,15 +227,15 @@ begin
           else begin
             f := f ! 16#01000000;
             node^.xl[6] := f;
-            b3 := (ord(node^.xc[44]) & 8) <> 0;
+            b3 := node^.xb[22].b11;
             if ((f & 16#2000) = 0) and then (node^.xl[7] = 0) and then not b3 then
-              if ((ord(node^.xc[44]) & 4) <> 0)
+              if node^.xb[22].b10
                  or else (il_180^.blk_atts.never_entered_recursively
-                     and then ((ord(node^.xc[11]) & 16#F0) div 16 = 1)) then begin
-                node^.xc[44] := chr(ord(node^.xc[44]) ! 4);
-                vat := (ord(node^.xc[11]) & 16#F0) div 16;
-                node^.xc[11] := chr((ord(node^.xc[11]) & 15) ! 16#20);
-                node^.xc[44] := chr(ord(node^.xc[44]) & 16#F7);
+                     and then (node^.xn[5].n2 = 1)) then begin
+                node^.xb[22].b10 := true;
+                vat := node^.xn[5].n2;
+                node^.xn[5].n2 := 2;
+                node^.xb[22].b11 := false;
                 node^.xl[6] := f & 16#FFFFFFBF;
                 lr := isc_$get_il_live_range(node);
                 if lr = nil then
@@ -260,15 +260,15 @@ begin
                   copy^.xw[31] := 0;
                   copy^.xw[32] := 0;
                   if sym_$allocation_size_in_bytes(copy) < 4 then
-                    copy^.xc[10] := chr((ord(copy^.xc[10]) & 16#F0) ! 3);
+                    copy^.xn[5].n1 := 3;
                 end;
-                copy^.xc[11] := chr((ord(copy^.xc[11]) & 15) ! (vat * 16));
-                copy^.xc[44] := chr((ord(copy^.xc[44]) & 16#F7) ! (ord(b3) * 8));
+                copy^.xn[5].n2 := vat;
+                copy^.xb[22].b11 := b3;
                 copy^.xl[6] := (copy^.xl[6] & 16#FBFFFFFF) ! (f & 64)
                                ! 16#00400000;
               end;
             if (f & 16#100) <> 0 then
-              if ((ord(node^.xc[11]) & 16#F0) div 16 = 2)
+              if (node^.xn[5].n2 = 2)
                  or else (var_$local_copy in node^.fs_attr) then begin
                 sym_n66_ptr_t(node)^.next66 := rtn^.l12;
                 rtn^.l12 := node;
@@ -280,13 +280,13 @@ begin
           if ln^.kind = label_node then begin
             lab := attach_label(node, ln);
             if not lab^.f10.required then
-              if (ord(node^.xc[45]) & 64) <> 0 then begin
+              if node^.xb[22].b6 then begin
                 lab^.next := rtn^.l4;
                 rtn^.l4 := lab;
                 cell_head_ptr_t(lab^.instr)^.b3_7 := true;
                 lab^.f10.required := true;
               end
-              else if (ord(node^.xc[44]) & 1) <> 0 then begin
+              else if node^.xb[22].b8 then begin
                 lab^.next := rtn^.l8;
                 rtn^.l8 := lab;
                 cell_head_ptr_t(lab^.instr)^.b3_7 := true;
@@ -317,7 +317,7 @@ begin
     end;
     label_name: begin
       lab := attach_label(node, node^.xp[7]);
-      if (ord(node^.xc[37]) & 64) <> 0 then
+      if node^.xb[18].b6 then
         if not lab^.f10.required then begin
           lab^.next := rtn^.l8;
           rtn^.l8 := lab;
@@ -468,9 +468,10 @@ var
 begin
   node := nd;
   s := buf;
-  sym_$append_symbol_print_name := false;
-  if node = nil then
+  if node = nil then begin
+    sym_$append_symbol_print_name := false;
     return;
+  end;
   if (node^.kind = var_name) and then (node^.xp[1] <> nil) then begin
     if node^.vr_vat <> param_vat then
       goto 10;
@@ -478,9 +479,9 @@ begin
     goto 10;
   end
   else if node^.kind = fortran_symbol then begin
-    if not (il_$nibble_t((ord(node^.xc[44]) & 16#F0) div 16) in [1, 3]) then
+    if not (node^.xn[22].n0 in [1, 3]) then
       goto 10;
-    if (ord(node^.xc[11]) & 16#F0) div 16 <> 5 then
+    if node^.xn[5].n2 <> 5 then
       goto 10;
     add_arrow(s);
     goto 10;
@@ -504,6 +505,7 @@ begin
       prtcats(s^, '<displacement table>', 20);
       goto 20;
     end;
+  sym_$append_symbol_print_name := false;
   return;
 10:
   prtobj(s^, node);
@@ -614,7 +616,7 @@ begin
   if node^.kind = var_name then
     vat := ord(node^.vr_vat)
   else if node^.kind = fortran_symbol then
-    vat := (ord(node^.xc[11]) & 16#F0) div 16
+    vat := node^.xn[5].n2
   else
     vat := 2;
   sym_$is_static_vat := vat = 1;
@@ -741,7 +743,7 @@ begin
     end;
   end
   else if node^.kind = fortran_symbol then begin
-    if (ord(node^.xc[11]) & 16#F0) div 16 = 5 then
+    if node^.xn[5].n2 = 5 then
       sym_$allocation_size_in_bytes := 4
     else if var_$strength_reduction in node^.fs_attr then
       sym_$allocation_size_in_bytes := 4
@@ -811,9 +813,9 @@ begin
     node^.xl[14] := off;
   end
   else if node^.kind = fortran_symbol then begin
-    if (ord(node^.xc[11]) & 16#F0) div 16 = 1 then
+    if node^.xn[5].n2 = 1 then
       return;
-    node^.xc[11] := chr((ord(node^.xc[11]) & 15) ! 16#10);
+    node^.xn[5].n2 := 1;
     node^.xl[3] := off;
   end
   else

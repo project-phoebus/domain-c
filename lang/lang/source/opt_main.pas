@@ -915,7 +915,7 @@ var
 begin
   if (s^.kind = assign_node) and then (s^.asg_op = agg_aop) then
     if assert_is_fortran_temp(s^.asg_rhs) then begin
-      k := ord(s^.asg_rhs^.xc[10]) & 15;
+      k := s^.asg_rhs^.xn[5].n1;
       if k = 6 then begin
         size := 8;
         half := 4;
@@ -1049,9 +1049,9 @@ function assert_is_assigned_goto_label(
 begin
   assert_is_assigned_goto_label := false;
   if assert_is_fortran_symbol(n) then
-    if rshft(ord(n^.xc[44]) & 16#F0, 4) = 6 then
-      if (ord(n^.xc[45]) & 16#40) <> 0 then
-        assert_is_assigned_goto_label := (ord(n^.xc[45]) & 16#10) = 0;
+    if n^.xn[22].n0 = 6 then
+      if n^.xb[22].b6 then
+        assert_is_assigned_goto_label := not n^.xb[22].b4;
 end;
 
 { assert_is_unsafe_abnormal_label - an abnormal label not marked safe
@@ -1330,7 +1330,7 @@ begin
         types^[v].flags.b24_2 := false;
         types^[v].flags.b24_1 := false;
         types^[v].flags.ranged := true;
-        types^[v].size := om_class_bytes[ord(n^.xc[10]) & 15];
+        types^[v].size := om_class_bytes[n^.xn[5].n1];
       end
       else
         type_exp(n, addr(types^[v]));
@@ -1489,7 +1489,7 @@ begin
           add_successor(b, t);
           add_predecessor(t, b);
           t^.flags.skip := false;
-          l^.xc[44] := chr(ord(l^.xc[44]) & 16#FD);
+          l^.xb[22].b9 := false;
           l^.xp[12]^.abnormal := false;
         end;
       end;
@@ -1598,7 +1598,7 @@ begin
         else
           r := p^.xp[4]^.blk_atts.abnorm;
       pf_call:
-        r := (ord(p^.xp[5]^.xc[79]) & 16#20) <> 0;
+        r := p^.xp[5]^.xb[39].b5;
       fortran_symbol:
         r := p = opt_abnormal_routine;
       otherwise
@@ -3223,13 +3223,13 @@ var
   k: il_$vat_t;
 begin
   if blk^.blk_atts.call = call_ftn then begin
-    cls := rshft(ord(v^.xc[11]) & 16#F0, 4);
+    cls := v^.xn[5].n2;
     if cls = 5 then
       if opt_main_$var_is_param_of_routine(v, rtn) >= 0 then begin
         assert_defined_on_entry := true;
         return;
       end;
-    if (ord(v^.xc[44]) & 8) <> 0 then begin
+    if v^.xb[22].b11 then begin
       assert_defined_on_entry := true;
       return;
     end;
@@ -3309,7 +3309,7 @@ begin
     while v <> nil do
       if rtn^.blk_atts.call = call_ftn then begin
         if not opt_track_lines then
-          if rshft(ord(v^.xc[44]) & 16#F0, 4) = 3 then
+          if v^.xn[22].n0 = 3 then
             if assert_defined_on_entry(v, te, rtn, rtn) then
               if (v^.xl2[14] = 0) and then (v^.xp[8] = nil) and then
                  (rtn^.kind <> inner_blk) then
@@ -3547,7 +3547,7 @@ begin
             opt_4009c[om_stmt_num]^.vars^[k] := mem_$alloc(opt_main_18, 18);
             ok := true;
             if v^.xl[8] <> 0 then
-              v^.xc[25] := chr(ord(v^.xc[25]) ! 16#20);
+              v^.xb[12].b5 := true;
           end;
         otherwise
           ;
@@ -3832,7 +3832,7 @@ var
                   abn := x^.blk_atts.abnorm;
               end;
               pf_call:
-                abn := (ord(f^.xp[5]^.xc[79]) & 16#20) <> 0;
+                abn := f^.xp[5]^.xb[39].b5;
               fortran_symbol:
                 abn := f = opt_abnormal_routine;
               otherwise
@@ -4133,9 +4133,9 @@ var
               if nb = 0 then begin
                 v := il_180^.xp[4];
                 while v <> nil do begin
-                  if rshft(ord(v^.xc[44]) & 16#F0, 4) = 6 then
-                    if (ord(v^.xc[45]) & 16#40) <> 0 then
-                      if (ord(v^.xc[45]) & 16#10) = 0 then
+                  if v^.xn[22].n0 = 6 then
+                    if v^.xb[22].b6 then
+                      if not v^.xb[22].b4 then
                         nb := nb + 1;
                   v := v^.xp[1];
                 end;

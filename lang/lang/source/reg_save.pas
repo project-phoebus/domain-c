@@ -112,7 +112,7 @@ function assert_is_fortran_routine(
 begin
   if n <> nil then
     if n^.kind = fortran_symbol then begin
-      assert_is_fortran_routine := rshft(ord(n^.xc[44]) & 16#F0, 4) = 1;
+      assert_is_fortran_routine := n^.xn[22].n0 = 1;
       return;
     end;
   assert_is_fortran_routine := false;
@@ -260,7 +260,7 @@ var
   cls: 0..15;
 begin
   if not assert_is_fortran_routine(n) then begin
-    cls := rshft(ord(n^.xc[11]) & 16#F0, 4);
+    cls := n^.xn[5].n2;
     if cls in [6..8, 10] then
       registers_consumed_by_fortran_symbol := [27]
     else
@@ -268,7 +268,7 @@ begin
   end
   else if n = opt_abnormal_routine then
     registers_consumed_by_fortran_symbol := [0..17]
-  else if ((ord(n^.xc[44]) & 8) <> 0) or else ((ord(n^.xc[44]) & 4) <> 0) or else
+  else if n^.xb[22].b11 or else n^.xb[22].b10 or else
           cargs_$options.xrs then
     registers_consumed_by_fortran_symbol := [0, 1, 8, 9, 16, 17]
   else
@@ -324,9 +324,9 @@ begin
     ok := (n^.kind = func__type) or (n^.kind = proc__type);
   if not ok then
     bug_check('reg_save\registers_consumed_by_routine_type -- not a proc__type or func__type%$');
-  if not cargs_$options.xrs or else ((ord(n^.xc[78]) & 1) <> 0) then
+  if not cargs_$options.xrs or else n^.xb[39].b8 then
     registers_consumed_by_routine_type := [0..23]
-  else if (ord(n^.xc[79]) & 16#20) <> 0 then
+  else if n^.xb[39].b5 then
     registers_consumed_by_routine_type := [0..17]
   else
     registers_consumed_by_routine_type := [0, 1, 8, 9, 16, 17];
@@ -351,9 +351,9 @@ begin
     return;
   end;
   t := n^.xp[5];
-  if (ord(t^.xc[78]) & 1) <> 0 then
+  if t^.xb[39].b8 then
     registers_consumed_by_pf_call := [0..23]
-  else if (ord(t^.xc[79]) & 16#20) <> 0 then
+  else if t^.xb[39].b5 then
     registers_consumed_by_pf_call := [0..17]
   else
     registers_consumed_by_pf_call := [0, 1, 8, 9, 16, 17];

@@ -144,16 +144,16 @@ begin
     next := v^.xp[4];
   end
   else if v^.kind = fortran_symbol then begin
-    k := rshft(ord(v^.xc[44]) & 16#F0, 4);
+    k := v^.xn[22].n0;
     if k = 6 then begin
-      if (ord(v^.xc[45]) & 16#10) <> 0 then
+      if v^.xb[22].b4 then
         res := 10
       else
         res := 11;
     end
     else if blk^.blk_atts.local_name_only and then (blk^.kind <> inner_blk) then
       res := 9
-    else if (k = 3) and then ((ord(v^.xc[10]) & 15) = 7) then begin
+    else if (k = 3) and then (v^.xn[5].n1 = 7) then begin
       if v^.fs_attr * [var_$volatile, var_$address_exposed,
                        var_$nooptimize] = [] then
         res := 12
@@ -161,13 +161,13 @@ begin
         res := 7;
     end
     else if ((k = 3) or else
-             (((ord(v^.xc[44]) & 8) <> 0) and then (k = 1) and then
+             (v^.xb[22].b11 and then (k = 1) and then
               (rshft(ord(v^.xc[45]) & 16#38, 3) = 1))) and then
             ((v^.xp[8] = nil) or else
              ((v^.xp[8] <> nil) and then
-              (rshft(ord(v^.xc[11]) & 16#F0, 4) = 5))) and then
+              (v^.xn[5].n2 = 5))) and then
             (v^.xl[7] = 0) and then (v^.xl2[14] = 0) then begin
-      n := rshft(ord(v^.xc[11]) & 16#F0, 4);
+      n := v^.xn[5].n2;
       if (v^.fs_attr * [var_$volatile, var_$address_exposed,
                         var_$nooptimize] <> []) or else
          ((n in [1, 3, 4, 7, 8, 10, 11]) and then
@@ -245,12 +245,12 @@ begin
         11: begin
           q := v^.xp[12];
           if (q <> il_178) and then (q <> nil) then begin
-            q^.nlgoto := q^.nlgoto or else ((ord(v^.xc[44]) & 1) <> 0);
-            q^.abnormal := q^.abnormal or else ((ord(v^.xc[44]) & 2) <> 0);
+            q^.nlgoto := q^.nlgoto or else v^.xb[22].b8;
+            q^.abnormal := q^.abnormal or else v^.xb[22].b9;
           end;
         end;
         12: begin
-          v^.xc[25] := chr(ord(v^.xc[25]) ! 16#20);
+          v^.xb[12].b5 := true;
           v^.xw[8] := 0;
         end;
         13, 14, 15: begin

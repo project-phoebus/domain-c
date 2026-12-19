@@ -537,14 +537,14 @@ var
           store := true;
     end
     else if r^.node^.kind = fortran_symbol then begin
-      cls := rshft(ord(r^.node^.xc[11]) & 16#F0, 4);
+      cls := r^.node^.xn[5].n2;
       if (cls in [0, 2]) or else
-         ((rshft(ord(r^.node^.xc[11]) & 16#F0, 4) = 1) and then
+         ((r^.node^.xn[5].n2 = 1) and then
           (il_180^.kind = program_blk)) then
         store := false
       else
         store := 8 in r^.flags;
-      if rshft(ord(r^.node^.xc[11]) & 16#F0, 4) = 1 then
+      if r^.node^.xn[5].n2 = 1 then
         if il_180^.kind <> program_blk then
           store := true;
     end
@@ -695,7 +695,7 @@ var
                 end;
 
                 { A variable the routine's callers may read. }
-                cls := rshft(ord(r^.node^.xc[11]) & 16#F0, 4);
+                cls := r^.node^.xn[5].n2;
                 if (((r^.node^.kind = var_name) and
                      (r^.node^.vr_vat in [static_vat, extern_vat,
                                           externdef_vat, xstatic_vat,
@@ -789,11 +789,11 @@ begin
     end
     else if rr^.node^.kind = var_name then begin
       do_register_actions(rr, rr^.node^.xw[37]);
-      rr^.node^.xc[33] := chr(ord(rr^.node^.xc[33]) ! 4);
+      rr^.node^.xb[16].b2 := true;
     end
     else if rr^.node^.kind = fortran_symbol then begin
       do_register_actions(rr, rr^.node^.xw[8]);
-      rr^.node^.xc[25] := chr(ord(rr^.node^.xc[25]) ! 4);
+      rr^.node^.xb[12].b2 := true;
     end
     else if (rr^.node^.kind = dindex_node) or else (rr^.node^.kind = ptr_node) or else
             (rr^.node^.kind = disp_node) then begin

@@ -831,11 +831,11 @@ begin
   end
   else begin
     vn := t^.xw[8];
-    if (rshft(ord(t^.xc[11]) & 16#F0, 4) = 5) or else
-       ((rshft(ord(t^.xc[44]) & 16#F0, 4) = 3) and then (t^.xl[8] <> 0)) then
+    if (t^.xn[5].n2 = 5) or else
+       ((t^.xn[22].n0 = 3) and then (t^.xl[8] <> 0)) then
       rr^.rlen := rlen_addr
     else
-      rr^.rlen := runbackend_18[ord(t^.xc[10]) & 15];
+      rr^.rlen := runbackend_18[t^.xn[5].n1];
   end;
   blk := opt_4009c[s]^.block;
   cross := false;
@@ -1072,16 +1072,16 @@ begin
   else if rr^.node^.kind = disp_node then begin
     x := rr^.node^.xp[7];
     if x^.kind = fortran_symbol then
-      rr^.rlen := runbackend_18[ord(x^.xc[10]) & 15]
+      rr^.rlen := runbackend_18[x^.xn[5].n1]
     else
       rr^.rlen := rlen_addr;
   end
   else if rr^.node^.kind = ptr_node then begin
     x := rr^.node^.xp[7];
     if x^.kind = fortran_symbol then
-      rr^.rlen := runbackend_18[ord(x^.xc[10]) & 15]
+      rr^.rlen := runbackend_18[x^.xn[5].n1]
     else if x^.kind = common_block_name then
-      rr^.rlen := runbackend_18[ord(x^.xp[3]^.xc[10]) & 15]
+      rr^.rlen := runbackend_18[x^.xp[3]^.xn[5].n1]
     else
       rr^.rlen := rlen_addr;
   end
@@ -1090,7 +1090,7 @@ begin
     rr^.rlen := get_rlen(te);
   end
   else if rr^.node^.kind = fortran_symbol then
-    rr^.rlen := runbackend_18[ord(rr^.node^.xc[10]) & 15]
+    rr^.rlen := runbackend_18[rr^.node^.xn[5].n1]
   else
     rr^.rlen := rlen_addr;
   rr^.first := s;
