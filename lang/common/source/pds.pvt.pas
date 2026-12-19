@@ -199,13 +199,13 @@ type
             { enumerations, records }
             2: (agg_src_loc: src_loc_p_t;           { +36 }
                 case integer of
-                  1: (enum_nelements: integer;      { +40 }
+                  1: (enum_nelements: 0..32767;     { +40 }
                       enum_size: integer;           { +42 }
                       case integer of
                         1: (implicit: array [1..8000] of name_p_t);
                         2: (explicit: array [1..8000] of element_p_t));
                   2: (rec_size: integer;            { +40 }
-                      rec_nfields: integer;         { +42 }
+                      rec_nfields: 0..32767;        { +42 }
                       case integer of
                         1: (short_fields: array [1..8000] of
                               short_field_p_t);     { +44 }

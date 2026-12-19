@@ -238,7 +238,7 @@ type
   ur_label_t = record
     l0: integer32;                      { +0 }
     instr: ur_instr_view_ptr_t;         { +4 }
-    w8: integer;                        { +8 }
+    w8: 0..65535;                       { +8 }
     f10: packed record                  { +10 }
       b7, b6: boolean;
       in_block: boolean;                { .5 }

@@ -1536,3 +1536,15 @@ cc.m68k unless marked.
     code nearer: an identifier's length (+16) is widened unsigned in all
     15 places seen, but changing it alone scores worse while the locals
     and parameters it goes to are still integer.
+209. **0..32767 against 0..65535: look at what it meets.**  Both are
+    widened with `clr.l' and compared unsigned with an unsigned word, so
+    neither says which.  An integer does: a 0..32767 field is compared
+    with it as a word, signed (an identifier's length, strings' idntk
+    0x098A0C `cmp.w (16,A2),D2; bne'; a string's, token's strtk 0x099132
+    `cmp.w (16,A2),D2; blt'; a set's, setcontk 0x099270), a 0..65535 one
+    in a longword, each side widened its own way (`clr.l D1; ext.l D0;
+    move.w,D1; cmp.l D1,D0', 0x0D706C, 0x0C0864).  A `for' guard
+    (`subq.w #1; bmi') is no evidence: it follows the index variable.
+    Not settled this way, the fields never meeting an integer: an
+    enumeration's and a record's counts (pds.pvt.pas, given as 0..32767)
+    and a signature's (0..65535).

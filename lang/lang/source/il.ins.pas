@@ -749,7 +749,7 @@ type
       1: (idnt_next: il_$node_ptr_t;    { +4: the hash chain }
           idnt_unused_8: integer32;     { +8: cleared by idntk }
           idnt_unused_12: integer32;    { +12: cleared by idntk }
-          idnt_len: integer;            { +16 }
+          idnt_len: 0..32767;           { +16 }
           idnt_name: array [1..4096] of char);  { +18: sortidntk's qsort
                                           compares 4096 bytes (cmpm.b,
                                           dbne 4095), sortidentifiers
@@ -780,7 +780,7 @@ type
       6: (str_next: il_$node_ptr_t;     { +4: the sorted chain }
           str_unused_8: integer32;      { +8: cleared }
           str_unused_12: integer32;     { +12: cleared }
-          str_len: integer;             { +16 }
+          str_len: 0..32767;            { +16 }
           str_chars: array [1..1024] of char);  { +18 }
       { The longwords of a real (88, 89: high, low), a pair (90) or a
         double complex (198: re high, re low, im high, im low) as
@@ -807,7 +807,7 @@ type
         constants; add_node_$desc_t's rlen) and its operator (+36). }
       15: (tr_x4: array [1..5] of integer32;        { +4: the phase,
                                                       ..., the size }
-           tr_rlen: integer;                        { +24 }
+           tr_rlen: 0..32767;                       { +24 }
            tr_x26: array [13..17] of integer;       { +26 }
            tr_op: il_$top_t;                        { +36 }
            tr_count: integer;                       { +38 }

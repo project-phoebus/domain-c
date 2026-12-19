@@ -164,7 +164,7 @@ type
           c5_16: array [1..4] of integer;   { +16 }
           c5_ads1: codegen_$ads_t;      { +24 }
           c5_ads2: codegen_$ads_t;      { +36 }
-          op: integer;                  { +48: the instruction (outbin's
+          op: 0..32767;                 { +48: the instruction (outbin's
                                           tables are indexed by it) }
           c5_50: integer);              { +50 }
       { A cell as final.pas's scans chain it: +20 links the cells a scan
