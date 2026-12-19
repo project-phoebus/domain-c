@@ -3199,7 +3199,7 @@ var
   cls: integer;
   tcls: integer;
   e: integer;
-  i: integer;
+  i: 0..15;
   ch: char;
   k: integer;
   keep: boolean;

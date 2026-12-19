@@ -526,7 +526,8 @@ end;
 procedure dmp_$complex_lr_bit_vector;
 var
   first, head: boolean;
-  i, n, col, cnt: integer;
+  i: 0..32767;
+  n, col, cnt: integer;
 begin
   if at_backend_phase >= phase$dbg_life then
     n := ((dmp_rtn_ptr_t(rtn)^.ncomplex + 31) & (-32))
@@ -544,7 +545,7 @@ begin
     if first and (n > 99) then
       vfmt_$write('%3ZWD %$', i);
     first := false;
-    if (i mod 32) in v^[i div 32] then
+    if (i & 31) in v^[rshft(i, 5)] then
       vfmt_$write('1%$')
     else
       vfmt_$write('0%$');

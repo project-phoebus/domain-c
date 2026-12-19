@@ -478,7 +478,7 @@ begin
     goto 10;
   end
   else if node^.kind = fortran_symbol then begin
-    if not ((ord(node^.xc[44]) & 16#F0) div 16 in [1, 3]) then
+    if not (il_$nibble_t((ord(node^.xc[44]) & 16#F0) div 16) in [1, 3]) then
       goto 10;
     if (ord(node^.xc[11]) & 16#F0) div 16 <> 5 then
       goto 10;

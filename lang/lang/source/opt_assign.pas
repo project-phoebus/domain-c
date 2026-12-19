@@ -318,7 +318,7 @@ var
   var
     te: texp_t;
     k: il_$kind_t;
-    f: integer;
+    f: 0..15;
   begin
     var_is_ok := true;
     k := v^.kind;

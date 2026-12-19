@@ -2680,7 +2680,8 @@ end;
 function get_arg_attrs(
     attrs: attrs_p_t): flags_t; options(val_param); internal;
 var
-  i, d: integer;
+  i: 0..15;
+  d: integer;
   result: flags_t;
 begin
   if attrs = nil then
@@ -2709,7 +2710,8 @@ end;
 function get_var_attrs(
     attrs: attrs_p_t): flags_t; options(val_param); internal;
 var
-  i, d: integer;
+  i: 0..15;
+  d: integer;
   result: flags_t;
 begin
   if attrs = nil then

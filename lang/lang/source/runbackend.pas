@@ -289,7 +289,7 @@ var
   target: il_$node_ptr_t;
   ref: il_$node_ptr_t;
   blk: il_$node_ptr_t;
-  k: integer;
+  k: 0..15;
   is_routine: boolean;
 begin
   if n^.kind = reloc_absolute_addr_con then begin
@@ -595,7 +595,7 @@ begin
     nlbranch_node, return_node, raise_exception, release_dynamic_space:
       build_call_graph_walk_il(n^.xp[12]);
     addr_con:
-      if ord(n^.xc[20]) in [4, 5, 6, 9] then
+      if il_$nibble_t(ord(n^.xc[20])) in [4, 5, 6, 9] then
         if is_routine_reference_addr_con(n) then
           build_call_graph_walk_block(n^.xp[2]);
     cs_node: begin
@@ -611,7 +611,7 @@ begin
     cc_call, pf_call:
       build_call_graph_walk_il(n^.xp[4]);
     reloc_absolute_addr_con:
-      if n^.xw[10] in [4, 5, 6, 9] then
+      if il_$nibble_t(n^.xw[10]) in [4, 5, 6, 9] then
         if is_routine_reference_addr_con(n) then
           build_call_graph_walk_block(n^.xp[3]);
     isc_fetch, isc_convert, isc_share:

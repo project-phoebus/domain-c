@@ -200,7 +200,7 @@ type
   iv_node_v_t = record
     w0: integer;                        { +0 }
     w2: integer;                        { +2 }
-    w4: integer;                        { +4 }
+    w4: 0..15;                          { +4 }
     w6: integer;                        { +6 }
     value: integer32;                   { +8 }
   end;
@@ -2255,7 +2255,7 @@ end;
   (pattern 125). }
 
 function create_induction_lts(
-    kind: integer;
+    kind: iv_lts_kind_t;
     s: lts_ptr_t;
     v: iv_var_ptr_t): iv_lts_ptr_t; options(val_param); internal;
 var

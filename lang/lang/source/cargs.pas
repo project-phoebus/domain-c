@@ -118,7 +118,7 @@ var
   my_name: obj_$image_name_t;           { +0x2BB0: the compiler's name }
   word_2bd0: integer;                   { +0x2BD0: cleared with +0x2BD2 }
   edit_number: integer;                 { +0x2BD8 }
-  my_compiler: integer;                 { +0x2BDA: 1 C, 2 FORTRAN, 3 Modula-2,
+  my_compiler: 0..15;                   { +0x2BDA: 1 C, 2 FORTRAN, 3 Modula-2,
                                           4 Pascal, 5 the Ada code
                                           generator }
   kap_count: integer;                   { +0x2BDC }

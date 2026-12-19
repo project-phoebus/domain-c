@@ -60,7 +60,7 @@ type
   fga_node_t = record
     w0: integer;                        { +0 }
     kind: il_$kind_t;                   { +2 }
-    w4: integer;                        { +4 }
+    w4: 0..15;                          { +4 }
     w6: integer;                        { +6 }
     case integer of
       1: (value: integer32;             { +8 }

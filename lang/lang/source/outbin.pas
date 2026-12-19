@@ -271,7 +271,8 @@ type
   outbin_blocks_ptr_t = ^array [1..32767] of il_$node_ptr_t;
 
   { A block's saved registers (+220): D0..D7, A0..A7, FP0..FP7. }
-  outbin_regset_t = set of 0..31;
+  outbin_reg_t = 0..31;
+  outbin_regset_t = set of outbin_reg_t;
 
 var
   { emit.pas's data (cc.m68k A5 0x2CE6A8) +0x108..+0x11B: the code's size
@@ -879,7 +880,7 @@ procedure begin_unwind_scope(
     pc: integer32;
     out s: gen_unwind_$scope_t); options(val_param); internal;
 var
-  i: integer;
+  i: 0..7;
 begin
   s.start := pc + blk^.xp[47]^.xl[14];
   s.x8 := blk^.xl[56];
@@ -894,10 +895,10 @@ begin
     if i in outbin_regset_t(blk^.xl[55]) then
       s.dregs := s.dregs + [i];
   for i := 0 to 7 do
-    if i + 8 in outbin_regset_t(blk^.xl[55]) then
+    if outbin_reg_t(i + 8) in outbin_regset_t(blk^.xl[55]) then
       s.aregs := s.aregs + [i];
   for i := 0 to 7 do
-    if i + 16 in outbin_regset_t(blk^.xl[55]) then
+    if outbin_reg_t(i + 16) in outbin_regset_t(blk^.xl[55]) then
       s.fregs := s.fregs + [i];
 end;
 
@@ -2854,7 +2855,7 @@ var
     var
       file_index, ln: integer;
       f2, l2: integer;
-      linkage: integer;
+      linkage: 0..15;
     begin
       if (cargs_$options.db <> 0) and (il_d4 <> nil) then begin
         get_include_file_index(c^.blk^.xw[150], file_index, ln);

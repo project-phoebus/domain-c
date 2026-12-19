@@ -3172,7 +3172,7 @@ var
   mo, m, m2: opnd_ptr_t;
   k, disp: integer32;
   i, ld: instr_ptr_t;
-  c: integer;
+  c: 0..15;
   bp, bp2, bpa, bpb: utils_$birthpoint_t;
 begin
   r := false;
@@ -3930,7 +3930,8 @@ procedure destroy_instr(
     c: instr_ptr_t;
     i: instr_ptr_t); options(val_param); internal;
 var
-  wc, wi: integer;
+  wi: 0..3;
+  wc: integer;
   k, j, m: integer32;
   oi, oc, p, q, r, x: opnd_ptr_t;
   exposed, trap, fin, w, ok, md: boolean;

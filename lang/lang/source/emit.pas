@@ -62,6 +62,10 @@ module emit;
 %include 'lang/lang/source/final.ins.pas';
 
 type
+  { An operand's size, tested with no range check: our name. }
+  em_size_t = 0..15;
+  { A condition, 0..15; xlow also holds an opcode (kind 27). }
+  em_cond_t = 0..15;
   { A section (il_180^.xp[47], as cg_top.pas's top_sect_t): its code
     cells' last at +24. }
   em_sect_ptr_t = ^em_sect_t;
@@ -102,7 +106,7 @@ define
   whole, 8's `btst' in 0xD6. }
 
 function chk_sz_restr(
-    size: integer;
+    size: em_size_t;
     code: integer): boolean; options(val_param); internal;
 var
   r: boolean;
@@ -651,7 +655,7 @@ var
   i: integer;
   xlow: integer;
   t: integer;
-  k: integer;
+  k: 0..15;
 begin
   if op = 32 then begin
     lab := il_$node_ptr_t(dst.x);
@@ -741,12 +745,12 @@ begin
             1, 3, 5, 6, 7, 8, 13:
               c^.op := c^.op + sz_case(size);
             18:
-              if xlow in [cond_hi..cond_le] then
+              if em_cond_t(xlow) in [cond_hi..cond_le] then
                 c^.op := e^[i].op + xlow - 2
               else
                 goto 1;
             19, 23:
-              if xlow in [cond_t..cond_le] then
+              if em_cond_t(xlow) in [cond_t..cond_le] then
                 c^.op := e^[i].op + xlow
               else
                 goto 1;

@@ -3117,7 +3117,7 @@ procedure add_use_defs_for_call_site(
     v: il_$node_ptr_t;
     num: integer); options(val_param); internal;
 var
-  cls: integer;
+  cls: 0..4;
   cnt: integer;
   k: integer;
   x: il_$node_ptr_t;

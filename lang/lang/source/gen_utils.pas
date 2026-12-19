@@ -889,7 +889,7 @@ end;
   target_properties.p_60 reported (code 11). }
 
 function gen_utils_$alloc_new_addr_con(
-    kind: integer;
+    kind: addr_con_kind_t;
     sym: il_$node_ptr_t;
     value: integer32;
     sect: il_$node_ptr_t): il_$node_ptr_t;

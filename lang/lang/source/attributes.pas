@@ -127,14 +127,18 @@ var (attr_al_stk)
 function find_conflict(
     var s: attr_bits_t): il_$node_ptr_t; internal;
 var
-  k: integer;
+  k: attr_code_t;
+  mask: integer32;
 begin
   if s = [] then
     find_conflict := il_178
   else begin
+    mask := 1;
     k := 0;
-    while not (k in s) do
+    while (integer32(s) & mask) = 0 do begin
+      mask := lshft(mask, 1);
       k := k + 1;
+    end;
     s := s - [k];
     case k of
       0: find_conflict := id_volatile;
@@ -520,7 +524,7 @@ end;
   Not known from the original: the names. }
 
 procedure add_attribute(
-    code: integer;
+    code: attr_code_t;
     var attr: univ attr_tattr_t;
     value: integer32;
     name: il_$node_ptr_t);

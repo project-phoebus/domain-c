@@ -410,9 +410,13 @@ begin
     until bits <> [];
     b := 0;
   end;
-  while not (b in bits) do
+  while true do begin
+    if (lshft(1, b) & integer32(bits)) <> 0 then begin
+      bv_$find_next_val := w * 32 + b;
+      return;
+    end;
     b := b + 1;
-  bv_$find_next_val := w * 32 + b;
+  end;
 end;
 
 { bv_$find_next - the live range of v's first bit after lr's (from the

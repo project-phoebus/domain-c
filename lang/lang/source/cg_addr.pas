@@ -2043,7 +2043,7 @@ var
   m: il_$node_ptr_t;
   ph: add_node_$phase_t;
   d: integer32;
-  k: integer;
+  k: 0..15;
 begin
   a.f2 := 31;
   a.f3 := 31;

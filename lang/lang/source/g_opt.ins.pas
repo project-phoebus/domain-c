@@ -560,9 +560,14 @@ var
   kill_any_param_alias tests 1, 3 and 4: the arguments passed by
   reference).  opt_reachdef 0x0E235C: 8 a pointer, 12 a word; D0 a
   word. }
+type
+  { The names and bounds are ours (opt_main indexes om_param_conflicts
+    by it; tested in a set with no range check). }
+  g_opt_paramclass_t = 0..4;
+
 function paramclass(
     n: il_$node_ptr_t;
-    k: integer): integer; options(val_param); extern;
+    k: integer): g_opt_paramclass_t; options(val_param); extern;
 
 { opt_general.pas (cc.m68k 0x0D6274, cc.a88k 0x2A3464). }
 

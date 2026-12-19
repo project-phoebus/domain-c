@@ -381,7 +381,7 @@ end;
 
 procedure run_interference;
 var
-  cls: integer;
+  cls: 0..15;
   pass: integer;
   i: integer;
   j: integer;

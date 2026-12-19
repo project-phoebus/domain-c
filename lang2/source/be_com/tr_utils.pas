@@ -4293,7 +4293,7 @@ var
   created: boolean;
   r: opnd_ptr_t;
   k: integer32;
-  kind: integer;
+  kind: 0..31;
 begin
   copy := (tmpl^.opc = ord(opc$move)) or (tmpl^.opc = ord(opc$copyd))
           or (tmpl^.opc = ord(opc$copys));

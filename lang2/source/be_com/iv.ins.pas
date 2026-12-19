@@ -45,7 +45,7 @@ type
     rclass: integer;                    { +4 }
     canonical: boolean;                 { +6 }
     b7: boolean;                        { +7 }
-    kind: integer;                      { +8 }
+    kind: 0..15;                        { +8 }
     w10: integer;                       { +10 }
     case integer of                     { +12 }
       1: (value: integer32);
@@ -82,9 +82,11 @@ type
     the instruction defining it adds, sec (+28) the secondary's
     segment, repl (+32) the instantiation that replaces it (kinds 1..3,
     ixt_); a kind 4's induction expression at +20. }
+  { An induction segment's kind, tested with no range check: our name. }
+  iv_lts_kind_t = 0..15;
   iv_lts_t = record
     h: packed record                    { +0 }
-      kind: [byte] 0..255;
+      kind: [byte] iv_lts_kind_t;
       stale: boolean;                   { +1 .7 }
       known: boolean;                   { .6 }
       used_known: boolean;              { .5 }

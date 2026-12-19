@@ -299,7 +299,7 @@ procedure fg_utils_$forward_this_block(
 label
   9;
 var
-  kind: integer;
+  kind: 0..31;
   tgt: bb_ptr_t;
   changed: boolean;
   keep: boolean;

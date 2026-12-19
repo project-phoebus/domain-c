@@ -510,7 +510,7 @@ var
   top: c_top_ptr_t;
   f, g: an_ptr_t;
   size: integer32;                      { -64 }
-  cls: integer;
+  cls: 0..15;
   len: integer;
   i: integer32;
 begin

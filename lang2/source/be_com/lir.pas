@@ -1686,7 +1686,7 @@ type
     space36: array [36..55] of char;    { +36 }
     l56: integer32;                     { +56 }
     space60: array [60..71] of char;    { +60 }
-    w72: integer;                       { +72: a variable's storage
+    w72: 0..15;                         { +72: a variable's storage
                                           class }
   end;
   stmt_v_ptr_t = ^stmt_v_t;
@@ -1695,7 +1695,7 @@ type
     line: integer;                      { +32 }
   end;
 var
-  action: integer;
+  action: 0..31;
   n: integer32;
   rrp: rrp$set_t;
   sb: lir_set_bytes_t;
@@ -1876,7 +1876,8 @@ begin
           nd^.l32 := flags;
         end
         else if nd^.kind = fortran_symbol then begin
-          if rshft(ord(nd^.b11) & 16#F0, 4) in [1, 3, 4, 7, 8, 10, 11] then begin
+          if il_$nibble_t(rshft(ord(nd^.b11) & 16#F0, 4)) in
+             [1, 3, 4, 7, 8, 10, 11] then begin
             disp := disp + nd^.l12;
             action := build_action[14, form.form].v;
             opnd_bytes_ptr_t(op)^.b3 := (opnd_bytes_ptr_t(op)^.b3 & 16#E0) ! build_kind[action].v;
@@ -2386,7 +2387,7 @@ begin
   end;
   for k := 1 to hw.h.nopnds do begin
     op := addr(i^.opnds[k]);
-    if ord(op^.h.kind) in [1, 2, 3, 4, 5, 6] then begin
+    if op^.h.kind in [operand$ip_reg..operand$fp_reg_pair_physical] then begin
       s := get_lts_in_current_bb(op^.lr, op^.rrp);
       if s^.l40 = 0 then
         s^.refs := univ_ptr(op)

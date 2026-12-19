@@ -62,6 +62,8 @@ module alias;
 %include 'lang2/source/lt_utils/source/bug_check.ins.pas';
 
 type
+  { A parameter's class (+44), tested with no range check: our name. }
+  alias_$argclass_t = 0..15;
   alias_bits_t = set of 0..31;
   alias_name_t = array [1..20] of char;
   alias_table_t = array [0..16, 0..16] of integer;
@@ -1225,7 +1227,7 @@ begin
           all_args := true;
           exit;
         end;
-        if p^.xw[22] in [1, 3, 4] then begin
+        if alias_$argclass_t(p^.xw[22]) in [1, 3, 4] then begin
           alias_$basic_alias_desc(n^.xp[11 + i], t);
           t.inexact := true;
           if alias_$related(d, t) then
@@ -1243,7 +1245,7 @@ begin
           all_args := true;
           exit;
         end;
-        if p^.xw[22] in [1, 3, 4] then begin
+        if alias_$argclass_t(p^.xw[22]) in [1, 3, 4] then begin
           alias_$basic_alias_desc(n^.xp[11 + i], t);
           t.inexact := true;
           if alias_$related(d, t) then

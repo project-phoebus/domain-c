@@ -1503,7 +1503,7 @@ an_kind_t(...), '>')', PAS_$WRITE with the run time's name table).
     against 30 and 31) compared in place, hence two names in opnd_hdr_t.
     `ord(f) = 3' widens f: the source compares the field, or a char with
     chr(3).  In domain-pascal it is domain-pascal-j1uy, fixed in dpc
-    e2b9b3d (not stable yet) under --compiler-revision=8.89.
+    e2b9b3d (stable 04103a2, 2026-12-18) under --compiler-revision=8.89.
 
 54. **Adjacent booleans of a packed record cleared one by one.**
     Consecutive assignments of false (and of 0 to the byte beside them)

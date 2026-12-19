@@ -3972,7 +3972,7 @@ begin
   post_rtn := rtn;
   post_minimal := at_backend_switches.sw15;
   post_level := at_backend_switches.level;
-  if runbackend_14 in [5] then begin
+  if il_$nibble_t(runbackend_14) in [5] then begin
     bv_$initialize_bit_vectors(rtn, post_nregs, 7, true);
     avail := true;
   end

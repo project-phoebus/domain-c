@@ -1173,7 +1173,8 @@ function construct_instruction(
     neg: boolean;
     var ops: rw_ptrs_t): boolean; options(val_param, internal);
 var
-  op, a, b: integer;
+  op: 0..15;
+  a, b: integer;
   rest: integer32;
   sh: rw_ptr_t;
   n: rw_ptr_t;

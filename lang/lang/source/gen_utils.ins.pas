@@ -87,8 +87,13 @@ function get_proc_addr_con(
 
 { GEN_UTILS_$ALLOC_NEW_ADDR_CON - a new address constant of sym and
   value at the head of sect's chain.  0x07D414. }
+type
+  { An address constant's kind (+20), 1..11 and 12: tested with no
+    range check; our name. }
+  addr_con_kind_t = 0..15;
+
 function gen_utils_$alloc_new_addr_con(
-    kind: integer;
+    kind: addr_con_kind_t;
     sym: il_$node_ptr_t;
     value: integer32;
     sect: il_$node_ptr_t): il_$node_ptr_t; options(val_param); extern;

@@ -24,7 +24,8 @@ type
   { A set of attribute bits (the same as c_objtype's c_flags_t: c_main
     and c_lex_pp open this insert before c_objtype.ins.pas, so it
     declares its own types). }
-  attr_bits_t = set of 0..31;
+  attr_code_t = 0..31;
+  attr_bits_t = set of attr_code_t;
 
   { A type's attributes (a typedef's, kind 121's at +24, a block's at
     +312, kind 174's at +12; parse_attributes builds them, merge_attribs
@@ -131,7 +132,7 @@ procedure attr_set_align_dsc(
   an address, a longword, a pointer (10 callers: parse_attributes,
   ...). }
 procedure add_attribute(
-    code: integer;
+    code: attr_code_t;
     var attr: univ attr_tattr_t;
     value: integer32;
     name: il_$node_ptr_t); options(val_param); extern;

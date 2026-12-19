@@ -172,7 +172,7 @@ var
   t: il_$node_ptr_t;
   t2: il_$node_ptr_t;
   t3: il_$node_ptr_t;
-  cls: integer;
+  cls: 0..15;
   lang: integer;
 begin
   has_skip := false;

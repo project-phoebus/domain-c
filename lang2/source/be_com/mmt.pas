@@ -765,7 +765,8 @@ end;
 
 procedure build_related; internal;
 var
-  c, c2: integer;
+  c: 0..31;
+  c2: integer;
   k, m: integer32;
   p, q, n, t, u, v: mmt_token_ptr_t;
   s: mmt_classes_t;

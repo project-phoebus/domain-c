@@ -121,6 +121,8 @@ module opt_inline;
 %include 'lang2/source/lt_utils/source/bug_check.ins.pas';
 
 type
+  { A value's class, tested with no range check: our name. }
+  oi_class_t = 0..15;
   { A call graph edge (runbackend.pas's rb_edge_t, 36 bytes from
     gspace): in its caller's edges out (a block's +244, through
     caller_next) and its callee's edges in (+252, through
@@ -1080,8 +1082,8 @@ end;
 procedure coerce(
     e: oi_edge_ptr_t;
     var t: il_$node_ptr_t;
-    have: integer;
-    want: integer;
+    have: oi_class_t;
+    want: oi_class_t;
     signed: boolean); options(val_param); internal;
 
   { extend - t, of class from, converted to class to: nothing when

@@ -411,7 +411,7 @@ procedure gen_debug_$begin_compilation(
 
   procedure init_buffers;
   var
-    i: integer;
+    i: 0..15;
   begin
     for i := 7 downto 0 do begin
       buffers[i] := buffer_template;
@@ -470,7 +470,7 @@ end;
 function sum_sect_buffers(
     sect: integer32): integer32; options(val_param); internal;
 var
-  i: integer;
+  i: 0..15;
   total: integer32;
 begin
   total := 0;
@@ -514,7 +514,7 @@ end;
 
 procedure gen_debug_$end_compilation;
 var
-  i: integer;
+  i: 0..15;
 begin
   for i := 0 to 7 do
     if i in active then

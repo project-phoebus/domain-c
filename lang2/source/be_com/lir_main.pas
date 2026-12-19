@@ -1399,7 +1399,7 @@ var
   inh: univ_ptr;
   p: prolog_ptr_t;
   v: il_$node_ptr_t;
-  vat: integer;
+  vat: il_$vat_t;
   off: integer32;
   kind: integer;
 begin
@@ -1410,10 +1410,10 @@ begin
     v := p^.v;
     if v^.kind <> var_name then
       bug_check('LIR_MAIN_\BY_BRANCH_PROLOGS_FOR_HANDLER -- exception not identified by a var_name%$');
-    vat := ord(v^.vr_vat);
-    if vat in [3, 7, 8] then begin
+    vat := v^.vr_vat;
+    if vat in [extern_vat, xstatic_vat, xextrndef_vat] then begin
       off := 0;
-      if vat = 3 then
+      if vat = extern_vat then
         kind := 2
       else
         kind := 1;
@@ -1424,7 +1424,7 @@ begin
                             isc_user_routines_338, isc_user_routines_328,
                             nil, 0, v^.xl[4], 7);
     end
-    else if vat in [1, 4] then begin
+    else if vat in [static_vat, externdef_vat] then begin
       lir_main_760.il := v;
       lir_main_760.literal_32_bits_value := v^.xl[14];
       lir_$simple_instruction(inh, ord(opc$add), 0, addr(lir_main_760),

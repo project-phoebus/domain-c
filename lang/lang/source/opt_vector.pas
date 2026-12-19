@@ -1038,8 +1038,7 @@ begin
     return;
   if lhs^.kind <> fortran_symbol then
     return;
-  k := ord(lhs^.xc[10]) & 15;
-  if not (k in [1..3]) then
+  if not (il_$nibble_t(ord(lhs^.xc[10]) & 15) in [1..3]) then
     return;
   st := s^.next;
   if st^.kind <> assign_node then

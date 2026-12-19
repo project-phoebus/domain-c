@@ -813,10 +813,11 @@ var
   lr1, lr2: lr_ptr_t;
   cr: call_regs_ptr_t;
   j, k: integer32;
-  r: integer;
+  r: 0..31;
 begin
   instrs_ok_for_motion := false;
-  if ord(i1^.class) in [class$branch, class$fp_branch, class$jump] then
+  if instr_class_t(ord(i1^.class)) in
+     [class$branch, class$fp_branch, class$jump] then
     return;
   if i1^.h.width <> i2^.h.width then
     return;

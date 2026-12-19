@@ -424,6 +424,9 @@ type
   same names.
 
   Not known from the original: the type's name. }
+  { A four-bit field read through a byte or word view: the image tests
+    one in a set with no range check.  Our name. }
+  il_$nibble_t = 0..15;
   il_$vat_t = (
     local_vat,                        { 0 }
     static_vat,                       { 1 }

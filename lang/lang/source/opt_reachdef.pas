@@ -339,7 +339,8 @@ end;
 procedure dbs(
     s: rd_set_ptr_t); options(val_param); internal;
 var
-  w, bit: integer;
+  bit: 0..31;
+  w: integer;
 begin
   prtcatc(line, '{');
   for w := 1 to rd_used do
@@ -633,7 +634,7 @@ end;
 
 function paramclass(
     n: il_$node_ptr_t;
-    k: integer): integer;
+    k: integer): g_opt_paramclass_t;
 var
   r, p: il_$node_ptr_t;
   c, i: integer;
@@ -1092,7 +1093,7 @@ var
     if t^.kind = var_name then
       if t^.vr_vat = param_vat then
         if t^.xp[7]^.kind = param_name then
-          if t^.xp[7]^.xw[22] in [1, 3, 4] then
+          if g_opt_paramclass_t(t^.xp[7]^.xw[22]) in [1, 3, 4] then
             return;
     if not seen^[v] then
       return;
@@ -1158,7 +1159,7 @@ begin
       else if t^.xp[6]^.kind = var_name then
         if t^.xp[6]^.vr_vat = param_vat then
           if t^.xp[6]^.xp[7]^.kind = param_name then
-            if t^.xp[6]^.xp[7]^.xw[22] in [1, 3, 4] then
+            if g_opt_paramclass_t(t^.xp[6]^.xp[7]^.xw[22]) in [1, 3, 4] then
               propagate(v);
       if t^.kind = ptr_node then
         if (a^.kind = fortran_symbol) or (a^.kind = var_name) then
@@ -1250,7 +1251,7 @@ begin
       if (a^.kind = ptr_node) and (a^.xp[6]^.kind = var_name) and
          (a^.xp[6]^.vr_vat = param_vat) and
          (a^.xp[6]^.xp[7]^.kind = param_name) and
-         (a^.xp[6]^.xp[7]^.xw[22] in [1, 3, 4]) then begin
+         (g_opt_paramclass_t(a^.xp[6]^.xp[7]^.xw[22]) in [1, 3, 4]) then begin
         v := a^.xp[6]^.xw[37];
         if v <> 0 then
           if not opt_var_types^[v].flags.ranged then
@@ -1346,7 +1347,7 @@ begin
               if (a^.kind = ptr_node) and (a^.xp[6]^.kind = var_name) and
                  (a^.xp[6]^.vr_vat = param_vat) and
                  (a^.xp[6]^.xp[7]^.kind = param_name) and
-                 (a^.xp[6]^.xp[7]^.xw[22] in [1, 3, 4]) and
+                 (g_opt_paramclass_t(a^.xp[6]^.xp[7]^.xw[22]) in [1, 3, 4]) and
                  ((il_180^.blk_atts.call = call_pas) or
                   (il_180^.blk_atts.call = 6)) and
                  (paramclass(t, i - 1) in [1, 3, 4]) then begin
@@ -1564,7 +1565,8 @@ var
   bn: g_opt_num_t;                      { -44: init_block's block }
   ok: boolean;                          { -46 }
   i, b, r, r2, last: g_opt_num_t;
-  w, conv: integer;
+  conv: 0..15;
+  w: integer;
   saved_line: integer;
   s0, d: g_opt_stmt_ptr_t;
   n: il_$node_ptr_t;

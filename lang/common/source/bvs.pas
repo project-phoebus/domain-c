@@ -543,11 +543,15 @@ begin
     until v^.words[w] <> [];
     b := 0;
   end;
-  while not (b in v^.words[w]) do
+  while true do begin
+    if (lshft(1, b) & integer32(v^.words[w])) <> 0 then begin
+      next := w * 32 + b;
+      if next > last then
+        bvs_$find_next := bvs_$none
+      else
+        bvs_$find_next := next;
+      return;
+    end;
     b := b + 1;
-  next := w * 32 + b;
-  if next > last then
-    bvs_$find_next := bvs_$none
-  else
-    bvs_$find_next := next;
+  end;
 end;

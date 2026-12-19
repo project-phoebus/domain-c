@@ -318,10 +318,13 @@ begin
     until bits <> [];
     b := 0;
   end;
-  while not (b in bits) do
+  while true do begin
+    if (lshft(1, b) & integer32(bits)) <> 0 then begin
+      spill_find_next := w * 32 + b;
+      return;
+    end;
     b := b + 1;
-  spill_find_next := w * 32 + b;
-  return;
+  end;
 99:
   spill_find_next := 0;
 end;
