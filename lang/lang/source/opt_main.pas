@@ -328,16 +328,14 @@ end;
 function assert_language_on_il_spine_is_ada: boolean; internal;
 var
   e: il_$node_ptr_t;
-  k: integer;
 begin
   assert_language_on_il_spine_is_ada := false;
   if il_d4 <> nil then
     if il_d4^.kind = label_node then begin
       e := il_d4^.xp[2];
-      if e^.kind = block_entry_node then begin
-        k := g_opt_stmt_ptr_t(e)^.x48^.blk_atts.call;
-        assert_language_on_il_spine_is_ada := k in [5];
-      end;
+      if e^.kind = block_entry_node then
+        assert_language_on_il_spine_is_ada :=
+            g_opt_stmt_ptr_t(e)^.x48^.blk_atts.call in [5];
     end;
 end;
 
@@ -1631,7 +1629,7 @@ var
   i: g_opt_num_t;
   k: integer;
   m: integer;
-  lang: integer;
+  lang: 0..7;
   t: il_$node_ptr_t;
   s: g_opt_block_ptr_t;
   e: g_opt_stmt_ptr_t;
@@ -3223,7 +3221,7 @@ function assert_defined_on_entry(
     blk: il_$node_ptr_t;
     rtn: il_$node_ptr_t): boolean; options(val_param); internal;
 var
-  cls: integer;
+  cls: 0..15;
   t: il_$node_ptr_t;
   k: il_$vat_t;
 begin

@@ -474,7 +474,7 @@ var
   k: integer;
   a: integer32;
   sz: integer;
-  cls: integer;
+  cls: 0..15;
   v: il_$node_ptr_t;
   sect: il_$node_ptr_t;
 begin
@@ -725,7 +725,7 @@ var
     v: integer;
     e: g_opt_var_ptr_t;
     t: il_$node_ptr_t;
-    sz: integer;
+    sz: 0..15;
     cls: integer;
     ch: g_opt_chain_ptr_t;
     st: g_opt_stmt_ptr_t;

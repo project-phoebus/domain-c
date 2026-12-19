@@ -259,7 +259,7 @@ var
   caller_blk: il_$node_ptr_t;           { +0x5EC8 }
   stream_tail: il_$node_ptr_t;          { +0x5ECC }
   stream_head: il_$node_ptr_t;          { +0x5ED0 }
-  language: integer;                    { +0x5ED4: the callee's (its
+  language: 0..7;                       { +0x5ED4: the callee's (its
                                           block's +377 bits 6..4) }
   status: integer;                      { +0x5ED6 }
   class_bytes: array [0..12] of integer := [0, 1, 2, 0, 4, 4, 4, 8, 8,
@@ -2302,7 +2302,7 @@ var
   last: il_$node_ptr_t;
   fl: oi_flags_t;
   info: oi_info_t;
-  k: integer;
+  k: 0..15;
   joined: boolean;
 begin
   b := e^.callee;
@@ -2709,7 +2709,7 @@ var
     aoff: integer32;
     boff: integer32;
     d: integer32;
-    cls: integer;
+    cls: 0..15;
     found: boolean;
     rebase: boolean;
   begin
@@ -2842,7 +2842,7 @@ var
     sub: oi_symind_t;
     sym0: il_$node_ptr_t;
     off: integer32;
-    cls: integer;
+    cls: 0..15;
     d: integer32;
     done: boolean;
     w: il_$node_ptr_t;

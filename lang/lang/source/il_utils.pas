@@ -104,7 +104,8 @@ function il_utl_$classify_variable(
 var
   t: il_$node_ptr_t;
   is5, wanted: boolean;
-  k, n: integer;
+  k: integer;
+  n: 0..15;
   res: integer;
 begin
   if v^.kind = var_name then begin

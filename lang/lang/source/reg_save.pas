@@ -184,7 +184,7 @@ procedure tally_extra_temp_regs_needed(
     var d: integer;
     var f: integer); options(val_param); internal;
 var
-  b: integer;
+  b: 0..31;
 begin
   a := 0;
   d := 0;
@@ -257,7 +257,7 @@ end;
 function registers_consumed_by_fortran_symbol(
     n: il_$node_ptr_t): reg_save_$regs_t; options(val_param); internal;
 var
-  cls: integer;
+  cls: 0..15;
 begin
   if not assert_is_fortran_routine(n) then begin
     cls := rshft(ord(n^.xc[11]) & 16#F0, 4);

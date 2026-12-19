@@ -717,7 +717,7 @@ var
   v: il_$node_ptr_t;
   lang: integer;
   hb: g_opt_block_ptr_t;
-  sz: integer;
+  sz: 0..15;
   ok: boolean;
   inreg: boolean;
 begin

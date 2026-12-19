@@ -1508,3 +1508,19 @@ an_kind_t(...), '>')', PAS_$WRITE with the run time's name table).
     not merged: `bset #7; bclr #6' at 0x074516.  Seen in
     build_alias_desc only, not searched for elsewhere.  Compiles; the
     code differs.
+
+55. **An enumeration in memory tested in a set: read twice.**  When the
+    enumeration reaches past the set's longword (il_$aop_t, 38 members,
+    in a statement's word at +76), dpc compares the field in memory and
+    loads it again: `cmpi.w #31,(76,A0); bhi.s; clr.l D0; ...; move.w
+    (76,A0),D0; btst D0,D1; beq.s'.  Rev 8.89 loads it once, as dpc does
+    for 0..37 or an integer: `move.w (76,A3),D1; moveq #31,D2; cmp.w
+    D1,D2; bcs.s; move.l #2013265920,D2; btst D1,D2' (opt_livevar's
+    assign_elim, cc.m68k 0x0D744E; the same in opt_main 0x0DD0F2,
+    opt_general 0x0D671A, opt_reachdef 0x0E2FF0, opt_assign 0x0D39D2,
+    commit_top_node 0x0760B4).  add_node's and kfold's also load once,
+    but compare a longword (`clr.l D2; move.w (8,A1),D2; moveq #31,D3;
+    cmp.l D2,D3', 0x0A2FA0).  22 sites of ours in each program have
+    dpc's form (dpc 7926d9c).  Compiles, and the code is right; it
+    differs.  Reproducer: `if s^.op in [a27..a30]' with op of an
+    enumeration a0..a37, against the same with op: 0..37 and [27..30].

@@ -533,7 +533,7 @@ var
   v: integer;
   vi: g_opt_var_ptr_t;
   n: il_$node_ptr_t;
-  f: integer;
+  f: 0..15;
   k: integer;
   keep: boolean;
   ph: add_node_$phase_t;
