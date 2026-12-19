@@ -134,7 +134,7 @@ type
     kind: il_$kind_t;                   { +2 }
     case integer of
       { Integral (122) and floating (123) types. }
-      1: (len: integer;                 { +4: integral: 1, 2 or 4
+      1: (len: 0..65535;                { +4: integral: 1, 2 or 4
                                           bytes; floating: 6 float,
                                           7 double (init_basic_types;
                                           type_exp: size 4, 8) }

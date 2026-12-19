@@ -97,7 +97,7 @@ type
           int_value: integer32);        { +8 }
       { A set constant (156). }
       4: (sc_unused: array [1..3] of integer32;  { +4 }
-          set_len: integer;             { +16 }
+          set_len: 0..65535;            { +16 }
           set_words: array [1..2048] of integer);  { +18 }
       { A variable (109): its attributes at +32. }
       5: (va_unused: array [1..7] of integer32;  { +4 }

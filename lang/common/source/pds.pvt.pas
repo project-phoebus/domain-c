@@ -84,7 +84,7 @@ type
 
   src_loc_p_t = ^src_loc_t;
   src_loc_t = record
-    file_index: integer;                { +0 }
+    file_index: 0..65535;               { +0 }
     line: integer32;                    { +2 }
   end;
 
@@ -159,7 +159,7 @@ type
   end;
 
   rec_t = record
-    kind: integer;                      { +0 }
+    kind: 0..65535;                     { +0 }
     aux_head: aux_p_t;                  { +2 }
     aux_tail: aux_p_t;                  { +6 }
     flags: flags_t;                     { +10 }
@@ -221,7 +221,7 @@ type
             { signature }
             4: (sig_src_loc: src_loc_p_t;           { +36 }
                 sig_result: rec_p_t;                { +40: a variable }
-                nargs: integer;                     { +44 }
+                nargs: 0..65535;                    { +44 }
                 args: array [1..8000] of arg_p_t)); { +46 }
       { include start scope }
       2: (root: rec_p_t);                           { +32 }

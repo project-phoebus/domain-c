@@ -793,7 +793,7 @@ type
       8: (set_next: il_$node_ptr_t;     { +4: its chain, by size }
           set_unused_8: integer32;      { +8: cleared }
           set_unused_12: integer32;     { +12 }
-          set_len: integer;             { +16: bytes }
+          set_len: 0..65535;            { +16: bytes }
           set_words: array [1..2048] of integer);  { +18 }
       { A node seen by offset, for the kinds whose variants are not
         declared yet (il_utils.pas: the tree nodes 137..233, the

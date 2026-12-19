@@ -46,7 +46,7 @@ type
   { A pending floating operation: op on operand node (nil: the
     previous result) of class size. }
   fp_fop_t = record
-    op: integer;                        { +0 }
+    op: 0..65535;                       { +0 }
     size: integer;                      { +2 }
     node: il_$node_ptr_t;               { +4 }
   end;

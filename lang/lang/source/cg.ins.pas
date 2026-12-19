@@ -118,7 +118,7 @@ type
     w8: integer;                        { +8: obj2's stamp }
     size: cg_class_t;                   { +10: its register class }
     w12: integer;                       { +12: obj's stamp }
-    w14: integer;                       { +14: the state }
+    w14: 0..65535;                      { +14: the state }
   end;
 
   { cg_addr's object cache entries (+0, 8 bytes each): register k is

@@ -158,7 +158,7 @@ type
   bin_name_ptr_t = ^bin_name_t;
   bin_name_t = record
     unused_0: array [0..15] of char;    { +0 }
-    len: integer;                       { +16 }
+    len: 0..65535;                      { +16 }
     chars: array [1..256] of char;      { +18 }
   end;
 
@@ -292,7 +292,7 @@ type
   nl_desc_ptr_t = ^nl_desc_t;
   nl_desc_t = record
     unused_0: array [0..15] of char;    { +0 }
-    len: integer;                       { +16 }
+    len: 0..65535;                      { +16 }
     words: array [1..32767] of integer; { +18 }
   end;
 

@@ -1527,3 +1527,12 @@ cc.m68k unless marked.
     source is a record with the byte and the word as variants, not a
     mask or a pair of shifts, which the image has where they are written
     (kfold's dfetch, 0x0ACECA).
+208. **A word field widened with `clr.l' is unsigned.**  `clr.l D0;
+    move.w (16,A0),D0' reads a 0..65535 field, `move.w; ext.l' an
+    integer one; compared, the branch says the same (`bls', `bhi'
+    against `ble', `bgt'), and so does the format word of a `write'
+    (16#0A68 against 16#0A60, item 170).  Decide a field by what the
+    images do with it, not by whether one declaration alone brings the
+    code nearer: an identifier's length (+16) is widened unsigned in all
+    15 places seen, but changing it alone scores worse while the locals
+    and parameters it goes to are still integer.

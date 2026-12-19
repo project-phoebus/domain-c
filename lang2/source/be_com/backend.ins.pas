@@ -383,7 +383,7 @@ type
     l36: integer32;                     { +36 }
     class: char;                        { +40: class$... }
     b41: char;                          { +41 }
-    num: integer;                       { +42 }
+    num: 0..65535;                      { +42 }
     opnds: array [1..255] of opnd_t;    { +44 }
   end;
 
@@ -425,8 +425,8 @@ type
   bb_t = record
     l0: integer32;                      { +0 }
     l4: integer32;                      { +4 }
-    w8: integer;                        { +8 }
-    num: integer;                       { +10 }
+    w8: 0..65535;                       { +8 }
+    num: 0..65535;                      { +10 }
     order: 0..65535;                    { +12: its place in the order
                                           the live ranges' segment lists
                                           follow (utils; tr_utils orders
@@ -662,7 +662,7 @@ type
     id: 0..65535;                       { +4: its complex id, its bit
                                           in the bit vectors (bv; 0 for
                                           none; batch C: w4) }
-    num: integer;                       { +6: its number (printed;
+    num: 0..65535;                      { +6: its number (printed;
                                           batch C: w6) }
     l8: integer32;                      { +8 }
     next: lr_ptr_t;                     { +12 }
@@ -693,7 +693,7 @@ type
     l48: integer32;                     { +48 }
     l52: lr_ptr_t;                      { +52 (tr_utils: the marked
                                           live ranges' chain) }
-    w56: integer;                       { +56: its segments' count }
+    w56: 0..65535;                      { +56: its segments' count }
     w58: integer;                       { +58 }
     l60: integer32;                     { +60: the instruction that rematerializes it (ra_utils, PB5) }
     { batch A (utils): the segment lists by block (lir_main_c86 1) and
@@ -1132,7 +1132,7 @@ type
   lit_t = record
     p0: univ_ptr;                       { +0 }
     kind: integer;                      { +4 }
-    len: integer;                       { +6 }
+    len: 0..65535;                      { +6 }
     case integer of
       1: (value: integer32;             { +8 }
           l12: integer32;               { +12 }

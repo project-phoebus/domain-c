@@ -209,7 +209,7 @@ var
   general_pool: mem_$pool_t;            { +64 }
   scope_refs: bits_p_t;                 { +68 }
   bucket_table: bucket_table_p_t;       { +72 }
-  nfiles: integer;                      { +76 }
+  nfiles: 0..65535;                     { +76 }
   main_index: integer;                  { +78 }
   case_fold: boolean;                   { +80 }
   merge_tail: bucket_list_p_t;          { +84 }

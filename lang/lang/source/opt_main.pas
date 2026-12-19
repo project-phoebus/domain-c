@@ -241,7 +241,7 @@ var
   om_used_tab: extern g_opt_varsets_ptr_t;         { +0x34 }
   om_dfs_number_tab: extern g_opt_nums_ptr_t;      { +0x38 }
   om_dfs_block_tab: extern g_opt_nums_ptr_t;       { +0x3C }
-  om_stmt_num: extern integer;          { +0x58: the number of the
+  om_stmt_num: extern 0..65535;         { +0x58: the number of the
                                           statement at hand }
   om_max_nodes: extern g_opt_num_t;     { +0x5C: the most nodes of a
                                           routine (make_new_postorder_
