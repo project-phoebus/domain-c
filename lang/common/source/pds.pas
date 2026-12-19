@@ -1997,12 +1997,14 @@ begin
   allocate_dst_rec := dst_$rec_p_t(addr);
 end;
 
-{ hash_it - the sum of len bytes (a word; callers take its low byte).
+{ hash_it - the low byte of the sum of len bytes, as a char: the callers
+  keep it in a byte register and widen it for the index (0x06DA26,
+  0x06DCB0, 0x06DD74).  Another byte type would give the same code.
   0x06D97C, 0x2A bytes. }
 
 function hash_it(
     in s: univ pds_$chars_t;
-    len: integer): integer; options(val_param); internal;
+    len: integer): char; options(val_param); internal;
 var
   sum: integer;
   i: integer;
@@ -2010,7 +2012,7 @@ begin
   sum := 0;
   for i := 1 to len do
     sum := sum + ord(s[i]);
-  hash_it := sum;
+  hash_it := chr(sum);
 end;
 
 { downcase_string - 0x06D9A6, 0x44 bytes: 'A'..'Z' (unsigned compares)
@@ -2043,15 +2045,15 @@ procedure add_str(
     in out name: name_p_t;
     fold: boolean); options(val_param); internal;
 var
-  h: integer;
+  h: char;
   node: string_node_p_t;
 begin
   if name = nil then
     return;
   if fold then
     downcase_string(name^.chars, name^.len);
-  h := hash_it(name^.chars, name^.len) & 16#FF;
-  node := b^.strings[h];
+  h := hash_it(name^.chars, name^.len);
+  node := b^.strings[ord(h)];
   while node <> nil do begin
     if node^.name^.len = name^.len then
       if memcmp(node^.name^.chars, name^.chars, name^.len) = 0 then begin
@@ -2062,8 +2064,8 @@ begin
   end;
   node := mem_$alloc(general_pool, 8);
   node^.name := name;
-  node^.next := b^.strings[h];
-  b^.strings[h] := node;
+  node^.next := b^.strings[ord(h)];
+  b^.strings[ord(h)] := node;
   b^.string_size := b^.string_size + node^.name^.len + 1;
 end;
 
@@ -2150,19 +2152,19 @@ procedure create_new_crc_table_entry(
     other: bucket_p_t;
     offset: integer); options(val_param); internal;
 var
-  h: integer;
+  h: char;
   node: crc_node_p_t;
 begin
   if b = other then
     bug_check('\\PDS_\CREATE_NEW_CRC_TABLE_ENTRY -- reference to object in same section, why new entry????%$');
-  h := hash_it(other^.crc1, 64) & 16#FF;
+  h := hash_it(other^.crc1, 64);
   node := mem_$alloc(general_pool, 12);
   node^.bucket := other;
   node^.offset := offset;
   b^.crc_count := b^.crc_count + 1;
   node^.index := b^.crc_count - 1;
-  node^.next := b^.crcs[h];
-  b^.crcs[h] := node;
+  node^.next := b^.crcs[ord(h)];
+  b^.crcs[ord(h)] := node;
 end;
 
 { get_include_table_index - whether the bucket's include table has the
@@ -2179,7 +2181,7 @@ function get_include_table_index(
 var
   node: crc_node_p_t;
 begin
-  node := b^.crcs[hash_it(other^.crc1, 64) & 16#FF];
+  node := b^.crcs[ord(hash_it(other^.crc1, 64))];
   while node <> nil do begin
     if memcmp(node^.bucket^.crc1, other^.crc1, 64) = 0 then
       if node^.offset = offset then begin
@@ -3695,7 +3697,7 @@ procedure add_local_file_entry(
 var
   name, name_copy: name_p_t;
   id: integer32;
-  h: integer;
+  h: char;
   node: lf_node_p_t;
 begin
   if s^.file_index <> 0 then begin
@@ -3703,8 +3705,8 @@ begin
     id := main_file_table^.entries[s^.file_index]^.id;
     if name = nil then
       bug_check('\\PDS_\ADD_LOCAL_FILE_TABLE_ENTRY -- name_p is NIL.%$');
-    h := hash_it(name^.chars, name^.len) & 16#FF;
-    node := b^.local_files[h];
+    h := hash_it(name^.chars, name^.len);
+    node := b^.local_files[ord(h)];
     while node <> nil do begin
       if id = node^.entry.id then
         if node^.entry.name^.len = name^.len then
@@ -3720,8 +3722,8 @@ begin
     node^.entry := main_file_table^.entries[s^.file_index]^;
     b^.local_file_count := b^.local_file_count + 1;
     node^.index := b^.local_file_count;
-    node^.next := b^.local_files[h];
-    b^.local_files[h] := node;
+    node^.next := b^.local_files[ord(h)];
+    b^.local_files[ord(h)] := node;
     s^.file_index := node^.index;
   end;
 end;
