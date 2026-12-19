@@ -179,7 +179,7 @@ var
   n: integer;
   i: integer;
 begin
-  if (arg <> nil) and (arg^.len > 0) then begin
+  if (arg <> nil) and then (arg^.len > 0) then begin
     name.body := ' ';
     n := arg^.len;
     if n > 1024 then
@@ -243,7 +243,7 @@ var
   optional: boolean;
 begin
   n := arg^.len;
-  while (n <> 0) and (arg^.chars[n] = ' ') do
+  while (n <> 0) and then (arg^.chars[n] = ' ') do
     n := n - 1;
   j := 1;
   i := 1;
@@ -251,7 +251,7 @@ begin
   repeat
     c := pattern[i];
     i := i + 1;
-    if (c >= 'a') and (c <= 'z') then
+    if (c >= 'a') and then (c <= 'z') then
       c := chr(ord(c) - 32);
     case c of
       ']', '.': begin
@@ -266,7 +266,7 @@ begin
           return;
         end;
         d := arg^.chars[j];
-        if (d >= 'a') and (d <= 'z') then
+        if (d >= 'a') and then (d <= 'z') then
           d := chr(ord(d) - 32);
         j := j + 1;
         if d <> c then begin
@@ -379,7 +379,7 @@ var
   begin
     first := false;
     p := argv^[i + 1];
-    if (i + 1 < argc) and (p^.chars[1] <> '-') then begin
+    if (i + 1 < argc) and then (p^.chars[1] <> '-') then begin
       i := i + 1;
       arg_option_parameter := p;
     end
@@ -408,7 +408,7 @@ var
     c: char;
   begin
     p := arg_option_parameter(required);
-    if (p = nil) or (p^.len <= 0) then begin
+    if (p = nil) or else (p^.len <= 0) then begin
       if required then begin
         error_$std_format(0,
           'Illegal or missing numeric parameter to "%UA" option.%$',
@@ -421,7 +421,7 @@ var
       value := 0;
       for j := 1 to p^.len do begin
         c := p^.chars[j];
-        if (c < '0') or (c > '9') then begin
+        if (c < '0') or else (c > '9') then begin
           error_$std_format(0, 'Malformed numeric parameter "%UA" option.%$',
                             arg^.chars, arg^.len);
           option_error;
@@ -499,7 +499,7 @@ begin
   nundef := 0;
   nidir := 0;
   ninlib := 0;
-  if (maxidir <> 0) and (dot <> nil) then begin
+  if (maxidir <> 0) and then (dot <> nil) then begin
     dot^.len := 1;
     dot^.chars[1] := '.';
     nidir := nidir + 1;
@@ -804,7 +804,7 @@ begin
       else if match('-NEXP.') then
         opts.exp := false
       else if match('-EXP.') then begin
-        if (my_compiler = 2) and opts.map then begin
+        if (my_compiler = 2) and then opts.map then begin
           opts.exp := false;
           opts.outputs := opts.outputs - [0];
         end
@@ -1039,12 +1039,12 @@ begin
   if 6 in opts.cpu then
     opts.flags_286 := opts.flags_286 - [7, 8];
 %endif
-  if (opts.es <> 0) and (opts.outputs * [0, 2] <> []) then begin
+  if (opts.es <> 0) and then (opts.outputs * [0, 2] <> []) then begin
     error_$std_format(0,
       'No binary or expanded listing produced since -es or -esf was specified.%$');
     opts.outputs := opts.outputs - [0, 1, 2];
   end
-  else if not (2 in opts.outputs) and opts.exp then begin
+  else if not (2 in opts.outputs) and then opts.exp then begin
     error_$std_format(0, '-EXP and -NB are incompatible options.%$');
     option_error;
   end;
@@ -1118,7 +1118,7 @@ procedure cargs_$identify_self;
         if status.all = status_$ok then begin
           my_name := ' ';
           for j := 1 to my_name_length do
-            if (my_name[j] >= 'A') and (my_name[j] <= 'Z') then
+            if (my_name[j] >= 'A') and then (my_name[j] <= 'Z') then
               my_name[j] := chr(ord(my_name[j]) + 32);
         end;
       end;
@@ -1387,7 +1387,7 @@ var
 
 begin
   pgm_$get_args(argc, argv);
-  if (argc <= 1) or (argv^[1] = nil) then
+  if (argc <= 1) or else (argv^[1] = nil) then
     no_source_file;
   arg1 := cargs_arg_ptr_t(argv^[1]);
   done := true;
@@ -1450,15 +1450,15 @@ begin
   argc := 2;
   new(argv);
   i := 1;
-  while (i <= len) and (argc <= 127) do begin
-    while (i <= len) and (line[i] = ' ') do
+  while (i <= len) and then (argc <= 127) do begin
+    while (i <= len) and then (line[i] = ' ') do
       i := i + 1;
     if i <= len then begin
       new(arg);
       argv^[argc] := arg;
       arg^.len := 0;
       argc := argc + 1;
-      while (i <= len) and (line[i] <> ' ') do begin
+      while (i <= len) and then (line[i] <> ' ') do begin
         if arg^.len < 128 then begin
           arg^.len := arg^.len + 1;
           arg^.chars[arg^.len] := line[i];

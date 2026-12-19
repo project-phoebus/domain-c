@@ -406,7 +406,7 @@ begin
     s := b^.first_stmt;
     last := b^.last_tree_ptr^.next;
     done := false;
-    while (s^.prev <> nil) and not done do
+    while (s^.prev <> nil) and then not done do
       if s^.prev^.kind = reg_list_ob then
         s := s^.prev
       else
@@ -428,7 +428,7 @@ begin
         for j := 1 to s^.act_count do begin
           v := index_of(s^.acts[j].node);
           if v > 0 then begin
-            if ((s^.acts[j].action & 8) <> 0) or
+            if ((s^.acts[j].action & 8) <> 0) or else
                ((s^.acts[j].action & 3) = 3) then begin
               bit_clear(vb.v[0], v);
               bit_set(vb.v[3], v);
@@ -443,7 +443,7 @@ begin
         end;
       end
       else if (s^.kind = use_def_ob)
-          or (opt_4009c[s^.hdr.region]^.hdr.vnum <> 0) then begin
+          or else (opt_4009c[s^.hdr.region]^.hdr.vnum <> 0) then begin
         if s^.kind = use_def_ob then
           t := s^.x48
         else
@@ -456,7 +456,7 @@ begin
             bit_range_set(v, false, vars^[v].stmt, s^.prev);
             vars^[v].stmt := nil;
           end;
-          if (vars^[v].reg = 31) or (s^.kind = use_def_ob) then begin
+          if (vars^[v].reg = 31) or else (s^.kind = use_def_ob) then begin
             bit_set(vb.v[3], v);
             vars^[v].stmt := s;
           end;
@@ -545,7 +545,7 @@ var
         rg := x^.hdr.region;
         if (rg <> 0) and cf then
           if rg <= opt_region then begin
-            if (rg = opt_region) and (x^.line <> spos_$null_position) then
+            if (rg = opt_region) and then (x^.line <> spos_$null_position) then
               ln := x^.line
             else
               ln := il_180^.xw[150];
@@ -670,8 +670,8 @@ var
       calc_ln(nx1, ln3, cnt3, nx2);
       found := false;
       if q <> nil then
-        if ((ln3 = q^.stop.line) and (q^.stop.cnt = cnt3)) or
-           ((q^.stop.cnt = cnt1) and (ln1 = q^.stop.line) and
+        if ((ln3 = q^.stop.line) and (q^.stop.cnt = cnt3)) or else
+           ((q^.stop.cnt = cnt1) and (ln1 = q^.stop.line) and then
             (q^.loc.reg = reg)) then begin
           calc_ln(s2w, ln1, cnt1, nx2);
           q^.stop.cnt := cnt1;
@@ -686,8 +686,8 @@ var
         while q <> nil do begin
           if (q^.start.line < ln1) or
              ((ln1 = q^.start.line) and (q^.start.cnt <= cnt1)) then
-            if (q^.stop.line > ln2) or
-               ((ln2 = q^.stop.line) and (q^.stop.cnt >= cnt2)) then begin
+            if (q^.stop.line > ln2) or else
+               ((ln2 = q^.stop.line) and then (q^.stop.cnt >= cnt2)) then begin
               found := true;
               exit;
             end;
@@ -786,7 +786,7 @@ var
   begin
     t := rr.node;
     if t^.kind = var_name then begin
-      if (t^.xw[37] <= 0) or ((t^.xw[17] & 16#4000) <> 0) then begin
+      if (t^.xw[37] <= 0) or else ((t^.xw[17] & 16#4000) <> 0) then begin
         is_reg_candidate := false;
         return;
       end;
@@ -814,9 +814,9 @@ var
         if opt_4009c[rr.first]^.kind = use_def_ob then begin
           s := opt_4009c[rr.first]^.prev;
           found := 0;
-          while (found = 0) and (s^.kind = reg_list_ob) do begin
+          while (found = 0) and then (s^.kind = reg_list_ob) do begin
             j := s^.act_count;
-            while (found = 0) and (j >= 1) do
+            while (found = 0) and then (j >= 1) do
               if s^.acts[j].node = rr.node then
                 found := j
               else
@@ -887,12 +887,12 @@ var
         if opt_4009c[k]^.x48 <> nil then begin
           cls := opt_4009c[k]^.asg_rlen;
           if il_180^.blk_atts.call = call_c then begin
-            if (cls = 5) and il_180^.blk_atts.a0_ptr_ret then
+            if (cls = 5) and then il_180^.blk_atts.a0_ptr_ret then
               reg := 8
             else
               reg := 0;
           end
-          else if (cls = 5) and ((rshft(il_180^.xl2[93], 11) & 640) <> 128) then
+          else if (cls = 5) and then ((rshft(il_180^.xl2[93], 11) & 640) <> 128) then
             reg := 8
           else if (rshft(il_180^.xl2[93], 11) & 640) = 512 then
             reg := 8
@@ -955,7 +955,7 @@ begin
     membits^[k] := 0;
   for k := 1 to n do
     if (r^[k].node^.kind = fortran_symbol)
-        or (r^[k].node^.kind = var_name) then
+        or else (r^[k].node^.kind = var_name) then
       ok := is_reg_candidate(r^[k], true);
   if need then
     ok := is_reg_candidate(lr, true);
@@ -965,7 +965,7 @@ begin
       cgerr_no_source(9, 0);
     for k := 1 to n do
       if (r^[k].node^.kind = fortran_symbol)
-          or (r^[k].node^.kind = var_name) then begin
+          or else (r^[k].node^.kind = var_name) then begin
         if r^[k].node^.kind = var_name then
           v := r^[k].node^.xw[39]
         else
@@ -984,7 +984,7 @@ begin
     calculate_memory_ranges;
     for k := 1 to n do
       if (r^[k].node^.kind = fortran_symbol)
-          or (r^[k].node^.kind = var_name) then
+          or else (r^[k].node^.kind = var_name) then
         if is_reg_candidate(r^[k], false) then
           if r^[k].reg <> 31 then
             get_range(rv_words_ptr_t(r^[k].live), r^[k].node, r^[k].reg);

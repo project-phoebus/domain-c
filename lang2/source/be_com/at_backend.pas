@@ -396,7 +396,7 @@ begin
   for k := 0 to 19 do
     with at_phases[k] do begin
       if begin_compilation <> nil then
-        if (k = 0) or ((cargs_$debug_switches['i'] & 16#800) = 0) then begin
+        if (k = 0) or else ((cargs_$debug_switches['i'] & 16#800) = 0) then begin
           if (cargs_$debug_switches[letter] & 16#100) <> 0 then
             vfmt_$write('CALLING:  %m12a_$BEGIN_COMPILATION%.', name);
           begin_compilation^;
@@ -448,9 +448,9 @@ begin
   closed := 1;
   p := at_stmt_ptr_t(il_d4);
   while p <> nil do begin
-    if (p^.kind = block_entry_node) and (p^.blk^.kind = inner_blk) then
+    if (p^.kind = block_entry_node) and then (p^.blk^.kind = inner_blk) then
       opened := opened + 1
-    else if (p^.kind = blk_end_node) and (p^.blk^.kind = inner_blk) then
+    else if (p^.kind = blk_end_node) and then (p^.blk^.kind = inner_blk) then
       closed := closed + 1;
     p := p^.next;
   end;
@@ -477,8 +477,8 @@ begin
   stack^[0] := 0;
   p := at_stmt_ptr_t(il_d4);
   while p <> nil do begin
-    if ((p^.kind = blk_end_node) or (p^.kind = block_entry_node))
-        and (p^.blk^.kind = inner_blk) then begin
+    if ((p^.kind = blk_end_node) or else (p^.kind = block_entry_node))
+        and then (p^.blk^.kind = inner_blk) then begin
       if p^.kind = block_entry_node then begin
         blkno := blkno + 1;
         blks^[blkno] := p^.blk;
@@ -529,7 +529,7 @@ begin
     with at_phases[k] do
       if end_compilation <> nil then begin
         at_backend_switches := at_switches_t(cargs_$debug_switches[letter]);
-        if (k = 0) or ((cargs_$debug_switches['i'] & 16#800) = 0) then begin
+        if (k = 0) or else ((cargs_$debug_switches['i'] & 16#800) = 0) then begin
           if at_backend_switches.sw8 then
             vfmt_$write('CALLING:  %m12a_$END_COMPILATION%.', name);
           end_compilation^;
@@ -763,7 +763,7 @@ begin
     at_rtn_ptr_t(rl^.last)^.next := rtn;
   rl^.last := rtn;
   sym_$fully_qualified_routine_name(addr(at_name), rtn^.node, true);
-  if at_query and prtsub_$equal(at_name, at_query_name) then
+  if at_query and then prtsub_$equal(at_name, at_query_name) then
     trace := true
   else if cargs_$debug_switches['Q'] = 0 then
     trace := not at_query
@@ -771,7 +771,7 @@ begin
     trace := query_user;
   exs_$start_subprogram(node);
   run_phase(rtn, trace, 0);
-  if at_backend_506 and ((cargs_$debug_switches['i'] & 16#800) = 0) then begin
+  if at_backend_506 and then ((cargs_$debug_switches['i'] & 16#800) = 0) then begin
     df_utils_$init_for_routine(rtn);
     fg_utils_$init_for_routine(rtn);
     mmt_utils_$init_for_routine(rtn);

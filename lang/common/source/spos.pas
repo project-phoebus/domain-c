@@ -383,7 +383,7 @@ begin
   if (user_name = nil) <> (name_used_to_open = nil) then
     ass_$precondition_fail(
       'SPOS_$CHANGE_FILE -- user_name and name_used_to_open must either both be NIL or both non-NIL%$');
-  if (user_name = nil) and (unit_name <> nil) then
+  if (user_name = nil) and then (unit_name <> nil) then
     ass_$precondition_fail(
       'SPOS_$CHANGE_FILE -- unit_name cannot be specified if user_name not specified%$');
   if line = 0 then
@@ -708,7 +708,7 @@ var
 begin
   r := 0;
   repeat
-    if (db.regions[r].root = r) and (db.regions[r].mark <> 0) then
+    if (db.regions[r].root = r) and then (db.regions[r].mark <> 0) then
       proc(r, db.regions[r].mark);
     if r = db.last_region then
       exit;

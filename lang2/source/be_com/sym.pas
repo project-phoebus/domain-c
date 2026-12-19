@@ -228,10 +228,10 @@ begin
             f := f ! 16#01000000;
             node^.xl[6] := f;
             b3 := (ord(node^.xc[44]) & 8) <> 0;
-            if ((f & 16#2000) = 0) and (node^.xl[7] = 0) and not b3 then
+            if ((f & 16#2000) = 0) and then (node^.xl[7] = 0) and then not b3 then
               if ((ord(node^.xc[44]) & 4) <> 0)
-                 or (il_180^.blk_atts.never_entered_recursively
-                     and ((ord(node^.xc[11]) & 16#F0) div 16 = 1)) then begin
+                 or else (il_180^.blk_atts.never_entered_recursively
+                     and then ((ord(node^.xc[11]) & 16#F0) div 16 = 1)) then begin
                 node^.xc[44] := chr(ord(node^.xc[44]) ! 4);
                 vat := (ord(node^.xc[11]) & 16#F0) div 16;
                 node^.xc[11] := chr((ord(node^.xc[11]) & 15) ! 16#20);
@@ -269,7 +269,7 @@ begin
               end;
             if (f & 16#100) <> 0 then
               if ((ord(node^.xc[11]) & 16#F0) div 16 = 2)
-                 or (var_$local_copy in node^.fs_attr) then begin
+                 or else (var_$local_copy in node^.fs_attr) then begin
                 sym_n66_ptr_t(node)^.next66 := rtn^.l12;
                 rtn^.l12 := node;
               end;
@@ -305,8 +305,8 @@ begin
         node^.xl[8] := f
       else begin
         node^.xl[8] := f ! 16#01000000;
-        if ((f & 16#100) <> 0) and (node^.vr_vat = dynm_vat)
-           and ((f & 16#400) = 0) then begin
+        if ((f & 16#100) <> 0) and then (node^.vr_vat = dynm_vat)
+           and then ((f & 16#400) = 0) then begin
           node^.xp[19] := rtn^.l12;
           rtn^.l12 := node;
           if node^.xw[22] > 3 then
@@ -404,7 +404,7 @@ begin
   if node^.xp[2] <> nil then
     sym_$fully_qualified_routine_name(buf, node^.xp[2], false);
   if (node^.kind = procedure_blk) or top
-      or (node^.kind = function_blk) then begin
+      or else (node^.kind = function_blk) then begin
     n := s^.length;
     if n <> 0 then begin
       n := n + 1;
@@ -412,7 +412,7 @@ begin
     end;
     nm := sym_name_ptr_t(node^.xp[74]);
     i := 0;
-    while (i < nm^.len) and (n < 256) do begin
+    while (i < nm^.len) and then (n < 256) do begin
       n := n + 1;
       i := i + 1;
       s^.body[n] := nm^.chars[i];
@@ -471,7 +471,7 @@ begin
   sym_$append_symbol_print_name := false;
   if node = nil then
     return;
-  if (node^.kind = var_name) and (node^.xp[1] <> nil) then begin
+  if (node^.kind = var_name) and then (node^.xp[1] <> nil) then begin
     if node^.vr_vat <> param_vat then
       goto 10;
     add_arrow(s);
@@ -563,7 +563,7 @@ begin
                          cs_temp, case_node_range_check,
                          case_node_no_range_check] then
     sym_$has_print_name := false
-  else if (node^.kind = var_name) or (node^.kind = label_name) then
+  else if (node^.kind = var_name) or else (node^.kind = label_name) then
     sym_$has_print_name := node^.xp[1] <> nil
   else if node^.kind = fortran_symbol then
     sym_$has_print_name := node^.xw[35] <> 0
@@ -689,18 +689,18 @@ begin
     c := cell_ptr_t(node^.xp[15]);
     if not c^.h.b3_7 then
       bug_check('SYM_$DISPLACEMENT -- label is not marked required%$');
-    if c^.h.b3_6 and not c^.h.is_label then
+    if c^.h.b3_6 and then not c^.h.is_label then
       bug_check('SYM_$DISPLACEMENT -- label is not on the list of code cells%$');
     sym_$displacement := c^.l8;
   end
   else if (node^.kind = case_node_range_check)
-      or (node^.kind = case_node_no_range_check) then
+      or else (node^.kind = case_node_no_range_check) then
     sym_$displacement := cell_ptr_t(node^.xp[13])^.l8
   else if node^.kind = exception_handler_entry then begin
     c := cell_ptr_t(node^.xp[13]);
     if c = nil then
       bug_check('SYM_$DISPLACEMENT -- handler has no asynchronous entry label%$');
-    if c^.h.b3_6 and not c^.h.is_label then
+    if c^.h.b3_6 and then not c^.h.is_label then
       bug_check('SYM_$DISPLACEMENT -- handler asynchronous entry label is not on the list of code cells%$');
     sym_$displacement := c^.l8;
   end
@@ -865,11 +865,11 @@ var
 begin
   node := nd;
   k := node^.kind;
-  if (k = char_ob) or (k = llogical_ob) or (k = blogical_ob)
-      or (k = slogical_ob) or (k = ulinteger_ob) or (k = ubinteger_ob)
-     or (k = usinteger_ob) or (k = uinteger_ob) or (k = linteger_ob)
-         or (k = binteger_ob) or (k = sinteger_ob)
-     or (k = integer_ob) then begin
+  if (k = char_ob) or else (k = llogical_ob) or else (k = blogical_ob)
+      or else (k = slogical_ob) or else (k = ulinteger_ob) or else (k = ubinteger_ob)
+     or else (k = usinteger_ob) or else (k = uinteger_ob) or else (k = linteger_ob)
+         or else (k = binteger_ob) or else (k = sinteger_ob)
+     or else (k = integer_ob) then begin
     pas_$new(l, 12);
     if k = integer_ob then lk := 0
     else if k = sinteger_ob then lk := 1
@@ -885,7 +885,7 @@ begin
     else if k = char_ob then lk := 11;
     l^.value := node^.xl[2];
   end
-  else if (k = real_ob) or (k = dpreal_ob) or (k = complex_ob) then begin
+  else if (k = real_ob) or else (k = dpreal_ob) or else (k = complex_ob) then begin
     pas_$new(l, 16);
     if k = real_ob then
       lk := 12

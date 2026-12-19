@@ -66,9 +66,9 @@ begin
     cursor := error_listing_first;
   end
   else begin
-    if (line = last^.line) and (code = last^.code) and
-       (args[1] = last^.args[1]) and (args[2] = last^.args[2]) and
-       (args[3] = last^.args[3]) and (nargs = last^.nargs) and
+    if (line = last^.line) and then (code = last^.code) and then
+       (args[1] = last^.args[1]) and then (args[2] = last^.args[2]) and then
+       (args[3] = last^.args[3]) and then (nargs = last^.nargs) and then
        (x16 = last^.x16) then
       return;
     pas_$new(last^.next, 26);
@@ -103,7 +103,7 @@ procedure error0(
 var
   args: error_listing_$args_t;
 begin
-  if not error_listing_0c and cargs_$options.exp and not cerr_quiet then
+  if not error_listing_0c and then cargs_$options.exp and then not cerr_quiet then
     save_errors(line, code, args, 0, 63);
   errorlst(code, line, args, 0);
 end;
@@ -121,7 +121,7 @@ var
   args: error_listing_$args_t;
 begin
   args[1] := a1;
-  if not error_listing_0c and cargs_$options.exp and not cerr_quiet then
+  if not error_listing_0c and then cargs_$options.exp and then not cerr_quiet then
     save_errors(line, code, args, 1, 63);
   errorlst(code, line, args, 1);
 end;
@@ -141,7 +141,7 @@ var
 begin
   args[1] := a1;
   args[2] := a2;
-  if not error_listing_0c and cargs_$options.exp and not cerr_quiet then
+  if not error_listing_0c and then cargs_$options.exp and then not cerr_quiet then
     save_errors(line, code, args, 2, 63);
   errorlst(code, line, args, 2);
 end;
@@ -163,7 +163,7 @@ begin
   args[1] := a1;
   args[2] := a2;
   args[3] := a3;
-  if not error_listing_0c and cargs_$options.exp and not cerr_quiet then
+  if not error_listing_0c and then cargs_$options.exp and then not cerr_quiet then
     save_errors(line, code, args, 3, 63);
   errorlst(code, line, args, 3);
 end;
@@ -188,7 +188,7 @@ procedure print_error(
 var
   p: error_listing_$ptr_t;
 begin
-  if (line <> spos_$null_position) and (cursor <> nil) then begin
+  if (line <> spos_$null_position) and then (cursor <> nil) then begin
     p := cursor;
     while p^.line < line do begin
       if p^.next = nil then

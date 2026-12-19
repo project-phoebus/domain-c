@@ -426,7 +426,7 @@ begin
     n := 0;
     for i := 1 to p^.len do begin
       c := p^.text[i];
-      if (c <> chr(128)) and (c <> chr(254)) then begin
+      if (c <> chr(128)) and then (c <> chr(254)) then begin
         n := n + 1;
         p^.text[n] := c;
       end;
@@ -565,7 +565,7 @@ begin
   while b <> nil do begin
     first := addr(b^.tles[0]);
     last := addr(b^.tles[255]);
-    if (integer32(first) <= integer32(p)) and
+    if (integer32(first) <= integer32(p)) and then
        (integer32(last) >= integer32(p)) then begin
       n := (integer32(p) - integer32(first)) div 524;
       b^.used := b^.used - [n];

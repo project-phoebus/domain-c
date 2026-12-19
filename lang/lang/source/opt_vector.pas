@@ -167,8 +167,8 @@ define
 function opt_vec_$obj_is_float_const(
     t: il_$node_ptr_t): boolean; options(val_param); internal;
 begin
-  if (t^.kind = real_ob) or (t^.kind = fortran_symbol)
-      or (t^.kind = dpreal_ob) then
+  if (t^.kind = real_ob) or else (t^.kind = fortran_symbol)
+      or else (t^.kind = dpreal_ob) then
     opt_vec_$obj_is_float_const := true
   else if t^.kind = ptr_node then
     opt_vec_$obj_is_float_const := t^.xp[6]^.kind = fortran_symbol
@@ -471,7 +471,7 @@ begin
   o2 := ov_tree_ptr_t(acc)^.opnd[2];
   if o2^.kind = dindex_node then
     ops[2] := o2
-  else if (o2^.kind = disp_node) and (o2^.xp[6]^.kind = dindex_node) then
+  else if (o2^.kind = disp_node) and then (o2^.xp[6]^.kind = dindex_node) then
     ops[2] := o2
   else
     ops[2] := ov_tree_ptr_t(acc)^.opnd[1];
@@ -658,13 +658,13 @@ begin
     ops[1] := std_lib_rtns[27];
   r := body^.asg_rhs;
   o1 := ov_tree_ptr_t(r)^.opnd[1];
-  if (o1^.kind = disp_node) and (o1^.xp[6]^.kind = dindex_node) then begin
+  if (o1^.kind = disp_node) and then (o1^.xp[6]^.kind = dindex_node) then begin
     ops[2] := o1;
     ops[4] := ov_tree_ptr_t(r)^.opnd[2];
   end
   else begin
     o2 := ov_tree_ptr_t(r)^.opnd[2];
-    if (o2^.kind = disp_node) and (o2^.xp[6]^.kind = dindex_node) then begin
+    if (o2^.kind = disp_node) and then (o2^.xp[6]^.kind = dindex_node) then begin
       ops[2] := o2;
       ops[4] := o1;
     end;
@@ -712,13 +712,13 @@ begin
     ops[1] := std_lib_rtns[39];
   r := body^.asg_rhs;
   o1 := ov_tree_ptr_t(r)^.opnd[1];
-  if (o1^.kind = disp_node) and (o1^.xp[6]^.kind = dindex_node) then begin
+  if (o1^.kind = disp_node) and then (o1^.xp[6]^.kind = dindex_node) then begin
     ops[2] := o1;
     ops[4] := ov_tree_ptr_t(r)^.opnd[2];
   end
   else begin
     o2 := ov_tree_ptr_t(r)^.opnd[2];
-    if (o2^.kind = disp_node) and (o2^.xp[6]^.kind = dindex_node) then begin
+    if (o2^.kind = disp_node) and then (o2^.xp[6]^.kind = dindex_node) then begin
       ops[2] := o2;
       ops[4] := o1;
     end;
@@ -858,7 +858,7 @@ begin
             else begin
               a := ov_tree_ptr_t(i)^.opnd[1];
               k := a^.kind;
-              if (k = disp_node) or (k = ptr_node) then begin
+              if (k = disp_node) or else (k = ptr_node) then begin
                 if a^.xp[6] = v then
                   r := false;
               end
@@ -923,7 +923,7 @@ begin
   compare_disp := false;
   if a <> nil then
     if b <> nil then
-      if (a^.kind = disp_node) and (b^.kind = disp_node) then
+      if (a^.kind = disp_node) and then (b^.kind = disp_node) then
         if a = b then
           compare_disp := true
         else if ov_head_ptr_t(addr(a^.xl[1]))^ = ov_head_ptr_t(addr(b^.xl[1]))^ then
@@ -933,7 +933,7 @@ begin
                 if a^.xp[6] <> nil then
                   if b^.xp[6] <> nil then
                     if a^.xp[6]^.kind = b^.xp[6]^.kind then
-                      if not same or (a^.xp[6] = b^.xp[6]) then
+                      if not same or else (a^.xp[6] = b^.xp[6]) then
                         compare_disp := true;
 end;
 
@@ -950,7 +950,7 @@ begin
   compare_dindex := false;
   if a <> nil then
     if b <> nil then
-      if (a^.kind = dindex_node) and (b^.kind = dindex_node) then
+      if (a^.kind = dindex_node) and then (b^.kind = dindex_node) then
         if a = b then
           compare_dindex := true
         else if ov_head_ptr_t(addr(a^.xl[1]))^ = ov_head_ptr_t(addr(b^.xl[1]))^ then
@@ -1018,7 +1018,7 @@ begin
   x := s;
   repeat
     x := x^.next;
-  until (x^.kind = cbranch_node) and (x^.br_target = s^.next^.next^.next);
+  until (x^.kind = cbranch_node) and then (x^.br_target = s^.next^.next^.next);
   if not s^.prev^.hdr.compiler_generated_stmt then
     return;
   p := x^.prev^.prev;
@@ -1068,7 +1068,7 @@ begin
   a := st^.asg_lhs;
   if a^.kind = dindex_node then
     ref := a
-  else if (a^.kind = disp_node) and (a^.xp[6]^.kind = dindex_node) then
+  else if (a^.kind = disp_node) and then (a^.xp[6]^.kind = dindex_node) then
     ref := a^.xp[6]
   else
     goto 99;
@@ -1087,7 +1087,7 @@ begin
     end;
     r := st^.asg_rhs;
     kind := 8;
-    if (r^.kind = dpreal_ob) or (r^.kind = real_ob) then
+    if (r^.kind = dpreal_ob) or else (r^.kind = real_ob) then
       if r^.real_value = 0.0 then
         kind := 10;
     goto 9;
@@ -1161,7 +1161,7 @@ begin
                 alias_$basic_alias_desc(t3, dc.d);
                 b1 := true;
                 if (t1^.kind = disp_node)
-                    and (t1^.xp[6]^.kind = dindex_node) then
+                    and then (t1^.xp[6]^.kind = dindex_node) then
                   if il_utils_$trees_equivalent(t1, t2) <= 1 then
                     b1 := false;
                 if b1 then
@@ -1169,16 +1169,16 @@ begin
                     return;
                 b1 := true;
                 if (t1^.kind = disp_node)
-                    and (t1^.xp[6]^.kind = dindex_node) then
+                    and then (t1^.xp[6]^.kind = dindex_node) then
                   if il_utils_$trees_equivalent(t1, t3) <= 1 then
                     b1 := false;
                 if b1 then
                   if alias_$related(da.d, dc.d) then
                     return;
-                if (t1 = t2) or (t1 = t3) then begin
+                if (t1 = t2) or else (t1 = t3) then begin
                   b1 := true;
                   if (t2^.kind = disp_node)
-                      and (t2^.xp[6]^.kind = dindex_node) then
+                      and then (t2^.xp[6]^.kind = dindex_node) then
                     if il_utils_$trees_equivalent(t2, t3) <= 1 then
                       b1 := false;
                   if b1 then
@@ -1208,7 +1208,7 @@ begin
               alias_$basic_alias_desc(t3, dc.d);
               b1 := true;
               if (t1^.kind = disp_node)
-                  and (t1^.xp[6]^.kind = dindex_node) then
+                  and then (t1^.xp[6]^.kind = dindex_node) then
                 if il_utils_$trees_equivalent(t1, t2) <= 1 then
                   b1 := false;
               if b1 then
@@ -1216,16 +1216,16 @@ begin
                   return;
               b1 := true;
               if (t1^.kind = disp_node)
-                  and (t1^.xp[6]^.kind = dindex_node) then
+                  and then (t1^.xp[6]^.kind = dindex_node) then
                 if il_utils_$trees_equivalent(t1, t3) <= 1 then
                   b1 := false;
               if b1 then
                 if alias_$related(da.d, dc.d) then
                   return;
-              if (t1 = t2) or (t1 = t3) then begin
+              if (t1 = t2) or else (t1 = t3) then begin
                 b1 := true;
                 if (t2^.kind = disp_node)
-                    and (t2^.xp[6]^.kind = dindex_node) then
+                    and then (t2^.xp[6]^.kind = dindex_node) then
                   if il_utils_$trees_equivalent(t2, t3) <= 1 then
                     b1 := false;
                 if b1 then
@@ -1243,7 +1243,7 @@ begin
         if not bad_dindex(lhs, ov_tree_ptr_t(r)^.opnd[1]^.xp[6]) then begin
           t1 := st^.asg_lhs;
           b1 := true;
-          if (t1^.kind = disp_node) and (t1^.xp[6]^.kind = dindex_node) then
+          if (t1^.kind = disp_node) and then (t1^.xp[6]^.kind = dindex_node) then
             if il_utils_$trees_equivalent(t1, ov_tree_ptr_t(r)^.opnd[1]) <= 1 then
               b1 := false;
           if b1 then begin
@@ -1288,7 +1288,7 @@ begin
       return;
   a := ov_tree_ptr_t(st^.asg_rhs)^.opnd[1];
   o := ov_tree_ptr_t(a)^.opnd[1];
-  if (o^.kind = disp_node) and (o^.xp[6]^.kind = dindex_node) then begin
+  if (o^.kind = disp_node) and then (o^.xp[6]^.kind = dindex_node) then begin
     if bad_dindex(lhs, o^.xp[6]) then
       return;
     if not opt_vec_$obj_is_float_const(ov_tree_ptr_t(a)^.opnd[2]) then
@@ -1315,19 +1315,19 @@ begin
   alias_$basic_alias_desc(t2, db.d);
   alias_$basic_alias_desc(t3, dc.d);
   if t1 <> nil then
-    if (t1^.kind = dindex_node) or (t1^.kind = ptr_node)
-        or (t1^.kind = sym_disp_node) or
+    if (t1^.kind = dindex_node) or else (t1^.kind = ptr_node)
+        or else (t1^.kind = sym_disp_node) or else
        (t1^.kind = disp_node) then
       if t1^.xp[6] <> nil then
         if t1^.xp[6]^.kind <> dindex_node then
           return;
-  if (t2^.kind = disp_node) and (t2 <> t1) then
+  if (t2^.kind = disp_node) and then (t2 <> t1) then
     if not compare_disp(t1, t2, false) then
       if not compare_dindex(t1^.xp[6], t2^.xp[6]) then
         if il_utils_$trees_equivalent(t1^.xp[6]^.xp[9], t2^.xp[6]^.xp[9]) > 1 then
           if alias_$related(da.d, db.d) then
             return;
-  if (t2^.kind = dindex_node) and (t2 <> t1) then
+  if (t2^.kind = dindex_node) and then (t2 <> t1) then
     if not compare_disp(t1, t2, false) then
       if not compare_dindex(t1^.xp[6], t2^.xp[6]) then
         if il_utils_$trees_equivalent(t1^.xp[6]^.xp[9], t2^.xp[9]) > 1 then
@@ -1339,7 +1339,7 @@ begin
         if il_utils_$trees_equivalent(t1^.xp[6]^.xp[9], t3^.xp[6]^.xp[9]) > 1 then
           if alias_$related(da.d, dc.d) then
             return;
-  if (il_utils_$trees_equivalent(t1, t2) <= 1) or
+  if (il_utils_$trees_equivalent(t1, t2) <= 1) or else
      (il_utils_$trees_equivalent(t1, t3) <= 1) then begin
     if t2^.kind = disp_node then
       if not (compare_disp(t2, t3, false) or
@@ -1376,7 +1376,7 @@ begin
     return;
   o := ov_tree_ptr_t(r)^.opnd[1];
   k := ord(o^.kind);
-  if (k = 146) or (k = 110) then begin
+  if (k = 146) or else (k = 110) then begin
     { sum: acc + b[i]. }
     if o <> a then
       return;
@@ -1397,13 +1397,13 @@ begin
     kind := 5;
     goto 9;
   end;
-  if (k = 147) and (o^.xp[6]^.kind = dindex_node) then begin
+  if (k = 147) and then (o^.xp[6]^.kind = dindex_node) then begin
     { sum: b[i] + acc. }
     if bad_dindex(lhs, o^.xp[6]) then
       return;
     o := ov_tree_ptr_t(st^.asg_rhs)^.opnd[2];
     k := ord(o^.kind);
-    if not ((k = 146) or (k = 110)) then begin
+    if not ((k = 146) or else (k = 110)) then begin
       kind := 0;
       goto 9;
     end;
@@ -1446,7 +1446,7 @@ begin
     return;
   o := ov_tree_ptr_t(st^.asg_rhs)^.opnd[2];
   k := ord(o^.kind);
-  if not ((k = 146) or (k = 110)) then
+  if not ((k = 146) or else (k = 110)) then
     return;
   if k = 146 then
     if o^.xp[6]^.kind <> fortran_symbol then
@@ -1475,7 +1475,7 @@ begin
   { The loop's end: the index's last assignment and the closing
     branch. }
 9:
-  if strided and (kind <> 3) then
+  if strided and then (kind <> 3) then
     return;
   st := st^.next;
   if st^.kind = label_node then

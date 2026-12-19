@@ -205,13 +205,13 @@ end;
 function assert_byte_reach_is_possible(
     d: integer32): boolean; options(val_param); internal;
 begin
-  assert_byte_reach_is_possible := (d >= -128) and (d <= 127);
+  assert_byte_reach_is_possible := (d >= -128) and then (d <= 127);
 end;
 
 function assert_word_reach_is_possible(
     d: integer32): boolean; options(val_param); internal;
 begin
-  assert_word_reach_is_possible := (d >= -32768) and (d <= 32767);
+  assert_word_reach_is_possible := (d >= -32768) and then (d <= 32767);
 end;
 
 { assert_is_forward_of - a beyond b.
@@ -249,7 +249,7 @@ begin
   s := psect;
   cur := first;
   while cur <> s^.head do begin
-    if (cur^.kind = align_instyp) and (cur^.op = 208) then
+    if (cur^.kind = align_instyp) and then (cur^.op = 208) then
       cur^.size := 0;
     if cur^.kind = inline_instyp then begin
       if s^.consts = nil then
@@ -259,17 +259,17 @@ begin
       cur^.link := nil;
       s^.last_const := cur;
     end;
-    if (cur^.kind = line_no_instyp) or (cur^.kind = block_end_instyp) or
+    if (cur^.kind = line_no_instyp) or else (cur^.kind = block_end_instyp) or else
        (cur^.kind = block_start_instyp) then
       cur := cur^.next
-    else if (cur^.ads2.f1 <> 7) and (cur^.kind <> def_lbl_instyp) and
-            not ((cur^.kind = align_instyp) and (cur^.op = 208)) then begin
+    else if (cur^.ads2.f1 <> 7) and (cur^.kind <> def_lbl_instyp) and then
+            not ((cur^.kind = align_instyp) and then (cur^.op = 208)) then begin
       s^.pc := s^.pc + cur^.size;
       s^.pc2 := s^.pc2 + cur^.size;
       cur := cur^.next;
     end
     else begin
-      if (cur^.kind = br_instyp) or (cur^.kind = cbr_instyp) or
+      if (cur^.kind = br_instyp) or else (cur^.kind = cbr_instyp) or else
          (cur^.kind = fbr_instyp) then begin
         ref := cur^.ref2;
         t := nxtcc(codegen_$cell_ptr_t(ref^.owner));
@@ -441,15 +441,15 @@ var
       r := l^.ref1y;
       repeat
         c := r^.from;
-        if (c^.ads2.f1 = 7) and (c^.ref2 = r) then
+        if (c^.ads2.f1 = 7) and then (c^.ref2 = r) then
           c^.lab2 := node
-        else if (c^.ads1.f1 = 7) and (c^.ref1y = r) then
+        else if (c^.ads1.f1 = 7) and then (c^.ref1y = r) then
           c^.lab1 := node;
         r := r^.next;
       until r = l^.ref1y;
     end;
     b := l;
-    while (b^.kind <> block_start_instyp) or
+    while (b^.kind <> block_start_instyp) or else
           (il_$node_ptr_t(b^.pc)^.kind = inner_blk) do
       b := b^.prev;
     blk := il_$node_ptr_t(b^.pc);
@@ -593,11 +593,11 @@ var
       c: jb_cell_ptr_t;
       var pc: integer32); options(val_param);
   begin
-    if (c^.kind = line_no_instyp) or (c^.kind = block_end_instyp) or
+    if (c^.kind = line_no_instyp) or else (c^.kind = block_end_instyp) or else
        (c^.kind = block_start_instyp) then
       return;
-    if ((c^.ads2.f1 = 7) or (c^.kind = def_lbl_instyp) or
-        (c^.kind = align_instyp)) and (c^.op = 208) then
+    if ((c^.ads2.f1 = 7) or else (c^.kind = def_lbl_instyp) or else
+        (c^.kind = align_instyp)) and then (c^.op = 208) then
       case c^.kind of
         cbr_instyp, bsr_instyp, br_instyp: pc := pc + 6;
         dbcc_instyp: pc := pc + 10;
@@ -695,7 +695,7 @@ var
               (c^.kind = line_no_instyp)) then begin
         check_for_deferred_ref(is1, is2, c, t, d);
         if t <> nil then
-          if (t^.kind = inline_instyp) and (t = k) then
+          if (t^.kind = inline_instyp) and then (t = k) then
             if is1 then
               c^.lab1 := node
             else if is2 then
@@ -750,7 +750,7 @@ var
     end;
 
   begin
-    if (sect^.consts <> nil) and (sect^.pc2 > 32767) then begin
+    if (sect^.consts <> nil) and then (sect^.pc2 > 32767) then begin
       calc_const_approximate_pcs;
       bra_hole.cell := nil;
       rts_hole.cell := nil;
@@ -775,7 +775,7 @@ var
                   scan.cell := c;
                   scan.pc := pc;
                   while scan.cell <> sect^.head do begin
-                    if (scan.cell^.kind = rts_instyp) or
+                    if (scan.cell^.kind = rts_instyp) or else
                        (scan.cell^.kind = br_instyp) then
                       if assert_available_hole(scan) then begin
                         hole := scan;
@@ -872,7 +872,7 @@ var
     if c = s^.head then
       s^.size := 0
     else begin
-      while (c^.kind <> def_lbl_instyp) and (c^.kind <> inline_instyp) do
+      while (c^.kind <> def_lbl_instyp) and then (c^.kind <> inline_instyp) do
         c := c^.prev;
       s^.size := c^.pc;
       while c <> s^.head do begin
@@ -923,7 +923,7 @@ begin
             prev := cur;
             cur := cur^.link;
           end
-          else if ((cur^.pc & 3) = 0) and (cur^.op = 208) then begin
+          else if ((cur^.pc & 3) = 0) and then (cur^.op = 208) then begin
             delink(codegen_$cell_ptr_t(cur));
             if prev = nil then
               sect^.labels := cur^.link
@@ -980,7 +980,7 @@ begin
                 observe_that_offset_is_negative(t40, -4);
                 drop_update(prev, cur, dpc, t40);
               end
-              else if not assert_word_reach_is_possible(d) and
+              else if not assert_word_reach_is_possible(d) and then
                       not (3 in cargs_$options.cpu) then begin
                 case cur^.kind of
                   br_instyp: begin
@@ -1014,7 +1014,7 @@ begin
                     end
                     else begin
                       a := cur;
-                      while (a^.kind <> block_start_instyp) or
+                      while (a^.kind <> block_start_instyp) or else
                             (il_$node_ptr_t(a^.pc)^.kind = inner_blk) do
                         a := a^.prev;
                       if not il_$node_ptr_t(a^.pc)^.blk_atts.use_db then
@@ -1040,7 +1040,7 @@ begin
               else if assert_byte_reach_is_possible(d) then
                 keep := true
               else begin
-                if (cur^.size <> 4) and (cur^.size <> 6) then begin
+                if (cur^.size <> 4) and then (cur^.size <> 6) then begin
                   far := false;
                   if 3 in cargs_$options.cpu then
                     far := not assert_word_reach_is_possible(d);
@@ -1075,7 +1075,7 @@ begin
                   end;
                 end;
                 far := false;
-                if (3 in cargs_$options.cpu) and (cur^.size = 4) then
+                if (3 in cargs_$options.cpu) and then (cur^.size = 4) then
                   far := not assert_word_reach_is_possible(d);
                 if far then begin
                   t44 := dpc;
@@ -1092,7 +1092,7 @@ begin
                       ;
                   end;
                 end;
-                if assert_word_reach_is_possible(d2) or (cur^.size = 6) then
+                if assert_word_reach_is_possible(d2) or else (cur^.size = 6) then
                   drop_update(prev, cur, dpc, dpc2)
                 else
                   keep := true;
@@ -1171,7 +1171,7 @@ begin
         else
           lbl^.lab2^.xl[14] := lbl^.pc;
       end
-      else if (lbl^.kind = align_instyp) and (lbl^.op = 208) then
+      else if (lbl^.kind = align_instyp) and then (lbl^.op = 208) then
         delink(codegen_$cell_ptr_t(lbl));
       lbl := lbl^.link;
     end;

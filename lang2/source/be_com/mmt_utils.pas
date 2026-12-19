@@ -285,7 +285,7 @@ end;
 function mmt_utils_$lr_is_for_memory(
     lr: lr_ptr_t): boolean;
 begin
-  if lr^.f2.physical_register or ((lr^.rrp * [rrp$fp_reg, rrp$ip_reg]) <> []) then
+  if lr^.f2.physical_register or else ((lr^.rrp * [rrp$fp_reg, rrp$ip_reg]) <> []) then
     mmt_utils_$lr_is_for_memory := false
   else if lr^.ltss = nil then
     mmt_utils_$lr_is_for_memory := true
@@ -346,7 +346,7 @@ begin
         exit;
       end;
       if c > n then
-        if (best = nil) or (best^.h.nopnds > i^.h.nopnds) then begin
+        if (best = nil) or else (best^.h.nopnds > i^.h.nopnds) then begin
           i^.prev := prev;
           best := i;
         end;
@@ -457,7 +457,7 @@ begin
     end;
     t := t^.next;
   until t = nil;
-  if (r = 0) and (rw = 0) then
+  if (r = 0) and then (rw = 0) then
     bug_check('MMT_UTILS_$MMT_SEQ_EMIT:  no inputs%$');
   if n = 0 then
     bug_check('MMT_UTILS_$MMT_SEQ_EMIT:  n_operands = 0%$');
@@ -472,7 +472,7 @@ begin
     repeat
       nxt := t^.next;
       if r <> 0 then begin
-        if t^.f.read and not t^.f.written then begin
+        if t^.f.read and then not t^.f.written then begin
           add_operand(i, k, t^.lr, 16);
           t^.f.read := false;
           r := r - 1;
@@ -484,7 +484,7 @@ begin
         end;
       end
       else if rw <> 0 then begin
-        if t^.f.read and t^.f.written then begin
+        if t^.f.read and then t^.f.written then begin
           if rw * 2 > 255 - k then begin
             if k = 254 then
               exit;
@@ -508,7 +508,7 @@ begin
       else begin
         if w = 0 then
           bug_check('MMT_UTILS_$MMT_SEQ_EMIT:  ran out of tokens%$');
-        if t^.f.written and not t^.f.read then begin
+        if t^.f.written and then not t^.f.read then begin
           add_operand(i, k, t^.lr, 8);
           last := t^.lr;
           n := n - 1;
@@ -576,7 +576,7 @@ begin
     t := t^.equiv;
   if not (read or written) then
     bug_check('MMT_UTILS_$MMT_SEQ_ADD_TOKEN: no action specfied%$');
-  if not t^.f.read and not t^.f.written then begin
+  if not t^.f.read and then not t^.f.written then begin
     t^.next := mmt_active;
     mmt_active := t;
   end;
@@ -653,7 +653,7 @@ begin
         mmt_utils_$can_combine_mmt_seqs := false;
         return;
       end;
-      if bv_$test(live, t^.lr) and t^.f.read then begin
+      if bv_$test(live, t^.lr) and then t^.f.read then begin
         mmt_utils_$can_combine_mmt_seqs := false;
         return;
       end;
@@ -731,12 +731,12 @@ var
   bp1, bp2: utils_$birthpoint_t;
 begin
   k := a^.h.kind;
-  if (k = operand$immediate) and (b^.h.kind = operand$immediate) then begin
+  if (k = operand$immediate) and then (b^.h.kind = operand$immediate) then begin
     d := a^.value - b^.value;
     disp_known := true;
   end
   else if (k in [operand$displacement_arg_block..operand$displacement_XSB_base])
-      and (b^.h.kind in [operand$displacement_arg_block..
+      and then (b^.h.kind in [operand$displacement_arg_block..
                          operand$displacement_XSB_base]) then begin
     if a^.link = b^.link then begin
       d := a^.value - b^.value;
@@ -745,17 +745,17 @@ begin
     else
       disp_known := false;
   end
-  else if (a^.h.count = b^.h.count) and (a^.ptr = b^.ptr)
-      and (b^.h.kind = k)
-      and not (k in [operand$ip_reg..operand$fp_reg_pair_physical])
-      and (k in [operand$ip_reg..operand$fp_reg_pair_physical,
+  else if (a^.h.count = b^.h.count) and then (a^.ptr = b^.ptr)
+      and then (b^.h.kind = k)
+      and then not (k in [operand$ip_reg..operand$fp_reg_pair_physical])
+      and then (k in [operand$ip_reg..operand$fp_reg_pair_physical,
                  operand$ip_reg_like..operand$fp_reg_pair_like,
                  operand$case_jump_base]) then begin
     d := 0;
     disp_known := true;
   end
-  else if (a^.h.count = b^.h.count) and (b^.h.kind = k)
-      and (k in [operand$ip_reg..operand$well_behaved_memory]) then begin
+  else if (a^.h.count = b^.h.count) and then (b^.h.kind = k)
+      and then (k in [operand$ip_reg..operand$well_behaved_memory]) then begin
     utils_$get_canonical_birthpoint(a^.lts, 7, bp1);
     utils_$get_canonical_birthpoint(b^.lts, 7, bp2);
     if bp1.has_base and bp2.has_base then begin
@@ -806,14 +806,14 @@ begin
     mmt_utils_$addr_compare := 1;
     return;
   end;
-  if a^.h.b2_7 and b^.h.b2_7 then begin
+  if a^.h.b2_7 and then b^.h.b2_7 then begin
     da := alias_$desc_ptr_t(integer32(a) - 24);
     db := alias_$desc_ptr_t(integer32(b) - 24);
     if not alias_$related(da^, db^) then begin
       mmt_utils_$addr_compare := 3;
       return;
     end;
-    if da^.phase_34 and db^.phase_34 then begin
+    if da^.phase_34 and then db^.phase_34 then begin
       mmt_utils_$addr_compare := 0;
       return;
     end;
@@ -826,7 +826,7 @@ begin
   end;
   x := index_a;
   if not disp_known(base_a, base_b, d) then begin
-    if ((a^.h.width & 16#C0) <> 0) or ((b^.h.width & 16#C0) <> 0) then begin
+    if ((a^.h.width & 16#C0) <> 0) or else ((b^.h.width & 16#C0) <> 0) then begin
       mmt_utils_$addr_compare := 0;
       return;
     end;
@@ -941,7 +941,7 @@ begin
       else if i^.opc = ord(opc$return) then begin
         lr := mmt_rtn_v_ptr_t(mmt_rtn)^.all_lr;
         for k := 1 to mmt_count do
-          if (mu_descs^[k].lr = lr) and (mu_descs^[k].final <> nil) then
+          if (mu_descs^[k].lr = lr) and then (mu_descs^[k].final <> nil) then
             i^.l16 := mu_descs^[k].final^.mark;
       end
       else begin
@@ -966,7 +966,7 @@ begin
     if l^.f2.exposed then begin
       p^.exposed := l;
       p^.f36.flag := true;
-      if (p^.lr^.l40 <> 0) and (p^.lr^.l40 <> d) then
+      if (p^.lr^.l40 <> 0) and then (p^.lr^.l40 <> d) then
         bug_check('MMT_UTILS_$allocate_descriptors:  exposed LTS must be allocated before final%$');
       p^.lr^.l40 := d;
     end;
@@ -1108,8 +1108,8 @@ begin
       for j := 1 to i^.h.nopnds do
         if (i^.opnds[j].h.kind in [operand$inscrutable_memory,
                                    operand$well_behaved_memory])
-            and ((opnd_bytes_ptr_t(addr(i^.opnds[j]))^.rrp & 12) <> 0) then begin
-          if (i^.opnds[j].lts^.lr^.l40 <> 0) and i^.opnds[j].lts^.f2.final then
+            and then ((opnd_bytes_ptr_t(addr(i^.opnds[j]))^.rrp & 12) <> 0) then begin
+          if (i^.opnds[j].lts^.lr^.l40 <> 0) and then i^.opnds[j].lts^.f2.final then
             ids_related(d, i^.opnds[j].lts^.mark);
           mark_related_references(cmp, d, i^.opnds[j].link);
         end;
@@ -1163,7 +1163,7 @@ begin
           l := o^.lts;
           if (opnd_bytes_ptr_t(o)^.rrp & 12) <> 0 then begin
             e := allocate_descriptor(o, nil);
-            if (l^.mark <> 0) and o^.lts^.f2.final then
+            if (l^.mark <> 0) and then o^.lts^.f2.final then
               ids_related(e, l^.mark);
             mu_mark := mu_mark + 1;
             mark_related_references(i, e, o^.link);
@@ -1184,7 +1184,7 @@ begin
             f := nil;
             for d := 1 to mmt_count do
               if (mu_descs^[d].lr = l^.lr)
-                  and (mu_descs^[d].final <> nil) then begin
+                  and then (mu_descs^[d].final <> nil) then begin
                 f := mu_descs^[d].final;
                 exit;
               end;
@@ -1226,11 +1226,11 @@ begin
     zero(mu_descs^[d].compared, mu_bv_bytes);
   for d := 1 to mmt_count do
     if (mu_descs^[d].equiv = 0)
-        and ((mu_descs^[d].exposed = nil) or (mu_descs^[d].final = nil)) then
+        and then ((mu_descs^[d].exposed = nil) or else (mu_descs^[d].final = nil)) then
       for e := d + 1 to mmt_count do
         if mu_descs^[e].equiv = 0 then
           if not mu_descs^[e].f36.flag
-              or (mu_descs^[e].lr = mu_descs^[d].lr) then
+              or else (mu_descs^[e].lr = mu_descs^[d].lr) then
             if bv_$equal(mu_bv_bits, mu_descs^[d].related,
                          mu_descs^[e].related) then begin
               mu_descs^[e].equiv := d;
@@ -1300,7 +1300,7 @@ begin
       else
         prev := l;
       l := nxt;
-    until (l = nil) or (l^.bb <> bb);
+    until (l = nil) or else (l^.bb <> bb);
     if lr^.ltss = nil then begin
       mmt_utils_$mark_lr_for_removal(lr);
       mu_descs^[d].lr := nil;
@@ -1313,7 +1313,7 @@ begin
                                 operand$well_behaved_memory] then begin
         l := i^.opnds[j].lts;
         lr := l^.lr;
-        if (lr <> nil) and (lr^.ltss <> nil) and (l^.refs <> nil) then begin
+        if (lr <> nil) and then (lr^.ltss <> nil) and then (l^.refs <> nil) then begin
           l := lr^.ltss;
           if lr^.id = 0 then begin
             lr^.ltss := nil;
@@ -1327,7 +1327,7 @@ begin
           end
           else if lr^.l40 = 0 then begin
             prev := nil;
-            while (l <> nil) and (l^.bb <> bb) do begin
+            while (l <> nil) and then (l^.bb <> bb) do begin
               prev := l;
               l := l^.next;
             end;
@@ -1340,7 +1340,7 @@ begin
                 prev^.next := nxt;
               lir_$free_lifetime_segment(l);
               l := nxt;
-            until (l = nil) or (l^.bb <> bb);
+            until (l = nil) or else (l^.bb <> bb);
             if lr^.ltss = nil then
               mmt_utils_$mark_lr_for_removal(lr);
           end;
@@ -1534,7 +1534,7 @@ begin
     p := addr(mu_descs^[d]);
     if p^.lr = nil then
       exit;
-    if (p^.final <> nil) and (p^.exposed = nil) then begin
+    if (p^.final <> nil) and then (p^.exposed = nil) then begin
       bv_$and_to(mu_bv_bits, p^.related, p^.compared, bv);
       discard(mmt_utils_$mmt_seq_add_tokens_from_bv(bv, true, false));
       bv_$and_to(mu_bv_bits, mmt_140, p^.related, bv);
@@ -1599,7 +1599,7 @@ var
 begin
   i := bb^.first;
   while i <> nil do begin
-    if (i^.opc = ord(opc$mmt_seq)) and i^.h.may_generate_an_exception then begin
+    if (i^.opc = ord(opc$mmt_seq)) and then i^.h.may_generate_an_exception then begin
       n := i^.h.nopnds;
       c := mmt_utils_$get_mmt_seq_instruction(n);
       src := longs_ptr_t(i);
@@ -1620,8 +1620,8 @@ begin
   end;
   for d := 1 to mmt_count do begin
     mmt_lr_v_ptr_t(mu_descs^[d].lr)^.cur := nil;
-    if (mu_descs^[d].last = nil) and (mu_descs^[d].exposed <> nil)
-        and (mu_descs^[d].final = nil) then begin
+    if (mu_descs^[d].last = nil) and then (mu_descs^[d].exposed <> nil)
+        and then (mu_descs^[d].final = nil) then begin
       l := mu_descs^[d].lr^.ltss;
       if l <> nil then
         if l^.bb <> bb then begin
@@ -1680,8 +1680,8 @@ begin
     if lr = nil then
       exit;
     l := mu_descs^[d].final;
-    if (l <> mmt_lr_v_ptr_t(lr)^.cur) and (l <> nil)
-        and (mmt_lr_v_ptr_t(lr)^.cur <> nil) then begin
+    if (l <> mmt_lr_v_ptr_t(lr)^.cur) and then (l <> nil)
+        and then (mmt_lr_v_ptr_t(lr)^.cur <> nil) then begin
       if (integer(mmt_lr_v_ptr_t(lr)^.cur^.rrp) & 12) = 0 then
         bug_check('MMT_UTILS_$fill_in_ltss: this active on exit LTS must be written locally%$');
       if l^.next <> mmt_lr_v_ptr_t(lr)^.cur then
@@ -1706,7 +1706,7 @@ begin
     lr^.id := mu_descs^[d].num;
     if mmt_lr_v_ptr_t(lr)^.cur <> nil then
       mmt_lr_v_ptr_t(lr)^.cur^.l40 := 0
-    else if (lr^.ltss = nil) and lr^.f2.b3_3 then
+    else if (lr^.ltss = nil) and then lr^.f2.b3_3 then
       mmt_utils_$mark_lr_for_removal(lr);
   end;
   mmt_utils_$save_unneeded_lrs;
@@ -1720,7 +1720,7 @@ begin
         while rrp$modify in l^.rrp do
           l := l^.next;
         done := false;
-        while not done and (l^.next <> nil) do begin
+        while not done and then (l^.next <> nil) do begin
           if l^.next^.bb <> bb then
             exit;
           prev := l;
@@ -1821,7 +1821,7 @@ begin
       lr^.f2.b3_3 := true;
       if mmt_lr_v_ptr_t(lr)^.f8.kind = 28 then
         mmt_lr_v_ptr_t(lr)^.f8.kind := 27;
-      if not lr^.f2.physical_register and ((lr^.rrp * [rrp$fp_reg, rrp$ip_reg]) = []) then begin
+      if not lr^.f2.physical_register and then ((lr^.rrp * [rrp$fp_reg, rrp$ip_reg]) = []) then begin
         l := lr^.ltss;
         if l <> nil then begin
           repeat
@@ -1876,7 +1876,7 @@ begin
   mu_bv_bits := mu_bv_bytes * 8;
   size := mu_bv_bytes * 2 * mu_ndescs;
   mu_bvs := rws_$alloc_heap(size);
-  if (mu_descs = nil) or (mu_bvs = nil) then
+  if (mu_descs = nil) or else (mu_bvs = nil) then
     bug_check('MMT_UTILS_$ANALYZE_ONE_BB: disk full?%$');
   zero(mu_descs, mu_ndescs * 40);
   zero(mu_bvs, size);

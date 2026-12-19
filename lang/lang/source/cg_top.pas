@@ -515,7 +515,7 @@ var
         end;
         block_entry_node: begin
           b := t^.xp[12];
-          if (b^.kind <> entry_blk) and (b^.kind <> inner_blk) then begin
+          if (b^.kind <> entry_blk) and then (b^.kind <> inner_blk) then begin
             il_180 := b;
             if cg_pass = 1 then begin
               cg_blk_regs_ptr_t(b)^.saved := [];
@@ -534,7 +534,7 @@ var
                 cg_addr_2b0 := cg_addr_2b0 - s;
                 for j := cg_top_13e + 2 to il_124 do begin
                   bb := g_opt_bb_list_ptr_t(il_11c)^[j];
-                  if not odd(rshft(ord(bb^.flags), 3)) and
+                  if not odd(rshft(ord(bb^.flags), 3)) and then
                       odd(rshft(ord(bb^.flags), 2)) then begin
                     l := g_opt_bb_ptr_t(select_loop(bb^.loop^^.head));
                     s := bb^.regs;
@@ -593,8 +593,8 @@ var
       for i := 0 to 23 do begin
         cg_addr_cache[i] := top_cache_in_ptr_t(bb^.cache_in)^.ent[i];
         if cg_addr_cache[i].obj <> nil then begin
-          if (cg_addr_regs[i].size = top_cache_in_ptr_t(bb^.cache_in)^.ent[i].size) and
-              ((top_cache_in_ptr_t(bb^.cache_in)^.ent[i].obj = cg_addr_regs[i].obj) or
+          if (cg_addr_regs[i].size = top_cache_in_ptr_t(bb^.cache_in)^.ent[i].size) and then
+              ((top_cache_in_ptr_t(bb^.cache_in)^.ent[i].obj = cg_addr_regs[i].obj) or else
               (top_cache_in_ptr_t(bb^.cache_in)^.ent[i].obj = cg_addr_regs[i].obj2)) then
             cg_addr_regs[i].w14 := 0
           else
@@ -654,7 +654,7 @@ var
             if peek(obj, size) <> reg then
               cgerr(23, cg_line, obj);
             address_reg(reg, a);
-            if (8 in cargs_$options.cpu) and ((v.f1 = 13) or (a.f1 = 13)) then
+            if (8 in cargs_$options.cpu) and then ((v.f1 = 13) or else (a.f1 = 13)) then
               emit_assign(size, v, a)
             else
               emit(0, size, v, a, 0);
@@ -680,15 +680,15 @@ var
           obj := obj^.xp[1];
         if 1 in l^.ents[i].flags then
           keep := false
-        else if (nx^.kind = assign_node) and (nx^.xp[16] = obj) then
+        else if (nx^.kind = assign_node) and then (nx^.xp[16] = obj) then
           keep := true
         else
           keep := false;
-        if (size = 5) and (reg in [0..7]) then
+        if (size = 5) and then (reg in [0..7]) then
           size := 4;
         if 0 in l^.ents[i].flags then begin
           x := chk_assign(obj, size);
-          if (x <> reg) and (x <> 31) then begin
+          if (x <> reg) and then (x <> 31) then begin
             cg_addr_cache[x].obj := nil;
             cg_addr_cache[x].live := false;
           end;
@@ -901,7 +901,7 @@ var
     cg_tree_ptr_t(s)^.uses := 0;
     repeat
       cur := cur^.xp[2];
-      if cur^.st_flags.begins_basic_block and (il_11c <> nil) then
+      if cur^.st_flags.begins_basic_block and then (il_11c <> nil) then
         basicblock;
     until cur^.xp[2] = nx;
   end;
@@ -952,11 +952,11 @@ var
       walker(b.cond);
       cc := cond_cc;
       if b.sense then begin
-        if (8 in cargs_$options.cpu) and ((cg_fp_1000 = b.cond) or
+        if (8 in cargs_$options.cpu) and then ((cg_fp_1000 = b.cond) or else
             (cg_tree_ptr_t(b.cond)^.desc.w6 = rlen_c16) or
             (cg_tree_ptr_t(b.cond)^.desc.w6 = rlen_c8)) then begin
-          if (cg_tree_ptr_t(b.cond)^.desc.w8 = cond_eq) or
-              (cg_tree_ptr_t(b.cond)^.desc.w8 = cond_gt) or
+          if (cg_tree_ptr_t(b.cond)^.desc.w8 = cond_eq) or else
+              (cg_tree_ptr_t(b.cond)^.desc.w8 = cond_gt) or else
               (cg_tree_ptr_t(b.cond)^.desc.w8 = cond_lt) then
             cc := cond_cs;
         end
@@ -964,7 +964,7 @@ var
           cc := abs(cg_tree_ptr_t(b.cond)^.desc.w8);
       end
       else begin
-        if (8 in cargs_$options.cpu) and ((cg_fp_1000 = b.cond) or
+        if (8 in cargs_$options.cpu) and then ((cg_fp_1000 = b.cond) or else
             (cg_tree_ptr_t(b.cond)^.desc.w6 = rlen_c16) or
             (cg_tree_ptr_t(b.cond)^.desc.w6 = rlen_c8)) then begin
           if not ((cg_tree_ptr_t(b.cond)^.desc.w8 = cond_gt) or
@@ -976,9 +976,9 @@ var
           cc := reverse_cc(abs(cg_tree_ptr_t(b.cond)^.desc.w8));
       end;
     end;
-    if (8 in cargs_$options.cpu) and ((cg_tree_ptr_t(b.cond)^.desc.w6 = rlen_c16) or
+    if (8 in cargs_$options.cpu) and then ((cg_tree_ptr_t(b.cond)^.desc.w6 = rlen_c16) or
         (cg_tree_ptr_t(b.cond)^.desc.w6 = rlen_c8)) then
-      if (b.cond^.kind = tree_node) or (b.cond^.kind = cmp_tree_node) or
+      if (b.cond^.kind = tree_node) or else (b.cond^.kind = cmp_tree_node) or else
           (b.cond^.kind = gen_tree_node) then
         if cc = cond_cc then
           cc := cond_ne
@@ -986,7 +986,7 @@ var
           cc := cond_eq;
     address(b.target, 0, t);
     if b.target <> b.next then
-      if (cg_fp_1000 = b.cond) and not (8 in cargs_$options.cpu) then
+      if (cg_fp_1000 = b.cond) and then not (8 in cargs_$options.cpu) then
         emit(42, 5, t, cg_null_ads, cc)
       else
         emit(20, 5, t, cg_null_ads, cc);
@@ -1067,8 +1067,8 @@ var
         b^.tail := last;
       end;
     end;
-    if (e.next^.kind = return_node) and (e.next^.xp[12] = il_180^.xp[24]) and
-        (cargs_$options.db <> 3) and at_backend_506 then begin
+    if (e.next^.kind = return_node) and then (e.next^.xp[12] = il_180^.xp[24]) and then
+        (cargs_$options.db <> 3) and then at_backend_506 then begin
       emit_line_eop(cg_null_ads, cg_null_ads, e.next^.xw[10]);
       b := top_sect_ptr_t(il_180^.xp[47]);
       c := b^.tail;
@@ -1093,15 +1093,15 @@ var
     if (rshft(il_180^.xl2[93], 11) & 258) <> 258 then
       cg_blk_regs_ptr_t(il_180)^.unused :=
           cg_blk_regs_ptr_t(il_180)^.unused + [13]
-    else if ((rshft(il_180^.xl2[93], 11) & 258) = 258) and
-        at_backend_506 and not cg_addr_used[8] and
+    else if ((rshft(il_180^.xl2[93], 11) & 258) = 258) and then
+        at_backend_506 and then not cg_addr_used[8] and then
         (cargs_$options.db <= 1) then
       cg_blk_regs_ptr_t(il_180)^.unused :=
           cg_blk_regs_ptr_t(il_180)^.unused + [13]
     else
       cg_blk_regs_ptr_t(il_180)^.unused :=
           cg_blk_regs_ptr_t(il_180)^.unused - [13];
-    if il_180^.blk_atts.need_fp_fcw and
+    if il_180^.blk_atts.need_fp_fcw and then
         (cargs_$options.cpu * [2, 4, 8, 9, 10] <> []) then begin
       m := 0;
       n := 0;
@@ -1110,7 +1110,7 @@ var
           n := n + 1;
           m := m + rshft(128, i - 16);
         end;
-      if (n = 0) or il_180^.blk_atts.nosave_regs then begin
+      if (n = 0) or else il_180^.blk_atts.nosave_regs then begin
         anyconst(0, 4, zero);
         emit(0, 4, cg_push_ads, zero, 0);
         unlock(zero);
@@ -1127,7 +1127,7 @@ var
     emit(25, 5, fr, cg_top_f8, 0);
     release(fr);
     if il_180^.xl[44] <> 0 then begin
-      if ((il_180^.xl[44] & 3) <> 0) and (4 in cargs_$options.flags_286) then
+      if ((il_180^.xl[44] & 3) <> 0) and then (4 in cargs_$options.flags_286) then
         il_180^.xl[44] := (il_180^.xl[44] & (-4)) + 4;
       if not (3 in cargs_$options.cpu) then begin
         address_reg(15, sp_a);
@@ -1204,8 +1204,8 @@ var
           emit(35, 4, cg_push_ads, kc, 0);
         end;
     end;
-    if ((rshft(il_180^.xl2[93], 11) & 258) = 258) and at_backend_506 then begin
-      if not cg_addr_used[8] and (cargs_$options.db <= 1) then
+    if ((rshft(il_180^.xl2[93], 11) & 258) = 258) and then at_backend_506 then begin
+      if not cg_addr_used[8] and then (cargs_$options.db <= 1) then
         cg_data_reg := 8;
       if 7 in cargs_$options.flags_286 then begin
         g := il_180^.xp[48];
@@ -1297,7 +1297,7 @@ var
     if at_backend_506 then begin
       if il_180^.xl[20] < il_180^.xl[28] then
         il_180^.xl[28] := il_180^.xl[20];
-      if ((il_180^.xl[28] & 3) <> 0) and (4 in cargs_$options.flags_286) then
+      if ((il_180^.xl[28] & 3) <> 0) and then (4 in cargs_$options.flags_286) then
         il_180^.xl[28] := il_180^.xl[28] - 2;
       frame := il_180^.xl[28] - il_180^.xl[44];
       cg_blk_regs_ptr_t(il_180)^.saved :=
@@ -1361,7 +1361,7 @@ var
       if line = spos_$null_position then
         line := il_180^.xw[135];
       c := top_sect_ptr_t(il_180^.xp[47])^.tail;
-      if (c^.kind <> 24) or (c^.line <> line) then
+      if (c^.kind <> 24) or else (c^.line <> line) then
         emit_line_eop(cg_null_ads, cg_null_ads, line);
       top_sect_ptr_t(il_180^.xp[47])^.tail^.ret := true;
     end;
@@ -1400,24 +1400,24 @@ var
     if r.value <> nil then begin
       address_reg(0, d0a);
       address_reg(8, a0a);
-      if (il_180^.blk_atts.call = call_c) and (r.size = 5) and
+      if (il_180^.blk_atts.call = call_c) and then (r.size = 5) and then
           not il_180^.blk_atts.a0_ptr_ret then begin
         address(r.value, 4, cg_top_f8);
-        if not ((cg_top_f8.f1 = 1) and (cg_top_f8.f2 = 0)) then
+        if not ((cg_top_f8.f1 = 1) and then (cg_top_f8.f2 = 0)) then
           emit(0, 4, d0a, cg_top_f8, 0);
       end
       else begin
         size := r.size;
         both := false;
-        if (size < 5) and ((rshft(il_180^.xl2[93], 11) & 640) = 512) then
+        if (size < 5) and then ((rshft(il_180^.xl2[93], 11) & 640) = 512) then
           if size = 4 then
             size := 5
           else
             both := true;
         if peek(r.value, size) = 31 then begin
-          if (size = 5) and (peek(r.value, 4) <> 31) then
+          if (size = 5) and then (peek(r.value, 4) <> 31) then
             address(r.value, 4, cg_top_f8)
-          else if (size = 4) and (peek(r.value, 5) <> 31) then
+          else if (size = 4) and then (peek(r.value, 5) <> 31) then
             address(r.value, 5, cg_top_f8)
           else
             address(r.value, size, cg_top_f8);
@@ -1425,17 +1425,17 @@ var
         else
           address(r.value, size, cg_top_f8);
         if size = 5 then begin
-          if not ((cg_top_f8.f1 = 1) and (cg_top_f8.f2 = 8)) then
+          if not ((cg_top_f8.f1 = 1) and then (cg_top_f8.f2 = 8)) then
             emit(0, 5, a0a, cg_top_f8, 0);
           if il_180^.blk_atts.d0_ptr_ret then
-            if not ((cg_top_f8.f1 = 1) and (cg_top_f8.f2 = 0)) then
+            if not ((cg_top_f8.f1 = 1) and then (cg_top_f8.f2 = 0)) then
               emit(0, 4, d0a, a0a, 0);
         end
         else if both then begin
           if cg_top_f8.f1 = 1 then
             emit(0, 5, a0a, cg_top_f8, 0)
           else begin
-            if (8 in cargs_$options.cpu) and (cg_top_f8.f1 = 13) then
+            if (8 in cargs_$options.cpu) and then (cg_top_f8.f1 = 13) then
               emit_assign(r.size, d0a, cg_top_f8)
             else
               emit(0, r.size, d0a, cg_top_f8, 0);
@@ -1443,13 +1443,13 @@ var
           end;
         end
         else begin
-          if not ((cg_top_f8.f1 = 1) and (cg_top_f8.f2 = 0)) then
-            if (8 in cargs_$options.cpu) and (cg_top_f8.f1 = 13) then
+          if not ((cg_top_f8.f1 = 1) and then (cg_top_f8.f2 = 0)) then
+            if (8 in cargs_$options.cpu) and then (cg_top_f8.f1 = 13) then
               emit_load_store(497, cg_top_f8, d0a, size)
             else
               emit(0, size, d0a, cg_top_f8, 0);
           if il_180^.blk_atts.a0_ptr_ret then
-            if not ((cg_top_f8.f1 = 1) and (cg_top_f8.f2 = 8)) then
+            if not ((cg_top_f8.f1 = 1) and then (cg_top_f8.f2 = 8)) then
               emit(0, 4, a0a, d0a, 0);
         end;
       end;
@@ -1564,7 +1564,7 @@ var
     end;
     address_reg(14, cg_top_f8);
     emit(26, 5, cg_top_f8, cg_null_ads, 0);
-    if il_180^.blk_atts.need_fp_fcw and
+    if il_180^.blk_atts.need_fp_fcw and then
         (cargs_$options.cpu * [2, 4, 8, 9, 10] <> []) then begin
       address_reg(15, cg_top_f8);
       address(smcontk(integer_ob, 4), 0, a96);
@@ -1616,7 +1616,7 @@ var
       cg_addr_$init_regs(false);
       merge_state(cg_stmt);
     end;
-    if (cg_pass = 1) and not lab^.lab_atts.fwrd then begin
+    if (cg_pass = 1) and then not lab^.lab_atts.fwrd then begin
       for i := 0 to 15 do
         edit_register(i, cg_state_ptr_t(lab^.xp[16])^.regs[i]);
       if cargs_$options.cpu * [2, 4, 8, 9, 10] <> [] then
@@ -1668,14 +1668,14 @@ var
       end
       else begin
         c := cg_state_ptr_t(lab^.xp[17]);
-        same := (s^.b4 = c^.b4) and (s^.b6 = c^.b6);
+        same := (s^.b4 = c^.b4) and then (s^.b6 = c^.b6);
         i := 0;
-        while same and (i <= 15) do begin
-          if (c^.regs[i].obj <> s^.regs[i].obj) or
+        while same and then (i <= 15) do begin
+          if (c^.regs[i].obj <> s^.regs[i].obj) or else
               (c^.regs[i].obj2 <> s^.regs[i].obj2) then
             same := false
           else if c^.regs[i].size <> s^.regs[i].size then
-            if (c^.regs[i].obj <> nil) or (c^.regs[i].obj2 <> nil) then
+            if (c^.regs[i].obj <> nil) or else (c^.regs[i].obj2 <> nil) then
               same := false;
           i := i + 1;
         end;
@@ -1683,12 +1683,12 @@ var
           if s^.w266 <> c^.w266 then
             same := false;
           i := 16;
-          while same and (i <= 23) do begin
-            if (c^.fp_regs[i].obj <> s^.fp_regs[i].obj) or
+          while same and then (i <= 23) do begin
+            if (c^.fp_regs[i].obj <> s^.fp_regs[i].obj) or else
                 (c^.fp_regs[i].obj2 <> s^.fp_regs[i].obj2) then
               same := false
             else if c^.fp_regs[i].size <> s^.fp_regs[i].size then
-              if (c^.fp_regs[i].obj <> nil) or
+              if (c^.fp_regs[i].obj <> nil) or else
                   (c^.fp_regs[i].obj2 <> nil) then
                 same := false;
             i := i + 1;
@@ -1697,7 +1697,7 @@ var
         if not same then
           cgerr(13, cg_line, cg_stmt);
       end;
-    if lab^.lab_atts.fwrd or at_backend_506 then begin
+    if lab^.lab_atts.fwrd or else at_backend_506 then begin
       cg_state_ptr_t(lab^.xp[16])^.regs[0].obj := runbackend_08;
       runbackend_08 := lab^.xp[16];
       lab^.xp[16] := nil;
@@ -1734,18 +1734,18 @@ var
 
   procedure emit_a_line_eop;
   begin
-    if at_backend_506 and (spos_$null_position <> cg_top_138) then
+    if at_backend_506 and then (spos_$null_position <> cg_top_138) then
       if (cg_stmt^.kind <> block_entry_node)
-          or (cg_stmt^.xp[12]^.kind = inner_blk) then
+          or else (cg_stmt^.xp[12]^.kind = inner_blk) then
         if (cg_stmt^.kind <> blk_end_node)
-            or (cg_stmt^.xp[12]^.kind = inner_blk) then
-          if (cg_stmt^.xp[2]^.kind <> block_entry_node) or
+            or else (cg_stmt^.xp[12]^.kind = inner_blk) then
+          if (cg_stmt^.xp[2]^.kind <> block_entry_node) or else
               (cg_stmt^.xp[2]^.xp[12]^.kind = inner_blk) then
             emit_line_eop(cg_null_ads, cg_null_ads, cg_top_138);
   end;
 
 begin
-  if (il_11c <> nil) and cargs_$options.exp then begin
+  if (il_11c <> nil) and then cargs_$options.exp then begin
     cg_top_130 := gspace32(il_124 * 8);
     for cg_top_13e := 1 to il_124 do begin
       cg_top_130^[cg_top_13e].line := spos_$null_position;
@@ -1778,7 +1778,7 @@ begin
                 cs_node, cc_call, pf_call, cse_use_ob, sym_disp_node] then
               if (cg_addr_regs[r].obj^.xl[1] & 14) <> 0 then
                 if not (((cg_addr_regs[r].obj^.kind = gen_tree_node) or
-                    (cg_addr_regs[r].obj^.kind = tree_node)) and
+                    (cg_addr_regs[r].obj^.kind = tree_node)) and then
                     (cg_tree_ptr_t(cg_addr_regs[r].obj)^.op = value_top)) then
                   cg_addr_regs[r].obj := nil;
           if cg_addr_regs[r].obj2 <> nil then
@@ -1788,7 +1788,7 @@ begin
                 cs_node, cc_call, pf_call, cse_use_ob, sym_disp_node] then
               if (cg_addr_regs[r].obj2^.xl[1] & 22) <> 0 then
                 if not (((cg_addr_regs[r].obj2^.kind = gen_tree_node) or
-                    (cg_addr_regs[r].obj2^.kind = tree_node)) and
+                    (cg_addr_regs[r].obj2^.kind = tree_node)) and then
                     (cg_tree_ptr_t(cg_addr_regs[r].obj2)^.op = value_top)) then
                   cg_addr_regs[r].obj2 := nil;
           if cg_addr_regs[r].obj <> nil then
@@ -1828,17 +1828,17 @@ begin
           cg_addr_$init_regs(false)
         else if cargs_$options.frnd then
           cg_addr_$init_regs(true);
-        if cg_stmt^.st_flags.begins_basic_block and (il_11c <> nil) then
+        if cg_stmt^.st_flags.begins_basic_block and then (il_11c <> nil) then
           basicblock;
         case cg_stmt^.kind of
           reg_list_ob: reg_list_proc(cg_stmt);
           assign_node: assign_proc(cg_stmt^.xp[1]);
           eval_node: begin
-            if (cg_stmt^.xp[2]^.kind = blk_end_node) and
-                (cg_stmt^.xp[2]^.xp[12]^.kind <> inner_blk) and
-                (cg_stmt^.xw[25] <> 0) and
-                (cg_stmt^.xp[13]^.kind = tree_node) and
-                (cg_tree_ptr_t(cg_stmt^.xp[13])^.op = call_top) and
+            if (cg_stmt^.xp[2]^.kind = blk_end_node) and then
+                (cg_stmt^.xp[2]^.xp[12]^.kind <> inner_blk) and then
+                (cg_stmt^.xw[25] <> 0) and then
+                (cg_stmt^.xp[13]^.kind = tree_node) and then
+                (cg_tree_ptr_t(cg_stmt^.xp[13])^.op = call_top) and then
                 (cg_tree_ptr_t(cg_stmt^.xp[13])^.opnd[1]^.kind = lib_dsc) then
               emit_terminating_line_no(cg_top_138);
             for k := 1 to cg_stmt^.xw[25] do
@@ -1852,8 +1852,8 @@ begin
                       if peek(cg_stmt^.xp[12 + k], size) <> r then begin
                         address(cg_stmt^.xp[12 + k], 5, cg_top_e0);
                         address_reg(r, cg_top_f8);
-                        if (8 in cargs_$options.cpu) and
-                            ((cg_top_f8.f1 = 13) or (cg_top_e0.f1 = 13)) then
+                        if (8 in cargs_$options.cpu) and then
+                            ((cg_top_f8.f1 = 13) or else (cg_top_e0.f1 = 13)) then
                           emit_assign(size, cg_top_f8, cg_top_e0)
                         else
                           emit(0, size, cg_top_f8, cg_top_e0, 0);
@@ -1873,7 +1873,7 @@ begin
                 release(cg_top_f8);
               end;
             nxt := skip_reg_list(cg_stmt);
-            if (nxt^.kind = cbranch_node) and (cg_stmt^.xw[25] <> 0) then
+            if (nxt^.kind = cbranch_node) and then (cg_stmt^.xw[25] <> 0) then
               case_proc(cg_stmt);
           end;
           block_entry_node: block_entry_proc(cg_stmt^.xp[1]);
@@ -1897,7 +1897,7 @@ begin
               if lab^.kind = label_node then
                 lab^.nlgoto := true;
               while (lab^.kind <> block_entry_node)
-                  or (lab^.xp[12]^.kind = inner_blk) do
+                  or else (lab^.xp[12]^.kind = inner_blk) do
                 lab := lab^.xp[1];
               if lab^.xp[12]^.xp[47] <> il_180^.xp[47] then
                 cgerr(25, cg_line, cg_stmt^.xp[12]);
@@ -1923,7 +1923,7 @@ begin
               end;
             end
             else begin
-              if cg_addr_used[13] or (cg_code_bytes >= 5000) then
+              if cg_addr_used[13] or else (cg_code_bytes >= 5000) then
                 il_180^.blk_atts.use_db := true;
               if at_backend_506 then begin
                 updatestacksize;

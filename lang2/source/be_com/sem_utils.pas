@@ -165,7 +165,7 @@ begin
         n := instr^.h.width;
       97, 95, 93:                       { extractu, transfer, isolate }
         if (instr^.opnds[2].h.kind = operand$immediate)
-           and (instr^.opnds[2].value = 0) then
+           and then (instr^.opnds[2].value = 0) then
           n := instr^.h.width;
       otherwise
     end;
@@ -182,7 +182,7 @@ begin
     end;
   end;
   with instruction_attributes[opc] do
-    if (nresults >= k) and (k >= 1) and (k <= 4) then begin
+    if (nresults >= k) and then (k >= 1) and then (k <= 4) then begin
       case k of
         1: if b4 = 16 then n := 5;
         2: if form2 = 16 then n := 5;

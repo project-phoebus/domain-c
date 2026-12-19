@@ -542,7 +542,7 @@ begin
   col := i;
   cnt := i;
   while i <= n do begin
-    if first and (n > 99) then
+    if first and then (n > 99) then
       vfmt_$write('%3ZWD %$', i);
     first := false;
     if (i & 31) in v^[rshft(i, 5)] then
@@ -587,11 +587,11 @@ begin
   sep := '[';
   i := 0;
   while i <= 63 do begin
-    while (i <= 63) and not (((i <= 31) and then (i in lo))
+    while (i <= 63) and then not (((i <= 31) and then (i in lo))
                              or else ((i > 31) and then ((i - 32) in hi))) do
       i := i + 1;
     start := i;
-    while (i <= 63) and (((i <= 31) and then (i in lo))
+    while (i <= 63) and then (((i <= 31) and then (i in lo))
                          or else ((i > 31) and then ((i - 32) in hi))) do
       i := i + 1;
     if start <= 63 then begin
@@ -698,7 +698,7 @@ begin
               block_string_length[block$t(integer(bb^.f14.kind))],
               block_string[block$t(integer(bb^.f14.path_to))],
               block_string_length[block$t(integer(bb^.f14.path_to))]);
-  if (at_backend_phase >= phase$konst) and not bb^.f.executable then
+  if (at_backend_phase >= phase$konst) and then not bb^.f.executable then
     vfmt_$write(', ** NOT EXECUTABLE **%$');
   if bb^.f.entry then
     vfmt_$write(', entry%$');
@@ -971,7 +971,7 @@ begin
   pos := dmp_ipos_ptr_t(addr(instr^.l32));
   if instr^.h.b0_1 then
     line := pos^.p^.line
-  else if (pos^.marked <> 0) and (at_backend_phase <= phase$fga) then
+  else if (pos^.marked <> 0) and then (at_backend_phase <= phase$fga) then
     line := 0
   else
     line := pos^.line;
@@ -1073,7 +1073,7 @@ begin
       vfmt_$write(' label_is_reachable%$');
   end;
   if (instruction_attributes[opc].class in
-      [2, 4, 7, 9, 10, 11, 14, 15, 16, 20, 21, 22, 23, 24, 27]) and h.b2_7 then
+      [2, 4, 7, 9, 10, 11, 14, 15, 16, 20, 21, 22, 23, 24, 27]) and then h.b2_7 then
     vfmt_$write(' has_alias_descriptor%$');
   if instruction_attributes[opc].class in [class$load, class$store] then begin
     if h.lsq = 1 then
@@ -1092,7 +1092,7 @@ begin
     vfmt_$write('  n_written_fp_reg=%ld%$', integer32(ord(instr^.b41)));
   vfmt_$write('%.');
   if (instruction_attributes[opc].class in
-      [2, 4, 7, 9, 10, 11, 14, 15, 16, 20, 21, 22, 23, 24, 27]) and h.b2_7 then begin
+      [2, 4, 7, 9, 10, 11, 14, 15, 16, 20, 21, 22, 23, 24, 27]) and then h.b2_7 then begin
     vfmt_$write('      %$');
     print_alias_desc(instr);
   end;
@@ -1111,7 +1111,7 @@ begin
     sep := '[';
     rv.w := op^.rrp;
     for j := 0 to 13 do
-      if (j <= 15) and (rrp$t(j) in rv.s) then begin
+      if (j <= 15) and then (rrp$t(j) in rv.s) then begin
         vfmt_$write('%m1a %a%$', sep, rrp_string[rrp$t(j)],
                     rrp_string_length[rrp$t(j)]);
         sep := ',';
@@ -1172,7 +1172,7 @@ begin
       otherwise
     end;
     if (instruction_attributes[opc].nresults >= k)
-       and ((attr^.opnds[k].b2 & 16#C0) div 64 = 1) then begin
+       and then ((attr^.opnds[k].b2 & 16#C0) div 64 = 1) then begin
       mode := h.modify;
       if mode = 1 then
         vfmt_$write('  postmodify%$');
@@ -1211,7 +1211,7 @@ var
   len: integer;
   reg: integer32;
 begin
-  if lr^.f2.physical_register and (at_backend_phase < phase$ra) then begin
+  if lr^.f2.physical_register and then (at_backend_phase < phase$ra) then begin
     if lr^.rrp * [rrp$fp_reg, rrp$ip_reg] <> [] then
       goto 2;
     if lr^.f2.physical_register_number = 30 then
@@ -1303,7 +1303,7 @@ begin
   else if instr^.h.may_generate_an_exception then
     mark := '!'
   else if (instruction_attributes[instr^.opc].class = class$label)
-          and dmp_ihdr_ptr_t(instr)^.required_label then
+          and then dmp_ihdr_ptr_t(instr)^.required_label then
     mark := '!'
   else if instr^.h.b2_6 then
     mark := ' '
@@ -1354,7 +1354,7 @@ begin
     end;
   end
   else if instruction_attributes[instr^.opc].b14_0 then begin
-    if instr^.h.sets_cc or instr^.h.fp_ccs then
+    if instr^.h.sets_cc or else instr^.h.fp_ccs then
       case dmp_ihdr_ptr_t(instr)^.lsq of
         0: begin
           vfmt_$write('.cc%$');
@@ -1375,7 +1375,7 @@ begin
       end;
   end;
   if (instruction_attributes[instr^.opc].class in [class$load, class$store])
-     and (dmp_ihdr_ptr_t(instr)^.modify <> 0) then begin
+     and then (dmp_ihdr_ptr_t(instr)^.modify <> 0) then begin
     if dmp_ihdr_ptr_t(instr)^.modify = 2 then
       vfmt_$write(' ++[]%$')
     else
@@ -1548,7 +1548,7 @@ begin
         end;
       end;
       23: begin
-        if (op^.value <> 0) and (op^.w10 = 0) then
+        if (op^.value <> 0) and then (op^.w10 = 0) then
           vfmt_$write('#x%8ZLH%$', op^.value)
         else
           vfmt_$write('#%9JSLD%$', op^.value);
@@ -1583,7 +1583,7 @@ begin
   dmp_line.body[5] := '=';
   dmp_line.body[6] := ' ';
   if sym <> nil then begin
-    if (sym^.kind = var_name) and (sym^.l4 = nil) then
+    if (sym^.kind = var_name) and then (sym^.l4 = nil) then
       goto 9;
     if not (sym^.kind in [blogical_ob..complex_ob, char_string_ob,
                           char32_string_ob, char16_ob, set_con_ob,
@@ -1607,12 +1607,12 @@ begin
   vfmt_$write('%a%$', dmp_line.body, integer32(dmp_line.length));
 9:
   vfmt_$write('%.');
-  if bad and (at_backend_phase < phase$ra) then begin
+  if bad and then (at_backend_phase < phase$ra) then begin
     vfmt_$write('%/*** Bad operand numbers%$');
     sep := ':';
     for k := 1 to instr^.h.nopnds do begin
       op := dmp_opnd_ptr_t(addr(instr^.opnds[k]));
-      if (op^.kind <> 0) and (op^.num <> k) then begin
+      if (op^.kind <> 0) and then (op^.num <> k) then begin
         v := op^.num;
         vfmt_$write('%M1A %LD = %WD%$', sep, k, v);
         sep := ',';
@@ -1621,7 +1621,7 @@ begin
     vfmt_$write(' ***%/%.');
   end;
   if (instruction_attributes[instr^.opc].class in [class$load, class$store])
-     and instr^.h.b2_7 then begin
+     and then instr^.h.b2_7 then begin
     vfmt_$write('             %$');
     if at_backend_phase < phase$dfa then
       vfmt_$write('    %$');
@@ -1709,7 +1709,7 @@ begin
     k := nil;
     ph := at_backend_phase;
     op := lts^.refs;
-    if (ph >= phase$dfa) and (ph < phase$sched) and (op <> nil) then begin
+    if (ph >= phase$dfa) and then (ph < phase$sched) and then (op <> nil) then begin
       instr := instr_ptr_t(integer32(op) - 32 - 12 * op^.h.num);
       if lts^.f2.exposed then begin
         e := lts_ptr_t(lts^.l44);
@@ -1761,7 +1761,7 @@ begin
       while op <> nil do begin
         instr := instr_ptr_t(integer32(op) - 32 - 12 * op^.h.num);
         rrp := opnd_bytes_ptr_t(op)^.rrp;
-        if not instr^.h.b2_6 and (at_backend_phase >= phase$dfa) then
+        if not instr^.h.b2_6 and then (at_backend_phase >= phase$dfa) then
           c := '*'
         else if (rrp & 16#10) <> 0 then begin
           if (rrp & 16#20) <> 0 then
@@ -1802,7 +1802,7 @@ begin
       end;
     5:
       if (lts^.rrp * [rrp$modify, rrp$write] <> [])
-         and (at_backend_phase < phase$sched) then begin
+         and then (at_backend_phase < phase$sched) then begin
         e := lts^.l28;
         if e <> nil then begin
           vfmt_$write('%/    DEFINITION FOR:  %$');
@@ -1951,7 +1951,7 @@ var
 begin
   r := dmp_rtn_ptr_t(rtn);
   saved_phase := at_backend_phase;
-  if (saved_phase <> 0) and not this_phase then
+  if (saved_phase <> 0) and then not this_phase then
     at_backend_phase := at_backend_phase - 1;
   vfmt_$write('CONTENTS OF ROUTINE:%.');
   vfmt_$write('    frame size: %LD, SF = R%WD%$', r^.frame_size, r^.sf_reg);
@@ -1997,9 +1997,9 @@ begin
   if rtn^.f228.no_ip_cc_write then
     vfmt_$write(' no_ip_cc_write%$');
   if rtn^.f226.needs_frame then begin
-    if (r^.save_reg_4 <> 31) and (r^.save_reg_4 <> -1) then
+    if (r^.save_reg_4 <> 31) and then (r^.save_reg_4 <> -1) then
       vfmt_$write(',%/    save R%WD at [04,SF]%$', r^.save_reg_4);
-    if (r^.save_reg_12 <> 31) and (r^.save_reg_12 <> -1) then
+    if (r^.save_reg_12 <> 31) and then (r^.save_reg_12 <> -1) then
       vfmt_$write(',%/    save R%WD at [12,SF]%$', r^.save_reg_12);
   end
   else if rtn^.f226.shares_frame then

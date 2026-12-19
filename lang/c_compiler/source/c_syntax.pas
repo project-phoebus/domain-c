@@ -509,14 +509,14 @@ begin
       return;
     j := 0;
     for i := 1 to leaf_len do
-      if (j <> 0) or
+      if (j <> 0) or else
          (leaf[i] in ['$', 'A'..'Z', '_', 'a'..'z']) then
-        if (leaf[i] = '.') or (leaf[i] in ['a'..'z']) or
+        if (leaf[i] = '.') or else (leaf[i] in ['a'..'z']) or else
            (leaf[i] in ['$', '0'..'9', 'A'..'Z', '_']) then begin
           j := j + 1;
           s[j] := leaf[i];
         end;
-    if (s[j - 1] = '_') or (s[j - 1] = '.') then
+    if (s[j - 1] = '_') or else (s[j - 1] = '.') then
       if s[j] = 'c' then
         j := j - 2;
     if j > 0 then
@@ -564,16 +564,16 @@ begin
     error(163, s);
   repeat
     get;
-    if (lex_token = id_volatile) or (lex_token = idu_volatile) then
+    if (lex_token = id_volatile) or else (lex_token = idu_volatile) then
       add_attribute(0, d.attr, -10, lex_token)
-    else if (lex_token = id_device) or (lex_token = idu_device) then begin
+    else if (lex_token = id_device) or else (lex_token = idu_device) then begin
       get;
       if token_kind = ctk_lparen then begin
         repeat
           get;
-          if (lex_token = id_read) or (lex_token = idu_read) then
+          if (lex_token = id_read) or else (lex_token = idu_read) then
             add_attribute(3, d.attr, -10, lex_token)
-          else if (lex_token = id_write) or (lex_token = idu_write) then
+          else if (lex_token = id_write) or else (lex_token = idu_write) then
             add_attribute(4, d.attr, -10, lex_token)
           else begin
             error(50, s);
@@ -590,13 +590,13 @@ begin
         add_attribute(4, d.attr, -10, id_device);
         if token_kind = ctk_comma then
           goto again;
-        if (not gnu and (token_kind = ctk_rbracket)) or
-           (gnu and (token_kind = ctk_rparen)) then
+        if (not gnu and then (token_kind = ctk_rbracket)) or else
+           (gnu and then (token_kind = ctk_rparen)) then
           goto close;
         error(4, s);
       end;
     end
-    else if (lex_token = id_address) or (lex_token = idu_address) then begin
+    else if (lex_token = id_address) or else (lex_token = idu_address) then begin
       get;
       if token_kind <> ctk_lparen then
         error(165, s);
@@ -609,7 +609,7 @@ begin
       if token_kind <> ctk_rparen then
         error(4, s);
     end
-    else if (lex_token = id_section) or (lex_token = idu_section) then begin
+    else if (lex_token = id_section) or else (lex_token = idu_section) then begin
       get;
       if token_kind <> ctk_lparen then
         error(165, s);
@@ -622,14 +622,14 @@ begin
       if token_kind <> ctk_rparen then
         error(4, s);
     end
-    else if (lex_token = id_aligned) or (lex_token = idu_aligned) then begin
+    else if (lex_token = id_aligned) or else (lex_token = idu_aligned) then begin
       get;
       if token_kind <> ctk_lparen then
         error(165, s);
       get;
       if token_kind in [77..87, 101, 200] then
         add_attribute(12, d.attr, lex_token^.int_value, lex_token)
-      else if (lex_token = id_natural) or (lex_token = idu_natural) then
+      else if (lex_token = id_natural) or else (lex_token = idu_natural) then
         add_attribute(13, d.attr, -10, lex_token)
       else
         error(4, s);
@@ -637,7 +637,7 @@ begin
       if token_kind <> ctk_rparen then
         error(4, s);
     end
-    else if (lex_token = id_atomic) or (lex_token = idu_atomic) then
+    else if (lex_token = id_atomic) or else (lex_token = idu_atomic) then
       add_attribute(2, d.attr, -10, lex_token)
     else
       error(4, s);
@@ -907,7 +907,7 @@ begin
         return;
       end;
   end;
-  if first and (ctx = 4) then begin
+  if first and then (ctx = 4) then begin
     nm.id := il_178;
     nm.line := lex_line;
     sd.dtype := il_178;
@@ -940,7 +940,7 @@ next:
     goto next;
   end;
   declaration(ctx, d, conv, fd, nm);
-  if (token_kind = ctk_attribute) or (lex_token = idu_attribute) then
+  if (token_kind = ctk_attribute) or else (lex_token = idu_attribute) then
     parse_attributes(fd);
   type_exp(fd.dtype, addr(te));
   if te.base^.kind = array_type then begin
@@ -992,7 +992,7 @@ next:
     is_static := false;
     if sc = ctk_static then
       is_static := true;
-    if (token_kind = ctk_semicolon) or (token_kind = ctk_comma) then
+    if (token_kind = ctk_semicolon) or else (token_kind = ctk_comma) then
       cls := 2
     else
       cls := 0;
@@ -1010,7 +1010,7 @@ next:
                      c_parm_ptr_t(te.base^.fn_unused_16),
                      te.base^.fn_params, is_static, conv, te.base^.fn_unused_4,
                      b);
-    if (token_kind = ctk_semicolon) or (token_kind = ctk_comma) then
+    if (token_kind = ctk_semicolon) or else (token_kind = ctk_comma) then
       goto done;
     cdef_50 := c_blk_ptr_t(il_180);
     if ctx <> 0 then
@@ -1061,9 +1061,9 @@ next:
     if fd.dtype <> il_178 then
       if c_type_ptr_t(fd.dtype)^.kind = ptr_type then
         if c_type_ptr_t(fd.dtype)^.ptr_reference then
-          if (ctx = 0) or (vat = vat_stat) then begin
+          if (ctx = 0) or else (vat = vat_stat) then begin
             error1(220, nm.line, nm.id);
-            while not ((token_kind = ctk_semicolon) or
+            while not ((token_kind = ctk_semicolon) or else
                        (token_kind = ctk_comma)) do
               get;
             goto done;
@@ -1074,7 +1074,7 @@ next:
     add_reg_var(v);
   def_resolve_fwd_ptrs;
 check_init:
-  if (token_kind = ctk_semicolon) or err or (token_kind = ctk_comma) then begin
+  if (token_kind = ctk_semicolon) or err or else (token_kind = ctk_comma) then begin
     if cargs_$options.type_opt then
       if fd.dtype <> il_178 then
         if c_type_ptr_t(fd.dtype)^.kind = ptr_type then
@@ -1090,7 +1090,7 @@ check_init:
       nm2.id := lex_token;
       nm2.line := lex_line;
       sym := fnd_name(nm2, false, false);
-      if (sym <> il_178) and (sym^.kind = type_name) then
+      if (sym <> il_178) and then (sym^.kind = type_name) then
         err := true
       else
         warning(13);
@@ -1120,12 +1120,12 @@ done:
     get;
     return;
   end;
-  if (ctx <> 1) and (token_kind = ctk_comma) then begin
+  if (ctx <> 1) and then (token_kind = ctk_comma) then begin
     get;
     goto next;
   end;
   if not err then
-    if (ctx <> 3) and (token_kind in s) then
+    if (ctx <> 3) and then (token_kind in s) then
       error1(101, lex_line, lex_token)
     else
       error1(14, lex_line, lex_token);
@@ -1199,7 +1199,7 @@ var
   a: c_dattr_t;
 begin
   a.flags := q;
-  while (token_kind = 103) or (token_kind = 102) do begin
+  while (token_kind = 103) or else (token_kind = 102) do begin
     case token_kind of
       102:
         add_attribute(19, a, 0, lex_token);
@@ -1283,7 +1283,7 @@ var
         k: integer;
         var specs: c_specs_t); options(val_param);
     begin
-      if (specs = []) or (specs - legal_specs[k] = []) then
+      if (specs = []) or else (specs - legal_specs[k] = []) then
         specs := specs + [k]
       else
         error1(25, lex_line, lex_token);
@@ -1364,7 +1364,7 @@ var
           nm.id := lex_token;
           nm.line := lex_line;
           s := fnd_name(nm, false, false);
-          if (s = il_178) or (s^.kind <> type_name) then begin
+          if (s = il_178) or else (s^.kind <> type_name) then begin
             specs := specs + [12];
             return;
           end;
@@ -1401,7 +1401,7 @@ begin
     if token_kind in [ctk_auto, ctk_register, ctk_typedef, ctk_std_call,
                       ctk_static, ctk_extern] then
       storage_class(ctx, sc, conv)
-    else if (token_kind = 103) or (token_kind = 102) then
+    else if (token_kind = 103) or else (token_kind = 102) then
       type_qualifiers(d.flags)
     else begin
       t := specs;
@@ -1502,7 +1502,7 @@ again:
       end;
     ctk_lparen: begin
       get;
-      if (ctx = 1) and (token_kind = ctk_rparen) then begin
+      if (ctx = 1) and then (token_kind = ctk_rparen) then begin
         d.dtype := def_func(d, nil, conv, 0, nil, 0, 0);
         get;
         return;
@@ -1513,7 +1513,7 @@ again:
         error0(11, lex_line)
       else
         get;
-      if not ((token_kind = ctk_lparen) or (token_kind = ctk_lbracket)) then
+      if not ((token_kind = ctk_lparen) or else (token_kind = ctk_lbracket)) then
         return;
       if inner.dtype = d.dtype then begin
         hole := addr(d.dtype);
@@ -1601,8 +1601,8 @@ again:
       f := def_drop_tnames(d.dtype);
       if (d.dtype = il_178) and (d.tag <> nil) then
         d.dtype := def_fwd_ptr(d)
-      else if (f <> nil) and (f^.kind = record_type) and
-              ((f^.su_fields = nil) or
+      else if (f <> nil) and then (f^.kind = record_type) and then
+              ((f^.su_fields = nil) or else
                (f^.su_fields = c_field_ptr_t(il_178))) then
         d.dtype := def_fwd_ptr(d)
       else begin
@@ -1646,12 +1646,12 @@ again:
       if token_kind = ctk_identifier then
         sym := fnd_name(pn, false, false);
       protos := nil;
-      if cargs_$options.type_opt and
+      if cargs_$options.type_opt and then
          ((token_kind in [ctk_enum, ctk_void, ctk_int, ctk_char, ctk_float,
                           ctk_double, ctk_union, ctk_struct, ctk_auto,
                           ctk_register, ctk_typedef, ctk_ellipsis,
                           ctk_static, ctk_extern, ctk_long, ctk_short,
-                          ctk_unsigned, ctk_rparen, 102, 103, 104]) or
+                          ctk_unsigned, ctk_rparen, 102, 103, 104]) or else
           (sym^.kind = type_name)) then begin
         if token_kind <> ctk_rparen then begin
           function_prototype(protos, parms, x);
@@ -1687,7 +1687,7 @@ again:
         get
       else
         error(29, [ctk_rparen, ctk_semicolon]);
-      if (token_kind = ctk_options) or (lex_token = idu_options) then
+      if (token_kind = ctk_options) or else (lex_token = idu_options) then
         opts := get_options
       else
         opts := 0;
@@ -1779,17 +1779,17 @@ begin
       if not res then
         goto cleanup;
       d := pd;
-      if not ((c_type_ptr_t(d.dtype)^.kind = void_type) and
+      if not ((c_type_ptr_t(d.dtype)^.kind = void_type) and then
               (token_kind = ctk_rparen)) then
-        if res or (token_kind <> ctk_comma) then begin
+        if res or else (token_kind <> ctk_comma) then begin
           declaration(1, pd, 3, d, pn);
-          if (token_kind = ctk_attribute) or (lex_token = idu_attribute) then
+          if (token_kind = ctk_attribute) or else (lex_token = idu_attribute) then
             parse_attributes(d);
         end;
     end;
     n := n + 1;
     if n <= 256 then begin
-      if (c_type_ptr_t(d.dtype)^.kind = ptr_type) and
+      if (c_type_ptr_t(d.dtype)^.kind = ptr_type) and then
          c_type_ptr_t(d.dtype)^.ptr_reference then begin
         type_exp(c_type_ptr_t(d.dtype)^.ptr_to, addr(te));
         if te.base^.kind in [array_type, char_array_type] then
@@ -1805,7 +1805,7 @@ begin
           d.dtype := def_ptr(te.base, nil);
       end;
       types[n] := d.dtype;
-      if not ((types[n]^.kind = void_type) or (types[n]^.kind = label_ob)) then
+      if not ((types[n]^.kind = void_type) or else (types[n]^.kind = label_ob)) then
         add_parm(parms, pn, d, w, false);
     end;
     if token_kind <> ctk_comma then
@@ -1826,12 +1826,12 @@ begin
     if types[i] = c_type_ptr_t(il_178) then
       goto cleanup;
   type_exp(types[1], addr(te));
-  if (te.base^.kind = void_type) and (n > 1) then begin
+  if (te.base^.kind = void_type) and then (n > 1) then begin
     error0(208, lex_line);
     goto cleanup;
   end;
   for i := 1 to n do
-    if (types[i]^.kind = label_ob) and (i < n) then begin
+    if (types[i]^.kind = label_ob) and then (i < n) then begin
       error0(209, lex_line);
       goto cleanup;
     end;
@@ -2009,8 +2009,8 @@ begin
       d.dtype := st;
       if token_kind <> ctk_lbrace then
         return;
-      if (tag^.body.block = c_blk_ptr_t(il_180)) and
-         not (first and (ctx = 4)) then begin
+      if (tag^.body.block = c_blk_ptr_t(il_180)) and then
+         not (first and then (ctx = 4)) then begin
         if st^.su_fields = nil then
           goto body;
         if cargs_$options.usrch then
@@ -2033,7 +2033,7 @@ begin
     st := c_type_ptr_t(il_178);
     tag := def_su(nm, kind);
     fl.tag := tag;
-    if first and (ctx = 4) then
+    if first and then (ctx = 4) then
       add_su(tag, csyn_1ec)
     else
       add_su(tag, c_blk_ptr_t(il_180)^.tags);
@@ -2077,7 +2077,7 @@ body:
     nm.line := lex_line;
     nm.id := il_178;
     tag := def_su(nm, kind);
-    if first and (ctx = 4) then
+    if first and then (ctx = 4) then
       add_su(tag, csyn_1ec)
     else
       add_su(tag, c_blk_ptr_t(il_180)^.tags);
@@ -2140,7 +2140,7 @@ begin
   sc := ctk_extern;
   while not ((token_kind = ctk_eof) or (token_kind = ctk_rbrace)) do begin
     empty := false;
-    if (token_kind = ctk_rparen) or (token_kind = ctk_rbracket) then begin
+    if (token_kind = ctk_rparen) or else (token_kind = ctk_rbracket) then begin
       error1(58, lex_line, lex_token);
       exit;
     end;
@@ -2171,7 +2171,7 @@ begin
       end
       else begin
         declaration(3, md, conv, fd, fname);
-        if (token_kind = ctk_attribute) or (lex_token = idu_attribute) then
+        if (token_kind = ctk_attribute) or else (lex_token = idu_attribute) then
           parse_attributes(fd);
         type_exp(fd.dtype, addr(te));
         while te.base^.kind = array_type do begin
@@ -2182,7 +2182,7 @@ begin
           error1(42, lex_line, fname.id);
           fd.dtype := il_178;
         end
-        else if (fd.dtype = il_178) and (fd.tag <> nil) then
+        else if (fd.dtype = il_178) and then (fd.tag <> nil) then
           error1(161, lex_line, fd.tag);
         if c_type_ptr_t(md.dtype)^.kind = void_type then
           discard(avoid_void(fd, fname, true));
@@ -2214,7 +2214,7 @@ begin
       error1(101, lex_line, lex_token);
   end;
   get;
-  if empty or ((fl.size = 0) and (fl.bitoff = 0)) then
+  if empty or else ((fl.size = 0) and then (fl.bitoff = 0)) then
     error0(174, lex_line);
 end;
 
@@ -2281,8 +2281,8 @@ begin
           error2(204, lex_line, nm.id, tag^.body.stype^.enum_int);
         return;
       end;
-      if (tag^.body.block = c_blk_ptr_t(il_180)) and
-         not (first and (ctx = 4)) then begin
+      if (tag^.body.block = c_blk_ptr_t(il_180)) and then
+         not (first and then (ctx = 4)) then begin
         if tag^.body.stype <> c_type_ptr_t(il_178) then
           if tag^.body.stype^.enum_list <> nil then begin
             if cargs_$options.usrch then
@@ -2298,7 +2298,7 @@ begin
       end;
     end;
     tag := def_su(nm, ctk_enum);
-    if first and (ctx = 4) then
+    if first and then (ctx = 4) then
       add_su(tag, csyn_1ec)
     else
       add_su(tag, c_blk_ptr_t(il_180)^.tags);
@@ -2399,7 +2399,7 @@ begin
   n := 0;
   cx.ctype := t^.enum_int;
   while not ((token_kind = ctk_eof) or (token_kind = ctk_rbrace)) do begin
-    if (token_kind = ctk_rparen) or (token_kind = ctk_rbracket) then begin
+    if (token_kind = ctk_rparen) or else (token_kind = ctk_rbracket) then begin
       error1(58, lex_line, lex_token);
       exit;
     end;
@@ -2463,7 +2463,7 @@ begin
     t := c_sym_ptr_t(t)^.td_type;
   type_exp(t, addr(te));
   if vat <> vat_stat then
-    if (ctx = 3) or (ctx = 4) then begin
+    if (ctx = 3) or else (ctx = 4) then begin
       dynm_init(v);
       return;
     end;
@@ -2493,7 +2493,7 @@ begin
     if n <> 0 then begin
       if token_kind = ctk_comma then
         get;
-      while (n <> 0) and (token_kind = ctk_rbrace) do begin
+      while (n <> 0) and then (token_kind = ctk_rbrace) do begin
         n := n - 1;
         get;
       end;
@@ -2540,8 +2540,8 @@ begin
   op.line := lex_line;
   sv := nil;
   t := def_drop_tnames(v^.var_type);
-  if (t^.kind in [array_type, char_array_type]) or
-     ((t^.kind = record_type) and (token_kind = ctk_lbrace)) then begin
+  if (t^.kind in [array_type, char_array_type]) or else
+     ((t^.kind = record_type) and then (token_kind = ctk_lbrace)) then begin
     dd.dtype := v^.var_type;
     dd.flags := [];
     dd.unused_28 := 0;
@@ -2595,7 +2595,7 @@ begin
     if n <> 0 then begin
       if token_kind = ctk_comma then
         get;
-      while (n <> 0) and (token_kind = ctk_rbrace) do begin
+      while (n <> 0) and then (token_kind = ctk_rbrace) do begin
         n := n - 1;
         get;
       end;
@@ -2644,7 +2644,7 @@ var
   sect: il_$node_ptr_t;
   a: il_$node_ptr_t;
 begin
-  if not ((token_kind = ctk_string) or (token_kind = ctk_wstring) or
+  if not ((token_kind = ctk_string) or else (token_kind = ctk_wstring) or else
           (token_kind = ctk_lbrace)) then
     error1(99, lex_line, lex_token);
   type_exp(t, addr(te));
@@ -2681,8 +2681,8 @@ begin
   a := sect^.xp[3];
   while a <> nil do
     if a^.kind = addr_con then begin
-      if (c_sym_ptr_t(a^.xp[2])^.var_vat <> vat_sect) and
-         (a^.xc[20] <> chr(3)) and (c_sym_ptr_t(a^.xp[2]) = v) then begin
+      if (c_sym_ptr_t(a^.xp[2])^.var_vat <> vat_sect) and then
+         (a^.xc[20] <> chr(3)) and then (c_sym_ptr_t(a^.xp[2]) = v) then begin
         a^.xl[3] := a^.xl[3] + v^.var_offset;
         a^.xc[20] := chr(10);
         a^.xp[2] := c_blk_ptr_t(il_180)^.data_sect;
@@ -2776,17 +2776,17 @@ begin
         n := n - 1;
         if n = 0 then
           exit;
-        if (token_kind = ctk_rbrace) or (token_kind = ctk_eof) or
+        if (token_kind = ctk_rbrace) or else (token_kind = ctk_eof) or else
            (token_kind = ctk_semicolon) then
           exit;
       end;
     until false;
   end
-  else if ((token_kind = ctk_string) and (et^.kind = integer_type) and
+  else if ((token_kind = ctk_string) and then (et^.kind = integer_type) and then
            (et^.len = 1)) or
           ((token_kind = ctk_wstring) and (et = uint_type)) then begin
     str := nil;
-    while (token_kind = ctk_string) or (token_kind = ctk_wstring) do begin
+    while (token_kind = ctk_string) or else (token_kind = ctk_wstring) do begin
       str := clex_$catstring(str, lex_token);
       get;
     end;
@@ -2836,13 +2836,13 @@ begin
         n := n - 1;
         if n = 0 then
           exit;
-        if (token_kind = ctk_rbrace) or (token_kind = ctk_eof) or
+        if (token_kind = ctk_rbrace) or else (token_kind = ctk_eof) or else
            (token_kind = ctk_semicolon) then
           exit;
       end;
     until false;
   end;
-  while (braces <> 0) and (token_kind = ctk_rbrace) do begin
+  while (braces <> 0) and then (token_kind = ctk_rbrace) do begin
     braces := braces - 1;
     last := token_kind;
     get;
@@ -2915,8 +2915,8 @@ begin
   s := [ctk_rbrace, ctk_sizeof, ctk_comma, ctk_semicolon, ctk_plus,
         ctk_minus, ctk_eof, ctk_identifier, 77..89, ctk_string,
         ctk_wstring, 101];
-  while not ((token_kind = ctk_rbrace) or (token_kind = ctk_eof) or
-             (token_kind = ctk_semicolon)) and (f <> nil) do begin
+  while not ((token_kind = ctk_rbrace) or else (token_kind = ctk_eof) or else
+             (token_kind = ctk_semicolon)) and then (f <> nil) do begin
     if pend then begin
       error0(173, lex_line);
       pend := false;
@@ -2938,8 +2938,8 @@ begin
       end
       else if ft^.kind = record_type then
         struct_init(v, ft, off, last)
-      else if (f^.next <> nil) and (f^.next^.kind = pfield_name) and
-              (f^.next^.offset = cur^.offset) and
+      else if (f^.next <> nil) and then (f^.next^.kind = pfield_name) and then
+              (f^.next^.offset = cur^.offset) and then
               (f^.next^.bits.width = 8) then begin
         fake.kind := pfield_name;
         fake.next := cur^.next;
@@ -3002,7 +3002,7 @@ begin
             pend := true;
           if f = nil then
             exit;
-          if (token_kind = ctk_rbrace) or (token_kind = ctk_eof) or
+          if (token_kind = ctk_rbrace) or else (token_kind = ctk_eof) or else
              (token_kind = ctk_semicolon) then
             exit;
         end;
@@ -3017,9 +3017,9 @@ begin
         bits.l := 0;
         nbits := 0;
       end
-      else if (f <> nil) and (f^.kind = pfield_name)
-          and (f^.offset - bf_off = 2) and
-              (nbits <> 16) and
+      else if (f <> nil) and then (f^.kind = pfield_name)
+          and then (f^.offset - bf_off = 2) and then
+              (nbits <> 16) and then
               not ((token_kind = ctk_eof) or (token_kind = ctk_semicolon) or
                    (token_kind = ctk_rbrace)) then begin
         c := smcontk(sinteger_ob, bits.w);
@@ -3037,9 +3037,9 @@ begin
       def_data(v, off, c);
     end
     else begin
-      if not ((cur^.kind = field_name) and ((ft^.kind in [array_type,
-          char_array_type]) or
-                                     (ft^.kind = record_type)) and
+      if not ((cur^.kind = field_name) and then ((ft^.kind in [array_type,
+          char_array_type]) or else
+                                     (ft^.kind = record_type)) and then
               (last = ctk_comma)) then
         if token_kind = ctk_comma then begin
           last := token_kind;
@@ -3095,7 +3095,7 @@ begin
   if count = 0 then
     count := len
   else if len > count then begin
-    if not ((count + 1 = len) and cargs_$options.xansi) then
+    if not ((count + 1 = len) and then cargs_$options.xansi) then
       error1(112, lex_line, v^.name);
     if wide then
       c := strtk(s^.str_chars, count * 4)
@@ -3226,7 +3226,7 @@ var
     ok: boolean;
   begin
     ok := true;
-    if (t^.kind = integer_type) and (t^.len = 4) then begin
+    if (t^.kind = integer_type) and then (t^.len = 4) then begin
       if not check_types(t, cx.ctype, true) then
         error3(78, cx.line, cx.sym, name, lex_tokens[ctk_assign]);
     end
@@ -3244,11 +3244,11 @@ var
 begin
   c := il_178;
   constant_expr(follow, cx);
-  if (t^.kind = real_type) and (cx.value^.kind <> tree_node) then begin
+  if (t^.kind = real_type) and then (cx.value^.kind <> tree_node) then begin
     if cx.value = il_178 then
       return;
     n := cx.value;
-    if (n^.kind = dpreal_ob) or (n^.kind = real_ob) then
+    if (n^.kind = dpreal_ob) or else (n^.kind = real_ob) then
       r := n^.real_value
     else if n^.kind in [blogical_ob..char_ob, char16_ob,
                         binteger_ob] then begin
@@ -3276,9 +3276,9 @@ begin
     return;
   end;
   orig := cx.value;
-  if (orig^.kind = tree_node) and (c_tree_ptr_t(orig)^.op = addr_top) then begin
+  if (orig^.kind = tree_node) and then (c_tree_ptr_t(orig)^.op = addr_top) then begin
     a := c_tree_ptr_t(orig)^.opnd[1];
-    if (a^.kind = var_name) and
+    if (a^.kind = var_name) and then
        (c_sym_ptr_t(a)^.var_vat in [vat_local, vat_dynm, vat_param,
                                     vat_xdynm]) then
       error1(172, cx.line, cx.sym)
@@ -3291,9 +3291,9 @@ begin
       if a^.kind = ptr_node then begin
         b := a^.xp[6];
         if (b^.kind in [sinteger_ob..ubinteger_ob, binteger_ob])
-            and (b^.int_value = 0) and
-           ((t^.kind = integer_type) or (t^.kind = ptr_type)
-            or (t^.kind = real_type)) then begin
+            and then (b^.int_value = 0) and then
+           ((t^.kind = integer_type) or else (t^.kind = ptr_type)
+            or else (t^.kind = real_type)) then begin
           kind := linteger_ob;
           if t^.kind = integer_type then
             case t^.len of
@@ -3315,13 +3315,13 @@ begin
         end;
         a := b;
         if not ((a^.kind = addr_con)
-                or (a^.kind = reloc_absolute_addr_con)) then
+                or else (a^.kind = reloc_absolute_addr_con)) then
           error1(181, cx.line, cx.sym);
       end;
     end;
     if not check_addr_init(t, cx, name) then
       return;
-    if (a^.kind = addr_con) or (a^.kind = reloc_absolute_addr_con) then
+    if (a^.kind = addr_con) or else (a^.kind = reloc_absolute_addr_con) then
       a := varn_from_addr_con(a);
     if a^.kind = var_name then
       address_exposed(a);
@@ -3329,7 +3329,7 @@ begin
     return;
   end;
   if (orig^.kind = addr_con)
-      or (orig^.kind = reloc_absolute_addr_con) then begin
+      or else (orig^.kind = reloc_absolute_addr_con) then begin
     if not check_addr_init(t, cx, name) then
       return;
     a := varn_from_addr_con(cx.value);
@@ -3340,13 +3340,13 @@ begin
   end;
   if not (orig^.kind in [blogical_ob..char_ob, char16_ob,
                          binteger_ob]) then begin
-    if (t^.kind <> integer_type) or not ((orig^.kind = dpreal_ob)
-                                         or (orig^.kind = real_ob)) then
+    if (t^.kind <> integer_type) or else not ((orig^.kind = dpreal_ob)
+                                         or else (orig^.kind = real_ob)) then
       goto mismatch;
     status := pfm_$cleanup(crec);
     if status.all <> pfm_$cleanup_set then begin
       pfm_$enable;
-      if (status.subsys = 5) or (status.subsys = 0) then begin
+      if (status.subsys = 5) or else (status.subsys = 0) then begin
         pfm_$enable;
         cgerr(19, cx.line, cx.sym);
         error_$print_format(status, 2, '?', 'compiler', 8, '%$');
@@ -3433,7 +3433,7 @@ begin
     p := p^.next;
   end;
   il_d0 := line;
-  if (cdef_50^.kind = function_blk) and (cdef_50^.name.id = id_main) then begin
+  if (cdef_50^.kind = function_blk) and then (cdef_50^.name.id = id_main) then begin
     type_exp(cdef_50^.result, addr(te));
     cdef_50^.bits.noinline := true;
     if te.base^.kind = integer_type then begin
@@ -3819,7 +3819,7 @@ begin
   else
     error2(104, lex_line, t, lex_token);
   with cexs_stack[cexs_23bc] do
-    if (typ.base^.kind <> ptr_type) and (typ.base^.kind <> integer_type) and
+    if (typ.base^.kind <> ptr_type) and then (typ.base^.kind <> integer_type) and then
        (typ.base^.kind <> enum_type) then begin
       error0(43, lex_line);
       typ.base := c_type_ptr_t(il_178);
@@ -3867,7 +3867,7 @@ begin
         if token_kind = ctk_rbrace then
           get;
       end
-      else if (token_kind = ctk_case) or (token_kind = ctk_default) then begin
+      else if (token_kind = ctk_case) or else (token_kind = ctk_default) then begin
         case_or_default_stat(fs);
         stat(follow);
       end
@@ -4095,9 +4095,9 @@ begin
         cc_walk_it(c_top_ptr_t(t)^.eval_opnd[i], walker, pre);
     tree_node, cmp_tree_node, gen_tree_node:
       with c_tree_ptr_t(t)^ do
-        if (op = cc_c3expr_ptop) or (op = cc_logand_ptop) or (op = cc_logor_ptop) then begin
+        if (op = cc_c3expr_ptop) or else (op = cc_logand_ptop) or else (op = cc_logor_ptop) then begin
           cc_walk_it(opnd[1], walker, pre);
-          if (opnd[1]^.kind = char_string_ob) and (opnd[1]^.str_len = 1) then
+          if (opnd[1]^.kind = char_string_ob) and then (opnd[1]^.str_len = 1) then
             opnd[1] := smcontk(integer_ob, ord(opnd[1]^.str_chars[1]));
           t1 := opnd[1];
           if t1^.kind in [blogical_ob..char_ob, char16_ob, binteger_ob] then
@@ -4108,17 +4108,17 @@ begin
                 else begin
                   cc_walk_it(opnd[2], walker, pre);
                   if (opnd[2]^.kind = char_string_ob)
-                      and (opnd[2]^.str_len = 2) then
+                      and then (opnd[2]^.str_len = 2) then
                     opnd[2] := smcontk(integer_ob, ord(opnd[2]^.str_chars[2]));
                 end;
               cc_logor_ptop: begin
                 v := t1^.int_value;
-                if (v = -1) or (v = 1) or (v = 255) then
+                if (v = -1) or else (v = 1) or else (v = 255) then
                   t := smcontk(integer_ob, 1)
                 else begin
                   cc_walk_it(opnd[2], walker, pre);
                   if (opnd[2]^.kind = char_string_ob)
-                      and (opnd[2]^.str_len = 2) then
+                      and then (opnd[2]^.str_len = 2) then
                     opnd[2] := smcontk(integer_ob, ord(opnd[2]^.str_chars[2]));
                 end;
               end;
@@ -4126,9 +4126,9 @@ begin
                 v := t1^.int_value;
                 if v = 0 then
                   t := opnd[3]
-                else if (v = -1) or (v = 1) or (v = 255) then
+                else if (v = -1) or else (v = 1) or else (v = 255) then
                   t := opnd[2];
-                if (t^.kind = cmp_tree_node) or (t^.kind = tree_node) then
+                if (t^.kind = cmp_tree_node) or else (t^.kind = tree_node) then
                   for i := 1 to c_tree_ptr_t(t)^.count do
                     cc_walk_it(c_tree_ptr_t(t)^.opnd[i], walker, pre);
               end;
@@ -4210,7 +4210,7 @@ begin
     adjust_uc(cexs_stack[cexs_23bc].node, -1);
   end;
   e := addr(cexs_stack[cexs_23bc]);
-  if (e^.node^.kind = char_string_ob) and (e^.node^.str_len = 1) then
+  if (e^.node^.kind = char_string_ob) and then (e^.node^.str_len = 1) then
     cexs_stack[cexs_23bc].node := smcontk(integer_ob,
                                           ord(e^.node^.str_chars[1]));
   if e^.typ.base^.kind in [function_blk, char_array_type,
@@ -4223,13 +4223,13 @@ begin
   s := e^.sym;
   if s^.kind = id_ob then
     s := il_$node_ptr_t(s^.idnt_unused_8);
-  if (n^.kind = addr_con) or (n^.kind = reloc_absolute_addr_con) then
+  if (n^.kind = addr_con) or else (n^.kind = reloc_absolute_addr_con) then
     goto done;
   if n^.kind = tree_node then begin
     with c_tree_ptr_t(n)^ do
-      if ((op = sub_top) or (op = add_top)) and
-         (opnd[2]^.kind in [blogical_ob..char_ob, char16_ob, binteger_ob]) and
-         (opnd[1]^.kind = tree_node) and
+      if ((op = sub_top) or else (op = add_top)) and then
+         (opnd[2]^.kind in [blogical_ob..char_ob, char16_ob, binteger_ob]) and then
+         (opnd[1]^.kind = tree_node) and then
          (c_tree_ptr_t(opnd[1])^.opnd[1]^.kind = var_name) then begin
         cexs_23bc := cexs_23bc + 1;
         v := opnd[2]^.int_value;
@@ -4249,7 +4249,7 @@ begin
         with c_tree_ptr_t(n)^ do begin
           if op = addr_top then begin
             if opnd[1]^.kind = dindex_node then
-              if (opnd[1]^.xp[7]^.kind = var_name) and
+              if (opnd[1]^.xp[7]^.kind = var_name) and then
                  (opnd[1]^.xp[9]^.kind = integer_ob) then
                 opnd[1] := add_dn(opnd[1]^.xp[7],
                                   opnd[1]^.xp[7],
@@ -4265,7 +4265,7 @@ begin
                                       binteger_ob]) then
               exit;
             if (opnd[1]^.kind = db_register)
-                and (s^.kind = var_name) then begin
+                and then (s^.kind = var_name) then begin
               cexs_23bc := cexs_23bc + 1;
               v := opnd[2]^.int_value - c_sym_ptr_t(s)^.var_offset;
               cexs_stack[cexs_23bc].node := add_dn(s, s, v);
@@ -4329,7 +4329,7 @@ var
 begin
   get;
   if (cdef_50^.kind = function_blk)
-      and (token_kind <> ctk_semicolon) then begin
+      and then (token_kind <> ctk_semicolon) then begin
     t := cdef_50^.result;
     while t^.kind = type_name do
       t := c_sym_ptr_t(t)^.td_type;
@@ -4407,7 +4407,7 @@ begin
       adjust_uc(cexs_stack[cexs_23bc].node, -1);
     end;
     with cexs_stack[cexs_23bc] do
-      if (node^.kind = char_string_ob) and (node^.str_len = 1) then
+      if (node^.kind = char_string_ob) and then (node^.str_len = 1) then
         node := smcontk(integer_ob, ord(node^.str_chars[1]));
     cexs_stack[cexs_23bc].node :=
       walk_tree(cexs_stack[cexs_23bc].node, nil, nil);
@@ -4557,7 +4557,7 @@ again:
         error0(11, lex_line)
       else
         get;
-      if not ((token_kind = ctk_lparen) or (token_kind = ctk_lbracket)) then
+      if not ((token_kind = ctk_lparen) or else (token_kind = ctk_lbracket)) then
         return;
       if inner.dtype = d.dtype then begin
         hole := addr(d.dtype);
@@ -4630,11 +4630,11 @@ again:
     ctk_rparen:
       ;
     ctk_star, ctk_amp: begin
-      if (d.dtype = il_178) and (d.tag <> nil) then
+      if (d.dtype = il_178) and then (d.tag <> nil) then
         d.dtype := def_fwd_ptr(d)
-      else if (c_type_ptr_t(d.dtype)^.kind = record_type) and (d.tag <> nil)
-          and
-              ((c_type_ptr_t(d.dtype)^.su_fields = nil) or
+      else if (c_type_ptr_t(d.dtype)^.kind = record_type) and then (d.tag <> nil)
+          and then
+              ((c_type_ptr_t(d.dtype)^.su_fields = nil) or else
                (c_type_ptr_t(d.dtype)^.su_fields =
                 c_field_ptr_t(il_178))) then
         d.dtype := def_fwd_ptr(d)

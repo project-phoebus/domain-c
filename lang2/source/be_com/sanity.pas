@@ -122,7 +122,7 @@ begin
     phase_bug_check('[%M12A]\CHECK_LTS: Doubly marked LTS %3ZWD.%2ZLD%$',
                     lts^.lr^.num, n);
   end;
-  if lts^.f2.final and (lts^.lr^.id = 0) then begin
+  if lts^.f2.final and then (lts^.lr^.id = 0) then begin
     n := lts^.f2.num;
     phase_bug_check('[%M12A]\CHECK_LTS: LTS %3ZWD.%2ZLD is active_on_exit but LR is simple%$',
                     lts^.lr^.num, n);
@@ -143,7 +143,7 @@ begin
                             instr^, lts^.lr^.num, n, instr^.bb^.num,
                             instr^.num);
     end;
-    if (op^.lts <> lts) or not op^.h.read then begin
+    if (op^.lts <> lts) or else not op^.h.read then begin
       n := lts^.f2.num;
       phase_instr_bug_check('[%M12A]\CHECK_LTS: Anomalous exposed LTS ref near line %LD, LTS %3ZWD.%2ZLD, inst %3ZWD:%3ZWD%$',
                             instr^, lts^.lr^.num, n, instr^.bb^.num,
@@ -362,9 +362,9 @@ begin
                               instruction_mnemonic[instr^.opc], 12);
           end;
         end;
-        if (instr^.h.modify <> 0) or (instr^.h.lsq <> 0) then begin
+        if (instr^.h.modify <> 0) or else (instr^.h.lsq <> 0) then begin
           ix := attr^.amse;
-          if (ix in [3, 6]) and (instr^.h.lsq <> 0) then
+          if (ix in [3, 6]) and then (instr^.h.lsq <> 0) then
             ix := 1;
           if attr^.class in [class$load, class$mfpr] then
             k := 1
@@ -376,20 +376,20 @@ begin
             m := instr^.h.modify;
             if m = 1 then begin
               if (v > amse_postmod_immed_high[ix])
-                 or (v < amse_postmod_immed_low[ix]) then
+                 or else (v < amse_postmod_immed_low[ix]) then
                 phase_bug_check('[%M12A]_$CHECK_ENTIRE_ROUTINE: immediate %8ZH out of range for postmodify AM: %A%$',
                                 v, instruction_mnemonic[instr^.opc], 12);
             end
             else if m = 2 then begin
               if (v > amse_premod_immed_high[ix])
-                 or (v < amse_premod_immed_low[ix]) then
+                 or else (v < amse_premod_immed_low[ix]) then
                 phase_bug_check('[%M12A]_$CHECK_ENTIRE_ROUTINE: immediate %8ZH out of range for premodify AM: %A%$',
                                 v, instruction_mnemonic[instr^.opc], 12);
             end
             else if (v > amse_postmod_immed_high[ix])
-                    or (v < amse_postmod_immed_low[ix])
-                    or (v > amse_premod_immed_high[ix])
-                    or (v < amse_premod_immed_low[ix]) then
+                    or else (v < amse_postmod_immed_low[ix])
+                    or else (v > amse_premod_immed_high[ix])
+                    or else (v < amse_premod_immed_low[ix]) then
               phase_bug_check('[%M12A]_$CHECK_ENTIRE_ROUTINE: immediate %8ZH out of range for qualified AM: %A%$',
                               v, instruction_mnemonic[instr^.opc], 12);
           end
@@ -419,9 +419,9 @@ begin
           form := instr_attr_view_ptr_t(attr)^.opnds[k].form;
           if kind in [operand$ip_reg..operand$well_behaved_memory] then begin
             if (k <= nexp)
-               and (kind in [operand$ip_reg, operand$ip_reg_physical,
+               and then (kind in [operand$ip_reg, operand$ip_reg_physical,
                              operand$ip_reg_like, operand$case_jump_base])
-               and not (of$t(form) in ip_forms) then begin
+               and then not (of$t(form) in ip_forms) then begin
               n := op^.h.num;
               phase_bug_check('[%M12A]_$CHECK_ENTIRE_ROUTINE: operand %LD, inst %3ZWD:%3ZWD cannot be IP_REG specifier%$',
                               n, bb^.num, instr^.num);
@@ -451,21 +451,21 @@ begin
                 j := j + 1;
               end;
             end
-            else if (m = 8) or (m = 4) then begin
+            else if (m = 8) or else (m = 4) then begin
               if op^.lts^.refs <> op then
                 phase_instr_bug_check('[%M12A]_$CHECK_ENTIRE_ROUTINE: Anomalous LTS head: near line %LD%$',
                                       instr^);
               if lir_main_c8e then begin
                 lts := op^.lts;
                 if lts^.f2.final then begin
-                  if (lts^.l44 = nil) and (lts^.l28 = nil)
-                     and (lts^.lr <> rtn^.memory_lr) then begin
+                  if (lts^.l44 = nil) and then (lts^.l28 = nil)
+                     and then (lts^.lr <> rtn^.memory_lr) then begin
                     n := lts^.f2.num;
                     phase_bug_check('[%M12A]_$CHECK_ENTIRE_ROUTINE: Active-on-exit LTS has no down-stream consumers: %3ZWD.%2ZLD%$',
                                     lts^.lr^.num, n);
                   end;
                 end
-                else if (lts^.l44 <> nil) or (lts^.l28 <> nil) then begin
+                else if (lts^.l44 <> nil) or else (lts^.l28 <> nil) then begin
                   n := lts^.f2.num;
                   phase_bug_check('[%M12A]_$CHECK_ENTIRE_ROUTINE: Anomalous simple LTS: %3ZWD.%2ZLD%$',
                                   lts^.lr^.num, n);
@@ -479,16 +479,16 @@ begin
 
             { An odd fp_reg_pair's even mate, earlier. }
             if (op^.h.kind = operand$fp_reg_pair)
-               and op^.h.fp_reg_odd_only then begin
+               and then op^.h.fp_reg_odd_only then begin
               while (i < k)
-                    and not ((instr^.opnds[i].h.kind = operand$fp_reg_pair)
-                             and instr^.opnds[i].h.fp_reg_even_only) do
+                    and then not ((instr^.opnds[i].h.kind = operand$fp_reg_pair)
+                             and then instr^.opnds[i].h.fp_reg_even_only) do
                 i := i + 1;
               if i < k then begin
                 lr2 := instr^.opnds[i].lts^.lr;
                 lr := op^.lts^.lr;
-                if (lr2^.mate = nil) or (lr^.mate = nil)
-                   or (lr2^.mate <> lr) or (lr^.mate <> lr2) then
+                if (lr2^.mate = nil) or else (lr^.mate = nil)
+                   or else (lr2^.mate <> lr) or else (lr^.mate <> lr2) then
                   phase_instr_bug_check('[%M12A]\SANITY_$CHECK_ENTIRE_ROUTINE: (near line %LD, instr %3ZWD:%3ZWD), fp_reg_pair operands #%LD and #%LD are not well-mated LRs%$',
                                         instr^, bb^.num, instr^.num, i, k);
                 if (opnd_bytes_ptr_t(addr(instr^.opnds[i]))^.rrp & 60)
@@ -506,9 +506,9 @@ begin
             sc := op^.h.count;
             if sc <> 0 then
               if (k > nexp)
-                 or ((sc = 1) and not (of$t(form) in scaled_1))
-                 or ((sc = 2) and not (of$t(form) in scaled_2))
-                 or ((sc = 3) and not (of$t(form) in scaled_3)) then
+                 or else ((sc = 1) and then not (of$t(form) in scaled_1))
+                 or else ((sc = 2) and then not (of$t(form) in scaled_2))
+                 or else ((sc = 3) and then not (of$t(form) in scaled_3)) then
                 phase_bug_check('[%M12A]_$CHECK_ENTIRE_ROUTINE: illegal scale factor of %LD on operand #%LD of %A%$',
                                 sc, k, instruction_mnemonic[instr^.opc], 12);
           end
@@ -521,11 +521,11 @@ begin
           end
           else if kind in [operand$displacement_arg_block
                            ..operand$displacement_XSB_base] then begin
-            if (k > nexp) or not (of$t(form) in disp_forms) then
+            if (k > nexp) or else not (of$t(form) in disp_forms) then
               phase_bug_check('[%M12A]_$CHECK_ENTIRE_ROUTINE: operand #%LD of %A is a symbolic displacement%$',
                               k, instruction_mnemonic[instr^.opc], 12);
             if (op^.h.kind = operand$displacement_literal_pool)
-               and (lit_ptr_t(op^.link)^.kind in [0..11]) then begin
+               and then (lit_ptr_t(op^.link)^.kind in [0..11]) then begin
               n := op^.h.bytes;
               if not ((n = 4) or (n = 2) or (n = 1)) then
                 phase_bug_check('[%M12A]_$CHECK_ENTIRE_ROUTINE: operand #%LD of %A with .bytes = %LD is displacement_literal_pool to an int_ob%$',
@@ -561,7 +561,7 @@ begin
     end;
     if lts <> nil then
       if (lts^.lr^.id = 0)
-         and ((lts^.lr^.rrp * [rrp$modify, rrp$write]) <> []) then begin
+         and then ((lts^.lr^.rrp * [rrp$modify, rrp$write]) <> []) then begin
         n := lts^.f2.num;
         phase_bug_check('[%M12A]_$CHECK_ENTIRE_ROUTINE: LTS is on exposed list but LR is simple, LTS %3ZWD.%2ZLD%$',
                         lts^.lr^.num, n);
@@ -605,7 +605,7 @@ begin
         zero := (lr2^.f2.physical_register_number = 31) or (lr2^.f2.physical_register_number = 30)
       else
         zero := false;
-      if lr2^.f2.physical_register and not lr2^.f2.physical_register_user_declared then
+      if lr2^.f2.physical_register and then not lr2^.f2.physical_register_user_declared then
         physical := not zero
       else
         physical := false;
@@ -633,8 +633,8 @@ begin
             else
               at_end := instruction_attributes[instr^.opc].class
                         in [class$jump, class$trap, class$return];
-            if not (at_end and (ins^.opc = ord(opc$call))
-                    and not def^.h.read and (def^.link = nil)) then begin
+            if not (at_end and then (ins^.opc = ord(opc$call))
+                    and then not def^.h.read and then (def^.link = nil)) then begin
               n := lts^.f2.num;
               phase_instr_bug_check('[%M12A]_$CHECK_ENTIRE_ROUTINE: Anomalous physical LTS at end of basic block: near line %LD, LTS %3ZWD.%2ZLD, inst %3ZWD:%3ZWD%$',
                                     ins^, lts^.lr^.num, n, ins^.bb^.num,
@@ -661,7 +661,7 @@ begin
       for k := 1 to instr^.h.nopnds do
         if (instr^.opnds[k].h.kind
             in [operand$ip_reg..operand$well_behaved_memory])
-           and instr^.opnds[k].h.read then
+           and then instr^.opnds[k].h.read then
           instr^.opnds[k].lts^.f2.b3_3 := true;
       instr := instr^.next;
     end;

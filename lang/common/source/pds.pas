@@ -324,7 +324,7 @@ begin
     bug_check('PDS$MAKE_LOC -- loc_pool_handle is NIL.%$');
   if offset < 0 then
     bug_check('PDS$MAKE_LOC -- negative offset.%$');
-  if (loc_pool <> nil) and (loc_pool <> loc_pool_handle) then
+  if (loc_pool <> nil) and then (loc_pool <> loc_pool_handle) then
     bug_check('PDS$MAKE_LOC -- No support for multiple loc pools.%$');
   if loc_pool = nil then
     loc_pool := loc_pool_handle;
@@ -344,9 +344,9 @@ function pds_$make_type(
 var
   t: type_p_t;
 begin
-  if (type_code <> user_type_code) and (rec_p <> nil) then
+  if (type_code <> user_type_code) and then (rec_p <> nil) then
     bug_check('PDS_$MAKE_TYPE -- std types don''t have dependent record.%$');
-  if (type_code = user_type_code) and (rec_p = nil) then
+  if (type_code = user_type_code) and then (rec_p = nil) then
     bug_check('PDS_$MAKE_TYPE -- Must have dependent record for user defined types.%$');
   if type_code > user_type_code then
     bug_check('PDS_$MAKE_TYPE -- type_code is out of range.%$');
@@ -934,7 +934,7 @@ var
   r: rec_p_t;
 begin
   r := enum_rec_p;
-  if (r = nil) or (r^.kind <> implicit_enum_kind) then
+  if (r = nil) or else (r^.kind <> implicit_enum_kind) then
     bug_check('PDS_$ADD_IMPLICIT_ENUM_ELEMENT -- enum_rec_p must point to an implicit enum rec.%$');
   if enum_pos = 0 then
     bug_check('PDS_$ADD_IMPLICIT_ENUM_ELEMENT -- enum_pos is zero (NIL).%$');
@@ -1000,7 +1000,7 @@ var
   r: rec_p_t;
 begin
   r := enum_rec_p;
-  if (r = nil) or (r^.kind <> explicit_enum_kind) then
+  if (r = nil) or else (r^.kind <> explicit_enum_kind) then
     bug_check('PDS_$ADD_EXPLICIT_ENUM_ELEMENT -- enum_rec_p must point to an explicit enum rec.%$');
   if enum_pos = 0 then
     bug_check('PDS_$ADD_EXPLICIT_ENUM_ELEMENT -- enum_pos is zero (NIL).%$');
@@ -1081,7 +1081,7 @@ var
 begin
   r := rec_p;
   f := short_field_p;
-  if (r = nil) or (r^.kind <> short_record_kind) then
+  if (r = nil) or else (r^.kind <> short_record_kind) then
     bug_check('PDS_$ADD_SHORT_FIELD -- rec_p must point to a short record.%$');
   if field_num = 0 then
     bug_check('PDS_$ADD_SHORT_FIELD -- field_num is zero (NIL).%$');
@@ -1185,7 +1185,7 @@ var
 begin
   r := rec_p;
   f := field_p;
-  if (r = nil) or (r^.kind <> record_kind) then
+  if (r = nil) or else (r^.kind <> record_kind) then
     bug_check('PDS_$ADD_FIELD -- rec_p must point to a record.%$');
   if field_num = 0 then
     bug_check('PDS_$ADD_FIELD -- field_num is zero (NIL).%$');
@@ -1194,9 +1194,9 @@ begin
   if f = nil then
     bug_check('PDS_$ADD_FIELD -- field_p is NIL.%$');
   too_large := false;
-  if (f^.format = 0) and (f^.offset > 16#3FFFFFFF) then
+  if (f^.format = 0) and then (f^.offset > 16#3FFFFFFF) then
     too_large := true
-  else if (f^.format = 1) and (f^.offset > 65535) then
+  else if (f^.format = 1) and then (f^.offset > 65535) then
     too_large := true;
   if too_large then begin
     aux := make_aux_field_off_rec(field_num, f^.offset);
@@ -1764,7 +1764,7 @@ begin
     b^.last_root^.next := r;
   b^.last_root := r;
   r^.flags := r^.flags + [in_bucket_flag];
-  if (get_bucket(main_index) = b) and (scope_start = nil) then
+  if (get_bucket(main_index) = b) and then (scope_start = nil) then
     scope_start := r;
 end;
 
@@ -1955,7 +1955,7 @@ var
 begin
   main := get_bucket(main_index);
   for i := 1 to nfiles do
-    if (i <> main_index) and scope_refs^[i] then begin
+    if (i <> main_index) and then scope_refs^[i] then begin
       r := make_incl_start_scope_rec(i);
       append_root_rec_to_bucket(main, r);
       bucket_table^[main_index]^.refs^[i] := true;
@@ -2027,7 +2027,7 @@ var
 begin
   for i := 1 to len do begin
     c := s[i];
-    if (c >= 'A') and (c <= 'Z') then
+    if (c >= 'A') and then (c <= 'Z') then
       c := chr(ord(c) + 32);
     s[i] := c;
   end;
@@ -2335,9 +2335,9 @@ begin
   node := nil;
   for i := 0 to 255 do begin
     p := b^.strings[i];
-    if (tail <> nil) and (p <> nil) then
+    if (tail <> nil) and then (p <> nil) then
       tail^.next := p;
-    if (node = nil) and (p <> nil) then
+    if (node = nil) and then (p <> nil) then
       node := p;
     if p <> nil then begin
       while (p <> nil) and then (p^.next <> nil) do
@@ -3511,7 +3511,7 @@ begin
   dag_depth := dag_depth + 1;
   b := get_bucket(index);
   for i := 1 to nfiles do
-    if (i <> index) and b^.refs^[i] then begin
+    if (i <> index) and then b^.refs^[i] then begin
       if visit_numbers^[i] = 0 then
         v := dag_visit(i)
       else
@@ -3555,7 +3555,7 @@ begin
     b := node^.bucket;
     for i := 1 to nfiles do begin
       other := get_bucket(i);
-      if (other <> b) and b^.refs^[i] then begin
+      if (other <> b) and then b^.refs^[i] then begin
         e := mem_$alloc(general_pool, 8);
         e^.bucket := other;
         e^.next := b^.succs;
@@ -3606,7 +3606,7 @@ begin
   sprinkle_incl_end_scope_recs;
   root := construct_a_dag(main_index);
   do_dfs_ordering(root);
-  if (dfs_head = nil) or (dfs_tail = nil) then
+  if (dfs_head = nil) or else (dfs_tail = nil) then
     bug_check('PDS_$CREATE_SYMBOLS_SECTIONS --- dfs_order_head/tail = NIL.%$');
   if dfs_tail^.is_include then
     bug_check('PDS_$CREATE_SYMBOLS_SECTIONS --- dfs_order_tail should always be the root bucket.%$');

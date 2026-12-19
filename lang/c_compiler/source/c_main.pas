@@ -574,7 +574,7 @@ var
   path: arg_chars_t;
 begin
   ok := true;
-  if cargs_$options.usrch or not cargs_$options.xansi or
+  if cargs_$options.usrch or else not cargs_$options.xansi or else
      (19 in cargs_$options.flags_286) then begin
     preprocess := ok;
     return;
@@ -940,7 +940,7 @@ begin
   csyn_60[1] := 3;
   cst_stack_size := as_info_$stack_size;
   c_expr_syn_$begin_compilation;
-  if cargs_$options.ansi or cargs_$options.xansi then
+  if cargs_$options.ansi or else cargs_$options.xansi then
     cargs_$options.opt_on := cargs_$options.opt_on - [2];
   perfinit;
   get_time_stamp;
@@ -951,11 +951,11 @@ begin
     perfstop(0);
     last_line := lex_line;
     cerr_quiet := true;
-    if (cargs_$options.es <> 1) and (cargs_$options.es <> 2) then begin
+    if (cargs_$options.es <> 1) and then (cargs_$options.es <> 2) then begin
       make_main_pgm;
       cr_$initialize(true);
-      if (cargs_$options.tree <> 0) or
-         ((lex_errors = 0) and (iosub_$object_open in iosub_$state)) then
+      if (cargs_$options.tree <> 0) or else
+         ((lex_errors = 0) and then (iosub_$object_open in iosub_$state)) then
         run_backend(1, addr(do_lex_for_listings), last_line, nil);
       if cargs_$options.map then
         sym_map;
@@ -990,7 +990,7 @@ begin
       prtcats(summary, ', ', 2);
       prtcats(summary, cargs_$version_string, cargs_$version_length);
       len := summary.length;
-      if (iosub_$object_open in iosub_$state) and (lex_errors = 0) then begin
+      if (iosub_$object_open in iosub_$state) and then (lex_errors = 0) then begin
         prtcats(summary, ', ', 2);
         cat_time_info(summary);
       end;

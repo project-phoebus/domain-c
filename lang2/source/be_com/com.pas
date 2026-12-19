@@ -290,9 +290,9 @@ begin
   if o^.h.kind in [operand$fp_reg_pair, operand$fp_reg_pair_physical,
                    operand$fp_reg_pair_like] then begin
     m := lir_utils_$find_mate_operand(o);
-    if (l2 = nil) or (m = nil) or (rrp$fp_reg_odd_only in res^.rrp)
-        or (rrp$fp_reg_even_only in res2^.rrp) or o^.h.fp_reg_odd_only
-        or m^.h.fp_reg_even_only then
+    if (l2 = nil) or else (m = nil) or else (rrp$fp_reg_odd_only in res^.rrp)
+        or else (rrp$fp_reg_even_only in res2^.rrp) or else o^.h.fp_reg_odd_only
+        or else m^.h.fp_reg_even_only then
       bug_check('COM_$local_replace_output: unreasonable reg_pair requirements.%$');
     eo := 0;
   end
@@ -321,7 +321,7 @@ begin
     ok := ((~eo & integer(res^.rrp) & 3) = 0) or (eo = 0);
     if ok then
       if (rrp$intend_to_modify in res2^.rrp)
-          or (rrp$intend_to_modify in res^.rrp) then
+          or else (rrp$intend_to_modify in res^.rrp) then
         ok := false;
     if ok then begin
       lr := res^.lr;
@@ -343,10 +343,10 @@ begin
       else
         ok := false;
       lr := o^.lts^.lr;
-      if not ok and not lr^.f2.physical_register and not replace
-          and not (rrp$intend_to_modify in m^.lts^.rrp)
-          and not (rrp$intend_to_modify in lr^.rrp)
-          and not lr^.f2.b3_4 and not m^.lts^.f2.final then begin
+      if not ok and then not lr^.f2.physical_register and then not replace
+          and then not (rrp$intend_to_modify in m^.lts^.rrp)
+          and then not (rrp$intend_to_modify in lr^.rrp)
+          and then not lr^.f2.b3_4 and then not m^.lts^.f2.final then begin
         { o's readers join l's }
         p := res^.refs;
         if p = nil then begin
@@ -452,7 +452,7 @@ begin
           end;
       if a = nil then begin
         a := at^.bb^.first;
-        while (a^.opc = ord(opc$join_bp)) or (a^.opc = ord(opc$label)) do
+        while (a^.opc = ord(opc$join_bp)) or else (a^.opc = ord(opc$label)) do
           a := a^.next;
         after := false;
       end
@@ -462,7 +462,7 @@ begin
         mv := lir_utils_$create_preference_move(o^.h.kind, a, true)
       else
         mv := lir_utils_$create_preference_move(o^.h.kind, a, false);
-      if (def = nil) or ((opnd_bytes_ptr_t(def)^.rrp & 12) = 0) then begin
+      if (def = nil) or else ((opnd_bytes_ptr_t(def)^.rrp & 12) = 0) then begin
         mv^.opnds[1].link := def;
         res^.refs := addr(mv^.opnds[1]);
       end
@@ -472,7 +472,7 @@ begin
       end;
       mv^.opnds[1].lts := res;
       if res <> res2 then begin
-        if (def2 = nil) or ((opnd_bytes_ptr_t(def2)^.rrp & 12) = 0) then begin
+        if (def2 = nil) or else ((opnd_bytes_ptr_t(def2)^.rrp & 12) = 0) then begin
           mv^.opnds[3].link := def2;
           res2^.refs := addr(mv^.opnds[3]);
         end
@@ -552,14 +552,14 @@ begin
   end;
   l := o2^.lts;
   lr2 := l^.lr;
-  if lr2^.f2.b3_1 and l^.f2.final and o^.lts^.f2.final
-      and o^.lts^.lr^.f2.b3_1 then begin
+  if lr2^.f2.b3_1 and then l^.f2.final and then o^.lts^.f2.final
+      and then o^.lts^.lr^.f2.b3_1 then begin
     find_exit_writer := o^.lts;
     return;
   end;
-  if not (rrp$modify in lr2^.rrp) and (lr2^.id = 0) then begin
+  if not (rrp$modify in lr2^.rrp) and then (lr2^.id = 0) then begin
     lr := o^.lts^.lr;
-    if (lr^.id = 0) and not (rrp$modify in lr^.rrp) then begin
+    if (lr^.id = 0) and then not (rrp$modify in lr^.rrp) then begin
       bv_$make_live_range_complex(com_rtn, lr);
       i := utils_ins_$operands_instruction(o);
       b := i^.bb;
@@ -583,12 +583,12 @@ begin
   p := o^.lts^.refs;
   while p <> nil do begin
     if ((opnd_bytes_ptr_t(q)^.rrp & 16#30) = 16#10)
-        and (q^.h.kind in [operand$ip_reg..operand$well_behaved_memory])
-        and (p^.h.kind in [operand$ip_reg..operand$well_behaved_memory])
-        and ((opnd_bytes_ptr_t(p)^.rrp & 16#30) = 16#10) then begin
+        and then (q^.h.kind in [operand$ip_reg..operand$well_behaved_memory])
+        and then (p^.h.kind in [operand$ip_reg..operand$well_behaved_memory])
+        and then ((opnd_bytes_ptr_t(p)^.rrp & 16#30) = 16#10) then begin
       ip := utils_ins_$operands_instruction(p);
       iq := utils_ins_$operands_instruction(q);
-      if ((ip = iq) or not pair) and ip^.h.preference and (p^.h.num = 1) then begin
+      if ((ip = iq) or not pair) and then ip^.h.preference and then (p^.h.num = 1) then begin
         r := nil;
         ok := false;
         case ip^.opc of
@@ -679,7 +679,7 @@ begin
     find_calls_snuggle_move := utils_ins_$operands_instruction(o);
     return;
   end;
-  if not o^.lts^.lr^.f2.physical_register or (o^.link^.link <> nil) then
+  if not o^.lts^.lr^.f2.physical_register or else (o^.link^.link <> nil) then
     bug_check('COM_$find_calls_snuggle_move:  physical operand looks funny.%$');
   i := utils_ins_$operands_instruction(o^.link);
   if i^.h.preference then begin
@@ -739,7 +739,7 @@ begin
   else
     om := nil;
   if old^.link = nil then
-    if (old^.lts^.lr^.id = 0) or not old^.lts^.f2.final then begin
+    if (old^.lts^.lr^.id = 0) or else not old^.lts^.f2.final then begin
       if om = nil then
         return;
       if om^.link = nil then begin
@@ -810,7 +810,7 @@ begin
     end;
     return;
   end;
-  if not notreg and (new^.lts^.bb <> at^.bb) then begin
+  if not notreg and then (new^.lts^.bb <> at^.bb) then begin
     w := find_exit_writer(new, nm);
     if w <> nil then begin
       nlr := w^.lr;
@@ -956,7 +956,7 @@ begin
       com_mem_lr := nil;
       first := false;
     end
-    else if (lrs^.next = nil) and (lrs^.count = 1) then begin
+    else if (lrs^.next = nil) and then (lrs^.count = 1) then begin
       com_mem_lr := lrs^.lrs[1];
       first := false;
     end
@@ -990,7 +990,7 @@ begin
     end;
     i := instr_ptr_t(i^.l24);
   end;
-  if (nlr^.mate = nil) or (ld = nil) then
+  if (nlr^.mate = nil) or else (ld = nil) then
     mate_num := 0
   else
     mate_num := utils_$find_mate_operand(addr(ld^.opnds[3]))^.h.num;
@@ -1126,7 +1126,7 @@ begin
     end;
     i := instr_ptr_t(i^.l24);
   end;
-  if (nlr^.mate = nil) or (st = nil) then
+  if (nlr^.mate = nil) or else (st = nil) then
     mate_num := 0
   else
     mate_num := utils_$find_mate_operand(addr(st^.opnds[1]))^.h.num;
@@ -1134,7 +1134,7 @@ begin
   while b <> nil do begin
     if first then begin
       j := b^.first;
-      while (j^.opc = ord(opc$join_bp)) or (j^.opc = ord(opc$label)) do
+      while (j^.opc = ord(opc$join_bp)) or else (j^.opc = ord(opc$label)) do
         j := j^.next;
       n := 0;
       lr := lrs;
@@ -1155,7 +1155,7 @@ begin
         s^.opnds[1].h.kind := operand$inscrutable_memory;
         s^.opnds[1].lts := lts_ptr_t(prev);
         k := 2;
-        while (lr <> nil) and (k < 256) do begin
+        while (lr <> nil) and then (k < 256) do begin
           opnd_bytes_ptr_t(addr(s^.opnds[k]))^.rrp := 16#30;
           s^.opnds[k].h.kind := operand$inscrutable_memory;
           s^.opnds[k].h.num := k;
@@ -1285,7 +1285,7 @@ begin
         o := addr(i^.opnds[k]);
         if (o^.h.kind in [operand$argument_block_memory..
                           operand$well_behaved_memory])
-            and ((opnd_bytes_ptr_t(o)^.rrp & 12) <> 0) then begin
+            and then ((opnd_bytes_ptr_t(o)^.rrp & 12) <> 0) then begin
           p := addr(i^.opnds[k - 1]);
           if p^.h.kind in [operand$argument_block_memory..
                            operand$well_behaved_memory] then
@@ -1329,8 +1329,8 @@ begin
           o := addr(i^.opnds[k]);
           if o^.h.kind in [operand$ip_reg..operand$well_behaved_memory] then
             if (o^.lts = lts_ptr_t(nlr))
-                or ((nlr^.mate <> nil)
-                    and (o^.lts = lts_ptr_t(nlr^.mate))) then
+                or else ((nlr^.mate <> nil)
+                    and then (o^.lts = lts_ptr_t(nlr^.mate))) then
               if o^.h.read then begin
                 if o^.lts = lts_ptr_t(nlr) then begin
                   if e1 = nil then begin
@@ -1505,7 +1505,7 @@ procedure add_lr_to_list(
 var
   n: com_lrs_ptr_t;
 begin
-  if (list = nil) or (list^.count = 126) then begin
+  if (list = nil) or else (list^.count = 126) then begin
     n := mrh_$alloc(com_heap, 512);
     n^.next := list;
     list := n;
@@ -1747,7 +1747,7 @@ begin
           variant := i;
         end;
       end
-      else if (i^.opc = ord(opc$join_bp)) or (i^.opc = ord(opc$mmt_seq)) then
+      else if (i^.opc = ord(opc$join_bp)) or else (i^.opc = ord(opc$mmt_seq)) then
         i^.l16 := m3
       else if simple then
         if not l^.f2.exposed then begin
@@ -1762,7 +1762,7 @@ begin
       for k := 1 to i^.h.nopnds do begin
         p := addr(i^.opnds[k]);
         if (p^.h.kind in [operand$ip_reg..operand$well_behaved_memory])
-            and ((opnd_bytes_ptr_t(p)^.rrp & 12) <> 0) then begin
+            and then ((opnd_bytes_ptr_t(p)^.rrp & 12) <> 0) then begin
           if not consider_mem_dependents(p^.lts, mark, l42, m3, m2, invar,
                                          variant, lrs, marked) then begin
             ok := false;
@@ -1895,7 +1895,7 @@ function worth_hoisting(
 begin
   while i <> nil do begin
     if (instruction_attributes[i^.opc].class = class$load)
-        or i^.bb^.f20.b20_2 then begin
+        or else i^.bb^.f20.b20_2 then begin
       worth_hoisting := true;
       return;
     end;
@@ -2031,7 +2031,7 @@ begin
               exit;
             end
             else if o^.lts^.f2.final then
-              if (o^.lts^.l28 <> nil) or (o^.lts^.l44 <> nil) then begin
+              if (o^.lts^.l28 <> nil) or else (o^.lts^.l44 <> nil) then begin
                 simple := false;
                 exit;
               end;
@@ -2091,7 +2091,7 @@ begin
     found := true;
     repeat
       ji := j^.instr;
-      if (ji^.bb^.mark146 = m) or (ji^.bb = exit_bb) then
+      if (ji^.bb^.mark146 = m) or else (ji^.bb = exit_bb) then
         return;
       q := com_jbi_ptr_t(ji^.opnds[3].link);
       while q <> nil do begin
@@ -2144,7 +2144,7 @@ begin
     end
     else
       d := l;
-    if d^.lr^.f2.b3_1 or (d^.bb^.mark146 <> mark) then begin
+    if d^.lr^.f2.b3_1 or else (d^.bb^.mark146 <> mark) then begin
       r := true;
       goto 9;
     end;
@@ -2272,7 +2272,7 @@ begin
         e := exits;
         j := e^.first;
         while j <> nil do begin
-          if (j^.opc <> ord(opc$join_bp)) and (j^.opc <> ord(opc$label)) then
+          if (j^.opc <> ord(opc$join_bp)) and then (j^.opc <> ord(opc$label)) then
             exit;
           j := j^.next;
         end;
@@ -2343,7 +2343,7 @@ begin
                 ex := utils_$get_new_lts(lr, exits, true);
               utils_$move_definition(o^.lts, ex, false);
               if not ex^.f2.final then
-                if (ex^.l28 <> nil) or (ex^.l44 <> nil) then
+                if (ex^.l28 <> nil) or else (ex^.l44 <> nil) then
                   utils_$put_lts_on_final_list(ex);
               utils_$excise_lts_cleanly(o^.lts, false);
             end;
@@ -2380,7 +2380,7 @@ begin
   e := b^.succs;
   while e <> nil do begin
     t := e^.target;
-    if (t^.mark146 <> mark - 1) and (t^.mark146 <> mark) then begin
+    if (t^.mark146 <> mark - 1) and then (t^.mark146 <> mark) then begin
       ok := true;
       while t^.f.depth >= head^.f.depth do begin
         if t = head then begin
@@ -2474,7 +2474,7 @@ begin
     e := b^.preds;
     while e <> nil do begin
       s := e^.source;
-      if (s^.mark146 <> mark) and (s^.mark146 <> mark - 2) then begin
+      if (s^.mark146 <> mark) and then (s^.mark146 <> mark - 2) then begin
         if s^.mark146 = mark - 1 then
           return;
         s^.mark146 := mark - 2;
@@ -2505,7 +2505,7 @@ begin
     b := entries;
     repeat
       i := b^.last;
-      if (i^.opc <> ord(opc$jump)) or (b^.f14.kind = 1) or (i = nil) then begin
+      if (i^.opc <> ord(opc$jump)) or else (b^.f14.kind = 1) or else (i = nil) then begin
         ok := false;
         exit;
       end;
@@ -2643,8 +2643,8 @@ var
   p: opnd_ptr_t;
   nlr: lr_ptr_t;
 begin
-  if (ld^.opnds[3].link <> nil) and (ld^.opnds[3].link^.link = nil)
-      and not ld^.opnds[3].lts^.f2.final then
+  if (ld^.opnds[3].link <> nil) and then (ld^.opnds[3].link^.link = nil)
+      and then not ld^.opnds[3].lts^.f2.final then
     x := utils_ins_$operands_instruction(ld^.opnds[3].link)
   else
     x := nil;
@@ -2722,7 +2722,7 @@ var
   w: integer32;
 begin
   if instruction_attributes[ld^.opc].b14_0
-      and (ld^.h.sets_cc or ld^.h.fp_ccs) then begin
+      and then (ld^.h.sets_cc or else ld^.h.fp_ccs) then begin
     if ld^.h.sets_cc then
       op := ord(opc$tst)
     else if ld^.opc = ord(opc$loads) then
@@ -2762,7 +2762,7 @@ begin
   end
   else
     t := nil;
-  if (mode = 1) and ((instruction_attributes[ld^.opc].w18 & 7) >= 2) then
+  if (mode = 1) and then ((instruction_attributes[ld^.opc].w18 & 7) >= 2) then
     x := nil
   else begin
     w := lshft(8, instruction_attributes[ld^.opc].w18 & 7);
@@ -2820,7 +2820,7 @@ begin
     if instruction_attributes[st^.opc].class <> class$store then
       goto 9;
     if (instruction_attributes[st^.opc].class = class$store)
-        and (st^.opnds[1].h.kind in [operand$ip_reg..operand$well_behaved_memory]) then
+        and then (st^.opnds[1].h.kind in [operand$ip_reg..operand$well_behaved_memory]) then
       phys := st^.opnds[1].lts^.lr^.f2.physical_register
     else
       phys := false;
@@ -2876,7 +2876,7 @@ begin
   for k := st^.h.nopnds downto 1 do
     if (st^.opnds[k].h.kind in [operand$argument_block_memory..
                                 operand$well_behaved_memory])
-        and ((opnd_bytes_ptr_t(addr(st^.opnds[k]))^.rrp & 12) <> 0) then begin
+        and then ((opnd_bytes_ptr_t(addr(st^.opnds[k]))^.rrp & 12) <> 0) then begin
       o := addr(st^.opnds[k]);
       exit;
     end;
@@ -3005,7 +3005,7 @@ begin
     goto 9;
   if instruction_attributes[ia^.opc].class <> class$store then
     goto 9;
-  if (a^.refs^.h.kind = operand$well_behaved_memory) and (a^.lr = b^.lr) then
+  if (a^.refs^.h.kind = operand$well_behaved_memory) and then (a^.lr = b^.lr) then
     r := true
   else if mmt_utils_$addr_compare(ia, ib, false, disp) = 1 then
     r := true;
@@ -3186,7 +3186,7 @@ begin
       end;
   while mo <> nil do begin
     i := utils_ins_$operands_instruction(mo^.lts^.refs);
-    if mo^.lts^.f2.exposed or (i^.opc = ord(opc$join_bp)) then begin
+    if mo^.lts^.f2.exposed or else (i^.opc = ord(opc$join_bp)) then begin
       com_306 := false;
       dnd := st^.h.do_not_delete;
       st^.h.do_not_delete := true;
@@ -3243,7 +3243,7 @@ begin
   end;
   r1 := get_mem_birthpoint(ld, bpa);
   r2 := get_mem_birthpoint(st, bpb);
-  if not (r2 and r1) then
+  if not (r2 and then r1) then
     goto 9;
   if not utils_$compare_birthpoints(bpa, bpb) then
     goto 9;
@@ -3349,7 +3349,7 @@ begin
       if i^.h.b2_6 then
         if i^.opc = ord(opc$move) then
           if (i^.opnds[1].h.kind = operand$immediate)
-              and (i^.opnds[1].value = 0) then
+              and then (i^.opnds[1].value = 0) then
             move_is_zero(i)
           else if i^.opnds[1].h.kind = operand$ip_reg_like then begin
             lr := i^.opnds[1].lts^.lr;
@@ -3520,7 +3520,7 @@ begin
     while dom <> nil do begin
       if dom^.f.depth < tgt^.f.depth then
         if bb_postdominates(bb, dom)
-            or (not anywrite and not i^.h.may_generate_an_exception) then begin
+            or else (not anywrite and then not i^.h.may_generate_an_exception) then begin
           tgt := dom;
           if tgt^.f.depth = 0 then
             goto 1;
@@ -3792,11 +3792,11 @@ begin
                 goto 8;
               end;
   utils_$get_canonical_birthpoint(a^.opnds[1].lts, 0, bp);
-  if (bp.lts = nil) or (bp.lts^.refs = nil) then
+  if (bp.lts = nil) or else (bp.lts^.refs = nil) then
     bug_check('COM_$call_cossin: unable to find birth_lts for addr_con load.%$');
   d := utils_ins_$operands_instruction(bp.lts^.refs);
   if (d^.opc <> ord(opc$loadl))
-      or (d^.opnds[2].lts^.lr^.node20 <> com_rtn^.db_lr^.node20) then
+      or else (d^.opnds[2].lts^.lr^.node20 <> com_rtn^.db_lr^.node20) then
     bug_check('COM_$call_cossin: addr_con birthpoint isn''t a DB relative LOADL.%$');
   db := d^.opnds[2].lts;
   if d^.bb <> a^.bb then
@@ -3814,7 +3814,7 @@ begin
     for k := 1 to di^.h.nopnds do
       if di^.opnds[k].h.kind in [operand$ip_reg..operand$well_behaved_memory] then
         if not di^.opnds[k].h.read then
-          if (di^.opnds[k].link <> nil) or di^.opnds[k].lts^.f2.final then begin
+          if (di^.opnds[k].link <> nil) or else di^.opnds[k].lts^.f2.final then begin
             ok := false;
             exit;
           end;
@@ -3873,7 +3873,7 @@ begin
   trap := false;
   exposed := true;
   if not (o^.h.kind in [operand$ip_condition_codes, operand$fp_condition_codes])
-      or ((opnd_bytes_ptr_t(o)^.rrp & 12) = 0) then begin
+      or else ((opnd_bytes_ptr_t(o)^.rrp & 12) = 0) then begin
     safe_cc_write := false;
     return;
   end;
@@ -3893,7 +3893,7 @@ begin
       end;
   end;
   s := o^.lts;
-  if (s^.next = nil) or (s^.bb <> s^.next^.bb) then
+  if (s^.next = nil) or else (s^.bb <> s^.next^.bb) then
     safe_cc_write := true
   else
     safe_cc_write := false;
@@ -4042,8 +4042,8 @@ begin
         opnd_bytes_ptr_t(oi)^.rrp := 0;
       end
       else if oi^.h.kind in [operand$ip_reg..operand$well_behaved_memory] then
-        if c^.h.sets_cc and (oc^.link <> nil)
-            and operand_is_trapcc_input(oc^.link) then begin
+        if c^.h.sets_cc and then (oc^.link <> nil)
+            and then operand_is_trapcc_input(oc^.link) then begin
           t := utils_ins_$operands_instruction(oc^.link);
           com_$replace_oprs_value(addr(t^.opnds[2]), oi, i);
         end
@@ -4105,7 +4105,7 @@ begin
       return;
     end;
   end;
-  if i^.h.atomic_update or i^.h.volatile_location then begin
+  if i^.h.atomic_update or else i^.h.volatile_location then begin
     if com_level >= 4 then
       vfmt_$write('Fail: atomic or volatile.%.');
     return;
@@ -4118,7 +4118,7 @@ begin
   end;
   if instruction_attributes[i^.opc].class in [class$load, class$store] then
     if (cell_head_ptr_t(i)^.modify <> 0)
-        or not (cell_head_ptr_t(i)^.lsq in [0, 3]) then begin
+        or else not (cell_head_ptr_t(i)^.lsq in [0, 3]) then begin
       if com_level >= 4 then
         vfmt_$write('Fail: address mode%.');
       return;
@@ -4151,7 +4151,7 @@ begin
       if i^.opnds[2].h.kind = operand$ip_reg then
         if i^.opnds[1].h.read then
           if i^.opnds[1].h.kind = operand$immediate then
-            if (i^.opc = ord(opc$add)) or (i^.opc = ord(opc$sub)) then begin
+            if (i^.opc = ord(opc$add)) or else (i^.opc = ord(opc$sub)) then begin
               if i^.opc = ord(opc$add) then
                 offset := i^.opnds[1].value
               else
@@ -4167,7 +4167,7 @@ begin
                   end;
             end;
   if phys then
-    if (i^.opc <> ord(opc$call)) or ((i^.h.width & 8) <> 0) then
+    if (i^.opc <> ord(opc$call)) or else ((i^.h.width & 8) <> 0) then
       return;
   if com_level >= 4 then
     vfmt_$write('Really examining instruction %3ZWD%.', i^.num);
@@ -4224,7 +4224,7 @@ begin
                   vfmt_$write('Checking operand %LD of inst, LTS is %3ZWD.%2ZLD%.',
                               k, a2^.lts^.lr^.num, lnum);
                 end;
-                if (k <= 31) and (k in seen) then
+                if (k <= 31) and then (k in seen) then
                   m := k
                 else begin
                   if k > 31 then
@@ -4288,7 +4288,7 @@ begin
                     if not a2^.lts^.lr^.f2.physical_register then
                       goto 20;
                 if a2^.lts^.f2.final
-                    or (rrp$intend_to_modify in a2^.lts^.rrp) then
+                    or else (rrp$intend_to_modify in a2^.lts^.rrp) then
                   ok := false;
               end;
             operand$ip_reg_like, operand$fp_reg_like, operand$fp_reg_pair_like:
@@ -4296,7 +4296,7 @@ begin
                 goto 20;
             operand$displacement_routine, operand$displacement_arg_block,
             operand$displacement_stack_frame, operand$displacement_XSB_base:
-              if (a2^.link <> a3^.link) or (a2^.value <> a3^.value) then
+              if (a2^.link <> a3^.link) or else (a2^.value <> a3^.value) then
                 goto 20;
             operand$displacement_literal_pool: begin
               if a2^.value <> a3^.value then
@@ -4326,7 +4326,7 @@ begin
               goto 20;
           end;
         end;
-        if not (ok or same) then
+        if not (ok or else same) then
           return;
         destroy_instr(c, i);
         return;
@@ -4473,7 +4473,7 @@ begin
   com_level := at_backend_switches.level;
   lir_utils_$sanity_check(com_rtn);
   com_284 := 100;
-  if not at_backend_switches.sw15 or (cargs_$debug_switches['s'] >= 0) then begin
+  if not at_backend_switches.sw15 or else (cargs_$debug_switches['s'] >= 0) then begin
     sched_utils_$insert_snuggle_moves(rtn);
     lir_utils_$repair_lts_properties(com_rtn);
     if at_backend_switches.sw3 then begin

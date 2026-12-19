@@ -60,9 +60,9 @@ var
     j := r - 1;
     pivot := a[r];
     repeat
-      while (i < j) and not (a[i]^.idnt_name > pivot^.idnt_name) do
+      while (i < j) and then not (a[i]^.idnt_name > pivot^.idnt_name) do
         i := i + 1;
-      while (i < j) and not (a[j]^.idnt_name < pivot^.idnt_name) do
+      while (i < j) and then not (a[j]^.idnt_name < pivot^.idnt_name) do
         j := j - 1;
       if i < j then begin
         tmp := a[i];

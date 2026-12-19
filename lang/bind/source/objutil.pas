@@ -367,7 +367,7 @@ begin
     obj_$free(chan, hdr, status);
     return;
   end;
-  if (hdr^.f_magic <> inlib_target) and (inlib_target <> 0) then
+  if (hdr^.f_magic <> inlib_target) and then (inlib_target <> 0) then
     inlib_error_proc^(objutil_$warning, 0, name,
                       'unexpected object target machine' (0));
   if not (coff_$f_pic in hdr^.f_flags) then
@@ -483,7 +483,7 @@ begin
       obj_$free(chan, entry, status);
       return;
     end;
-    if (sym^.n_sclass = coff_$c_ext) and (sym^.n_scnum <> 0) and
+    if (sym^.n_sclass = coff_$c_ext) and then (sym^.n_scnum <> 0) and then
        (sym^.n_value <> 0) then begin
       n := rws_$alloc_heap(sizeof(objutil_name_t));
       extended_name_to_string(chan, strtab_off, strtab_size, sym^.n_name,
@@ -534,8 +534,8 @@ begin
                       'cannot read header of inlibed file' (0));
     return;
   end;
-  if (objp^.fhdr.kind <> obj_$kind_absolute) and
-     (objp^.fhdr.kind <> obj_$kind_module) and
+  if (objp^.fhdr.kind <> obj_$kind_absolute) and then
+     (objp^.fhdr.kind <> obj_$kind_module) and then
      (objp^.fhdr.kind <> obj_$kind_bkpts) then begin
     inlib_error_proc^(objutil_$warning, 0, name,
                       'file is not an object module' (0));
@@ -626,7 +626,7 @@ begin
                           'cannot read global table' (0));
         return;
       end;
-      if not objp^.sym.hidden and (objp^.sym.section <> 0) then begin
+      if not objp^.sym.hidden and then (objp^.sym.section <> 0) then begin
         name32 := objp^.sym.name;
         n := rws_$alloc_heap(sizeof(objutil_name_t));
         len := 32;
@@ -854,7 +854,7 @@ var
     else
       p := sect_head.next;
     while p <> nil do begin
-      if strl_$eq(p^.name^, p^.len, name, len) and (size <= p^.size) then
+      if strl_$eq(p^.name^, p^.len, name, len) and then (size <= p^.size) then
       begin
         inlib_checklist := true;
         return;

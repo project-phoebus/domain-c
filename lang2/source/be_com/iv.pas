@@ -638,7 +638,7 @@ begin
             r := x;
           iv_neg: begin
             y := x^.left;
-            if (y^.kind = iv_lts) or (y^.kind = iv_operand) then
+            if (y^.kind = iv_lts) or else (y^.kind = iv_operand) then
               r := y
             else if y^.kind = iv_mul then
               if y^.left^.kind = iv_lts then
@@ -653,7 +653,7 @@ begin
       end;
       iv_neg: begin
         y := e^.left;
-        if (y^.kind = iv_lts) or (y^.kind = iv_operand) then
+        if (y^.kind = iv_lts) or else (y^.kind = iv_operand) then
           r := y
         else if y^.kind = iv_mul then
           if y^.left^.kind = iv_lts then
@@ -700,7 +700,7 @@ var
 begin
   r := nil;
   if e <> nil then
-    if (e^.kind = iv_sub) or (e^.kind = iv_add) then
+    if (e^.kind = iv_sub) or else (e^.kind = iv_add) then
       r := e^.left;
   get_canonical_remaining_node := r;
 end;
@@ -890,7 +890,7 @@ end;
 function iv_utils_$expression_is_zero(
     e: iv_expr_ptr_t): boolean; options(val_param); internal;
 begin
-  iv_utils_$expression_is_zero := (e^.kind = iv_value) and (e^.value = 0);
+  iv_utils_$expression_is_zero := (e^.kind = iv_value) and then (e^.value = 0);
 end;
 
 { forward: the canonicalizations call each other. }
@@ -960,7 +960,7 @@ var
   r: boolean;
 begin
   r := false;
-  if (a^.kind = iv_operand) and (b^.kind = iv_operand) then
+  if (a^.kind = iv_operand) and then (b^.kind = iv_operand) then
     if b^.opnd.h.kind = a^.opnd.h.kind then
       if a^.opnd.h.kind in [operand$displacement_arg_block..
                             operand$displacement_XSB_base] then
@@ -1000,7 +1000,7 @@ var
   r, a, b, d, t, t2: iv_expr_ptr_t;
 begin
   r := e;
-  if (e^.kind = iv_add) or (e^.kind = iv_sub) then begin
+  if (e^.kind = iv_add) or else (e^.kind = iv_sub) then begin
     a := e^.left;
     b := e^.right;
     if iv_utils_$expression_is_zero(b) then begin
@@ -1020,24 +1020,24 @@ begin
       r^.right := a;
     end
     else if b^.kind = iv_operand then begin
-      if (r^.kind = iv_sub) and same_base_operand(a, b) then begin
+      if (r^.kind = iv_sub) and then same_base_operand(a, b) then begin
         a := operand_offset_difference(a, b);
         iv_utils_$delete_expression(e);
         r := a;
       end
-      else if (r^.kind = iv_add) and (a^.kind = iv_neg)
-          and same_base_operand(a^.left, b) then begin
+      else if (r^.kind = iv_add) and then (a^.kind = iv_neg)
+          and then same_base_operand(a^.left, b) then begin
         a := operand_offset_difference(b, a^.left);
         iv_utils_$delete_expression(e);
         r := a;
       end
       else begin
         d := nil;
-        if (r^.kind = iv_sub) and (a^.kind = iv_add)
-            and same_base_operand(a^.right, b) then
+        if (r^.kind = iv_sub) and then (a^.kind = iv_add)
+            and then same_base_operand(a^.right, b) then
           d := operand_offset_difference(a^.right, b)
-        else if (r^.kind = iv_add) and (a^.kind = iv_sub)
-            and same_base_operand(b, a^.right) then
+        else if (r^.kind = iv_add) and then (a^.kind = iv_sub)
+            and then same_base_operand(b, a^.right) then
           d := operand_offset_difference(b, a^.right);
         if d <> nil then begin
           free_expression(e);
@@ -1050,10 +1050,10 @@ begin
         end;
       end;
     end
-    else if (b^.kind = iv_mul) and (a^.kind = iv_mul)
-        and (b^.left^.kind <> iv_lts) and (a^.left^.kind <> iv_lts)
-        and (b^.right^.kind = iv_lts) and (a^.right^.kind = iv_lts)
-        and (b^.right^.lts = a^.right^.lts) then begin
+    else if (b^.kind = iv_mul) and then (a^.kind = iv_mul)
+        and then (b^.left^.kind <> iv_lts) and then (a^.left^.kind <> iv_lts)
+        and then (b^.right^.kind = iv_lts) and then (a^.right^.kind = iv_lts)
+        and then (b^.right^.lts = a^.right^.lts) then begin
       r := iv_utils_$create_mul_expression(
           iv_utils_$canonicalize_expression(
               create_add_or_sub_expression(r^.kind = iv_add, a^.left, b^.left)),
@@ -1064,10 +1064,10 @@ begin
       t2 := a;
       free_expression(t2);
     end
-    else if (b^.kind = iv_mul) and (a^.kind = iv_mul)
-        and (b^.left^.kind <> iv_lts) and (a^.left^.kind <> iv_lts)
-        and (a^.right^.kind = iv_value) and (b^.right^.kind = iv_value)
-        and (-a^.right^.value = b^.right^.value) then begin
+    else if (b^.kind = iv_mul) and then (a^.kind = iv_mul)
+        and then (b^.left^.kind <> iv_lts) and then (a^.left^.kind <> iv_lts)
+        and then (a^.right^.kind = iv_value) and then (b^.right^.kind = iv_value)
+        and then (-a^.right^.value = b^.right^.value) then begin
       r := iv_utils_$create_mul_expression(
           iv_utils_$canonicalize_expression(
               create_add_or_sub_expression(r^.kind <> iv_add, a^.left, b^.left)),
@@ -1078,8 +1078,8 @@ begin
       t2 := a;
       free_expression(t2);
     end
-    else if (b^.kind = iv_mul) and (a^.kind = iv_mul)
-        and iv_utils_$compare_expressions(b, a) then
+    else if (b^.kind = iv_mul) and then (a^.kind = iv_mul)
+        and then iv_utils_$compare_expressions(b, a) then
       if r^.kind = iv_sub then begin
         iv_utils_$delete_expression(r);
         r := iv_utils_$create_value_expression(0);
@@ -1548,9 +1548,9 @@ var
   k: integer32;
 begin
   r := false;
-  if (a = nil) and (b = nil) then
+  if (a = nil) and then (b = nil) then
     r := true
-  else if (a <> nil) and (b <> nil) then
+  else if (a <> nil) and then (b <> nil) then
     if a^.kind = b^.kind then
       if iv_nchildren[a^.kind] > 0 then begin
         for k := 1 to iv_nchildren[a^.kind] do
@@ -1697,7 +1697,7 @@ begin
   if e^.rclass <> 0 then
     e := create_transfer_expression(e)
   else begin
-    if (e^.kind = iv_mul) and (t = 1) then
+    if (e^.kind = iv_mul) and then (t = 1) then
       for b := 0 to 31 do
         if lshft(1, b) = e^.right^.value then begin
           e^.kind := iv_shift;
@@ -1721,7 +1721,7 @@ begin
     end;
     for n := 1 to iv_nchildren[e^.kind] do
       e^.child[n] := propagate_down_type(e^.child[n], best);
-    if (e^.kind = iv_mul) and (best = 1) then
+    if (e^.kind = iv_mul) and then (best = 1) then
       for b := 0 to 31 do
         if lshft(1, b) = e^.right^.value then begin
           e^.kind := iv_shift;
@@ -1736,9 +1736,9 @@ begin
           if c^.kind = iv_value then begin
             if not lir_$can_encode_as_immediate_operand(c^.value,
                        iv_opc[1, e^.kind], pos) then
-              if (pos <> 1) and (iv_commuted[e^.kind] <> 0)
-                  and first_operand_can_change(e)
-                  and lir_$can_encode_as_immediate_operand(c^.value,
+              if (pos <> 1) and then (iv_commuted[e^.kind] <> 0)
+                  and then first_operand_can_change(e)
+                  and then lir_$can_encode_as_immediate_operand(c^.value,
                           iv_opc[1, iv_commuted[e^.kind]], 1) then begin
                 x := e^.right;
                 e^.right := e^.left;
@@ -1754,7 +1754,7 @@ begin
                 e^.child[n]^.kind := iv_load;
           end
           else if pos <> 1 then
-            if (iv_commuted[e^.kind] <> 0) and first_operand_can_change(e) then begin
+            if (iv_commuted[e^.kind] <> 0) and then first_operand_can_change(e) then begin
               x := e^.right;
               e^.right := e^.left;
               e^.left := x;
@@ -1772,9 +1772,9 @@ begin
   end;
 1:
   e^.rclass := t;
-  if (e^.kind = iv_value) and (t <> 1) then
+  if (e^.kind = iv_value) and then (t <> 1) then
     e^.kind := iv_load
-  else if (e^.kind = iv_operand) and (t <> 1) then begin
+  else if (e^.kind = iv_operand) and then (t <> 1) then begin
     e^.rclass := 1;
     e := create_move_expression(e);
     e^.rclass := 1;
@@ -1855,7 +1855,7 @@ begin
   if w <> 0 then
     e := propagate_down_type(e, w);
   if force then
-    if (t <> w) or ((e^.kind = iv_mul) and (t = 1)) then
+    if (t <> w) or else ((e^.kind = iv_mul) and then (t = 1)) then
       e := propagate_down_type(e, t);
   elaborate_expression := e;
 end;
@@ -2023,13 +2023,13 @@ begin
       for k := 1 to n do begin
         c := e^.child[k];
         if (iv_opnd_pos[e^.kind, k] <> 1) and not can_encode_as_register(c)
-            and (e^.kind <> iv_shift) then begin
+            and then (e^.kind <> iv_shift) then begin
           c := create_move_expression(c);
           c^.rclass := c^.left^.rclass;
           e^.child[k] := c;
         end
-        else if (iv_opnd_pos[e^.kind, k] = 1) and (e^.kind <> iv_add)
-            and (c^.kind = iv_operand) and (e^.kind <> iv_move) then begin
+        else if (iv_opnd_pos[e^.kind, k] = 1) and then (e^.kind <> iv_add)
+            and then (c^.kind = iv_operand) and then (e^.kind <> iv_move) then begin
           c := create_move_expression(c);
           c^.rclass := c^.left^.rclass;
           e^.child[k] := c;
@@ -2041,10 +2041,10 @@ begin
           b := iv_opnd_pos[e^.kind, 2];
           if can_encode_as_register(e^.child[a]) then begin
             c := e^.child[a];
-            if not ((c^.kind = iv_shift) and (c^.right^.kind = iv_value)
+            if not ((c^.kind = iv_shift) and then (c^.right^.kind = iv_value)
                     and tm_utils_$can_convert_to_ip_reg_operand(opc, 1,
                             c^.right^.value)
-                    and can_encode_as_register(c^.left)) then begin
+                    and then can_encode_as_register(c^.left)) then begin
               c := e^.child[b];
               if c^.kind = iv_shift then
                 if c^.right^.kind = iv_value then
@@ -2634,7 +2634,7 @@ begin
   if head = nil then
     interval_contains_bb := true
   else begin
-    while (bb <> nil) and (bb <> head) do
+    while (bb <> nil) and then (bb <> head) do
       bb := bb^.l70;
     interval_contains_bb := bb <> nil;
   end;
@@ -3005,7 +3005,7 @@ var
 begin
   o := s^.refs;
   while o <> nil do begin
-    if o^.h.read and (o^.h.count = 0) then begin
+    if o^.h.read and then (o^.h.count = 0) then begin
       i := utils_ins_$operands_instruction(o);
       num := o^.h.num;
       res := nil;
@@ -3155,7 +3155,7 @@ begin
         if interval_contains_bb(t^.bb, head) then
           n_in := n_in + 1
         else begin
-          if (n_out = 0) and (t^.l24 <> 0) then
+          if (n_out = 0) and then (t^.l24 <> 0) then
             v := iv_lts_ptr_t(t^.l24)^.ivar
           else if t^.l24 = 0 then
             v := nil
@@ -3236,7 +3236,7 @@ begin
           v := l^.ivar;
       while inp <> nil do begin
         l := iv_lts_ptr_t(inp^.lts^.l24);
-        if (l = nil) or (v <> l^.ivar) or (l^.h.kind = 4) then begin
+        if (l = nil) or else (v <> l^.ivar) or else (l^.h.kind = 4) then begin
           v := nil;
           goto 9;
         end;
@@ -3406,7 +3406,7 @@ begin
   while inp <> nil do begin
     if interval_contains_bb(inp^.lts^.bb, iv_head) then begin
       l := iv_lts_ptr_t(inp^.lts^.l24);
-      if (l = nil) or (l^.ivar <> v) then begin
+      if (l = nil) or else (l^.ivar <> v) then begin
         ok := false;
         goto 1;
       end;
@@ -3643,7 +3643,7 @@ begin
   else begin
     c := bb^.l54;
     r := nil;
-    while (c <> nil) and (r = nil) do begin
+    while (c <> nil) and then (r = nil) do begin
       s := c^.finals;
       while s <> nil do begin
         l := iv_lts_ptr_t(s^.l24);
@@ -3674,7 +3674,7 @@ begin
     if s^.f2.exposed then
       if s^.l44 <> nil then
         s := s^.l44;
-    if (s = nil) or (s^.l24 = 0) then
+    if (s = nil) or else (s^.l24 = 0) then
       bug_check('IV_$FIND_CURRENT_LTS_FOR_IV: No Creation Segment was Found%.');
     r := iv_lts_ptr_t(s^.l24);
   end;
@@ -3692,7 +3692,7 @@ end;
 
 function iv_utils_$compare_address_expressions;
 begin
-  if (a^.kind = iv_value) and (b^.kind = iv_value) then
+  if (a^.kind = iv_value) and then (b^.kind = iv_value) then
     iv_utils_$compare_address_expressions := true
   else begin
     if a^.kind in [iv_add, iv_sub] then
@@ -3787,7 +3787,7 @@ var
   w: iv_var_ptr_t;
   mm, inc, t: iv_expr_ptr_t;
 begin
-  if (v^.f48.kind = kind) and (m^.kind = iv_value) and (m^.value = 1) then
+  if (v^.f48.kind = kind) and then (m^.kind = iv_value) and then (m^.value = 1) then
     w := v
   else begin
     mm := iv_utils_$duplicate_expression(m);
@@ -3936,7 +3936,7 @@ begin
     ixr_$create_induction_lts_from_induction_instantiation(tmp, o);
   end;
   v := il^.ivar;
-  if (m = 1) and (v^.f48.kind = kind) then
+  if (m = 1) and then (v^.f48.kind = kind) then
     r.ivar := v
   else begin
     x := iv_utils_$create_value_expression(m);
@@ -4228,12 +4228,12 @@ begin
   other := ind;
   if not o^.h.intend_to_modify then
     if operand_is_current_induction_expression(o)
-        and operand_is_loop_invariant(base, iv_head) then begin
+        and then operand_is_loop_invariant(base, iv_head) then begin
       ind := o;
       other := base;
     end
     else if operand_is_current_induction_expression(base)
-        and operand_is_loop_invariant(o, iv_head) then begin
+        and then operand_is_loop_invariant(o, iv_head) then begin
       ind := base;
       other := o;
     end;
@@ -4376,10 +4376,10 @@ var
 begin
   m := v^.mult;
   if v^.f48.kind <> 1 then begin
-    if not ((m^.kind = iv_value) and (m^.value = 1)) then
+    if not ((m^.kind = iv_value) and then (m^.value = 1)) then
       c := c + c;
   end
-  else if (m^.kind = iv_value) and ((~(m^.value - 1) & m^.value) = m^.value) then begin
+  else if (m^.kind = iv_value) and then ((~(m^.value - 1) & m^.value) = m^.value) then begin
     if m^.value <= 8 then
       c := 0;
   end
@@ -4530,7 +4530,7 @@ begin
   p := addr(s^.refs);
   while o <> nil do begin
     nxt := o^.link;
-    if ((opnd_bytes_ptr_t(o)^.rrp & 16#2C) <> 0) or (l = nil) then
+    if ((opnd_bytes_ptr_t(o)^.rrp & 16#2C) <> 0) or else (l = nil) then
       p := addr(o^.link)
     else if ixr_$find_current_lts_for_iv(l^.ivar, o) <> l then
       p := addr(o^.link)
@@ -4590,7 +4590,7 @@ begin
     sign := -1;
     x := iv_utils_$duplicate_expression(e^.left);
   end
-  else if (e^.kind = iv_value) and (e^.value < 0) then begin
+  else if (e^.kind = iv_value) and then (e^.value < 0) then begin
     sign := -1;
     x := iv_utils_$create_value_expression(-e^.value);
   end
@@ -4604,14 +4604,14 @@ begin
   end;
   if not after then begin
     while at <> nil do begin
-      if not ((at^.opc = 203) or (at^.opc = 199)) then  { join_bp, label }
+      if not ((at^.opc = 203) or else (at^.opc = 199)) then  { join_bp, label }
         exit;
       at := at^.next;
     end;
   end
   else
     while at^.next <> nil do begin
-      if not ((at^.next^.opc = 203) or (at^.next^.opc = 199)) then
+      if not ((at^.next^.opc = 203) or else (at^.next^.opc = 199)) then
         exit;
       at := at^.next;
     end;
@@ -4619,7 +4619,7 @@ begin
   for k := 1 to i^.h.nopnds do
     i^.opnds[k].h.num := k;
   n := 1;
-  if (i^.opc = 79) or (i^.opc = 81) or (i^.opc = 138) or (i^.opc = 137) then begin
+  if (i^.opc = 79) or else (i^.opc = 81) or else (i^.opc = 138) or else (i^.opc = 137) then begin
     iv_utils_$create_operand_from_expression(addr(i^.opnds[1]), nil, code_bb,
                                              x, rclass);
     n := 2;
@@ -4722,7 +4722,7 @@ begin
       while pl <> nil do begin
         if zero then
           pl^.repl := pl^.sec
-        else if pl^.h.used_known or pl^.h.used_unknown then begin
+        else if pl^.h.used_known or else pl^.h.used_unknown then begin
           q := pl^.sec;
           s := q^.lts;
           d := s^.refs;
@@ -4733,7 +4733,7 @@ begin
           else begin
             at := s^.bb^.first;
             while at <> nil do begin
-              if not ((at^.opc = 199) or (at^.opc = 203)) then  { label, join_bp }
+              if not ((at^.opc = 199) or else (at^.opc = 203)) then  { label, join_bp }
                 exit;
               at := at^.next;
             end;
@@ -4950,14 +4950,14 @@ begin
     ls := last^.lts;
     if last <> l then
       if ls^.f2.exposed then
-        if s^.f2.final and (bb <> prevbb) then
+        if s^.f2.final and then (bb <> prevbb) then
           goto 8;
     if ls^.f2.exposed then begin
       t := utils_$get_exposed_lts(lr, bb, created);
-      if s^.f2.final and (bb <> prevbb) then
+      if s^.f2.final and then (bb <> prevbb) then
         utils_$put_lts_on_final_list(t);
     end
-    else if s^.f2.final and (bb <> prevbb) then
+    else if s^.f2.final and then (bb <> prevbb) then
       t := utils_$get_final_lts(lr, bb, created)
     else
       t := lir_utils_$add_lts_after_lts(t, 36, bb);
@@ -4989,7 +4989,7 @@ begin
       while c^.sec = nil do begin
         a1 := c;
         a0 := c^.next;
-        while (a1^.sec = nil) and (a0 <> nil) do begin
+        while (a1^.sec = nil) and then (a0 <> nil) do begin
           if a0^.lts^.bb <> c^.lts^.bb then
             exit;
           a1 := a0;
@@ -5093,7 +5093,7 @@ begin
         ixt_$clear_primary_used_fields(pv);
         ixt_$mark_primary_used_fields(x);
         ixt_$count_primary_used_fields(pv, nk, nu);
-        if (best = nil) or (bk < nk) or ((bk = nk) and (bu < nu)) then begin
+        if (best = nil) or else (bk < nk) or else ((bk = nk) and then (bu < nu)) then begin
           best := x;
           bk := nk;
           bu := nu;
@@ -5110,7 +5110,7 @@ begin
             ixt_$clear_primary_used_fields(pv);
             ixt_$mark_primary_used_fields(x);
             ixt_$count_primary_used_fields(pv, nk, nu);
-            if (nk > 0) or (nu > 0) then begin
+            if (nk > 0) or else (nu > 0) then begin
               d := iv_utils_$canonicalize_expression(
                        iv_utils_$create_sub_expression(
                            iv_utils_$duplicate_expression(x^.expr),
@@ -5144,7 +5144,7 @@ begin
       ixt_$clear_primary_used_fields(pv);
       ixt_$mark_primary_used_fields(c^.iexprs);
       ixt_$count_primary_used_fields(pv, nk, nu);
-      if (bc = nil) or (bk < nk) or ((bk = nk) and (bu < nu)) then begin
+      if (bc = nil) or else (bk < nk) or else ((bk = nk) and then (bu < nu)) then begin
         bc := c;
         bk := nk;
         bu := nu;
@@ -5179,7 +5179,7 @@ begin
             ixt_$clear_primary_used_fields(pv);
             ixt_$mark_primary_used_fields(c^.iexprs);
             ixt_$count_primary_used_fields(pv, nk, nu);
-            if (nk > 0) or (nu > 0) then begin
+            if (nk > 0) or else (nu > 0) then begin
               d := iv_utils_$canonicalize_expression(
                        iv_utils_$create_sub_expression(
                            iv_utils_$duplicate_expression(c^.iexprs^.expr),
@@ -5415,7 +5415,7 @@ begin
   b := bb;
   i := b^.first;
   while i <> nil do begin
-    if (i^.opc <> 203) and (i^.opc <> 199) then   { join_bp, label }
+    if (i^.opc <> 203) and then (i^.opc <> 199) then   { join_bp, label }
       exit;
     if i^.opc = 203 then
       if i^.h.b2_6 then begin
@@ -5433,7 +5433,7 @@ begin
                 iv_utils_$delete_expression(v^.init);
                 c := b^.l54;
                 f := nil;
-                while (c <> nil) and (f = nil) do begin
+                while (c <> nil) and then (f = nil) do begin
                   f := utils_$find_final_lts(lr, c);
                   c := c^.l54;
                 end;
@@ -5529,7 +5529,7 @@ begin
         while i <> nil do begin
           if instruction_attributes[i^.opc].b6_0 then
             tr_utils_$attempt_copy_elimination(rtn, i)
-          else if (i^.opc = 79) or (i^.opc = 81) then   { add, sub }
+          else if (i^.opc = 79) or else (i^.opc = 81) then   { add, sub }
             discard(tr_utils_$attempt_autoincrement(rtn, i));
           i := i^.next;
         end;

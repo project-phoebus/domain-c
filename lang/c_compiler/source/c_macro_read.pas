@@ -161,7 +161,7 @@ begin
   if len > 0 then begin
     start := 0;
     for i := 1 to len do
-      if (line[i] <> ' ') and (line[i] <> chr(9)) then begin
+      if (line[i] <> ' ') and then (line[i] <> chr(9)) then begin
         start := i;
         exit;
       end;
@@ -345,7 +345,7 @@ begin
     for i := 1 to idlen do
       buf[i] := line[p + i - 1];
     n := idlen;
-    while (p + idlen - 1 = cur_len) and (p > 0) do begin
+    while (p + idlen - 1 = cur_len) and then (p > 0) do begin
       if (kind <> 0) or else not remove_q(tlen, text, qpos, kind) then
         get_par_cooked_line(tlen, text, kind);
       cur_len := tlen;
@@ -356,7 +356,7 @@ begin
         queue^.kind := kind;
         exit;
       end;
-      if (cur_len > 0) and
+      if (cur_len > 0) and then
          (text[1] in ['a'..'z', 'A'..'Z', '0'..'9', '_', '$']) then begin
         t := mu_$alloc_tle;
         str_copy(cur_len, text, t^.text);
@@ -373,7 +373,7 @@ begin
         insert_q(cur_len, text);
       end;
     end;
-    if (first <> nil) and (cur_len >= 0) then begin
+    if (first <> nil) and then (cur_len >= 0) then begin
       t := first;
       while t <> last do begin
         t^.kind := 4;
@@ -406,7 +406,7 @@ function text_identical(
     b: mu_$tle_ptr_t): boolean; options(val_param); internal;
 begin
   text_identical := false;
-  while (a <> nil) and (b <> nil) do begin
+  while (a <> nil) and then (b <> nil) do begin
     if not str_eql(a^.len, a^.text, b^.len, b^.text) then
       return;
     a := a^.next;
@@ -464,7 +464,7 @@ procedure append_actual(
 var
   p: mu_$tle_ptr_t;
 begin
-  if (nactuals > 0) and (nactuals <= 64) then begin
+  if (nactuals > 0) and then (nactuals <= 64) then begin
     p := mu_$alloc_tle;
     if len <> 0 then
       str_copy(len, text, p^.text);
@@ -541,12 +541,12 @@ begin
     in_dq := false;
     escaped := false;
     repeat
-      if not in_dq and not in_sq then
+      if not in_dq and then not in_sq then
         repeat
           pos := 0;
           for i := 1 to tlen do
             if not ((text[i] = ' ') or (text[i] = chr(10))) then
-              if first and (text[i] = '(') then
+              if first and then (text[i] = '(') then
                 first := false
               else begin
                 pos := i;
@@ -569,7 +569,7 @@ begin
       if first then begin
         nactuals := -1;
         pos := 0;
-        if (tlen > 0) and (text[1] in ['a'..'z', 'A'..'Z', '_', '$']) then
+        if (tlen > 0) and then (text[1] in ['a'..'z', 'A'..'Z', '_', '$']) then
           begin
           str_slide(tlen, text, 1, 2);
           text[1] := ' ';
@@ -708,7 +708,7 @@ begin
         len := len + 1;
         line[len] := chr(10);
       end;
-    until force or (len > 1);
+    until force or else (len > 1);
     lex_files[lex_depth].continued := line[len] <> chr(10);
     star_at := 0;
     hash_at := -5;
@@ -750,7 +750,7 @@ begin
               state := 6;
             end;
           end;
-          if (c <> ' ') and (c <> '/') and (c <> chr(9)) and
+          if (c <> ' ') and then (c <> '/') and then (c <> chr(9)) and then
              (c <> chr(10)) then
             last := i;
         end;
@@ -766,7 +766,7 @@ begin
             state := 2;
           end
           else if c <> '/' then begin
-            if (c = ' ') or (c = chr(9)) or (c = chr(10)) then
+            if (c = ' ') or else (c = chr(9)) or else (c = chr(10)) then
               last := i - 1
             else
               last := i;
@@ -811,7 +811,7 @@ begin
                 line[i] := mark;
             state := 5;
           end
-          else if (c = quote) or (c = chr(10)) then
+          else if (c = quote) or else (c = chr(10)) then
             state := 0;
           last := i;
         end;
@@ -832,7 +832,7 @@ begin
             state := 0;
         end;
       end;
-      if (c = '#') and (hash_at = -5) then begin
+      if (c = '#') and then (hash_at = -5) then begin
         if last = 0 then
           hash_at := i
         else
@@ -855,7 +855,7 @@ begin
       len := 1;
       line[1] := chr(10);
     end;
-  until force or (len <> 1);
+  until force or else (len <> 1);
 done:
   in_comment := lex_files[lex_depth].in_comment;
 end;
@@ -1050,7 +1050,7 @@ restart:
         tail := t;
         str_copy(len, line, t^.text);
         t^.len := len;
-        if not in_comment and (line[len] = chr(10)) then begin
+        if not in_comment and then (line[len] = chr(10)) then begin
           t^.len := t^.len - 1;
           exit;
         end;
@@ -1071,7 +1071,7 @@ restart:
         error1(197, lex_line, idntk(id_ob, name, n));
       b := body;
       no_params := true;
-      if (b^.len > 0) and (b^.text[1] = '(') then begin
+      if (b^.len > 0) and then (b^.text[1] = '(') then begin
         close := 0;
         for i := 2 to b^.len do begin
           if b^.text[i] = ')' then begin
@@ -1101,7 +1101,7 @@ restart:
       blanks := 0;
       for i := close + 1 to b^.len do begin
         c := b^.text[i];
-        if (c = ' ') or (c = chr(9)) then
+        if (c = ' ') or else (c = chr(9)) then
           blanks := blanks + 1
         else begin
           if blanks > 1 then
@@ -1109,7 +1109,7 @@ restart:
           exit;
         end;
       end;
-      if (close <> 0) or (blanks <> 0) then
+      if (close <> 0) or else (blanks <> 0) then
         str_slide(b^.len, b^.text, close + blanks + 1, 1);
       if not no_params and then (formals_len <> 0) then begin
         if not process_formals(body) then begin
@@ -1230,7 +1230,7 @@ begin
     mr_$get_expanded_line(len, line, kind);
     if len < 0 then
       return;
-    if (kind = 0) or (kind = 3) then begin
+    if (kind = 0) or else (kind = 3) then begin
       mr_$get_q_only := true;
       return;
     end;
@@ -1405,8 +1405,8 @@ begin
     goto done;
   if kind = 5 then
     pos := qpos
-  else if (kind <> 0) and (kind <> 3) then begin
-    if (line[len] <> chr(10)) and (len < 512) then begin
+  else if (kind <> 0) and then (kind <> 3) then begin
+    if (line[len] <> chr(10)) and then (len < 512) then begin
       len := len + 1;
       line[len] := chr(10);
     end;
@@ -1660,24 +1660,24 @@ begin
       else if open <> chr(0) then begin
         if c = open then
           if (open = '>') or else
-             (not escaped and ((open = '"') or (open = ''''))) then begin
+             (not escaped and then ((open = '"') or else (open = ''''))) then begin
             open := chr(0);
             can_start := true;
           end;
       end
       else if ((c = '/') and in_comment) and then (line[i - 1] = '*') then
         in_comment := false
-      else if not in_comment and
+      else if not in_comment and then
               ((not escaped and quotes) and then
-               ((c = '"') or (c = ''''))) then
+               ((c = '"') or else (c = ''''))) then
         open := c
-      else if not in_comment and angle_ok and (c = '<') then
+      else if not in_comment and then angle_ok and then (c = '<') then
         open := '>'
       else if (c = '/') and then (line[i + 1] = '*') then
         in_comment := true
       else if not escaped then
         if (c in ['a'..'z', 'A'..'Z', '_', '$']) or else
-           (continuing and (c in ['0'..'9'])) then begin
+           (continuing and then (c in ['0'..'9'])) then begin
           if can_start then begin
             found := i;
             exit;
@@ -1743,7 +1743,7 @@ begin
   end
   else begin
     mr_$check_define := mu_$lookup_name(len, name, m);
-    if (n = 1) and (s[1] = chr(10)) then
+    if (n = 1) and then (s[1] = chr(10)) then
       n := 0;
   end;
 end;

@@ -161,7 +161,7 @@ begin
     small := true;
     pool := 3;
   end
-  else if (kind = 32) or (kind = 33) then begin
+  else if (kind = 32) or else (kind = 33) then begin
     size := 16;
     small := true;
     pool := 3;

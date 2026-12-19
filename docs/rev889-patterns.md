@@ -1482,7 +1482,20 @@ cc.m68k unless marked.
     `tst.l (64,A0); beq; tst.b (74,A0); bpl' (0x0FE1C0), `tst.b
     (74,A2); bmi; tst.b (75,A2); bpl' (reg_save's
     registers_preserved_by_statement 0x0ED236).  dpc compiles both as
-    the image does.
+    the image does.  The rule holds for every condition, comparisons
+    included: a plain `(a = 0) and (b = 0)' is `seq; seq; and.b; bpl'
+    (oli's can_join, cc.a88k 0x259B92), and `(t^.op = f_div_top) or
+    (t^.op = f_mul_top)' the same beside an `or else' of two kinds that
+    jumps (opt_general's is_scale_candidate, cc.m68k 0x0D6412,
+    0x0D6446).  So a condition that branches at each test is written
+    `and then' or `or else', most of them in both programs: 6,300 of
+    the 7,300 in the units outside the generated ISC, each decided by
+    comparing the code both ways (2026-12-19).  Whole chains of
+    comparisons: 593 operators in the images, 5,067 of ours before.
+    dpc's `--program-forms', which jumps for a plain `and' of
+    comparisons, is not Rev 8.89's rule.  `and then' binds looser than
+    `or', `or else' looser still: `(a and then b) or c' needs its
+    parentheses.
 205. **A byte boolean read as such.**  A label's booleans (+74..+77)
     are tested `tst.b; bmi/bpl' (cg_addr's address 0x0F21A4, celpkg's
     getlabcell 0x0B64EC), moved as a function's result (`move.b

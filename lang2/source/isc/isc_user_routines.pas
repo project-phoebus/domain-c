@@ -416,26 +416,26 @@ begin
   end
   else begin
     is_cand := false;
-    if cand or (vat = 5) then
+    if cand or else (vat = 5) then
       is_cand := true
     else if not b34 then begin
-      big_struct := (typ^.base^.kind = record_type) and typ^.base^.ty_f35.b7;
+      big_struct := (typ^.base^.kind = record_type) and then typ^.base^.ty_f35.b7;
       is_struct := (vat in [1, 7]) and ((typ^.base^.kind = array_type)
                                         or big_struct);
       if (vat in [2, 6])
-         or ((vat in [1, 7])
-             and (isc_node_ptr_t(il_180)^.kind = program_blk)) then
-        if not big_struct and not is_struct and not b38 then
-          if (((attr & 16#4000) <> 0) or (cargs_$options.db <> 3))
-             and (cargs_$options.db <> 3) then
+         or else ((vat in [1, 7])
+             and then (isc_node_ptr_t(il_180)^.kind = program_blk)) then
+        if not big_struct and then not is_struct and then not b38 then
+          if (((attr & 16#4000) <> 0) or else (cargs_$options.db <> 3))
+             and then (cargs_$options.db <> 3) then
             if bits > 0 then
               if (bits <= 32)
-                 or (isc_user_routines_358 and (typ^.base^.kind = real_type)
-                     and ((bits = 64) or (bits = 128))) then
+                 or else (isc_user_routines_358 and then (typ^.base^.kind = real_type)
+                     and then ((bits = 64) or else (bits = 128))) then
                 if (typ^.base^.kind <> file_type)
-                    and (typ^.base^.kind <> char_array_type) then
+                    and then (typ^.base^.kind <> char_array_type) then
                   if ((attr & 16#10400041) = 0)
-                     or (b40 and ((attr & 16#10400040) = 0)) then
+                     or else (b40 and then ((attr & 16#10400040) = 0)) then
                     if not ((((attr & 16#40) <> 0) or (2 in cargs_$options.flags_286))
                             and (vat in [1, 7])) then
                       is_cand := true;
@@ -453,7 +453,7 @@ begin
       sol := nil
     else begin
       if b36 then begin
-        if (vat = 5) or (typ^.base^.kind <> real_type) then
+        if (vat = 5) or else (typ^.base^.kind <> real_type) then
           sol := local_create_soln_for_ip_reg(isc_user_routines_20c)
         else if bits = 32 then
           sol := local_create_soln_for_fp_reg(isc_user_routines_20c)
@@ -491,7 +491,7 @@ begin
       if (attr & 16#800) <> 0 then
         lr^.rrp := lr^.rrp + [rrp$unique_value];
       sol^.live_range := lr;
-      if (vat <> 5) and (cls in [6, 13]) then begin
+      if (vat <> 5) and then (cls in [6, 13]) then begin
         case sol^.kind of
           solution$fp_reg_pair: lr2 := lir_$new_live_range_fp_reg;
           solution$fp_reg_quad: lr2 := lir_$new_live_range_fp_reg_pair;
@@ -560,12 +560,12 @@ begin
     bits := 129;
     if not sym^.fs_f10.b7 then
       if ((sym^.fs_f44.kind = 3) and (sym^.fs_l32 = 0))
-         or ((sym^.fs_f44.kind = 1) and (sym^.fs_l40 <> 0)) then
+         or else ((sym^.fs_f44.kind = 1) and then (sym^.fs_l40 <> 0)) then
         bits := sz_fsym(il_$node_ptr_t(sym)) * 8;
-    if (sym^.fs_f44.kind = 3) and (sym^.fs_f10.cls = 7) then
+    if (sym^.fs_f44.kind = 3) and then (sym^.fs_f10.cls = 7) then
       addr_taken := true;
     aliased := false;
-    if (sym^.fs_f44.kind in [1, 3]) and (sym^.fs_l28 <> 0) then
+    if (sym^.fs_f44.kind in [1, 3]) and then (sym^.fs_l28 <> 0) then
       aliased := true;
     sym^.fs_attr := local_initialize_symbol(attr, 0, sym^.fs_disp,
         addr(ur_fortran_type), bits, sym^.fs_f10.sto, sym^.fs_f10.cls,
@@ -597,12 +597,12 @@ begin
   if (attr & 16#02000000) = 0 then begin
     addr_taken := false;
     type_exp(sym, addr(t));
-    if (sym^.vn_type^.kind = param_name) and (sym^.vn_type^.vn_align = 2) then
+    if (sym^.vn_type^.kind = param_name) and then (sym^.vn_type^.vn_align = 2) then
       param := true
     else
       param := false;
     if sym^.vn_p4 <> nil then
-      if (sym^.vn_p4^.kind = addr_con) and ((sym^.vn_attr & 16#100) = 0) then
+      if (sym^.vn_p4^.kind = addr_con) and then ((sym^.vn_attr & 16#100) = 0) then
         cand := true;
     sym^.vn_attr := local_initialize_symbol(attr, sym^.vn_l40, sym^.vn_reg,
         addr(t), sym^.vn_bits, sym^.vn_vat, 0, cand, addr_taken, b36,
@@ -801,7 +801,7 @@ begin
           write('.');
           writeln;
         end;
-        if (n^.as_op = sub_from_aop) or (n^.as_op = add_to_aop) then begin
+        if (n^.as_op = sub_from_aop) or else (n^.as_op = add_to_aop) then begin
           if il_node_has_integer_value(n^.as_rhs) then begin
             v := il_node_to_integer_value(n^.as_rhs);
             a := number_of_rightmost_zeroes(v);
@@ -945,8 +945,8 @@ begin
           a := 2
         else begin
           if ((il^.vn_attr & 16#10000000) <> 0)
-             or (((il^.vn_attr & 16#400) = 0) and (il^.vn_vat = 2)
-                 and ((il^.vn_attr & 16#04000000) = 0)) then
+             or else (((il^.vn_attr & 16#400) = 0) and then (il^.vn_vat = 2)
+                 and then ((il^.vn_attr & 16#04000000) = 0)) then
             if il^.vn_bits <= 16 then
               il^.vn_align := 1
             else if il^.vn_bits <= 32 then
@@ -1091,7 +1091,7 @@ end;
 
 function make_bit_mask_2;
 begin
-  if is_in_range(msb, 0, 31) and is_in_range(lsb, 0, 31) and (msb >= lsb) then
+  if is_in_range(msb, 0, 31) and is_in_range(lsb, 0, 31) and then (msb >= lsb) then
     make_bit_mask_2 := make_bit_mask_1(msb - lsb + 1, lsb)
   else begin
     if isc_user_routines_356 or isc_user_routines_354 then begin
@@ -1173,7 +1173,7 @@ var
   n: integer;
 begin
   n := 0;
-  while odd(trusted) and not odd(known) do begin
+  while odd(trusted) and then not odd(known) do begin
     n := n + 1;
     trusted := rshft(trusted, 1);
     known := rshft(known, 1);
@@ -1337,7 +1337,7 @@ function il_node_has_float_value;
 begin
   if node = nil then
     il_node_has_float_value := false
-  else if (node^.kind = real_ob) or (node^.kind = dpreal_ob) then
+  else if (node^.kind = real_ob) or else (node^.kind = dpreal_ob) then
     il_node_has_float_value := true
   else
     il_node_has_float_value := false;
@@ -1425,9 +1425,9 @@ var
   r: integer;
 begin
   r := 3;
-  if s1^.f76.physical_register and s1^.f76.physical_register_from_function_call then
+  if s1^.f76.physical_register and then s1^.f76.physical_register_from_function_call then
     r := 2;
-  if s2^.f76.physical_register and s2^.f76.physical_register_from_function_call then
+  if s2^.f76.physical_register and then s2^.f76.physical_register_from_function_call then
     r := r - 2;
   legal_evaluation_orders := r;
 end;
@@ -1455,7 +1455,7 @@ begin
     else
       r := 0;
   end
-  else if ((legal & 1) <> 0) and ((legal & 2) <> 0) then begin
+  else if ((legal & 1) <> 0) and then ((legal & 2) <> 0) then begin
     if n2 > n1 then
       r := 2
     else
@@ -1466,7 +1466,7 @@ begin
   else
     r := 0;
   if r = 0 then
-    if isc_user_routines_356 or isc_user_routines_354 then begin
+    if isc_user_routines_356 or else isc_user_routines_354 then begin
       write('ISC: evaluation_order_function: result = eval_none.');
       writeln;
     end;
@@ -1489,27 +1489,27 @@ var
 begin
   r := false;
   if (a^.ip_reg_max = b^.ip_reg_max)
-     and (a^.ip_reg_result = b^.ip_reg_result)
-     and (a^.fp_reg_max = b^.fp_reg_max)
-     and (a^.fp_reg_result = b^.fp_reg_result)
-     and (a^.fp_reg_pair_max = b^.fp_reg_pair_max)
-     and (a^.fp_reg_pair_result = b^.fp_reg_pair_result)
-     and (a^.code_bytes = b^.code_bytes)
-     and (a^.memory_references = b^.memory_references)
-     and (a^.delay = b^.delay)
-     and (a^.f76.is_destroyable = b^.f76.is_destroyable)
-     and (a^.f76.physical_register = b^.f76.physical_register)
-     and (a^.f76.uses_the_displacement = b^.f76.uses_the_displacement)
-     and (a^.f76.uses_the_index_register = b^.f76.uses_the_index_register)
-     and (a^.bits_trusted = b^.bits_trusted) then
+     and then (a^.ip_reg_result = b^.ip_reg_result)
+     and then (a^.fp_reg_max = b^.fp_reg_max)
+     and then (a^.fp_reg_result = b^.fp_reg_result)
+     and then (a^.fp_reg_pair_max = b^.fp_reg_pair_max)
+     and then (a^.fp_reg_pair_result = b^.fp_reg_pair_result)
+     and then (a^.code_bytes = b^.code_bytes)
+     and then (a^.memory_references = b^.memory_references)
+     and then (a^.delay = b^.delay)
+     and then (a^.f76.is_destroyable = b^.f76.is_destroyable)
+     and then (a^.f76.physical_register = b^.f76.physical_register)
+     and then (a^.f76.uses_the_displacement = b^.f76.uses_the_displacement)
+     and then (a^.f76.uses_the_index_register = b^.f76.uses_the_index_register)
+     and then (a^.bits_trusted = b^.bits_trusted) then
     r := true;
   if (a^.kind = solution$ip_reg_field) and r then
-    if (a^.f76.field_requires_sign_extend <> b^.f76.field_requires_sign_extend) or (a^.f76.bit_position_of_lsb <> b^.f76.bit_position_of_lsb)
-       or (a^.f76.field_precision <> b^.f76.field_precision) then
+    if (a^.f76.field_requires_sign_extend <> b^.f76.field_requires_sign_extend) or else (a^.f76.bit_position_of_lsb <> b^.f76.bit_position_of_lsb)
+       or else (a^.f76.field_precision <> b^.f76.field_precision) then
       r := false;
   if (a^.kind = solution$processor_reg) and r then
     if ((a^.bits_trusted & 3) <> (b^.bits_trusted & 3))
-       or ((a^.bits_known & 3) <> (b^.bits_known & 3)) then
+       or else ((a^.bits_known & 3) <> (b^.bits_known & 3)) then
       r := false;
   similar_solutions := r;
 end;
@@ -1530,31 +1530,31 @@ var
 begin
   r := false;
   if (a^.delay <= b^.delay)
-     and (a^.memory_references <= b^.memory_references)
-     and (a^.code_bytes <= b^.code_bytes)
-     and (a^.fp_reg_pair_result <= b^.fp_reg_pair_result)
-     and (a^.fp_reg_pair_max <= b^.fp_reg_pair_max)
-     and (a^.fp_reg_result <= b^.fp_reg_result)
-     and (a^.fp_reg_max <= b^.fp_reg_max)
-     and (a^.ip_reg_max <= b^.ip_reg_max)
-     and (a^.ip_reg_result <= b^.ip_reg_result) then
+     and then (a^.memory_references <= b^.memory_references)
+     and then (a^.code_bytes <= b^.code_bytes)
+     and then (a^.fp_reg_pair_result <= b^.fp_reg_pair_result)
+     and then (a^.fp_reg_pair_max <= b^.fp_reg_pair_max)
+     and then (a^.fp_reg_result <= b^.fp_reg_result)
+     and then (a^.fp_reg_max <= b^.fp_reg_max)
+     and then (a^.ip_reg_max <= b^.ip_reg_max)
+     and then (a^.ip_reg_result <= b^.ip_reg_result) then
     r := true;
   if not a^.f76.is_destroyable and r then
     if b^.f76.is_destroyable then
       r := false;
   if r then
     if (a^.bits_trusted <> b^.bits_trusted)
-       or (a^.f76.uses_the_index_register <> b^.f76.uses_the_index_register)
-       or (a^.f76.physical_register <> b^.f76.physical_register)
-       or (a^.f76.uses_the_displacement <> b^.f76.uses_the_displacement) then
+       or else (a^.f76.uses_the_index_register <> b^.f76.uses_the_index_register)
+       or else (a^.f76.physical_register <> b^.f76.physical_register)
+       or else (a^.f76.uses_the_displacement <> b^.f76.uses_the_displacement) then
       r := false;
   if (a^.kind = solution$ip_reg_field) and r then
-    if (a^.f76.field_requires_sign_extend <> b^.f76.field_requires_sign_extend) or (a^.f76.bit_position_of_lsb <> b^.f76.bit_position_of_lsb)
-       or (a^.f76.field_precision <> b^.f76.field_precision) then
+    if (a^.f76.field_requires_sign_extend <> b^.f76.field_requires_sign_extend) or else (a^.f76.bit_position_of_lsb <> b^.f76.bit_position_of_lsb)
+       or else (a^.f76.field_precision <> b^.f76.field_precision) then
       r := false;
   if (a^.kind = solution$processor_reg) and r then
     if ((a^.bits_trusted & 3) <> (b^.bits_trusted & 3))
-       or ((a^.bits_known & 3) <> (b^.bits_known & 3)) then
+       or else ((a^.bits_known & 3) <> (b^.bits_known & 3)) then
       r := false;
   clearly_dominates := r;
 end;
@@ -1581,10 +1581,10 @@ begin
   c := list^.first;
   while c <> nil do begin
     s := c^.sol;
-    if (s^.kind <> solution$flow) and (s^.kind <> solution$proper_subtree) then begin
+    if (s^.kind <> solution$flow) and then (s^.kind <> solution$proper_subtree) then begin
       cost := s^.code_bytes + s^.delay;
-      if (best = nil) or (cost < best_cost)
-         or ((cost = best_cost) and (s^.memory_references < best^.memory_references)) then begin
+      if (best = nil) or else (cost < best_cost)
+         or else ((cost = best_cost) and then (s^.memory_references < best^.memory_references)) then begin
         best := s;
         best_cost := cost;
       end;
@@ -1829,14 +1829,14 @@ var
   hi: integer32;
   r: boolean;
 begin
-  if (((s2^.bits_trusted + 1) & 16#FF) = 0) and (size = 1)
-     and (((s1^.bits_trusted + 1) & 16#FF) = 0) then begin
+  if (((s2^.bits_trusted + 1) & 16#FF) = 0) and then (size = 1)
+     and then (((s1^.bits_trusted + 1) & 16#FF) = 0) then begin
     lo := s1^.bits_known & 16#FF;
     hi := s2^.bits_known & 16#FF;
     r := (lo >= 0) and (lo <= hi);
   end
-  else if (((s2^.bits_trusted + 1) & 16#FFFF) = 0) and (size = 2)
-          and (((s1^.bits_trusted + 1) & 16#FFFF) = 0) then begin
+  else if (((s2^.bits_trusted + 1) & 16#FFFF) = 0) and then (size = 2)
+          and then (((s1^.bits_trusted + 1) & 16#FFFF) = 0) then begin
     lo := arshft(lshft(s1^.bits_known, 16), 16);
     hi := arshft(lshft(s2^.bits_known, 16), 16);
     if hi < 0 then
@@ -1844,8 +1844,8 @@ begin
     else
       r := (lo >= 0) and (lo <= hi);
   end
-  else if (s2^.bits_trusted + 1 = 0) and (size = 4)
-          and (s1^.bits_trusted + 1 = 0) then begin
+  else if (s2^.bits_trusted + 1 = 0) and then (size = 4)
+          and then (s1^.bits_trusted + 1 = 0) then begin
     lo := s1^.bits_known;
     hi := s2^.bits_known;
     if hi < 0 then
@@ -1948,7 +1948,7 @@ var
   r: solution$set_t;
 begin
   r := [];
-  if (node^.kind = tree_node) and (node^.tr_op in [add_top, sub_top, neg_top, not_top, and_top, or_top,
+  if (node^.kind = tree_node) and then (node^.tr_op in [add_top, sub_top, neg_top, not_top, and_top, or_top,
       eor_top]) then begin
     if not (solution$ip_reg in permissible) then
       r := [solution$ip_reg];
@@ -2461,11 +2461,11 @@ begin
   if n = 1 then
     compute_number_loaded_bytes := 1
   else begin
-    if ((known & 7) = 0) and ((trusted & 7) = 7) then
+    if ((known & 7) = 0) and then ((trusted & 7) = 7) then
       a := 3
-    else if ((known & 3) = 0) and ((trusted & 3) = 3) then
+    else if ((known & 3) = 0) and then ((trusted & 3) = 3) then
       a := 2
-    else if not odd(known) and odd(trusted) then
+    else if not odd(known) and then odd(trusted) then
       a := 1
     else
       a := 0;
@@ -2652,7 +2652,7 @@ begin
     isc_$initialize_symbol(s);
     h := s^.fs_home;
   end
-  else if (s^.kind = cse_parent_ob) or (s^.kind = cse_use_ob) then begin
+  else if (s^.kind = cse_parent_ob) or else (s^.kind = cse_use_ob) then begin
     if s^.kind = cse_use_ob then
       s := map_cse_use_ob_to_cse_parent_ob(s);
     h := s^.cp_chosen_solution;
@@ -2687,7 +2687,7 @@ begin
   s := sym;
   if s^.kind = cse_use_ob then
     s := map_cse_use_ob_to_cse_parent_ob(s);
-  if (s^.kind = cse_parent_ob) and (s^.cp_chosen_solution = nil) then begin
+  if (s^.kind = cse_parent_ob) and then (s^.cp_chosen_solution = nil) then begin
     isc_$get_memory_home := make_expression_temporary(kind, b);
     return;
   end;
@@ -2700,8 +2700,8 @@ begin
     end;
     isc_$get_memory_home := lr^.memory_home;
   end
-  else if ((s^.kind = var_name) or (s^.kind = fortran_symbol)) and (bits >= 32)
-          and not (phase_proc_reg in getphase(s)) then
+  else if ((s^.kind = var_name) or else (s^.kind = fortran_symbol)) and then (bits >= 32)
+          and then not (phase_proc_reg in getphase(s)) then
     isc_$get_memory_home := s
   else
     isc_$get_memory_home := nil;
@@ -2829,8 +2829,8 @@ var
   h: isc_solution_ptr_t;
   lr: lr_ptr_t;
 begin
-  if (node^.kind = fortran_symbol) or (node^.kind = cse_use_ob)
-      or (node^.kind = cse_parent_ob) then begin
+  if (node^.kind = fortran_symbol) or else (node^.kind = cse_use_ob)
+      or else (node^.kind = cse_parent_ob) then begin
     h := isc_solution_ptr_t(isc_$get_home_solution(node));
     lr := h^.live_range_of_imaginary_part;
     if lr = nil then begin
@@ -3035,8 +3035,8 @@ end;
 
 function possibly_make_expression_temporary;
 begin
-  if ((tkind = 122) and (bits > 32)) or (skind = 12) or (skind = 11)
-     or (skind = 8) then
+  if ((tkind = 122) and (bits > 32)) or else (skind = 12) or else (skind = 11)
+     or else (skind = 8) then
     possibly_make_expression_temporary := make_expression_temporary(tkind, bits)
   else
     possibly_make_expression_temporary := nil;
@@ -3068,7 +3068,7 @@ begin
       verify_bits := ((expected = 0) and ((known & m) = 0))
                      or ((expected = 1) and ((known & m) = m));
   end
-  else if (width = 0) or (position < 0) then begin
+  else if (width = 0) or else (position < 0) then begin
     if isc_user_routines_356 or isc_user_routines_354 then begin
       write('ISC: verify_bits: field_width = ');
       write(width:1);
@@ -3123,12 +3123,12 @@ begin
       r := false;
       for i := 1 to width do begin
         b := lshft(1, i + position - 1) & 16#FFFF;
-        if ((b & trusted) <> 0) and ((b & known) = expected) then
+        if ((b & trusted) <> 0) and then ((b & known) = expected) then
           r := true;
       end;
     end;
   end
-  else if (width = 0) or (position < 0) then begin
+  else if (width = 0) or else (position < 0) then begin
     if isc_user_routines_356 or isc_user_routines_354 then begin
       write('ISC: verify_any_bits: field_width = ');
       write(width:1);
@@ -3203,7 +3203,7 @@ begin
       done := false;
       if n = nil then
         done := true
-      else if not ((n^.kind = function_blk) and (n^.bk_f294.slevel > 0)) then
+      else if not ((n^.kind = function_blk) and then (n^.bk_f294.slevel > 0)) then
         if n^.kind <> entry_blk then
           done := true
         else if n^.xp[24] = sym then begin
@@ -3311,7 +3311,7 @@ begin
       end;
     otherwise a := 4;
   end;
-  if (a <> 2) and (a <> 1) and (a <> 3) then
+  if (a <> 2) and then (a <> 1) and then (a <> 3) then
     if isc_user_routines_356 or isc_user_routines_354 then begin
       write('ISC: arithmetic_from_il_node: il node kind ');
       write(n^.kind:1);
@@ -3368,7 +3368,7 @@ begin
       else
         p := n^.vn_bits;
     fortran_symbol:
-      if (n^.fs_f10.cls = 7) and n^.fs_f10.b7 then
+      if (n^.fs_f10.cls = 7) and then n^.fs_f10.b7 then
         p := -1
       else
         p := sz_fsym(il_$node_ptr_t(n)) * 8;
@@ -3817,7 +3817,7 @@ function expression_has_side_effects;
 var
   r: boolean;
 begin
-  if (node^.kind = disp_node) or (node^.kind = sym_disp_node)
+  if (node^.kind = disp_node) or else (node^.kind = sym_disp_node)
       or (node^.kind = ptr_node) then
     r := expression_has_side_effects(node^.xp[6])
   else if node^.kind = dindex_node then begin
@@ -3863,8 +3863,8 @@ begin
       if p <= 0 then
         p := 32
       else if p > 32 then
-        if not (((a = arith_real) and ((p = 64) or (p = 128)))
-                or (a = arith_address)) then
+        if not (((a = arith_real) and then ((p = 64) or else (p = 128)))
+                or else (a = arith_address)) then
           p := 32;
       inh := new_inherited_attributes(isc_heap, c);
       inh^.exception_frame := eval^.xp[3];
@@ -3876,7 +3876,7 @@ begin
       inh^.pos.stmt_number := rshft(eval^.st_l42 & 16#FFFF00, 8);
       isc_$process_statement(c, inh);
     end
-    else if isc_user_routines_356 or isc_user_routines_354 then begin
+    else if isc_user_routines_356 or else isc_user_routines_354 then begin
       write('ISC: process_eval_node: source line ');
       write(eval^.xw[10]:1);
       write(', child #');
@@ -4458,16 +4458,16 @@ begin
     write('AP');
   end
   else if (solution_ptr_t(sol) = isc_user_routines_338)
-          or (sol^.live_range = isc_solution_ptr_t(isc_user_routines_338)^.live_range) then begin
+          or else (sol^.live_range = isc_solution_ptr_t(isc_user_routines_338)^.live_range) then begin
     write('DB');
   end
   else if (solution_ptr_t(sol) = isc_user_routines_334)
-          or (sol^.live_range = isc_solution_ptr_t(isc_user_routines_334)^.live_range) then begin
+          or else (sol^.live_range = isc_solution_ptr_t(isc_user_routines_334)^.live_range) then begin
     write('LB');
   end
   else if (solution_ptr_t(sol) = isc_user_routines_340)
-          or ((sol^.f76.physical_register_number = isc_solution_ptr_t(isc_user_routines_340)^.f76.physical_register_number)
-              and (sol^.kind = solution$ip_reg) and sol^.f76.physical_register) then begin
+          or else ((sol^.f76.physical_register_number = isc_solution_ptr_t(isc_user_routines_340)^.f76.physical_register_number)
+              and then (sol^.kind = solution$ip_reg) and then sol^.f76.physical_register) then begin
     write('SF');
   end
   else
@@ -4493,7 +4493,7 @@ begin
       solution$fp_reg: begin
         r := -1;
         for i := 0 to 63 do
-          if sol^.f76.physical_register and (sol^.f76.physical_register_number = i) then
+          if sol^.f76.physical_register and then (sol^.f76.physical_register_number = i) then
             r := i;
         if r <> -1 then begin
           write('S');
@@ -4520,7 +4520,7 @@ begin
       solution$fp_reg_pair_high, solution$fp_reg_pair_low, solution$fp_reg_pair: begin
         r := -1;
         for i := 0 to 63 do
-          if sol^.f76.physical_register and (sol^.f76.physical_register_number = i) then
+          if sol^.f76.physical_register and then (sol^.f76.physical_register_number = i) then
             r := i;
         if r <> -1 then begin
           write('D');
@@ -4559,7 +4559,7 @@ begin
       solution$ip_reg, solution$ip_reg_field, solution$ip_reg_scaled: begin
         r := -1;
         for i := 0 to 31 do
-          if sol^.f76.physical_register and (sol^.f76.physical_register_number = i) then
+          if sol^.f76.physical_register and then (sol^.f76.physical_register_number = i) then
             r := i;
         if r <> -1 then begin
           write('R');
@@ -4572,7 +4572,7 @@ begin
             write(' << ');
             write(sol^.f76.scale:1);
           end;
-          if (isc_user_routines_352 = 1) and (r = 30) then begin
+          if (isc_user_routines_352 = 1) and then (r = 30) then begin
             write(' == PC');
           end;
         end

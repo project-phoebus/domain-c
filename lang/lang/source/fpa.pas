@@ -173,7 +173,7 @@ begin
   fpa_reg.f2 := a.f2;
   fpa_reg.f3 := b.f2;
   fpa_reg.f6 := f6;
-  if (op = 462) or (op = 461) or (op = 501) or (op = 500) or (op = 464) or
+  if (op = 462) or else (op = 461) or else (op = 501) or else (op = 500) or else (op = 464) or else
      (op = 463) then begin
     y := rb_fpreg(a.f2) + fpa_ops[op];
     fpa_reg.y := ra_fpreg(b.f2) + y;
@@ -186,7 +186,7 @@ begin
     emit(eop, size, fpa_dreg, fpa_reg, 0)
   else
     emit(eop, size, fpa_reg, fpa_none, 0);
-  if (size = 7) or (op = 471) or (op = 472) or (op = 470) then begin
+  if (size = 7) or else (op = 471) or else (op = 472) or else (op = 470) then begin
     cg_top_fp_long[a.f2] := true;
     cg_top_fp_long[b.f2] := true;
   end;
@@ -222,11 +222,11 @@ begin
   fpa_reg.f2 := a.f2;
   fpa_reg.f3 := 31;
   fpa_reg.f6 := 1;
-  if (size < 4) and (op = 496) then begin
+  if (size < 4) and then (op = 496) then begin
     if t.f1 = 1 then
       unlock(t);
     get_temp_register(il_$node_ptr_t(t.x), size, r);
-    if not ((t.f1 = 1) and (t.f2 = r.f2)) then
+    if not ((t.f1 = 1) and then (t.f2 = r.f2)) then
       emit(0, size, r, t, 0);
     s_extend(r, size, 4);
     unlock(r);
@@ -272,7 +272,7 @@ begin
     otherwise
       ;
   end;
-  if (size = 7) or (op = 496) then
+  if (size = 7) or else (op = 496) then
     cg_top_fp_long[a.f2] := true;
 end;
 
@@ -291,9 +291,9 @@ procedure emit_assign;
 var
   op: integer;
 begin
-  if (dst.f1 <> 13) and (src.f1 <> 13) then
+  if (dst.f1 <> 13) and then (src.f1 <> 13) then
     emit(0, size, dst, src, 0)
-  else if (dst.f1 = 13) and (src.f1 = 13) then begin
+  else if (dst.f1 = 13) and then (src.f1 = 13) then begin
     case size of
       1, 2, 4, 6:
         op := 500;
@@ -305,7 +305,7 @@ begin
     else
       emit_reg_reg(op, size, dst, src, 0, 0, false);
   end
-  else if (size = 1) or (size = 2) or (size = 4) then begin
+  else if (size = 1) or else (size = 2) or else (size = 4) then begin
     if src.f1 = 13 then
       emit_load_store(499, src, dst, size)
     else
@@ -577,7 +577,7 @@ begin
       bug_check('Unimplemented FPA operation (%4ZWD,%2ZWD)%.', op, size);
   end;
   if op = 76 then begin
-    if (b.f1 = 13) and (b.f2 = a.f2) then begin
+    if (b.f1 = 13) and then (b.f2 = a.f2) then begin
       emit_reg_reg(fop, size, a, b, 0, op, false);
       return;
     end;
@@ -638,7 +638,7 @@ var
   o: integer;
   g: integer;
 begin
-  if (from = 8) and ((size = 7) or (size = 6)) then begin
+  if (from = 8) and then ((size = 7) or else (size = 6)) then begin
     emit_assign(size, a, b);
     return;
   end;
@@ -667,7 +667,7 @@ begin
     otherwise
       bug_check('Unimplemented FPA extend (%2ZWD,%2ZWD)%.', from, size);
   end;
-  if (b.f1 = 13) and (b.f2 = a.f2) then
+  if (b.f1 = 13) and then (b.f2 = a.f2) then
     emit_reg_reg(o, from, a, b, 0, g, false)
   else begin
     t := b;
@@ -688,7 +688,7 @@ begin
       get_register(il_$node_ptr_t(t.x), from, r);
     end;
   1:
-    if (t.f1 = 13) and (t.f2 <> r.f2) then
+    if (t.f1 = 13) and then (t.f2 <> r.f2) then
       case from of
         1, 2, 4, 6:
           emit_reg_reg(500, 6, r, t, 0, 0, false);
@@ -696,7 +696,7 @@ begin
           emit_reg_reg(501, 7, r, t, 0, 0, false);
       end
     else if t.f1 <> 13 then
-      if (from = 1) or (from = 2) or (from = 4) then
+      if (from = 1) or else (from = 2) or else (from = 4) then
         emit_load_store(496, r, t, from)
       else
         emit_load_store(493, r, t, from);
@@ -705,7 +705,7 @@ begin
       emit_assign(size, a, r);
     unlock(r);
   end;
-  if (size = 6) and (from <= 4) then
+  if (size = 6) and then (from <= 4) then
     emit_reg_reg(469, 7, a, a, 0, 71, false);
 end;
 
@@ -758,7 +758,7 @@ begin
     otherwise
       bug_check('Unimplemented FPA branch (%4ZWD,%2ZWD)%.', cc, size);
   end;
-  if (b.f1 = 13) and (a.f1 = 13) then
+  if (b.f1 = 13) and then (a.f1 = 13) then
     emit_reg_reg(o, size, a, b, 1, g, true)
   else begin
     rb := b;
@@ -993,7 +993,7 @@ begin
       bug_check('Unimplemented FPA instruction (%4ZWD,%2ZWD)%.', op, size);
   end;
   gen_call(nil, std_lib_rtns[k]);
-  if (size = 12) or (size = 8) then
+  if (size = 12) or else (size = 8) then
     if op in [10, 19, 28, 37, 46, 55, 86] then begin
       if size = 8 then
         address(smcontk(integer_ob, 8), 0, c)
@@ -1085,13 +1085,13 @@ var
   u: codegen_$uads_t;
   sz: integer;
 begin
-  if (size <= 7) and (x <> 31) then begin
+  if (size <= 7) and then (x <> 31) then begin
     address_reg(x, u);
     if k = 1 then begin
       address(n, size, v);
-      if (v.f1 = 13) and (size = 6) then
+      if (v.f1 = 13) and then (size = 6) then
         emit_reg_reg(500, size, u, v, 0, 0, false)
-      else if (v.f1 = 13) and (size = 7) then
+      else if (v.f1 = 13) and then (size = 7) then
         emit_reg_reg(501, size, u, v, 0, 0, false)
       else if size <= 4 then
         emit(0, size, u, v, 0)
@@ -1211,7 +1211,7 @@ var
   k: codegen_$uads_t;
   sz: integer;
 begin
-  if (size = 6) or (size = 4) or (size = 2) then
+  if (size = 6) or else (size = 4) or else (size = 2) then
     sz := 6
   else
     sz := 7;
@@ -1254,13 +1254,13 @@ begin
     sz := t^.desc.rlen;
   k := 1;
   o := op1;
-  if (sz = 7) or (sz = 6) then begin
+  if (sz = 7) or else (sz = 6) then begin
     push_fpa_opr(t^.opnd[1], k, sz, 16);
     if k < t^.count then
       push_fpa_opr(t^.opnd[2], k, sz, 17);
   end
   else begin
-    if (k < t^.count) and (op2 <> 104) then
+    if (k < t^.count) and then (op2 <> 104) then
       if peek(t^.opnd[2], 7) = 16 then begin
         o := op2;
         k := 2;
@@ -1277,7 +1277,7 @@ begin
       else
         push_fpa_opr(t^.opnd[3 - k], 1, t^.desc.rlen, 31);
   end;
-  if (t^.op = f_math_top) and (t^.desc.w6 = 11) and (t^.desc.rlen <= rlen_long) then begin
+  if (t^.op = f_math_top) and then (t^.desc.w6 = 11) and then (t^.desc.rlen <= rlen_long) then begin
     emit_jsr(o, t^.desc.w8, 0);
     address_reg(16, r);
     emit_extend(t^.desc.rlen, r, r, t^.desc.w8);
@@ -1307,7 +1307,7 @@ begin
     m := m^.xp[1]
   else if m^.kind = cse_use_ob then
     m := m^.xp[5];
-  if (cg_tree_ptr_t(m)^.w18 < 0) and at_backend_506 then begin
+  if (cg_tree_ptr_t(m)^.w18 < 0) and then at_backend_506 then begin
     m^.kind := gen_tree_node;
     if t^.kind = alloc_temp then
       push_fpa_opr(t, 63, cg_tree_ptr_t(m)^.desc.rlen, 16)

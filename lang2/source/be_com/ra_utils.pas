@@ -510,7 +510,7 @@ begin
   instr^.h.b2_6 := true;
   if at_head then begin
     a := bb^.first;
-    while (a^.opc = ord(opc$join_bp)) or (a^.opc = ord(opc$label)) do
+    while (a^.opc = ord(opc$join_bp)) or else (a^.opc = ord(opc$label)) do
       a := a^.next;
   end
   else begin
@@ -541,7 +541,7 @@ begin
   instr^.opnds[d].h.num := d;
   instr^.opnds[d].h.kind := operand$displacement_stack_frame;
   instr^.opnds[d].link := home;
-  if (rrp$fp_reg_odd_only in lr^.rrp) and (lr^.mate <> nil) and
+  if (rrp$fp_reg_odd_only in lr^.rrp) and then (lr^.mate <> nil) and then
      ((instruction_attributes[opc].w18 & 7) <> 3) then
     instr^.opnds[d].value := 4;
   instr^.opnds[b].h.num := b;
@@ -606,7 +606,7 @@ begin
     repeat
       lr := bv_$find_next(ru_rtn, bb^.live_in, lr);
       if lr <> nil then
-        if not ((rrp$fp_reg_odd_only in lr^.rrp) and (lr^.mate <> nil) and
+        if not ((rrp$fp_reg_odd_only in lr^.rrp) and then (lr^.mate <> nil) and
                 bv_$test(bb^.live_in, lr^.mate)) then begin
           any := true;
           r := ru_remat^[lr^.id];
@@ -618,7 +618,7 @@ begin
               opc := ord(opc$loadl);
               kind := operand$ip_reg;
             end
-            else if (lr^.mate = nil) or not bv_$test(bb^.live_in, lr^.mate) then begin
+            else if (lr^.mate = nil) or else not bv_$test(bb^.live_in, lr^.mate) then begin
               opc := ord(opc$loads);
               kind := operand$fp_reg;
             end
@@ -649,7 +649,7 @@ begin
     repeat
       lr := bv_$find_next(ru_rtn, bb^.live_out, lr);
       if lr <> nil then
-        if not ((rrp$fp_reg_odd_only in lr^.rrp) and (lr^.mate <> nil) and
+        if not ((rrp$fp_reg_odd_only in lr^.rrp) and then (lr^.mate <> nil) and then
                 bv_$test(bb^.live_out, lr^.mate)) then begin
           any := true;
           if ru_remat^[lr^.id] <> nil then
@@ -658,7 +658,7 @@ begin
             opc := ord(opc$storel);
             kind := operand$ip_reg;
           end
-          else if (lr^.mate = nil) or not bv_$test(bb^.live_out, lr^.mate) then begin
+          else if (lr^.mate = nil) or else not bv_$test(bb^.live_out, lr^.mate) then begin
             opc := ord(opc$stores);
             kind := operand$fp_reg;
           end
@@ -752,7 +752,7 @@ begin
     h^.fp := fp;
     h^.done := true;
   end;
-  if changed or (h^.head^.f14.kind = 1) or (h^.tail^.f14.kind = 2) then
+  if changed or else (h^.head^.f14.kind = 1) or else (h^.tail^.f14.kind = 2) then
     init(pass, ru_bytes, 0);
   bv_$or(ru_bits, pass, ru_pass);
 end;
@@ -942,8 +942,8 @@ begin
           bv_$set(ru_unique, lr);
           bv_$set(ru_single_def, lr);
         end
-        else if (ru_lr_ptr_t(lr)^.defs = nil) or
-                (ru_lts_ptr_t(ru_lr_ptr_t(lr)^.defs)^.next_def <> nil) or
+        else if (ru_lr_ptr_t(lr)^.defs = nil) or else
+                (ru_lts_ptr_t(ru_lr_ptr_t(lr)^.defs)^.next_def <> nil) or else
                 (rrp$modify in lr^.rrp) then
           bv_$clear(ru_single_def, lr);
       end;
@@ -1017,7 +1017,7 @@ var
   r: boolean;
 begin
   r := level = 0;
-  if not r and (h <> nil) then
+  if not r and then (h <> nil) then
     if h^.head^.f.depth = level - 1 then
       r := enclosing_intervals_are_hammocks(h^.parent, h^.head^.f.depth)
     else
@@ -1051,7 +1051,7 @@ begin
     h^.fp := h^.fp - fp_used;
     ki := 0;
     kf := ki;
-    if (h^.head^.l70 = nil) or
+    if (h^.head^.l70 = nil) or else
        enclosing_intervals_are_hammocks(h^.parent, h^.head^.f.depth) then begin
       excess := h^.ip - ru_nip;
       if excess > 0 then begin
@@ -1294,7 +1294,7 @@ begin
     ru_nip := round(ru_nip * 0.9);
     ru_nfp := round(ru_nfp * 0.9);
   end;
-  if (ord(lir_main_c89) > ru_nip) or (ord(lir_main_c88) > ru_nfp) then
+  if (ord(lir_main_c89) > ru_nip) or else (ord(lir_main_c88) > ru_nfp) then
     if initialize_hammock_data then begin
       choose_spill_cost(ru_pass);
       choose_spill_victims;
@@ -1378,7 +1378,7 @@ begin
         if not i^.h.sets_cc then
           if not i^.h.fp_ccs then begin
             src := i^.opnds[2].lts^.lr;
-            if (ru_depth > 20) or (src = lr) then begin
+            if (ru_depth > 20) or else (src = lr) then begin
               result := nil;
               goto 99;
             end;
@@ -1396,7 +1396,7 @@ begin
   while n > 0 do begin
     kind := i^.opnds[n].h.kind;
     if not (kind in ru_not_reg) then
-      if i^.opnds[n].h.read and (kind in ru_regs) then begin
+      if i^.opnds[n].h.read and then (kind in ru_regs) then begin
         x := i^.opnds[n].lts^.lr;
         if x^.id = 0 then
           goto 99;
@@ -1410,7 +1410,7 @@ begin
         if not i^.opnds[n].h.write then
           goto 99;
         if i^.opnds[n].lts <> def then
-          if (kind <> operand$fp_reg_pair) or (i^.opnds[n].lts <> mdef) then
+          if (kind <> operand$fp_reg_pair) or else (i^.opnds[n].lts <> mdef) then
             goto 99;
         case kind of
           operand$ip_reg: o := ord(opc$loadl);
@@ -1426,13 +1426,13 @@ begin
       end;
     n := n - 1;
   end;
-  if not any_load and (instruction_attributes[i^.opc].class = class$load) then begin
+  if not any_load and then (instruction_attributes[i^.opc].class = class$load) then begin
     if i^.h.may_generate_an_exception then
       goto 99;
     if i^.h.b2_7 then
       goto 99;
     k := i^.opnds[3].h.kind;
-    if not (k in ru_not_reg) and (k in ru_reg_or_mem) then begin
+    if not (k in ru_not_reg) and then (k in ru_reg_or_mem) then begin
       if i^.opnds[1].h.kind <> operand$immediate then
         goto 99;
       if not alias_$get_alias_desc(il_$node_ptr_t(i^.opnds[1].link), 4, desc) then
@@ -1571,12 +1571,12 @@ begin
     o^.value := tmpl^.opnds[n].value;
     o^.h := tmpl^.opnds[n].h;
     o^.h.num := k;
-    if o^.h.read and not (o^.h.kind in ru_not_reg) then begin
+    if o^.h.read and then not (o^.h.kind in ru_not_reg) then begin
       if not (o^.h.kind in ru_regs) then
         bug_check('RA_UTILS: REMATERIALIZE_RESULT - illegal read operand%$')
       else begin
         l := o^.lts^.lr;
-        if not (rrp$unique_value in l^.rrp) or (l^.id = 0) then
+        if not (rrp$unique_value in l^.rrp) or else (l^.id = 0) then
           bug_check('RA_UTILS: REMATERIALIZE_RESULT - illegal read operand%$');
       end;
       s := o^.lts^.lr^.ltss;
@@ -1601,9 +1601,9 @@ begin
     end
     else if o^.h.modify then
       bug_check('RA_UTILS: REMATERIALIZE_RESULT - modify operand%$')
-    else if o^.h.write and (o^.h.kind in ru_regs) then begin
+    else if o^.h.write and then (o^.h.kind in ru_regs) then begin
       o^.lts := lts;
-      if (o^.h.kind = operand$fp_reg_pair) and (first <> nil) then
+      if (o^.h.kind = operand$fp_reg_pair) and then (first <> nil) then
         second := o
       else
         first := o;
@@ -1670,7 +1670,7 @@ var
   k: integer32;
   o: opnd_ptr_t;
 begin
-  if (op^.h.kind = operand$fp_reg_pair) and op^.h.fp_reg_even_only then begin
+  if (op^.h.kind = operand$fp_reg_pair) and then op^.h.fp_reg_even_only then begin
     k := op^.h.num;
     while instr^.h.nopnds > k do begin
       k := k + 1;
@@ -1733,7 +1733,7 @@ begin
   else if rrp$fp_reg in lts^.rrp then begin
     b := false;
     if lts^.rrp * [rrp$fp_reg_even_only, rrp$fp_reg_odd_only] <> [] then
-      if (kind = operand$fp_reg_pair) or lts^.lr^.f2.physical_register then begin
+      if (kind = operand$fp_reg_pair) or else lts^.lr^.f2.physical_register then begin
         v := node;
         if v^.kind = var_name then
           b := v^.l36 = 64
@@ -1742,9 +1742,9 @@ begin
       end
       else
         bug_check('RA_UTILS: PICK_INSTRUCTION -- unexpected even/odd FP_REG operand%$');
-    if b and (rrp$fp_reg_even_only in lts^.rrp) then
+    if b and then (rrp$fp_reg_even_only in lts^.rrp) then
       pick_instruction := forms^[1]
-    else if b and (rrp$fp_reg_odd_only in lts^.rrp) then
+    else if b and then (rrp$fp_reg_odd_only in lts^.rrp) then
       pick_instruction := forms^[2]
     else
       pick_instruction := forms^[3];
@@ -1819,7 +1819,7 @@ var
   d: bb_ptr_t;
 begin
   r := nil;
-  if (bb^.f.depth <> 0) and (bb <> target) then begin
+  if (bb^.f.depth <> 0) and then (bb <> target) then begin
     d := bb^.l54;
     while d <> nil do begin
       if d = target then begin
@@ -1893,8 +1893,8 @@ begin
     b := s^.bb;
     d := find_best_dom_bb(b, target);
     if b^.f.depth > depth then
-      if none or (d = best) then begin
-        if (d <> nil) and (d^.f.depth <= b^.f.depth) then begin
+      if none or else (d = best) then begin
+        if (d <> nil) and then (d^.f.depth <= b^.f.depth) then begin
           if last <> nil then begin
             if prev = nil then
               prev := last;
@@ -1918,7 +1918,7 @@ begin
           goto 20;
         end;
       end;
-    if (d = best) and (b^.f.depth <> 0) and (b^.f.depth >= depth) then begin
+    if (d = best) and then (b^.f.depth <> 0) and then (b^.f.depth >= depth) then begin
       if last = nil then
         list := s
       else
@@ -2032,7 +2032,7 @@ begin
     flag := changed;
     break_one_loop(lr, bbv, list60, flag, def^.bb);
     changed := flag;
-    if (bbv <> nil) and (m <> nil) then begin
+    if (bbv <> nil) and then (m <> nil) then begin
       flag := changed;
       break_one_loop(m, bbv, list44, flag, def^.bb);
       changed := flag;
@@ -2049,7 +2049,7 @@ begin
       s := s^.next;
     end;
 10:
-    if not found and (bbv = def^.bb) then begin
+    if not found and then (bbv = def^.bb) then begin
       changed := false;
       if list60 <> nil then begin
         s := list60;
@@ -2089,8 +2089,8 @@ begin
       end;
 20:
       if i <> nil then
-        if (i^.opc = ord(opc$ipccnop)) and (kind = operand$ip_reg) then
-          if (i^.prev = nil) or not i^.prev^.h.grouped then
+        if (i^.opc = ord(opc$ipccnop)) and then (kind = operand$ip_reg) then
+          if (i^.prev = nil) or else not i^.prev^.h.grouped then
             i := i^.prev;
       if i <> nil then
         after := true
@@ -2106,7 +2106,7 @@ begin
       end
       else if mv^.prev <> nil then
         if mv^.prev^.opc = ord(opc$ipccnop) then
-          if (mv^.prev^.prev = nil) or not mv^.prev^.prev^.h.grouped then
+          if (mv^.prev^.prev = nil) or else not mv^.prev^.prev^.h.grouped then
             mv^.prev^.h.grouped := true;
       s := look_for_lts(lr, bbv);
       mv^.opnds[1].lts := s;
@@ -2292,7 +2292,7 @@ begin
   x := instr^.next;
   repeat
     a3 := utils_ins_$operands_instruction(op);
-    if b and (a3^.num <> instr^.num) then
+    if b and then (a3^.num <> instr^.num) then
       while x <> a3 do begin
         if g then begin
           dist := dist - 1;
@@ -2379,10 +2379,10 @@ begin
   d := d - gap;
   if d < 0 then
     d := 0;
-  if instruction_attributes[def_i^.opc].b6_0 or (pass = 2) then
+  if instruction_attributes[def_i^.opc].b6_0 or else (pass = 2) then
     d := 0;
   while pos^.h.grouped or
-        (pos^.h.atomic_update and (pos^.next <> nil) and pos^.next^.h.atomic_update) do
+        (pos^.h.atomic_update and then (pos^.next <> nil) and then pos^.next^.h.atomic_update) do
     pos := pos^.next;
   if lir_main_da4 then
     goto 99;
@@ -2470,8 +2470,8 @@ begin
               goto 99;
         end;
       end;
-      if x^.h.grouped or
-         (x^.h.atomic_update and (x^.next <> nil) and x^.next^.h.atomic_update) then
+      if x^.h.grouped or else
+         (x^.h.atomic_update and then (x^.next <> nil) and then x^.next^.h.atomic_update) then
         x := x^.next
       else
         goto 20;
@@ -2627,7 +2627,7 @@ begin
   any := false;
   lr := rtn^.lrs;
   while lr <> nil do begin
-    if (lr^.home_lr <> nil) and (lr^.memory_home = nil) then
+    if (lr^.home_lr <> nil) and then (lr^.memory_home = nil) then
       lr^.memory_home := lr^.home_lr^.memory_home;
     if lr^.f2.b3_0 then begin
       if pass = 0 then
@@ -2654,7 +2654,7 @@ begin
           l := s^.lr;
           if l^.f2.physical_register then
             goto 60;
-          if (op^.h.kind = operand$fp_reg_pair) and op^.h.fp_reg_odd_only then
+          if (op^.h.kind = operand$fp_reg_pair) and then op^.h.fp_reg_odd_only then
             goto 60;
           lrv := l;
           if l = rtn^.db_lr then
@@ -2703,7 +2703,7 @@ begin
           if op^.h.read then begin
             fl.w := 128;
             fl.f.sets_cc := i^.h.sets_cc;
-            if complex and (op^.h.intend_to_modify or (op^.link <> nil)) then
+            if complex and then (op^.h.intend_to_modify or else (op^.link <> nil)) then
               goto 10;
             { Reads that need no new live range or a narrower load. }
             if instruction_attributes[i^.opc].b6_0 then begin
@@ -2747,9 +2747,9 @@ begin
                 if not b then
                   if i^.opnds[3].h.unconsumed or
                      (integer32(i^.opnds[3].lts) = lir_main_c4c) then
-                    b := (i^.opnds[2].lts = nil) and
-                         (i^.opnds[2].h.kind = operand$immediate) and
-                         (i^.opc = ord(opc$extractu)) and (i^.h.width = 16);
+                    b := (i^.opnds[2].lts = nil) and then
+                         (i^.opnds[2].h.kind = operand$immediate) and then
+                         (i^.opc = ord(opc$extractu)) and then (i^.h.width = 16);
               end;
             if b then begin
               if remat <> nil then
@@ -2768,9 +2768,9 @@ begin
                 if not b then
                   if i^.opnds[3].h.unconsumed or
                      (integer32(i^.opnds[3].lts) = lir_main_c4c) then
-                    b := (i^.opnds[2].lts = nil) and
-                         (i^.opnds[2].h.kind = operand$immediate) and
-                         (i^.opc = ord(opc$extractu)) and (i^.h.width = 8);
+                    b := (i^.opnds[2].lts = nil) and then
+                         (i^.opnds[2].h.kind = operand$immediate) and then
+                         (i^.opc = ord(opc$extractu)) and then (i^.h.width = 8);
               end;
             if b then begin
               if remat <> nil then
@@ -2829,7 +2829,7 @@ begin
             else
               mlts := find_mate_lts(i, d7);
             op^.lts := d7;
-            if d7^.lr^.f2.physical_register or not fl.f.new_lr then begin
+            if d7^.lr^.f2.physical_register or else not fl.f.new_lr then begin
               rlink := nil;
               mop := nil;
             end
@@ -2924,7 +2924,7 @@ begin
           if instruction_attributes[i^.opc].b6_0 then begin
             if i^.opnds[1].h.kind in ru_movable then begin
               d7 := i^.opnds[1].lts;
-              if not complex or (i^.opnds[2].link = nil) then begin
+              if not complex or else (i^.opnds[2].link = nil) then begin
                 if i^.h.sets_cc then
                   utils_$set_instruction_opcode(i, ord(opc$tst))
                 else if not i^.h.fp_ccs then
@@ -2959,7 +2959,7 @@ begin
             else
               ml := utils_$find_mate_operand(op)^.link;
           end;
-          if not fl.f.keep and (op^.h.kind = operand$fp_reg_pair) and
+          if not fl.f.keep and then (op^.h.kind = operand$fp_reg_pair) and then
              not fl.f.new_lr then
             mlts := find_mate_lts(i, d7);
           old := op^.lts;
@@ -3035,15 +3035,15 @@ begin
             ni^.bb := bb;
             if ni^.next <> nil then
               if not ok then
-                if (ni^.next^.opc = ord(opc$ipccnop)) or
+                if (ni^.next^.opc = ord(opc$ipccnop)) or else
                    (instruction_attributes[ni^.next^.opc].class in ru_fp_ops) then
                   ni^.h.grouped := true;
           end;
 60:
         end;
 70:
-      if not (i^.h.grouped or
-              (i^.h.atomic_update and (i^.next <> nil) and i^.next^.h.atomic_update)) then
+      if not (i^.h.grouped or else
+              (i^.h.atomic_update and then (i^.next <> nil) and then i^.next^.h.atomic_update)) then
         prev_ins := i;
       i := i^.next;
     end;
@@ -3054,7 +3054,7 @@ begin
     lr^.f2.b3_2 := false;
     lr := lr^.next;
   end;
-  if at_backend_switches.sw14 and at_backend_switches.sw4 then
+  if at_backend_switches.sw14 and then at_backend_switches.sw4 then
     dmp_$whole_routine(rtn, at_backend_switches.sw5, true);
 80:
 end;

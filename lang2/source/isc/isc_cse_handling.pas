@@ -134,22 +134,22 @@ begin
     s := cell^.sol;
     cost := s^.code_bytes + s^.delay;
     if s^.kind = solution$literal_32_bits then begin
-      if (lit = nil) or (cost < lit_cost)
-         or ((cost = lit_cost) and (s^.memory_references < lit^.memory_references)) then begin
+      if (lit = nil) or else (cost < lit_cost)
+         or else ((cost = lit_cost) and then (s^.memory_references < lit^.memory_references)) then begin
         lit := s;
         lit_cost := cost;
       end;
     end
     else if s^.kind = solution$address_mode then begin
-      if (am = nil) or (cost < am_cost)
-         or ((cost = am_cost) and (s^.memory_references < am^.memory_references)) then begin
+      if (am = nil) or else (cost < am_cost)
+         or else ((cost = am_cost) and then (s^.memory_references < am^.memory_references)) then begin
         am := s;
         am_cost := cost;
       end;
     end
-    else if is_a_register_solution(s) and not s^.f76.physical_register then begin
-      if (reg = nil) or (cost < reg_cost)
-         or ((cost = reg_cost) and (s^.memory_references < reg^.memory_references)) then begin
+    else if is_a_register_solution(s) and then not s^.f76.physical_register then begin
+      if (reg = nil) or else (cost < reg_cost)
+         or else ((cost = reg_cost) and then (s^.memory_references < reg^.memory_references)) then begin
         reg := s;
         reg_cost := cost;
       end;

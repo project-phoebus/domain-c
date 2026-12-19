@@ -256,7 +256,7 @@ begin
         'GEN_EXCEPTION_$WRITE_FRAME_HANDLER_RECORDS -- NIL exception frame%$');
   entry_offset := offset;
   if f^.xp[4] <> nil then begin
-    if (start > 32767) or (start + len > 32767) then begin
+    if (start > 32767) or else (start + len > 32767) then begin
       r := allocate(offset, 12);
       r^.tag := 8;
       r^.l2 := start;
@@ -286,7 +286,7 @@ begin
       bytes := 10;
   end
   else begin
-    if (start > 32767) or (start + len > 32767) then begin
+    if (start > 32767) or else (start + len > 32767) then begin
       r := allocate(offset, 10);
       r^.tag := 7;
       r^.l2 := start;
@@ -308,7 +308,7 @@ begin
     r^.f6 := f^.xl[6] <> 0;
   end;
   if f^.xl[9] <> 0 then begin
-    if (f^.xl[9] >= 0) and (f^.xl[9] <= 32767) then begin
+    if (f^.xl[9] >= 0) and then (f^.xl[9] <= 32767) then begin
       q := allocate(offset, 4);
       q^.tag := 5;
       q^.w2 := f^.xw[19];
@@ -387,7 +387,7 @@ begin
       ass_$precondition_fail(
           'GEN_EXCEPTION_$WRITE_FRAME_AND_HANDLER_RECORDS -- handler count does not match list%$');
     s := f^.xp[8];
-    if (s <> nil) and (s^.xl[13] <> 0) then begin
+    if (s <> nil) and then (s^.xl[13] <> 0) then begin
       disp := sym_$displacement(s);
       if disp <= 32767 then begin
         q := allocate(offset, 4);

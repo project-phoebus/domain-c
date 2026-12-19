@@ -560,7 +560,7 @@ begin
 
   lr := sc_lr_ptr_t(rtn^.lrs);
   while lr <> nil do begin
-    if not lr^.f2.physical_register and
+    if not lr^.f2.physical_register and then
        ((lr^.rrp * [rrp$fp_reg, rrp$ip_reg]) = []) then begin
       lts := lr^.ltss;
       while lts <> nil do begin
@@ -571,13 +571,13 @@ begin
           i := sc_instr_ptr_t(utils_ins_$operands_instruction(opnd_ptr_t(op)));
           if not (instruction_attributes[i^.opc].class in sc_unscheduled) then begin
             rtn^.f226.no_memory_read := false;
-            if op^.h.write or op^.h.modify then
+            if op^.h.write or else op^.h.modify then
               rtn^.f226.no_memory_write := false;
           end;
           if instruction_attributes[i^.opc].class = class$call then begin
             cv := sc_clob_ptr_t(integer32(i) + 44 + 12 * i^.h.nopnds)^.conv;
-            if (cv = nil) or
-               (il_180^.blk_atts.call = call_ada) or
+            if (cv = nil) or else
+               (il_180^.blk_atts.call = call_ada) or else
                not cv^.uplevel_dynamic_storage_untouched then begin
               rtn^.f226.no_arg_block_read := false;
               rtn^.f226.no_arg_block_write := false;
@@ -601,10 +601,10 @@ begin
     while op <> nil do begin
       i := sc_instr_ptr_t(utils_ins_$operands_instruction(opnd_ptr_t(op)));
       if not (instruction_attributes[i^.opc].class in sc_unscheduled) then
-        if (instruction_attributes[i^.opc].class = class$load) and
+        if (instruction_attributes[i^.opc].class = class$load) and then
            (op^.h.num = 2) then
           rtn^.f226.no_arg_block_read := false
-        else if (instruction_attributes[i^.opc].class = class$store) and
+        else if (instruction_attributes[i^.opc].class = class$store) and then
                 (op^.h.num = 3) then
           rtn^.f226.no_arg_block_write := false
         else begin
@@ -628,7 +628,7 @@ function get_phys_lr_num(
     lr: sc_lr_ptr_t;
     out n: integer32): boolean; options(val_param, internal);
 begin
-  if not lr^.f2.physical_register or lr^.f2.physical_register_user_declared then
+  if not lr^.f2.physical_register or else lr^.f2.physical_register_user_declared then
     get_phys_lr_num := false
   else begin
     if rrp$ip_reg in lr^.rrp then
@@ -733,8 +733,8 @@ begin
         p^.next := instr;
         goto 99;
       end;
-      if (n^.height < instr^.height) or
-         ((n^.height = instr^.height) and (n^.num > instr^.num)) then begin
+      if (n^.height < instr^.height) or else
+         ((n^.height = instr^.height) and then (n^.num > instr^.num)) then begin
         instr^.next := n;
         p^.next := instr;
         goto 99;
@@ -752,8 +752,8 @@ begin
         p^.next := instr;
         goto 99;
       end;
-      if (n^.height > instr^.height) or
-         ((n^.height = instr^.height) and (n^.num < instr^.num)) then begin
+      if (n^.height > instr^.height) or else
+         ((n^.height = instr^.height) and then (n^.num < instr^.num)) then begin
         instr^.next := n;
         p^.next := instr;
         goto 99;
@@ -796,7 +796,7 @@ begin
     fp_phys := sc_phys_ptr_t(addr(lir_3f90));
     ip_phys := sc_phys_ptr_t(addr(lir_4090));
     for r := 0 to 31 do begin
-      if (r in clob^.ip) and (r < 30) then
+      if (r in clob^.ip) and then (r < 30) then
         if ip_phys^[r]^.f2.locked then
           goto 99;
       if r in clob^.fp_lo then
@@ -821,7 +821,7 @@ function exit_active(
 begin
   if lts = sc_branch_cc then
     exit_active := true
-  else if lts^.f2.final and (lts^.lr^.id <> 0) then
+  else if lts^.f2.final and then (lts^.lr^.id <> 0) then
     exit_active := true
   else
     exit_active := false;
@@ -931,7 +931,7 @@ begin
     i^.enable := 0;
     for k := 1 to i^.h.nopnds do begin
       op := addr(i^.opnds[k]);
-      if (op^.h.kind in sc_regs_and_memory) and not op^.h.read then begin
+      if (op^.h.kind in sc_regs_and_memory) and then not op^.h.read then begin
         lts := op^.lts;
         if not exit_active(lts) then begin
           r := op^.link;
@@ -996,7 +996,7 @@ begin
     if r^.link = nil then
       if instruction_attributes[sc_instr_ptr_t(integer32(r) - 32 - r^.h.num * 12)^.opc].class
          in sc_calls then
-        if r^.h.read and (r^.h.num > 1) then
+        if r^.h.read and then (r^.h.num > 1) then
           op^.h.b2_3_0 := 0;
   h := lts^.w32 + (op^.h.b2_3_0 + 1) * 4;
   if h <= i^.height then
@@ -1040,17 +1040,17 @@ begin
                       operand$well_behaved_memory] then begin
       lts := op^.lts;
       lr := lts^.lr;
-      if (lr <> lr_a) and (lr <> lr_b) then begin
+      if (lr <> lr_a) and then (lr <> lr_b) then begin
         if (opnd_bytes_ptr_t(op)^.rrp & 16#30) = 16#10 then begin
           if not lts^.f2.locked then
-            if lr^.f2.locked or (rrp$intend_to_modify in lts^.rrp) then
+            if lr^.f2.locked or else (rrp$intend_to_modify in lts^.rrp) then
               goto 99;
         end
         else if (opnd_bytes_ptr_t(op)^.rrp & 16#0C) <> 0 then begin
           if not lts^.f2.locked then begin
-            if lr^.f2.locked or (rrp$intend_to_modify in lts^.rrp) then
+            if lr^.f2.locked or else (rrp$intend_to_modify in lts^.rrp) then
               goto 99;
-            if (op^.link <> nil) or lts^.f2.final then
+            if (op^.link <> nil) or else lts^.f2.final then
               goto 99;
           end;
         end;
@@ -1082,7 +1082,7 @@ var
 begin
   if instruction_attributes[i^.opc].class <> class$trap_cond then
     bug_check('SCHED_$test_p1_trapcc_lock -- expected TRAP instruction%$');
-  if (i^.opnds[1].h.kind in sc_regs_and_memory) and i^.opnds[1].h.read then begin
+  if (i^.opnds[1].h.kind in sc_regs_and_memory) and then i^.opnds[1].h.read then begin
     lr_a := i^.opnds[1].lts^.lr;
     if i^.opnds[1].h.kind in sc_pairs then
       lr_b := lr_a^.mate
@@ -1247,7 +1247,7 @@ begin
       if (opnd_bytes_ptr_t(o)^.rrp & 16#50) <> 0 then begin
         lts := o^.lts;
         lr := lts^.lr;
-        if lr^.f2.locked and (o^.h.unconsumed or not lts^.f2.locked) then begin
+        if lr^.f2.locked and then (o^.h.unconsumed or else not lts^.f2.locked) then begin
           if get_phys_lr_num(lr, n) then begin
             if n in regs then
               goto 30;
@@ -1262,7 +1262,7 @@ begin
           end;
           goto 99;
         end;
-        if lr^.f2.locked or lts^.f2.locked then
+        if lr^.f2.locked or else lts^.f2.locked then
           goto 30;
         if not (rrp$intend_to_modify in lts^.rrp) then
           goto 30;
@@ -1283,7 +1283,7 @@ begin
     fp_phys := sc_phys_ptr_t(addr(lir_3f90));
     ip_phys := sc_phys_ptr_t(addr(lir_4090));
     for k := 0 to 31 do begin
-      if (k in clob^.ip) and (k < 30) then
+      if (k in clob^.ip) and then (k < 30) then
         if ip_phys^[k]^.f2.locked then
           if not (k in regs) then
             goto 99;
@@ -1345,7 +1345,7 @@ begin
   sc_fp_cc_live := false;
   locked := false;
   if instruction_attributes[i^.opc].class <> class$seq then
-    if (sc_final_call <> nil) and (sc_final_call <> i) then
+    if (sc_final_call <> nil) and then (sc_final_call <> i) then
       locked := true;
 
   { Its results unlocked. }
@@ -1388,7 +1388,7 @@ begin
         if not lts^.f2.locked then begin
           if lr^.f2.locked then
             locked := true
-          else if (rrp$intend_to_modify in lts^.rrp) and
+          else if (rrp$intend_to_modify in lts^.rrp) and then
                   not op^.h.intend_to_modify then begin
             r := op^.link;
             while r^.link <> nil do
@@ -1398,10 +1398,10 @@ begin
           end;
         end;
         if not locked then begin
-          if get_phys_lr_num(lr, n) and not (op^.h.kind in sc_ccs) and
+          if get_phys_lr_num(lr, n) and then not (op^.h.kind in sc_ccs) and then
              not (instruction_attributes[i^.opc].class in sc_call_like) then
             locked := test_p1_call_lock(op^.lts^.refs)
-          else if (op^.h.kind in sc_ccs) and
+          else if (op^.h.kind in sc_ccs) and then
                   (instruction_attributes[i^.opc].class = class$trap_cond) then
             locked := test_p1_trapcc_lock(i, op);
         end;
@@ -1420,13 +1420,13 @@ begin
   if check_clobbered_registers(i) then
     locked := true;
   if not locked then begin
-    if (ip_written <> nil) and (ip_written <> sc_ip_cc_start) then
+    if (ip_written <> nil) and then (ip_written <> sc_ip_cc_start) then
       sc_ip_cc_live := true
-    else if (ip_read <> nil) and (ip_written <> nil) then
+    else if (ip_read <> nil) and then (ip_written <> nil) then
       sc_ip_cc_start := ip_read;
-    if (fp_written <> nil) and (fp_written <> sc_fp_cc_start) then
+    if (fp_written <> nil) and then (fp_written <> sc_fp_cc_start) then
       sc_fp_cc_live := true
-    else if (fp_read <> nil) and (fp_written <> nil) then
+    else if (fp_read <> nil) and then (fp_written <> nil) then
       sc_fp_cc_start := fp_read;
   end;
   if ip_read <> nil then
@@ -1577,7 +1577,7 @@ begin
                     class$return]) then begin
       if cls in [class$branch, class$call, class$fp_branch, class$jump,
                  class$trap, class$svc, class$return] then
-        if ((i^.h.width & 16#08) <> 0) or ((i^.h.width & 16#20) <> 0) then begin
+        if ((i^.h.width & 16#08) <> 0) or else ((i^.h.width & 16#20) <> 0) then begin
           if sc_final_call <> nil then
             bug_check('SCHED_$PASS1: Too many final calls.%$');
           sc_final_call := i;
@@ -1605,13 +1605,13 @@ begin
         else
           sc_fp_cc_start := sc_branch_cc;
         lts := sc_branch_cc;
-        if lts^.refs^.h.write or lts^.refs^.h.modify then begin
+        if lts^.refs^.h.write or else lts^.refs^.h.modify then begin
           if lts^.refs^.link <> op then
             bug_check('SCHED_$PASS1: Improperly formed CC chain%$');
           sc_branch_cc^.refs^.link := nil;
         end
         else begin
-          if not lts^.f2.exposed or (lts^.refs <> op) then
+          if not lts^.f2.exposed or else (lts^.refs <> op) then
             bug_check('SCHED_$PASS1: Improperly formed CC chain%$');
           sc_branch_cc^.refs := nil;
         end;
@@ -1631,7 +1631,7 @@ begin
     if cls <> class$return then begin
       for k := 1 to i^.h.nopnds do begin
         op := addr(i^.opnds[k]);
-        if (op^.h.kind in [operand$ip_reg .. operand$fp_reg_pair_physical]) and
+        if (op^.h.kind in [operand$ip_reg .. operand$fp_reg_pair_physical]) and then
            op^.h.read then begin
           lr := op^.lts^.lr;
           if op^.lts^.f2.final then
@@ -1693,7 +1693,7 @@ begin
     end;
     lts^.f2.final := true;
     lts^.w32 := 0;
-    if lr^.f2.physical_register and ((lr^.rrp * [rrp$fp_reg, rrp$ip_reg]) = []) then
+    if lr^.f2.physical_register and then ((lr^.rrp * [rrp$fp_reg, rrp$ip_reg]) = []) then
       if lr^.f2.physical_register_number = 30 then begin
         if sc_ip_cc_start <> nil then
           bug_check('SCHED_$PASS1: last_ip_cc_start already set%$');
@@ -1739,7 +1739,7 @@ begin
     i^.mark := i^.mark ! 3;
     for k := i^.h.nopnds downto 1 do begin
       op := addr(i^.opnds[k]);
-      if (op^.h.kind in sc_regs_and_memory) and op^.h.read then begin
+      if (op^.h.kind in sc_regs_and_memory) and then op^.h.read then begin
         lts := op^.lts;
         if not lts^.f2.setup then begin
           lr := lts^.lr;
@@ -1819,7 +1819,7 @@ begin
         instr_bug_check('SCHED_$P2_PROCESS_LTS: Write access is not first: near line %LD%$',
                         i^);
       if op^.h.intend_to_modify then begin
-        if (op^.link <> nil) or live_out then
+        if (op^.link <> nil) or else live_out then
           instr_bug_check('SCHED_$P2_PROCESS_LTS: RI access is not last: near line %LD%$',
                           i^);
         if lts^.ec = 0 then begin
@@ -1882,7 +1882,7 @@ var
 begin
   for k := 1 to i^.h.nopnds do begin
     op := addr(i^.opnds[k]);
-    if (op^.h.kind in sc_regs_and_memory) and not op^.h.unconsumed then
+    if (op^.h.kind in sc_regs_and_memory) and then not op^.h.unconsumed then
       if op^.h.read then begin
         if op^.lts^.ec = 1 then begin
           r := op;
@@ -1902,7 +1902,7 @@ begin
   end;
   for k := 1 to i^.h.nopnds do begin
     op := addr(i^.opnds[k]);
-    if (op^.h.kind in sc_regs_and_memory) and not op^.h.unconsumed and
+    if (op^.h.kind in sc_regs_and_memory) and then not op^.h.unconsumed and then
        op^.h.read then
       op^.lts^.ec := op^.lts^.ec - 1;
   end;
@@ -1925,7 +1925,7 @@ var
 begin
   for k := 1 to i^.h.nopnds do begin
     op := addr(i^.opnds[k]);
-    if (op^.h.kind in sc_regs_and_memory) and op^.h.read then begin
+    if (op^.h.kind in sc_regs_and_memory) and then op^.h.read then begin
       if op^.lts^.ec = 0 then begin
         op^.lts^.f2.locked := true;
         op^.lts^.lr^.f2.locked := true;
@@ -1974,7 +1974,7 @@ begin
     goto 99;
   for k := 1 to t^.h.nopnds do begin
     o := addr(t^.opnds[k]);
-    if o^.h.read and
+    if o^.h.read and then
        (o^.h.kind in [operand$ip_reg .. operand$fp_reg_pair_physical,
                       operand$argument_block_memory ..
                       operand$well_behaved_memory]) then begin
@@ -1982,8 +1982,8 @@ begin
       if (lts^.rrp * [rrp$modify, rrp$write]) <> [] then
         if sc_instr_ptr_t(utils_ins_$operands_instruction(opnd_ptr_t(lts^.refs))) = instr then
           next;
-      if not lts^.f2.locked or
-         (o^.h.intend_to_modify and (lts^.ec <> 1)) then begin
+      if not lts^.f2.locked or else
+         (o^.h.intend_to_modify and then (lts^.ec <> 1)) then begin
         all_inputs_available := false;
         goto 99;
       end;
@@ -2030,7 +2030,7 @@ var
   fp_phys: sc_phys_ptr_t;
 begin
   locked := false;
-  if (op = nil) or (op^.link <> nil) then
+  if (op = nil) or else (op^.link <> nil) then
     bug_check('SCHED_$TEST_P2_CALL_LOCK: Physical output does not go to exactly one destination%$');
   c := sc_instr_ptr_t(integer32(op) - 32 - op^.h.num * 12);
   if not (instruction_attributes[c^.opc].class in sc_call_like) then
@@ -2040,10 +2040,10 @@ begin
   { An unavailable input that is not a free physical register. }
   for k := c^.h.nopnds downto 1 do begin
     o := addr(c^.opnds[k]);
-    if (o^.h.kind in sc_regs_and_memory) and o^.h.read then
+    if (o^.h.kind in sc_regs_and_memory) and then o^.h.read then
       if not o^.lts^.f2.locked then begin
         lr := o^.lts^.lr;
-        if not get_phys_lr_num(lr, n) or lr^.f2.locked then begin
+        if not get_phys_lr_num(lr, n) or else lr^.f2.locked then begin
           test_p2_call_lock := true;
           return;
         end;
@@ -2052,18 +2052,18 @@ begin
 
   for k := 1 to c^.h.nopnds do begin
     o := addr(c^.opnds[k]);
-    if (o^.h.kind in sc_regs_and_memory) and o^.h.read then
+    if (o^.h.kind in sc_regs_and_memory) and then o^.h.read then
       o^.lts^.ec := o^.lts^.ec - 1;
   end;
 
   { Its physical inputs' definitions. }
   for k := 1 to c^.h.nopnds do begin
     o := addr(c^.opnds[k]);
-    if (o^.h.kind in sc_regs_and_memory) and o^.h.read then begin
+    if (o^.h.kind in sc_regs_and_memory) and then o^.h.read then begin
       lr := o^.lts^.lr;
       if get_phys_lr_num(lr, n) then begin
         regs := regs + [n];
-        if not o^.lts^.f2.locked and not lr^.f2.locked then begin
+        if not o^.lts^.f2.locked and then not lr^.f2.locked then begin
           r := o^.lts^.refs;
           if r^.h.read then
             bug_check('SCHED_$TEST_P2_CALL_LOCK: Ran off top of basic block with physical register%$');
@@ -2072,7 +2072,7 @@ begin
             locked := true
           else if d <> instr then
             for j := 1 to d^.h.nopnds do
-              if (d^.opnds[j].h.kind in sc_regs_and_memory) and
+              if (d^.opnds[j].h.kind in sc_regs_and_memory) and then
                  d^.opnds[j].h.read then
                 d^.opnds[j].lts^.ec := d^.opnds[j].lts^.ec - 1;
         end;
@@ -2083,15 +2083,15 @@ begin
   { A value it reads and means to modify before its last reader. }
   for k := 1 to c^.h.nopnds do begin
     o := addr(c^.opnds[k]);
-    if (o^.h.kind in sc_regs_and_memory) and o^.h.read then
-      if o^.lts^.f2.locked and o^.h.intend_to_modify and (o^.lts^.ec <> 0) then
+    if (o^.h.kind in sc_regs_and_memory) and then o^.h.read then
+      if o^.lts^.f2.locked and then o^.h.intend_to_modify and then (o^.lts^.ec <> 0) then
         locked := true;
   end;
 
   { The registers it writes. }
   for k := 1 to c^.h.nopnds do begin
     o := addr(c^.opnds[k]);
-    if (o^.h.kind in sc_regs_and_memory) and not o^.h.read then begin
+    if (o^.h.kind in sc_regs_and_memory) and then not o^.h.read then begin
       lr := o^.lts^.lr;
       if lr^.f2.locked then begin
         if get_phys_lr_num(lr, n) then begin
@@ -2101,7 +2101,7 @@ begin
         else begin
           for j := 1 to k - 1 do begin
             r := addr(c^.opnds[j]);
-            if (r^.h.kind in sc_regs_and_memory) and r^.h.read then
+            if (r^.h.kind in sc_regs_and_memory) and then r^.h.read then
               if r^.lts^.lr = lr then
                 goto 20;
           end;
@@ -2115,21 +2115,21 @@ begin
   { The counts put back. }
   for k := 1 to c^.h.nopnds do begin
     o := addr(c^.opnds[k]);
-    if (o^.h.kind in sc_regs_and_memory) and o^.h.read then
+    if (o^.h.kind in sc_regs_and_memory) and then o^.h.read then
       o^.lts^.ec := o^.lts^.ec + 1;
   end;
   for k := 1 to c^.h.nopnds do begin
     o := addr(c^.opnds[k]);
-    if (o^.h.kind in sc_regs_and_memory) and o^.h.read then begin
+    if (o^.h.kind in sc_regs_and_memory) and then o^.h.read then begin
       lr := o^.lts^.lr;
       if get_phys_lr_num(lr, n) then
-        if not o^.lts^.f2.locked and not lr^.f2.locked then begin
+        if not o^.lts^.f2.locked and then not lr^.f2.locked then begin
           r := o^.lts^.refs;
           d := sc_instr_ptr_t(integer32(r) - 32 - r^.h.num * 12);
           if d^.next <> nil then
             if d <> instr then
               for j := 1 to d^.h.nopnds do
-                if (d^.opnds[j].h.kind in sc_regs_and_memory) and
+                if (d^.opnds[j].h.kind in sc_regs_and_memory) and then
                    d^.opnds[j].h.read then
                   d^.opnds[j].lts^.ec := d^.opnds[j].lts^.ec + 1;
         end;
@@ -2142,7 +2142,7 @@ begin
     fp_phys := sc_phys_ptr_t(addr(lir_3f90));
     ip_phys := sc_phys_ptr_t(addr(lir_4090));
     for k := 0 to 31 do begin
-      if (k in clob^.ip) and (k < 30) then
+      if (k in clob^.ip) and then (k < 30) then
         if ip_phys^[k]^.f2.locked then
           if not (k in regs) then
             goto 99;
@@ -2200,7 +2200,7 @@ begin
   { Its inputs. }
   for k := 1 to i^.h.nopnds do begin
     op := addr(i^.opnds[k]);
-    if (op^.h.kind in sc_regs_and_memory) and op^.h.read then begin
+    if (op^.h.kind in sc_regs_and_memory) and then op^.h.read then begin
       lts := op^.lts;
       lr := lts^.lr;
       if op^.h.kind = operand$ip_condition_codes then
@@ -2243,7 +2243,7 @@ begin
   { Its results. }
   for k := 1 to i^.h.nopnds do begin
     op := addr(i^.opnds[k]);
-    if (op^.h.kind in sc_regs_and_memory) and not op^.h.read then begin
+    if (op^.h.kind in sc_regs_and_memory) and then not op^.h.read then begin
       lts := op^.lts;
       lr := lts^.lr;
       if op^.h.kind = operand$ip_condition_codes then
@@ -2277,7 +2277,7 @@ begin
       if lr^.f2.locked then
         locked := true
       else if not op^.h.unconsumed then
-        if get_phys_lr_num(lr, n) and not (op^.h.kind in sc_ccs) and
+        if get_phys_lr_num(lr, n) and then not (op^.h.kind in sc_ccs) and then
            not (instruction_attributes[i^.opc].class in sc_call_like) then
           if test_p2_call_lock(op^.lts^.refs^.link, i) then
             locked := true;
@@ -2318,7 +2318,7 @@ begin
   if not (instruction_attributes[i^.opc].class in sc_no_slot) then
     for k := 1 to i^.h.nopnds do begin
       op := addr(i^.opnds[k]);
-      if (op^.h.kind in sc_regs_and_memory) and op^.h.read then
+      if (op^.h.kind in sc_regs_and_memory) and then op^.h.read then
         for slot := 0 to 15 do
           for j := 1 to sc_ring_count[slot] do
             if sc_ring[slot][j] = op^.lts then
@@ -2371,7 +2371,7 @@ begin
   end
   else begin
     if lra^.id <> 0 then begin
-      if a^.f2.final or (lrb^.id <> 0) or
+      if a^.f2.final or else (lrb^.id <> 0) or else
          (rrp$intend_to_modify in a^.rrp) then
         return;
       if utils_$find_final_lts(lr_ptr_t(lra), a^.bb) <> nil then
@@ -2410,7 +2410,7 @@ begin
   found := nil;
   ok := true;
   while p^ <> nil do begin
-    if not (p^^.h.kind in [operand$fp_reg, operand$fp_reg_pair]) or
+    if not (p^^.h.kind in [operand$fp_reg, operand$fp_reg_pair]) or else
        not p^^.h.read then
       bug_check('SCHED_$CAN_BE_5OPIFIED: Anomalous operand for 5opification - 2%$');
     if p^ = target then
@@ -2474,7 +2474,7 @@ begin
             goto 98;
           end;
         155:                            { subs }
-          if a^.opnds[3].h.modify and a^.opnds[2].h.intend_to_modify then begin
+          if a^.opnds[3].h.modify and then a^.opnds[2].h.intend_to_modify then begin
             f.existing_rmw := true;
             goto 98;
           end;
@@ -2490,7 +2490,7 @@ begin
         171:                            { addd }
           ;
         172:                            { subd }
-          if not a^.opnds[5].h.intend_to_modify or
+          if not a^.opnds[5].h.intend_to_modify or else
              not a^.opnds[2].h.intend_to_modify then
             goto 50;
         169:                            { truncdi }
@@ -2498,7 +2498,7 @@ begin
         otherwise
           goto 99;
       end;
-      if a^.opnds[3].h.modify and a^.opnds[6].h.modify then begin
+      if a^.opnds[3].h.modify and then a^.opnds[6].h.modify then begin
         f.existing_rmw := dbl;
         goto 98;
       end;
@@ -2517,15 +2517,15 @@ begin
       goto 99;
   for k := 2 downto 1 do begin
     bad := false;
-    if not (a^.opnds[k].h.kind in [operand$fp_reg, operand$fp_reg_pair]) or
+    if not (a^.opnds[k].h.kind in [operand$fp_reg, operand$fp_reg_pair]) or else
        not a^.opnds[k].h.read then
       bug_check('SCHED_$CAN_BE_5OPIFIED: Anomalous operand for 5opification - 1%$');
     if dbl then
-      if not (a^.opnds[k + 3].h.kind in [operand$fp_reg, operand$fp_reg_pair]) or
+      if not (a^.opnds[k + 3].h.kind in [operand$fp_reg, operand$fp_reg_pair]) or else
          not a^.opnds[k + 3].h.read then
         bug_check('SCHED_$CAN_BE_5OPIFIED: Anomalous operand for 5opification - 1%$');
     lts := a^.opnds[k].lts;
-    if lts^.f2.final or lts^.lr^.f2.physical_register then
+    if lts^.f2.final or else lts^.lr^.f2.physical_register then
       bad := true;
     if not dbl then
       lts2 := nil
@@ -2565,7 +2565,7 @@ begin
       f.last_seg_mate := lts2;
       goto 98;
     end;
-    if (a^.opc = 172) or (a^.opc = 155) then
+    if (a^.opc = 172) or else (a^.opc = 155) then
       goto 99;
     f.save_pp := f.opnd_pp;
     f.save_mate_pp := f.mate_pp;
@@ -2610,7 +2610,7 @@ var
   kind: integer;
   d: integer32;
 begin
-  if (fp_registers_busy[i^.opc * 2] + sc_fp_reads > sched_3158) or
+  if (fp_registers_busy[i^.opc * 2] + sc_fp_reads > sched_3158) or else
      (fp_registers_busy[i^.opc * 2 + 1] + sc_fp_writes + ord(i^.b41) >
       sched_3158) then
     goto 99;
@@ -2618,19 +2618,19 @@ begin
     goto 99;
   case ord(instruction_attributes[i^.opc].class) of
     class$fp_double, class$fp_single: begin
-      if not i^.h.fp_ccs and i^.h.preference and not i^.h.sets_cc then
+      if not i^.h.fp_ccs and i^.h.preference and then not i^.h.sets_cc then
         goto 20;
       if sc_int_slot <> nil then
         if instruction_attributes[sc_int_slot^.opc].class = class$call then
           goto 99;
       if at_backend_switches.sw14 then
-        if (sc_int_slot <> nil) or (sc_fp_slot <> nil) then
+        if (sc_int_slot <> nil) or else (sc_fp_slot <> nil) then
           goto 99;
       if sc_fp_slot = nil then
         goto 98;
       if sc_fp_add <> nil then
         goto 99;
-      if sc_fp_slot^.h.fp_ccs or i^.h.fp_ccs then
+      if sc_fp_slot^.h.fp_ccs or else i^.h.fp_ccs then
         goto 99;
       if can_be_5opified(i, sc_fp_slot^.opc, f) then
         goto 98;
@@ -2639,18 +2639,18 @@ begin
       goto 99;
     end;
     class$immediate: begin
-      if i^.h.fp_ccs and (sc_int_slot <> nil) then
+      if i^.h.fp_ccs and then (sc_int_slot <> nil) then
         if instruction_attributes[sc_int_slot^.opc].class = class$call then
           goto 99;
       if at_backend_switches.sw14 then
-        if (sc_int_slot <> nil) or (sc_fp_slot <> nil) then
+        if (sc_int_slot <> nil) or else (sc_fp_slot <> nil) then
           goto 99;
       if sc_fp_slot = nil then
         goto 98;
       goto 99;
     end;
     class$entry, class$limit, class$svc: begin
-      if (sc_int_slot <> nil) or (sc_fp_slot <> nil) or
+      if (sc_int_slot <> nil) or else (sc_fp_slot <> nil) or else
          (sc_ipccnop_slot <> nil) then
         goto 99;
       goto 98;
@@ -2673,7 +2673,7 @@ begin
   end;
 
 20:                                     { the whole cycle }
-  if (sc_int_slot <> nil) or (sc_fp_slot <> nil) then
+  if (sc_int_slot <> nil) or else (sc_fp_slot <> nil) then
     goto 99;
   goto 98;
 
@@ -2687,7 +2687,7 @@ begin
     goto 99;
   if sc_int_slot^.opc <> i^.opc then
     goto 99;
-  if (sc_int_slot^.opc <> ord(opc$loads)) and
+  if (sc_int_slot^.opc <> ord(opc$loads)) and then
      (sc_int_slot^.opc <> ord(opc$stores)) then
     goto 99;
   k := 1;
@@ -2702,14 +2702,14 @@ begin
     goto 99;
   case kind of
     21: begin                           { displacement_literal_pool }
-      if (sc_lit_ptr_t(sc_int_slot^.opnds[k].link)^.kind <> 12) or
+      if (sc_lit_ptr_t(sc_int_slot^.opnds[k].link)^.kind <> 12) or else
          (sc_lit_ptr_t(i^.opnds[k].link)^.kind <> 12) then
         goto 99;
       goto 98;
     end;
     20: begin                           { displacement_stack_frame }
-      if (il_$node_ptr_t(sc_int_slot^.opnds[k].link)^.kind <> var_name) or
-         (il_$node_ptr_t(i^.opnds[k].link)^.kind <> var_name) or
+      if (il_$node_ptr_t(sc_int_slot^.opnds[k].link)^.kind <> var_name) or else
+         (il_$node_ptr_t(i^.opnds[k].link)^.kind <> var_name) or else
          (i^.opnds[k].link <> sc_int_slot^.opnds[k].link) then
         goto 99;
       d := i^.opnds[k].value - sc_int_slot^.opnds[k].value;
@@ -2869,10 +2869,10 @@ begin
   i^.opnds[k + 1].h.modify := true;
   lts_b^.rrp := lts_b^.rrp + [rrp$modify];
   lrb^.rrp := lrb^.rrp + [rrp$modify];
-  if not lra^.f2.locked or not lts_a^.f2.locked then
+  if not lra^.f2.locked or else not lts_a^.f2.locked then
     instr_bug_check('SCHED_$MAKE_RMW: Input LR/LTS is not locked: near line %LD%$',
                     i^);
-  if not lrb^.f2.locked or not lts_b^.f2.locked then
+  if not lrb^.f2.locked or else not lts_b^.f2.locked then
     instr_bug_check('SCHED_$MAKE_RMW: Output LR/LTS is not locked: near line %LD%$',
                     i^);
   if kind = 0 then begin
@@ -2996,7 +2996,7 @@ begin
   { Its inputs locked. }
   for k := 1 to i^.h.nopnds do begin
     op := addr(i^.opnds[k]);
-    if (op^.h.kind in sc_regs_and_memory) and op^.h.read then begin
+    if (op^.h.kind in sc_regs_and_memory) and then op^.h.read then begin
       op^.lts^.f2.locked := true;
       op^.lts^.lr^.f2.locked := true;
     end;
@@ -3028,7 +3028,7 @@ begin
     class$fp_double, class$immediate, class$fp_single: begin
       if instruction_attributes[i^.opc].class in [class$fp_double,
                                                   class$fp_single] then
-        if not i^.h.fp_ccs and i^.h.preference and not i^.h.sets_cc then
+        if not i^.h.fp_ccs and then i^.h.preference and then not i^.h.sets_cc then
           goto 20;
       if sc_fp_slot = nil then begin
         sc_fp_slot := i;
@@ -3036,7 +3036,7 @@ begin
       end;
 
       { The multiply and add fused. }
-      if (i^.opc = 181) or (i^.opc = 184) then begin
+      if (i^.opc = 181) or else (i^.opc = 184) then begin
         sc_fp_add := sc_fp_slot;
         sc_fp_slot := i;
       end
@@ -3201,7 +3201,7 @@ var
 begin
   for k := 1 to i^.h.nopnds do begin
     op := addr(i^.opnds[k]);
-    if (op^.h.kind in sc_regs_and_memory) and op^.h.read then
+    if (op^.h.kind in sc_regs_and_memory) and then op^.h.read then
       if op^.lts^.ec = 0 then begin
         op^.lts^.f2.locked := false;
         op^.lts^.lr^.f2.locked := false;
@@ -3234,8 +3234,8 @@ begin
   i^.h.stalls := (sc_clock - sc_last_cycle) & 15;
   for k := 1 to i^.h.nopnds do begin
     op := addr(i^.opnds[k]);
-    if (op^.h.kind in sc_regs_and_memory) and not op^.h.read and
-       (op^.link <> nil) and not (op^.h.kind in sc_memory) then begin
+    if (op^.h.kind in sc_regs_and_memory) and then not op^.h.read and then
+       (op^.link <> nil) and then not (op^.h.kind in sc_memory) then begin
       slot := (op^.h.b2_3_0 + sc_clock + 1) & 15;
       sc_ring[slot][sc_ring_count[slot] + 1] := op^.link^.lts;
       sc_ring_count[slot] := sc_ring_count[slot] + 1;
@@ -3363,7 +3363,7 @@ var
     if sc_entry_pending then
       while sc_ready.cur <> nil do begin
         opc := sc_ready.cur^.opc;
-        if (opc = ord(opc$entry)) or (opc = ord(opc$limit)) then
+        if (opc = ord(opc$entry)) or else (opc = ord(opc$limit)) then
           if not test_p2_lock(sc_ready.cur) then begin
             if opc = ord(opc$limit) then
               sc_entry_pending := false;
@@ -3386,7 +3386,7 @@ var
 
     walker_initialize(addr(sc_ready));
     while sc_ready.cur <> nil do begin
-      if ((h & 16#FFFFFFFC) = 3) and (second.cur = nil) then
+      if ((h & 16#FFFFFFFC) = 3) and then (second.cur = nil) then
         goto 20;
       if best.cur <> nil then begin
         if sc_ready.cur^.height + 100 < h then
@@ -3481,9 +3481,9 @@ begin
           goto 20;
       end;
       if (instruction_attributes[sc_ready.cur^.opc].class in
-          [class$fp_double, class$immediate, class$fp_single]) and
-         instr_would_fit(sc_ready.cur, fit) and
-         not instr_would_stall(sc_ready.cur) and
+          [class$fp_double, class$immediate, class$fp_single]) and then
+         instr_would_fit(sc_ready.cur, fit) and then
+         not instr_would_stall(sc_ready.cur) and then
          not test_p2_lock(sc_ready.cur) then begin
         j := walker_excise_current_item(addr(sc_ready));
         fit_instr(j, fit);
@@ -3497,17 +3497,17 @@ begin
     { The other instructions that fit. }
     walker_initialize(addr(sc_ready));
     while sc_ready.cur <> nil do begin
-      if (sc_int_slot <> nil) and (sc_ipccnop_slot <> nil) then begin
+      if (sc_int_slot <> nil) and then (sc_ipccnop_slot <> nil) then begin
         if sc_int_pair <> nil then
           goto 30;
-        if (sc_int_slot^.opc <> ord(opc$loads)) and
+        if (sc_int_slot^.opc <> ord(opc$loads)) and then
            (sc_int_slot^.opc <> ord(opc$stores)) then
           goto 30;
       end;
       if not (instruction_attributes[sc_ready.cur^.opc].class in
-              [class$immediate, class$fp_double, class$fp_single]) and
-         instr_would_fit(sc_ready.cur, fit) and
-         not instr_would_stall(sc_ready.cur) and
+              [class$immediate, class$fp_double, class$fp_single]) and then
+         instr_would_fit(sc_ready.cur, fit) and then
+         not instr_would_stall(sc_ready.cur) and then
          not test_p2_lock(sc_ready.cur) then begin
         j := walker_excise_current_item(addr(sc_ready));
         fit_instr(j, fit);
@@ -3549,8 +3549,8 @@ begin
       while sc_ready.cur <> nil do begin
         if (sc_ready.cur^.height & 16#FFFC) < h then
           goto 50;
-        if instr_would_fit(sc_ready.cur, fit2) and
-           not instr_would_stall(sc_ready.cur) and
+        if instr_would_fit(sc_ready.cur, fit2) and then
+           not instr_would_stall(sc_ready.cur) and then
            not test_p2_lock(sc_ready.cur) then begin
           i := walker_excise_current_item(addr(sc_ready));
           fit_instr(i, fit2);
@@ -3569,7 +3569,7 @@ begin
       final_p2_instr_update(sc_int_pair);
     if sc_ipccnop_slot <> nil then
       final_p2_instr_update(sc_ipccnop_slot);
-    if (sc_fp_slot <> nil) and (sc_fp_slot <> sc_int_slot) then
+    if (sc_fp_slot <> nil) and then (sc_fp_slot <> sc_int_slot) then
       final_p2_instr_update(sc_fp_slot);
     if sc_fp_add <> nil then
       final_p2_instr_update(sc_fp_add);
@@ -3702,7 +3702,7 @@ begin
   sc_marks := rtn^.marks;
   sc_bb := sc_bb_ptr_t(rtn^.bbs72);
   while sc_bb <> nil do begin
-    if sc_bb^.f.atomic or sc_bb^.f.b17_5 then
+    if sc_bb^.f.atomic or else sc_bb^.f.b17_5 then
       drop_unneeded_instructions
     else begin
       sc_branches := nil;
@@ -3720,7 +3720,7 @@ begin
       sc_fp_cc_clobbers := 0;
       pass1;
       pass2;
-      if (sc_ip_cc_clobbers <> 0) or (sc_fp_cc_clobbers <> 0) then
+      if (sc_ip_cc_clobbers <> 0) or else (sc_fp_cc_clobbers <> 0) then
         bug_check('SCHED: cc_clobbering_call_count out of phase%$');
     end;
     fix_instr_prev_ptrs(sc_bb);

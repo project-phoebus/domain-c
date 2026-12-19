@@ -373,8 +373,8 @@ function ftn_alt_rtn(
     in n: il_$node_ptr_t): boolean;
 begin
   ftn_alt_rtn := (n^.kind = procedure_blk)
-                 and (cc_blk_ptr_t(n)^.blk_atts.call = call_ftn)
-                 and (cc_blk_ptr_t(n)^.ret_var <> nil);
+                 and then (cc_blk_ptr_t(n)^.blk_atts.call = call_ftn)
+                 and then (cc_blk_ptr_t(n)^.ret_var <> nil);
 end;
 
 { ftn_param_vat_check - a routine variable (110) of allocation 5 (a
@@ -533,8 +533,8 @@ begin
         10: mode := 1;
         11: mode := 3;
       end;
-      if (n^.kind = tree_node) or (n^.kind = gen_tree_node) then
-        if (n^.tr_op = call_top) or (n^.tr_op = func_call_top) then begin
+      if (n^.kind = tree_node) or else (n^.kind = gen_tree_node) then
+        if (n^.tr_op = call_top) or else (n^.tr_op = func_call_top) then begin
           a := n^.xp[10 + d.num];
           get_rlen_and_size(a, rl, sz);
           ftn_param_vat_check(n^.xp[10 + d.num], rl, sz);
@@ -685,11 +685,11 @@ begin
     preset := addr(node^.xp[1]);
     goto 100;
   end
-  else if (node^.kind = program_blk) or (node^.kind = procedure_blk)
-          or (node^.kind = entry_blk) or (node^.kind = function_blk) then begin
+  else if (node^.kind = program_blk) or else (node^.kind = procedure_blk)
+          or else (node^.kind = entry_blk) or else (node^.kind = function_blk) then begin
     if (node^.kind = function_blk)
-       or ((node^.kind = entry_blk)
-           and (cc_blk_ptr_t(node)^.blk148^.kind = function_blk)) then begin
+       or else ((node^.kind = entry_blk)
+           and then (cc_blk_ptr_t(node)^.blk148^.kind = function_blk)) then begin
       has_result := true;
       get_rlen_and_size(node, rlen, sz);
       rsize := sz;
@@ -707,7 +707,7 @@ begin
     conv := b^.blk_atts.call;
     if conv in [1, 5] then
       preset := addr(b^.preset)
-    else if (conv = 3) and (15 in cargs_$options.flags_286) then
+    else if (conv = 3) and then (15 in cargs_$options.flags_286) then
       preset := addr(preset_0)
     else
       preset := addr(preset_1);
@@ -724,8 +724,8 @@ begin
     cgerr(28, 0, strtk('call_conv cannot handle call', 31));
     goto 100;
   end
-  else if (node^.kind = tree_node) or (node^.kind = gen_tree_node) then begin
-    if (node^.tr_op <> call_top) and (node^.tr_op <> func_call_top) then
+  else if (node^.kind = tree_node) or else (node^.kind = gen_tree_node) then begin
+    if (node^.tr_op <> call_top) and then (node^.tr_op <> func_call_top) then
       goto 90;
     if node^.tr_op = func_call_top then begin
       get_rlen_and_size(node, rlen, sz);
@@ -741,8 +741,8 @@ begin
     if has_result then
       n := n + 1;
     callee := node^.xp[10];
-    if (callee^.kind = entry_blk) or (callee^.kind = function_blk)
-       or (callee^.kind = procedure_blk) then begin
+    if (callee^.kind = entry_blk) or else (callee^.kind = function_blk)
+       or else (callee^.kind = procedure_blk) then begin
       blk := entry_blk_check(node^.xp[10]);
       opr := blk^.parms;
       conv := blk^.blk_atts.call;
@@ -821,7 +821,7 @@ begin
     else if callee^.kind = cc_call then begin
       opr := callee;
       t := callee^.xp[4];
-      if (t^.kind = function_blk) or (t^.kind = procedure_blk) then begin
+      if (t^.kind = function_blk) or else (t^.kind = procedure_blk) then begin
         blk := cc_blk_ptr_t(t);
         nested := (blk^.lev.level > 0) and not blk^.blk_atts.save_db;
       end
@@ -976,7 +976,7 @@ begin
     else if ftn_alt_rtn(node) then
       d^.sym := cc_blk_ptr_t(node)^.ret_var
     else if (node^.kind = entry_blk)
-            and (cc_blk_ptr_t(node)^.blk148^.kind = function_blk) then
+            and then (cc_blk_ptr_t(node)^.blk148^.kind = function_blk) then
       d^.sym := cc_blk_ptr_t(node)^.ret_var
     else
       d^.sym := nil;
@@ -986,10 +986,10 @@ begin
       rlen_r4: d^.f18.loc := 1;
       rlen_r8: d^.f18.loc := 2;
       otherwise
-        if (blk <> nil) and (blk^.lev.level > 0) and (rlen = rlen_c8) then
+        if (blk <> nil) and then (blk^.lev.level > 0) and then (rlen = rlen_c8) then
           d^.f18.loc := 2
-        else if (blk <> nil) and (blk^.lev.level > 0)
-                and (rlen = rlen_c16) then
+        else if (blk <> nil) and then (blk^.lev.level > 0)
+                and then (rlen = rlen_c16) then
           d^.f18.loc := 3
         else begin
           d^.f18.loc := 0;
@@ -1014,7 +1014,7 @@ begin
       d^.w6 := 0;
       d^.offset := offs;
       d^.sym := nil;
-      if (node^.kind = tree_node) and (n - (node^.xw[13] & 16#FFFF) < k) then
+      if (node^.kind = tree_node) and then (n - (node^.xw[13] & 16#FFFF) < k) then
         code := 8
       else begin
         if (opr^.xw[5] & 16#FFFF) < k3 then begin
@@ -1050,9 +1050,9 @@ begin
     goto 60;
   end;
   if (opr^.kind = param_name)
-     or ((opr^.kind = param_list) and (blk^.lev.level > 0)) then begin
+     or else ((opr^.kind = param_list) and then (blk^.lev.level > 0)) then begin
     { The parameters (121, chained) or a prototype's entries (168). }
-    if (opr^.kind = param_list) and (rlen = rlen_cs) then begin
+    if (opr^.kind = param_list) and then (rlen = rlen_cs) then begin
       d := addr(props^.args[1]);
       d^.f18.loc := 4;
       d^.num := 1;
@@ -1061,8 +1061,8 @@ begin
       d^.by_value := false;
       d^.f22.mode := 3;
       d^.f16.rlen := rlen_cs;
-      if (node^.kind = program_blk) or (node^.kind = procedure_blk)
-         or (node^.kind = entry_blk) or (node^.kind = function_blk) then begin
+      if (node^.kind = program_blk) or else (node^.kind = procedure_blk)
+         or else (node^.kind = entry_blk) or else (node^.kind = function_blk) then begin
         d^.sym := unset396;
         get_rlen_and_size(unset396, rl, sz);
       end
@@ -1090,14 +1090,14 @@ begin
       d^.num := k - ord(has_result);
       d^.w6 := 0;
       step := 4;
-      if (node^.kind = function_blk) or (node^.kind = procedure_blk) then
+      if (node^.kind = function_blk) or else (node^.kind = procedure_blk) then
         d^.sym := blk_fnd_name(c_parm_ptr_t(opr)^.pname, false, false,
                                c_blk_ptr_t(node))
       else
         d^.sym := nil;
       if (opr^.kind = param_name)
-         and (((ord(opr^.xc[27]) & 16#40) <> 0)
-              or (ord(opr^.xc[27]) >= 128)) then begin
+         and then (((ord(opr^.xc[27]) & 16#40) <> 0)
+              or else (ord(opr^.xc[27]) >= 128)) then begin
         { A parameter declared in a register. }
         d^.f22.reg := ord(opr^.xc[43]);
         case opr^.xw[20] of
@@ -1119,7 +1119,7 @@ begin
         else
           d^.by_value := false;
       end
-      else if (blk <> nil) and (blk^.blk_atts.call = call_ftn) then begin
+      else if (blk <> nil) and then (blk^.blk_atts.call = call_ftn) then begin
         d^.by_value := rshft(ord(il_$node_ptr_t(d^.sym)^.xc[11]) & 16#F0, 4)
                        = 2;
         if d^.by_value then begin
@@ -1131,7 +1131,7 @@ begin
         else
           d^.f22.mode := 1;
       end
-      else if (blk <> nil) and (blk^.blk_atts.call = call_c) then begin
+      else if (blk <> nil) and then (blk^.blk_atts.call = call_c) then begin
         d^.by_value := true;
         d^.f22.mode := 0;
         step := (d^.size + 3) div 4 * 4;
@@ -1143,18 +1143,18 @@ begin
         d^.by_value := (vats^[d^.num] & 16#FFFF) <= 6;
         if not d^.by_value then begin
           type_exp(opr, addr(te));
-          if ((node^.kind = gen_tree_node) or (node^.kind = tree_node))
-             and ((node^.tr_op = func_call_top) or
+          if ((node^.kind = gen_tree_node) or else (node^.kind = tree_node))
+             and ((node^.tr_op = func_call_top) or else
                   (node^.tr_op = call_top)) then
             if ord(opr^.xc[46]) >= 128 then begin
               a := node^.xp[10 + d^.num];
               if a^.kind = integer_ob then begin
-                if (d^.f16.rlen <> rlen_word) and (d^.f16.rlen <> rlen_byte) then begin
+                if (d^.f16.rlen <> rlen_word) and then (d^.f16.rlen <> rlen_byte) then begin
                   d^.f16.rlen := rlen_long;
                   d^.size := step;
                 end;
               end
-              else if (a^.kind = var_name) and
+              else if (a^.kind = var_name) and then
                       (a^.vr_vat = param_vat) then begin
                 d^.f16.rlen := rlen_addr;
                 d^.size := step;
@@ -1195,12 +1195,12 @@ begin
     { The parameters done. }
     goto 60;
   end;
-  if (opr^.kind = procedure_blk) or (opr^.kind = entry_blk)
-      or (opr^.kind = function_blk) then
+  if (opr^.kind = procedure_blk) or else (opr^.kind = entry_blk)
+      or else (opr^.kind = function_blk) then
     is4 := cc_blk_ptr_t(opr)^.blk_atts.call = call_c_std
   else
     is4 := false;
-  if is4 or (opr^.kind = fortran_symbol) or (opr^.kind = ptr_node) then begin
+  if is4 or (opr^.kind = fortran_symbol) or else (opr^.kind = ptr_node) then begin
     { FORTRAN's: by reference, the strings by descriptor after the
       fixed arguments. }
     r := ord(has_result);
@@ -1238,7 +1238,7 @@ begin
           d^.by_value := true;
           d^.f16.rlen := rlen_long;
           d^.size := 4;
-          if (rlen = rlen_cs) and (d^.num + r = lim + 1) then
+          if (rlen = rlen_cs) and then (d^.num + r = lim + 1) then
             d^.f20.kind := 5
           else
             d^.f20.kind := 1;
@@ -1246,7 +1246,7 @@ begin
         else begin
           d^.f16.rlen := rlen_word;
           d^.size := 2;
-          if (rlen = rlen_cs) and (d^.num + r = lim + 1) then
+          if (rlen = rlen_cs) and then (d^.num + r = lim + 1) then
             d^.f20.kind := 6
           else
             d^.f20.kind := 2;
@@ -1308,8 +1308,8 @@ begin
       proto := true;
       pt := get_proto(opr^.xp[4]);
     end;
-  if (node^.kind = procedure_blk) or (node^.kind = entry_blk)
-      or (node^.kind = function_blk) then
+  if (node^.kind = procedure_blk) or else (node^.kind = entry_blk)
+      or else (node^.kind = function_blk) then
     if cc_blk_ptr_t(node)^.blk_atts.call = call_c then begin
       proto := true;
       pt := get_proto(node);
@@ -1328,7 +1328,7 @@ begin
           if pt^.count >= d^.num then
             if pt^.types[d^.num]^.kind <> label_ob then
               typed := true;
-        if typed and (d^.f16.rlen = rlen_r4) then begin
+        if typed and then (d^.f16.rlen = rlen_r4) then begin
           if nfp <= 19 then begin
             d^.f18.loc := 1;
             d^.f22.reg := nfp;
@@ -1337,8 +1337,8 @@ begin
           next;
         end;
         if (d^.f16.rlen = rlen_r8)
-           and (typed or (node^.kind = function_blk)
-                or (node^.kind = procedure_blk)) then begin
+           and then (typed or else (node^.kind = function_blk)
+                or else (node^.kind = procedure_blk)) then begin
           if odd(nfp) then
             nfp := nfp + 1;
           if nfp <= 19 then begin
@@ -1352,10 +1352,10 @@ begin
             nint := nint + 1;
           next;
         end;
-        dbl := (d^.f16.rlen = rlen_r8) and (nfp + 1 <= 19);
-        if (nint > 9) and not dbl then
+        dbl := (d^.f16.rlen = rlen_r8) and then (nfp + 1 <= 19);
+        if (nint > 9) and then not dbl then
           next;
-        if (d^.size <= 4) or not d^.by_value then begin
+        if (d^.size <= 4) or else not d^.by_value then begin
           d^.f18.loc := 0;
           d^.f22.reg := nint;
           nint := nint + 1;
@@ -1396,7 +1396,7 @@ begin
           e^ := d^;
           e^.w6 := props^.args[i + j - 1].w6 + 4;
           e^.offset := props^.args[i + j - 1].offset + 4;
-          if (j = w) and (d^.size - 4 * w > 4) then begin
+          if (j = w) and then (d^.size - 4 * w > 4) then begin
             e^.size := d^.size - 4 * w;
             e^.f16.rlen := rlen_agg;
           end
@@ -1407,7 +1407,7 @@ begin
           if nint > 9 then
             e^.f18.loc := 4
           else begin
-            if not dbl and (w > 1) then
+            if not dbl and then (w > 1) then
               e^.b25 := true;
             e^.f22.reg := nint;
             nint := nint + 1;
@@ -1439,9 +1439,9 @@ begin
     for k := 1 + ord(has_result) to n do begin
       d := addr(props^.args[k]);
       if d^.f18.loc = 4 then
-        if (d^.f16.rlen = rlen_byte) or (d^.f16.rlen = rlen_word)
-           or (not d^.by_value or (d^.f16.rlen = rlen_addr))
-           or (d^.f16.rlen = rlen_long) then begin
+        if (d^.f16.rlen = rlen_byte) or else (d^.f16.rlen = rlen_word)
+           or else (not d^.by_value or (d^.f16.rlen = rlen_addr))
+           or else (d^.f16.rlen = rlen_long) then begin
           d^.f18.loc := 0;
           d^.f22.reg := nint;
           if nint = 9 then
@@ -1452,7 +1452,7 @@ begin
     nfp := 8;
     for k := 1 + ord(has_result) to n do begin
       d := addr(props^.args[k]);
-      if (d^.f18.loc = 4) and d^.by_value then
+      if (d^.f18.loc = 4) and then d^.by_value then
         if d^.f16.rlen = rlen_r4 then begin
           if nfp > 19 then
             goto 80;
@@ -1478,14 +1478,14 @@ begin
   for j := 1 to props^.nargs do
     props^.args[j].b25 := false;
   b := cc_blk_ptr_t(node);
-  if ((node^.kind = function_blk) or (node^.kind = procedure_blk))
-     and b^.blk_atts.addr_fparam then
+  if ((node^.kind = function_blk) or else (node^.kind = procedure_blk))
+     and then b^.blk_atts.addr_fparam then
     if (b^.params = nil)
-       or (b^.params^.types[b^.params^.count]^.kind = label_ob) then begin
+       or else (b^.params^.types[b^.params^.count]^.kind = label_ob) then begin
       hi := 4;
       for j := 1 to props^.nargs do begin
         d := addr(props^.args[j]);
-        if (d^.f18.loc = 0) and (d^.f22.reg >= hi) then
+        if (d^.f18.loc = 0) and then (d^.f22.reg >= hi) then
           hi := d^.f22.reg + 1
         else if d^.f18.loc = 2 then
           hi := hi + 2;
@@ -1523,7 +1523,7 @@ begin
         d := addr(props^.args[j]);
         if j <= r then
           d^.b25 := false
-        else if (b^.params <> nil) and (d^.num < b^.params^.count) then
+        else if (b^.params <> nil) and then (d^.num < b^.params^.count) then
           d^.b25 := false
         else begin
           d^.b25 := true;
@@ -1537,7 +1537,7 @@ begin
     d := addr(props^.args[j]);
     t := d^.sym;
     if t <> nil then
-      if not (has_result and (j = 1) and (d^.f22.mode = 0)) then begin
+      if not (has_result and then (j = 1) and then (d^.f22.mode = 0)) then begin
         if t^.kind = var_name then begin
           c_sym_ptr_t(t)^.var_offset := d^.offset + 16;
           c_sym_ptr_t(t)^.var_flags := c_sym_ptr_t(t)^.var_flags + [10];
@@ -1548,8 +1548,8 @@ begin
           t^.xc[26] := chr(ord(t^.xc[26]) ! 4);
           vat := rshft(ord(t^.xc[11]) & 16#F0, 4);
         end;
-        if (d^.by_value and (vat = 5))
-           or (not d^.by_value and (vat = 2)) then begin
+        if (d^.by_value and then (vat = 5))
+           or else (not d^.by_value and then (vat = 2)) then begin
           t := cc_blk_ptr_t(node)^.name.id;
           bug_check('CALL_CONV -- by value/by reference consistency check failed in routine %a.%$',
                     t^.idnt_name, t^.idnt_len);

@@ -140,7 +140,7 @@ begin
     serial := serial + 1;
   tail := nil;
   b := g_opt_blocks_ptr_t(il_11c)^[first];
-  if b^.flags.run and (first - 1 = stop) then begin
+  if b^.flags.run and then (first - 1 = stop) then begin
     k := first;
     repeat
       x := g_opt_blocks_ptr_t(il_11c)^[k];
@@ -234,10 +234,10 @@ begin
   new_block := false;
   if t^.kind = label_node then
     new_block := true
-  else if (t^.kind = eval_node) and (t^.eval_count = 0) then
+  else if (t^.kind = eval_node) and then (t^.eval_count = 0) then
     new_block := true
   else if t^.prev <> nil then
-    if (t^.prev^.kind = cbranch_node) or (t^.prev^.kind = branch_node) or
+    if (t^.prev^.kind = cbranch_node) or else (t^.prev^.kind = branch_node) or else
        (t^.prev^.kind = nlbranch_node) then
       new_block := true;
 end;
@@ -390,7 +390,7 @@ begin
   root^.sdno := 0;
   v := root^.pre_next;
   while v <> nil do begin
-    if (v^.idom <> v^.semi) and (v^.idom <> nil) then
+    if (v^.idom <> v^.semi) and then (v^.idom <> nil) then
       v^.idom := v^.idom^.idom;
     v^.parent := nil;
     v^.bucket := nil;
@@ -442,7 +442,7 @@ begin
     h := opt_dfs_block^[k];
     is_loop := true;
     b := g_opt_blocks_ptr_t(il_11c)^[h];
-    if not b^.flags.skip and (b^.npreds <= 512) then begin
+    if not b^.flags.skip and then (b^.npreds <= 512) then begin
       nback := 0;
       nfwd := 0;
       for j := 1 to b^.npreds do

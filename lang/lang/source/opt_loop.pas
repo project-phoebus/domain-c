@@ -305,7 +305,7 @@ begin
                   end;
                   case u^.kind of
                     tree_node:
-                      if (t^.op = u^.op) and (t^.count = u^.count) then
+                      if (t^.op = u^.op) and then (t^.count = u^.count) then
                         if lp_desc_ptr_t(addr(t^.size))^ =
                            lp_desc_ptr_t(addr(u^.size))^ then begin
                           same := true;
@@ -339,7 +339,7 @@ begin
                     ptr_node:
                       if il_$node_ptr_t(t)^.xp[7] = il_$node_ptr_t(u)^.xp[7] then
                         if il_$node_ptr_t(t)^.xp[6] = il_$node_ptr_t(u)^.xp[6] then
-                          if not target_properties.p_7f or
+                          if not target_properties.p_7f or else
                              (il_$node_ptr_t(t)^.xc[22] = il_$node_ptr_t(u)^.xc[22]) then begin
                             u^.flags := u^.flags + [phase_cse];
                             u^.stmt := t^.stmt;
@@ -351,7 +351,7 @@ begin
                           if il_$node_ptr_t(t)^.xp[9] = il_$node_ptr_t(u)^.xp[9] then
                             if il_$node_ptr_t(t)^.xw[21] = il_$node_ptr_t(u)^.xw[21] then
                               if il_$node_ptr_t(t)^.xw[20] = il_$node_ptr_t(u)^.xw[20] then
-                                if not target_properties.p_7f or
+                                if not target_properties.p_7f or else
                                    (il_$node_ptr_t(t)^.xc[22] = il_$node_ptr_t(u)^.xc[22]) then begin
                                   u^.flags := u^.flags + [phase_cse];
                                   u^.stmt := t^.stmt;
@@ -404,7 +404,7 @@ begin
           end;
         otherwise
       end;
-      if (s^.kind = eval_node) and (s^.eval_count <> 0) then
+      if (s^.kind = eval_node) and then (s^.eval_count <> 0) then
         if s^.block^.flags.latch then
           for k := 1 to s^.eval_count do
             for j := k + 1 to s^.eval_count do
@@ -426,7 +426,7 @@ begin
                 s^.eval_opnd[j] := smcontk(integer_ob, 0);
               end;
       s := s^.next;
-    until (s = nil) or
+    until (s = nil) or else
           (s = g_opt_blocks_ptr_t(il_11c)^[opt_last_block]^.last_tree_ptr);
 end;
 
@@ -496,7 +496,7 @@ begin
     return;
   if (n^.kind in [tree_node, gen_tree_node, cmp_tree_node,
                   dindex_node..disp_node, cs_node, cc_call, pf_call,
-                  cse_use_ob, sym_disp_node]) and
+                  cse_use_ob, sym_disp_node]) and then
      (g_opt_tree_ptr_t(n)^.owner = nil) then
     g_opt_tree_ptr_t(n)^.owner := opt_4009c[rr]
   else if n^.kind in [tree_node, gen_tree_node, cmp_tree_node,
@@ -578,14 +578,14 @@ begin
   else
     b := preh;
   if il_180^.blk_atts.call <> call_ftn then
-    if (n^.kind = disp_node) or (n^.kind = ptr_node) then begin
+    if (n^.kind = disp_node) or else (n^.kind = ptr_node) then begin
       if opt_loop_hoist^[g_opt_tree_ptr_t(n)^.stmt] = 0 then
         return;
       b := g_opt_blocks_ptr_t(il_11c)^[opt_loop_hoist^[g_opt_tree_ptr_t(n)^.stmt]];
     end;
   if b = nil then
     return;
-  if (n^.kind = disp_node) or (n^.kind = ptr_node) then
+  if (n^.kind = disp_node) or else (n^.kind = ptr_node) then
     if opt_loop_hoist^[g_opt_tree_ptr_t(n)^.stmt] <> 0 then
       if b <> g_opt_blocks_ptr_t(il_11c)^[opt_loop_hoist^[g_opt_tree_ptr_t(n)^.stmt]] then
         if dom(b, g_opt_blocks_ptr_t(il_11c)^[opt_loop_hoist^[g_opt_tree_ptr_t(n)^.stmt]]) then
@@ -631,16 +631,16 @@ begin
                  sym_disp_node] then
     if phase_sd_eff in g_opt_tree_ptr_t(n)^.flags then
       return;
-  if (n^.kind = ptr_node) or (n^.kind = sym_disp_node)
-      or (n^.kind = disp_node) then
-    if (n^.xp[6]^.kind = fortran_symbol) or (n^.xp[6]^.kind = var_name) then
+  if (n^.kind = ptr_node) or else (n^.kind = sym_disp_node)
+      or else (n^.kind = disp_node) then
+    if (n^.xp[6]^.kind = fortran_symbol) or else (n^.xp[6]^.kind = var_name) then
       if find_var(n^.xp[6]) <> 0 then
         return;
   if assert_contains_ref_to_sr_temp(n) then
     return;
   if n^.kind = ptr_node then
     if (n^.xp[6]^.kind = reloc_absolute_addr_con)
-        or (n^.xp[6]^.kind = addr_con) then
+        or else (n^.xp[6]^.kind = addr_con) then
       if n^.xp[7] <> nil then
         if n^.xp[7]^.kind = common_block_name then
           if il_180^.blk_atts.call <> call_ftn then
@@ -650,7 +650,7 @@ begin
   else
     b := preh;
   if il_180^.blk_atts.call <> call_ftn then
-    if (n^.kind = disp_node) or (n^.kind = ptr_node) then
+    if (n^.kind = disp_node) or else (n^.kind = ptr_node) then
       b := g_opt_blocks_ptr_t(il_11c)^[opt_loop_hoist^[g_opt_tree_ptr_t(n)^.stmt]];
   if not b^.flags.latch then
     return;
@@ -772,12 +772,12 @@ begin
     tree_node, cmp_tree_node: begin
       if 16 in cargs_$options.opt_on then begin
         hh := opt_loop_hoist^[g_opt_tree_ptr_t(t)^.stmt];
-        if (hh <> 0) and (hh <> h) then begin
+        if (hh <> 0) and then (hh <> h) then begin
           hb := g_opt_blocks_ptr_t(il_11c)^[preh^.num + 1];
-          if not ((hb^.first_stmt^.kind = label_node) and
+          if not ((hb^.first_stmt^.kind = label_node) and then
                   (il_$node_ptr_t(hb^.first_stmt)^.lab_atts.class =
-                   lbl_while_start) and
-                  (t^.kind = tree_node) and
+                   lbl_while_start) and then
+                  (t^.kind = tree_node) and then
                   (g_opt_tree_ptr_t(t)^.op in [div_top..mod_top, f_div_top, f_math_top])) then begin
             if notalreadymoved(t) then
               movenode(t);
@@ -789,8 +789,8 @@ begin
         x := g_opt_tree_ptr_t(t)^.opnd[k];
         if not ((x^.kind = reloc_absolute_addr_con) or (x^.kind = addr_con)
                 or (x^.kind = dpreal_ob) or
-                (x^.kind = real_ob)) or
-           ((h2 = 0) and (x^.kind in [real_ob, dpreal_ob,
+                (x^.kind = real_ob)) or else
+           ((h2 = 0) and then (x^.kind in [real_ob, dpreal_ob,
                                       reloc_absolute_addr_con, addr_con])) then
           moveinvariants(x, h2);
       end;
@@ -798,9 +798,9 @@ begin
 
     ptr_node, disp_node: begin
       lang := il_180^.blk_atts.call;
-      if (18 in cargs_$options.opt_on) and (lang = 2) then begin
+      if (18 in cargs_$options.opt_on) and then (lang = 2) then begin
         hh := opt_loop_hoist^[g_opt_tree_ptr_t(t)^.stmt];
-        if (hh <> 0) and (hh <> h) then begin
+        if (hh <> 0) and then (hh <> h) then begin
           { A reference to be hoisted. }
           if lang = 2 then begin
             v := t^.xp[7];
@@ -834,10 +834,10 @@ begin
             return;
           end;
           x := t^.xp[6];
-          if not ((x^.kind = reloc_absolute_addr_con) or (x^.kind = addr_con)
+          if not ((x^.kind = reloc_absolute_addr_con) or else (x^.kind = addr_con)
                   or (x^.kind = dpreal_ob) or
-                  (x^.kind = real_ob)) or
-             ((h2 = 0) and (x^.kind in [real_ob, dpreal_ob,
+                  (x^.kind = real_ob)) or else
+             ((h2 = 0) and then (x^.kind in [real_ob, dpreal_ob,
                                         reloc_absolute_addr_con,
                                         addr_con])) then
             moveinvariants(x, h2);
@@ -847,8 +847,8 @@ begin
         { Not to be hoisted: a constant reference. }
         if (g_opt_tree_ptr_t(t)^.flags * [phase_volexpr, phase_devrd, phase_devwt, phase_sd_eff]) <> [] then
           return;
-        if (lang <> 2) or il_180^.blk_atts.local_name_only or
-           preh^.first_stmt^.hdr.loophascalls or (hh <> 0) then begin
+        if (lang <> 2) or else il_180^.blk_atts.local_name_only or else
+           preh^.first_stmt^.hdr.loophascalls or else (hh <> 0) then begin
           moveinvariants(t^.xp[6], h2);
           return;
         end;
@@ -861,7 +861,7 @@ begin
             if t^.xp[6] <> nil then
               if find_var(v) = 0 then
                 if (t^.xp[6]^.kind = ptr_node)
-                    or (t^.xp[6]^.kind = reloc_absolute_addr_con) or
+                    or else (t^.xp[6]^.kind = reloc_absolute_addr_con) or else
                    (t^.xp[6]^.kind = addr_con) then
                   if rshft(ord(v^.xc[44]) & 16#F0, 4) = 3 then
                     if v^.xp[7] = nil then
@@ -877,7 +877,7 @@ begin
               if t^.xp[7]^.kind = common_block_name then
                 if t^.xp[6] <> nil then
                   if (t^.xp[6]^.kind = ptr_node)
-                      or (t^.xp[6]^.kind = reloc_absolute_addr_con) or
+                      or else (t^.xp[6]^.kind = reloc_absolute_addr_con) or else
                      (t^.xp[6]^.kind = addr_con) then begin
                     v := t^.xp[7]^.xp[3];
                     if v^.kind = fortran_symbol then
@@ -892,7 +892,7 @@ begin
                   end;
           if ok then begin
             sz := ord(v^.xc[10]) & 15;
-            if (sz in [4, 5]) and
+            if (sz in [4, 5]) and then
                (cargs_$options.cpu * [2, 4, 8, 9, 10] = []) then begin
               moveinvariants(t^.xp[6], h2);
               return;
@@ -911,7 +911,7 @@ begin
       { Without opt_on 18 (or outside C). }
       if 16 in cargs_$options.opt_on then begin
         hh := opt_loop_hoist^[g_opt_tree_ptr_t(t)^.stmt];
-        if (hh <> 0) and (hh <> h) then begin
+        if (hh <> 0) and then (hh <> h) then begin
           if notalreadymoved(t) then begin
             movenode(t);
             add_constant(t, opt_4009c[cur_r]^.block);
@@ -920,70 +920,70 @@ begin
         end;
       end;
       x := t^.xp[6];
-      if not ((x^.kind = reloc_absolute_addr_con) or (x^.kind = addr_con)
+      if not ((x^.kind = reloc_absolute_addr_con) or else (x^.kind = addr_con)
               or (x^.kind = dpreal_ob) or
-              (x^.kind = real_ob)) or
-         ((h2 = 0) and (x^.kind in [real_ob, dpreal_ob,
+              (x^.kind = real_ob)) or else
+         ((h2 = 0) and then (x^.kind in [real_ob, dpreal_ob,
                                     reloc_absolute_addr_con, addr_con])) then
         moveinvariants(x, h2);
     end;
 
     dindex_node: begin
       x := t^.xp[6];
-      if not ((x^.kind = reloc_absolute_addr_con) or (x^.kind = addr_con)
-              or (x^.kind = dpreal_ob) or
-              (x^.kind = real_ob)) or
-         ((h2 = 0) and (x^.kind in [real_ob, dpreal_ob,
+      if not ((x^.kind = reloc_absolute_addr_con) or else (x^.kind = addr_con)
+              or else (x^.kind = dpreal_ob) or else
+              (x^.kind = real_ob)) or else
+         ((h2 = 0) and then (x^.kind in [real_ob, dpreal_ob,
                                     reloc_absolute_addr_con, addr_con])) then
         moveinvariants(x, h2);
       x := t^.xp[9];
-      if not ((x^.kind = reloc_absolute_addr_con) or (x^.kind = addr_con)
+      if not ((x^.kind = reloc_absolute_addr_con) or else (x^.kind = addr_con)
               or (x^.kind = dpreal_ob) or
-              (x^.kind = real_ob)) or
-         ((h2 = 0) and (x^.kind in [real_ob, dpreal_ob,
+              (x^.kind = real_ob)) or else
+         ((h2 = 0) and then (x^.kind in [real_ob, dpreal_ob,
                                     reloc_absolute_addr_con, addr_con])) then
         moveinvariants(x, h2);
     end;
     sym_disp_node: begin
       x := t^.xp[6];
-      if not ((x^.kind = reloc_absolute_addr_con) or (x^.kind = addr_con)
+      if not ((x^.kind = reloc_absolute_addr_con) or else (x^.kind = addr_con)
               or (x^.kind = dpreal_ob) or
-              (x^.kind = real_ob)) or
-         ((h2 = 0) and (x^.kind in [real_ob, dpreal_ob,
+              (x^.kind = real_ob)) or else
+         ((h2 = 0) and then (x^.kind in [real_ob, dpreal_ob,
                                     reloc_absolute_addr_con, addr_con])) then
         moveinvariants(x, h2);
     end;
     cs_node: begin
       x := t^.xp[5];
-      if not ((x^.kind = reloc_absolute_addr_con) or (x^.kind = addr_con)
+      if not ((x^.kind = reloc_absolute_addr_con) or else (x^.kind = addr_con)
               or (x^.kind = dpreal_ob) or
-              (x^.kind = real_ob)) or
-         ((h2 = 0) and (x^.kind in [real_ob, dpreal_ob,
+              (x^.kind = real_ob)) or else
+         ((h2 = 0) and then (x^.kind in [real_ob, dpreal_ob,
                                     reloc_absolute_addr_con, addr_con])) then
         moveinvariants(x, h2);
       x := t^.xp[6];
-      if not ((x^.kind = reloc_absolute_addr_con) or (x^.kind = addr_con)
+      if not ((x^.kind = reloc_absolute_addr_con) or else (x^.kind = addr_con)
               or (x^.kind = dpreal_ob) or
-              (x^.kind = real_ob)) or
-         ((h2 = 0) and (x^.kind in [real_ob, dpreal_ob,
+              (x^.kind = real_ob)) or else
+         ((h2 = 0) and then (x^.kind in [real_ob, dpreal_ob,
                                     reloc_absolute_addr_con, addr_con])) then
         moveinvariants(x, h2);
     end;
     pf_call: begin
       x := t^.xp[4];
-      if not ((x^.kind = reloc_absolute_addr_con) or (x^.kind = addr_con)
+      if not ((x^.kind = reloc_absolute_addr_con) or else (x^.kind = addr_con)
               or (x^.kind = dpreal_ob) or
-              (x^.kind = real_ob)) or
-         ((h2 = 0) and (x^.kind in [real_ob, dpreal_ob,
+              (x^.kind = real_ob)) or else
+         ((h2 = 0) and then (x^.kind in [real_ob, dpreal_ob,
                                     reloc_absolute_addr_con, addr_con])) then
         moveinvariants(x, h2);
     end;
     cc_call: begin
       x := t^.xp[4];
-      if not ((x^.kind = reloc_absolute_addr_con) or (x^.kind = addr_con)
+      if not ((x^.kind = reloc_absolute_addr_con) or else (x^.kind = addr_con)
               or (x^.kind = dpreal_ob) or
-              (x^.kind = real_ob)) or
-         ((h2 = 0) and (x^.kind in [real_ob, dpreal_ob,
+              (x^.kind = real_ob)) or else
+         ((h2 = 0) and then (x^.kind in [real_ob, dpreal_ob,
                                     reloc_absolute_addr_con, addr_con])) then
         moveinvariants(x, h2);
     end;
@@ -1004,7 +1004,7 @@ var
 begin
   r := l;
   for j := 1 to l^.npreds do
-    if (l^.serial = l^.pred[j]^.serial) and (l^.pred[j] <> l) then begin
+    if (l^.serial = l^.pred[j]^.serial) and then (l^.pred[j] <> l) then begin
       r := l^.pred[j];
       exit;
     end;
@@ -1093,12 +1093,12 @@ begin
           leave := false;
           if t^.kind = tree_node then begin
             c := g_opt_tree_ptr_t(t)^.op;
-            if (c = call_top) or (c = sr_top) or (c = func_call_top) then
+            if (c = call_top) or (c = sr_top) or else (c = func_call_top) then
               leave := true;
           end;
           if not leave then
-            if (t^.kind = branch_node) or (t^.kind = nlbranch_node)
-                or (t^.kind = cbranch_node) then
+            if (t^.kind = branch_node) or else (t^.kind = nlbranch_node)
+                or else (t^.kind = cbranch_node) then
               case t^.kind of
                 cbranch_node: begin
                   cls := t^.br_target^.lab_atts.class;
@@ -1135,10 +1135,10 @@ begin
     end;
 
     while l <> nil do begin
-      if not l^.flags.b7 and not l^.flags.skip and l^.flags.visited then begin
+      if not l^.flags.b7 and then not l^.flags.skip and then l^.flags.visited then begin
         leave := false;
         l2 := select_loop(b^.num);
-        while (l2 <> nil) and not leave do begin
+        while (l2 <> nil) and then not leave do begin
           if l2 <> l then begin
             if l2 = tail then
               if not dom(l, l2) then
@@ -1161,7 +1161,7 @@ begin
           if first <= last then
             for r := first to last do
               if (opt_4009c[r]^.kind = eval_node)
-                  or (opt_4009c[r]^.kind = cbranch_node) or
+                  or else (opt_4009c[r]^.kind = cbranch_node) or else
                  (opt_4009c[r]^.kind = assign_node) then begin
                 cur_r := r;
                 moveinvariants(il_$node_ptr_t(opt_4009c[r]), 0);
@@ -1231,7 +1231,7 @@ var
             if g_opt_tree_ptr_t(t)^.op = f_math_top then
               if 4 in cargs_$options.cpu then
                 if cargs_$options.cpu * [5, 9] = [] then
-                  if (g_opt_tree_ptr_t(t)^.rlen = rlen_r8) or
+                  if (g_opt_tree_ptr_t(t)^.rlen = rlen_r8) or else
                      (g_opt_tree_ptr_t(t)^.rlen = rlen_r4) then
                     if g_opt_tree_ptr_t(t)^.w26 = 4 then begin
                       walkt(rlcontk(0.5));
@@ -1258,7 +1258,7 @@ var
             return;
           if t^.real_value = 0.0 then
             return;
-          if not ((t^.kind = dpreal_ob) or (t^.kind = real_ob)) then
+          if not ((t^.kind = dpreal_ob) or else (t^.kind = real_ob)) then
             return;
         end;
         if s^.hdr.region <> 0 then
@@ -1319,7 +1319,7 @@ begin
             otherwise
           end;
           s := s^.next;
-        until (s = nil) or (s = l^.last_tree_ptr^.next);
+        until (s = nil) or else (s = l^.last_tree_ptr^.next);
       end;
       l := l^.link;
     end;

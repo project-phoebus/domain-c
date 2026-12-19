@@ -461,9 +461,9 @@ type
 var
   s: il_$node_ptr_t;
 begin
-  if (5 in cargs_$options.cpu) and (c^.kind = move_instyp) and
-      (c^.ads1.f1 = 3) and (c^.ads1.f6 = 1) and (c^.ads2.f1 = 12) and
-      ((c^.ads2.f5 & 5) <> 0) and (c^.ads2.x <> 0) then begin
+  if (5 in cargs_$options.cpu) and then (c^.kind = move_instyp) and then
+      (c^.ads1.f1 = 3) and then (c^.ads1.f6 = 1) and then (c^.ads2.f1 = 12) and then
+      ((c^.ads2.f5 & 5) <> 0) and then (c^.ads2.x <> 0) then begin
     s := il_$node_ptr_t(c^.ads2.x);
     if s^.kind = char_string_ob then begin
       assert_is_an_fpx_command_instr := substr(fpx_chars_ptr_t(addr(s^.str_chars))^, 1, s^.str_len) = 'CommandCIR';
@@ -544,7 +544,7 @@ end;
 function assert_are_producing_68k_expanded_listing: boolean; internal;
 begin
   assert_are_producing_68k_expanded_listing :=
-      (target_properties.p_10 = 0) and cargs_$options.exp;
+      (target_properties.p_10 = 0) and then cargs_$options.exp;
 end;
 
 { assert_is_line_no_instyp - c is a line number cell.
@@ -567,7 +567,7 @@ end;
 function assert_is_inlined_block(
     b: il_$node_ptr_t): boolean; options(val_param); internal;
 begin
-  if (b <> nil) and (b^.kind = inner_blk) then
+  if (b <> nil) and then (b^.kind = inner_blk) then
     assert_is_inlined_block := b^.blk_atts.inline_block
   else
     assert_is_inlined_block := false;
@@ -581,7 +581,7 @@ end;
 function assert_is_inline_block_start(
     c: codegen_$cell_ptr_t): boolean; options(val_param); internal;
 begin
-  if (c <> nil) and (c^.kind = block_start_instyp) then
+  if (c <> nil) and then (c^.kind = block_start_instyp) then
     assert_is_inline_block_start := assert_is_inlined_block(c^.blk)
   else
     assert_is_inline_block_start := false;
@@ -590,7 +590,7 @@ end;
 function assert_is_inline_block_end(
     c: codegen_$cell_ptr_t): boolean; options(val_param); internal;
 begin
-  if (c <> nil) and (c^.kind = block_end_instyp) then
+  if (c <> nil) and then (c^.kind = block_end_instyp) then
     assert_is_inline_block_end := assert_is_inlined_block(c^.blk)
   else
     assert_is_inline_block_end := false;
@@ -604,7 +604,7 @@ end;
 function assert_inline_block_start_follows(
     c: codegen_$cell_ptr_t): boolean; options(val_param); internal;
 begin
-  if (c <> nil) and (c^.kind = def_lbl_instyp) then
+  if (c <> nil) and then (c^.kind = def_lbl_instyp) then
     assert_inline_block_start_follows :=
         assert_is_inline_block_start(c^.next)
   else
@@ -924,8 +924,8 @@ end;
 function bit_fld_op(
     op: integer): boolean; options(val_param); internal;
 begin
-  bit_fld_op := (op = 71) or (op = 70) or (op = 73) or (op = 72) or
-      (op = 77) or (op = 76) or (op = 74) or (op = 75);
+  bit_fld_op := (op = 71) or else (op = 70) or else (op = 73) or else (op = 72) or else
+      (op = 77) or else (op = 76) or else (op = 74) or else (op = 75);
 end;
 
 { show_assign - under -EXP, the start of basic block n listed and the
@@ -1151,11 +1151,11 @@ var
   dl, w, da: integer;
   l: unix_objmod_$lnno_ptr_t;
 begin
-  if (cargs_$options.db <> 0) and (n > 0) then
-    if (n <> ln_last_line) or (emit_108.e110.l - ln_start_pc.l <> 0) then
+  if (cargs_$options.db <> 0) and then (n > 0) then
+    if (n <> ln_last_line) or else (emit_108.e110.l - ln_start_pc.l <> 0) then
         begin
       dl := n - ln_last_line;
-      if (dl < 0) or (dl >= 254) then
+      if (dl < 0) or else (dl >= 254) then
         w := -512
       else begin
         w := lshft(dl, 8);
@@ -1218,13 +1218,13 @@ begin
     ln_p3^.words[ln_i3] := len.high;
     ln_p2^.words[ln_i2] := emit_108.e110.low - blk^.xw[117];
     ln_p1^.words[ln_i1] := ln_total.low - blk^.xw[119];
-    if (ord(blk^.xc[293]) <> 0) and
+    if (ord(blk^.xc[293]) <> 0) and then
         (blk^.blk_atts.call <> call_c) then begin
       put_ln_index(3);
       put_ln_index(ord(blk^.xc[293]) * 2);
       for i := 1 to ord(blk^.xc[293]) do begin
         k := blk^.xw[197 + i];
-        if (k >= 0) and (k < 6) then
+        if (k >= 0) and then (k < 6) then
           put_ln_index(delay_378[delay_398[k]])
         else
           put_ln_index(0);
@@ -1280,7 +1280,7 @@ begin
     return;
   end;
   n := il_$node_ptr_t(u.x);
-  if (n^.kind = label_node) and (n^.lab_atts.class = lbl_proc) then begin
+  if (n^.kind = label_node) and then (n^.lab_atts.class = lbl_proc) then begin
     c := codegen_$cell_ptr_t(n^.xp[20])^.prev;
     if c^.kind = block_start_instyp then
       if c^.blk^.xp[74] <> nil then begin
@@ -1311,7 +1311,7 @@ var
 begin
   prtcatc(s, '{');
   if p^.kind = assign_node then begin
-    if (p^.xw[27] >= 8) and (p^.xw[27] + p^.xw[28] <= 16) and
+    if (p^.xw[27] >= 8) and then (p^.xw[27] + p^.xw[28] <= 16) and then
         (size <> 1) then
       off := p^.xw[27] - 8
     else
@@ -1321,7 +1321,7 @@ begin
     prtint(s, p^.xw[28], 5, false);
   end
   else if p^.kind = gen_tree_node then begin
-    if (p^.xw[13] >= 8) and (p^.xw[13] + p^.xw[14] <= 16) then
+    if (p^.xw[13] >= 8) and then (p^.xw[13] + p^.xw[14] <= 16) then
       off := p^.xw[13] - 8
     else
       off := p^.xw[13];
@@ -1355,7 +1355,7 @@ begin
   prtcatc(s, '{');
   if mode <> 14 then begin
     k := p^.xp[11];
-    if (k^.int_value >= 8) and (p^.xw[14] + k^.int_value <= 16) then
+    if (k^.int_value >= 8) and then (p^.xw[14] + k^.int_value <= 16) then
       off := k^.xw[5] - 8
     else
       off := k^.xw[5];
@@ -1385,7 +1385,7 @@ var
   off: integer;
 begin
   if p^.kind = assign_node then begin
-    if (p^.xw[27] >= 8) and (p^.xw[27] + p^.xw[28] <= 16) and
+    if (p^.xw[27] >= 8) and then (p^.xw[27] + p^.xw[28] <= 16) and then
         (size <> 1) then
       off := p^.xw[27] - 8
     else
@@ -1394,7 +1394,7 @@ begin
     write('                field  width  = ', p^.xw[28]);
   end
   else if p^.kind = gen_tree_node then begin
-    if (p^.xw[13] >= 8) and (p^.xw[13] + p^.xw[14] <= 16) then
+    if (p^.xw[13] >= 8) and then (p^.xw[13] + p^.xw[14] <= 16) then
       off := p^.xw[13] - 8
     else
       off := p^.xw[13];
@@ -1418,7 +1418,7 @@ var
 begin
   if mode <> 14 then begin
     k := p^.xp[11];
-    if (k^.int_value >= 8) and (p^.xw[14] + k^.int_value <= 16) then
+    if (k^.int_value >= 8) and then (p^.xw[14] + k^.int_value <= 16) then
       off := k^.xw[5] - 8
     else
       off := k^.xw[5];
@@ -1457,8 +1457,8 @@ begin
   first := true;
   in_run := false;
   run_end := 0;
-  if (c^.kind = movemr_instyp) or
-      ((c^.kind = moverm_instyp) and (c^.ads2.f1 <> 9)) then begin
+  if (c^.kind = movemr_instyp) or else
+      ((c^.kind = moverm_instyp) and then (c^.ads2.f1 <> 9)) then begin
     if c^.kind = movemr_instyp then
       mask := il_$node_ptr_t(c^.ads2.x)^.xw[5]
     else
@@ -1477,7 +1477,7 @@ begin
         end;
       end
       else begin
-        if in_run and (run_end <> 0) then begin
+        if in_run and then (run_end <> 0) then begin
           prtcatc(s, '-');
           prtcats(s, regs[run_end], 2);
           run_end := 0;
@@ -1504,7 +1504,7 @@ begin
         end;
       end
       else begin
-        if in_run and (run_end <> 0) then begin
+        if in_run and then (run_end <> 0) then begin
           prtcatc(s, '-');
           prtcats(s, regs[run_end], 2);
           run_end := 0;
@@ -1561,8 +1561,8 @@ begin
   first := true;
   in_run := false;
   run_end := 16;
-  if ((c^.kind = m68881_reg_reg_instyp) or
-      (c^.kind = m68881_src_ext_instyp)) and (c^.op in [358..363]) then
+  if ((c^.kind = m68881_reg_reg_instyp) or else
+      (c^.kind = m68881_src_ext_instyp)) and then (c^.op in [358..363]) then
       begin
     prtcats(s, fp_names[c^.ads2.f2], 3);
     prtcatc(s, ':');
@@ -1585,7 +1585,7 @@ begin
         end;
       end
       else begin
-        if in_run and (run_end <> 16) then begin
+        if in_run and then (run_end <> 16) then begin
           prtcatc(s, '-');
           prtcats(s, fp_names[run_end], 3);
           run_end := 16;
@@ -1612,7 +1612,7 @@ begin
         end;
       end
       else begin
-        if in_run and (run_end <> 16) then begin
+        if in_run and then (run_end <> 16) then begin
           prtcatc(s, '-');
           prtcats(s, fp_names[run_end], 3);
           run_end := 16;
@@ -1657,15 +1657,15 @@ begin
     1: prtcats(s, regs[u.f2], 2);
     2: begin
       if u.x = 0 then begin
-        if (u.y > 32767) or (u.y < -32768) then
+        if (u.y > 32767) or else (u.y < -32768) then
           prtint(s, u.y, 12, false)
         else if u.y <> 0 then
           prtint(s, u.y, 5, false);
       end
       else begin
         n := il_$node_ptr_t(u.x);
-        if ((n^.kind = gen_tree_node) or (n^.kind = cmp_tree_node))
-            and (n^.xp[10] <> nil)
+        if ((n^.kind = gen_tree_node) or else (n^.kind = cmp_tree_node))
+            and then (n^.xp[10] <> nil)
             then begin
           if n^.xp[10]^.kind = alloc_temp then
             prtcats(s, 'T$', 2)
@@ -1692,7 +1692,7 @@ begin
     4, 6: begin
       if u.x <> 0 then begin
         n := il_$node_ptr_t(u.x);
-        if not ((n^.kind = gen_tree_node) and (n^.tr_op = index_top)) then
+        if not ((n^.kind = gen_tree_node) and then (n^.tr_op = index_top)) then
           prtobj(s, n);
       end
       else if u.y <> 0 then
@@ -1876,7 +1876,7 @@ begin
           unpack_ads(c^.ads1, u);
           prtads(s, u);
         end;
-        if (c^.op = 215) or (c^.op = 214) then begin
+        if (c^.op = 215) or else (c^.op = 214) then begin
           r := c^.ads2.f3;
           m := c^.ads2.f1;
           prt_expr_bit_field(s, il_$node_ptr_t(c^.ads1.x), r, m);
@@ -1886,7 +1886,7 @@ begin
           prt_int_regs(s, c)
         else if c^.kind = m881_movemr_instyp then
           prt_fp_regs(s, c)
-        else if (c^.ads2.f1 = 14) and ((c^.op = 215) or (c^.op = 214))
+        else if (c^.ads2.f1 = 14) and then ((c^.op = 215) or else (c^.op = 214))
             then begin
           c^.ads2.f1 := 1;
           unpack_ads(c^.ads2, u);
@@ -1904,7 +1904,7 @@ begin
         else if c^.op = 216 then begin
           prtcatc(s, '{');
           k := il_$node_ptr_t(c^.ads1.x);
-          if (k <> nil) and (k^.kind in [blogical_ob..char_ob, char16_ob,
+          if (k <> nil) and then (k^.kind in [blogical_ob..char_ob, char16_ob,
                                          binteger_ob]) then
             prtint(s, k^.int_value, 5, false)
           else
@@ -1943,7 +1943,7 @@ begin
     d := codegen_$cell_ptr_t(a.y)^.owner^.addr - here;
     br_distance := d;
     if not (3 in cargs_$options.cpu) then
-      if (d < -32768) or (d > 32767) then
+      if (d < -32768) or else (d > 32767) then
         cgerr(10, cur_line, nil);
   end
   else
@@ -1963,7 +1963,7 @@ var
 begin
   here := emit_108.e110.l + 2 - sect_base;
   d := target - here;
-  pc_disp_ok := (d <= 32767) and (d >= -32768);
+  pc_disp_ok := (d <= 32767) and then (d >= -32768);
 end;
 
 { gen_ea_bits - the effective address field (mode and register) of
@@ -1981,7 +1981,7 @@ begin
     2: begin
       if a.y = 0 then
         gen_ea_bits := a.f2 + 8
-      else if (a.y <= 32767) and (a.y >= -32768) then
+      else if (a.y <= 32767) and then (a.y >= -32768) then
         gen_ea_bits := a.f2 + 32
       else
         gen_ea_bits := a.f2 + 40;
@@ -2046,8 +2046,8 @@ begin
   w := optohex[c^.op];
   case c^.kind of
     tern_src_ext_instyp, m68881_src_ext_instyp: begin
-      if ((c^.kind = m68881_reg_reg_instyp) or
-          (c^.kind = m68881_src_ext_instyp)) and
+      if ((c^.kind = m68881_reg_reg_instyp) or else
+          (c^.kind = m68881_src_ext_instyp)) and then
           (c^.op in [358..363]) then begin
         r := c^.ads2.f2;
         s := fp_get_sin_regname(il_$node_ptr_t(c^.ads2.x)^.xw[5]);
@@ -2066,8 +2066,8 @@ begin
     end;
     tern_reg_reg_instyp, m68881_reg_reg_instyp: begin
       w := w + lshft(fpreg(c^.ads1.f2), 3);
-      if ((c^.kind = m68881_reg_reg_instyp) or
-          (c^.kind = m68881_src_ext_instyp)) and
+      if ((c^.kind = m68881_reg_reg_instyp) or else
+          (c^.kind = m68881_src_ext_instyp)) and then
           (c^.op in [358..363]) then begin
         r := c^.ads2.f2;
         s := fp_get_sin_regname(il_$node_ptr_t(c^.ads2.x)^.xw[5]);
@@ -2256,7 +2256,7 @@ end;
 function fardisp(
     in a: codegen_$ads_t): boolean; internal;
 begin
-  if (a.f1 = 3) and (a.f6 = 3) and
+  if (a.f1 = 3) and then (a.f6 = 3) and
       not pc_disp_ok(il_$node_ptr_t(a.x)^.xp[2]^.xl[3]) then
     fardisp := true
   else if a.f1 = 7 then
@@ -2341,7 +2341,7 @@ begin
         get_reloc_symndx := p^.xp[5]^.xp[48]^.xw[22]
       else begin
         get_reloc_symndx := p^.xw[38];
-        if (p^.xw[38] = 0) and (p^.vr_vat = sect_vat) then
+        if (p^.xw[38] = 0) and then (p^.vr_vat = sect_vat) then
           get_reloc_symndx := p^.xp[20]^.xw[16];
       end;
     fortran_symbol:
@@ -2665,7 +2665,7 @@ var
         d: integer32;
         scaled: integer); options(val_param);
     begin
-      if (d < -32768) or (d > 32767) then
+      if (d < -32768) or else (d > 32767) then
         cgerr(24, cur_line,
             strtk('Program too large, displacement to data > 32k ', 46))
       else if scaled <> 0 then
@@ -2705,7 +2705,7 @@ var
         2: begin
           if not (3 in cargs_$options.cpu) then
             check_addressing_mode(a.y, 0);
-          if (a.y > 32767) or (a.y < -32768) then begin
+          if (a.y > 32767) or else (a.y < -32768) then begin
             v.l := a.y;
             write_proc(368);
             write_proc(v.high);
@@ -2725,18 +2725,18 @@ var
         end;
         4, 6: begin
           if not (3 in cargs_$options.cpu) then
-            if (a.y > 127) or (a.y < -128) then
+            if (a.y > 127) or else (a.y < -128) then
               check_addressing_mode(65535, 1)
             else
               check_addressing_mode(a.y, a.f4);
           l := 0;
           if (a.f5 & 2) <> 0 then
             l := 1;
-          if not (3 in cargs_$options.cpu) or ((a.y <= 127) and
-              (3 in cargs_$options.cpu) and (a.y >= -128)) then
+          if not (3 in cargs_$options.cpu) or else ((a.y <= 127) and then
+              (3 in cargs_$options.cpu) and then (a.y >= -128)) then
             write_proc(lshft(a.f3 * 2 + l, 11) + (a.y & 255) +
                 lshft(a.f4, 9))
-          else if (a.y >= -32768) and (a.y <= 32767) then begin
+          else if (a.y >= -32768) and then (a.y <= 32767) then begin
             write_proc(lshft(a.f3 * 2 + l, 11) + lshft(a.f4, 9) + 288);
             write_proc(a.y);
           end
@@ -2821,7 +2821,7 @@ var
             end;
             otherwise begin
               x := n^.xp[2]^.xl[3] - (emit_108.e110.l - sect_base) + a.y;
-              if (x > 32767) or (x < -32768) then
+              if (x > 32767) or else (x < -32768) then
                 cgerr(24, cur_line,
                     strtk('Procedure length exceeds 32k ', 29))
               else
@@ -2857,7 +2857,7 @@ var
       f2, l2: integer;
       linkage: 0..15;
     begin
-      if (cargs_$options.db <> 0) and (il_d4 <> nil) then begin
+      if (cargs_$options.db <> 0) and then (il_d4 <> nil) then begin
         get_include_file_index(c^.blk^.xw[150], file_index, ln);
         get_include_file_index(c^.blk^.xw[135], f2, l2);
         if gen_debug_$read_file_index <> file_index then begin
@@ -2908,8 +2908,8 @@ var
 
     procedure coff_lines_proc_end;
     begin
-      if (cargs_$options.db <> 0) and (il_d4 <> nil) then begin
-        if return_pending and (c^.blk^.kind <> inner_blk) then begin
+      if (cargs_$options.db <> 0) and then (il_d4 <> nil) then begin
+        if return_pending and then (c^.blk^.kind <> inner_blk) then begin
           if range_depth = 0 then
             gen_debug_$lines_return
           else
@@ -2974,7 +2974,7 @@ var
     var
       file_index, ln: integer;
     begin
-      if (cargs_$options.db <> 0) and (il_d4 <> nil) and in_routine then
+      if (cargs_$options.db <> 0) and then (il_d4 <> nil) and then in_routine then
           begin
         if at_block_start then
           get_include_file_index(first_line, file_index, ln)
@@ -3015,13 +3015,13 @@ var
 
   begin
     saved := nil;
-    if (c^.kind = m020_dest2_instyp) or (c^.kind = m020_src2_instyp) then
-      if (c^.ads2.x <> 0) and (il_$node_ptr_t(c^.ads2.x)^.kind = assign_node)
+    if (c^.kind = m020_dest2_instyp) or else (c^.kind = m020_src2_instyp) then
+      if (c^.ads2.x <> 0) and then (il_$node_ptr_t(c^.ads2.x)^.kind = assign_node)
           then begin
         saved := il_$node_ptr_t(c^.ads2.x);
         c^.ads2.x := saved^.xl[16];
       end
-      else if (c^.ads1.x <> 0) and
+      else if (c^.ads1.x <> 0) and then
           (il_$node_ptr_t(c^.ads1.x)^.kind = gen_tree_node) then begin
         saved := il_$node_ptr_t(c^.ads1.x);
         c^.ads1.x := saved^.xl[10];
@@ -3030,17 +3030,17 @@ var
       il_c4 := il_c4 ! 8;
     if c^.kind in [54..58] then
       il_c4 := il_c4 ! 16#100;
-    if (c^.kind = line_no_instyp) or (c^.kind = block_end_instyp) or
+    if (c^.kind = line_no_instyp) or (c^.kind = block_end_instyp) or else
         (c^.kind = block_start_instyp) then begin
       if not lines_pending then
-        if (c^.kind = line_no_instyp) or (c^.blk^.kind <> inner_blk) then
+        if (c^.kind = line_no_instyp) or else (c^.blk^.kind <> inner_blk) then
           coff_lines_instruction;
-      if (c^.kind = line_no_instyp) and (c^.line = cur_line) and
-          (not at_block_start or (first_line = c^.line)) and
+      if (c^.kind = line_no_instyp) and then (c^.line = cur_line) and then
+          (not at_block_start or else (first_line = c^.line)) and
           executable_insts_follow_prev_lineno(c) then
         stmt_no.l := stmt_no.l + 1
       else begin
-        if (c^.line < list_line) and (c^.line >= 0) and
+        if (c^.line < list_line) and then (c^.line >= 0) and
             not assert_inline_block_start_follows(c^.next) then begin
           if in_inline_end then begin
             in_inline_end := false;
@@ -3081,7 +3081,7 @@ var
         coff_lines_proc_end;
       end
       else if c^.kind = line_no_instyp then begin
-        if c^.ret or (c^.next = nil) or (c^.next^.kind <> line_no_instyp)
+        if c^.ret or else (c^.next = nil) or else (c^.next^.kind <> line_no_instyp)
             or assert_inline_block_start_follows(c^.next^.next) then begin
           p := c^.next;
           while p <> nil do begin
@@ -3090,7 +3090,7 @@ var
               lines_pending := false;
               exit;
             end;
-            if (p^.kind = line_no_instyp) or (p^.kind = block_end_instyp) or
+            if (p^.kind = line_no_instyp) or else (p^.kind = block_end_instyp) or else
                 (p^.kind = block_start_instyp) then
               exit;
             if p^.kind <> def_lbl_instyp then begin
@@ -3109,25 +3109,25 @@ var
       if cargs_$options.exp then begin
         error_listing_0c := true;
         if c^.kind = line_no_instyp then begin
-          if assert_inline_block_start_follows(c^.next) or
+          if assert_inline_block_start_follows(c^.next) or else
               assert_is_inline_block_start(c^.next) then
             list_depth := list_depth + 1;
         end
         else if assert_is_inline_block_start(c) then
-          if not ((c^.prev <> nil) and (c^.prev^.kind = line_no_instyp))
+          if not ((c^.prev <> nil) and then (c^.prev^.kind = line_no_instyp))
               then
-            if not ((c^.prev <> nil) and (c^.prev^.kind = def_lbl_instyp)
-                and (c^.prev^.prev <> nil) and
+            if not ((c^.prev <> nil) and then (c^.prev^.kind = def_lbl_instyp)
+                and then (c^.prev^.prev <> nil) and then
                 (c^.prev^.prev^.kind = line_no_instyp)) then
               list_depth := list_depth + 1;
         if list_depth = 0 then
           advance_listing_to_line(list_line);
-        if (c^.kind = block_end_instyp) and (c^.blk^.kind = inner_blk) and
+        if (c^.kind = block_end_instyp) and then (c^.blk^.kind = inner_blk) and then
             c^.blk^.blk_atts.inline_block then
           list_depth := list_depth - 1;
         error_listing_0c := false;
         if cg_top_130 <> nil then
-          while (show_index <= il_124) and
+          while (show_index <= il_124) and then
               (cg_top_130^[show_index].line <= cur_line) do begin
             if cg_top_130^[show_index].line <> 0 then
               show_assign(cg_top_130^[show_index].blk_no.low);
@@ -3135,7 +3135,7 @@ var
           end;
       end;
       if c^.kind = block_start_instyp then begin
-        if (c^.blk^.kind <> inner_blk) and (c^.blk^.kind <> entry_blk) then
+        if (c^.blk^.kind <> inner_blk) and then (c^.blk^.kind <> entry_blk) then
           ln_begin(c^.blk, sect, c^.blk^.xw[133]);
       end
       else if c^.kind = block_end_instyp then begin
@@ -3218,14 +3218,14 @@ var
     stmt_open := true;
     coff_lines_instruction;
     t := nil;
-    if (c^.kind = a_instyp) and (c^.op = 12) and fardisp(c^.ads1) then begin
+    if (c^.kind = a_instyp) and then (c^.op = 12) and fardisp(c^.ads1) then begin
       if not il_180^.blk_atts.use_db then
         cgerr_no_source(28, integer32(strtk('DB not valid ', 13)));
       c^.op := 5;
       t := get_proc_addr_con(6, il_$node_ptr_t(c^.ads1.x),
           integer32(cur_sect), code_sect);
     end
-    else if (c^.kind = dest1_instyp) and (c^.op = 13) and
+    else if (c^.kind = dest1_instyp) and then (c^.op = 13) and
         fardisp(c^.ads2) then begin
       if not il_180^.blk_atts.use_db then
         cgerr_no_source(28, integer32(strtk('DB not valid ', 13)));
@@ -3263,7 +3263,7 @@ var
       casejmp_instyp: begin
         d := codegen_$cell_ptr_t(c^.ads2.y)^.owner^.addr -
             codegen_$cell_ptr_t(c^.ads1.y)^.owner^.addr;
-        if (d < -32768) or (d > 32767) then
+        if (d < -32768) or else (d > 32767) then
           cgerr(10, cur_line, nil);
         write_proc(d);
       end;
@@ -3285,7 +3285,7 @@ var
       tern_32u_instyp:
         il_c4 := 4;
       src2_instyp: begin
-        if (c^.op = 220) or (c^.op = 222) then
+        if (c^.op = 220) or else (c^.op = 222) then
           il_c4 := 4;
         wr_addr_ext(c^.ads1);
       end;
@@ -3364,7 +3364,7 @@ var
               off := c^.ads2.f3 + 32
             else begin
               off := saved^.xp[11]^.xw[5];
-              if (off >= 8) and (saved^.xw[14] + off <= 16) then
+              if (off >= 8) and then (saved^.xw[14] + off <= 16) then
                 off := off - 8;
             end;
             if saved^.xw[14] <> 32 then
@@ -3387,8 +3387,8 @@ var
           write_proc(lshft(c^.ads2.f2, 12));
       end;
       m020_dest2_instyp: begin
-        if (saved^.xw[27] >= 8) and (saved^.xw[27] + saved^.xw[28] <= 16)
-            and (c^.ads2.f1 <> 1) then
+        if (saved^.xw[27] >= 8) and then (saved^.xw[27] + saved^.xw[28] <= 16)
+            and then (c^.ads2.f1 <> 1) then
           off := saved^.xw[27] - 8
         else
           off := saved^.xw[27];
@@ -3400,7 +3400,7 @@ var
       end;
       m020_dest1_instyp: begin
         n := il_$node_ptr_t(c^.ads1.x);
-        if (n <> nil) and (n^.kind in [blogical_ob..char_ob, char16_ob,
+        if (n <> nil) and then (n^.kind in [blogical_ob..char_ob, char16_ob,
                                        binteger_ob]) then
           write_proc(lshft(n^.int_value, 6) + 1)
         else
@@ -3531,7 +3531,7 @@ var
           unpack_ads(c^.ads1, u);
           prtads(line, u);
           have_w := false;
-          if (c^.op = 215) or (c^.op = 214) then begin
+          if (c^.op = 215) or else (c^.op = 214) then begin
             t := saved;
             w := c^.ads2.f1;
             off := c^.ads2.f3;
@@ -3544,8 +3544,8 @@ var
           else if assert_is_an_fpx_command_instr(c) then
             attempt_fpx_command_opcode_disassembly(c);
           prtcatc(line, ',');
-          if ((c^.kind = m68881_reg_reg_instyp) or
-              (c^.kind = m68881_src_ext_instyp)) and
+          if ((c^.kind = m68881_reg_reg_instyp) or else
+              (c^.kind = m68881_src_ext_instyp)) and then
               (c^.op in [358..363]) then
             prt_fp_regs(line, c)
           else begin
@@ -3621,13 +3621,13 @@ var
     none := false;
     c := codegen_$cell_ptr_t(s^.xp[12]);
     outbin_$firstln := 32767;
-    while (c <> codegen_$cell_ptr_t(s^.xp[6])) and
+    while (c <> codegen_$cell_ptr_t(s^.xp[6])) and then
         (c <> codegen_$cell_ptr_t(s^.xp[5])) do begin
       if c^.kind = line_no_instyp then begin
         outbin_$firstln := c^.line;
         return;
       end
-      else if (c^.kind = block_start_instyp) and (c^.blk^.kind <> inner_blk)
+      else if (c^.kind = block_start_instyp) and then (c^.blk^.kind <> inner_blk)
           then begin
         outbin_$firstln := c^.line;
         return;
@@ -3717,7 +3717,7 @@ var
     reset_section_info := false;
     if prev_sect <> nil then
       for i := 1 to nsect_info do
-        if (sect_info^[i].sect = prev_sect) or (sect_info^[i].sect = nil)
+        if (sect_info^[i].sect = prev_sect) or else (sect_info^[i].sect = nil)
             then begin
           sect_info^[i].off := obj_off;
           sect_info^[i].index := uobj_direct_index;
@@ -3819,14 +3819,14 @@ begin
       init_proc_reloc(cur_sect);
       c := codegen_$cell_ptr_t(cur_sect^.xp[12]);
       while c <> codegen_$cell_ptr_t(cur_sect^.xp[5]) do begin
-        if (c^.kind = block_start_instyp) and (c^.blk^.kind <> inner_blk) then
+        if (c^.kind = block_start_instyp) and then (c^.blk^.kind <> inner_blk) then
             begin
           il_180 := c^.blk;
           code_sect := c^.blk^.xp[48];
           cg_top_130 := outbin_ln_bb_ptr_t(c^.blk^.xp[30]);
           il_11c := c^.blk^.xp[41];
           il_124 := c^.blk^.xw[137];
-          if cargs_$options.exp and (cg_top_130 <> nil) then
+          if cargs_$options.exp and then (cg_top_130 <> nil) then
             sort_ln_bb;
           show_index := 1;
         end;
@@ -3840,7 +3840,7 @@ begin
           wr_section(cur_sect);
         end;
         c := c^.next;
-        if (c^.kind = block_start_instyp) and (c^.blk^.kind <> inner_blk) then
+        if (c^.kind = block_start_instyp) and then (c^.blk^.kind <> inner_blk) then
           exit;
       end;
       cur_sect^.xp[12] := il_$node_ptr_t(c);

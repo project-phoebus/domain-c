@@ -92,10 +92,10 @@ begin
   assert_fortran_lvalue_not_in_areg := false;
   if r^.node <> nil then begin
     t := r^.node;
-    if (t^.kind = disp_node) or (t^.kind = ptr_node) then
+    if (t^.kind = disp_node) or else (t^.kind = ptr_node) then
       if t^.xp[7] <> nil then
         if (t^.xp[7]^.kind = common_block_name)
-            or (t^.xp[7]^.kind = fortran_symbol) then
+            or else (t^.xp[7]^.kind = fortran_symbol) then
           assert_fortran_lvalue_not_in_areg := not (2 in r^.flags);
   end;
 end;
@@ -188,7 +188,7 @@ begin
   n^.hdr.ends_proc := false;
   n^.hdr.begins_proc := false;
   n^.line := spos_$null_position;
-  if (s^.kind = label_node) and s^.hdr.begins_basic_block then begin
+  if (s^.kind = label_node) and then s^.hdr.begins_basic_block then begin
     n^.prev^.hdr.ends_basic_block := false;
     n^.hdr.begins_basic_block := false;
     n^.hdr.ends_basic_block := true;
@@ -254,7 +254,7 @@ begin
     alloc_stmt(8, n);
     if (a & 40) <> 0 then begin
       for k := 1 to s^.act_count do begin
-        if (s^.acts[k].node = r^.node) and (s^.acts[k].reg = r^.reg) and
+        if (s^.acts[k].node = r^.node) and then (s^.acts[k].reg = r^.reg) and then
            ((s^.acts[k].action & 3) <> 0) then begin
           insert_stmt(s, n);
           exit;
@@ -271,7 +271,7 @@ begin
   if s^.act_count > 0 then
     if (a & 40) <> 0 then
       for k := 1 to s^.act_count do
-        if (s^.acts[k].node = r^.node) and (s^.acts[k].reg = r^.reg) and
+        if (s^.acts[k].node = r^.node) and then (s^.acts[k].reg = r^.reg) and then
            ((s^.acts[k].action & 3) <> 0) then begin
           s^.acts[s^.act_count + 1] := s^.acts[k];
           pos := k;
@@ -338,8 +338,8 @@ var
 begin
   m := 7;
   repeat
-    if (t^.kind = disp_node) or (t^.kind = ptr_node) then begin
-      if (il_180^.blk_atts.call = call_c) and
+    if (t^.kind = disp_node) or else (t^.kind = ptr_node) then begin
+      if (il_180^.blk_atts.call = call_c) and then
          (t^.xp[7]^.kind = integer_type) then begin
         m := 2;
         exit;
@@ -352,8 +352,8 @@ begin
     end
     else if t^.kind = fortran_symbol then
       exit
-    else if (t^.kind = function_blk) or (t^.kind = procedure_blk)
-        or (t^.kind = entry_blk) then begin
+    else if (t^.kind = function_blk) or else (t^.kind = procedure_blk)
+        or else (t^.kind = entry_blk) then begin
       lang := t^.blk_atts.call;
       if lang = 2 then
         m := 7
@@ -371,7 +371,7 @@ begin
       m := 2;
       exit;
     end
-    else if (t^.kind = func__type) or (t^.kind = proc__type) then begin
+    else if (t^.kind = func__type) or else (t^.kind = proc__type) then begin
       m := t^.xw[38 + k];
       exit;
     end
@@ -384,7 +384,7 @@ begin
     m := 3;
   if t^.kind = cc_call then
     if c^.xp[12]^.kind = var_name then
-      if (c^.xp[12]^.vr_vat = static_vat) or
+      if (c^.xp[12]^.vr_vat = static_vat) or else
          (paramclass(c^.xp[14], abs(k) - 1) = 4) then
         m := 7;
   mechanism := m;
@@ -473,8 +473,8 @@ var
       if test_stmt(r, 2 * k) then
         return;
       if (how & 8) <> 0 then begin
-        if (s^.kind = label_node) and
-           (il_180^.blk_atts.call = call_ftn) and
+        if (s^.kind = label_node) and then
+           (il_180^.blk_atts.call = call_ftn) and then
            (il_$node_ptr_t(s)^.lab_atts.class = lbl_while_exit) then begin
           x := s^.next;
           if x^.kind <> reg_list_ob then begin
@@ -526,8 +526,8 @@ var
 
     { Whether the value must be stored back. }
     if r^.node^.kind = var_name then begin
-      if (r^.node^.vr_vat = dynm_vat) or
-         ((r^.node^.vr_vat = static_vat) and (il_180^.kind = program_blk)) or
+      if (r^.node^.vr_vat = dynm_vat) or else
+         ((r^.node^.vr_vat = static_vat) and then (il_180^.kind = program_blk)) or else
          (r^.node^.vr_vat = param_vat) then
         store := false
       else
@@ -538,8 +538,8 @@ var
     end
     else if r^.node^.kind = fortran_symbol then begin
       cls := rshft(ord(r^.node^.xc[11]) & 16#F0, 4);
-      if (cls in [0, 2]) or
-         ((rshft(ord(r^.node^.xc[11]) & 16#F0, 4) = 1) and
+      if (cls in [0, 2]) or else
+         ((rshft(ord(r^.node^.xc[11]) & 16#F0, 4) = 1) and then
           (il_180^.kind = program_blk)) then
         store := false
       else
@@ -573,7 +573,7 @@ var
               s2 := q;
               exit;
             end;
-      if (s1 = 0) and (b <> nil) then
+      if (s1 = 0) and then (b <> nil) then
         if b^.bnum <> 1 then begin
           x := g_opt_blocks_ptr_t(il_11c)^[b^.bnum]^.first_stmt^.prev;
           while x^.hdr.region = 0 do
@@ -604,7 +604,7 @@ var
                 if assert_fortran_lvalue_not_in_areg(r) then
                   how := how ! 2;
                 if (st^.block^.first_stmt = st)
-                    and (st^.kind = label_node) then
+                    and then (st^.kind = label_node) then
                   act(r, how, st^.next, st^.next)
                 else
                   act(r, how, st^.prev, st);
@@ -617,7 +617,7 @@ var
                 if st^.block^.flags.latch then begin
                   how := 1;
                   if (st^.block^.first_stmt = st)
-                      and (st^.kind = label_node) then
+                      and then (st^.kind = label_node) then
                     act(r, how, st^.next, st^.next)
                   else
                     act(r, how, st^.prev, st);
@@ -627,8 +627,8 @@ var
           if st^.hdr.vnum = v then
             if test_stmt(r, 2 * s + 1) then
               if not test_stmt(r, 2 * s) then begin
-                if (v <> 0) and (st^.vars^[v]^.du <> nil) and
-                   (((st^.vset <> nil) and (v in st^.vset^)) or
+                if (v <> 0) and then (st^.vars^[v]^.du <> nil) and then
+                   (((st^.vset <> nil) and then (v in st^.vset^)) or else
                     (st^.kind = use_def_ob)) then
                   how := 3
                 else
@@ -636,8 +636,8 @@ var
                 act(r, how, st^.prev, st);
               end;
           if (r^.node^.kind = fortran_symbol)
-              or (r^.node^.kind = var_name) then
-            if (st^.hdr.vnum = v) and (v > 0) then
+              or else (r^.node^.kind = var_name) then
+            if (st^.hdr.vnum = v) and then (v > 0) then
               if test_stmt(r, 2 * s + 1) then
                 if test_stmt(r, 2 * s) then
                   if (opt_4009c[s]^.vars^[v]^.flags & 16#200) <> 0 then
@@ -680,7 +680,7 @@ var
                     if mechanism(il_$node_ptr_t(st)^.xp[14]^.xp[10],
                                  il_$node_ptr_t(st)^.xw[30],
                                  il_$node_ptr_t(st)) >= 6 then
-                      if (8 in r^.flags) or
+                      if (8 in r^.flags) or else
                          (il_$node_ptr_t(st)^.xp[14]^.xp[10]^.kind = lib_dsc) then
                         act(r, 8, st^.prev, st);
                   q := nextrealstmt(s);
@@ -700,9 +700,9 @@ var
                      (r^.node^.vr_vat in [static_vat, extern_vat,
                                           externdef_vat, xstatic_vat,
                                           xextrndef_vat, sect_vat,
-                                          absolute_vat])) or
-                    ((r^.node^.kind = fortran_symbol) and
-                     (cls in [1, 3, 4, 7, 8, 10, 11]))) and
+                                          absolute_vat])) or else
+                    ((r^.node^.kind = fortran_symbol) and then
+                     (cls in [1, 3, 4, 7, 8, 10, 11]))) and then
                    (il_180^.kind <> program_blk) then
                   if not test_stmt(r, 2 * s + 1) then begin
                     if st^.prev^.kind = reg_list_ob then
@@ -748,7 +748,7 @@ begin
   for k := 1 to n do begin
     rr := addr(r^[k]);
     if rr^.reg = 31 then begin
-      if (rr^.node^.kind = dindex_node) or (rr^.node^.kind = disp_node) or
+      if (rr^.node^.kind = dindex_node) or else (rr^.node^.kind = disp_node) or else
          (rr^.node^.kind = ptr_node) then
         if opt_4009c[rr^.first]^.kind = eval_node then
           if opt_4009c[rr^.first]^.block^.flags.latch then begin
@@ -767,9 +767,9 @@ begin
                                      dindex_node..disp_node, cs_node, cc_call,
                                      pf_call, cse_use_ob,
                                      sym_disp_node])
-                                         and (t^.kind <> cse_use_ob) then begin
+                                         and then (t^.kind <> cse_use_ob) then begin
                   x := t;
-                  while (x^.kind = disp_node) or (x^.kind = ptr_node) do begin
+                  while (x^.kind = disp_node) or else (x^.kind = ptr_node) do begin
                     g_opt_tree_ptr_t(x)^.uses := g_opt_tree_ptr_t(x)^.uses - 1;
                     x := x^.xp[6];
                   end;
@@ -795,13 +795,13 @@ begin
       do_register_actions(rr, rr^.node^.xw[8]);
       rr^.node^.xc[25] := chr(ord(rr^.node^.xc[25]) ! 4);
     end
-    else if (rr^.node^.kind = dindex_node) or (rr^.node^.kind = ptr_node) or
+    else if (rr^.node^.kind = dindex_node) or else (rr^.node^.kind = ptr_node) or else
             (rr^.node^.kind = disp_node) then begin
       if opt_4009c[rr^.first]^.kind = eval_node then
         if opt_4009c[rr^.first]^.block^.flags.latch then begin
           st := opt_4009c[rr^.first];
-          if (rr^.node^.kind = dindex_node) or
-             (il_180^.blk_atts.call <> call_ftn) or
+          if (rr^.node^.kind = dindex_node) or else
+             (il_180^.blk_atts.call <> call_ftn) or else
              (2 in rr^.flags) then begin
             desc.rlen := rr^.rlen;
             rr^.node := buildtreenode(addr_top, desc, rr^, 1);

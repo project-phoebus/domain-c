@@ -281,7 +281,7 @@ var
       return;
     case p^.kind of
       var_name:
-        if (il_184^.blk_atts.call = 6) and
+        if (il_184^.blk_atts.call = 6) and then
            ((p^.xw[12] & 16#200) <> 0) then
           p^.xw[38] := find_extern(true, modify_m2_native_external_name(addr(p)))
         else
@@ -364,8 +364,8 @@ begin
   next_sym := 2;
   r := il_184;
   while r <> nil do begin
-    if (r^.kind = program_blk) or (r^.kind = procedure_blk)
-        or (r^.kind = entry_blk) or
+    if (r^.kind = program_blk) or else (r^.kind = procedure_blk)
+        or else (r^.kind = entry_blk) or else
        (r^.kind = function_blk) then begin
       r^.xw[133] := next_sym;
       next_sym := next_sym + 2;
@@ -428,10 +428,10 @@ begin
   if il_184^.blk_atts.call = call_c then begin
     r := il_184;
     while r <> nil do begin
-      if (r^.kind = program_blk) or (r^.kind = module_blk) then begin
+      if (r^.kind = program_blk) or else (r^.kind = module_blk) then begin
         v := r^.xp[4];
         while v <> nil do begin
-          if (v^.kind = var_name) and ((v^.vr_vat = static_vat) or
+          if (v^.kind = var_name) and then ((v^.vr_vat = static_vat) or else
                                        (v^.vr_vat = xstatic_vat)) then
             count_global_sym(v);
           v := v^.xp[4];
@@ -449,16 +449,16 @@ begin
   end;
   n := il_144;
   r := il_184;
-  while (r <> nil) and (n <> 0) do begin
+  while (r <> nil) and then (n <> 0) do begin
     v := r^.xp[4];
-    while (v <> nil) and (n <> 0) do begin
-      if (v^.kind = var_name) and
-         ((v^.vr_vat = externdef_vat) or (v^.vr_vat = xextrndef_vat) or
-          ((v^.vr_vat = extern_vat) and (var_$bss in v^.vr_attr))) then begin
+    while (v <> nil) and then (n <> 0) do begin
+      if (v^.kind = var_name) and then
+         ((v^.vr_vat = externdef_vat) or else (v^.vr_vat = xextrndef_vat) or else
+          ((v^.vr_vat = extern_vat) and then (var_$bss in v^.vr_attr))) then begin
         count_global_sym(v);
         n := n - 1;
       end
-      else if (v^.kind = var_name) and (v^.vr_vat = sect_vat) and
+      else if (v^.kind = var_name) and then (v^.vr_vat = sect_vat) and then
               (il_184^.blk_atts.call = call_c) then
         v^.xw[38] := v^.xp[20]^.xw[16];
       v := v^.xp[4];
@@ -475,14 +475,14 @@ begin
         if a^.xc[20] = chr(2) then
           count_global_sym(a^.xp[2])
         else if (a^.xc[20] = chr(4))
-            and (a^.xp[2]^.kind = fortran_symbol) then begin
+            and then (a^.xp[2]^.kind = fortran_symbol) then begin
           v := a^.xp[2];
-          if ((ord(v^.xc[44]) & 16#F0) div 16 = 1) and (v^.xp[10] <> nil) then
+          if ((ord(v^.xc[44]) & 16#F0) div 16 = 1) and then (v^.xp[10] <> nil) then
             a^.xp[2] := v^.xp[10]
           else
             count_global_sym(v);
         end
-        else if (a^.xc[20] = chr(4)) and
+        else if (a^.xc[20] = chr(4)) and then
                 (a^.xp[2]^.blk_atts.bat = extern_bat) then
           count_global_sym(a^.xp[2]);
         a := a^.xp[1];
@@ -492,22 +492,22 @@ begin
   count_tvs;
   r := il_12c;
   while r <> nil do begin
-    if not ((r^.xp[2]^.kind = var_name) and
+    if not ((r^.xp[2]^.kind = var_name) and then
             (r^.xp[2]^.vr_vat = extern_vat)) then
       cgerr_no_source(20, integer32(idntk(id_ob, 'CASE', 4)));
     if (r^.xp[2]^.kind = var_name)
-        and not (var_$bss in r^.xp[2]^.vr_attr) then
+        and then not (var_$bss in r^.xp[2]^.vr_attr) then
       count_global_sym(r^.xp[2]);
     r := r^.xp[1];
   end;
   r := il_130;
   while r <> nil do begin
     v := r^.xp[3];
-    if ((v^.kind = program_blk) or (v^.kind = procedure_blk)
-        or (v^.kind = entry_blk) or
-        (v^.kind = function_blk)) and (v^.blk_atts.bat = extern_bat) then
+    if ((v^.kind = program_blk) or else (v^.kind = procedure_blk)
+        or else (v^.kind = entry_blk) or else
+        (v^.kind = function_blk)) and then (v^.blk_atts.bat = extern_bat) then
       count_global_sym(v)
-    else if (v^.kind = var_name) and (v^.vr_vat = extern_vat) and
+    else if (v^.kind = var_name) and then (v^.vr_vat = extern_vat) and then
             (not (var_$bss in v^.vr_attr)) then
       count_global_sym(v)
     else if v^.kind = fortran_symbol then
@@ -516,12 +516,12 @@ begin
   end;
   r := il_10c;
   while r <> nil do begin
-    if (r^.kind = function_blk) or (r^.kind = procedure_blk) then begin
+    if (r^.kind = function_blk) or else (r^.kind = procedure_blk) then begin
       if r^.blk_atts.bat = extern_bat then
         count_global_sym(r);
     end
     else if r^.kind = var_name then
-      if (r^.vr_vat = extern_vat) and (not (var_$bss in r^.vr_attr)) then
+      if (r^.vr_vat = extern_vat) and then (not (var_$bss in r^.vr_attr)) then
         count_global_sym(r);
     r := r^.xp[1];
   end;
@@ -612,7 +612,7 @@ var
     if uobj_nlnnos.l <> 0 then begin
       l := getobj(uobj_lnno_start, uobj_nlnnos.l * 6);
       for i := 0 to uobj_nlnnos.l do
-        if (l^[i].l_lnno = 0) and (l^[i].l_addr = sym) then begin
+        if (l^[i].l_lnno = 0) and then (l^[i].l_addr = sym) then begin
           p := i * 6 + uobj_lnno_start;
           exit;
         end;
@@ -662,7 +662,7 @@ var
   begin
     for i := 1 to len do begin
       c := s[i];
-      if (c >= 'A') and (c <= 'Z') then
+      if (c >= 'A') and then (c <= 'Z') then
         s[i] := chr(ord(c) + 32);
     end;
   end;
@@ -761,7 +761,7 @@ var
                    at_lib_dsc] then begin
       case p^.kind of
         var_name:
-          if (il_184^.blk_atts.call = 6) and
+          if (il_184^.blk_atts.call = 6) and then
              ((p^.xw[12] & 16#200) <> 0) then
             r := find_extern(false, modify_m2_native_external_name(addr(p)))
           else
@@ -796,8 +796,8 @@ var
     pos := pos + size;
     map := putobj(pos, size);
     if defined then begin
-      if (p^.kind = program_blk) or (p^.kind = procedure_blk)
-          or (p^.kind = entry_blk) or
+      if (p^.kind = program_blk) or else (p^.kind = procedure_blk)
+          or else (p^.kind = entry_blk) or else
          (p^.kind = function_blk) then
         sec := get_section_no(p^.xw[133])
       else if p^.kind = common_block_name then begin
@@ -838,7 +838,7 @@ var
               exit;
             end;
           if not found then
-            if (p^.xp[74]^.idnt_name[p^.xp[74]^.idnt_len] <> '_') and
+            if (p^.xp[74]^.idnt_name[p^.xp[74]^.idnt_len] <> '_') and then
                (p^.xp[74]^.idnt_name[1] <> '_') then
               add_underscore := true;
           if add_underscore then begin
@@ -885,7 +885,7 @@ var
               exit;
             end;
           if not found then
-            if (p^.xc[71 + p^.xw[35]] <> '_') and (p^.xc[72] <> '_') then
+            if (p^.xc[71 + p^.xw[35]] <> '_') and then (p^.xc[72] <> '_') then
               add_underscore := true;
           if (p^.xw[13] & 16#4000) <> 0 then
             add_underscore := false;
@@ -913,7 +913,7 @@ var
           map_name(id^.idnt_name, id^.idnt_len);
           put_name(id);
         end
-        else if (il_184^.blk_atts.call = 6) and
+        else if (il_184^.blk_atts.call = 6) and then
                 ((p^.xw[12] & 16#200) <> 0) then
           put_name(modify_m2_native_external_name(addr(p)))
         else
@@ -1054,7 +1054,7 @@ var
           exit;
         end;
       if not found then
-        if (n^.idnt_name[n^.idnt_len] <> '_') and (n^.idnt_name[1] <> '_') then
+        if (n^.idnt_name[n^.idnt_len] <> '_') and then (n^.idnt_name[1] <> '_') then
           flag := true;
     end;
     if flag then begin
@@ -1110,8 +1110,8 @@ begin
   freeobj(map);
   r := il_184;
   while r <> nil do begin
-    if (r^.kind = program_blk) or (r^.kind = procedure_blk)
-        or (r^.kind = entry_blk) or
+    if (r^.kind = program_blk) or else (r^.kind = procedure_blk)
+        or else (r^.kind = entry_blk) or else
        (r^.kind = function_blk) then begin
       put_func_def(r, r^.xp[74]);
       if r^.xp[76] <> nil then
@@ -1155,10 +1155,10 @@ begin
   if il_184^.blk_atts.call = call_c then begin
     r := il_184;
     while r <> nil do begin
-      if (r^.kind = program_blk) or (r^.kind = module_blk) then begin
+      if (r^.kind = program_blk) or else (r^.kind = module_blk) then begin
         v := r^.xp[4];
         while v <> nil do begin
-          if (v^.kind = var_name) and ((v^.vr_vat = static_vat) or
+          if (v^.kind = var_name) and then ((v^.vr_vat = static_vat) or else
                                        (v^.vr_vat = xstatic_vat)) then
             put_global_sym(v, true);
           v := v^.xp[4];
@@ -1176,12 +1176,12 @@ begin
   end;
   n := il_144;
   r := il_184;
-  while (r <> nil) and (n <> 0) do begin
+  while (r <> nil) and then (n <> 0) do begin
     v := r^.xp[4];
-    while (v <> nil) and (n <> 0) do begin
-      if (v^.kind = var_name) and
-         ((v^.vr_vat = externdef_vat) or (v^.vr_vat = xextrndef_vat) or
-          ((v^.vr_vat = extern_vat) and (var_$bss in v^.vr_attr))) then begin
+    while (v <> nil) and then (n <> 0) do begin
+      if (v^.kind = var_name) and then
+         ((v^.vr_vat = externdef_vat) or else (v^.vr_vat = xextrndef_vat) or else
+          ((v^.vr_vat = extern_vat) and then (var_$bss in v^.vr_attr))) then begin
         put_global_sym(v, true);
         n := n - 1;
       end;
@@ -1198,8 +1198,8 @@ begin
       else begin
         form := ord(a^.xc[20]);
         undefined := form = 2;
-        if not undefined and (form = 4) then
-          undefined := (a^.xp[2]^.kind = fortran_symbol) or
+        if not undefined and then (form = 4) then
+          undefined := (a^.xp[2]^.kind = fortran_symbol) or else
                        (a^.xp[2]^.blk_atts.bat = extern_bat);
         if undefined then
           put_global_sym(a^.xp[2], false);
@@ -1210,22 +1210,22 @@ begin
   put_tvs;
   r := il_12c;
   while r <> nil do begin
-    if not ((r^.xp[2]^.kind = var_name) and
+    if not ((r^.xp[2]^.kind = var_name) and then
             (r^.xp[2]^.vr_vat = extern_vat)) then
       cgerr_no_source(20, integer32(idntk(id_ob, 'CASE', 4)));
     if (r^.xp[2]^.kind = var_name)
-        and not (var_$bss in r^.xp[2]^.vr_attr) then
+        and then not (var_$bss in r^.xp[2]^.vr_attr) then
       put_global_sym(r^.xp[2], false);
     r := r^.xp[1];
   end;
   r := il_130;
   while r <> nil do begin
     v := r^.xp[3];
-    if ((v^.kind = program_blk) or (v^.kind = procedure_blk)
-        or (v^.kind = entry_blk) or
-        (v^.kind = function_blk)) and (v^.blk_atts.bat = extern_bat) then
+    if ((v^.kind = program_blk) or else (v^.kind = procedure_blk)
+        or else (v^.kind = entry_blk) or else
+        (v^.kind = function_blk)) and then (v^.blk_atts.bat = extern_bat) then
       put_global_sym(v, false)
-    else if (v^.kind = var_name) and (v^.vr_vat = extern_vat) and
+    else if (v^.kind = var_name) and then (v^.vr_vat = extern_vat) and then
             (not (var_$bss in v^.vr_attr)) then
       put_global_sym(v, false)
     else if v^.kind = fortran_symbol then
@@ -1238,12 +1238,12 @@ begin
     while refs <> nil do begin
       for i := 1 to refs^.count do begin
         v := refs^.e[i].node;
-        if (v^.kind = function_blk) or (v^.kind = procedure_blk) then begin
+        if (v^.kind = function_blk) or else (v^.kind = procedure_blk) then begin
           if v^.blk_atts.bat = extern_bat then
             put_global_sym(v, false);
         end
         else if v^.kind = var_name then
-          if (v^.vr_vat = extern_vat) and (not (var_$bss in v^.vr_attr)) then
+          if (v^.vr_vat = extern_vat) and then (not (var_$bss in v^.vr_attr)) then
             put_global_sym(v, false);
       end;
       refs := refs^.next;

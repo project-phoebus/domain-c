@@ -305,8 +305,8 @@ begin
   inv := (~dd.known) ! dd.value;
   dd.lo := t & inv;
   dd.hi := (dd.hi ! dd.value) & inv;
-  if ((dd.lo & dd.known) <> dd.value) or
-     ((dd.hi & dd.known) <> dd.value) or
+  if ((dd.lo & dd.known) <> dd.value) or else
+     ((dd.hi & dd.known) <> dd.value) or else
      ((dd.lo & dd.known) <> (dd.hi & dd.known)) then
     bug_check('KONST_\ENTER_DD_IN_HASH_TABLE -- self-contradictory closed signed range DD%$');
   goto 50;
@@ -334,8 +334,8 @@ begin
   p := ko_dd_ptr_t(ko_table^.buckets[bucket]);
   slot := univ_ptr(addr(ko_table^.buckets[bucket]));
   while p <> nil do begin
-    if (p^.k.key = key) and (p^.lo = dd.lo) and (p^.hi = dd.hi) and
-       (p^.value = dd.value) and (p^.known = dd.known) and
+    if (p^.k.key = key) and then (p^.lo = dd.lo) and then (p^.hi = dd.hi) and then
+       (p^.value = dd.value) and then (p^.known = dd.known) and then
        (p^.sym = dd.sym) then begin
       if ko_dd_ptr_t(ko_table^.buckets[bucket]) = p then begin
         enter_dd_in_hash_table := p;
@@ -382,7 +382,7 @@ var
   k: integer32;
   x: integer32;
 begin
-  if (a = b) or (b = nil) then begin
+  if (a = b) or else (b = nil) then begin
     merge_definitions := a;
     return;
   end;
@@ -591,7 +591,7 @@ begin
   res := nil;
   j := ko_jbi_ptr_t(i^.opnds[3].link);
   while j <> nil do begin
-    if stale and not j^.f.reached then
+    if stale and then not j^.f.reached then
       if j^.lts^.bb^.f.executable then begin
         scan_paths_back_to_jbi_definitions(i);
         stale := false;
@@ -963,7 +963,7 @@ begin
   end;
   if known then begin
     j := i^.next;
-    if (j = nil) or (j^.opc <> ord(opc$jump)) or
+    if (j = nil) or else (j^.opc <> ord(opc$jump)) or else
        (j^.opnds[1].h.kind <> operand$flow_graph_edge) then
       known := false
     else if taken then
@@ -1007,7 +1007,7 @@ begin
       res := 2;
       end;
     ord(opc$loadl), 218, ord(opc$loadwu), 217, ord(opc$loadbu):
-      if (i^.opnds[1].h.kind = operand$displacement_literal_pool) and
+      if (i^.opnds[1].h.kind = operand$displacement_literal_pool) and then
          (i^.opnds[2].h.kind = operand$ip_reg_like) then begin
         apply_output_value(dd_literal_pool_reference(i, 0),
             ko_lts_ptr_t(i^.opnds[3].lts));
@@ -1050,7 +1050,7 @@ begin
       end;
     otherwise
   end;
-  if (res <> 0) and i^.h.sets_cc then begin
+  if (res <> 0) and then i^.h.sets_cc then begin
     if i^.opnds[i^.h.nopnds].h.kind <> operand$ip_condition_codes then
       bug_check('KONST_\EVALUATE_INSTRUCTION -- IP CCs operand not at end of operand array%$');
     n := i^.h.nopnds;
@@ -1061,7 +1061,7 @@ begin
   end;
   for k := 1 to i^.h.nopnds do
     if (opnd_bytes_ptr_t(addr(i^.opnds[k]))^.rrp & 12) <> 0 then
-      if not ((k <= 31) and (k in done)) then
+      if not ((k <= 31) and then (k in done)) then
         apply_output_value(ko_bottom, ko_lts_ptr_t(i^.opnds[k].lts));
 end;
 
@@ -1310,7 +1310,7 @@ begin
     if n = 0 then
       writeln('--- number_of_relevant_low_order_bits = 0 ---');
     mask := lshft(1, n) - 1;
-    if (dd^.known = -1) or ((dd^.known & mask) = mask) then begin
+    if (dd^.known = -1) or else ((dd^.known & mask) = mask) then begin
       v := lshft(dd^.value & mask, op^.h.count);
       if tm_utils_$can_encode_as_immediate_operand(v, i^.opc,
           op^.h.num) then begin
@@ -1422,7 +1422,7 @@ begin
       exit;
     op := find_fge_operand(i);
     if op <> nil then
-      if (op^.ptr = target) or (fg_edge_ptr_t(op^.ptr)^.source = nil) then
+      if (op^.ptr = target) or else (fg_edge_ptr_t(op^.ptr)^.source = nil) then
         utils_$excise_instruction_cleanly(i, true);
     i := i^.prev;
   end;

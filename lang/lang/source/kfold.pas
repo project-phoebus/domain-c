@@ -184,7 +184,7 @@ var
 begin
   status := pfm_$cleanup(crec);
   if status.all <> pfm_$cleanup_set then
-    if (status.subsys = 5) or (status.subsys = 0) then begin
+    if (status.subsys = 5) or else (status.subsys = 0) then begin
       pfm_$enable;
       cgerr(19, line, n);
       error_$print_format(status, 2, '?', 'compiler', 8, '%$');
@@ -217,7 +217,7 @@ function dfetch(
 var
   s: integer;
 begin
-  if (len < 0) or (len > 4) then
+  if (len < 0) or else (len > 4) then
     dfetch := v
   else begin
     v := v & masks[len];
@@ -331,11 +331,11 @@ begin
           l := kf_tree_ptr_t(n)^.opnd[1];
           m := kf_tree_ptr_t(n)^.opnd[2]^.int_value;
           s := kf_tree_ptr_t(l)^.opnd[2]^.int_value;
-          if not assert_is_shared_tree(n) and
+          if not assert_is_shared_tree(n) and then
              not assert_is_shared_tree(l) then
-            if (m = 255) or (m = 65535) then
-              if not ((m = 255) and (s >= 0) and (s < 8)) then
-                if not ((m = 65535) and (s >= 0) and (s < 16)) then
+            if (m = 255) or else (m = 65535) then
+              if not ((m = 255) and then (s >= 0) and then (s < 8)) then
+                if not ((m = 65535) and then (s >= 0) and then (s < 16)) then
                   r := true;
         end;
   assert_and_over_left_shift_produces_zero := r;
@@ -347,7 +347,7 @@ end;
 function assert_is_shift_with_negative_count(
     n: il_$node_ptr_t): boolean; options(val_param); internal;
 begin
-  if assert_is_shift(n) and
+  if assert_is_shift(n) and then
      assert_is_integer_constant(kf_tree_ptr_t(n)^.opnd[2]) then
     assert_is_shift_with_negative_count :=
         kf_tree_ptr_t(n)^.opnd[2]^.int_value < 0
@@ -468,7 +468,7 @@ begin
 end;
 
 begin { kfold_$general }
-  if not cargs_$options.xansi and not (2 in cargs_$options.opt_on) then
+  if not cargs_$options.xansi and then not (2 in cargs_$options.opt_on) then
     goto 90;
   x := n;
   if x^.kind = dindex_node then
@@ -482,13 +482,13 @@ begin { kfold_$general }
     o := x^.xp[5];
     if o^.kind = char_string_ob then
       n := strtk(o^.xc[18], y^.xw[5])
-    else if (o^.kind = char_ob) or (o^.kind = integer_ob) then
+    else if (o^.kind = char_ob) or else (o^.kind = integer_ob) then
       n := strtk(o^.xc[11], y^.xw[5])
     else if o^.kind = binteger_ob then
       n := strtk(o^.xc[8], y^.xw[5]);
     goto 90;
   end;
-  if (x^.kind <> tree_node) and (x^.kind <> cmp_tree_node) then
+  if (x^.kind <> tree_node) and then (x^.kind <> cmp_tree_node) then
     goto 90;
   t := kf_tree_ptr_t(x);
 
@@ -497,7 +497,7 @@ begin { kfold_$general }
   if not (t^.op in [call_top, func_call_top, value_top, addr_top, sr_top]) then
     for i := 1 to t^.count do begin
       o := t^.opnd[i];
-      if (o^.kind = char_string_ob) and (o^.str_len = 1) then
+      if (o^.kind = char_string_ob) and then (o^.str_len = 1) then
         t^.opnd[i] := smcontk(integer_ob, ord(o^.str_chars[1]));
     end;
   if t^.op in [add_top, mul_top, and_top, or_top, set_and_top, set_or_top, f_add_top, f_mul_top, eor_top, max_top, min_top] then
@@ -516,25 +516,25 @@ begin { kfold_$general }
 
   if t^.op in [add_top..div_top, mod_top..or_top, compare_top, set_and_top..set_diff_top, lshf_top..abs_top, f_extend_top, eor_top..min_top, alshf_top..cc_logand_ptop, cc_lognot_ptop] then begin
     { The real part of a double complex constant. }
-    if (t^.op = f_extend_top) and (t^.desc.rlen = rlen_r8) and (t^.desc.w6 = rlen_c16) and
-       (t^.count = 1) and (t^.opnd[1]^.kind = dpcomplex_ob) then begin
+    if (t^.op = f_extend_top) and then (t^.desc.rlen = rlen_r8) and then (t^.desc.w6 = rlen_c16) and then
+       (t^.count = 1) and then (t^.opnd[1]^.kind = dpcomplex_ob) then begin
       dd := t^.opnd[1]^.dcx_re;
       res := dpcontk(dd);
       goto 80;
     end;
 
     { Address arithmetic: an address plus or minus a constant. }
-    if (t^.op = sub_top) or (t^.op = add_top) then
+    if (t^.op = sub_top) or else (t^.op = add_top) then
       if t^.opnd[2]^.kind in [blogical_ob..char_ob, char16_ob,
                               binteger_ob] then begin
         x := t^.opnd[1];
         y := t^.opnd[2];
-        if addr_ok and (x^.kind = tree_node) and (kf_tree_ptr_t(x)^.op = addr_top)
-            and
-           (y^.kind in [sinteger_ob..ubinteger_ob, binteger_ob]) and
-           (y^.int_value <= target_properties.p_5c) and
+        if addr_ok and then (x^.kind = tree_node) and then (kf_tree_ptr_t(x)^.op = addr_top)
+            and then
+           (y^.kind in [sinteger_ob..ubinteger_ob, binteger_ob]) and then
+           (y^.int_value <= target_properties.p_5c) and then
            (y^.int_value >= target_properties.p_60) then begin
-          if (1 < kf_tree_ptr_t(x)^.uses) or (1 < t^.uses) then begin
+          if (1 < kf_tree_ptr_t(x)^.uses) or else (1 < t^.uses) then begin
             d := kf_tree_ptr_t(x)^.desc;
             x := buildtreenode(addr_top, d, kf_tree_ptr_t(x)^.opnd[1], 1);
             kf_tree_ptr_t(x)^.uses := 0;
@@ -545,7 +545,7 @@ begin { kfold_$general }
           if t^.op = sub_top then
             v1 := -v1;
           o := kf_tree_ptr_t(x)^.opnd[1];
-          if (o^.kind = disp_node) and (kf_tree_ptr_t(o)^.uses <= 1) then begin
+          if (o^.kind = disp_node) and then (kf_tree_ptr_t(o)^.uses <= 1) then begin
             o^.xl[8] := o^.xl[8] + v1;
             res := x;
             goto 80;
@@ -572,7 +572,7 @@ begin { kfold_$general }
           end;
         end;
         if (x^.kind = reloc_absolute_addr_con)
-            and (y^.kind in [sinteger_ob..ubinteger_ob,
+            and then (y^.kind in [sinteger_ob..ubinteger_ob,
                              binteger_ob]) then begin
           v1 := y^.int_value;
           if t^.op = sub_top then
@@ -594,11 +594,11 @@ begin { kfold_$general }
     if t^.op = add_top then begin
       x := t^.opnd[1];
       y := t^.opnd[2];
-      if (x^.kind = tree_node) and (t^.desc.rlen >= rlen_null) and (t^.desc.rlen <= rlen_long)
-          and
-         (kf_tree_ptr_t(x)^.op = lshf_top) and (y^.kind = tree_node) and
-         (kf_tree_ptr_t(y)^.op = lshf_top) and
-         (kf_tree_ptr_t(x)^.opnd[2] = kf_tree_ptr_t(y)^.opnd[2]) and
+      if (x^.kind = tree_node) and then (t^.desc.rlen >= rlen_null) and then (t^.desc.rlen <= rlen_long)
+          and then
+         (kf_tree_ptr_t(x)^.op = lshf_top) and then (y^.kind = tree_node) and then
+         (kf_tree_ptr_t(y)^.op = lshf_top) and then
+         (kf_tree_ptr_t(x)^.opnd[2] = kf_tree_ptr_t(y)^.opnd[2]) and then
          (kf_tree_ptr_t(x)^.opnd[1] <> kf_tree_ptr_t(y)^.opnd[1]) then begin
         d := t^.desc;
         ops[1] := kf_tree_ptr_t(x)^.opnd[1];
@@ -631,18 +631,18 @@ begin { kfold_$general }
     end;
 
     { A conversion to an integer of a constant. }
-    if (t^.op = f_extend_top) and (t^.desc.rlen >= rlen_null) and (t^.desc.rlen <= rlen_long) then begin
+    if (t^.op = f_extend_top) and then (t^.desc.rlen >= rlen_null) and then (t^.desc.rlen <= rlen_long) then begin
       x := t^.opnd[1];
       if x^.kind in [blogical_ob..char_ob, char16_ob, binteger_ob] then begin
         res := smcontk(integer_ob, dfetch(x^.int_value, t^.desc.rlen,
                                   t^.desc.flags.signed));
         goto 80;
       end;
-      if (x^.kind <> dpreal_ob) and (x^.kind <> real_ob) then
+      if (x^.kind <> dpreal_ob) and then (x^.kind <> real_ob) then
         goto 90;
       status := pfm_$cleanup(crec);
       if status.all <> pfm_$cleanup_set then
-        if (status.subsys = 5) or (status.subsys = 0) then begin
+        if (status.subsys = 5) or else (status.subsys = 0) then begin
           pfm_$enable;
           cgerr(49, il_d0, t^.opnd[1]);
           v1 := 0;
@@ -665,10 +665,10 @@ begin { kfold_$general }
     end;
 
     { Between the real classes. }
-    if (t^.op = f_extend_top) and ((t^.desc.rlen = rlen_r8) or (t^.desc.rlen = rlen_r4)) and
-       ((t^.desc.w6 = 7) or (t^.desc.w6 = 6)) and
+    if (t^.op = f_extend_top) and then ((t^.desc.rlen = rlen_r8) or else (t^.desc.rlen = rlen_r4)) and then
+       ((t^.desc.w6 = 7) or else (t^.desc.w6 = 6)) and then
        ((t^.opnd[1]^.kind = dpreal_ob)
-        or (t^.opnd[1]^.kind = real_ob)) then begin
+        or else (t^.opnd[1]^.kind = real_ob)) then begin
       if t^.desc.rlen = t^.desc.w6 then begin
         res := t^.opnd[1];
         goto 80;
@@ -741,7 +741,7 @@ begin { kfold_$general }
           v1 := v1 div v2
         else begin
           v1 := v1 mod v2;
-          if cargs_$options.b27c_1 and (v1 < 0) then
+          if cargs_$options.b27c_1 and then (v1 < 0) then
             v1 := v1 + v2;
         end;
       end;
@@ -763,12 +763,12 @@ begin { kfold_$general }
       rshf_top: v1 := rshft(dfetch(v1, t^.desc.rlen, setres), v2);
       arshf_top: v1 := arshft(dfetch(v1, t^.desc.rlen, true), v2);
       cc_logand_ptop:
-        if (v1 = 0) or (v2 = 0) then
+        if (v1 = 0) or else (v2 = 0) then
           v1 := 0
         else
           v1 := 1;
       cc_logor_ptop:
-        if (v1 = 0) and (v2 = 0) then
+        if (v1 = 0) and then (v2 = 0) then
           v1 := 0
         else
           v1 := 1;
@@ -779,9 +779,9 @@ begin { kfold_$general }
           v1 := 1;
       cc_c3expr_ptop:
         if (t^.opnd[1]^.kind in [blogical_ob..char_ob, char16_ob, binteger_ob])
-            and
+            and then
            (t^.opnd[2]^.kind in [blogical_ob..char_ob, char16_ob, binteger_ob])
-               and
+               and then
            (t^.opnd[3]^.kind in [blogical_ob..char_ob, char16_ob,
                                  binteger_ob]) then
           if t^.opnd[1]^.int_value <> 0 then
@@ -804,7 +804,7 @@ begin { kfold_$general }
         goto 80;
       end;
       compare_top: begin
-        sgn := (t^.desc.w8 >= 0) and (t^.desc.w8 <= 31) and
+        sgn := (t^.desc.w8 >= 0) and then (t^.desc.w8 <= 31) and then
                (t^.desc.w8 in [cond_ne, cond_eq, cond_ge..cond_le]);
         v1 := dfetch(v1, t^.desc.w6, sgn);
         v2 := dfetch(v2, t^.desc.w6, sgn);
@@ -848,14 +848,14 @@ begin { kfold_$general }
     end;
     if k2 > k1 then
       k1 := k2;
-    if (v1 < -32768) or (v1 > 32767) then
+    if (v1 < -32768) or else (v1 > 32767) then
       k1 := linteger_ob;
     res := smcontk(k1, v1);
     goto 80;
 
     { Not all constants: identities with a constant operand. }
 70:
-    if (t^.op = set_diff_top) and (t^.opnd[2]^.kind = set_con_ob) then begin
+    if (t^.op = set_diff_top) and then (t^.opnd[2]^.kind = set_con_ob) then begin
       t^.op := set_and_top;
       for i := 1 to t^.opnd[2]^.set_len div 2 do
         words[i] := ~t^.opnd[2]^.set_words[i];
@@ -865,9 +865,9 @@ begin { kfold_$general }
     end;
     if t^.op = compare_top then begin
       i := t^.desc.w8;
-      if (i = cond_hi) or (i = cond_ls) or (i = cond_cs) or (i = cond_cc) then
+      if (i = cond_hi) or else (i = cond_ls) or else (i = cond_cs) or else (i = cond_cc) then
         if (t^.opnd[2]^.kind in [blogical_ob..char_ob, char16_ob, binteger_ob])
-            and
+            and then
            (t^.opnd[2]^.int_value = 0) then begin
           if i = cond_ls then
             t^.desc.w8 := cond_eq
@@ -875,7 +875,7 @@ begin { kfold_$general }
             t^.desc.w8 := cond_ne;
         end
         else if (t^.opnd[1]^.kind in [blogical_ob..char_ob, char16_ob,
-                                      binteger_ob]) and
+                                      binteger_ob]) and then
                 (t^.opnd[1]^.int_value = 0) then begin
           if i = cond_cc then
             t^.desc.w8 := cond_eq
@@ -901,7 +901,7 @@ begin { kfold_$general }
           end;
           goto 80;
         end;
-        if (v1 <> 0) or t^.bits.b12 then
+        if (v1 <> 0) or else t^.bits.b12 then
           goto 90;
         res := smcontk(integer_ob, 0);
         goto 80;
@@ -920,11 +920,11 @@ begin { kfold_$general }
           goto 80;
         end;
         if t^.desc.w6 = 1 then begin
-          if (v1 < 256) and (v1 >= -128) then
+          if (v1 < 256) and then (v1 >= -128) then
             goto 90;
         end
         else if t^.desc.w6 = 2 then begin
-          if (v1 < 65536) and (v1 >= -32768) then
+          if (v1 < 65536) and then (v1 >= -32768) then
             goto 90;
         end
         else
@@ -938,7 +938,7 @@ begin { kfold_$general }
             res := l;
             goto 80;
           end;
-        if (v1 <> -1) and
+        if (v1 <> -1) and then
            (rshft(-1, (4 - t^.desc.rlen) * 8) <> v1) then
           goto 90;
         res := t^.opnd[1];
@@ -968,17 +968,17 @@ begin { kfold_$general }
 
   { The real operators. }
   if t^.op in [f_add_top..f_neg_top, f_compare_top..f_expon_top] then begin
-    if (t^.op = f_math_top) and (t^.desc.rlen = rlen_r8) and (t^.desc.w6 = math_aimag) and
-       (t^.count = 1) and (t^.opnd[1]^.kind = dpcomplex_ob) then begin
+    if (t^.op = f_math_top) and then (t^.desc.rlen = rlen_r8) and then (t^.desc.w6 = math_aimag) and then
+       (t^.count = 1) and then (t^.opnd[1]^.kind = dpcomplex_ob) then begin
       dd := t^.opnd[1]^.dcx_im;
       res := dpcontk(dd);
       goto 80;
     end;
     for i := 1 to t^.count do begin
       o := t^.opnd[i];
-      if (o^.kind <> dpreal_ob) and (o^.kind <> real_ob) then
-        if (t^.op <> f_expon_top) or not (o^.kind in [blogical_ob..char_ob, char16_ob,
-                                             binteger_ob]) or
+      if (o^.kind <> dpreal_ob) and then (o^.kind <> real_ob) then
+        if (t^.op <> f_expon_top) or else not (o^.kind in [blogical_ob..char_ob, char16_ob,
+                                             binteger_ob]) or else
            (i <> t^.count) then
           goto 60;
       if o^.kind in [blogical_ob..char_ob, char16_ob, binteger_ob] then begin
@@ -991,12 +991,12 @@ begin { kfold_$general }
         b := o^.real_value;
     end;
     if t^.op = f_math_top then
-      if not ((t^.desc.w6 >= 0) and (t^.desc.w6 <= 31) and
+      if not ((t^.desc.w6 >= 0) and then (t^.desc.w6 <= 31) and then
               (t^.desc.w6 in [0..7, 9..13])) then
         goto 60;
     status := pfm_$cleanup(crec);
     if status.all <> pfm_$cleanup_set then
-      if (status.subsys = 5) or (status.subsys = 0) then begin
+      if (status.subsys = 5) or else (status.subsys = 0) then begin
         pfm_$enable;
         error_$print_format(status, 2, '?', 'compiler', 8, '%$');
         cgerr(19, il_d0, t^.opnd[1]);
@@ -1040,7 +1040,7 @@ begin { kfold_$general }
             v1 := trunc(a);
           end;
           16, 17: begin
-            if (a < -1.0) or (a > 1.0) then begin
+            if (a < -1.0) or else (a > 1.0) then begin
               report_failure_once(n, 55);
               goto 50;
             end;
@@ -1081,13 +1081,13 @@ begin { kfold_$general }
             a := sin(a) / r;
           end;
           6: begin
-            if (a > 88.72283905206835) and (t^.desc.rlen = rlen_r4) or
-               (a > 709.782712893384) and (t^.desc.rlen = rlen_r8) then begin
+            if (a > 88.72283905206835) and then (t^.desc.rlen = rlen_r4) or else
+               (a > 709.782712893384) and then (t^.desc.rlen = rlen_r8) then begin
               report_failure_once(n, 56);
               goto 50;
             end;
-            if (a < -744.0) and (t^.desc.rlen = rlen_r8) or
-               (a < -103.3) and (t^.desc.rlen = rlen_r4) then begin
+            if (a < -744.0) and then (t^.desc.rlen = rlen_r8) or else
+               (a < -103.3) and then (t^.desc.rlen = rlen_r4) then begin
               report_failure_once(n, 57);
               goto 50;
             end;
@@ -1116,13 +1116,13 @@ begin { kfold_$general }
                 report_failure_once(n, 58);
                 goto 50;
               end;
-          if (c > 88.72283905206835) and (t^.desc.rlen = rlen_r4) or
-             (c > 709.782712893384) and (t^.desc.rlen = rlen_r8) then begin
+          if (c > 88.72283905206835) and then (t^.desc.rlen = rlen_r4) or else
+             (c > 709.782712893384) and then (t^.desc.rlen = rlen_r8) then begin
             report_failure_once(n, 56);
             goto 50;
           end;
-          if (c < -103.3) and (t^.desc.rlen = rlen_r4) or
-             (c < -744.0) and (t^.desc.rlen = rlen_r8) then begin
+          if (c < -103.3) and then (t^.desc.rlen = rlen_r4) or else
+             (c < -744.0) and then (t^.desc.rlen = rlen_r8) then begin
             report_failure_once(n, 57);
             goto 50;
           end;
@@ -1139,8 +1139,8 @@ begin { kfold_$general }
       otherwise
         goto 50;
     end;
-    if (t^.op = f_compare_top) or
-       ((t^.op = f_math_top) and ((t^.desc.w6 = 11) or (t^.desc.w6 = 10))) then
+    if (t^.op = f_compare_top) or else
+       ((t^.op = f_math_top) and ((t^.desc.w6 = 11) or else (t^.desc.w6 = 10))) then
       res := smcontk(integer_ob, v1)
     else if t^.desc.rlen = rlen_r8 then
       res := dpcontk(a)
@@ -1155,7 +1155,7 @@ begin { kfold_$general }
     { Not all constants: identities with a real constant. }
 60:
     l := t^.opnd[t^.count];
-    if (l^.kind <> dpreal_ob) and (l^.kind <> real_ob) then
+    if (l^.kind <> dpreal_ob) and then (l^.kind <> real_ob) then
       goto 90;
     a := l^.real_value;
     case t^.op of
@@ -1211,13 +1211,13 @@ begin { kfold_$general }
                                  binteger_ob]) then
       goto 90;
     e := t^.opnd[1]^.int_value;
-    if (3 in cargs_$options.cpu) and (t^.desc.size <> 4000) and
+    if (3 in cargs_$options.cpu) and then (t^.desc.size <> 4000) and then
        (t^.desc.size * 8 > 32) then
       e := ~e;
     t^.desc.flags.b2 := false;
     if t^.desc.w8 < 0 then
       t^.desc.w8 := -t^.desc.w8;
-    if (t^.desc.size * 8 - 1 < e) or (e < 0) then begin
+    if (t^.desc.size * 8 - 1 < e) or else (e < 0) then begin
       if t^.desc.w8 = cond_eq then
         res := smcontk(integer_ob, 255)
       else
@@ -1247,7 +1247,7 @@ begin { kfold_$general }
       res := x^.xp[6];
       goto 80;
     end;
-    if (x^.kind <> dindex_node) and (x^.kind <> disp_node) then
+    if (x^.kind <> dindex_node) and then (x^.kind <> disp_node) then
       goto 90;
     if not addr_ok then
       goto 90;
@@ -1262,7 +1262,7 @@ begin { kfold_$general }
       bug_check('kfold: dindex.disp <> 0%.');
     y := x^.xp[8];
     if y^.kind in [blogical_ob..char_ob, char16_ob, binteger_ob] then begin
-      if (v2 = 0) and (y^.int_value = 0) then begin
+      if (v2 = 0) and then (y^.int_value = 0) then begin
         res := x^.xp[6];
         goto 80;
       end;
@@ -1274,7 +1274,7 @@ begin { kfold_$general }
       kf_tree_ptr_t(res)^.uses := 0;
     end
     else begin
-      if (v2 <> 0) or (x^.xw[20] <> 0) or not target_properties.p_7f then
+      if (v2 <> 0) or else (x^.xw[20] <> 0) or else not target_properties.p_7f then
         goto 90;
       ops[1] := x^.xp[6];
       ops[2] := y;
@@ -1328,9 +1328,9 @@ begin { kfold_$general }
   { The result, normalized to the node's class. }
 80:
   if res^.kind in [blogical_ob..char_ob, char16_ob, binteger_ob] then
-    if ((res^.kind = sinteger_ob) or (res^.kind = integer_ob)
-        or (res^.kind = binteger_ob) or
-        (res^.kind = linteger_ob)) and (t^.desc.rlen = rlen_byte) and
+    if ((res^.kind = sinteger_ob) or else (res^.kind = integer_ob)
+        or else (res^.kind = binteger_ob) or else
+        (res^.kind = linteger_ob)) and then (t^.desc.rlen = rlen_byte) and then
        (il_180^.blk_atts.call <> call_c) then
       res := strtk(res^.xc[11], 1)
     else begin
@@ -1351,12 +1351,12 @@ begin { kfold_$general }
     adjust_uc(res, 1);
   end;
   if (res^.kind in [sinteger_ob..ubinteger_ob, binteger_ob])
-      and (stmt <> nil) then begin
+      and then (stmt <> nil) then begin
     x := kf_nodes_ptr_t(il_120)^[res^.xw[5]];
-    if (x^.kind = cmp_tree_node) or (x^.kind = tree_node)
-        or (x^.kind = dindex_node) or
-       (x^.kind = disp_node) or (x^.kind = sym_disp_node)
-           or (x^.kind = ptr_node) then
+    if (x^.kind = cmp_tree_node) or else (x^.kind = tree_node)
+        or else (x^.kind = dindex_node) or else
+       (x^.kind = disp_node) or else (x^.kind = sym_disp_node)
+           or else (x^.kind = ptr_node) then
       if kf_tree_ptr_t(x)^.uses = 0 then
         res^.xw[5] := node_number(stmt);
   end;

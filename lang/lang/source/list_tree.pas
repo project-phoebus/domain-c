@@ -734,7 +734,7 @@ procedure print_uc_and_phase(
     uc: integer;
     ph: add_node_$phase_t); internal; options(val_param);
 begin
-  if (ph <> []) or (uc <> 1) then begin
+  if (ph <> []) or else (uc <> 1) then begin
     print_string(' [', 2);
     prtphasebits(ph);
     if uc <> 1 then begin
@@ -879,7 +879,7 @@ procedure print_opmod_use(
     u: integer;
     second: boolean); internal; options(val_param);
 begin
-  if not second and (u in [0, 18]) then
+  if not second and then (u in [0, 18]) then
     return;
   if second then
     prtcats(s, ',op1/', 5)
@@ -994,7 +994,7 @@ procedure print_known_aux(
     ovfl: boolean); internal; options(val_param);
 begin
   prtcats(s, ' aux[rl=', 8);
-  if (aux.rlen = rlen_null) and (aux.size = 0) then
+  if (aux.rlen = rlen_null) and then (aux.size = 0) then
     prtcats(s, 'null', 4)
   else begin
     print_rlen(s, aux.rlen);
@@ -1010,7 +1010,7 @@ begin
     else
       prtcatc(s, '0');
   end;
-  if ovfl and aux.flags.ovfl then
+  if ovfl and then aux.flags.ovfl then
     prtcats(s, ',ovfl=1', 7);
   prtcatc(s, ']');
 end;
@@ -1074,7 +1074,7 @@ begin
                   isc_fetch..isc_convert,
                   exception_handler_entry..release_dynamic_space,
                   insert_bit_field..bit_field_assign, spine_mark..pa_mmu_bip])
-                  and (il_120 <> nil) and not cargs_$options.na then begin
+                  and then (il_120 <> nil) and then not cargs_$options.na then begin
     if lt_nodes_ptr_t(il_120)^[last_node + 1] = t then begin
       print_string('Node', 4);
       print_integer(last_node + 1, 5, true);
@@ -1099,7 +1099,7 @@ begin
       b := true;
     end;
   1:
-    if not (cargs_$options.addr or b) then
+    if not (cargs_$options.addr or else b) then
       return;
     print_char(' ');
   end;
@@ -1130,7 +1130,7 @@ begin
       cse_use_ob: print_string('use', 3);
       exception_frame: print_char('e');
       inner_blk:
-        if (t^.bk_name <> nil) or (t^.bk_name^.kind = error_ob) then
+        if (t^.bk_name <> nil) or else (t^.bk_name^.kind = error_ob) then
           print_string('ib', 2)
         else begin
           print_string('inner_blk ', 10);
@@ -1621,7 +1621,7 @@ begin
   if v^.kind = fortran_symbol then begin
     print_string(v^.fs_name, v^.fs_len);
     print_string(blanks, 18 - v^.fs_len);
-    if (v^.fs_flags.d_cls = 7) and v^.fs_flags.b7 then
+    if (v^.fs_flags.d_cls = 7) and then v^.fs_flags.b7 then
       bytes := 0
     else
       bytes := sz_fsym(il_$node_ptr_t(v));
@@ -1813,7 +1813,7 @@ begin
   print_char('X');
   print_hex(integer32(f), 8);
   print_string(blanks, 2);
-  if (f = nil) or (f^.kind <> exception_frame) then begin
+  if (f = nil) or else (f^.kind <> exception_frame) then begin
     next := nil;
     print_string('**not an exception frame**', 26);
   end
@@ -1833,7 +1833,7 @@ begin
     h := f^.xp[7];
     while h <> nil do begin
       print_tree_ref(h, true);
-      if (h^.kind = exception_handler_entry) and (h^.xw[35] <> 0) then
+      if (h^.kind = exception_handler_entry) and then (h^.xw[35] <> 0) then
         h := h^.xp[18]
       else begin
         print_string('<<Not an explicit handler**', 27);
@@ -2021,11 +2021,11 @@ begin
   while v <> nil do
     v := print_exception_frame(v, b, n + 6);
   v := b^.xp[1];
-  if (b^.kind <> inner_blk) and (v <> nil) and (v^.kind = inner_blk) then begin
+  if (b^.kind <> inner_blk) and then (v <> nil) and then (v^.kind = inner_blk) then begin
     fresh_ln(m);
     print_string('Inner blocks:', 13);
     fresh_ln(0);
-    while (v <> nil) and (v^.kind = inner_blk) do begin
+    while (v <> nil) and then (v^.kind = inner_blk) do begin
       fresh_ln(n + 6);
       print_routine_block(v, n + 6, false);
       v := v^.xp[1];
@@ -2052,7 +2052,7 @@ begin
                                   blockdata_blk] then begin
         print_string(e^.callee^.bk_name^.xc[18], e^.callee^.bk_name^.xw[8]);
         print_string(blanks, 18 - e^.callee^.bk_name^.xw[8]);
-        if (e^.entry <> nil) and (e^.entry <> e^.callee) then begin
+        if (e^.entry <> nil) and then (e^.entry <> e^.callee) then begin
           print_string('  entry ', 8);
           print_hex(integer32(e^.entry), 8);
           print_char(' ');
@@ -2105,9 +2105,9 @@ procedure write_68k_register_name(
 begin
   if r <= 7 then
     print_2_chars('D', chr(r + 48))
-  else if (r >= 8) and (r <= 15) then
+  else if (r >= 8) and then (r <= 15) then
     print_2_chars('A', chr(r + 40))
-  else if (r >= 16) and (r <= 23) then
+  else if (r >= 16) and then (r <= 23) then
     print_3_chars('F', 'P', chr(r + 32))
   else
     print_string('notreg', 6);
@@ -2179,19 +2179,19 @@ var
 begin
   fresh_ln(n);
   printed := false;
-  if (t^.kind <> reg_list_ob) and (rshft(t^.xl2[10] & 16#FFFF00, 8) <> 0) then
+  if (t^.kind <> reg_list_ob) and then (rshft(t^.xl2[10] & 16#FFFF00, 8) <> 0) then
     w126 := rshft(t^.xl2[10] & 16#FFFF00, 8);
-  if (il_180 <> nil) and (il_180^.kind <> entry_blk) and (il_11c <> nil) and
-      (t^.st_vars <> nil) and (rshft(t^.xl2[10] & 16#FFFF00, 8) <> 0) then begin
+  if (il_180 <> nil) and then (il_180^.kind <> entry_blk) and then (il_11c <> nil) and then
+      (t^.st_vars <> nil) and then (rshft(t^.xl2[10] & 16#FFFF00, 8) <> 0) then begin
     print_string('STMT_INDEX ', 11);
     print_integer(w126, 5, true);
     print_char(' ');
-    if (t^.st_used <> nil) and (t^.st_used^ <> [])
-        and (t^.kind <> reg_list_ob) then begin
+    if (t^.st_used <> nil) and then (t^.st_used^ <> [])
+        and then (t^.kind <> reg_list_ob) then begin
       printed := true;
       print_string('Vars used : ', 12);
       for i := 1 to il_180^.xw[145] do
-        if (t^.st_vars <> nil) and (t^.st_vars^[i] <> nil) and (i in t^.st_used^) then begin
+        if (t^.st_vars <> nil) and then (t^.st_vars^[i] <> nil) and then (i in t^.st_used^) then begin
           if il_180^.blk_atts.call = call_ftn then
             print_string(t^.st_vars^[i]^^.fs_name, t^.st_vars^[i]^^.fs_len)
           else
@@ -2200,7 +2200,7 @@ begin
         end;
       fresh_ln(n);
     end;
-    if (ord(t^.st_def) <> 0) and (t^.kind <> reg_list_ob) then begin
+    if (ord(t^.st_def) <> 0) and then (t^.kind <> reg_list_ob) then begin
       if printed then
         print_string('                Vars defined : ', 31)
       else
@@ -2366,7 +2366,7 @@ begin
       end;
       print_string(' ASSIGN', 7);
       s.length := 0;
-      print_known_aux(s, t^.st_aux, u1, u2, t^.st_aop in [mul_to_aop..div_by_aop, range_check_to_aop..f_range_check_to_aop], (t^.st_aop <= isc_agg_aop) and (t^.st_aop in [add_to_aop..sub_from_aop, neg_to_aop, f_add_to_aop..div_by_aop, isc_mul_to_aop]));
+      print_known_aux(s, t^.st_aux, u1, u2, t^.st_aop in [mul_to_aop..div_by_aop, range_check_to_aop..f_range_check_to_aop], (t^.st_aop <= isc_agg_aop) and then (t^.st_aop in [add_to_aop..sub_from_aop, neg_to_aop, f_add_to_aop..div_by_aop, isc_mul_to_aop]));
       print_string(s.body, s.length);
       print_char(' ');
       print_tree_ref(t^.st_dst, false);
@@ -2483,7 +2483,7 @@ begin
         end;
         e := r^[k].entity;
         if e <> nil then
-          if (e^.kind = fortran_symbol) or (e^.kind = var_name) then begin
+          if (e^.kind = fortran_symbol) or else (e^.kind = var_name) then begin
             if e^.kind = var_name then
               for i := 1 to e^.vr_name^.xw[8] do
                 print_char(e^.vr_name^.xc[17 + i])
@@ -2491,7 +2491,7 @@ begin
               for i := 1 to e^.fs_len do
                 print_char(e^.fs_name[i]);
           end
-          else if (e <> nil) and (e^.kind in [tree_node..gen_tree_node,
+          else if (e <> nil) and then (e^.kind in [tree_node..gen_tree_node,
                                               cmp_tree_node,
                                               dindex_node..disp_node,
                                               cse_parent_ob]) then begin
@@ -2503,11 +2503,11 @@ begin
             else if e^.kind in [tree_node..gen_tree_node, cmp_tree_node,
                                 dindex_node..disp_node] then
               num := e^.cse_parent;
-            if (num = 0) and (e^.kind = tree_node) and (e^.op = addr_top) then
+            if (num = 0) and then (e^.kind = tree_node) and then (e^.op = addr_top) then
               num := e^.opnd[1]^.cse_parent;
             print_integer(num, 5, false);
           end
-          else if (e <> nil) and (e^.kind in [real_ob, dpreal_ob,
+          else if (e <> nil) and then (e^.kind in [real_ob, dpreal_ob,
                                               reloc_absolute_addr_con,
                                               addr_con]) then
             print_object_ptr(e, true);
@@ -2783,13 +2783,13 @@ var
 begin
   begins_inline_block := false;
   q := p;
-  if (q <> nil) and (q^.kind = label_node) then begin
+  if (q <> nil) and then (q^.kind = label_node) then begin
     q := q^.xp[2];
-    while (q <> nil) and ((q^.kind = block_entry_node)
-                          or (q^.kind = reg_list_ob)) do begin
+    while (q <> nil) and then ((q^.kind = block_entry_node)
+                          or else (q^.kind = reg_list_ob)) do begin
       if q^.kind = block_entry_node then begin
         if (q^.xp[12]^.kind = inner_blk)
-            and (q^.xp[12]^.bk_atts.inline_block) then
+            and then (q^.xp[12]^.bk_atts.inline_block) then
           begins_inline_block := true;
         return;
       end;
@@ -2817,8 +2817,8 @@ begin
       line := t^.st_ln;
       advance_listing_to_line(t^.st_ln);
     end;
-  if (t^.kind = blk_end_node) and (t^.xp[12]^.kind = inner_blk)
-      and (t^.xp[12]^.bk_atts.inline_block) then
+  if (t^.kind = blk_end_node) and then (t^.xp[12]^.kind = inner_blk)
+      and then (t^.xp[12]^.bk_atts.inline_block) then
     inline_depth := inline_depth - 1;
   print_top_node(t, 0);
   print_ln(0);
@@ -2893,7 +2893,7 @@ begin
     end;
     fresh_ln(0);
   end;
-  if (b^.regs <> nil) and (b^.regs^.kind = reg_assign_ob) then begin
+  if (b^.regs <> nil) and then (b^.regs^.kind = reg_assign_ob) then begin
     print_string(' Register Assignments: ', 23);
     fresh_ln(0);
     for r := 0 to 23 do
@@ -2906,7 +2906,7 @@ begin
         if x^.kind in [tree_node..gen_tree_node, cmp_tree_node,
                        dindex_node..disp_node] then begin
           num := x^.cse_parent;
-          if (num = 0) and (x^.kind = tree_node) and (x^.op = addr_top) then
+          if (num = 0) and then (x^.kind = tree_node) and then (x^.op = addr_top) then
             num := x^.opnd[1]^.cse_parent;
           print_string('Node', 4);
           print_integer(num, 5, true);
@@ -2958,13 +2958,13 @@ begin
   initialise_list_tree(addr(listln));
   saved := il_180;
   line := 0;
-  if (il_d4 <> nil) and (lt_ptr_t(il_d4)^.xp[2] <> nil) then
+  if (il_d4 <> nil) and then (lt_ptr_t(il_d4)^.xp[2] <> nil) then
     il_180 := il_$node_ptr_t(lt_ptr_t(il_d4)^.xp[2]^.xp[12])
   else
     il_180 := nil;
   t := lt_ptr_t(il_d4);
-  if (t <> nil) and (t^.kind = label_node) then
-    while (t <> nil) and (il_11c <> nil) do begin
+  if (t <> nil) and then (t^.kind = label_node) then
+    while (t <> nil) and then (il_11c <> nil) do begin
       if not (6 in cargs_$options.cpu) then begin
         b := t^.xp[2]^.xp[12];
         if b^.xp[41] <> nil then begin
@@ -3122,14 +3122,14 @@ var
     if (t^.kind in [tree_node..gen_tree_node, cmp_tree_node,
                     dindex_node..disp_node, cs_node, cc_call, pf_call,
                     cse_use_ob, sym_disp_node])
-                    and (t^.cse_parent <> 0) then begin
+                    and then (t^.cse_parent <> 0) then begin
       v := t^.cse_parent;
       vfmt_$write('    Node Number: %8LD%$', v);
     end;
     if (t^.kind in [tree_node..gen_tree_node, cmp_tree_node,
                     dindex_node..disp_node, cs_node, cc_call, pf_call,
                     cse_use_ob, sym_disp_node])
-                    and (t^.xp[3] <> nil) then begin
+                    and then (t^.xp[3] <> nil) then begin
       x := t^.xp[3]^.xl2[10];
       v := rshft(lshft(x, 8), 16);
       if v > 32767 then
@@ -3207,9 +3207,9 @@ var
           t^.w18 := 0
         else if mode = 0 then
           t^.w18 := t^.w18 + 1
-        else if (t^.w18 >= 0) and (t^.w18 <> t^.uses) then
+        else if (t^.w18 >= 0) and then (t^.w18 <> t^.uses) then
           sanity_check_bad_uc(t, t^.uses, t^.w18);
-        if (mode <> 0) or (t^.w18 = 1) then
+        if (mode <> 0) or else (t^.w18 = 1) then
           for i := 1 to t^.count do
             if il_utils_$tree_node_operand_is_spine(t^.op, i) then
               sanity_check_walk_spine(mode, t^.opnd[i])
@@ -3223,7 +3223,7 @@ var
           t^.rf_w18 := 0
         else if mode = 0 then
           t^.rf_w18 := t^.rf_w18 + 1
-        else if (t^.rf_w18 >= 0) and (t^.rf_w18 <> t^.rf_uses) then
+        else if (t^.rf_w18 >= 0) and then (t^.rf_w18 <> t^.rf_uses) then
           sanity_check_bad_uc(t, t^.rf_uses, t^.rf_w18);
         sanity_check_walk(mode, t^.base);
         if t^.kind = dindex_node then begin
@@ -3247,9 +3247,9 @@ var
           t^.w18 := 0
         else if mode = 0 then
           t^.w18 := t^.w18 + 1
-        else if (t^.w18 >= 0) and (t^.w18 <> t^.uses) then
+        else if (t^.w18 >= 0) and then (t^.w18 <> t^.uses) then
           sanity_check_bad_uc(t, t^.uses, t^.w18);
-        if (mode <> 0) or (t^.w18 = 1) then begin
+        if (mode <> 0) or else (t^.w18 = 1) then begin
           sanity_check_walk(mode, t^.xp[5]);
           sanity_check_walk(mode, t^.xp[6]);
         end;
@@ -3283,7 +3283,7 @@ var
   begin
     p := t;
     while p <> nil do begin
-      if (p^.xp[2] <> nil) and (p^.xp[2]^.xp[1] <> p) and (mode > 0) then
+      if (p^.xp[2] <> nil) and then (p^.xp[2]^.xp[1] <> p) and then (mode > 0) then
         if sanity_check_countdown(p^.xp[2]) then begin
           vfmt_$write('sanity_check( %15A ):  BAD link.lastp TOP LEVEL LINK%.', name, len);
           fresh_ln(0);
@@ -3297,7 +3297,7 @@ var
         pa_mmu_bip, spine_mark, exception_handler_entry, blk_end_node,
             reg_list_ob, use_def_ob, nlbranch_node, branch_node, label_node: ;
         block_entry_node:
-          if (p^.kind = function_blk) or (p^.kind = procedure_blk) then
+          if (p^.kind = function_blk) or else (p^.kind = procedure_blk) then
             il_180 := il_$node_ptr_t(p);
         assign_node: begin
           sanity_check_walk(mode, p^.st_dst);

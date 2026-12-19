@@ -83,8 +83,8 @@ function assert_is_scrutable_tree_not_used_elsewhere(
 begin
   if t = nil then
     assert_is_scrutable_tree_not_used_elsewhere := false
-  else if ((t^.kind = cmp_tree_node) or (t^.kind = tree_node))
-      and (t^.uses = 1) then
+  else if ((t^.kind = cmp_tree_node) or else (t^.kind = tree_node))
+      and then (t^.uses = 1) then
     assert_is_scrutable_tree_not_used_elsewhere := t^.flags * [phase_devrd, phase_devwt, phase_sd_eff] = []
   else
     assert_is_scrutable_tree_not_used_elsewhere := false;
@@ -204,17 +204,17 @@ begin
         if (t^.op = f_div_top) or (t^.op = f_mul_top) then
           if (t^.rlen = rlen_r8) or (t^.rlen = rlen_r4) then begin
             c := t^.opnd[2];
-            if (c^.kind = real_ob) or (c^.kind = dpreal_ob) then begin
+            if (c^.kind = real_ob) or else (c^.kind = dpreal_ob) then begin
               x.d := c^.real_value;
               a := abs(x.d);
               if a >= 5.0e-307 then
                 if a <= 4.0e307 then
-                  if (x.lo = 0) and ((x.hi & 16#FFFFF) = 0) then
+                  if (x.lo = 0) and then ((x.hi & 16#FFFFF) = 0) then
                     ok := true
                   else begin
                     r := 1.0 / x.d;
                     x.d := r;
-                    if (x.lo = 0) and ((x.hi & 16#FFFFF) = 0) then
+                    if (x.lo = 0) and then ((x.hi & 16#FFFFF) = 0) then
                       ok := true;
                   end;
             end;
@@ -289,12 +289,12 @@ begin
                       case_node_range_check, case_node_no_range_check,
                       exception_handler_entry..release_dynamic_space,
                           insert_bit_field, bit_field_assign, spine_mark,
-                          pa_mmu_bip]) and
+                          pa_mmu_bip]) and then
          (g_opt_stmt_ptr_t(t)^.line <> spos_$null_position) then
         il_d0 := g_opt_stmt_ptr_t(t)^.line;
     if (t^.kind in [tree_node, gen_tree_node, cmp_tree_node,
                     dindex_node..disp_node, cs_node, cc_call, pf_call,
-                    cse_use_ob, sym_disp_node]) and
+                    cse_use_ob, sym_disp_node]) and then
        (phase_cse in g_opt_tree_ptr_t(t)^.flags) then
       while phase_cse in g_opt_tree_ptr_t(t)^.flags do begin
         t := g_opt_nodes_ptr_t(il_120)^[g_opt_tree_ptr_t(t)^.stmt];
@@ -320,7 +320,7 @@ begin
         kfold(t, st^.br_cond);
         if st^.br_cond <> nil then
           if (st^.br_cond^.kind = char_string_ob)
-              and (st^.br_cond^.str_len = 1) then
+              and then (st^.br_cond^.str_len = 1) then
             st^.br_cond := smcontk(integer_ob, ord(st^.br_cond^.str_chars[1]));
       end;
       assign_node: begin
@@ -330,7 +330,7 @@ begin
         if st^.asg_x <> nil then
           kfold(t, st^.asg_x);
         commit_top_$convert_aops_to__aop_to_mem(t);
-        if (st^.asg_op in [add_to_aop..eor_to_aop, lshft_to_aop, rshft_to_aop]) and
+        if (st^.asg_op in [add_to_aop..eor_to_aop, lshft_to_aop, rshft_to_aop]) and then
            (st^.asg_rhs^.kind in [blogical_ob..char_ob, char16_ob,
                                   binteger_ob]) then begin
           if st^.asg_rhs^.int_value < 0 then
@@ -348,7 +348,7 @@ begin
           p := st^.prev;
           if p^.kind = assign_node then
             if (getphase(p^.asg_lhs) + getphase(p^.asg_rhs)) * [phase_vol, phase_volexpr] = [] then
-              if (find_var(st^.asg_lhs) = 0) and
+              if (find_var(st^.asg_lhs) = 0) and then
                  (find_var(p^.asg_lhs) = 0) then begin
                 a := st^.asg_lhs;
                 if a^.kind = cse_parent_ob then
@@ -360,12 +360,12 @@ begin
                   b := b^.xp[1]
                 else if b^.kind = cse_use_ob then
                   b := b^.xp[5];
-                if (a = b) and (p^.asg_op = st^.asg_op) then begin
+                if (a = b) and then (p^.asg_op = st^.asg_op) then begin
                   c := p^.asg_rhs;
                   if c^.kind in [blogical_ob..char_ob, char16_ob,
                                  binteger_ob] then begin
                     diff := p^.asg_rlen - st^.asg_rlen;
-                    if (diff = 0) or
+                    if (diff = 0) or else
                        not (st^.asg_op in [add_to_aop, sub_from_aop, lshft_to_aop, rshft_to_aop]) then begin
                       v := c^.int_value;
                       w := st^.asg_rhs^.int_value;
@@ -445,7 +445,7 @@ begin
       otherwise
         return;
     end;
-    if (n > 0) and (n <= il_180^.xw[145]) then
+    if (n > 0) and then (n <= il_180^.xw[145]) then
       if opt_4009c[opt_region]^.vars^[n] <> nil then
         if opt_4009c[opt_region]^.vars^[n]^.node = v then
           find_var := n;

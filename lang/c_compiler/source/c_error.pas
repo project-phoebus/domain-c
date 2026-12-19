@@ -93,7 +93,7 @@ var
 begin
   spos_$decode_source_position(pos, region, line);
   prtint(buf, line, 5, false);
-  if not spos_$is_main_source_file(region) or
+  if not spos_$is_main_source_file(region) or else
      (12 in cargs_$options.flags_286) then begin
     prtcats(buf, ' of ', 4);
     prtobj(buf, spos_$region_user_name(region));
@@ -164,7 +164,7 @@ begin
       prtcats(buf, '[Warning #', 10)
     else
       prtcats(buf, 'Warning: ', 9);
-    if not error_listing_0c and not cerr_quiet then
+    if not error_listing_0c and then not cerr_quiet then
       lex_warnings := lex_warnings + 1;
   end
   else if info then begin
@@ -172,7 +172,7 @@ begin
       prtcats(buf, '[Information #', 14)
     else
       prtcats(buf, 'Information: ', 13);
-    if not error_listing_0c and not cerr_quiet then
+    if not error_listing_0c and then not cerr_quiet then
       lex_infos := lex_infos + 1;
   end
   else begin
@@ -180,7 +180,7 @@ begin
       prtcats(buf, '[Error #', 8)
     else
       prtcats(buf, 'Error: ', 7);
-    if not error_listing_0c and not cerr_quiet then
+    if not error_listing_0c and then not cerr_quiet then
       lex_errors := lex_errors + 1;
   end;
   if code <> 0 then begin
@@ -335,13 +335,13 @@ begin
       info := false;
     end;
   end;
-  if warning and not cargs_$options.warn then begin
-    if not error_listing_0c and not cerr_quiet then
+  if warning and then not cargs_$options.warn then begin
+    if not error_listing_0c and then not cerr_quiet then
       lex_warnings := lex_warnings + 1;
     return;
   end;
-  if info and (cargs_$options.info < level) then begin
-    if not error_listing_0c and not cerr_quiet then
+  if info and then (cargs_$options.info < level) then begin
+    if not error_listing_0c and then not cerr_quiet then
       lex_infos := lex_infos + 1;
     return;
   end;
@@ -372,7 +372,7 @@ begin
              (error_not_printed(code, line, args, nargs) and
               error_listing_0c) then
             listln(buf);
-          if lex_type_errors and not cerr_quiet then
+          if lex_type_errors and then not cerr_quiet then
             typeln(buf);
           for i := 1 to 8 do
             buf.body[i] := ' ';
@@ -419,7 +419,7 @@ begin
      (error_not_printed(code, line, args, nargs) and error_listing_0c) or else
      relisted then
     listln(buf);
-  if lex_type_errors and not cerr_quiet then
+  if lex_type_errors and then not cerr_quiet then
     typeln(buf);
 end;
 
@@ -451,7 +451,7 @@ begin
   lex_hdr_written := true;
   number := cerr_code_map[code];
   cerr_quiet := false;
-  if (arg = nil) or (arg = univ_ptr(il_178)) then
+  if (arg = nil) or else (arg = univ_ptr(il_178)) then
     error0(number, line)
   else
     error1(number, line, arg);
@@ -483,7 +483,7 @@ begin
   error_hdr(line, false, false, false, buf, 0);
   prtcats(buf, text, len);
   listln(buf);
-  if lex_type_errors and not cerr_quiet then
+  if lex_type_errors and then not cerr_quiet then
     typeln(buf);
 end;
 
@@ -504,14 +504,14 @@ var
   buf: prtsub_$line_t;
 begin
   if not cargs_$options.warn then begin
-    if not error_listing_0c and not cerr_quiet then
+    if not error_listing_0c and then not cerr_quiet then
       lex_warnings := lex_warnings + 1;
   end
   else begin
     error_hdr(line, true, false, false, buf, 0);
     prtcats(buf, text, len);
     listln(buf);
-    if lex_type_errors and not cerr_quiet then
+    if lex_type_errors and then not cerr_quiet then
       typeln(buf);
   end;
 end;

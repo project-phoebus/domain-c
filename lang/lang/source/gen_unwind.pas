@@ -356,15 +356,15 @@ begin
     ps^.first := s;
     ps^.last := s;
   end
-  else if (ps^.last^.start < s^.start) or
-          ((ps^.last^.start = s^.start) and (ps^.last^.len < s^.len)) then begin
+  else if (ps^.last^.start < s^.start) or else
+          ((ps^.last^.start = s^.start) and then (ps^.last^.len < s^.len)) then begin
     ps^.last^.next := s;
     ps^.last := s;
   end
   else begin
     pp := addr(ps^.first);
-    while (pp^^.start < s^.start) or
-          ((pp^^.start = s^.start) and (pp^^.len < s^.len)) do
+    while (pp^^.start < s^.start) or else
+          ((pp^^.start = s^.start) and then (pp^^.len < s^.len)) do
       pp := addr(pp^^.next);
     s^.next := pp^;
     pp^ := s;
@@ -472,7 +472,7 @@ var
         last := p;
         k := k + 1;
         p := p^.next;
-      until (k >= max) or (p = nil);
+      until (k >= max) or else (p = nil);
       if k > 1 then begin
         g := gen_unwind_$new_unwind(28);
         g^.next := nil;
@@ -549,7 +549,7 @@ var
         ass_$precondition_fail(
             'GEN_UNWIND_\UNWIND_RECORD_KIND_SR10_0 -- PA not supported in old format%$');
       3:
-        if ((scope.a_gregs & 16#FF0003FF) <> 0) or (scope.a_fregs1 <> 0) or
+        if ((scope.a_gregs & 16#FF0003FF) <> 0) or else (scope.a_fregs1 <> 0) or else
            ((scope.a_fregs2 & 16#FFFFFF0F) <> 0) then
           unwind_record_kind_sr10_0 := 2
         else
@@ -588,11 +588,11 @@ var
   begin
     case target of
       0:
-        if (scope.b22 or scope.b23 or scope.b24) or
-           ((integer(scope.aregs) & 16#C3) <> 0) or
-           ((integer(scope.dregs) & 3) <> 0) or
-           ((integer(scope.fregs) & 16#FF03) <> 0) or
-           (scope.x8 < -512) or (scope.x8 > 508) then
+        if (scope.b22 or scope.b23 or scope.b24) or else
+           ((integer(scope.aregs) & 16#C3) <> 0) or else
+           ((integer(scope.dregs) & 3) <> 0) or else
+           ((integer(scope.fregs) & 16#FF03) <> 0) or else
+           (scope.x8 < -512) or else (scope.x8 > 508) then
           unwind_record_kind_sr10_3 := 12
         else
           unwind_record_kind_sr10_3 := 11;
@@ -603,10 +603,10 @@ var
         if reg_mask_is_contiguous(gen_unwind_regs_t(scope.pa_gregs),
                                   first, count) then
           if ((not scope.pa_b36 and (scope.pa_frame_size < 4080)) or
-              ((scope.pa_w32 <= 12) and scope.pa_b36)) and
-             (scope.pa_regs_pc <= 60) and (scope.pa_save_off <= 64) and
-             (scope.pa_fregs_hi = 0) and (scope.pa_rp_reg = 31) and
-             (scope.pa_fregs_lo = 0) and (first >= 3) and
+              ((scope.pa_w32 <= 12) and scope.pa_b36)) and then
+             (scope.pa_regs_pc <= 60) and then (scope.pa_save_off <= 64) and then
+             (scope.pa_fregs_hi = 0) and then (scope.pa_rp_reg = 31) and then
+             (scope.pa_fregs_lo = 0) and then (first >= 3) and then
              (count <= 15) then begin
             if scope.pa_b36 then
               unwind_record_kind_sr10_3 := 15
@@ -614,9 +614,9 @@ var
               unwind_record_kind_sr10_3 := 16;
             return;
           end;
-        if (rshft(scope.pa_fregs_hi, 8) = 0) and
-           ((scope.pa_fregs_lo & 16#FFFFFF) = 0) and
-           (scope.pa_rp_reg = 31) and
+        if (rshft(scope.pa_fregs_hi, 8) = 0) and then
+           ((scope.pa_fregs_lo & 16#FFFFFF) = 0) and then
+           (scope.pa_rp_reg = 31) and then
            ((scope.pa_gregs & 16#FFF80007) = 0) then
           if scope.pa_b36 then
             unwind_record_kind_sr10_3 := 18
@@ -628,8 +628,8 @@ var
           unwind_record_kind_sr10_3 := 19;
       end;
       3:
-        if (scope.a_fregs2 <> 0) or (scope.a_fregs1 <> 0) or
-           (scope.a_sf_offset > 64) or (scope.a_regs_pc > 124) or
+        if (scope.a_fregs2 <> 0) or else (scope.a_fregs1 <> 0) or else
+           (scope.a_sf_offset > 64) or else (scope.a_regs_pc > 124) or else
            (scope.a_frame_pc > 0) then
           unwind_record_kind_sr10_3 := 10
         else if scope.a_frame_pushed then
@@ -721,7 +721,7 @@ var
           r^.o0_regs_pc := p^.scope.a_regs_pc div 4;
           r^.o0_frame_pc := p^.scope.a_frame_pc div 4;
           r^.len := p^.len div 2;
-          if (p^.scope.a_sf_offset > 16380) or (p^.scope.a_regs_pc > 1020) or
+          if (p^.scope.a_sf_offset > 16380) or else (p^.scope.a_regs_pc > 1020) or else
              (p^.scope.a_frame_pc > 60) then
             ass_$precondition_fail(
                 'GEN_UNWIND_\WRITE_UNWIND_INFO_REC -- max offset exceeded%$');
@@ -771,7 +771,7 @@ var
             r^.r7_gregs := r^.r7_gregs ! lshft(1, p^.scope.a_sf12_reg - 10);
           end;
           r^.r7_rp_saved := p^.scope.a_rp_saved;
-          if (p^.scope.a_sf_offset > 64) or (p^.scope.a_regs_pc > 124) then
+          if (p^.scope.a_sf_offset > 64) or else (p^.scope.a_regs_pc > 124) then
             ass_$precondition_fail(
                 'GEN_UNWIND_\WRITE_UNWIND_INFO_REC -- max offset exceeded%$');
         end;
@@ -793,7 +793,7 @@ var
           r^.r10_b44 := p^.scope.a_b44;
           r^.r10_regs_pc := p^.scope.a_regs_pc div 4;
           r^.r10_frame_pc := p^.scope.a_frame_pc div 4;
-          if (p^.scope.a_sf_offset > 16384) or (p^.scope.a_regs_pc > 1020) or
+          if (p^.scope.a_sf_offset > 16384) or else (p^.scope.a_regs_pc > 1020) or else
              (p^.scope.a_frame_pc > 60) then
             ass_$precondition_fail(
                 'GEN_UNWIND_\WRITE_UNWIND_INFO_REC -- max offset exceeded%$');
@@ -891,7 +891,7 @@ var
   var
     r: gen_unwind_rec_ptr_t;
   begin
-    if ((size + 6) div 2 > 255) or (start div 2 > 65535) or
+    if ((size + 6) div 2 > 255) or else (start div 2 > 65535) or else
        (len div 2 > 65535) then begin
       r := allocate(offset, 10);
       r^.nkind := 6;
@@ -1021,7 +1021,7 @@ var
           write_range_rec(p^.start, p^.len, size);
         end;
         write_unwind_info_rec(p, form);
-        if (form = 1) and (p^.exceptions <> nil) then begin
+        if (form = 1) and then (p^.exceptions <> nil) then begin
           r := allocate(offset, 4);
           r^.nkind := 14;
           r^.r14_offset := p^.exc_offset;
@@ -1111,7 +1111,7 @@ var
         ass_$precondition_fail(
             'GEN_UNWIND_\PSECT_REC_DUMP -- this is not a psect header%$');
       write_unwind_header_recs(ps, form);
-      if (form = 1) and (ps^.first^.kind = 1) then
+      if (form = 1) and then (ps^.first^.kind = 1) then
         scope_rec_dump(ps^.first^.members, form)
       else
         scope_rec_dump(ps^.first, form);
@@ -1162,7 +1162,7 @@ begin
     if last_scope = nil then
       ass_$precondition_fail(
           'GEN_UNWIND_$ADD_EXCEPTION_TABLE_ENTRY -- no unwind record yet%$');
-    if (start < last_scope^.start) or
+    if (start < last_scope^.start) or else
        (last_scope^.start + last_scope^.len < start) then
       ass_$precondition_fail(
           'GEN_UNWIND_$ADD_EXCEPTION_TABLE_ENTRY -- bad PC (%lsd)%$', start);

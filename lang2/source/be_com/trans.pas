@@ -260,15 +260,15 @@ begin
       ok := true;
       v := bp.base;
     end
-    else if (bp.lts = nil) or (bp.lts^.refs = nil) then
+    else if (bp.lts = nil) or else (bp.lts^.refs = nil) then
       ok := r
     else begin
       d := utils_ins_$operands_instruction(bp.lts^.refs);
       ok := r;
-      if (d^.opc = ord(opc$extend0)) or (d^.opc = ord(opc$extend15))
-          or (d^.opc = ord(opc$extend7)) then begin
+      if (d^.opc = ord(opc$extend0)) or else (d^.opc = ord(opc$extend15))
+          or else (d^.opc = ord(opc$extend7)) then begin
         utils_$get_canonical_birthpoint(d^.opnds[1].lts, 1, bp);
-        if bp.has_base and (d^.opnds[2].h.count = 0) then
+        if bp.has_base and then (d^.opnds[2].h.count = 0) then
           if lir_$can_encode_as_immediate_operand(bp.base, ord(opc$move),
                                                   1) then begin
             ok := true;
@@ -360,10 +360,10 @@ begin
   d := utils_ins_$operands_instruction(l^.refs);
   if d^.opc <> ord(opc$cmp) then begin
     if d^.opc = ord(opc$xor) then begin
-      if (i^.opc <> ord(opc$bne)) and (i^.opc <> ord(opc$beq)) then
+      if (i^.opc <> ord(opc$bne)) and then (i^.opc <> ord(opc$beq)) then
         return;
     end
-    else if (d^.opc <> ord(opc$sub)) and (d^.opc <> ord(opc$add)) then
+    else if (d^.opc <> ord(opc$sub)) and then (d^.opc <> ord(opc$add)) then
       return;
     k := d^.opnds[3].h.kind;
     if not (k in [operand$ip_reg, operand$ip_reg_physical,
@@ -371,7 +371,7 @@ begin
       return;
     l3 := d^.opnds[3].lts;
     lr3 := l3^.lr;
-    if not ((k = operand$ip_reg_like) and (lr3^.f2.physical_register_number = 31)) then begin
+    if not ((k = operand$ip_reg_like) and then (lr3^.f2.physical_register_number = 31)) then begin
       if rrp$read in l3^.rrp then
         return;
       if l3^.next <> nil then
@@ -426,7 +426,7 @@ begin
       if e^.h.sets_cc then
         return;
       if not (((e^.opc = ord(opc$sub)) and (e^.opnds[1].value = 1))
-              or ((e^.opc = ord(opc$add)) and (e^.opnds[1].value = -1))) then
+              or else ((e^.opc = ord(opc$add)) and then (e^.opnds[1].value = -1))) then
         return;
       e^.h.sets_cc := true;
       e^.h.nopnds := 4;
@@ -532,7 +532,7 @@ begin
       hb := b2;
     end;
     mask := lshft(1, 31 - lo);
-    while (lo < hi) and ((mask & hb) = 0) do begin
+    while (lo < hi) and then ((mask & hb) = 0) do begin
       bits := bits & ~mask;
       lo := lo + 1;
       mask := rshft(mask, 1);
@@ -740,7 +740,7 @@ begin
     pi := utils_ins_$operands_instruction(p);
     if pi = i1 then begin
       q := addr(i2^.opnds[p^.h.num]);
-      if (q^.h.kind <> p^.h.kind) or (q^.lts^.lr <> lr) then begin
+      if (q^.h.kind <> p^.h.kind) or else (q^.lts^.lr <> lr) then begin
         other_consumers_same_lr := false;
         return;
       end;
@@ -885,12 +885,12 @@ begin
             if motion = 0 then begin
               if o2^.h.write then
                 if bv_$test(i2^.bb^.live_in, lr2)
-                    or bv_$test(bb^.live_out, lr2) then
+                    or else bv_$test(bb^.live_out, lr2) then
                   return;
             end
             else if (opnd_bytes_ptr_t(o2)^.rrp & 16#30) = 16#10 then
               if bv_$test(i2^.bb^.live_out, lr2)
-                  or bv_$test(bb^.live_in, lr2) then
+                  or else bv_$test(bb^.live_in, lr2) then
                 return;
           end;
       end;
@@ -951,11 +951,11 @@ begin
           lr := regs^[r + base];
           if motion = 0 then begin
             if bv_$test(i2^.bb^.live_in, lr)
-                or bv_$test(bb^.live_out, lr) then
+                or else bv_$test(bb^.live_out, lr) then
               return;
           end
           else if bv_$test(i2^.bb^.live_out, lr)
-              or bv_$test(bb^.live_in, lr) then
+              or else bv_$test(bb^.live_in, lr) then
             return;
         end;
     end;
@@ -1036,7 +1036,7 @@ begin
   else
     instr^.next^.prev := instr^.prev;
   i := new_bb^.first;
-  while (i^.opc = ord(opc$join_bp)) or (i^.opc = ord(opc$label)) do
+  while (i^.opc = ord(opc$join_bp)) or else (i^.opc = ord(opc$label)) do
     i := i^.next;
   instr^.bb := new_bb;
   if i^.prev = nil then begin
@@ -1118,7 +1118,7 @@ begin
           jb := utils_$find_join_bp(l);
           if jb <> nil then begin
             l := jb^.opnds[2].lts;
-            if (l = nil) or (l^.lr <> lr) then
+            if (l = nil) or else (l^.lr <> lr) then
               bug_check('TRANS_$move_base_instr_to_head_of_new_bb: JOIN_BP has illegal form%$');
             l^.rrp := l^.rrp - [rrp$modify, rrp$write];
             l^.refs := l^.refs^.link;
@@ -1295,12 +1295,12 @@ var
   i: instr_ptr_t;
 begin
   l := utils_$find_final_lts(lr, from_bb);
-  if (l = nil) or (l^.refs = nil) then
+  if (l = nil) or else (l^.refs = nil) then
     get_omega_candidate := nil
   else if ((opnd_bytes_ptr_t(l^.refs)^.rrp & 12) = 0)
-      or (trans_bb_v_ptr_t(to_bb)^.l42 <> trans_bb_v_ptr_t(from_bb)^.l42)
-      or from_bb^.f.atomic
-      or (to_bb^.f.depth > from_bb^.f.depth) then
+      or else (trans_bb_v_ptr_t(to_bb)^.l42 <> trans_bb_v_ptr_t(from_bb)^.l42)
+      or else from_bb^.f.atomic
+      or else (to_bb^.f.depth > from_bb^.f.depth) then
     get_omega_candidate := nil
   else begin
     i := utils_ins_$operands_instruction(l^.refs);
@@ -1353,14 +1353,14 @@ begin
           if bb^.preds^.next_pred <> nil then begin
             lr := bv_$find_next(rtn, bb^.live_in, nil);
             while lr <> nil do begin
-              if (rrp$unique_value in lr^.rrp) or not lr^.f2.physical_register
-                  or at_backend_switches.sw10 then begin
+              if (rrp$unique_value in lr^.rrp) or else not lr^.f2.physical_register
+                  or else at_backend_switches.sw10 then begin
                 e := bb^.preds;
                 base := get_omega_candidate(e^.source, bb, lr);
                 if base <> nil then begin
                   ok := instrs_ok_for_motion(base, base, bb, 1);
                   e := e^.next_pred;
-                  while ok and (e <> nil) do begin
+                  while ok and then (e <> nil) do begin
                     c := get_omega_candidate(e^.source, bb, lr);
                     if c = nil then
                       ok := false
@@ -1384,7 +1384,7 @@ begin
               lr := bv_$find_next(rtn, bb^.live_in, lr);
             end;
           end;
-  until (head = nil) or (head = bb_ptr_t(-1));
+  until (head = nil) or else (head = bb_ptr_t(-1));
 end;
 
 { move_base_instr_to_tail_of_new_bb - instr taken out of its block and
@@ -1696,10 +1696,10 @@ begin
   ok := true;
   if cur = nil then begin
     l := utils_$find_exposed_lts(lr, from_bb);
-    if (l = nil) or (l^.refs = nil) then
+    if (l = nil) or else (l^.refs = nil) then
       ok := false
     else if ((opnd_bytes_ptr_t(l^.refs)^.rrp & 12) <> 0)
-        or from_bb^.f.atomic then
+        or else from_bb^.f.atomic then
       ok := false
     else
       o := l^.refs;
@@ -1775,7 +1775,7 @@ begin
             if b^.succs^.next_succ <> nil then begin
               ok := true;
               e := b^.succs;
-              while ok and (e <> nil) do begin
+              while ok and then (e <> nil) do begin
                 t := e^.target;
                 if t^.preds = nil then
                   ok := false
@@ -1819,13 +1819,13 @@ begin
     first := bb^.succs;
     base := trans_bb_v_ptr_t(first^.target)^.unprec;
     moved := false;
-    while (base <> nil) and not moved do begin
+    while (base <> nil) and then not moved do begin
       next := instr_ptr_t(base^.l24);
       if instrs_ok_for_motion(base, base, bb, 0) then begin
         n := 0;
         e := first^.next_succ;
         ok := true;
-        while ok and (e <> nil) do begin
+        while ok and then (e <> nil) do begin
           c := trans_bb_v_ptr_t(e^.target)^.unprec;
           while c <> nil do begin
             if instrs_ok_for_motion(base, c, bb, 0) then
@@ -1864,7 +1864,7 @@ begin
       end;
       base := next;
     end;
-  until (head = nil) or (head = bb_ptr_t(-1));
+  until (head = nil) or else (head = bb_ptr_t(-1));
 
   head := bb_ptr_t(-1);
   b := rtn^.bbs;
@@ -1882,9 +1882,9 @@ begin
     first := bb^.succs;
     moved := false;
     lr := bv_$find_next(rtn, first^.target^.live_gen, nil);
-    while (lr <> nil) and not moved do begin
-      if (rrp$unique_value in lr^.rrp) or not lr^.f2.physical_register
-          or at_backend_switches.sw10 then begin
+    while (lr <> nil) and then not moved do begin
+      if (rrp$unique_value in lr^.rrp) or else not lr^.f2.physical_register
+          or else at_backend_switches.sw10 then begin
         cur := nil;
         repeat
           retry := false;
@@ -1894,7 +1894,7 @@ begin
               n := 0;
               e := first^.next_succ;
               ok := true;
-              while ok and (e <> nil) do
+              while ok and then (e <> nil) do
                 if not bv_$test(e^.target^.live_gen, lr) then
                   ok := false
                 else begin
@@ -1932,7 +1932,7 @@ begin
       if not moved then
         lr := bv_$find_next(rtn, first^.target^.live_gen, lr);
     end;
-  until (head = nil) or (head = bb_ptr_t(-1));
+  until (head = nil) or else (head = bb_ptr_t(-1));
 end;
 
 { attempt_special_zero_branches - br (a BNE or BEQ) on condition codes
@@ -1962,7 +1962,7 @@ begin
     return;
   d := utils_ins_$operands_instruction(bp.lts^.refs);
   if (d^.opc = ord(opc$and))
-      and (d^.opnds[1].h.kind = operand$immediate) then begin
+      and then (d^.opnds[1].h.kind = operand$immediate) then begin
     v := d^.opnds[1].value;
     if v = 7 then
       n := 3
@@ -1973,15 +1973,15 @@ begin
     src := d^.opnds[2].lts;
   end
   else if (d^.opc = ord(opc$extractu))
-      and (d^.opnds[2].h.kind = operand$immediate)
-      and (d^.opnds[2].value = 0) then begin
+      and then (d^.opnds[2].h.kind = operand$immediate)
+      and then (d^.opnds[2].value = 0) then begin
     n := d^.h.width;
     src := d^.opnds[1].lts;
   end
   else
     return;
   o3 := addr(d^.opnds[3]);
-  if (n <> 2) and (n <> 3) then
+  if (n <> 2) and then (n <> 3) then
     return;
   if not (o3^.h.kind in [operand$ip_reg..operand$well_behaved_memory]) then
     return;
@@ -2246,7 +2246,7 @@ begin
   lr := rtn^.lrs;
   while lr <> nil do begin
     if lr^.rrp * [rrp$fp_reg, rrp$ip_reg] = [] then
-      if (lr^.f2.physical_register_number = 30) or (lr^.f2.physical_register_number = 31) then begin
+      if (lr^.f2.physical_register_number = 30) or else (lr^.f2.physical_register_number = 31) then begin
         l := lr^.ltss;
         while l <> nil do begin
           o := l^.refs;
@@ -2257,7 +2257,7 @@ begin
                 i := utils_ins_$operands_instruction(o);
                 if i^.bb^.f.atomic then
                   exit;
-                if (i^.opc = ord(opc$beq)) or (i^.opc = ord(opc$bne)) then
+                if (i^.opc = ord(opc$beq)) or else (i^.opc = ord(opc$bne)) then
                   attempt_special_zero_branches(i);
                 o := o^.link;
               end;

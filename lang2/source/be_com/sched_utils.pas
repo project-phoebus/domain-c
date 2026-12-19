@@ -135,7 +135,7 @@ end;
 function driving_instruction(
     lts: lts_ptr_t): instr_ptr_t; options(val_param); internal;
 begin
-  if (lts = nil) or not ((rrp$write in lts^.rrp) or (rrp$modify in lts^.rrp)) or
+  if (lts = nil) or else not ((rrp$write in lts^.rrp) or else (rrp$modify in lts^.rrp)) or else
      (lts^.refs = nil) then
     driving_instruction := nil
   else
@@ -244,8 +244,8 @@ begin
         if op^.h.modify then begin
           lr := op^.lts^.lr;
           for j := k - 1 downto 1 do
-            if instr^.opnds[j].h.intend_to_modify and
-               (instr^.opnds[j].h.kind = operand$ip_reg) and
+            if instr^.opnds[j].h.intend_to_modify and then
+               (instr^.opnds[j].h.kind = operand$ip_reg) and then
                (instr^.opnds[j].lts^.lr = lr) then begin
               if j <= n then
                 d := av^.opnds[j].delay;
@@ -261,11 +261,11 @@ begin
         if not (av^.opnds[k].kind2 in [1, 2]) then begin
           d := av^.opnds[k].delay;
           if 7 in cargs_$options.cpu then
-            if op^.h.write or op^.h.modify then
+            if op^.h.write or else op^.h.modify then
               d := sched_utils_$kodiak_delay(instr^.opc, d);
         end;
         if 1 in flags then begin
-          if op^.h.write or op^.h.modify then
+          if op^.h.write or else op^.h.modify then
             if a^.class in su_fp_ops then
               if op^.link <> nil then
                 if op^.link^.link = nil then
@@ -284,8 +284,8 @@ begin
         if op^.h.modify then begin
           lr := op^.lts^.lr;
           for j := k - 1 downto 1 do
-            if instr^.opnds[j].h.intend_to_modify and
-               (instr^.opnds[j].h.kind = operand$fp_reg) and
+            if instr^.opnds[j].h.intend_to_modify and then
+               (instr^.opnds[j].h.kind = operand$fp_reg) and then
                (instr^.opnds[j].lts^.lr = lr) then begin
               if j <= n then begin
                 d := av^.opnds[j].delay;
@@ -306,7 +306,7 @@ begin
         if not (av^.opnds[k].kind2 in [1, 2]) then begin
           d := av^.opnds[k].delay;
           if 7 in cargs_$options.cpu then
-            if op^.h.write or op^.h.modify then
+            if op^.h.write or else op^.h.modify then
               d := sched_utils_$kodiak_delay(instr^.opc, d);
         end;
       end
@@ -315,13 +315,13 @@ begin
           o := lir_utils_$find_mate_operand(op);
           d := av^.opnds[o^.h.num].delay;
           if 7 in cargs_$options.cpu then
-            if op^.h.write or op^.h.modify then
+            if op^.h.write or else op^.h.modify then
               d := sched_utils_$kodiak_delay(instr^.opc, d);
         end
         else if op^.h.modify then begin
           lr := op^.lts^.lr;
           for j := k - 1 downto 1 do
-            if instr^.opnds[j].h.intend_to_modify and
+            if instr^.opnds[j].h.intend_to_modify and then
                (instr^.opnds[j].h.kind = operand$fp_reg_pair) and
                (instr^.opnds[j].lts^.lr = lr) then begin
               if j <= n then begin
@@ -338,7 +338,7 @@ begin
       end;
 50:
       if 1 in flags then begin
-        if op^.h.write or op^.h.modify then
+        if op^.h.write or else op^.h.modify then
           if a^.class in su_fp_ops then
             if op^.link <> nil then
               if op^.link^.link = nil then
@@ -411,7 +411,7 @@ var
   best: integer;
   h: integer;
 begin
-  if (lts^.refs = nil) or not ((rrp$write in lts^.rrp) or (rrp$modify in lts^.rrp)) then begin
+  if (lts^.refs = nil) or else not ((rrp$write in lts^.rrp) or else (rrp$modify in lts^.rrp)) then begin
     calculate_precedence := 1;
     return;
   end;
@@ -534,8 +534,8 @@ begin
       if not ((op^.h.kind in [operand$fp_reg_pair, operand$fp_reg_pair_physical,
                               operand$fp_reg_pair_like]) and
               op^.h.fp_reg_odd_only) then begin
-        if (op^.link <> nil) and
-           (op^.h.kind in [operand$ip_reg..operand$fp_reg_pair_physical]) and
+        if (op^.link <> nil) and then
+           (op^.h.kind in [operand$ip_reg..operand$fp_reg_pair_physical]) and then
            ((opnd_bytes_ptr_t(op)^.rrp & 16#50) = 0) and
            test_phys_lr(op^.lts^.lr) then begin
           lr := op^.lts^.lr;
@@ -555,7 +555,7 @@ begin
           for j := k + 1 to instr^.h.nopnds do begin
             o := addr(instr^.opnds[j]);
             if o^.h.kind in [operand$ip_reg..operand$fp_condition_codes] then
-              if o^.h.write or o^.h.modify then
+              if o^.h.write or else o^.h.modify then
                 if not ((o^.h.kind in [operand$fp_reg_pair, operand$fp_reg_pair_physical,
                                        operand$fp_reg_pair_like]) and
                         o^.h.fp_reg_odd_only) then
@@ -581,7 +581,7 @@ begin
                 end;
           end;
         end
-        else if op^.h.write or op^.h.modify then
+        else if op^.h.write or else op^.h.modify then
           seen := true;
       end;
   end;
@@ -667,8 +667,8 @@ begin
             instr_bug_check('COM_$PRESCAN_INST: Modify reference on physical register: near line %LD%$',
                             instr^);
           d := utils_ins_$operands_instruction(op^.lts^.refs);
-          if (op^.lts^.refs = op) or
-             (instruction_attributes[d^.opc].class in su_calls) or
+          if (op^.lts^.refs = op) or else
+             (instruction_attributes[d^.opc].class in su_calls) or else
              (d^.opc = ord(opc$join_bp)) then
             lir_utils_$trans_insert_move(op)
           else if d^.opc <> ord(opc$join_bp) then

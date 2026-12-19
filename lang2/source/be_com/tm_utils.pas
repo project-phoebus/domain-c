@@ -103,17 +103,17 @@ begin
   form := instr_attr_view_ptr_t(addr(instruction_attributes[opc]))^.opnds[k].form;
   case form of
     23, 33, 34:
-      ok := (value >= -240) and (value <= 15);
+      ok := (value >= -240) and then (value <= 15);
     7, 9:
-      ok := (value >= -128) and (value <= 127);
+      ok := (value >= -128) and then (value <= 127);
     6, 35:
-      ok := (value >= -3072) and (value <= 1023);
+      ok := (value >= -3072) and then (value <= 1023);
     21, 31, 36, 39, 40, 42:
-      ok := (value >= -57344) and (value <= 8191);
+      ok := (value >= -57344) and then (value <= 8191);
     37:
-      ok := ((value & 2047) = 0) or ((value >= -57344) and (value <= 8191));
+      ok := ((value & 2047) = 0) or else ((value >= -57344) and then (value <= 8191));
     8, 10, 11:
-      ok := (value >= -32768) and (value <= 32767);
+      ok := (value >= -32768) and then (value <= 32767);
     13:
       ok := (value & 16#FFFFE000) = 0;
     15, 16:
@@ -121,8 +121,8 @@ begin
     20:
       ok := (value & 16#FFFFFFF0) = 0;
     26:
-      ok := (value < -32768) or (value > 32767)
-            or ((value & 16#FFFF0000) = 0) or ((value & 16#FFFF) = 0);
+      ok := (value < -32768) or else (value > 32767)
+            or else ((value & 16#FFFF0000) = 0) or else ((value & 16#FFFF) = 0);
     12:
       ok := ((value & 16#FFFF0000) = 0) or ((value & 16#FFFF) = 0);
     otherwise
@@ -161,28 +161,28 @@ begin
     n := 2;
   m := instr^.h.modify;
   if not ((instruction_attributes[opc].class in [class$load, class$store])
-          and (k = n) and ((m <> 0) or (instr^.h.lsq <> 0))) then begin
+          and then (k = n) and then ((m <> 0) or else (instr^.h.lsq <> 0))) then begin
     tm_utils_$can_convert_to_immediate_operand :=
       tm_utils_$can_encode_as_immediate_operand(value, opc, k);
     return;
   end;
   a := instruction_attributes[opc].amse;
-  if (a in [3, 6]) and (instr^.h.lsq <> 0) then
+  if (a in [3, 6]) and then (instr^.h.lsq <> 0) then
     a := 1;
   if m = 1 then
     tm_utils_$can_convert_to_immediate_operand :=
       (value <= amse_postmod_immed_high[a])
-      and (value >= amse_postmod_immed_low[a])
+      and then (value >= amse_postmod_immed_low[a])
   else if m = 2 then
     tm_utils_$can_convert_to_immediate_operand :=
       (value <= amse_premod_immed_high[a])
-      and (value >= amse_premod_immed_low[a])
+      and then (value >= amse_premod_immed_low[a])
   else
     tm_utils_$can_convert_to_immediate_operand :=
       (value <= amse_postmod_immed_high[a])
-      and (value >= amse_postmod_immed_low[a])
-      and (value <= amse_premod_immed_high[a])
-      and (value >= amse_premod_immed_low[a]);
+      and then (value >= amse_postmod_immed_low[a])
+      and then (value <= amse_premod_immed_high[a])
+      and then (value >= amse_premod_immed_low[a]);
 end;
 
 { tm_utils_$can_convert_to_ip_reg_operand - whether operand k of an
@@ -269,16 +269,16 @@ begin
   tm_utils_$can_increase_scale_by := false;
   if instruction_attributes[instr^.opc].nresults < k then
     return;
-  if (by < 0) or (by > 3) then
+  if (by < 0) or else (by > 3) then
     return;
   form := instr_attr_view_ptr_t(addr(instruction_attributes[instr^.opc]))^.opnds[k].form;
   if form = 42 then
     tm_utils_$can_increase_scale_by := op^.h.count + by = 1
-  else if (form = 36) or (form = 34) then
+  else if (form = 36) or else (form = 34) then
     tm_utils_$can_increase_scale_by := op^.h.count + by = 2
-  else if (form = 39) or (form = 33) then
+  else if (form = 39) or else (form = 33) then
     tm_utils_$can_increase_scale_by := op^.h.count + by = 3
-  else if (form = 21) or (form = 10) or (form = 7) or (form = 3) then
+  else if (form = 21) or else (form = 10) or else (form = 7) or else (form = 3) then
     tm_utils_$can_increase_scale_by := op^.h.count + by <= 3;
 end;
 
@@ -484,7 +484,7 @@ begin
                               operand$fp_reg_pair_physical,
                               operand$fp_reg_like,
                               operand$fp_reg_pair_like] then
-              if (op^.lts^.lr = lr) or (op^.lts^.lr = lr2) then begin
+              if (op^.lts^.lr = lr) or else (op^.lts^.lr = lr2) then begin
                 d := 3;
                 exit;
               end;
@@ -500,7 +500,7 @@ begin
                               operand$fp_reg_like,
                               operand$fp_reg_pair_like] then
               if (op^.lts^.lr^.f2.physical_register_number = reg)
-                 or (op^.lts^.lr^.f2.physical_register_number = reg2) then begin
+                 or else (op^.lts^.lr^.f2.physical_register_number = reg2) then begin
                 d := 3;
                 exit;
               end;

@@ -536,7 +536,7 @@ begin
       copy_tree := tmp;
     end;
     tree_node, cmp_tree_node:
-      if (t^.op = func_call_top) and (c_blk_ptr_t(il_180)^.bits.call = 2) then begin
+      if (t^.op = func_call_top) and then (c_blk_ptr_t(il_180)^.bits.call = 2) then begin
         f := an_ptr_t(t^.opnd[1]);
         case f^.kind of
           fortran_symbol: begin
@@ -609,7 +609,7 @@ begin
       else begin
         c := gspace(t^.count * 4 + 40);
         c^.kind := an_ptr_t(n)^.kind;
-        if ((an_ptr_t(n)^.op = func_call_top) or (an_ptr_t(n)^.op = call_top)) and
+        if ((an_ptr_t(n)^.op = func_call_top) or else (an_ptr_t(n)^.op = call_top)) and then
            (an_ptr_t(n)^.opnd[1]^.kind = cc_call) then
           cc_call_len := (an_ptr_t(n)^.count - 1) * 4;
         c^.hdr := an_ptr_t(n)^.hdr;
@@ -818,9 +818,9 @@ begin
   if blk^.kind = inner_blk then
     repeat
       blk := blk^.xp[2];
-    until (blk^.kind = function_blk) or (blk^.kind = procedure_blk);
-  if (rtn^.kind = procedure_blk) or (rtn^.kind = fortran_symbol)
-      or (rtn^.kind = function_blk) then begin
+    until (blk^.kind = function_blk) or else (blk^.kind = procedure_blk);
+  if (rtn^.kind = procedure_blk) or else (rtn^.kind = fortran_symbol)
+      or else (rtn^.kind = function_blk) then begin
     found := false;
     r := blk^.xp[64];
     while r <> nil do begin
@@ -860,11 +860,11 @@ var
 begin
   ph := (getphase(base) + getphase(sym)) - [phase_vis, phase_indx_lng, phase_dly];
   if (base^.kind = disp_node)
-      and not (phase_vis in an_ptr_t(base)^.rf_phase) then begin
+      and then not (phase_vis in an_ptr_t(base)^.rf_phase) then begin
     disp := disp + an_ptr_t(base)^.disp;
     base := an_ptr_t(base)^.base;
   end;
-  if not force and (disp = 0) and (ph = []) then begin
+  if not force and then (disp = 0) and then (ph = []) then begin
     add_disp_node := base;
     return;
   end;
@@ -944,7 +944,7 @@ begin
   vv := v;
   if vv^.kind = fortran_symbol then
     vv^.at_24 := vv^.at_24 + [var_$mentioned_in_sym_disp]
-  else if (vv^.kind = var_name) and (vv^.xp[5] = il_180) then
+  else if (vv^.kind = var_name) and then (vv^.xp[5] = il_180) then
     vv^.at_32 := vv^.at_32 + [var_$mentioned_in_sym_disp];
   if dn <> nil then
     res := add_dn(res, dn^.sym, dn^.disp);
@@ -983,7 +983,7 @@ begin
     x^.rf_phase := x^.rf_phase + [phase_vol];
   x^.xl[3] := 0;
   type_exp(item, addr(te));
-  if (te.size > 32767) or cargs_$options.indexl or
+  if (te.size > 32767) or else cargs_$options.indexl or else
      (6 in cargs_$options.cpu) then
     x^.rf_phase := x^.rf_phase + [phase_indx_lng];
   x^.rf_w10 := 1;
@@ -992,7 +992,7 @@ begin
   x^.b23 := chr(b23);
   x^.base := base;
   x^.disp := 0;
-  if (an_ptr_t(item)^.kind = var_name) and
+  if (an_ptr_t(item)^.kind = var_name) and then
      (an_ptr_t(item)^.xp[7]^.kind = array_type) then
     x^.sym := item
   else
@@ -1006,7 +1006,7 @@ begin
     res := il_$node_ptr_t(x);
   if index <> nil then
     if index^.kind = tree_node then
-      if (an_ptr_t(index)^.desc.rlen = rlen_addr) or
+      if (an_ptr_t(index)^.desc.rlen = rlen_addr) or else
          (an_ptr_t(index)^.desc.rlen = rlen_long) then begin
         x^.rf_phase := x^.rf_phase + [phase_indx_lng];
         x^.len := 4;
@@ -1043,7 +1043,7 @@ var
   done: boolean;
 begin
   b := an_ptr_t(base);
-  if (base^.kind = tree_node) and (b^.op = addr_top) then begin
+  if (base^.kind = tree_node) and then (b^.op = addr_top) then begin
     add_pn := add_disp_node(b^.opnd[1], item, 0, true);
     return;
   end;
@@ -1051,16 +1051,16 @@ begin
   done := false;
   if base <> nil then
     if base^.kind = tree_node then
-      if ((b^.op = index_top) or (b^.op = add_top)) and (b^.desc.rlen = rlen_addr) then begin
+      if ((b^.op = index_top) or else (b^.op = add_top)) and then (b^.desc.rlen = rlen_addr) then begin
         o1 := b^.opnd[1];
         o2 := b^.opnd[2];
         if (o1^.kind in [var_name, fortran_symbol, tree_node, ptr_node,
-                         disp_node, sb_register, db_register]) and
+                         disp_node, sb_register, db_register]) and then
            (o2^.kind in [blogical_ob..char_ob, char16_ob, var_name,
                          fortran_symbol, tree_node, ptr_node, disp_node,
-                         binteger_ob]) and
+                         binteger_ob]) and then
            (o2^.kind <> o1^.kind) then
-          if (b^.op <> index_top) or (b^.desc.w6 = 5) or (b^.desc.w6 = 4) then
+          if (b^.op <> index_top) or else (b^.desc.w6 = 5) or (b^.desc.w6 = 4) then
           begin
             if o2^.kind in [blogical_ob..char_ob, char16_ob,
                             binteger_ob] then begin
@@ -1089,7 +1089,7 @@ begin
     x^.kind := ptr_node;
     ph := (getphase(base) + getphase(item)) - [phase_vis, phase_indx_lng, phase_dly];
     if phase_vol in ph then
-      if (base^.kind <> var_name) or (base^.vr_vat <> param_vat) then
+      if (base^.kind <> var_name) or else (base^.vr_vat <> param_vat) then
         ph := ph - [phase_vol] + [phase_volexpr];
     x^.rf_phase := ph;
     x^.xl2[2] := 0;
@@ -1099,9 +1099,9 @@ begin
     x^.b23 := chr(b23);
     x^.sym := il_$node_ptr_t(int_type);
   end;
-  if (x^.kind = dindex_node) or
-     ((x^.kind = disp_node) and (x^.base^.kind = dindex_node)) then
-    if (an_ptr_t(item)^.kind = var_name) and
+  if (x^.kind = dindex_node) or else
+     ((x^.kind = disp_node) and then (x^.base^.kind = dindex_node)) then
+    if (an_ptr_t(item)^.kind = var_name) and then
        (an_ptr_t(item)^.xp[7]^.kind = array_type) then
       x^.sym := item;
   add_pn := il_$node_ptr_t(x);
@@ -1232,14 +1232,14 @@ var
       flag := true;
     if flag then
       return;
-    if (cexs_stack[l].node^.kind <> tree_node) or
-       (cexs_stack[r].node^.kind <> tree_node) or (p^.op <> q^.op) then
+    if (cexs_stack[l].node^.kind <> tree_node) or else
+       (cexs_stack[r].node^.kind <> tree_node) or else (p^.op <> q^.op) then
       return;
     if not ((((op = set_or_top) or (op = or_top)) and ((p^.op = set_and_top) or (p^.op = and_top)))
-            or ((p^.desc.w6 = p^.desc.rlen) and
-                (p^.desc.w6 = p^.desc.w8) and
-                ((op = f_add_top) or (op = add_top)) and
-                ((p^.op = f_mul_top) or (p^.op = mul_top)))) then
+            or else ((p^.desc.w6 = p^.desc.rlen) and then
+                (p^.desc.w6 = p^.desc.w8) and then
+                ((op = f_add_top) or (op = add_top)) and then
+                ((p^.op = f_mul_top) or else (p^.op = mul_top)))) then
       return;
     if p^.desc <> q^.desc then
       return;
@@ -1276,21 +1276,21 @@ begin { add_tn }
           strtk(' Expression stack overflow, simplify your program and recompile',
                 63));
   flag := false;
-  if (op = add_top) or (op = or_top) or (op = f_add_top) or (op = set_or_top) then
+  if (op = add_top) or else (op = or_top) or else (op = f_add_top) or else (op = set_or_top) then
     distribute;
 
   { Constants moved out of trees of the same operator. }
   if op in [add_top, mul_top, and_top, or_top, set_and_top, set_or_top, f_add_top, f_mul_top] then begin
     x := an_ptr_t(cexs_stack[l].node);
     y := an_ptr_t(cexs_stack[r].node);
-    if (x^.kind = tree_node) and (phase_enf_paren in x^.phase) then
+    if (x^.kind = tree_node) and then (phase_enf_paren in x^.phase) then
       flag := true
-    else if (y^.kind = tree_node) and (phase_enf_paren in y^.phase) then
+    else if (y^.kind = tree_node) and then (phase_enf_paren in y^.phase) then
       flag := true;
     if not flag then
-      if (op <> mul_top) or ((d.rlen = d.w6) and (d.rlen = d.w8)) then
-        if (x^.kind = tree_node) and (op = x^.op) then begin
-          if (op <> mul_top) or (d = x^.desc) then
+      if (op <> mul_top) or else ((d.rlen = d.w6) and then (d.rlen = d.w8)) then
+        if (x^.kind = tree_node) and then (op = x^.op) then begin
+          if (op <> mul_top) or else (d = x^.desc) then
             if x^.opnd[2]^.kind in [blogical_ob..complex_ob, char_string_ob,
                                     char32_string_ob, char16_ob, set_con_ob,
                                     rec_const_ob, dpcomplex_ob,
@@ -1303,7 +1303,7 @@ begin { add_tn }
                 add_tn(op, d, r, cexs_23bc);
                 cexs_stack[l].node := x^.opnd[1];
               end
-              else if (y^.kind = tree_node) and (op = y^.op) then begin
+              else if (y^.kind = tree_node) and then (op = y^.op) then begin
                 if d = y^.desc then begin
                   push(x^.opnd[1]);
                   add_tn(op, d, r, cexs_23bc);
@@ -1321,8 +1321,8 @@ begin { add_tn }
                 push(res);
               end;
             end
-            else if (y^.kind = tree_node) and (op = y^.op)
-                and (d = y^.desc) then
+            else if (y^.kind = tree_node) and then (op = y^.op)
+                and then (d = y^.desc) then
             begin
               res := y^.opnd[2];
               cexs_stack[r].node := y^.opnd[1];
@@ -1330,8 +1330,8 @@ begin { add_tn }
               push(res);
             end;
         end
-        else if (y^.kind = tree_node) and (y^.op = op)
-            and (d = y^.desc) then begin
+        else if (y^.kind = tree_node) and then (y^.op = op)
+            and then (d = y^.desc) then begin
           res := y^.opnd[2];
           cexs_stack[r].node := y^.opnd[1];
           add_tn(op, d, l, r);
@@ -1344,16 +1344,16 @@ begin { add_tn }
     flag := false;
     x := an_ptr_t(cexs_stack[l].node);
     y := an_ptr_t(cexs_stack[r].node);
-    if (x^.kind = tree_node) and (phase_enf_paren in x^.phase) then
+    if (x^.kind = tree_node) and then (phase_enf_paren in x^.phase) then
       flag := true
-    else if (y^.kind = tree_node) and (phase_enf_paren in y^.phase) then
+    else if (y^.kind = tree_node) and then (phase_enf_paren in y^.phase) then
       flag := true;
-    if not flag and (x^.kind = tree_node) and
+    if not flag and then (x^.kind = tree_node) and
        (y^.kind in [blogical_ob..dpreal_ob, char16_ob, set_con_ob,
                     binteger_ob]) then
-      if (((op = set_and_top) or (op = and_top)) and ((x^.op = set_or_top) or (x^.op = or_top))) or
-         (((x^.op = f_add_top) or (x^.op = add_top)) and
-          ((op = mul_top) or (op = f_mul_top) or (op = lshf_top))) then
+      if (((op = set_and_top) or (op = and_top)) and ((x^.op = set_or_top) or (x^.op = or_top))) or else
+         (((x^.op = f_add_top) or (x^.op = add_top)) and then
+          ((op = mul_top) or else (op = f_mul_top) or else (op = lshf_top))) then
         if x^.opnd[2]^.kind in [blogical_ob..char_ob, char16_ob,
                                 binteger_ob] then begin
           cexs_stack[l].node := x^.opnd[1];
@@ -1383,15 +1383,15 @@ begin { add_tn }
                                   dindex_node..disp_node, cs_node, cc_call,
                                   pf_call, cse_use_ob, sym_disp_node] then
     wl := cexs_stack[l].node^.xw[5];
-  if (op = call_top) or (op = func_call_top) then
+  if (op = call_top) or else (op = func_call_top) then
     regs := 6
   else if wl = wr then
     regs := wl + 1
   else if wl > wr then
     regs := wl
   else begin
-    if (op in [add_top, mul_top, and_top, or_top, set_and_top, set_or_top, f_add_top, f_mul_top, eor_top..min_top]) or (op = compare_top) or
-       (op = set_compare_top) or (op = f_compare_top) or (op = agg_compare_top) then begin
+    if (op in [add_top, mul_top, and_top, or_top, set_and_top, set_or_top, f_add_top, f_mul_top, eor_top..min_top]) or else (op = compare_top) or else
+       (op = set_compare_top) or else (op = f_compare_top) or else (op = agg_compare_top) then begin
       res := cexs_stack[l].node;
       cexs_stack[l].node := cexs_stack[r].node;
       cexs_stack[r].node := res;
@@ -1400,7 +1400,7 @@ begin { add_tn }
         d.w6 := d.w8;
         d.w8 := w;
       end
-      else if (op = compare_top) or (op = set_compare_top) or (op = f_compare_top) or (op = agg_compare_top) then
+      else if (op = compare_top) or else (op = set_compare_top) or else (op = f_compare_top) or else (op = agg_compare_top) then
         d.w8 := swap_cc[d.w8];
     end;
     regs := wr;
@@ -1410,7 +1410,7 @@ begin { add_tn }
   if op = addr_top then begin
     res := cexs_stack[l].node;
     x := an_ptr_t(res);
-    if (res^.kind = tree_node) and (x^.op = unpack_top) and
+    if (res^.kind = tree_node) and then (x^.op = unpack_top) and then
        (x^.opnd[2]^.kind in [blogical_ob..char_ob, char16_ob,
                              binteger_ob]) then
       if an_ptr_t(x^.opnd[2])^.int_value mod 8 = 0 then begin
@@ -1432,12 +1432,12 @@ begin { add_tn }
     goto 80;
 
   { Address sums. }
-  if (op = sub_top) or (op = add_top) then begin
+  if (op = sub_top) or else (op = add_top) then begin
     x := an_ptr_t(cexs_stack[l].node);
     y := an_ptr_t(cexs_stack[r].node);
-    if (x^.kind = tree_node) and (x^.op = addr_top) and
+    if (x^.kind = tree_node) and then (x^.op = addr_top) and then
        (y^.kind in [sinteger_ob..ubinteger_ob, binteger_ob])
-           and (abs(y^.int_value) <= 32700) then
+           and then (abs(y^.int_value) <= 32700) then
     begin
       dd := x^.desc;
       cexs_23bc := cexs_23bc + 1;
@@ -1454,7 +1454,7 @@ begin { add_tn }
                                        an_ptr_t(res)^.opnd[1], v1);
       goto 40;
     end;
-    if (x^.kind = addr_con) and (y^.kind in [sinteger_ob..ubinteger_ob,
+    if (x^.kind = addr_con) and then (y^.kind in [sinteger_ob..ubinteger_ob,
                                              binteger_ob]) then begin
       v1 := y^.int_value;
       if op = sub_top then
@@ -1468,7 +1468,7 @@ begin { add_tn }
       goto 40;
     end;
     if (x^.kind = reloc_absolute_addr_con)
-        and (y^.kind in [sinteger_ob..ubinteger_ob, binteger_ob]) then begin
+        and then (y^.kind in [sinteger_ob..ubinteger_ob, binteger_ob]) then begin
       v1 := y^.int_value;
       if op = sub_top then
         v1 := -v1;
@@ -1479,7 +1479,7 @@ begin { add_tn }
   end;
 
   { A real constant to an integer. }
-  if (op = f_extend_top) and (d.rlen <= rlen_long) then
+  if (op = f_extend_top) and then (d.rlen <= rlen_long) then
     with cexs_stack[l] do begin
       if node^.kind in [blogical_ob..char_ob, char16_ob,
                         binteger_ob] then begin
@@ -1490,11 +1490,11 @@ begin { add_tn }
         if an_ptr_t(node)^.op = f_math_top then
           if an_ptr_t(node)^.desc.w6 = math_trunc then
             node := an_ptr_t(node)^.opnd[1];
-      if (node^.kind <> dpreal_ob) and (node^.kind <> real_ob) then
+      if (node^.kind <> dpreal_ob) and then (node^.kind <> real_ob) then
         goto 20;
       status := pfm_$cleanup(crec);
       if status.all <> pfm_$cleanup_set then
-        if (status.subsys = 5) or (status.subsys = 0) then begin
+        if (status.subsys = 5) or else (status.subsys = 0) then begin
           pfm_$enable;
           cgerr(19, line, node);
           error_$print_format(status, 2, '?', 'compiler', 8, '%$');
@@ -1516,8 +1516,8 @@ begin { add_tn }
     end;
 
   { A complex constant to a complex. }
-  if (op = f_extend_top) and ((d.rlen = rlen_c16) or (d.rlen = rlen_c8)) then
-    if (cexs_stack[l].node^.kind = dpcomplex_ob) or
+  if (op = f_extend_top) and then ((d.rlen = rlen_c16) or else (d.rlen = rlen_c8)) then
+    if (cexs_stack[l].node^.kind = dpcomplex_ob) or else
        (cexs_stack[l].node^.kind = complex_ob) then begin
       res := cexs_stack[l].node;
       goto 40;
@@ -1577,7 +1577,7 @@ begin { add_tn }
         v1 := uv1 mod uv2
       else
         v1 := v1 mod v2;
-      if cargs_$options.b27c_1 and (v1 < 0) then
+      if cargs_$options.b27c_1 and then (v1 < 0) then
         v1 := v1 + v2;
     end;
     min_top:
@@ -1609,7 +1609,7 @@ begin { add_tn }
       else
         v1 := 0;
     cc_logor_ptop:
-      if (v1 = 0) and (v2 = 0) then
+      if (v1 = 0) and then (v2 = 0) then
         v1 := 0
       else
         v1 := 1;
@@ -1667,14 +1667,14 @@ begin { add_tn }
   end;
   if k2 > k1 then
     k1 := k2;
-  if (d.rlen = rlen_long) or (v1 < -32768) or (v1 > 32767) then
+  if (d.rlen = rlen_long) or else (v1 < -32768) or else (v1 > 32767) then
     k1 := linteger_ob;
   res := smcontk(k1, v1);
   goto 40;
 
   { Not all constants: identities. }
 50:
-  if (op = not_top) or (op = neg_top) then begin
+  if (op = not_top) or else (op = neg_top) then begin
     res := cexs_stack[l].node;
     x := an_ptr_t(res);
     if res^.kind <> tree_node then
@@ -1683,7 +1683,7 @@ begin { add_tn }
       res := x^.opnd[1];
       goto 40;
     end;
-    if (x^.op = bit_test_top) and (op = not_top) then begin
+    if (x^.op = bit_test_top) and then (op = not_top) then begin
       if x^.desc.w8 < 0 then
         c := -1
       else
@@ -1694,7 +1694,7 @@ begin { add_tn }
         x^.desc.w8 := c * 6;
       goto 40;
     end;
-    if (op = neg_top) and (x^.op = add_top) and
+    if (op = neg_top) and then (x^.op = add_top) and then
        (x^.opnd[2]^.kind in [blogical_ob..char_ob, char16_ob,
                              binteger_ob]) then
       if an_ptr_t(x^.opnd[2])^.int_value = 1 then begin
@@ -1704,8 +1704,8 @@ begin { add_tn }
         return;
       end;
   end
-  else if (6 in cargs_$options.cpu) and
-          ((op = mul_top) or (op = mod_top) or (op = div_top)) then begin
+  else if (6 in cargs_$options.cpu) and then
+          ((op = mul_top) or else (op = mod_top) or else (op = div_top)) then begin
     if d.w6 = d.w8 then
       goto 60;
     for i := 1 to 16 do
@@ -1731,10 +1731,10 @@ begin { add_tn }
   end
   else if op = bit_test_top then begin
     y := an_ptr_t(cexs_stack[r].node);
-    if (y^.kind = tree_node) and (y^.op = unpack_top) and
+    if (y^.kind = tree_node) and then (y^.op = unpack_top) and then
        (y^.opnd[2]^.kind in [blogical_ob..char_ob, char16_ob,
                              binteger_ob]) then
-      if (an_ptr_t(y^.opnd[2])^.int_value mod 8 = 0) and
+      if (an_ptr_t(y^.opnd[2])^.int_value mod 8 = 0) and then
          (y^.desc.w8 = 8) then begin
         d.size := 1;
         m := an_ptr_t(y^.opnd[2])^.int_value div 8;
@@ -1744,8 +1744,8 @@ begin { add_tn }
                                        cexs_stack[r].sym, m);
       end
       else if (cexs_stack[l].node^.kind in [blogical_ob..char_ob, char16_ob,
-                                            binteger_ob]) and
-              (y^.desc.w6 <= 4) and
+                                            binteger_ob]) and then
+              (y^.desc.w6 <= 4) and then
               (y^.desc.w8 >= cexs_stack[l].node^.int_value) then begin
         v1 := y^.desc.w6 * 8 - y^.desc.w8 + cexs_stack[l].node^.int_value -
               an_ptr_t(y^.opnd[2])^.int_value;
@@ -1765,22 +1765,22 @@ begin { add_tn }
   end
   else if op = compare_top then begin
     if cexs_stack[l].node = cexs_stack[r].node then begin
-      if (d.w8 >= 0) and (d.w8 <= 31) and (d.w8 in [cond_ls, cond_cc, cond_eq, cond_ge, cond_le]) then
+      if (d.w8 >= 0) and then (d.w8 <= 31) and then (d.w8 in [cond_ls, cond_cc, cond_eq, cond_ge, cond_le]) then
         v1 := 255
       else
         v1 := 0;
       res := smcontk(integer_ob, v1);
       goto 40;
     end;
-    if (d.w8 = cond_hi) or (d.w8 = cond_ls) or (d.w8 = cond_cs) or (d.w8 = cond_cc) then
+    if (d.w8 = cond_hi) or else (d.w8 = cond_ls) or else (d.w8 = cond_cs) or else (d.w8 = cond_cc) then
       if not ((cexs_stack[l].node^.kind in [tree_node, gen_tree_node,
                                             cmp_tree_node,
                                             dindex_node..disp_node, cs_node,
                                             cc_call, pf_call, cse_use_ob,
-                                            sym_disp_node]) and
+                                            sym_disp_node]) and then
               (an_ptr_t(cexs_stack[l].node)^.phase * [phase_volexpr, phase_sd_eff] <> [])) then
         if (cexs_stack[r].node^.kind in [blogical_ob..char_ob, char16_ob,
-                                         binteger_ob]) and
+                                         binteger_ob]) and then
            (cexs_stack[r].node^.int_value = 0) then
           case d.w8 of
             cond_ls: d.w8 := cond_eq;
@@ -1797,7 +1797,7 @@ begin { add_tn }
             end;
           end
         else if (cexs_stack[l].node^.kind in [blogical_ob..char_ob, char16_ob,
-                                              binteger_ob]) and
+                                              binteger_ob]) and then
                 (cexs_stack[l].node^.int_value = 0) then
           case d.w8 of
             cond_cc: d.w8 := cond_eq;
@@ -1814,8 +1814,8 @@ begin { add_tn }
             end;
           end;
     x := an_ptr_t(cexs_stack[l].node);
-    if ((d.w8 = cond_eq) or (d.w8 = cond_ne)) and (x^.kind = tree_node) and (x^.op = and_top) and
-       (x^.opnd[2]^.kind in [blogical_ob..char_ob, char16_ob, binteger_ob]) and
+    if ((d.w8 = cond_eq) or else (d.w8 = cond_ne)) and then (x^.kind = tree_node) and then (x^.op = and_top) and then
+       (x^.opnd[2]^.kind in [blogical_ob..char_ob, char16_ob, binteger_ob]) and then
        (cexs_stack[r].node^.kind in [blogical_ob..char_ob, char16_ob,
                                      binteger_ob]) then begin
       m := an_ptr_t(x^.opnd[2])^.int_value;
@@ -1824,7 +1824,7 @@ begin { add_tn }
         goto 60;
       if ((m - 1) & m) <> 0 then
         goto 60;
-      if (m <> cv) and (cv <> 0) then
+      if (m <> cv) and then (cv <> 0) then
         goto 60;
       w := 0;
       while not odd(m) do begin
@@ -1843,22 +1843,22 @@ begin { add_tn }
       op := bit_test_top;
       goto 60;
     end;
-    if (d.w8 = cond_eq) or (d.w8 = cond_ne) then
+    if (d.w8 = cond_eq) or else (d.w8 = cond_ne) then
       if (cexs_stack[l].node^.kind in [blogical_ob..char_ob, char16_ob,
-                                       binteger_ob]) and
+                                       binteger_ob]) and then
          (cexs_stack[l].node^.int_value = 0) then begin
         y := an_ptr_t(cexs_stack[r].node);
-        if (y^.kind = tree_node) and (y^.op = extend_top)
-            and (y^.desc.w6 = 1) then begin
+        if (y^.kind = tree_node) and then (y^.op = extend_top)
+            and then (y^.desc.w6 = 1) then begin
           res := y^.opnd[1];
           goto 40;
         end;
       end;
   end
-  else if (op = and_top) or (op = or_top) then begin
+  else if (op = and_top) or else (op = or_top) then begin
     x := an_ptr_t(cexs_stack[l].node);
     y := an_ptr_t(cexs_stack[r].node);
-    if (x^.kind = tree_node) and (x^.op = not_top) and (y^.kind = tree_node) and
+    if (x^.kind = tree_node) and then (x^.op = not_top) and then (y^.kind = tree_node) and then
        (y^.op = not_top) then begin
       cexs_stack[l].node := x^.opnd[1];
       cexs_stack[r].node := y^.opnd[1];
@@ -1871,18 +1871,18 @@ begin { add_tn }
       return;
     end;
   end
-  else if (op = add_top) or (op = sub_top) then begin
+  else if (op = add_top) or else (op = sub_top) then begin
     x := an_ptr_t(cexs_stack[l].node);
     y := an_ptr_t(cexs_stack[r].node);
     if op = add_top then
       c := 0
     else
       c := 4;
-    if (x^.kind = tree_node) and (x^.op = neg_top) then
+    if (x^.kind = tree_node) and then (x^.op = neg_top) then
       c := c + 2;
-    if (y^.kind = tree_node) and (y^.op = neg_top) then
+    if (y^.kind = tree_node) and then (y^.op = neg_top) then
       c := c + 1;
-    if (c <> 0) and (c <> 4) then begin
+    if (c <> 0) and then (c <> 4) then begin
       case c of
         5, 1: cexs_stack[r].node := y^.opnd[1];
         6, 2: cexs_stack[l].node := x^.opnd[1];
@@ -1897,14 +1897,14 @@ begin { add_tn }
         6, 5: op := add_top;
         otherwise ;
       end;
-      if (c = 2) or (c = 7) then begin
+      if (c = 2) or else (c = 7) then begin
         e := cexs_stack[l];
         cexs_stack[l] := cexs_stack[r];
         cexs_stack[r] := e;
         cexs_stack[l].typ := cexs_stack[r].typ;
       end;
       add_tn(op, d, l, r);
-      if (c = 3) or (c = 6) then
+      if (c = 3) or else (c = 6) then
         add_tn(neg_top, d, l, l);
       return;
     end;
@@ -1939,13 +1939,13 @@ begin { add_tn }
         return;
       end
       else if d.rlen = rlen_byte then begin
-        if (res^.int_value < 256) and (res^.int_value >= -128) then
+        if (res^.int_value < 256) and then (res^.int_value >= -128) then
           goto 20;
         res := smcontk(integer_ob, 0);
         goto 40;
       end
       else if d.rlen = rlen_word then begin
-        if (res^.int_value < 65536) and (res^.int_value >= -32768) then
+        if (res^.int_value < 65536) and then (res^.int_value >= -32768) then
           goto 20;
         res := smcontk(integer_ob, 0);
         goto 40;
@@ -1963,7 +1963,7 @@ begin { add_tn }
     sub_top:
       if res^.int_value = 1 then begin
         x := an_ptr_t(cexs_stack[l].node);
-        if (x^.kind = tree_node) and (x^.op = neg_top) then begin
+        if (x^.kind = tree_node) and then (x^.op = neg_top) then begin
           cexs_stack[l].node := x^.opnd[1];
           add_tn(not_top, d, l, l);
           cexs_23bc := l;
@@ -2011,9 +2011,9 @@ begin { add_tn }
     { The real constants. }
     for i := l to r do begin
       x := an_ptr_t(cexs_stack[i].node);
-      if (x^.kind <> dpreal_ob) and (x^.kind <> real_ob) then
-        if (i <> r) or not (x^.kind in [blogical_ob..char_ob, char16_ob,
-                                        binteger_ob]) or
+      if (x^.kind <> dpreal_ob) and then (x^.kind <> real_ob) then
+        if (i <> r) or else not (x^.kind in [blogical_ob..char_ob, char16_ob,
+                                        binteger_ob]) or else
            (op <> f_expon_top) then
           goto 70;
       if x^.kind in [blogical_ob..char_ob, char16_ob, binteger_ob] then begin
@@ -2026,12 +2026,12 @@ begin { add_tn }
         b := x^.real_value;
     end;
     if op = f_math_top then
-      if not ((d.w6 >= 0) and (d.w6 <= 31) and
+      if not ((d.w6 >= 0) and then (d.w6 <= 31) and then
               (d.w6 in [math_abs..math_cos, math_log..math_atan, math_sqrt..math_nint])) then
         goto 70;
     status := pfm_$cleanup(crec);
     if status.all <> pfm_$cleanup_set then
-      if (status.subsys = 5) or (status.subsys = 0) then begin
+      if (status.subsys = 5) or else (status.subsys = 0) then begin
         pfm_$enable;
         goto 20;
       end
@@ -2084,7 +2084,7 @@ begin { add_tn }
         end;
       otherwise ;
     end;
-    if (op = f_compare_top) or ((op = f_math_top) and ((d.w6 = math_nint) or (d.w6 = math_trunc))) then
+    if (op = f_compare_top) or else ((op = f_math_top) and ((d.w6 = math_nint) or else (d.w6 = math_trunc))) then
       res := smcontk(integer_ob, v1)
     else if d.rlen = rlen_r8 then
       res := dpcontk(a)
@@ -2095,18 +2095,18 @@ begin { add_tn }
 
     { Not all real constants: identities. }
 70:
-    if ((op = f_sub_top) or (op = f_add_top)) and not flag then begin
+    if ((op = f_sub_top) or else (op = f_add_top)) and then not flag then begin
       x := an_ptr_t(cexs_stack[l].node);
       y := an_ptr_t(cexs_stack[r].node);
       if op = f_add_top then
         c := 0
       else
         c := 4;
-      if (x^.kind = tree_node) and (x^.op = f_neg_top) then
+      if (x^.kind = tree_node) and then (x^.op = f_neg_top) then
         c := c + 2;
-      if (y^.kind = tree_node) and (y^.op = f_neg_top) then
+      if (y^.kind = tree_node) and then (y^.op = f_neg_top) then
         c := c + 1;
-      if (c <> 0) and (c <> 4) then begin
+      if (c <> 0) and then (c <> 4) then begin
         case c of
           5, 1: cexs_stack[r].node := y^.opnd[1];
           6, 2: cexs_stack[l].node := x^.opnd[1];
@@ -2121,14 +2121,14 @@ begin { add_tn }
           6, 5: op := f_add_top;
           otherwise ;
         end;
-        if (c = 2) or (c = 7) then begin
+        if (c = 2) or else (c = 7) then begin
           e := cexs_stack[l];
           cexs_stack[l] := cexs_stack[r];
           cexs_stack[r] := e;
           cexs_stack[l].typ := cexs_stack[r].typ;
         end;
         add_tn(op, d, l, r);
-        if (c = 3) or (c = 6) then
+        if (c = 3) or else (c = 6) then
           add_tn(f_neg_top, d, l, l);
         return;
       end;
@@ -2136,8 +2136,8 @@ begin { add_tn }
 75:
     res := cexs_stack[r].node;
     y := an_ptr_t(res);
-    if (op = f_compare_top) and (cexs_stack[l].node = cexs_stack[r].node) then begin
-      if (d.w8 >= 0) and (d.w8 <= 31) and (d.w8 in [cond_hi, cond_cs, cond_eq, cond_ge, cond_le]) then
+    if (op = f_compare_top) and then (cexs_stack[l].node = cexs_stack[r].node) then begin
+      if (d.w8 >= 0) and then (d.w8 <= 31) and then (d.w8 in [cond_hi, cond_cs, cond_eq, cond_ge, cond_le]) then
         v1 := 255
       else
         v1 := 0;
@@ -2147,7 +2147,7 @@ begin { add_tn }
     if op = f_math_top then
       case d.w6 of
         math_sqrt:
-          if (res^.kind = tree_node) and (y^.op = f_mul_top) and
+          if (res^.kind = tree_node) and then (y^.op = f_mul_top) and then
              (y^.opnd[1] = y^.opnd[2]) then begin
             res := y^.opnd[1];
             cexs_stack[l].node := res;
@@ -2155,38 +2155,38 @@ begin { add_tn }
             goto 20;
           end;
         math_exp:
-          if (res^.kind = tree_node) and (y^.op = f_math_top) and (y^.desc.w6 = math_log) then
+          if (res^.kind = tree_node) and then (y^.op = f_math_top) and then (y^.desc.w6 = math_log) then
           begin
             res := y^.opnd[1];
             goto 40;
           end;
         math_log:
-          if (res^.kind = tree_node) and (y^.op = f_math_top) and (y^.desc.w6 = math_exp) then
+          if (res^.kind = tree_node) and then (y^.op = f_math_top) and then (y^.desc.w6 = math_exp) then
           begin
             res := y^.opnd[1];
             goto 40;
           end;
         math_atan:
-          if (res^.kind = tree_node) and (y^.op = f_math_top) and (y^.desc.w6 = math_tan) then
+          if (res^.kind = tree_node) and then (y^.op = f_math_top) and then (y^.desc.w6 = math_tan) then
           begin
             res := y^.opnd[1];
             goto 40;
           end;
         math_tan:
-          if (res^.kind = tree_node) and (y^.op = f_math_top) and (y^.desc.w6 = math_atan) then
+          if (res^.kind = tree_node) and then (y^.op = f_math_top) and then (y^.desc.w6 = math_atan) then
           begin
             res := y^.opnd[1];
             goto 40;
           end;
         otherwise ;
       end
-    else if (op = f_mul_top) and (cexs_stack[l].node = cexs_stack[r].node) then
-      if (res^.kind = tree_node) and (y^.op = f_math_top)
-          and (y^.desc.w6 = math_sqrt) then begin
+    else if (op = f_mul_top) and then (cexs_stack[l].node = cexs_stack[r].node) then
+      if (res^.kind = tree_node) and then (y^.op = f_math_top)
+          and then (y^.desc.w6 = math_sqrt) then begin
         res := y^.opnd[1];
         goto 40;
       end;
-    if (res^.kind <> dpreal_ob) and (res^.kind <> real_ob) then
+    if (res^.kind <> dpreal_ob) and then (res^.kind <> real_ob) then
       goto 10;
     b := y^.real_value;
     case op of
@@ -2232,8 +2232,8 @@ begin { add_tn }
       res := cexs_stack[l + 1].node;
     goto 40;
   end
-  else if (op = agg_compare_top) and (cexs_stack[l].node = cexs_stack[r].node) then begin
-    if (d.w8 >= 0) and (d.w8 <= 31) and (d.w8 in [3, 4, 7, 12, 15]) then
+  else if (op = agg_compare_top) and then (cexs_stack[l].node = cexs_stack[r].node) then begin
+    if (d.w8 >= 0) and then (d.w8 <= 31) and then (d.w8 in [3, 4, 7, 12, 15]) then
       v1 := 255
     else
       v1 := 0;
@@ -2246,7 +2246,7 @@ begin { add_tn }
     if res^.kind = tree_node then begin
       if x^.op = extend_top then begin
         if d.w6 < d.rlen then begin
-          if (d.flags.signed <> x^.desc.flags.signed) and
+          if (d.flags.signed <> x^.desc.flags.signed) and then
              x^.desc.flags.signed then
             goto 10;
           if x^.desc.w6 >= x^.desc.rlen then
@@ -2271,8 +2271,8 @@ begin { add_tn }
       if d.flags.signed <> x^.desc.flags.signed then
         goto 10;
       if (x^.opnd[2]^.kind in [blogical_ob..char_ob, char16_ob, binteger_ob])
-          and
-         (an_ptr_t(x^.opnd[2])^.int_value = 0) and (x^.desc.w8 = 8) then
+          and then
+         (an_ptr_t(x^.opnd[2])^.int_value = 0) and then (x^.desc.w8 = 8) then
       begin
         d.w6 := 1;
         cexs_stack[l].node := x^.opnd[1];
@@ -2319,13 +2319,13 @@ begin { add_tn }
       res := smcontk(integer_ob, v1);
       goto 40;
     end;
-    if (d.rlen < d.w6) and not (phase_vol in getphase(res)) and
+    if (d.rlen < d.w6) and then not (phase_vol in getphase(res)) and then
        (cexs_stack[l].node^.kind <> reloc_absolute_addr_con) then begin
-      if (18 in cargs_$options.opt_on) and (cexs_stack[l].node <> nil) then
+      if (18 in cargs_$options.opt_on) and then (cexs_stack[l].node <> nil) then
       begin
         x := an_ptr_t(cexs_stack[l].node);
-        if (x^.kind = ptr_node) or (x^.kind = addr_con)
-            or (x^.kind = disp_node) then
+        if (x^.kind = ptr_node) or else (x^.kind = addr_con)
+            or else (x^.kind = disp_node) then
           case x^.kind of
             disp_node: begin
               y := an_ptr_t(x^.base);
@@ -2334,7 +2334,7 @@ begin { add_tn }
                 if (x^.kind = reloc_absolute_addr_con)
                     or (x^.kind = addr_con) then
                   if (x^.kind <> addr_con)
-                      or (x^.xp[2]^.kind = common_block_name) then begin
+                      or else (x^.xp[2]^.kind = common_block_name) then begin
                     if x^.kind <> reloc_absolute_addr_con then
                       goto 20;
                     if x^.xp[3]^.kind = common_block_name then
@@ -2347,7 +2347,7 @@ begin { add_tn }
               if (y^.kind = reloc_absolute_addr_con)
                   or (y^.kind = addr_con) then
                 if (y^.kind <> addr_con)
-                    or (y^.xp[2]^.kind = common_block_name) then begin
+                    or else (y^.xp[2]^.kind = common_block_name) then begin
                   if y^.kind <> reloc_absolute_addr_con then
                     goto 20;
                   if y^.xp[3]^.kind = common_block_name then
@@ -2374,7 +2374,7 @@ begin { add_tn }
 
   { Calls entered in the routine's references. }
 10:
-  if (op = func_call_top) or (op = call_top) then
+  if (op = func_call_top) or else (op = call_top) then
     add_routine_reference(il_180, cexs_stack[l].node);
 
   { A product or shift of a sum by a constant to kfold. }
@@ -2382,16 +2382,16 @@ begin { add_tn }
   if 2 in cargs_$options.opt_on then
     with cexs_stack[l] do
       if node^.kind = tree_node then
-        if (an_ptr_t(node)^.op = mul_top) or (an_ptr_t(node)^.op = lshf_top) then begin
+        if (an_ptr_t(node)^.op = mul_top) or else (an_ptr_t(node)^.op = lshf_top) then begin
           x := an_ptr_t(an_ptr_t(node)^.opnd[1]);
           y := an_ptr_t(an_ptr_t(node)^.opnd[2]);
-          if (x^.kind = tree_node) and (y^.kind in [blogical_ob..char_ob,
+          if (x^.kind = tree_node) and then (y^.kind in [blogical_ob..char_ob,
               char16_ob, binteger_ob]) then
-            if (x^.op = add_top) or (x^.op = extend_top) or (x^.op = sub_top) then
-              if (x^.op = sub_top) or (x^.op = add_top) then
+            if (x^.op = add_top) or else (x^.op = extend_top) or else (x^.op = sub_top) then
+              if (x^.op = sub_top) or else (x^.op = add_top) then
                 kfold(nil, node)
               else if x^.opnd[1]^.kind = tree_node then
-                if (an_ptr_t(x^.opnd[1])^.op = sub_top) or
+                if (an_ptr_t(x^.opnd[1])^.op = sub_top) or else
                    (an_ptr_t(x^.opnd[1])^.op = add_top) then
                   kfold(nil, node);
         end;
@@ -2411,9 +2411,9 @@ begin { add_tn }
     w := w + 1;
   end;
   ph := ph - [phase_vis, phase_indx_lng, phase_dly];
-  if (op = func_call_top) or (op = call_top) then
+  if (op = func_call_top) or else (op = call_top) then
     ph := ph - [phase_atm..phase_devwt, phase_voldecl, phase_phys];
-  if (phase_vol in ph) and (op <> addr_top) then
+  if (phase_vol in ph) and then (op <> addr_top) then
     ph := ph - [phase_vol] + [phase_volexpr];
   if op in [call_top, func_call_top, sr_top, chk_top, cc_assign_ptop, cc_post_id_ptop] then
     ph := ph + [phase_sd_eff];
@@ -2425,9 +2425,9 @@ begin { add_tn }
   x^.desc := d;
   x^.uses := 0;
   x^.count := c;
-  if (op in [f_add_top..f_math_top]) and (il_180 <> nil) then
+  if (op in [f_add_top..f_math_top]) and then (il_180 <> nil) then
     c_blk_ptr_t(il_180)^.bits.need_fp_fcw := true
-  else if (op = func_call_top) or (op = call_top) then
+  else if (op = func_call_top) or else (op = call_top) then
     if reg_save(res) * [18..23] <> [18..23] then
       c_blk_ptr_t(il_180)^.bits.need_fp_fcw := true;
 
@@ -2440,15 +2440,15 @@ begin { add_tn }
         typ.low := node^.int_value;
         typ.high := node^.int_value;
         if typ.base^.signed then begin
-          if (d.rlen <> rlen_long) and (typ.low >= -128) and (typ.low <= 127) then
+          if (d.rlen <> rlen_long) and (typ.low >= -128) and then (typ.low <= 127) then
             typ.size := 1
-          else if (d.rlen <> rlen_long) and (typ.low >= -32768) and
+          else if (d.rlen <> rlen_long) and then (typ.low >= -32768) and then
                   (typ.low <= 32767) then
             typ.size := 2;
         end
-        else if ((typ.low & 16#FF) = typ.low) and (d.rlen <> rlen_long) then
+        else if ((typ.low & 16#FF) = typ.low) and then (d.rlen <> rlen_long) then
           typ.size := 1
-        else if ((typ.low & 16#FFFF) = typ.low) and (d.rlen <> rlen_long) then
+        else if ((typ.low & 16#FFFF) = typ.low) and then (d.rlen <> rlen_long) then
           typ.size := 2;
       end;
   end;
@@ -2485,9 +2485,9 @@ begin
     ph := ph + getphase(x^.opnd[i]);
   end;
   ph := ph - [phase_vis, phase_indx_lng, phase_dly];
-  if (op = func_call_top) or (op = call_top) then
+  if (op = func_call_top) or else (op = call_top) then
     ph := ph - [phase_atm..phase_devwt, phase_voldecl, phase_phys];
-  if (phase_vol in ph) and (op <> addr_top) then
+  if (phase_vol in ph) and then (op <> addr_top) then
     ph := ph - [phase_vol] + [phase_volexpr];
   if op in [call_top, func_call_top, sr_top, chk_top, cc_assign_ptop, cc_post_id_ptop] then
     ph := ph + [phase_sd_eff];

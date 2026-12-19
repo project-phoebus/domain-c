@@ -691,7 +691,7 @@ var
 begin
   if lr <> nil then begin
     s := lr^.rrp - [rrp$modify .. rrp$true_write];
-    if lr^.f2.physical_register or (simple and (lr^.id = 0)) then
+    if lr^.f2.physical_register or else (simple and then (lr^.id = 0)) then
       s := s + [rrp$life_mark];
     lr^.rrp := s;
     lr^.f2.live := false;
@@ -732,7 +732,7 @@ function get_lr_equivalence_class_parent(
 var
   phys: ra_phys_ptr_t;
 begin
-  if (lr = nil) or (rrp$ip_reg in lr^.rrp) then
+  if (lr = nil) or else (rrp$ip_reg in lr^.rrp) then
     get_lr_equivalence_class_parent := lr
   else
     case ra_class of
@@ -772,16 +772,16 @@ var
   lr: ra_lr_ptr_t;
 begin
   ra_$process_operand_on_this_pass := true;
-  if (ra_ip in classes) and (op^.h.kind = operand$ip_reg) then
+  if (ra_ip in classes) and then (op^.h.kind = operand$ip_reg) then
     return;
-  if (ra_fp in classes) and
+  if (ra_fp in classes) and then
      (op^.h.kind in [operand$fp_reg, operand$fp_reg_pair]) then
     return;
   if ra_pair in classes then begin
     if not (op^.h.kind in [operand$fp_reg, operand$fp_reg_pair]) then
       ra_$process_operand_on_this_pass := false
-    else if (op^.h.kind <> operand$fp_reg_pair) and
-            not (op^.h.fp_reg_odd_only or op^.h.fp_reg_even_only) then begin
+    else if (op^.h.kind <> operand$fp_reg_pair) and then
+            not (op^.h.fp_reg_odd_only or else op^.h.fp_reg_even_only) then begin
       lr := ra_lts_ptr_t(op^.lts)^.lr;
       if lr^.rrp * [rrp$fp_reg_even_only, rrp$fp_reg_odd_only] = [] then
         ra_$process_operand_on_this_pass := lr^.f2.physical_register;
@@ -803,10 +803,10 @@ var
   lr: ra_lr_ptr_t;
 begin
   lr_safely_unconsumed := false;
-  if op^.h.unconsumed and op^.h.write then begin
+  if op^.h.unconsumed and then op^.h.write then begin
     lr := ra_lts_ptr_t(op^.lts)^.lr;
-    if (lr^.id = 0) and (rrp$ip_reg in lr^.rrp) and
-       not lr^.f2.physical_register and (target_properties.p_14[0] >= 0) then
+    if (lr^.id = 0) and then (rrp$ip_reg in lr^.rrp) and then
+       not lr^.f2.physical_register and then (target_properties.p_14[0] >= 0) then
       lr_safely_unconsumed := true;
   end;
 end;
@@ -891,7 +891,7 @@ begin
             w := opnd_bytes_ptr_t(op)^.rrp;
             s := rrp$set_t(w);
             if s * [rrp$modify, rrp$write] <> [] then begin
-              if not i^.h.preference and (i^.opc <> ord(opc$entry)) then
+              if not i^.h.preference and then (i^.opc <> ord(opc$entry)) then
                 s := s + [rrp$true_write];
               if rrp$write in s then begin
                 lts^.next_def := lr^.defs;
@@ -904,7 +904,7 @@ begin
             op^.link := nil;
             l := lr^.x52.lts;
             if l <> lts then begin
-              if (l <> nil) and (l^.bb = bb) then
+              if (l <> nil) and then (l^.bb = bb) then
                 l^.f2.first_in_bb := false;
               lr^.x52.lts := lts;
             end;
@@ -1022,7 +1022,7 @@ begin
       case op^.h.kind of
         operand$ip_reg, operand$fp_reg, operand$fp_reg_pair:
           if ra_$process_operand_on_this_pass(op, [ra_class]) then begin
-            if (k < attr^.nresults) and op^.h.intend_to_modify and
+            if (k < attr^.nresults) and then op^.h.intend_to_modify and then
                (ra_attr_view_ptr_t(attr)^.opnds[k].kind2 = 0) then begin
               op^.h.intend_to_modify := false;
               res := addr(i^.opnds[attr^.nresults]);
@@ -1042,34 +1042,34 @@ begin
               reload.r := lr^.x44.r;
               cost := lr^.cost;
               free := false;
-              if attr^.b6_0 and
-                 (i^.opnds[1].h.kind = i^.opnds[2].h.kind) and
+              if attr^.b6_0 and then
+                 (i^.opnds[1].h.kind = i^.opnds[2].h.kind) and then
                  (i^.opnds[1].h.count = 0) then
                 free := not (i^.h.sets_cc or i^.h.fp_ccs);
               if not free and (i^.opc <> ord(opc$tst)) then begin
                 absorbed := false;
-                if (i^.opc = ord(opc$tstw)) or (i^.opc = ord(opc$tstb)) then
+                if (i^.opc = ord(opc$tstw)) or else (i^.opc = ord(opc$tstb)) then
                   absorbed := true
-                else if ((i^.opc = ord(opc$extend7)) or
-                         (i^.opc = ord(opc$extend15))) and
+                else if ((i^.opc = ord(opc$extend7)) or else
+                         (i^.opc = ord(opc$extend15))) and then
                         i^.h.sets_cc then begin
                   if i^.opnds[2].h.unconsumed then
                     absorbed := true
-                  else if (i^.opnds[2].h.kind = operand$ip_reg_like) and
+                  else if (i^.opnds[2].h.kind = operand$ip_reg_like) and then
                           (integer32(i^.opnds[2].lts) = lir_main_c4c) then
                     absorbed := true;
                 end;
-                if not absorbed and (i^.opc = ord(opc$extractu)) and
-                   (i^.opnds[1].h.kind = operand$ip_reg) and
-                   (i^.opnds[1].lts = lts_ptr_t(lts)) and
-                   (i^.opnds[2].h.kind = operand$immediate) and
-                   (i^.opnds[2].value = 0) and
-                   ((i^.h.width = 8) or (i^.h.width = 16)) then
+                if not absorbed and then (i^.opc = ord(opc$extractu)) and then
+                   (i^.opnds[1].h.kind = operand$ip_reg) and then
+                   (i^.opnds[1].lts = lts_ptr_t(lts)) and then
+                   (i^.opnds[2].h.kind = operand$immediate) and then
+                   (i^.opnds[2].value = 0) and then
+                   ((i^.h.width = 8) or else (i^.h.width = 16)) then
                   absorbed := true;
                 if absorbed then
                   reload.r := reload.r + weight.r
-                else if (attr^.class = class$fp_control) and
-                        (op^.h.read or i^.h.sets_cc) then begin
+                else if (attr^.class = class$fp_control) and then
+                        (op^.h.read or else i^.h.sets_cc) then begin
                   reload.r := reload.r + weight.r * 2.0;
                   cost.r := cost.r - weight.r;
                 end
@@ -1083,7 +1083,7 @@ begin
               end;
               lr^.x44.r := reload.r;
               lr^.cost := cost;
-              if (lr^.id = 0) and op^.h.write then
+              if (lr^.id = 0) and then op^.h.write then
                 nsimple := nsimple + 1;
             end;
           end;
@@ -1225,7 +1225,7 @@ begin
         obj^.flags := obj^.flags + [18];
         obj^.offset := off;
       end
-      else if (fs^.f11.class = 5) or (fs^.ring = nil) then begin
+      else if (fs^.f11.class = 5) or else (fs^.ring = nil) then begin
         fs^.flags := fs^.flags + [18];
         fs^.offset := off;
       end
@@ -1283,7 +1283,7 @@ begin
     while op <> nil do begin
       if not op^.h.write then begin
         i := instr_ptr_t(integer32(op) - 32 - 12 * op^.h.num);
-        if (i^.opc = ord(opc$move)) and (op^.h.num = 1) then begin
+        if (i^.opc = ord(opc$move)) and then (op^.h.num = 1) then begin
           o2 := i^.opnds[2].link;
           if o2 <> nil then
             if o2^.link = nil then
@@ -1315,7 +1315,7 @@ var
 begin
   if lts <> nil then begin
     lr := lts^.lr;
-    if (lr^.id <> 0) and (lr^.serial = 0) then begin
+    if (lr^.id <> 0) and then (lr^.serial = 0) then begin
       ra_serial := ra_serial + 1;
       lr^.serial := ra_serial;
     end;
@@ -1455,7 +1455,7 @@ begin
     phys := univ_ptr(addr(lir_3f90));
     for k := 0 to 63 do begin
       lr := phys^[k];
-      if (lr^.id <> 0) and (lr^.serial = 0) then begin
+      if (lr^.id <> 0) and then (lr^.serial = 0) then begin
         ra_serial := ra_serial + 1;
         lr^.serial := ra_serial;
       end;
@@ -1467,7 +1467,7 @@ begin
     phys := univ_ptr(addr(lir_4090));
     for k := 0 to 31 do begin
       lr := phys^[k];
-      if (lr^.id <> 0) and (lr^.serial = 0) then begin
+      if (lr^.id <> 0) and then (lr^.serial = 0) then begin
         ra_serial := ra_serial + 1;
         lr^.serial := ra_serial;
       end;
@@ -1477,7 +1477,7 @@ begin
   end;
   conv := ra_rtn_ptr_t(rtn)^.conv;
   if ra_check_db then begin
-    if (conv^.w16 = conv^.w18) and
+    if (conv^.w16 = conv^.w18) and then
        ((conv^.w18 & 31) in bv_word_t(conv^.ip76)) then
       ra_db_used := (conv^.w18 & 31) in ra_ip_like
     else
@@ -1514,7 +1514,7 @@ begin
     if ra_rtn_ptr_t(rtn)^.frame_size > 24 then
       rtn^.f226.needs_frame := true;
     ap := ra_lr_ptr_t(rtn^.ap_lr);
-    if rtn^.f226.needs_frame and not rtn^.f226.no_return_block and
+    if rtn^.f226.needs_frame and then not rtn^.f226.no_return_block and then
        (rrp$read in ap^.rrp) then begin
       ret := rtn^.return_instr;
       if ret^.opnds[3].h.kind <> operand$none then
@@ -1562,7 +1562,7 @@ begin
     b := t;
   end;
   bit := ((b - 2) * (b - 1)) div 2 + (a - 1);
-  if (b = a) or (a = 0) then
+  if (b = a) or else (a = 0) then
     bug_check('RA_$CALC_CANONICAL_DESC_BIT: indices may not be equal or 0.%$');
   ra_$calc_canonical_desc_bit := bit;
 end;
@@ -1690,18 +1690,18 @@ begin
     else if (r mod 32) in ra_fp_reserved.hi then
       goto 10;
   end;
-  if a^.f2.physical_register and b^.f2.physical_register then
+  if a^.f2.physical_register and then b^.f2.physical_register then
     goto 10;
   k := 0;
   if a^.id <> 0 then
     k := 1
-  else if (a^.serial = 0) or (a^.bb40 <> ra_bb_mark) then begin
+  else if (a^.serial = 0) or else (a^.bb40 <> ra_bb_mark) then begin
     a^.serial := ra_$new_simple_id;
     a^.bb40 := ra_bb_mark;
   end;
   if b^.id <> 0 then
     k := k + 2
-  else if (b^.serial = 0) or (b^.bb40 <> ra_bb_mark) then begin
+  else if (b^.serial = 0) or else (b^.bb40 <> ra_bb_mark) then begin
     b^.serial := ra_$new_simple_id;
     b^.bb40 := ra_bb_mark;
   end;
@@ -1915,7 +1915,7 @@ begin
     b^.w56 := b^.w56 + 1;
     if b^.w56 > ra_max_conflicts then
       ra_max_conflicts := b^.w56;
-    if not (a^.f2.physical_register or b^.f2.physical_register) then begin
+    if not (a^.f2.physical_register or else b^.f2.physical_register) then begin
       c := mrh_$alloc_fixed(ra_conf_heaps[which]);
       c^.a := a;
       c^.next_a := a^.x44.conf;
@@ -1945,7 +1945,7 @@ begin
   src := get_lr_equivalence_class_parent(lr);
   dst := get_lr_equivalence_class_parent(ra_lts_ptr_t(op^.lts)^.lr);
   home := integer32(dst^.home_lr);
-  if (home = 0) or not (rrp$unique_value in dst^.rrp) then
+  if (home = 0) or else not (rrp$unique_value in dst^.rrp) then
     home := -1;
   q := live^.x52.lr;
   while q <> live do begin
@@ -2238,7 +2238,7 @@ begin
       if bv_$test(ra_live_out, lr_ptr_t(lr)) then
         return;
   if lr^.id = 0 then
-    if (lts^.w34 = ra_bb_last) or (lts^.w34 >= ra_bb_late) then begin
+    if (lts^.w34 = ra_bb_last) or else (lts^.w34 >= ra_bb_late) then begin
       n := lts^.num;
       o := lts^.refs;
       while o <> nil do begin
@@ -2251,7 +2251,7 @@ begin
     end;
 10:
   if op <> nil then
-    if op^.h.modify and not op^.h.unconsumed then
+    if op^.h.modify and then not op^.h.unconsumed then
       return;
   lr^.prev^.x52.lr := lr^.x52.lr;
   lr^.x52.lr^.prev := lr^.prev;
@@ -2275,13 +2275,13 @@ begin
     if all then
       lr^.rrp := lr^.rrp + [rrp$life_mark];
   end;
-  if not ra_no_clobbers and (instr <> nil) then begin
+  if not ra_no_clobbers and then (instr <> nil) then begin
     k := 0;
     if instruction_attributes[instr^.opc].class in
        [class$fp_double, class$immediate, class$fp_single] then
       k := 4
     else if op^.h.num = 1 then
-      if (instr^.opc = ord(opc$storel)) or (instr^.opc = ord(opc$storeb)) or
+      if (instr^.opc = ord(opc$storel)) or else (instr^.opc = ord(opc$storeb)) or else
          (instr^.opc = ord(opc$storew)) then
         k := 2;
     if k <> 0 then
@@ -2638,7 +2638,7 @@ begin
         if m <> nil then
           if ra_class = ra_pair then
             s := s + m^.rrp;
-        if (lr = ra_lr_ptr_t(rtn^.l112)) and rtn^.f226.save_rpc then
+        if (lr = ra_lr_ptr_t(rtn^.l112)) and then rtn^.f226.save_rpc then
           lr^.f2.live := true
         else if s * [rrp$modify, rrp$write] <> [] then begin
           if ra_650 > 1 then
@@ -2700,7 +2700,7 @@ begin
     nreads := 0;
     nwrites := 0;
     peak_ip := nip;
-    if not count_only and ip and bb^.f.asynchronous_return then begin
+    if not count_only and then ip and then bb^.f.asynchronous_return then begin
       bbx^.written_ip := bbx^.written_ip + [0..3];
       n := ra_$call_or_svc_ip_clobbers([0..3], hdr);
       if n > peak_ip then
@@ -2751,7 +2751,7 @@ begin
         end;
         lts^.rrp := lts^.rrp - [rrp$ra_marked];
         lr^.rrp := lr^.rrp - [rrp$ra_marked];
-        if (lr = ra_lr_ptr_t(rtn^.l112)) and rtn^.f226.save_rpc then begin
+        if (lr = ra_lr_ptr_t(rtn^.l112)) and then rtn^.f226.save_rpc then begin
           lr^.f2.live := true;
           goto 30;
         end;
@@ -2772,7 +2772,7 @@ begin
           nreads := nreads + 1;
           goto 30;
         end;
-        if op^.h.unconsumed and (i^.opc = ord(opc$entry)) then begin
+        if op^.h.unconsumed and then (i^.opc = ord(opc$entry)) then begin
           if ra_650 > 1 then
             vfmt_$write('      Ignoring unconsumed ENTRY operand %d.%.', k);
           goto 30;
@@ -2780,9 +2780,9 @@ begin
         if op^.h.modify then
           src := lr
         else begin
-          if lr^.f2.live and (ra_class <> ra_pair) and not count_only then
+          if lr^.f2.live and then (ra_class <> ra_pair) and then not count_only then
             bug_check('RA_$BUILD_CONFLICT_GRAPH -- true write to LR on live list.%$');
-          if (k > 2) or i^.h.fp_ccs or not i^.h.preference or
+          if (k > 2) or else i^.h.fp_ccs or else not i^.h.preference or else
              i^.h.sets_cc then
             src := nil
           else begin
@@ -2796,9 +2796,9 @@ begin
                   mismatch := true;
             if mismatch then
               src := nil
-            else if (i^.opc = ord(opc$copyd)) and (ra_class = ra_pair) then
+            else if (i^.opc = ord(opc$copyd)) and then (ra_class = ra_pair) then
               src := nil
-            else if (src^.id <> 0) and
+            else if (src^.id <> 0) and then
                     (ra_lts_ptr_t(i^.opnds[2].lts)^.lr^.id <> 0) then begin
               ra_instr_ptr_t(i)^.next_move := complex_moves;
               complex_moves := i;
@@ -2813,7 +2813,7 @@ begin
         writes[nwrites].instr := i;
         writes[nwrites].src := src;
         nwrites := nwrites + 1;
-        if not count_only and lr^.f2.physical_register then begin
+        if not count_only and then lr^.f2.physical_register then begin
           reg := lr^.f2.physical_register_number;
           bit := [reg mod 32];
           if rrp$fp_reg in lr^.rrp then begin
@@ -2830,10 +2830,10 @@ begin
           end
           else begin
             conv := ra_rtn_ptr_t(rtn)^.conv;
-            if not (conv^.nested and (reg = conv^.w18) and
+            if not (conv^.nested and then (reg = conv^.w18) and then
                     (src = ra_lr_ptr_t(rtn^.db_lr))) then
               if i^.opc = ord(opc$entry) then begin
-                if not (conv^.nested and (reg = conv^.w18)) then
+                if not (conv^.nested and then (reg = conv^.w18)) then
                   ra_ip_used := ra_ip_used + bit;
               end
               else
@@ -2889,7 +2889,7 @@ begin
                 peak_ip := nip;
               if nip > instr_ip then
                 instr_ip := nip;
-              if not count_only and (ra_pipe_len > 0) then
+              if not count_only and then (ra_pipe_len > 0) then
                 if not (instruction_attributes[i^.opc].class in no_aversion) then
                   ra_$possible_aversions(lr, 1, bb^.f.depth);
             end
@@ -2899,15 +2899,15 @@ begin
                 peak_fp := nfp;
               if nfp > instr_fp then
                 instr_fp := nfp;
-              if not count_only and (ra_pipe_len > 0) then
-                if (writes[nwrites].instr^.opc = ord(opc$loads)) or
-                   (writes[nwrites].instr^.opc = ord(opc$loadse)) or
-                   (writes[nwrites].instr^.opc = ord(opc$loadd)) or
+              if not count_only and then (ra_pipe_len > 0) then
+                if (writes[nwrites].instr^.opc = ord(opc$loads)) or else
+                   (writes[nwrites].instr^.opc = ord(opc$loadse)) or else
+                   (writes[nwrites].instr^.opc = ord(opc$loadd)) or else
                    (writes[nwrites].instr^.opc = ord(opc$loadso)) then
                   ra_$possible_aversions(lr, ra_pipe_len, bb^.f.depth);
             end;
           end
-          else if op^.h.modify and (lts^.w34 = 0) then
+          else if op^.h.modify and then (lts^.w34 = 0) then
             lts^.w34 := num;
           { It may die at once. }
           if ra_$drop_if_now_dead(num, nil, lr, lts, nil, weight, kind) then
@@ -3099,7 +3099,7 @@ var
 begin
   if lr^.f2.physical_register then
     return;
-  if (lr^.serial = 0) or (lr^.w56 <= ra_unconstrained) then begin
+  if (lr^.serial = 0) or else (lr^.w56 <= ra_unconstrained) then begin
     lr^.f8.b10_5 := false;
     if lr^.w56 < ra_work_low then
       ra_work_low := lr^.w56;
@@ -3474,14 +3474,14 @@ begin
     end
     else begin
       src := nil;
-      if not (rrp$true_write in lr^.rrp) and (lr^.defs <> nil) then
+      if not (rrp$true_write in lr^.rrp) and then (lr^.defs <> nil) then
         if lr^.defs^.next_def = nil then begin
           op := lr^.defs^.refs;
           i := instr_ptr_t(integer32(op) - 32 - 12 * op^.h.num);
-          if instruction_attributes[i^.opc].b6_0 and
+          if instruction_attributes[i^.opc].b6_0 and then
              (i^.opnds[1].h.count = 0) then begin
             p := ra_lts_ptr_t(i^.opnds[1].lts)^.lr;
-            if p^.f2.physical_register and p^.f2.physical_register_is_no_modify then
+            if p^.f2.physical_register and then p^.f2.physical_register_is_no_modify then
               src := p;
           end;
         end;
@@ -3551,7 +3551,7 @@ begin
     end;
     if lr = nil then begin
       lr := pick_uwork_candidate;
-      if trace and (lr <> nil) then begin
+      if trace and then (lr <> nil) then begin
         w := lr^.w56;
         id := lr^.id;
         vfmt_$write('*UCAND*  LR %3ZWD,   COMPLEX_ID %3ZLD,  remaining =%4LD,  active A/Ps =%4LD%.',
@@ -3564,7 +3564,7 @@ begin
         vfmt_$write('-- COLLAPSE_WORK_LOW incremented to %LD%.', ra_work_low);
     end
     else begin
-      if spilling or (ra_work_low < nregs) then begin
+      if spilling or else (ra_work_low < nregs) then begin
         if ra_work_low > maxlevel then begin
           maxlevel := ra_work_low;
           if ra_work_low < nregs then begin
@@ -3598,7 +3598,7 @@ begin
       end
       else begin
         lr := pick_uwork_victim;
-        if trace and (lr <> nil) then begin
+        if trace and then (lr <> nil) then begin
           w := lr^.w56;
           id := lr^.id;
           vfmt_$write('*UVICT*  LR %3ZWD,   COMPLEX_ID %3ZLD,  remaining =%4LD,  active A/Ps =%4LD%.',
@@ -3612,7 +3612,7 @@ begin
           for idx := top downto ra_work_low * 2 do begin
             p := work^[idx];
             while p <> nil do begin
-              if not (rrp$life_mark in p^.rrp) and not p^.f2.physical_register then
+              if not (rrp$life_mark in p^.rrp) and then not p^.f2.physical_register then
                 if p^.w56 <> 0 then begin
                   ratio.r := p^.cost.r / p^.w56;
                   if ratio.r < best.r then begin
@@ -3687,7 +3687,7 @@ begin
       end;
     end;
   ra_$release_rws_storage(cand);
-  if trace and (ra_650 > 1) then
+  if trace and then (ra_650 > 1) then
     dmp_$interference_graph_analysis('%/%/ALLOCATION ORDER -- %$',
         ra_titles[ra_class], maxlevel + 1, lr_ptr_t(order), true);
   ra_$collapse_conflict_graph := maxlevel + 1;
@@ -3785,27 +3785,27 @@ begin
   c_hi := nhi * bv_word_t(conv^.fp_clobbered[0]);
   nlo := [0..31] - lo;
   c_lo := nlo * bv_word_t(conv^.fp_clobbered[1]);
-  if (c_lo <> []) or (c_hi <> []) then
+  if (c_lo <> []) or else (c_hi <> []) then
     paired := true
   else begin
     paired := false;
     c_hi := nhi * bv_word_t(conv^.fp_preserved[0]);
     c_lo := nlo * bv_word_t(conv^.fp_preserved[1]);
-    if (c_lo = []) and (c_hi = []) then begin
+    if (c_lo = []) and then (c_hi = []) then begin
       ra_$open_another_fp_register := false;
       return;
     end;
     r := 0;
     r1 := 1;
     while r < 32 do begin
-      if ((r1 mod 32) in regs.lo) and
-         ((r1 mod 32) in bv_word_t(conv^.fp_preserved[1])) and
+      if ((r1 mod 32) in regs.lo) and then
+         ((r1 mod 32) in bv_word_t(conv^.fp_preserved[1])) and then
          ((r mod 32) in c_lo) then begin
         regs.lo := regs.lo + [r mod 32];
         goto 10;
       end;
-      if ((r mod 32) in regs.lo) and
-         ((r mod 32) in bv_word_t(conv^.fp_preserved[1])) and
+      if ((r mod 32) in regs.lo) and then
+         ((r mod 32) in bv_word_t(conv^.fp_preserved[1])) and then
          ((r1 mod 32) in c_lo) then begin
         regs.lo := regs.lo + [r1 mod 32];
         goto 10;
@@ -3816,14 +3816,14 @@ begin
     r := 0;
     r1 := 33;
     while r < 32 do begin
-      if ((r1 mod 32) in regs.hi) and
-         ((r1 mod 32) in bv_word_t(conv^.fp_preserved[0])) and
+      if ((r1 mod 32) in regs.hi) and then
+         ((r1 mod 32) in bv_word_t(conv^.fp_preserved[0])) and then
          ((r mod 32) in c_hi) then begin
         regs.hi := regs.hi + [r mod 32];
         goto 10;
       end;
-      if ((r mod 32) in regs.hi) and
-         ((r mod 32) in bv_word_t(conv^.fp_preserved[0])) and
+      if ((r mod 32) in regs.hi) and then
+         ((r mod 32) in bv_word_t(conv^.fp_preserved[0])) and then
          ((r1 mod 32) in c_hi) then begin
         regs.hi := regs.hi + [r1 mod 32];
         goto 10;
@@ -4027,11 +4027,11 @@ begin
       if i^.opc <> ord(opc$move) then
         bug_check('RA_$COMBINE_WITH_SF -- defining instruction in not a MOVE%$');
       ok := false;
-      if (i^.opnds[1].h.kind = operand$ip_reg) and
-         (i^.opnds[1].h.count = 0) and not i^.h.sets_cc then begin
+      if (i^.opnds[1].h.kind = operand$ip_reg) and then
+         (i^.opnds[1].h.count = 0) and then not i^.h.sets_cc then begin
         src := ra_lts_ptr_t(i^.opnds[1].lts)^.lr;
         if src^.f2.physical_register then
-          if (src^.f2.physical_register_number = 1) or (src^.f2.physical_register_number = conv^.w20) then
+          if (src^.f2.physical_register_number = 1) or else (src^.f2.physical_register_number = conv^.w20) then
             ok := true;
       end;
       if not ok then
@@ -4119,8 +4119,8 @@ begin
       if not ((conv^.w18 & 31) in bv_word_t(conv^.ip76)) then
         avail.lo := avail.lo + [conv^.w18 & 31];
     sf := ra_lr_ptr_t(rtn^.l112);
-    if (chrom < nregs) or rtn^.f226.save_rpc or
-       rtn^.f226.no_return_block or ((conv^.w14 & 31) in w_ip) then begin
+    if (chrom < nregs) or else rtn^.f226.save_rpc or else
+       rtn^.f226.no_return_block or else ((conv^.w14 & 31) in w_ip) then begin
       sf^.f2.physical_register_number := ra_ip_zero;
       rtn^.f226.save_rpc := true;
       rtn^.f226.needs_frame := true;
@@ -4132,7 +4132,7 @@ begin
     avail.lo := avail.lo + bit;
     used.lo := used.lo + bit;
     needed := ra_$extra_registers_needed(chrom, avail, used, ra_save_ip);
-    if lir_main_da4 or rtn^.f226.contains_call or
+    if lir_main_da4 or else rtn^.f226.contains_call or else
        ((ord(ra_bytes_ptr_t(rtn^.node)^[378]) & 16) <> 0) then
       rtn^.f226.needs_frame := true
     else if ra_save_bytes + ra_save_ip + ra_rtn_ptr_t(rtn)^.frame_size > 24 then
@@ -4315,7 +4315,7 @@ begin
         if victim = nil then
           victim := other
         else if other^.f2.physical_register then
-          if (rrp$spare_1 in other^.rrp) and
+          if (rrp$spare_1 in other^.rrp) and then
              not (rrp$spare_1 in victim^.rrp) then
             victim := other
           else begin
@@ -4467,7 +4467,7 @@ begin
         dmp_$reg_set(ra_pref_ptr_t(lr)^.hi, ra_pref_ptr_t(lr)^.lo);
       end;
     end;
-    if can_open and (c_hi + c_lo = []) then begin
+    if can_open and then (c_hi + c_lo = []) then begin
       can_open := ra_$try_opening_another_register(rtn, allowed);
       c_hi := allowed.hi - lr^.avoid_hi;
       c_lo := allowed.lo - lr^.avoid_lo;
@@ -4684,16 +4684,16 @@ begin
       c_lo := t_lo;
     end;
     for r := start to 31 do
-      if ((r mod 32) in c_lo) and ((r mod 32) in used_lo) then
+      if ((r mod 32) in c_lo) and then ((r mod 32) in used_lo) then
         goto 21;
     for r := 32 to 63 do
-      if ((r mod 32) in c_hi) and ((r mod 32) in used_hi) then
+      if ((r mod 32) in c_hi) and then ((r mod 32) in used_hi) then
         goto 21;
     for r := 0 to 31 do
-      if ((r mod 32) in c_lo) and ((r mod 32) in used_lo) then
+      if ((r mod 32) in c_lo) and then ((r mod 32) in used_lo) then
         goto 21;
     for r := 32 to 63 do
-      if ((r mod 32) in c_hi) and ((r mod 32) in used_hi) then
+      if ((r mod 32) in c_hi) and then ((r mod 32) in used_hi) then
         goto 21;
     for r := start to 31 do
       if r in c_lo then
@@ -4766,7 +4766,7 @@ begin
         h^.avoid_lo := h^.avoid_lo + b_lo;
       end;
       if verbose then
-        if (other^.avoid_hi <> o_hi) or (other^.avoid_lo <> o_lo) then begin
+        if (other^.avoid_hi <> o_hi) or else (other^.avoid_lo <> o_lo) then begin
           vfmt_$write('  %3ZWD new conflicts: %$', other^.num);
           dmp_$reg_set(other^.avoid_hi, other^.avoid_lo);
         end;
@@ -4857,10 +4857,10 @@ begin
         rtn^.written_fp[0] := rtn^.written_fp[0] ! integer32(clob^.fp_hi);
         rtn^.written_fp[1] := rtn^.written_fp[1] ! integer32(clob^.fp_lo);
       end;
-      if attr^.b6_0 and
+      if attr^.b6_0 and then
          (i^.opnds[1].h.kind in [operand$ip_reg ..
-              operand$fp_reg_pair_physical]) and
-         (i^.opnds[1].h.count = 0) and not i^.h.sets_cc and
+              operand$fp_reg_pair_physical]) and then
+         (i^.opnds[1].h.count = 0) and then not i^.h.sets_cc and then
          not i^.h.fp_ccs then
         if ra_lts_ptr_t(i^.opnds[1].lts)^.lr^.f2.physical_register_number =
            ra_lts_ptr_t(i^.opnds[2].lts)^.lr^.f2.physical_register_number then
@@ -4908,7 +4908,7 @@ begin
   return;
   while lr <> nil do begin
     if lr^.id <> 0 then
-      if not lr^.f2.physical_register and not (rrp$life_mark in lr^.rrp) and
+      if not lr^.f2.physical_register and then not (rrp$life_mark in lr^.rrp) and then
          not lr^.f2.spilled then
         if lr^.cost.r < 1.0e-4 then begin
           lr^.f2.spilled := true;
@@ -4932,8 +4932,8 @@ begin
   if ra_rtn_ptr_t(rtn)^.frame_size > 24 then
     rtn^.f226.needs_frame := true;
   ap := ra_lr_ptr_t(rtn^.ap_lr);
-  if ap^.f2.spilled and rtn^.f226.needs_frame and
-     not rtn^.f226.no_return_block and (rrp$read in ap^.rrp) then
+  if ap^.f2.spilled and then rtn^.f226.needs_frame and then
+     not rtn^.f226.no_return_block and then (rrp$read in ap^.rrp) then
     rtn^.return_instr^.opnds[3].h.kind := operand$none;
   ra_$spill_zero_cost_lrs := true;
 end;
@@ -5083,7 +5083,7 @@ begin
         goto 10;
       end;
       rtn^.lrs := lr_ptr_t(ra_lrs);
-      if lir_main_da4 or (pass > 7) then
+      if lir_main_da4 or else (pass > 7) then
         mode := 2
       else if pass > 5 then
         mode := 1
@@ -5093,8 +5093,8 @@ begin
       if ra_rtn_ptr_t(rtn)^.frame_size > 24 then
         rtn^.f226.needs_frame := true;
       ap := ra_lr_ptr_t(rtn^.ap_lr);
-      if ap^.f2.spilled and rtn^.f226.needs_frame and
-         not rtn^.f226.no_return_block and (rrp$read in ap^.rrp) then
+      if ap^.f2.spilled and then rtn^.f226.needs_frame and then
+         not rtn^.f226.no_return_block and then (rrp$read in ap^.rrp) then
         rtn^.return_instr^.opnds[3].h.kind := operand$none;
       pass := pass + 1;
       goto 10;

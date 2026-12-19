@@ -95,15 +95,15 @@ var
 begin
   lr := rtn^.lrs;
   while lr <> nil do begin
-    if not lr^.f2.physical_register and ((lr^.rrp * [rrp$fp_reg, rrp$ip_reg]) = []) then begin
+    if not lr^.f2.physical_register and then ((lr^.rrp * [rrp$fp_reg, rrp$ip_reg]) = []) then begin
       lts := lr^.ltss;
       while lts <> nil do begin
         op := lts^.refs;
         if op <> nil then
-          if op^.h.write and (op^.h.num <> 1) then begin
+          if op^.h.write and then (op^.h.num <> 1) then begin
             prev := opnd_ptr_t(integer32(op) - 12);
             if prev^.h.kind = op^.h.kind then
-              if prev^.h.read and (prev^.lts^.lr = lr) then begin
+              if prev^.h.read and then (prev^.lts^.lr = lr) then begin
                 lr^.rrp := lr^.rrp + [rrp$modify, rrp$intend_to_modify];
                 prev^.h.intend_to_modify := true;
                 prev^.lts^.rrp := prev^.lts^.rrp + [rrp$intend_to_modify];
@@ -398,7 +398,7 @@ var
   ra: lts_ptr_t;
   rb: lts_ptr_t;
 begin
-  if (c1 = nil) or (c2 = nil) then
+  if (c1 = nil) or else (c2 = nil) then
     return;
   p := c1;
   if rrp$fp_reg_odd_only in c1^.rrp then
@@ -412,11 +412,11 @@ begin
         k := 1;
         while k <= instr^.h.nopnds do begin
           if (instr^.opnds[k].h.kind = operand$fp_reg_pair)
-             and instr^.opnds[k].h.fp_reg_even_only then begin
+             and then instr^.opnds[k].h.fp_reg_even_only then begin
             while j < instr^.h.nopnds do begin
               j := j + 1;
               if (instr^.opnds[j].h.kind = operand$fp_reg_pair)
-                 and instr^.opnds[j].h.fp_reg_odd_only then begin
+                 and then instr^.opnds[j].h.fp_reg_odd_only then begin
                 if addr(instr^.opnds[k]) <> ref then
                   goto 10;
                 ra := life_$equivalence_class_parent(p);
@@ -485,7 +485,7 @@ begin
     end;
   other := lts_ptr_t(root^.mark);
   if other <> nil then begin
-    if (lr^.ltss = nil) and (mate^.ltss = nil) then begin
+    if (lr^.ltss = nil) and then (mate^.ltss = nil) then begin
       lr^.mate := mate;
       mate^.mate := lr;
       nlr := lr;
@@ -504,7 +504,7 @@ begin
           r := lts_ptr_t(r^.lr);
         end;
       if not (rrp$unique_value in lr^.rrp)
-         or not (rrp$unique_value in mate^.rrp) then begin
+         or else not (rrp$unique_value in mate^.rrp) then begin
         lr^.memory_home := nil;
         mate^.memory_home := nil;
       end;
@@ -573,7 +573,7 @@ begin
     lts^.next := nil;
     nlr^.w56 := nlr^.w56 + 1;
     lts^.f2.num := nlr^.w56 & 255;
-    if (mate <> nil) and (nlr^.mate = nil) then begin
+    if (mate <> nil) and then (nlr^.mate = nil) then begin
       op := lts^.refs;
       while op <> nil do begin
         opnd_bytes_ptr_t(op)^.rrp := opnd_bytes_ptr_t(op)^.rrp & 16#FC;
@@ -633,8 +633,8 @@ begin
       exit;
     if rrp$life_mark in lr^.rrp then
       lr^.rrp := lr^.rrp - [rrp$life_mark]
-    else if not lr^.f2.physical_register and (lr <> rtn^.db_lr)
-            and (lr <> lr_ptr_t(rtn^.l112)) and (lr <> rtn^.memory_lr) then begin
+    else if not lr^.f2.physical_register and then (lr <> rtn^.db_lr)
+            and then (lr <> lr_ptr_t(rtn^.l112)) and then (lr <> rtn^.memory_lr) then begin
       m := lr^.mate;
       if m <> nil then begin
         lr^.mate := nil;
@@ -683,7 +683,7 @@ begin
                    + (lts^.rrp * [rrp$fp_reg_even_only, rrp$fp_reg_odd_only]);
         lts := lts^.next;
       end;
-    if lr^.f2.physical_register or lr^.f2.b3_4 then
+    if lr^.f2.physical_register or else lr^.f2.b3_4 then
       bv_$make_live_range_complex(rtn, lr);
     lr := lr^.next;
   end;

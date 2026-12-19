@@ -310,8 +310,8 @@ var
       for i := 1 to suf_len do begin
         diff := ord(s[slen - suf_len + i]) - ord(suf[i]);
         if diff <> 0 then
-          if not ((suf[i] <= 'z') and (diff = -32) and (suf[i] >= 'a')) then
-            if (suf[i] > 'Z') or (diff <> 32) or (suf[i] < 'A') then
+          if not ((suf[i] <= 'z') and then (diff = -32) and then (suf[i] >= 'a')) then
+            if (suf[i] > 'Z') or else (diff <> 32) or else (suf[i] < 'A') then
               return;
       end;
       match_suffix := true;
@@ -461,7 +461,7 @@ var
   begin
     st.all := 0;
     if 0 in cargs_$options.outputs then begin
-      if cargs_$options.usrch and (cargs_$options.l_name.length = 0) then
+      if cargs_$options.usrch and then (cargs_$options.l_name.length = 0) then
       begin
         strl_$copy(cargs_$options.b_name.body, cargs_$options.b_name.length,
                    name, name_len, cargs_$options.b_name.length);
@@ -565,14 +565,14 @@ begin
   leaf_len := 0;
   build_name(cargs_$source_name, suffix, suffix_len, false, had_suffix);
   name_$strip_leaf_lc(name, name_len, 255, dir_len, leaf, leaf_len, st);
-  if cargs_$options.usrch and (dir_len > 0) then begin
+  if cargs_$options.usrch and then (dir_len > 0) then begin
     append_string(usrch_dir.body, name, dir_len);
     usrch_dir.length := dir_len;
   end;
   if not (iosub_$source_open in iosub_$state) then
     open_source_file(had_suffix);
   if not (iosub_$listing_open in iosub_$state) then
-    if (0 in cargs_$options.outputs) or (cargs_$options.es <> 0) then
+    if (0 in cargs_$options.outputs) or else (cargs_$options.es <> 0) then
       open_listing_file;
   if 1 in cargs_$options.outputs then
     open_binary_file;
@@ -676,7 +676,7 @@ var
   st: status_$t;
   len: integer32;
 begin
-  if (iosub_$object_open in iosub_$state) and (severity <= 2) then begin
+  if (iosub_$object_open in iosub_$state) and then (severity <= 2) then begin
     obj_$close(obj_chan, st);
     if st.all <> 0 then begin
       len := 11;
@@ -685,8 +685,8 @@ begin
     end;
   end;
   iosub_$state := iosub_$state - [iosub_$object_open];
-  if close_listing and (iosub_$listing_open in iosub_$state) then begin
-    if (streams[listing_stream].sid <> 1) and
+  if close_listing and then (iosub_$listing_open in iosub_$state) then begin
+    if (streams[listing_stream].sid <> 1) and then
        (streams[listing_stream].sid <> 2) then begin
       ios_$truncate(streams[listing_stream].sid, st);
       if st.all <> 0 then begin
@@ -699,7 +699,7 @@ begin
     end;
     iosub_$state := iosub_$state - [iosub_$listing_open];
   end;
-  if close_source and (iosub_$source_open in iosub_$state) then begin
+  if close_source and then (iosub_$source_open in iosub_$state) then begin
     ios_$close(streams[source_stream].sid, st);
     if st.all <> 0 then
       stream_error(st, streams[source_stream].sid);
@@ -734,7 +734,7 @@ begin
     obj_$close(obj_chan, st);
   iosub_$state := iosub_$state - [iosub_$object_open];
   if iosub_$listing_open in iosub_$state then
-    if (streams[listing_stream].sid <> 1) and
+    if (streams[listing_stream].sid <> 1) and then
        (streams[listing_stream].sid <> 2) then begin
       ios_$truncate(streams[listing_stream].sid, st);
       ios_$close(streams[listing_stream].sid, st);
@@ -762,8 +762,8 @@ var
   n: integer32;
   st: status_$t;
 begin
-  if ((stream = library_stream) and iosub_$generating_library) or
-     ((iosub_$listing_open in iosub_$state) and
+  if ((stream = library_stream) and iosub_$generating_library) or else
+     ((iosub_$listing_open in iosub_$state) and then
       (stream = listing_stream)) then begin
     n := len;
     if n > 513 then
@@ -787,8 +787,8 @@ var
   n: integer32;
   st: status_$t;
 begin
-  if ((stream = library_stream) and iosub_$generating_library) or
-     ((iosub_$listing_open in iosub_$state) and
+  if ((stream = library_stream) and iosub_$generating_library) or else
+     ((iosub_$listing_open in iosub_$state) and then
       (stream = listing_stream)) then begin
     n := len;
     if n > 513 then
@@ -841,8 +841,8 @@ var
   st: status_$t;
 begin
   with streams[stream] do
-    if (stream <> listing_stream) or
-       ((sid <> 2) and (iosub_$listing_open in iosub_$state) and
+    if (stream <> listing_stream) or else
+       ((sid <> 2) and then (iosub_$listing_open in iosub_$state) and then
         (sid <> 1)) then begin
       key := ios_$inq_short_key(sid, ios_$current, st);
       if st.all <> 0 then
@@ -860,8 +860,8 @@ var
   st: status_$t;
 begin
   with streams[stream] do
-    if (stream <> listing_stream) or
-       ((sid <> 2) and (iosub_$listing_open in iosub_$state) and
+    if (stream <> listing_stream) or else
+       ((sid <> 2) and then (iosub_$listing_open in iosub_$state) and then
         (sid <> 1)) then begin
       ios_$seek_short_key(sid, key, st);
       if st.all <> 0 then
@@ -1019,15 +1019,15 @@ begin
     sid := ios_$open(name, len, [], st);
   if st.all = 0 then begin
     ios_$inq_path_name_lc(sid, ios_$leaf_name, 256, leaf, leaf_len, st);
-    if (leaf_len = 1) and (leaf[1] = '.') then
+    if (leaf_len = 1) and then (leaf[1] = '.') then
       open_include_file := false
     else
       open_include_file := true;
   end
-  else if (st.all = ios_$no_rights) or
-          (st.all = ios_$insufficient_rights) or
-          (st.all = ios_$object_not_found) or
-          (st.all = ios_$name_not_found) or
+  else if (st.all = ios_$no_rights) or else
+          (st.all = ios_$insufficient_rights) or else
+          (st.all = ios_$object_not_found) or else
+          (st.all = ios_$name_not_found) or else
           (st.all = ios_$dir_not_found) then
     open_include_file := false
   else begin

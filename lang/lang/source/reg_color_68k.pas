@@ -370,7 +370,7 @@ var
       available := [0..7, 24..26]
     else if 2 in r^.flags then
       available := [8..12, 27..29]
-    else if (4 in r^.flags) and il_180^.blk_atts.need_fp_fcw and
+    else if (4 in r^.flags) and then il_180^.blk_atts.need_fp_fcw and then
             not cargs_$options.frnd then
       available := [16..23, 30..31]
     else
@@ -412,7 +412,7 @@ var
       st := opt_4009c[s];
       if st^.hdr.stmt_eliminated then
         next;
-      if (r^.node = nil) or (r^.node^.kind <> cse_parent_ob) then
+      if (r^.node = nil) or else (r^.node^.kind <> cse_parent_ob) then
         if not test_stmt(r, s * 2) then
           next;
       free := all * st^.regs;
@@ -526,7 +526,7 @@ var
       lo := 8;
       hi := 12;
     end
-    else if (4 in r^.flags) and not cargs_$options.frnd then begin
+    else if (4 in r^.flags) and then not cargs_$options.frnd then begin
       lo := 16;
       hi := 23;
     end
@@ -611,8 +611,8 @@ begin
   for i := 1 to n do begin
 10:
     x := addr(r^[i]);
-    if (x^.reg = 31) and not (0 in x^.flags) and not (6 in x^.flags) and
-       (x^.priority <> 0) and (x^.avail <> []) then begin
+    if (x^.reg = 31) and then not (0 in x^.flags) and then not (6 in x^.flags) and then
+       (x^.priority <> 0) and then (x^.avail <> []) then begin
       if x^.degree <> 0 then begin
         common := x^.avail;
         walkconflicts(computecommonregs, x^);
@@ -621,7 +621,7 @@ begin
         x^.prefer := x^.prefer + a;
         walkconflicts(setcommonregs, x^);
       end;
-      while (x^.reg = 31) and (x^.degree <> 0) and (x^.avail <> []) do begin
+      while (x^.reg = 31) and then (x^.degree <> 0) and then (x^.avail <> []) do begin
         best := i;
         cf := addr(x^.conflict);
         while cf <> nil do begin
@@ -640,7 +640,7 @@ begin
           paint(y, col);
         end
         else begin
-          if (2 in y^.flags) and (il_180^.blk_atts.call <> call_ftn) then
+          if (2 in y^.flags) and then (il_180^.blk_atts.call <> call_ftn) then
             y^.flags := y^.flags + [3]
           else
             y^.flags := y^.flags + [0];

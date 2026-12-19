@@ -91,14 +91,14 @@ begin
   end;
   case op of
     arith_$add:
-      if (a >= 0) and (b >= 0) then begin
+      if (a >= 0) and then (b >= 0) then begin
         if a + b < 0 then
           arith := max_integer32
         else
           arith := a + b;
       end
-      else if (a < 0) and (b < 0) then begin
-        if (a = min_integer32) or (b = min_integer32) then
+      else if (a < 0) and then (b < 0) then begin
+        if (a = min_integer32) or else (b = min_integer32) then
           arith := min_integer32
         else if (-a) + (-b) < 0 then
           arith := min_integer32
@@ -128,12 +128,12 @@ begin
         product.low := -product.low;
       end;
       if product.high < 0 then begin
-        if (product.high = -1) and (product.low < 0) then
+        if (product.high = -1) and then (product.low < 0) then
           arith := product.low
         else
           arith := min_integer32;
       end
-      else if (product.high = 0) and (product.low >= 0) then
+      else if (product.high = 0) and then (product.low >= 0) then
         arith := product.low
       else
         arith := max_integer32;

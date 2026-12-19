@@ -162,7 +162,7 @@ var
   b: 0..31;
 begin
   b := 24;
-  while (n > 0) and (b <= 30) do begin
+  while (n > 0) and then (b <= 30) do begin
     if b in s then
       if not (b in regs) then begin
         regs := regs + [b];
@@ -191,11 +191,11 @@ begin
   f := 0;
   if s <> [] then
     for b := 24 to 30 do
-      if (b in s) and (b in [27..29]) then
+      if (b in s) and then (b in [27..29]) then
         a := a + 1
-      else if (b in s) and (b in [24..26]) then
+      else if (b in s) and then (b in [24..26]) then
         d := d + 1
-      else if (b in s) and (b in [30]) then
+      else if (b in s) and then (b in [30]) then
         f := f + 1;
 end;
 
@@ -268,7 +268,7 @@ begin
   end
   else if n = opt_abnormal_routine then
     registers_consumed_by_fortran_symbol := [0..17]
-  else if ((ord(n^.xc[44]) & 8) <> 0) or ((ord(n^.xc[44]) & 4) <> 0) or
+  else if ((ord(n^.xc[44]) & 8) <> 0) or else ((ord(n^.xc[44]) & 4) <> 0) or else
           cargs_$options.xrs then
     registers_consumed_by_fortran_symbol := [0, 1, 8, 9, 16, 17]
   else
@@ -296,7 +296,7 @@ begin
     ok := (n^.kind = function_blk) or (n^.kind = procedure_blk);
   if not ok then
     bug_check('reg_save\registers_consumed_by_routine_block -- not a procedure_blk or function_blk%$');
-  if (n^.blk_atts.bat = extern_bat) and (ord(n^.xc[294]) = 254) and
+  if (n^.blk_atts.bat = extern_bat) and then (ord(n^.xc[294]) = 254) and then
      not cargs_$options.xrs then
     registers_consumed_by_routine_block := [0..23]
   else if n^.blk_atts.nosave_regs then
@@ -324,7 +324,7 @@ begin
     ok := (n^.kind = func__type) or (n^.kind = proc__type);
   if not ok then
     bug_check('reg_save\registers_consumed_by_routine_type -- not a proc__type or func__type%$');
-  if not cargs_$options.xrs or ((ord(n^.xc[78]) & 1) <> 0) then
+  if not cargs_$options.xrs or else ((ord(n^.xc[78]) & 1) <> 0) then
     registers_consumed_by_routine_type := [0..23]
   else if (ord(n^.xc[79]) & 16#20) <> 0 then
     registers_consumed_by_routine_type := [0..17]
@@ -344,7 +344,7 @@ function registers_consumed_by_pf_call(
 var
   t: il_$node_ptr_t;
 begin
-  if (n = nil) or (n^.kind <> pf_call) then
+  if (n = nil) or else (n^.kind <> pf_call) then
     bug_check('reg_save\registers_consumed_by_pf_call -- not a pf_call%$');
   if not cargs_$options.xrs then begin
     registers_consumed_by_pf_call := [0..23];
@@ -370,11 +370,11 @@ end;
 function registers_consumed_by_cc_call(
     n: il_$node_ptr_t): reg_save_$regs_t; options(val_param); internal;
 begin
-  if (n = nil) or (n^.kind <> cc_call) then
+  if (n = nil) or else (n^.kind <> cc_call) then
     bug_check('reg_save\registers_consumed_by_cc_call -- not a cc_call%$');
   if n^.xp[4] <> nil then
     if (n^.xp[4]^.kind = function_blk)
-        or (n^.xp[4]^.kind = procedure_blk) then begin
+        or else (n^.xp[4]^.kind = procedure_blk) then begin
       registers_consumed_by_cc_call := registers_consumed_by_object(n^.xp[4]);
       return;
     end;
@@ -462,7 +462,7 @@ begin
       if cg_tree_$is_decomposable_const_mul(n) then
         r := [24..28];
       if cargs_$options.cpu * [2, 3] = [] then
-        if (t^.desc.w6 <> rlen_word) or (t^.desc.w8 <> rlen_word) then
+        if (t^.desc.w6 <> rlen_word) or else (t^.desc.w8 <> rlen_word) then
           r := r + [0, 8];
     end;
     expon_top:
@@ -491,7 +491,7 @@ begin
       r := [24, 25];
       if t^.count > 2 then
         if not ((t^.opnd[2]^.kind in [blogical_ob..char_ob, char16_ob,
-                                      binteger_ob]) and
+                                      binteger_ob]) and then
                 (t^.opnd[3]^.kind in [blogical_ob..char_ob, char16_ob,
                                       binteger_ob])) then
           r := [24..26];
@@ -527,13 +527,13 @@ begin
         r := [24, 27];
     end;
     value_top: begin
-      if (t^.desc.rlen = rlen_r8) or (t^.desc.rlen = rlen_r4) then
+      if (t^.desc.rlen = rlen_r8) or else (t^.desc.rlen = rlen_r4) then
         if cargs_$options.cpu * [2, 4, 8, 9, 10] <> [] then
           r := [30]
         else
           r := reg_save_$killed_by_routine(18);
       if assert_is_tree_node(t^.opnd[1]) then begin
-        if (t^.desc.rlen = rlen_byte) or (t^.desc.rlen = rlen_long) or
+        if (t^.desc.rlen = rlen_byte) or else (t^.desc.rlen = rlen_long) or else
            (t^.desc.rlen = rlen_word) then
           r := r + [24]
         else if ((t^.desc.rlen = rlen_r8) or (t^.desc.rlen = rlen_r4)) and
@@ -541,9 +541,9 @@ begin
           r := r + [27]
         else if t^.desc.rlen = rlen_addr then
           r := r + [27]
-        else if (t^.desc.rlen = rlen_r8) or (t^.desc.rlen = rlen_r4) then
-          if (cg_tree_ptr_t(t^.opnd[1])^.desc.rlen = rlen_byte) or
-             (cg_tree_ptr_t(t^.opnd[1])^.desc.rlen = rlen_long) or
+        else if (t^.desc.rlen = rlen_r8) or else (t^.desc.rlen = rlen_r4) then
+          if (cg_tree_ptr_t(t^.opnd[1])^.desc.rlen = rlen_byte) or else
+             (cg_tree_ptr_t(t^.opnd[1])^.desc.rlen = rlen_long) or else
              (cg_tree_ptr_t(t^.opnd[1])^.desc.rlen = rlen_word) then
             r := r + [27];
       end
@@ -587,8 +587,8 @@ begin
       if not (7 in cargs_$options.flags_286) or
          cg_call_$is_proc_var_call(t^.opnd[1]) then
         r := r + [8];
-      if (t^.opnd[1]^.kind = procedure_blk) or (t^.opnd[1]^.kind = entry_blk)
-          or
+      if (t^.opnd[1]^.kind = procedure_blk) or else (t^.opnd[1]^.kind = entry_blk)
+          or else
          (t^.opnd[1]^.kind = function_blk) then
         if t^.opnd[1]^.blk_atts.pass_display then
           r := r + [9];
@@ -629,7 +629,7 @@ begin
     f_math_top:
       if cg_tree_$needs_lib_support(n, rtn) then begin
         r := reg_save_$killed_by_routine(rtn);
-        if (t^.desc.w6 = math_nint) and (t^.desc.rlen <= rlen_long) then
+        if (t^.desc.w6 = math_nint) and then (t^.desc.rlen <= rlen_long) then
           r := r + [0];
         if 10 in cargs_$options.cpu then
           if t^.desc.w6 in [math_atan2, math_max..math_aimag] then
@@ -680,11 +680,11 @@ var
   rem: integer32;
   r: reg_save_$regs_t;
 begin
-  if (s = nil) or (s^.kind <> assign_node) or (s^.asg_op <> agg_aop) then
+  if (s = nil) or else (s^.kind <> assign_node) or else (s^.asg_op <> agg_aop) then
     bug_check('reg_save\registers_consumed_by_agg_aop -- not an agg_aop assign%$');
   unit := 4;
   if s^.asg_flags.chars then
-    if unaligned(s^.asg_rhs) or unaligned(s^.asg_lhs) then
+    if unaligned(s^.asg_rhs) or else unaligned(s^.asg_lhs) then
       unit := 1;
   if s^.asg_rlen = rlen_cs then
     size := s^.asg_size - s^.asg_w56
@@ -692,7 +692,7 @@ begin
     size := s^.asg_size;
   rem := size mod unit;
   n := size div unit - 1;
-  if (n < 0) or ((n = 1) and (rem = 0)) or ((n = 0) and (rem <= 2)) then begin
+  if (n < 0) or else ((n = 1) and then (rem = 0)) or else ((n = 0) and then (rem <= 2)) then begin
     r := [];
     if not (s^.asg_rhs^.kind in [blogical_ob..complex_ob,
                                  char_string_ob..char32_string_ob, char16_ob,
@@ -700,7 +700,7 @@ begin
                                  binteger_ob]) then
       r := [24, 27];
     if (s^.asg_lhs^.kind <> fortran_symbol)
-        and (s^.asg_lhs^.kind <> var_name) then
+        and then (s^.asg_lhs^.kind <> var_name) then
       r := r + [25, 28];
   end
   else if s^.asg_rhs^.kind in [blogical_ob..complex_ob,
@@ -713,7 +713,7 @@ begin
     if not cg_asn_$inline_move_is_best(n + 1, unit) then
       r := [24, 27, 28];
   end;
-  if (s^.asg_rlen = rlen_cs) and (s^.asg_w56 <> 0) then
+  if (s^.asg_rlen = rlen_cs) and then (s^.asg_w56 <> 0) then
     r := r + [24, 25, 27, 28];
   registers_consumed_by_agg_aop := r;
 end;
@@ -740,7 +740,7 @@ function registers_consumed_by_assign_operator(
 var
   r: reg_save_$regs_t;
 begin
-  if (s = nil) or (s^.kind <> assign_node) then
+  if (s = nil) or else (s^.kind <> assign_node) then
     bug_check('reg_save\registers_consumed_by_assign_operator -- not an assign node%$');
   r := [];
   case s^.asg_op of

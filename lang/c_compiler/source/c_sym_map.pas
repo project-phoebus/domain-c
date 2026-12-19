@@ -693,7 +693,7 @@ begin
             if sym^.var_vat = vat_ext then
               print_10('extern', 6)
             else begin
-              if (sym^.var_vat = vat_xstat) or
+              if (sym^.var_vat = vat_xstat) or else
                  (sym^.var_vat = vat_xextdef) then
                 off := blk^.xp[48]^.xl[5]
               else if sym^.var_vat = vat_xdynm then
@@ -709,7 +709,7 @@ begin
               end;
               prthex(line, off, 6);
               prtcatc(line, '/');
-              if (sym^.var_vat = vat_dynm) or
+              if (sym^.var_vat = vat_dynm) or else
                  (sym^.var_vat = vat_xdynm) then
                 prtcatc(line, 'S')
               else if sym^.var_vat = vat_param then

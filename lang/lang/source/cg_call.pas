@@ -84,9 +84,9 @@ var
 function cg_call_$is_a_nint(
     n: il_$node_ptr_t): boolean; options(val_param); internal;
 begin
-  cg_call_$is_a_nint := ((n^.kind = gen_tree_node) or (n^.kind = tree_node))
-      and
-      (cg_tree_ptr_t(n)^.op = f_math_top) and (cg_tree_ptr_t(n)^.desc.w6 = 11);
+  cg_call_$is_a_nint := ((n^.kind = gen_tree_node) or else (n^.kind = tree_node))
+      and then
+      (cg_tree_ptr_t(n)^.op = f_math_top) and then (cg_tree_ptr_t(n)^.desc.w6 = 11);
 end;
 
 { cg_call_$is_proc_var_call - the designator n is called through a
@@ -127,9 +127,9 @@ end;
 function get_atts(
     n: il_$node_ptr_t): integer32; options(val_param); internal;
 begin
-  if (n^.kind = function_blk) or (n^.kind = procedure_blk) then
+  if (n^.kind = function_blk) or else (n^.kind = procedure_blk) then
     get_atts := rshft(n^.xl2[93], 11)
-  else if (n^.kind = func__type) or (n^.kind = proc__type) then
+  else if (n^.kind = func__type) or else (n^.kind = proc__type) then
     get_atts := rshft(n^.xl[19] & 16#FFFFF8, 3)
   else if n^.kind = pf_call then
     get_atts := get_atts(n^.xp[5])
@@ -183,8 +183,8 @@ begin
       v := d.base;
       if v^.kind = fortran_symbol then
         d.size := delay_378[runbackend_18[ord(v^.xc[10]) & 15]]
-      else if (v^.kind = tree_node) or (v^.kind = cmp_tree_node)
-          or (v^.kind = gen_tree_node) then
+      else if (v^.kind = tree_node) or else (v^.kind = cmp_tree_node)
+          or else (v^.kind = gen_tree_node) then
         d.size := delay_378[v^.tr_rlen];
     end;
   end
@@ -364,8 +364,8 @@ var
         anyconst(arg^.xl[2], w, op1);
         emit(0, w, push, op1, 0);
       end
-      else if (arg^.kind = tree_node) and ((cg_tree_ptr_t(arg)^.op = addr_top) or
-          (cg_tree_ptr_t(arg)^.op = nop_top)) and (arg^.xw[8] = 1) then begin
+      else if (arg^.kind = tree_node) and then ((cg_tree_ptr_t(arg)^.op = addr_top) or else
+          (cg_tree_ptr_t(arg)^.op = nop_top)) and then (arg^.xw[8] = 1) then begin
         tree_walk(cg_tree_ptr_t(arg)^.opnd[1]);
         if cg_fp_count <> 0 then
           purge_fp;
@@ -374,7 +374,7 @@ var
           if cg_addr_$addr_of_cse(cg_tree_ptr_t(arg)^.opnd[1]) then begin
             cg_addr_$load_addr_of_cse(arg, op1);
             w24 := w;
-            if (op1.f1 = 1) and (op1.f2 in [8..15]) then
+            if (op1.f1 = 1) and then (op1.f2 in [8..15]) then
               emit(0, w24, push, op1, 0)
             else
               emit(23, w24, op1, cg_null_ads, 0);
@@ -435,10 +435,10 @@ var
         release(areg);
         get_temp_register(arg, 5, op1);
         d := areg.y + size;
-        if (3 in cargs_$options.cpu) or
-            (((areg.f1 = 4) or (areg.f1 = 6)) and (d < 128) and
-             (d >= -128)) or
-            ((areg.f1 = 2) and (d < 32768) and (d >= -32768)) then begin
+        if (3 in cargs_$options.cpu) or else
+            (((areg.f1 = 4) or else (areg.f1 = 6)) and then (d < 128) and then
+             (d >= -128)) or else
+            ((areg.f1 = 2) and then (d < 32768) and then (d >= -32768)) then begin
           areg.y := d;
           emit(22, 1, op1, areg, 0);
         end
@@ -527,14 +527,14 @@ begin
   address_reg(15, push);
   push.f1 := 9;
   procvar := cg_call_$is_proc_var_call(callee);
-  if (callee^.kind = disp_node) or (callee^.kind = ptr_node) then
+  if (callee^.kind = disp_node) or else (callee^.kind = ptr_node) then
     desig := callee^.xp[7]
   else if callee^.kind = pf_call then begin
     desig := callee^.xp[5];
     callee := callee^.xp[4];
   end;
-  if at_backend_506 and (n <> nil) then
-    if (n^.kind = tree_node) and (ord(n^.xc[7]) >= 128) then begin
+  if at_backend_506 and then (n <> nil) then
+    if (n^.kind = tree_node) and then (ord(n^.xc[7]) >= 128) then begin
       address_reg(15, op1);
       address(smcontk(integer_ob, 2), 0, op2);
       emit(2, 4, op1, op2, 0);
@@ -560,19 +560,19 @@ begin
       else
         nparams := last - first + 1;
     end
-    else if (desig^.kind = function_blk) or (desig^.kind = procedure_blk) then
+    else if (desig^.kind = function_blk) or else (desig^.kind = procedure_blk) then
       params := desig^.xp[3]
-    else if (desig^.kind = func__type) or (desig^.kind = proc__type) then
+    else if (desig^.kind = func__type) or else (desig^.kind = proc__type) then
       params := desig^.xp[1];
     pass_len := false;
     if il_180^.blk_atts.call = call_ftn then
-      if pass_char_len_diff(desig) and not lib then
-        if (n^.xw[13] <> 0) and (n^.tr_rlen = rlen_cs) then
+      if pass_char_len_diff(desig) and then not lib then
+        if (n^.xw[13] <> 0) and then (n^.tr_rlen = rlen_cs) then
           pass_len := true;
 
     for i := last downto first do begin
       if pass_len then begin
-        if (last - n^.xw[13] + 1 < i) or (i = first) then
+        if (last - n^.xw[13] + 1 < i) or else (i = first) then
           arg := cg_tree_ptr_t(n)^.opnd[i]
         else if i = first + 1 then
           arg := cg_tree_ptr_t(n)^.opnd[last - n^.xw[13] + 1]
@@ -591,9 +591,9 @@ begin
 
       { The argument's class. }
       b := false;
-      if (i = first + 1) and pass_len then
+      if (i = first + 1) and then pass_len then
         cls := 2
-      else if (il_180^.blk_atts.call = call_ftn) and not lib and
+      else if (il_180^.blk_atts.call = call_ftn) and then not lib and then
           (last - n^.xw[13] + ord(pass_len) < i) then begin
         if pass_char_len_diff(desig) then
           cls := 2
@@ -631,8 +631,8 @@ begin
           blogical_ob, ubinteger_ob, binteger_ob, char_ob: cls := 7;
           slogical_ob, usinteger_ob, sinteger_ob: cls := 8;
           uinteger_ob, integer_ob: begin
-            if ((desig^.kind = procedure_blk) or (desig^.kind = entry_blk) or
-                (desig^.kind = function_blk)) and
+            if ((desig^.kind = procedure_blk) or else (desig^.kind = entry_blk) or else
+                (desig^.kind = function_blk)) and then
                 (desig^.blk_atts.call = call_c_std) then
               cls := 8
             else if cargs_$options.i_star_2 then
@@ -645,9 +645,9 @@ begin
 
       { The argument pushed. }
       done := false;
-      if not lib and (cls <> 6) then begin
-        if (arg^.kind = tree_node) and ((cg_tree_ptr_t(arg)^.op = addr_top) or
-            (cg_tree_ptr_t(arg)^.op = nop_top)) and (arg^.xw[8] = 1) and
+      if not lib and then (cls <> 6) then begin
+        if (arg^.kind = tree_node) and then ((cg_tree_ptr_t(arg)^.op = addr_top) or else
+            (cg_tree_ptr_t(arg)^.op = nop_top)) and then (arg^.xw[8] = 1) and then
             (cls < 6) then begin
           tree_walk(cg_tree_ptr_t(arg)^.opnd[1]);
           if cg_fp_count <> 0 then
@@ -712,8 +712,8 @@ begin
           else begin
             moved := false;
             if (arg^.kind = var_name)
-                and (var_$strength_reduction in arg^.vr_attr) and
-                (arg^.xp[14] = nil) and (cls >= 7) then begin
+                and then (var_$strength_reduction in arg^.vr_attr) and then
+                (arg^.xp[14] = nil) and then (cls >= 7) then begin
               w := call_link_ptr_t(arg^.xp[13]^.xp[2])^.p^.xw[26];
               if chk_assign(arg, w) <> 31 then begin
                 t := nil;
@@ -735,7 +735,7 @@ begin
               w := v^.tr_rlen;
               r := peek(arg, w);
               nint := false;
-              if (r <> 31) and (v^.kind = gen_tree_node) then begin
+              if (r <> 31) and then (v^.kind = gen_tree_node) then begin
                 nint := cg_call_$is_a_nint(v);
                 if not nint then
                   if cg_tree_ptr_t(v)^.op = extend_top then
@@ -752,7 +752,7 @@ begin
               else begin
                 address(arg, 0, op1);
                 regs := cg_addr_$operand_in_reg_any_rlen(arg);
-                if (arg^.kind = disp_node) and (regs <> 0) then
+                if (arg^.kind = disp_node) and then (regs <> 0) then
                   for r := 0 to 31 do
                     if (regs & lshft(1, r)) <> 0 then begin
                       if regs <> lshft(1, r) then
@@ -782,7 +782,7 @@ begin
   { The result's temporary. }
   result_temp := false;
   if n <> nil then
-    if (n^.tr_rlen >= rlen_r8) and (n^.tr_rlen <> rlen_cs) then begin
+    if (n^.tr_rlen >= rlen_r8) and then (n^.tr_rlen <> rlen_cs) then begin
       get_temp(n, false);
       n^.kind := gen_tree_node;
       address(n, 0, op1);
@@ -790,16 +790,16 @@ begin
       pushed := pushed + 4;
       result_temp := true;
     end;
-  if not cargs_$options.xrs or il_180^.blk_atts.nosave_regs then
+  if not cargs_$options.xrs or else il_180^.blk_atts.nosave_regs then
     keep := true;
-  if (callee^.kind = function_blk) or (callee^.kind = procedure_blk) then
+  if (callee^.kind = function_blk) or else (callee^.kind = procedure_blk) then
     if callee^.blk_atts.nosave_regs then
       keep := true;
   if n <> nil then begin
     v := cg_tree_ptr_t(n)^.opnd[1];
     if v^.kind = pf_call then begin
       t := v^.xp[5];
-      if (t^.kind = func__type) or (t^.kind = proc__type) then
+      if (t^.kind = func__type) or else (t^.kind = proc__type) then
         if (t^.xw[35] & 16#200) <> 0 then
           keep := true;
     end;
@@ -808,7 +808,7 @@ begin
     setobjcache(callee, 8);
   tree_walk(callee);
   for i := last downto first do
-    if (desig^.kind <> cc_call) or
+    if (desig^.kind <> cc_call) or else
         (cg_words_ptr_t(desig)^[10 + 2 * (i - first)] = 4) then
       if not copied then begin
         address_reg(14, op1);
@@ -820,7 +820,7 @@ begin
   address_reg(8, areg);
   called := false;
   if procvar then begin
-    if keep or not cargs_$options.xrs or il_180^.blk_atts.nosave_regs then
+    if keep or else not cargs_$options.xrs or else il_180^.blk_atts.nosave_regs then
         begin
       cg_addr_next_areg := 8;
       address(callee, 5, op1);
@@ -833,11 +833,11 @@ begin
     varargs_moveq_d0(n);
     areg.f1 := 2;
     emit(24, 5, areg, cg_null_ads, 0);
-    if cargs_$options.xrs and not keep then
+    if cargs_$options.xrs and then not keep then
       release(areg);
     called := true;
   end
-  else if (callee^.kind = procedure_blk) or (callee^.kind = entry_blk) or
+  else if (callee^.kind = procedure_blk) or else (callee^.kind = entry_blk) or else
       (callee^.kind = function_blk) then begin
     if callee^.blk_atts.bat = local_bat then
       if not cg_call_$att_in_any_entry(1, callee) then begin
@@ -847,7 +847,7 @@ begin
         end
         else if callee <> il_180 then begin
           t := il_180^.xp[48];
-          if (t^.xl[5] + t^.xl[6] - t^.xl[4] = 0) and
+          if (t^.xl[5] + t^.xl[6] - t^.xl[4] = 0) and then
               (7 in cargs_$options.flags_286) then
             callee^.blk_atts.save_db := true
           else
@@ -885,7 +885,7 @@ begin
         if il_180^.xp[48] = callee^.xp[48] then begin
           if cg_call_$att_in_any_entry(1, callee) then begin
             go := true;
-            if (il_180 = callee) or callee^.blk_atts.coded then
+            if (il_180 = callee) or else callee^.blk_atts.coded then
               go := cg_call_$att_in_any_entry(8, callee);
             if go then begin
               address_reg(13, op1);
@@ -897,7 +897,7 @@ begin
         end
         else begin
           go := true;
-          if (callee = il_180) or callee^.blk_atts.coded then begin
+          if (callee = il_180) or else callee^.blk_atts.coded then begin
             b := cg_call_$att_in_any_entry(8, callee);
             go := cg_call_$att_in_any_entry(1, callee) and b;
           end;
@@ -960,8 +960,8 @@ begin
   end;
 
   { The arguments popped. }
-  if (4 in cargs_$options.flags_286) and (n <> nil) then
-    if (n^.kind = tree_node) and (cg_pass = 1) then begin
+  if (4 in cargs_$options.flags_286) and then (n <> nil) then
+    if (n^.kind = tree_node) and then (cg_pass = 1) then begin
       if (pushed & 3) <> 0 then
         n^.xc[7] := chr(ord(n^.xc[7]) ! 16#80)
       else
@@ -989,24 +989,24 @@ begin
     end
     else if not lib then begin
       with cg_addr_regs[r] do begin
-        if (obj <> nil) and (obj <> il_178) then
+        if (obj <> nil) and then (obj <> il_178) then
           if cg_call_$obj_is_modifiable_by_param(obj) then begin
             alias_$alias_desc_with_size(obj, delay_378[size], d);
-            if (cg_addr_cache[r].obj <> nil) and
-                (cg_addr_cache[r].obj = obj) and
-                (cg_addr_cache[r].size = size) and
+            if (cg_addr_cache[r].obj <> nil) and then
+                (cg_addr_cache[r].obj = obj) and then
+                (cg_addr_cache[r].size = size) and then
                 cg_addr_cache[r].live then
               cg_call_$kill_any_param_alias(n, d,
                   cg_addr_cache[r].live, obj)
             else if alias_$related_call(d, n) then
               obj := nil;
           end;
-        if (obj2 <> nil) and (obj2 <> il_178) then
+        if (obj2 <> nil) and then (obj2 <> il_178) then
           if cg_call_$obj_is_modifiable_by_param(obj2) then begin
             alias_$alias_desc_with_size(obj2, delay_378[size], d);
-            if (cg_addr_cache[r].obj <> nil) and
-                (cg_addr_cache[r].obj = obj2) and
-                (cg_addr_cache[r].size = size) and
+            if (cg_addr_cache[r].obj <> nil) and then
+                (cg_addr_cache[r].obj = obj2) and then
+                (cg_addr_cache[r].size = size) and then
                 cg_addr_cache[r].live then
               cg_call_$kill_any_param_alias(n, d,
                   cg_addr_cache[r].live, obj2)
@@ -1015,7 +1015,7 @@ begin
           end;
       end;
       with cg_addr_cache[r] do
-        if (obj <> nil) and live then
+        if (obj <> nil) and then live then
           if cg_call_$obj_is_modifiable_by_param(obj) then begin
             alias_$alias_desc_with_size(obj, delay_378[size], d);
             cg_call_$kill_any_param_alias(n, d, live, dummy);
@@ -1027,11 +1027,11 @@ begin
     cg_tree_ptr_t(n)^.opnd[1] := saved;
     w := n^.tr_rlen;
     if w <= 6 then
-      if (w = 5) and (cg_tree_ptr_t(n)^.opnd[1]^.kind = cc_call) then begin
+      if (w = 5) and then (cg_tree_ptr_t(n)^.opnd[1]^.kind = cc_call) then begin
         t := cg_tree_ptr_t(n)^.opnd[1]^.xp[4];
         if t^.kind = ptr_node then begin
           v := t^.xp[6];
-          while (v^.kind = ptr_node) or (v^.kind = disp_node) do
+          while (v^.kind = ptr_node) or else (v^.kind = disp_node) do
             v := v^.xp[6];
           if v^.kind = cc_func_returning_type then begin
             if (v^.xw[3] & 16#200) = 0 then begin
@@ -1045,7 +1045,7 @@ begin
             setresult(0, n, n^.tr_rlen);
         end
         else if (t^.kind = function_blk)
-            or (t^.kind = procedure_blk) then begin
+            or else (t^.kind = procedure_blk) then begin
           if not t^.blk_atts.a0_ptr_ret then begin
             setresult(0, n, w);
             cg_addr_regs[0].size := n^.tr_rlen;
@@ -1059,7 +1059,7 @@ begin
       else begin
         atts := get_atts(cg_tree_ptr_t(n)^.opnd[1]);
         if n^.tr_rlen = rlen_addr then begin
-          if ((atts & 16#200) <> 0) or ((atts & 16#80) = 0) then
+          if ((atts & 16#200) <> 0) or else ((atts & 16#80) = 0) then
             setresult(8, n, 5)
           else
             setresult(0, n, 4);

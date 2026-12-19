@@ -250,7 +250,7 @@ procedure advance_listing_to_line(
     line: integer);
 begin
   if line <> spos_$null_position then
-    while (token_kind <> ctk_eof) and (lex_line <> line) do begin
+    while (token_kind <> ctk_eof) and then (lex_line <> line) do begin
       get;
       if error_listing_0c then
         print_error(lex_line);
@@ -282,7 +282,7 @@ var
 begin
   if cargs_$options.es = 1 then begin
     spos_$decode_source_position(position, region, line);
-    if force or (last_es_line + 1 <> line) then begin
+    if force or else (last_es_line + 1 <> line) then begin
       s.length := 0;
       prtcats(s, '# ', 2);
       prtint(s, line, 5, false);
@@ -584,7 +584,7 @@ var
       next_line: integer32;
     begin
       line_sem := false;
-      if not ((6 in cargs_$options.flags_286) or cargs_$options.usrch) then begin
+      if not ((6 in cargs_$options.flags_286) or else cargs_$options.usrch) then begin
         skip_line := true;
         return;
       end;
@@ -617,7 +617,7 @@ var
           return;
         end;
         name := lex_token;
-        if not first and (name <> line_file_tok) then begin
+        if not first and then (name <> line_file_tok) then begin
           line_file_tok := name;
           changed := true;
         end;
@@ -683,7 +683,7 @@ var
         lex_depth := lex_depth - 1;
       end;
       if not push then begin
-        if spos_$is_main_source_file(spos_$region) and (name <> nil) then begin
+        if spos_$is_main_source_file(spos_$region) and then (name <> nil) then begin
           if first then begin
             open_file_to_get_info(name, full_path, dtm);
             spos_$change_file(name, name, full_path, dtm, nil, n);
@@ -713,7 +713,7 @@ var
 
     procedure eject_sem;
     begin
-      if (nolist_depth = 0) and (cargs_$options.es = 0) then
+      if (nolist_depth = 0) and then (cargs_$options.es = 0) then
         ejctln;
     end;
 
@@ -1016,7 +1016,7 @@ var
       if ok then
         if token_kind in [77..87, 101, 200] then begin
           n := lex_token^.int_value;
-          if (n >= 0) and (n <= 31) then
+          if (n >= 0) and then (n <= 31) then
             uobj_hp_standard := uobj_hp_standard ! lshft(1, n)
           else
             ok := false;
@@ -1360,16 +1360,16 @@ var
         last := n - 1
       else
         last := n;
-      if (kind <> 4) and (cargs_$options.es <> 0) and (kind <> 3) then begin
+      if (kind <> 4) and then (cargs_$options.es <> 0) and then (kind <> 3) then begin
         i := lex_pos;
-        while (lex_text.body[i] = ' ') or (lex_text.body[i] = chr(9)) do
+        while (lex_text.body[i] = ' ') or else (lex_text.body[i] = chr(9)) do
           i := i + 1;
         if lex_text.body[i] <> '#' then begin
           put_es_line(lex_line, false);
           write_ln(1, addr(lex_text.body[9]), last);
         end;
       end;
-      if (kind <> 6) and (kind <> 2) and (kind <> 1) and (nolist_depth = 0) and
+      if (kind <> 6) and then (kind <> 2) and then (kind <> 1) and then (nolist_depth = 0) and then
          cargs_$options.exp then begin
         if lex_macro_expanded then begin
           for i := 1 to 8 do
@@ -1384,7 +1384,7 @@ var
         if pp_constant <> 0 then
           cr_$if_is_on;
       end
-      else if (kind = 0) or (kind = 6) or (kind = 4) then
+      else if (kind = 0) or else (kind = 6) or else (kind = 4) then
         return
       else if kind = 1 then
         error_text(lex_line, lex_text.body[9], n)
@@ -1428,7 +1428,7 @@ var
     start_line := lex_line;
     repeat
       for i := lex_pos to lex_text.length do
-        if (lex_text.body[i] = delim) and (i < lex_text.length) and
+        if (lex_text.body[i] = delim) and then (i < lex_text.length) and then
            (lex_text.body[i + 1] = '/') then begin
           lex_pos := i + 2;
           return;
@@ -1469,7 +1469,7 @@ var
         get_character;
       end;
       lex_pos := lex_pos - 1;
-      if cargs_$options.xansi and (v > 255) then
+      if cargs_$options.xansi and then (v > 255) then
         error1(288, lex_line, smcontk(integer_ob, v));
       get_backslash_char := chr(v);
     end
@@ -1494,7 +1494,7 @@ var
               done := true;
             end;
           until done;
-          if cargs_$options.xansi and (v > 255) then
+          if cargs_$options.xansi and then (v > 255) then
             error1(288, lex_line, smcontk(integer_ob, v));
           get_backslash_char := chr(v);
         end;
@@ -1533,13 +1533,13 @@ var
     repeat
       get_character;
       c := ch;
-      if (c = delim) or (n > 4094) then
+      if (c = delim) or else (n > 4094) then
         exit;
       if c = chr(10) then begin
         error0(3, lex_line);
         exit;
       end;
-      if not in_include_directive and (c = '\') then begin
+      if not in_include_directive and then (c = '\') then begin
         get_character;
         c := ch;
         if c = chr(10) then
@@ -1631,7 +1631,7 @@ var
       end;
       n := n + 1;
       v := lshft(v, 8) ! ord(ch);
-      if (n = 1) and (v >= 128) then
+      if (n = 1) and then (v >= 128) then
         v := v ! (-256);
       get_character;
       if ch = '''' then
@@ -1806,10 +1806,10 @@ var
             exit;
           if d > 9 then
             exit;
-          if (base = 8) and ((d = 8) or (d = 9)) then
+          if (base = 8) and then ((d = 8) or else (d = 9)) then
             error0(177, lex_line);
         end;
-        if save and (ndigits < 64) then begin
+        if save and then (ndigits < 64) then begin
           ndigits := ndigits + 1;
           fp_digits[ndigits] := ch;
         end;
@@ -1826,7 +1826,7 @@ var
       base := 8;
       while ch = '0' do
         get_character;
-      if (ch = 'X') or (ch = 'x') then begin
+      if (ch = 'X') or else (ch = 'x') then begin
         base := 16;
         get_character;
       end;
@@ -1835,7 +1835,7 @@ var
       value := 0
     else
       value := get_integer(base, true);
-    if (ch = 'e') or (ch = '.') or (ch = 'E') then begin
+    if (ch = 'e') or else (ch = '.') or else (ch = 'E') then begin
       exp := 0;
       hex := false;
       if base = 16 then
@@ -1851,7 +1851,7 @@ var
           get_character;
         end;
       end;
-      if (ch = 'E') or (ch = 'e') then begin
+      if (ch = 'E') or else (ch = 'e') then begin
         get_character;
         if ch = '+' then begin
           get_character;
@@ -1865,11 +1865,11 @@ var
           exp := exp + get_integer(10, false);
       end;
       single := false;
-      if (ch = 'F') or (ch = 'f') then begin
+      if (ch = 'F') or else (ch = 'f') then begin
         get_character;
         single := true;
       end
-      else if (ch = 'L') or (ch = 'l') then
+      else if (ch = 'L') or else (ch = 'l') then
         get_character;
       if hex then
         overflow := true
@@ -1892,25 +1892,25 @@ var
     end
     else begin
       kind := integer_ob;
-      if (ch = 'L') or (ch = 'l') then begin
+      if (ch = 'L') or else (ch = 'l') then begin
         get_character;
         kind := linteger_ob;
-        if (ch = 'U') or (ch = 'u') then begin
+        if (ch = 'U') or else (ch = 'u') then begin
           get_character;
           kind := ulinteger_ob;
         end;
       end
-      else if (ch = 'U') or (ch = 'u') then begin
+      else if (ch = 'U') or else (ch = 'u') then begin
         get_character;
         kind := ulinteger_ob;
-        if (ch = 'L') or (ch = 'l') then begin
+        if (ch = 'L') or else (ch = 'l') then begin
           get_character;
           kind := ulinteger_ob;
         end;
       end;
       if value > 32767 then
         kind := linteger_ob;
-      if cargs_$options.xansi and (value < 0) then
+      if cargs_$options.xansi and then (value < 0) then
         kind := ulinteger_ob;
       lex_token := smcontk(kind, value);
     end;
@@ -1929,7 +1929,7 @@ var
     check_op_asn := true;
     get_character;
     if not cargs_$options.xansi then
-      while (ch = chr(9)) or (ch = chr(10)) or (ch = ' ') or (ch = chr(12)) do
+      while (ch = chr(9)) or else (ch = chr(10)) or else (ch = ' ') or else (ch = chr(12)) do
         get_character;
     if ch <> '=' then begin
       lex_pos := lex_pos - 1;
@@ -1954,7 +1954,7 @@ begin { get }
     end;
     repeat
       for tok_start := lex_pos to lex_text.length do
-        if (lex_text.body[tok_start] <> ' ') and (lex_text.body[tok_start] <> chr(9)) and
+        if (lex_text.body[tok_start] <> ' ') and then (lex_text.body[tok_start] <> chr(9)) and then
            (lex_text.body[tok_start] <> chr(12)) then
           goto 1;
       if pp_get_line then
@@ -1972,7 +1972,7 @@ begin { get }
       get_identifier;
       goto 2;
     end;
-    if (ch >= '0') and (ch <= '9') then begin
+    if (ch >= '0') and then (ch <= '9') then begin
       get_number;
       goto 2;
     end;
@@ -1988,7 +1988,7 @@ begin { get }
         end
         else begin
           lex_pos := lex_pos - 1;
-          if (ch >= '0') and (ch <= '9') then begin
+          if (ch >= '0') and then (ch <= '9') then begin
             ch := '.';
             get_number;
           end
@@ -2193,10 +2193,10 @@ begin { get }
         end
         else begin
           get;
-          if (token_kind = ctk_identifier) and
+          if (token_kind = ctk_identifier) and then
              (lex_token = idntk(id_ob, 'attribute', 9)) then
             lex_token := addr(kw_attribute)
-          else if (token_kind = ctk_identifier) and
+          else if (token_kind = ctk_identifier) and then
                   (lex_token = idntk(id_ob, 'options', 7)) then
             lex_token := addr(kw_options)
           else begin
@@ -2219,7 +2219,7 @@ begin { get }
 99:
   token_kind := ord(lex_token^.kind);
   if token_kind = ctk_eof then begin
-    if (quote_state = 1) or (quote_state = 2) then
+    if (quote_state = 1) or else (quote_state = 2) then
       error0(3, lex_line)
     else if quote_state = 3 then
       error0(1, lex_line);
@@ -2364,7 +2364,7 @@ begin
       len := len + 1;
       line[len] := chr(10);
     end;
-    if (nolist_depth = 0) and (cargs_$options.es = 0) then begin
+    if (nolist_depth = 0) and then (cargs_$options.es = 0) then begin
       lex_macro_expanded := false;
       m := len;
       dst := addr(lex_listing_line.text);
@@ -2439,7 +2439,7 @@ var
 begin
   c := chr(0);
   discard(ios_$locate(cur_stream, [ios_$preview_opt], p, 1, status));
-  if (status.all = ios_$buffer_too_small) or (status.all = 0) then
+  if (status.all = ios_$buffer_too_small) or else (status.all = 0) then
     c := p^
   else if status.all <> ios_$end_of_file then
     error_exit(status, '', 0);

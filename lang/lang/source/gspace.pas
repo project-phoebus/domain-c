@@ -104,7 +104,7 @@ begin
     align := 0;
   if (next_free & align) <> 0 then
     next_free := (~align & next_free) + align + 1;
-  if (head = nil) or
+  if (head = nil) or else
      (next_free + n > integer32(head) + head^.size) then begin
     size := n + 16;
     if size < 16#1FFC0 then
@@ -173,7 +173,7 @@ var
   q: gspace_long_ptr_t;
 begin
   if head <> nil then begin
-    while (integer32(mark) < integer32(head)) or
+    while (integer32(mark) < integer32(head)) or else
           (integer32(head) + head^.size <= integer32(mark)) do begin
       c := head;
       head := c^.next;

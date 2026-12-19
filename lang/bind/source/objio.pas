@@ -326,7 +326,7 @@ begin
     free_count := 0;
   if free_head^.free_next = free_tail then
     free_tail^.free_prev := free_head
-  else if (m^.free_next <> nil) and (m^.free_prev <> nil) then
+  else if (m^.free_next <> nil) and then (m^.free_prev <> nil) then
     with m^ do begin
       free_next^.free_prev := free_prev;
       free_prev^.free_next := free_next;
@@ -425,22 +425,22 @@ begin
   if uid <> uid_$nil then begin
     file_$attributes(uid, attr, status);
     status.fail := false;
-    if (status.all <> status_$ok) and
+    if (status.all <> status_$ok) and then
        (status.all <> name_$file_not_directory) then
       return;
   end
   else
     attr.type_uid := unstruct_$uid;
-  if (attr.type_uid = coff_$uid) or (attr.type_uid = object_file_$uid) or
+  if (attr.type_uid = coff_$uid) or else (attr.type_uid = object_file_$uid) or else
      (attr.type_uid = cmpexe_$uid) then
     return;
   if attr.type_uid = unstruct_$uid then begin
     strid := ios_$open(name, name_len, [], status);
     if status.all <> status_$ok then return;
     n := ios_$get(strid, [ios_$no_rec_bndry_opt], magic, 2, status);
-    if (status.all <> status_$ok) or (n <> 2) then
+    if (status.all <> status_$ok) or else (n <> 2) then
       status.fail := true
-    else if (magic <> coff_$magic) and (magic <> coff_$magic_a88k) then begin
+    else if (magic <> coff_$magic) and then (magic <> coff_$magic_a88k) then begin
       ios_$close(strid, status);
       status.all := obj_$not_an_object;
       return;
@@ -526,7 +526,7 @@ begin
   end;
   coff := file_va; obj := univ_ptr(integer32(file_va) + objio_aegis_hdr_size);
 
-  if (coff^.f_magic = coff_$magic) or (coff^.f_magic = coff_$magic_a88k)
+  if (coff^.f_magic = coff_$magic) or else (coff^.f_magic = coff_$magic_a88k)
   then begin
     name_off := 0;
     name := '????????????????????????????????';
@@ -590,7 +590,7 @@ begin
       goto done;
     end;
     if not ((obj^.kind in [obj_$kind_module, obj_$kind_bkpts,
-                           obj_$kind_absolute]) and
+                           obj_$kind_absolute]) and then
             ((obj^.version = 3) or (obj^.version = 2))) then begin
       failed := true;
       goto done;
@@ -746,7 +746,7 @@ begin
                        window_size - c^.skip, conc, access, write, mapped,
                        status);
 
-    if (status.all = ms_$in_use) and not write and
+    if (status.all = ms_$in_use) and then not write and then
        (c^.mode = objio_write) then begin
       conc := ms_$conc_mode_t(2);
       access := ms_$wr;
@@ -755,18 +755,18 @@ begin
                          mapped, status);
     end;
 
-    if not write and (file_off = 0) then begin
+    if not write and then (file_off = 0) then begin
       base := va;
       base := univ_ptr(integer32(base) - c^.skip);
     end;
     in_use := true;
     refs := 1;
     free_next := nil; free_prev := nil;
-    if (want = 0) or (want = mapped) then
+    if (want = 0) or else (want = mapped) then
       va_len := mapped
     else if status.all = status_$ok then
       status.all := obj_$outside_file;
-    if (va = nil) or (status.all <> status_$ok) then begin
+    if (va = nil) or else (status.all <> status_$ok) then begin
       in_use := false;
       refs := 0;
       if status.all = ms_$no_space then
@@ -846,12 +846,12 @@ begin
     end;
     status.all := status_$ok;
 
-    if (maps = nil) or (offset + len > maps^.va_len + maps^.file_off) or
+    if (maps = nil) or else (offset + len > maps^.va_len + maps^.file_off) or else
        (offset < maps^.file_off) then begin
       m := maps;
-      while searching and (m <> nil) do
+      while searching and then (m <> nil) do
         with m^ do
-          if (offset + len <= file_off + va_len) and (offset >= file_off)
+          if (offset + len <= file_off + va_len) and then (offset >= file_off)
           then
             searching := false
           else
@@ -1336,7 +1336,7 @@ begin
       if status.all <> status_$ok then begin
         { A .bak of the name already: delete it first. }
         status.fail := false;
-        if (status.all <> name_$already_exists) and
+        if (status.all <> name_$already_exists) and then
            (status.all <> ios_$already_exists) then
           goto restore;
         s2 := ios_$open(bak, bak_len, [ios_$write_opt], status);
@@ -1473,7 +1473,7 @@ begin
     obj_len := len;
 
     next_read := next_read + 1;
-    if (next_read > objio_max_chans) and
+    if (next_read > objio_max_chans) and then
        ((next_read - 1) mod objio_max_chans + 1 = 1) then
       next_read := next_read + objio_max_write;
     return;
@@ -1550,7 +1550,7 @@ begin
     ios_$close(strid, status);
 
     next_read := next_read + 1;
-    if (next_read > objio_max_chans) and
+    if (next_read > objio_max_chans) and then
        ((next_read - 1) mod objio_max_chans + 1 = 1) then
       next_read := next_read + objio_max_write;
     return;
@@ -1595,7 +1595,7 @@ begin
   with p^ do begin
     if mode = objio_closed then return;
 
-    if (temp_chan <> 0) and (temp_chan = chan) then begin
+    if (temp_chan <> 0) and then (temp_chan = chan) then begin
       temp_chan := 0;
       st.all := status_$ok;
       old_strid := strid;
@@ -1692,14 +1692,14 @@ begin
 
   m := p^.maps;
   while m^.next_map <> nil do begin
-    if (linteger(ptr) >= linteger(m^.va)) and
+    if (linteger(ptr) >= linteger(m^.va)) and then
        (integer32(m^.va) + m^.va_len - 1 >= integer32(ptr)) then
       exit;
     m := m^.next_map;
   end;
   with m^ do begin
     refs := refs - 1;
-    if (refs = 0) and (free_next = nil) then begin
+    if (refs = 0) and then (free_next = nil) then begin
       obj_$add_free(m, status);
       refs := 0;
     end;
@@ -1734,7 +1734,7 @@ begin
     p := get_p;
   if status.all <> status_$ok then return;
   with p^ do begin
-    if (len > objio_put_max) or (offset > obj_len) then begin
+    if (len > objio_put_max) or else (offset > obj_len) then begin
       status.all := obj_$outside_file;
       return;
     end;
@@ -1744,12 +1744,12 @@ begin
     else
       n := len;
 
-    if (maps = nil) or (n + offset > maps^.va_len + maps^.file_off) or
+    if (maps = nil) or else (n + offset > maps^.va_len + maps^.file_off) or else
        (offset < maps^.file_off) then begin
       m := maps;
-      while searching and (m <> nil) do
+      while searching and then (m <> nil) do
         with m^ do
-          if (n + offset <= file_off + va_len) and (offset >= file_off)
+          if (n + offset <= file_off + va_len) and then (offset >= file_off)
           then
             searching := false
           else

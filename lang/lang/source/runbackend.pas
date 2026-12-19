@@ -239,8 +239,8 @@ begin
       otherwise
         ;
     end;
-    if (n^.kind = program_blk) or (n^.kind = function_blk)
-        or (n^.kind = procedure_blk) then
+    if (n^.kind = program_blk) or else (n^.kind = function_blk)
+        or else (n^.kind = procedure_blk) then
       b := n
     else if n^.kind = entry_blk then
       b := n^.xp[37]
@@ -557,7 +557,7 @@ begin
     il_180^.xw[136] := il_180^.xw[136] + 1;
   case n^.kind of
     tree_node, gen_tree_node, cmp_tree_node: begin
-      if (n^.tr_op = func_call_top) or (n^.tr_op = call_top) then
+      if (n^.tr_op = func_call_top) or else (n^.tr_op = call_top) then
         first := 2
       else
         first := 1;
@@ -673,7 +673,7 @@ begin
             build_call_graph_walk_il(cur_stmt);
             s := s^.xp[2];
           until (s = nil) or else ((s^.kind = blk_end_node)
-                                   and (s^.xp[12] = b));
+                                   and then (s^.xp[12] = b));
           il_180 := saved_block;
           ref_stmt := saved_ref_stmt;
           cur_stmt := saved_stmt;
@@ -697,8 +697,8 @@ begin
   while b <> nil do begin
     b^.blk_atts.visited_depth_first := false;
     b^.xw[132] := 0;
-    if (b^.kind = program_blk) or (b^.kind = function_blk)
-        or (b^.kind = procedure_blk) then
+    if (b^.kind = program_blk) or else (b^.kind = function_blk)
+        or else (b^.kind = procedure_blk) then
       if rb_level_ptr_t(b)^.level = 0 then
         if ord(b^.xc[371]) < 128 then
           b^.blk_atts.visible := true;
@@ -725,8 +725,8 @@ function assert_is_inlineable_utility_routine_in_include_file(
 begin
   if b = nil then
     assert_is_inlineable_utility_routine_in_include_file := false
-  else if ((b^.kind = program_blk) or (b^.kind = function_blk)
-           or (b^.kind = procedure_blk)) and
+  else if ((b^.kind = program_blk) or else (b^.kind = function_blk)
+           or else (b^.kind = procedure_blk)) and then
           b^.blk_atts.inline then
     assert_is_inlineable_utility_routine_in_include_file :=
         not spos_$line_is_in_main_source_file(b^.xw[150])
@@ -758,8 +758,8 @@ begin
   b := il_184;
   while b <> nil do begin
     if not (((b^.kind = function_blk) or (b^.kind = procedure_blk)
-             or (b^.kind = program_blk)) and
-            (b^.xw[132] <= 0) and (not b^.blk_atts.visible)) then
+             or (b^.kind = program_blk)) and then
+            (b^.xw[132] <= 0) and then (not b^.blk_atts.visible)) then
       b := b^.xp[1]
     else begin
       if b^.xw[150] <> 0 then
@@ -774,7 +774,7 @@ begin
         n := n^.xp[1];
       until (n = nil) or else
             (rb_level_ptr_t(n)^.level < rb_level_ptr_t(b)^.level) or
-            ((rb_level_ptr_t(n)^.level = rb_level_ptr_t(b)^.level) and
+            ((rb_level_ptr_t(n)^.level = rb_level_ptr_t(b)^.level) and then
              (n^.kind <> entry_blk));
       first := b^.xp[25];
       prev_stmt := first^.xp[1];
@@ -803,7 +803,7 @@ function assert_is_useless_disp(
 begin
   if d = nil then
     assert_is_useless_disp := false
-  else if (d^.kind = disp_node) and (d^.xl[8] = 0) then begin
+  else if (d^.kind = disp_node) and then (d^.xl[8] = 0) then begin
     if (d^.xl[1] & 16#19001F) <> 0 then
       assert_is_useless_disp := d^.xp[6]^.kind in [blogical_ob..complex_ob,
           char_string_ob, char32_string_ob, char16_ob, set_con_ob,
@@ -1041,7 +1041,7 @@ begin
     repeat
       n := n + 1;
       last := last^.xp[2];
-    until (last^.kind = blk_end_node) and (last^.xp[12] = b);
+    until (last^.kind = blk_end_node) and then (last^.xp[12] = b);
     runbackend_16 := n;
     saved_next := last^.xp[2];
     last^.xp[2] := nil;
@@ -1052,15 +1052,15 @@ begin
     repeat
       normalize_il(s, flag);
       s := s^.xp[2];
-    until (s = nil) or else ((s^.kind = blk_end_node) and (s^.xp[12] = b));
+    until (s = nil) or else ((s^.kind = blk_end_node) and then (s^.xp[12] = b));
     il_utils_$set_uc_walk_spine(b^.xp[25], b);
     g_opt;
     perfstop(6);
     if lex_errors <> 0 then
       at_backend_506 := false;
-    if not (b^.blk_atts.inlined and (not b^.blk_atts.visible) and
-            (b^.xw[132] = 0) and ((b^.kind = function_blk)
-                                  or (b^.kind = procedure_blk))) then
+    if not (b^.blk_atts.inlined and then (not b^.blk_atts.visible) and then
+            (b^.xw[132] = 0) and then ((b^.kind = function_blk)
+                                  or else (b^.kind = procedure_blk))) then
       if cargs_$options.tree = 0 then begin
         if (cargs_$debug_switches['X'] & 7) <> 0 then
           codegen
@@ -1075,7 +1075,7 @@ begin
                 b^.xp[74]^.idnt_name, b^.xp[74]^.idnt_len);
             if cargs_$debug_switches['X'] < 0 then
               errlog_$traceback(ios_$errout, [errlog_$fault_tb], 30);
-            if (status.all <> 16#7F000000) and (status.all <> 16#7F000001) then
+            if (status.all <> 16#7F000000) and then (status.all <> 16#7F000001) then
               pfm_$signal(status);
             pfm_$enable;
             backend_failed := true;
@@ -1085,7 +1085,7 @@ begin
           b^.blk_atts.coded := true;
           b := b^.xp[1];
         until (b = nil) or else ((b^.kind <> inner_blk)
-                                 and (b^.kind <> entry_blk));
+                                 and then (b^.kind <> entry_blk));
       end;
     last^.xp[2] := saved_next;
   end;
@@ -1189,7 +1189,7 @@ var
 begin
   f := blk^.xp[3];
   for i := 1 to ord(blk^.xc[293]) do begin
-    if (f^.xw[22] = 0) and (f^.xp[12] <> nil) then
+    if (f^.xw[22] = 0) and then (f^.xp[12] <> nil) then
       v := f^.xp[12]
     else
       v := blk_fnd_name(f^.xp[2], false, false, c_blk_ptr_t(blk));
@@ -1280,7 +1280,7 @@ begin
       h^;
     fcw_seen := false;
     set_local_call_bits;
-    if (cargs_$options.cpu * [2, 4, 8, 9, 10] <> []) and fcw_seen then begin
+    if (cargs_$options.cpu * [2, 4, 8, 9, 10] <> []) and then fcw_seen then begin
       b := il_184;
       while b <> nil do begin
         if b^.kind = entry_blk then
@@ -1307,7 +1307,7 @@ begin
     s := first;
     while s <> nil do begin
       b := s^.xp[2]^.xp[12];
-      if (cargs_$options.tree <> 47) and (6 in cargs_$options.cpu) then begin
+      if (cargs_$options.tree <> 47) and then (6 in cargs_$options.cpu) then begin
         if not b^.blk_atts.visited_depth_first then
           optimize_and_code_depth_first(b);
       end

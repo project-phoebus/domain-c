@@ -198,9 +198,9 @@ function is_display_ptr(
 begin
   if n = nil then
     is_display_ptr := false
-  else if (n^.kind = var_name) and (23 in alias_bits_t(n^.xl[8])) then
+  else if (n^.kind = var_name) and then (23 in alias_bits_t(n^.xl[8])) then
     is_display_ptr := true
-  else if (n^.kind = fortran_symbol) and (23 in alias_bits_t(n^.xl[6])) then
+  else if (n^.kind = fortran_symbol) and then (23 in alias_bits_t(n^.xl[6])) then
     is_display_ptr := true
   else
     is_display_ptr := false;
@@ -245,8 +245,8 @@ var
   k: integer;
   t: alias_$desc_t;                     { -32 }
 begin
-  if ((p^.kind = gen_tree_node) or (p^.kind = tree_node)) and
-      ((p^.tr_op = sub_top) or (p^.tr_op = add_top)) and then
+  if ((p^.kind = gen_tree_node) or else (p^.kind = tree_node)) and
+      ((p^.tr_op = sub_top) or else (p^.tr_op = add_top)) and then
       (p^.xp[11]^.kind in [blogical_ob..char_ob, char16_ob,
                            binteger_ob]) then begin
     ok := get_alias_desc(p^.xp[10], d);
@@ -263,7 +263,7 @@ begin
     d.class := alias_ref_thru_param_ptr
   else if (d.base <> nil) and then
       ((d.base^.kind = reloc_absolute_addr_con)
-       or (d.base^.kind = addr_con)) then begin
+       or else (d.base^.kind = addr_con)) then begin
     if d.base^.kind = addr_con then begin
       k := ord(d.base^.xc[20]);
       d.disp := d.disp + d.base^.xl[3];
@@ -289,10 +289,10 @@ begin
     end;
   end
   else if (d.class = alias_never_invalidated) and (d.base <> nil) and then
-      ((d.base^.kind = db_register) or (d.base^.kind = sb_register)) then
+      ((d.base^.kind = db_register) or else (d.base^.kind = sb_register)) then
     deref := true
   else if is_display_ptr(d.base) and (sym <> nil) and then
-      ((sym^.kind = fortran_symbol) or (sym^.kind = var_name)) then begin
+      ((sym^.kind = fortran_symbol) or else (sym^.kind = var_name)) then begin
     ok := get_alias_desc(sym, d);
     d.uplevel := true;
   end
@@ -301,9 +301,9 @@ begin
     alias_ptr_node := ok;
     return;
   end;
-  if deref or (d.class in [alias_xdb_relative, alias_xsf_relative]) then begin
+  if deref or else (d.class in [alias_xdb_relative, alias_xsf_relative]) then begin
     if (sym <> nil) and then ((sym^.kind = fortran_symbol)
-                              or (sym^.kind = var_name)) then begin
+                              or else (sym^.kind = var_name)) then begin
       t := d;
       if get_alias_desc(sym, t) then begin
         d := t;
@@ -340,9 +340,9 @@ procedure check_the_ind(
 var
   t: alias_$desc_t;                     { -32 }
 begin
-  if (sym <> nil) and (d.levels >= 0) and (d.base <> nil) then
+  if (sym <> nil) and then (d.levels >= 0) and then (d.base <> nil) then
     if (d.class in [alias_common_block, alias_xdb_relative,
-        alias_xsf_relative]) or (d.base^.kind = db_register) or
+        alias_xsf_relative]) or else (d.base^.kind = db_register) or else
         (d.base^.kind = sb_register) then
       if alias_$get_alias_desc(sym, d.size, t) then
         if d.class = alias_common_block then
@@ -421,7 +421,7 @@ begin
     d.phase_34 := true;
   if (n^.kind in [tree_node, gen_tree_node, cmp_tree_node, dindex_node,
                   ptr_node, disp_node, cs_node, cc_call, pf_call, cse_use_ob,
-                  sym_disp_node]) and
+                  sym_disp_node]) and then
       (23 in alias_bits_t(n^.xl[1])) then begin
     get_alias_desc := get_alias_desc(n^.xp[10], d);
     return;
@@ -504,7 +504,7 @@ begin
         d.sym := top
       else
         d.base := top;
-      if (top <> n) and (d.class <> alias_common_block) then
+      if (top <> n) and then (d.class <> alias_common_block) then
         d.disp := d.disp + n^.xl[3] - top^.xl[3];
     end;
     ptr_node:
@@ -536,8 +536,8 @@ begin
         d.inexact := true;
         ok := false;
       end
-      else if (y^.kind = sb_register) or (y^.kind = ap_register)
-          or (y^.kind = db_register) or
+      else if (y^.kind = sb_register) or else (y^.kind = ap_register)
+          or else (y^.kind = db_register) or
           is_display_ptr(y) then begin
         ok := get_alias_desc(n^.xp[8], d);
         d.disp := d.disp + off;
@@ -560,8 +560,8 @@ begin
         ok := get_alias_desc(n^.xp[10], d);
         d.inexact := true;
       end
-      else if ((n^.tr_op = nop_top) or (n^.tr_op = align_top)
-               or (n^.tr_op = value_top)) and
+      else if ((n^.tr_op = nop_top) or else (n^.tr_op = align_top)
+               or else (n^.tr_op = value_top)) and then
           (n^.xw[19] > 0) then
         ok := get_alias_desc(n^.xp[10], d)
       else if n^.tr_op in [add_top..compare_top, unpack_top, func_call_top,
@@ -582,13 +582,13 @@ begin
       if (n^.xp[7] <> nil) and then (n^.xp[7]^.kind = param_name) and
           (n^.xp[7]^.xw[22] = 2) and
           (alias_bits_t(n^.xl[8]) * [0, 8, 12, 17] = []) and
-          (not (25 in alias_bits_t(n^.xl[8])) or
+          (not (25 in alias_bits_t(n^.xl[8])) or else
            (26 in alias_bits_t(n^.xl[8]))) then
         d.class := alias_never_invalidated
       else begin
         if 17 in alias_bits_t(n^.xl[8]) then begin
           x := n^.xp[13]^.xp[3];
-          if (x^.xp[17]^.kind = tree_node) and (x^.xw[26] = 5) then begin
+          if (x^.xp[17]^.kind = tree_node) and then (x^.xw[26] = 5) then begin
             t := d;
             if get_alias_desc(x^.xp[17], t) then begin
               d := t;
@@ -668,7 +668,7 @@ begin
   end;
   if (n^.kind in [tree_node, gen_tree_node, cmp_tree_node, dindex_node,
                   ptr_node, disp_node, cs_node, cc_call, pf_call, cse_use_ob,
-                  sym_disp_node]) and
+                  sym_disp_node]) and then
       (17 in alias_bits_t(n^.xl[1])) then begin
     d.class := alias_never_invalidated;
     d.levels := 0;
@@ -726,13 +726,13 @@ begin
       d.class := alias_random_pointer;
       if (d.base <> nil) and then
           ((d.base^.kind = db_register)
-           or (d.base^.kind = sb_register)) then begin
+           or else (d.base^.kind = sb_register)) then begin
         d.inexact := true;
         d.valid := false;
         build_alias_desc := false;
         return;
       end;
-      if not d.inexact and (d.base <> nil) then
+      if not d.inexact and then (d.base <> nil) then
         if il_utils_$is_strength_reduction_temp(d.base) then
           d.inexact := true;
     end;
@@ -765,14 +765,14 @@ begin
     v := d.sym
   else
     v := d.base;
-  if (v <> nil) and then ((v^.kind = fortran_symbol) or (v^.kind = var_name))
+  if (v <> nil) and then ((v^.kind = fortran_symbol) or else (v^.kind = var_name))
       and
       not d.inexact then begin
     if v^.kind = var_name then
       sz := v^.xl[9] div 8
     else if not (15 in alias_bits_t(v^.xl[2])) and
-        (((rshft(v^.xl[11], 28) = 3) and (v^.xl[8] = 0)) or
-         ((rshft(v^.xl[11], 28) = 1) and (v^.xl[10] <> 0))) then
+        (((rshft(v^.xl[11], 28) = 3) and (v^.xl[8] = 0)) or else
+         ((rshft(v^.xl[11], 28) = 1) and then (v^.xl[10] <> 0))) then
       sz := sz_fsym(v)
     else
       sz := 0;
@@ -891,15 +891,15 @@ begin
     rb := il_180
   else
     bug_check('\\alias_\formal_may_alias_actual -- unknown actual kind parameter%.');
-  if assert_is_fortran_external_routine_parameter(a.base) or
+  if assert_is_fortran_external_routine_parameter(a.base) or else
       assert_is_fortran_external_routine_parameter(b.base) then
     formal_may_alias_actual := true
   else if alias_blk_ptr_t(ra)^.level > alias_blk_ptr_t(rb)^.level then
-    formal_may_alias_actual := not ((b.class in [0, 4, 6, 8, 10]) and not b.f19_3)
+    formal_may_alias_actual := not ((b.class in [0, 4, 6, 8, 10]) and then not b.f19_3)
   else if b.class in [7..11, 15, 16] then
     formal_may_alias_actual := false
   else if b.class in [0, 4, 6, 8, 10] then
-    formal_may_alias_actual := b.f19_3 and not alias_blk_ptr_t(rb)^.b379_4
+    formal_may_alias_actual := b.f19_3 and then not alias_blk_ptr_t(rb)^.b379_4
   else
     formal_may_alias_actual := true;
 end;
@@ -935,14 +935,14 @@ var
   setting: integer;
 begin
   if not (a.valid and b.valid) then begin
-    if (a.valid and (a.class = alias_never_invalidated)) or
-        (b.valid and (b.class = alias_never_invalidated)) then
+    if (a.valid and (a.class = alias_never_invalidated)) or else
+        (b.valid and then (b.class = alias_never_invalidated)) then
       alias_$relationship := 0
     else
       alias_$relationship := 2;
     return;
   end;
-  if a.phase_34 and b.phase_34 then begin
+  if a.phase_34 and then b.phase_34 then begin
     alias_$relationship := 2;
     return;
   end;
@@ -963,20 +963,20 @@ begin
     x := addr(b);
     y := addr(a);
   end;
-  if x^.inexact or y^.inexact then
+  if x^.inexact or else y^.inexact then
     action := rel_inexact[x^.class, y^.class]
   else
     action := rel_exact[x^.class, y^.class];
   case action of
     0:
-      if (y^.base = nil) or (x^.base = y^.base) or (x^.base = nil) then
+      if (y^.base = nil) or else (x^.base = y^.base) or else (x^.base = nil) then
         alias_$relationship := 2
       else
         alias_$relationship := 0;
     1:
-      if (x^.base = nil) or (y^.base = nil) then
+      if (x^.base = nil) or else (y^.base = nil) then
         alias_$relationship := 2
-      else if (x^.base = y^.base) and (x^.disp + x^.size > y^.disp) then
+      else if (x^.base = y^.base) and then (x^.disp + x^.size > y^.disp) then
         alias_$relationship := 2
       else
         alias_$relationship := 0;
@@ -988,7 +988,7 @@ begin
         alias_$relationship := 0
       else if y^.sym = nil then
         alias_$relationship := 2
-      else if x^.inexact or y^.inexact then
+      else if x^.inexact or else y^.inexact then
         alias_$relationship := 1
       else begin
         if y^.sym^.kind = fortran_symbol then
@@ -1010,12 +1010,12 @@ begin
       end;
     end;
     3:
-      if (x^.base = nil) or (y^.base = nil) then
+      if (x^.base = nil) or else (y^.base = nil) then
         alias_$relationship := 2
       else if x^.base <> y^.base then
         alias_$relationship := 0
-      else if cargs_$options.b27e_3 or (x^.sym = y^.sym) or
-          (x^.sym = nil) or (y^.sym = nil) then
+      else if cargs_$options.b27e_3 or else (x^.sym = y^.sym) or else
+          (x^.sym = nil) or else (y^.sym = nil) then
         alias_$relationship := 2
       else
         alias_$relationship := 0;
@@ -1025,7 +1025,7 @@ begin
       else
         alias_$relationship := 0;
     5:
-      if (x^.base = nil) or (y^.base = nil) then
+      if (x^.base = nil) or else (y^.base = nil) then
         alias_$relationship := 2
       else if x^.base = y^.base then
         if x^.disp + x^.size > y^.disp then
@@ -1036,16 +1036,16 @@ begin
         setting := cargs_$options.x27d_0;
         if setting = 1 then
           alias_$relationship := 0
-        else if (setting = 2) or (x^.disp + x^.size > y^.disp) then
+        else if (setting = 2) or else (x^.disp + x^.size > y^.disp) then
           alias_$relationship := 2
         else
           alias_$relationship := 0;
       end;
     6: begin
       setting := cargs_$options.x27d_0;
-      if (setting = 2) or (x^.base = nil) or (y^.base = nil) then
+      if (setting = 2) or else (x^.base = nil) or else (y^.base = nil) then
         alias_$relationship := 2
-      else if (x^.base = y^.base) or (setting = 0) then
+      else if (x^.base = y^.base) or else (setting = 0) then
         alias_$relationship := 1
       else
         alias_$relationship := 0;
@@ -1053,7 +1053,7 @@ begin
     7:
       alias_$relationship := 2;
     8:
-      if x^.uplevel or y^.uplevel then
+      if x^.uplevel or else y^.uplevel then
         alias_$relationship := 2
       else
         alias_$relationship := 0;
@@ -1192,8 +1192,8 @@ begin
   end;
   alias_$related_call := true;
   f := n^.xp[10];
-  if not (d.class in [7..11, 15, 16]) and (f^.kind <> lib_dsc) then
-    if not (d.class in [3..11, 14..16]) or (il_180^.kind <> program_blk) then
+  if not (d.class in [7..11, 15, 16]) and then (f^.kind <> lib_dsc) then
+    if not (d.class in [3..11, 14..16]) or else (il_180^.kind <> program_blk) then
       return;
   while f^.kind = pf_call do
     f := f^.xp[5];
@@ -1205,9 +1205,9 @@ begin
       if alias_blk_ptr_t(f)^.level >= 0 then begin
         v := d.base;
         if v^.kind = var_name then begin
-          if (8 in alias_bits_t(v^.xl[8])) or
+          if (8 in alias_bits_t(v^.xl[8])) or else
               ((d.class in [3..11, 14..16])
-               and (il_180^.kind <> program_blk)) then begin
+               and then (il_180^.kind <> program_blk)) then begin
             r := f^.xp[2];
             while r <> nil do begin
               if v^.xp[5] = r then
@@ -1216,8 +1216,8 @@ begin
             end;
           end;
         end
-        else if (alias_blk_ptr_t(f)^.level > 0) and (v^.kind = fortran_symbol)
-            and
+        else if (alias_blk_ptr_t(f)^.level > 0) and then (v^.kind = fortran_symbol)
+            and then
             (8 in alias_bits_t(v^.xl[6])) then
           return;
       end;
@@ -1276,18 +1276,18 @@ begin
     end;
     cc_call: begin
       r := f^.xp[4];
-      if ((r^.kind = function_blk) or (r^.kind = procedure_blk)) and
+      if ((r^.kind = function_blk) or else (r^.kind = procedure_blk)) and then
           alias_blk_ptr_t(r)^.b376_5 then
         return;
       for i := 0 to n^.xw[19] - n^.xw[13] - 2 do begin
         a := n^.xp[11 + i];
-        while (a^.kind = cse_parent_ob) or (a^.kind = cse_use_ob) do
+        while (a^.kind = cse_parent_ob) or else (a^.kind = cse_use_ob) do
           if a^.kind = cse_parent_ob then
             a := a^.xp[1]
           else
             a := a^.xp[5];
-        if ((a^.kind = tree_node) or (a^.kind = gen_tree_node))
-            and (a^.tr_op = addr_top) then begin
+        if ((a^.kind = tree_node) or else (a^.kind = gen_tree_node))
+            and then (a^.tr_op = addr_top) then begin
           alias_$basic_alias_desc(a^.xp[10], t);
           t.inexact := true;
           if alias_$related(d, t) then

@@ -468,7 +468,7 @@ begin
     c := chr(ord(c) & 16#30);
     p := power_of_ten[i];
     if i = width then
-      if zero_fill or (i = 1) then
+      if zero_fill or else (i = 1) then
         c := '0';
     if n >= p then begin
       if n - p * 8 >= 0 then begin
@@ -488,7 +488,7 @@ begin
         c := chr(ord(c) ! 16#31);
       end;
     end;
-    if ((i <= width) and blank) or (c <> ' ') then
+    if ((i <= width) and blank) or else (c <> ' ') then
       if len < 256 then begin
         len := len + 1;
         line.body[len] := c;
@@ -575,7 +575,7 @@ begin
     d := rshft(n, shift) & 15;
     c := hex_digits[d];
     started := started ! d;
-    if (started <> 0) or (shift = 0) then
+    if (started <> 0) or else (shift = 0) then
       if len < 256 then begin
         len := len + 1;
         line.body[len] := c;
@@ -796,7 +796,7 @@ begin
   bin_$unwind_bits(pe, frame_size, stack, big_reg, ecb);
   if 16 in cargs_$options.flags_286 then begin
     line.length := 0;
-    if (rtn^.f294.level <= 0) or rtn^.f376.exported then begin
+    if (rtn^.f294.level <= 0) or else rtn^.f376.exported then begin
       line.length := 0;
       tab_to_column(col_opcode);
       add_string('EXPORT', 6);
@@ -838,11 +838,11 @@ begin
       end;
       add_2_chars(' ', ')');
     end;
-    if pe^.f226.save or (pe^.reg_2 >= 0) or (pe^.reg_1 >= 0) or
-       (pe^.fp_saved <> 0) or (pe^.ip_saved <> 0) or
+    if pe^.f226.save or else (pe^.reg_2 >= 0) or else (pe^.reg_1 >= 0) or else
+       (pe^.fp_saved <> 0) or else (pe^.ip_saved <> 0) or else
        (pe^.fp_saved_hi <> 0) then begin
       add_2_chars(',', ' ');
-      if (pe^.fp_saved <> 0) or (pe^.ip_saved <> 0) or
+      if (pe^.fp_saved <> 0) or else (pe^.ip_saved <> 0) or else
          (pe^.fp_saved_hi <> 0) then begin
         add_string(' ...', 4);
         n := line.length;
@@ -940,7 +940,7 @@ begin
   if not (16 in cargs_$options.flags_286) then begin
     add_char(register_letter[cell^.opnds[k].h.kind]);
     add_small_integer(cell^.opnds[k].h.num);
-    if (cell^.opnds[k].h.kind <> operand$ip_reg) and
+    if (cell^.opnds[k].h.kind <> operand$ip_reg) and then
        (cell^.opnds[k].h.kind <> operand$ip_reg_like) then
       return;
     scale := cell^.opnds[k].h.count;
@@ -1005,7 +1005,7 @@ begin
     operand$ip_reg_like, operand$fp_reg_like,
     operand$fp_reg_pair_like: begin
       sym := cell^.opnds[k].link;
-      if (sym <> nil) and (sym = lir_main_ac0[cell^.opnds[k].h.num]) then
+      if (sym <> nil) and then (sym = lir_main_ac0[cell^.opnds[k].h.num]) then
         lst_$add_register_name(cell, k)
       else if sym_$append_symbol_print_name(addr(line), sym) then begin
         if cell^.opnds[k].h.count <> 0 then begin
@@ -1013,7 +1013,7 @@ begin
           add_char(scale_char[cell^.opnds[k].h.count]);
         end;
       end
-      else if (cell^.opnds[k].h.kind = operand$ip_reg_like) and
+      else if (cell^.opnds[k].h.kind = operand$ip_reg_like) and then
               (cell^.opnds[k].h.reg = 30) then begin
         if 16 in cargs_$options.flags_286 then
           add_char('.');
@@ -1034,7 +1034,7 @@ begin
     operand$immediate:
       if format = 0 then begin
         attr := addr(instruction_attributes[cell^.h.opc]);
-        if (16 in cargs_$options.flags_286) and
+        if (16 in cargs_$options.flags_286) and then
            (attr^.opnds[k].form = ord(of$ip_compare_a_operand)) then
           add_integer(-cell^.opnds[k].value)
         else
@@ -1186,7 +1186,7 @@ begin
     11: begin
       prtcatc(ls^, '''');
       c := lit^.value;
-      if (c < 32) or (c > 126) then
+      if (c < 32) or else (c > 126) then
         c := ord('?');
       prtcatc(ls^, chr(c));
       prtcatc(ls^, '''');
@@ -1219,7 +1219,7 @@ begin
       end;
     19: begin
       lang := univ_ptr(il_184);
-      if (lang <> nil) and (lang^.f377.language = 3) then begin
+      if (lang <> nil) and then (lang^.f377.language = 3) then begin
         quote := '"';
         n := lit^.len - 1;
       end
@@ -1352,7 +1352,7 @@ begin
   end;
   add_char('[');
   sign := '+';
-  if (cell^.opnds[d].h.kind = operand$immediate) and
+  if (cell^.opnds[d].h.kind = operand$immediate) and then
      (cell^.opnds[d].value < 0) then
     sign := '-';
   if cell_head_ptr_t(cell)^.modify = 2 then
@@ -1455,13 +1455,13 @@ begin
         lst_$prasm_operand_a(cell, 2, true);
         end;
       3, 24: begin
-        if (opc = 173) or (opc = 156) or (opc = 74) then
+        if (opc = 173) or else (opc = 156) or else (opc = 74) then
           lst_$prasm_add_condition_codes(cell)
         else begin
           lst_$add_register_name(cell, 3);
           lst_$prasm_add_condition_codes(cell);
-          if (cell^.opnds[3].h.num = cell^.opnds[2].h.num) and
-             (text[10] <> chr(24)) and (prasm_len <= 2) then begin
+          if (cell^.opnds[3].h.num = cell^.opnds[2].h.num) and then
+             (text[10] <> chr(24)) and then (prasm_len <= 2) then begin
             tab_to_column(45 - prasm_len);
             add_string(text[11], prasm_len);
             add_2_chars('=', ' ');
@@ -1759,12 +1759,12 @@ begin
       if k <> 0 then begin
         if cell^.opnds[k].h.kind = operand$immediate then
           if ((cell^.opnds[k].value = 0) and
-              (cell^.opnds[k].link = nil)) or
-             ((cell_head_ptr_t(cell)^.modify <> 0) and
-              ((cell^.opnds[k].value = lshft(1, attr^.w18 & 7)) or
+              (cell^.opnds[k].link = nil)) or else
+             ((cell_head_ptr_t(cell)^.modify <> 0) and then
+              ((cell^.opnds[k].value = lshft(1, attr^.w18 & 7)) or else
                (cell^.opnds[k].value = -lshft(1, attr^.w18 & 7)))) then
             implied_disp := true;
-        if (cell^.opnds[k].h.kind = operand$immediate) and
+        if (cell^.opnds[k].h.kind = operand$immediate) and then
            (cell^.opnds[k].value < 0) then
           negative_disp := true;
       end;
@@ -1774,21 +1774,21 @@ begin
         if dots then
           add_string(' ..', 3);
         for k := 1 to 3 do begin
-          if implied_disp and
-             (((k = 1) and (attr^.class in [class$load, class$mfpr])) or
-              ((k = 2) and (attr^.class in [class$store, class$mtpr]))) then
+          if implied_disp and then
+             (((k = 1) and (attr^.class in [class$load, class$mfpr])) or else
+              ((k = 2) and then (attr^.class in [class$store, class$mtpr]))) then
             next;
           if k > nops then begin
             tab_to_column(line.length + 3);
             next;
           end;
-          if ((k = 1) and not dots) or
-             (implied_disp and (k = 2) and
+          if ((k = 1) and not dots) or else
+             (implied_disp and then (k = 2) and then
               (attr^.class in [class$load, class$mfpr])) then
             add_char(' ')
           else
             add_char(',');
-          if odd(attr^.b14_7_1) and ((attrv^.opnds[k].b2 & 16#C0) <> 0) then
+          if odd(attr^.b14_7_1) and then ((attrv^.opnds[k].b2 & 16#C0) <> 0) then
           begin
             dots := true;
             add_string('..,', 3);
@@ -1824,10 +1824,10 @@ begin
       end;
       tab_to_column(col_code_opcode);
       if 16 in cargs_$options.flags_286 then begin
-        if (opc = 74) and
+        if (opc = 74) and then
            (cell^.opnds[1].h.kind = operand$immediate) then
           add_string('ADD', 3)
-        else if ((opc = 184) or (opc = 181)) and
+        else if ((opc = 184) or else (opc = 181)) and then
                 instruction_assembly[cell^.next^.h.opc].no_hex then begin
           lib_$data_move(addr(instruction_assembly[cell^.next^.h.opc].text[19]),
                          addr(buf), 16);
@@ -1856,7 +1856,7 @@ begin
       end
       else if instruction_assembly[opc].squash then
         add_string(squash_suffix[cell_head_ptr_t(cell)^.modify], 3);
-      if cell^.h.b0_4 or cell^.h.b0_3 then
+      if cell^.h.b0_4 or else cell^.h.b0_3 then
         add_string('.CC', 3);
       if nops <> 0 then begin
         add_char(' ');
@@ -1864,7 +1864,7 @@ begin
       end;
       k := 1;
       while k <= nops do begin
-        if (k = 2) and (16 in cargs_$options.flags_286) and (opc = 75) then
+        if (k = 2) and then (16 in cargs_$options.flags_286) and then (opc = 75) then
           add_string(',.31', 4);
         case cell^.opnds[k].h.kind of
           operand$displacement_literal_pool: begin
@@ -1904,17 +1904,17 @@ begin
         end;
         if k > 1 then
           add_char(',');
-        if odd(attr^.b14_7_1) and ((attrv^.opnds[k].b2 & 16#C0) <> 0) then begin
+        if odd(attr^.b14_7_1) and then ((attrv^.opnds[k].b2 & 16#C0) <> 0) then begin
           add_char('#');
           add_small_integer(cell_head_ptr_t(cell)^.width);
           add_char(',');
         end;
         memop := ((attr^.class in [class$load, class$mfpr]) and (k = 1)) or
                  ((attr^.class in [class$store, class$mtpr]) and (k = 2));
-        if (memop and not (16 in cargs_$options.flags_286)) or
-           ((16 in cargs_$options.flags_286) and
-            (((attr^.class in [class$load, class$mfpr]) and (k = 2)) or
-             ((attr^.class in [class$store, class$mtpr]) and (k = 3)))) then begin
+        if (memop and not (16 in cargs_$options.flags_286)) or else
+           ((16 in cargs_$options.flags_286) and then
+            (((attr^.class in [class$load, class$mfpr]) and (k = 2)) or else
+             ((attr^.class in [class$store, class$mtpr]) and then (k = 3)))) then begin
           if not (16 in cargs_$options.flags_286) then
             add_char('[');
           case cell_head_ptr_t(cell)^.modify of
@@ -1969,15 +1969,15 @@ begin
             k := k + 1;
           end;
         end
-        else if instruction_assembly[opc].squash and
-                (cell^.opnds[k].h.kind = operand$ip_reg) and
-                ((attrv^.opnds[k].form = ord(of$ip_reg_or_basic_block)) or
+        else if instruction_assembly[opc].squash and then
+                (cell^.opnds[k].h.kind = operand$ip_reg) and then
+                ((attrv^.opnds[k].form = ord(of$ip_reg_or_basic_block)) or else
                  (attrv^.opnds[k].form = ord(of$ip_reg_or_long_pc_disp))) then begin
           add_char('[');
           lst_$display_operand(cell, k, 0);
           add_char(']');
         end
-        else if (opc = 110) and (k = 1) then begin
+        else if (opc = 110) and then (k = 1) then begin
           add_char('[');
           if not (16 in cargs_$options.flags_286) then begin
             if cell_head_ptr_t(cell)^.offset <> 0 then begin
@@ -1999,7 +1999,7 @@ begin
           if not (cell^.opnds[k].h.kind in
                   [operand$ip_reg..operand$fp_reg_pair_physical,
                    operand$ip_reg_like..operand$fp_reg_pair_like,
-                   operand$case_jump_base]) and
+                   operand$case_jump_base]) and then
              (attrv^.opnds[k].form in [3, 6..16, 20, 21, 23..31, 33..40, 42]) then
             add_char('#');
           lst_$display_operand(cell, k,
@@ -2017,13 +2017,13 @@ begin
             end;
           otherwise
         end;
-      if continued and not (16 in cargs_$options.flags_286) then
+      if continued and then not (16 in cargs_$options.flags_286) then
         add_2_chars(' ', 'R');
       if attr^.class = class$fp_control then
         continued := true;
       if sym <> nil then begin
         sn := sym;
-        if (sn^.kind <> var_name) or (sn^.l4 <> 0) then begin
+        if (sn^.kind <> var_name) or else (sn^.l4 <> 0) then begin
           col := line.length + 1;
           if col < col_code_comment then
             col := col_code_comment;
@@ -2133,7 +2133,7 @@ begin
       vfmt_$ws(lst_140, '%8zlh%20xDC.V%8x**varying**%.', 0);
     19: begin
       lang := univ_ptr(il_184);
-      if (lang <> nil) and (lang^.f377.language = 3) then begin
+      if (lang <> nil) and then (lang^.f377.language = 3) then begin
         quote := '"';
         n := lit^.len - 1;
       end

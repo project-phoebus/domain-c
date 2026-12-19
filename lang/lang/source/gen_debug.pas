@@ -320,7 +320,7 @@ var
 
 begin
   buf^.count := buf^.count + n;
-  if (pass > 0) and (n > 0) then begin
+  if (pass > 0) and then (n > 0) then begin
     page := buf^.cur;
     src := 1;
     while n > 0 do begin
@@ -353,7 +353,7 @@ var
   page: page_p_t;
 begin
   page := src^.first;
-  if (page = nil) or (page^.used = 0) then
+  if (page = nil) or else (page^.used = 0) then
     dst^.count := dst^.count + src^.count
   else
     while page <> nil do begin
@@ -536,18 +536,18 @@ var
 begin
   dl := line - cur_range^.last_line;
   dpc := rshft(pc - cur_range^.last_pc, pc_shift);
-  if (dl >= -7) and (dl <= 7) and (dpc >= 0) and (dpc <= 15) then begin
+  if (dl >= -7) and then (dl <= 7) and then (dpc >= 0) and then (dpc <= 15) then begin
     pkt.dl4 := dl;
     pkt.dpc4 := dpc;
     n := 1;
   end
-  else if (dl >= -128) and (dl <= 127) and (dpc >= 0) and (dpc <= 255) then begin
+  else if (dl >= -128) and then (dl <= 127) and then (dpc >= 0) and then (dpc <= 255) then begin
     pkt.op := byte_op;
     pkt.b_dl := dl;
     pkt.b_dpc := dpc;
     n := 3;
   end
-  else if (dl >= -32768) and (dl <= 32767) and (dpc >= 0) and (dpc <= 65535) then begin
+  else if (dl >= -32768) and then (dl <= 32767) and then (dpc >= 0) and then (dpc <= 65535) then begin
     pkt.op := word_op;
     pkt.w_dl := dl;
     pkt.w_dpc := dpc;
@@ -633,7 +633,7 @@ begin
     cur_range^.lines_sect := current_sect_offset_of_buf(lines_buffer);
     gen_debug_$copy_buffer(cur_range^.lines, addr(buffers[lines_buffer]));
   end;
-  if (0 in tables_mode) and (cur_range^.owner <> nil) then begin
+  if (0 in tables_mode) and then (cur_range^.owner <> nil) then begin
     cur_range^.owner^.length := pc - cur_range^.owner^.start;
     cur_range^.owner^.lines_offset := cur_range^.lines_sect;
   end;
@@ -697,7 +697,7 @@ procedure gen_debug_$exception_site(
 var
   pkt: exception_packet_t;
 begin
-  if (b <> 0) or (w <> 0) then begin
+  if (b <> 0) or else (w <> 0) then begin
     pkt.hi := 8;
     pkt.lo := 13;
     pkt.b := b & 16#FF;
@@ -764,7 +764,7 @@ begin
       changed := true;
     if changed then
       cur_range^.stmt_kind := -1
-    else if (stmt <> cur_range^.last_stmt) or cur_range^.marked then
+    else if (stmt <> cur_range^.last_stmt) or else cur_range^.marked then
       changed := true;
     if changed then begin
       statement_switch(stmt);

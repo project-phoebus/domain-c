@@ -350,10 +350,10 @@ begin
     n := node;
     signed := t^.signed;
     if n^.kind in [blogical_ob..char_ob, char16_ob, binteger_ob] then
-      if (t^.kind = integer_type) or (t^.kind = enum_type) then begin
+      if (t^.kind = integer_type) or else (t^.kind = enum_type) then begin
         v := n^.int_value;
         if typ.size = 1 then begin
-          if widen and (csyn_60[csyn_202] <> 4) then begin
+          if widen and then (csyn_60[csyn_202] <> 4) then begin
             if signed then
               k := sinteger_ob
             else
@@ -394,7 +394,7 @@ begin
           v := v & 16#FFFF;
         node := smcontk(k, v);
         typ.low := v;
-        if signed or (v >= 0) then
+        if signed or else (v >= 0) then
           typ.high := v
         else
           typ.high := 16#7FFFFFFF;
@@ -422,9 +422,9 @@ var
 begin
   bad := false;
   with cexs_stack[cexs_23bc] do begin
-    if not addr_op and
+    if not addr_op and then
        ((typ.base^.kind = array_type)
-        or (typ.base^.kind = char_array_type)) then begin
+        or else (typ.base^.kind = char_array_type)) then begin
       if (node^.kind = ptr_node) and then (node^.xp[6]^.kind = var_name)
           and then
          (c_sym_ptr_t(node^.xp[6])^.var_vat = vat_param) then begin
@@ -435,7 +435,7 @@ begin
         bad := true;
     end
     else if (typ.base^.kind = cc_func_returning_type)
-        or (typ.base^.kind = function_blk) then
+        or else (typ.base^.kind = function_blk) then
       bad := true
     else if not (node^.kind in [error_ob, var_name, dindex_node, ptr_node,
                                 disp_node, sym_disp_node]) then
@@ -612,7 +612,7 @@ begin
       params := t^.fn_params;
       no_proto := params = nil;
     end;
-    if no_proto and cargs_$options.type_opt then
+    if no_proto and then cargs_$options.type_opt then
       error2(213, lex_line, sym, lex_tokens[ctk_ellipsis]);
   end;
   if token_kind = ctk_lparen then begin
@@ -634,7 +634,7 @@ begin
           conv := false;
           pt := params^.types[argno];
           with cexs_stack[cexs_23bc] do
-            if (pt^.kind = ptr_type) and pt^.ptr_reference then begin
+            if (pt^.kind = ptr_type) and then pt^.ptr_reference then begin
               type_exp(pt^.ptr_to, addr(tt));
               tt.flags.b25_5 := 19 in pt^.ptr_attr.bits;
               tt.flags.b25_4 := 0 in pt^.ptr_attr.bits;
@@ -759,7 +759,7 @@ begin
   if token_kind in [77..89, 101, 200] then begin
     if token_kind in [77..87, 101, 200] then
       mode := 8
-    else if (token_kind = 89) or (token_kind = 88) then
+    else if (token_kind = 89) or else (token_kind = 88) then
       mode := 6;
     body_opr(mode, addr(name));
     get;
@@ -767,9 +767,9 @@ begin
       goto 20;
     return;
   end;
-  if (token_kind = ctk_string) or (token_kind = ctk_wstring) then begin
+  if (token_kind = ctk_string) or else (token_kind = ctk_wstring) then begin
     str := nil;
-    while (token_kind = ctk_string) or (token_kind = ctk_wstring) do begin
+    while (token_kind = ctk_string) or else (token_kind = ctk_wstring) do begin
       str := clex_$catstring(str, lex_token);
       get;
     end;
@@ -790,7 +790,7 @@ begin
   else begin
     identifier(s, 117, nm);
     check(4, s);
-    if (ctx <> 2) and (token_kind = ctk_colon) then begin
+    if (ctx <> 2) and then (token_kind = ctk_colon) then begin
       ctx := 1;
       lab := nm;
       return;
@@ -807,8 +807,8 @@ begin
       end
       else begin
         cb := c_blk_ptr_t(c_sym_ptr_t(fsym)^.var_type);
-        if (cb^.kind = function_blk) and cb^.bits.local_name_only and
-           not cb^.bits.save_db and
+        if (cb^.kind = function_blk) and then cb^.bits.local_name_only and then
+           not cb^.bits.save_db and then
            (cb^.data_sect <> c_blk_ptr_t(il_180)^.data_sect) then begin
           cb^.bits.save_db := true;
           adjust_blk_for_db(c_sym_ptr_t(fsym)^.var_type);
@@ -821,7 +821,7 @@ begin
     end;
     body_opr(1, addr(nm));
     with cexs_stack[cexs_23bc] do
-      if cargs_$options.type_opt and (typ.base^.kind = ptr_type) and
+      if cargs_$options.type_opt and then (typ.base^.kind = ptr_type) and then
          typ.base^.ptr_reference then
         body_opr(3, addr(nm));
     goto 20;
@@ -829,7 +829,7 @@ begin
 10:
   eval_expr(s + [ctk_rparen]);
   with cexs_stack[cexs_23bc] do
-    if ((node^.kind = cmp_tree_node) or (node^.kind = tree_node)) and
+    if ((node^.kind = cmp_tree_node) or else (node^.kind = tree_node)) and then
        cargs_$options.ansi then
       node^.xw[2] := node^.xw[2] ! 16#2000;
   if token_kind = ctk_rparen then
@@ -837,8 +837,8 @@ begin
   else
     error(116, s);
 20:
-  while (token_kind = ctk_arrow) or (token_kind = ctk_dot) or
-        (token_kind = ctk_lparen) or (token_kind = ctk_lbracket) do begin
+  while (token_kind = ctk_arrow) or else (token_kind = ctk_dot) or else
+        (token_kind = ctk_lparen) or else (token_kind = ctk_lbracket) do begin
     case token_kind of
       ctk_dot: begin
         get;
@@ -848,7 +848,7 @@ begin
       ctk_arrow: begin
         with cexs_stack[cexs_23bc] do
           if (typ.base^.kind = array_type)
-              or (typ.base^.kind = char_array_type) then begin
+              or else (typ.base^.kind = char_array_type) then begin
             body_opr(5, addr(nm));
             amp.id := lex_tokens[ctk_amp];
             expr_op(17, addr(amp), 1);
@@ -883,12 +883,12 @@ begin
             end;
           end;
           if (typ.base^.kind <> function_blk)
-              and (typ.base^.kind <> cc_func_returning_type) then begin
+              and then (typ.base^.kind <> cc_func_returning_type) then begin
             error2(67, line, sym, typ.base);
             typ.base := c_type_ptr_t(il_178);
           end;
           func_call_stat(s, name, builtin, code);
-          if cargs_$options.type_opt and (typ.base^.kind = ptr_type) and
+          if cargs_$options.type_opt and then (typ.base^.kind = ptr_type) and then
              typ.base^.ptr_reference then
             body_opr(3, addr(nm));
         end;
@@ -941,7 +941,7 @@ begin
   end;
   body_opr(5, addr(nm));
   with cexs_stack[cexs_23bc] do
-    if cargs_$options.type_opt and (typ.base^.kind = ptr_type) and
+    if cargs_$options.type_opt and then (typ.base^.kind = ptr_type) and then
        typ.base^.ptr_reference then begin
       item := il_$node_ptr_t(typ.base^.ptr_to);
       node := add_pn(node, item, typ.base^.ptr_attr.align, 0);
@@ -1020,8 +1020,8 @@ begin
       check(116, follow);
       with cexs_stack[cexs_23bc] do begin
         k := typ.base^.kind;
-        if (k = function_blk) or (k = char_array_type)
-            or (k = cc_func_returning_type) or (k = array_type) then begin
+        if (k = function_blk) or else (k = char_array_type)
+            or else (k = cc_func_returning_type) or else (k = array_type) then begin
           name.id := lex_tokens[ctk_amp];
           expr_op(17, addr(name), 1);
         end;
@@ -1069,8 +1069,8 @@ begin
           return;
         end;
         type_exp(typ.base, addr(tt));
-        if ((tt.base^.kind = array_type) or (tt.base^.kind = char_array_type))
-            and
+        if ((tt.base^.kind = array_type) or else (tt.base^.kind = char_array_type))
+            and then
            (csyn_60[csyn_202] <> 4) then begin
           error0(206, line);
           return;
@@ -1092,10 +1092,10 @@ begin
           end;
         end;
         if (node^.kind = var_name)
-            and (10 in c_sym_ptr_t(node)^.var_flags) then
+            and then (10 in c_sym_ptr_t(node)^.var_flags) then
           cdef_50^.bits.addr_fparam := true;
         if (typ.base^.kind <> cc_func_returning_type)
-            and (typ.base^.kind <> function_blk) then
+            and then (typ.base^.kind <> function_blk) then
           if not_an_lvalue(true) then
             error2(40, lex_line, sym, name.id);
       end;
@@ -1172,7 +1172,7 @@ begin
       end;
       with cexs_stack[cexs_23bc] do begin
         if (typ.base^.kind = cc_func_returning_type)
-            or (typ.base^.kind = function_blk) then
+            or else (typ.base^.kind = function_blk) then
           error0(158, lex_line);
         size := typ.bytes;
         k := node^.kind;
@@ -1183,13 +1183,13 @@ begin
           else
             size := 4;
         if ((typ.base^.kind = array_type)
-            or (typ.base^.kind = char_array_type)) and
+            or else (typ.base^.kind = char_array_type)) and
            (k = ptr_node) and then (node^.xp[6]^.kind = var_name) and then
            (c_sym_ptr_t(node^.xp[6])^.var_vat = vat_param) then
           size := 4;
         if (typ.bytes = 0) and
            ((typ.base^.kind = array_type)
-            or (typ.base^.kind = char_array_type)) and then
+            or else (typ.base^.kind = char_array_type)) and then
            (item^.kind = var_name) then begin
           if c_sym_ptr_t(item)^.var_vat = vat_sect then
             size := c_sym_ptr_t(item)^.var_sect^.xl[5]
@@ -1222,8 +1222,8 @@ begin
       type_exp(tn.dtype, addr(tt));
       tt.flags.b25_5 := 19 in tn.flags;
       tt.flags.b25_4 := 0 in tn.flags;
-      if cargs_$options.type_opt and
-         (c_type_ptr_t(tn.dtype)^.kind = ptr_type) and
+      if cargs_$options.type_opt and then
+         (c_type_ptr_t(tn.dtype)^.kind = ptr_type) and then
          c_type_ptr_t(tn.dtype)^.ptr_reference then begin
         if not_an_lvalue(true) then
           error2(40, lex_line, cexs_stack[cexs_23bc].sym, name.id);
@@ -1239,7 +1239,7 @@ begin
         else
           error1(76, lex_line, sym);
         cast_int_const(true);
-        if cargs_$options.type_opt and (typ.base^.kind = ptr_type) and
+        if cargs_$options.type_opt and then (typ.base^.kind = ptr_type) and then
            typ.base^.ptr_reference then begin
           item := il_$node_ptr_t(typ.base^.ptr_to);
           node := add_pn(node, item, typ.base^.ptr_attr.align, 0);
@@ -1259,7 +1259,7 @@ begin
                                         ctk_string, ctk_wstring, 101];
   primary_expr(s, lab, ctx, paren, false);
   check(116, s);
-  if (token_kind <> ctk_incr) and (token_kind <> ctk_decr) then
+  if (token_kind <> ctk_incr) and then (token_kind <> ctk_decr) then
     return;
   op := 28;
   name.id := lex_token;
@@ -1281,8 +1281,8 @@ begin
       push_con(incr);
   end;
   expr_op(op, addr(name), 2);
-  if (token_kind = ctk_arrow) or (token_kind = ctk_dot) or
-     (token_kind = ctk_lparen) or (token_kind = ctk_lbracket) then
+  if (token_kind = ctk_arrow) or else (token_kind = ctk_dot) or else
+     (token_kind = ctk_lparen) or else (token_kind = ctk_lbracket) then
     primary_expr(s, lab, ctx, paren, true);
 end;
 
@@ -1313,7 +1313,7 @@ begin
   s := follow + [ctk_percent, ctk_star, ctk_slash];
   unary_expr(s, lab, ctx);
   check(116, s);
-  while (token_kind = ctk_percent) or (token_kind = ctk_slash) or
+  while (token_kind = ctk_percent) or else (token_kind = ctk_slash) or else
         (token_kind = ctk_star) do begin
     if token_kind = ctk_star then
       op := 11
@@ -1345,7 +1345,7 @@ begin
   s := follow + [ctk_plus, ctk_minus];
   multip_expr(s, lab, ctx);
   check(116, s);
-  while (token_kind = ctk_minus) or (token_kind = ctk_plus) do begin
+  while (token_kind = ctk_minus) or else (token_kind = ctk_plus) do begin
     if token_kind = ctk_plus then
       op := 8
     else
@@ -1374,7 +1374,7 @@ begin
   s := follow + [ctk_shl, ctk_shr];
   addit_expr(s, lab, ctx);
   check(116, s);
-  while (token_kind = ctk_shr) or (token_kind = ctk_shl) do begin
+  while (token_kind = ctk_shr) or else (token_kind = ctk_shl) do begin
     if token_kind = ctk_shl then
       op := 29
     else
@@ -1405,8 +1405,8 @@ begin
   s := follow + [ctk_le, ctk_lt, ctk_gt, ctk_ge];
   shift_expr(s, lab, ctx);
   check(116, s);
-  while (token_kind = ctk_le) or (token_kind = ctk_lt) or
-        (token_kind = ctk_gt) or (token_kind = ctk_ge) do begin
+  while (token_kind = ctk_le) or else (token_kind = ctk_lt) or else
+        (token_kind = ctk_gt) or else (token_kind = ctk_ge) do begin
     case token_kind of
       ctk_le: op := 2;
       ctk_lt: op := 4;
@@ -1437,7 +1437,7 @@ begin
   s := follow + [ctk_eq, ctk_ne];
   rel_expr(s, lab, ctx);
   check(116, s);
-  while (token_kind = ctk_eq) or (token_kind = ctk_ne) do begin
+  while (token_kind = ctk_eq) or else (token_kind = ctk_ne) do begin
     if token_kind = ctk_eq then
       op := 0
     else

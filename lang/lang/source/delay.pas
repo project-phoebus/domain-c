@@ -249,7 +249,7 @@ begin
             size := t^.desc.rlen;
           sgn := t^.desc.flags.signed;
         end
-        else if (t^.op = nop_top) or (t^.op = extend_top) or (t^.op = value_top) then begin
+        else if (t^.op = nop_top) or else (t^.op = extend_top) or else (t^.op = value_top) then begin
           if narrow then begin
             if t^.desc.rlen <= size then
               size := t^.desc.rlen;
@@ -386,12 +386,12 @@ begin { delay_$divide_attributes }
       k := div_table[dr, dd].uns;
     if k <= 0 then
       bug_check('delay_$divide_attributes: bad table lookup%$');
-    if (div_table[dr, dd].w4 > 0) and desc.flags.signed and narrow then begin
+    if (div_table[dr, dd].w4 > 0) and then desc.flags.signed and then narrow then begin
       desc.flags.signed := false;
       k := div_table[dr, dd].uns;
     end;
-    if (dr in [0, 2]) and (dd in [0..3]) and ((k = 4) or (k = 2)) then
-      if (desc.rlen <= rlen_word) and (op = div_top) then
+    if (dr in [0, 2]) and then (dd in [0..3]) and then ((k = 4) or else (k = 2)) then
+      if (desc.rlen <= rlen_word) and then (op = div_top) then
         k := k - 1
       else if delay_$value_guaranteed_between(opnd[1], -32767, 32767, true)
       then
@@ -400,15 +400,15 @@ begin { delay_$divide_attributes }
         k := k - 1
       else if delay_$value_guaranteed_between(opnd[2], 1, 32767, true) then
         k := k - 1;
-    if not narrow and (desc.w6 = 2) and (desc.w8 = 2) and
+    if not narrow and then (desc.w6 = 2) and then (desc.w8 = 2) and then
        (cargs_$options.cpu * [2, 3] = []) then
       if desc.flags.signed then
         k := 1
       else
         k := 3;
     with div_strategies[k] do
-      if (3 in cargs_$options.cpu) or
-         ((w[0] = 8) and (2 in cargs_$options.cpu) and (op = div_top)) then begin
+      if (3 in cargs_$options.cpu) or else
+         ((w[0] = 8) and then (2 in cargs_$options.cpu) and then (op = div_top)) then begin
         if op = div_top then begin
           w18 := w[0];
           w38 := w[20];
@@ -473,7 +473,7 @@ begin { delay_$divide_attributes }
         w34 := w[5];
       end;
     if not narrow then begin
-      if (desc.w6 = 4) and (lsize < 4) then
+      if (desc.w6 = 4) and then (lsize < 4) then
         case dd of
           0, 2: begin
             dd := 4;
@@ -486,7 +486,7 @@ begin { delay_$divide_attributes }
           4, 5: bug_check('delay_$divide_attributes: bad table lookup%$');
           otherwise ;
         end;
-      if (desc.w8 = 4) and (rsize < 4) then
+      if (desc.w8 = 4) and then (rsize < 4) then
         case dr of
           0, 2: begin
             dr := 4;
@@ -569,7 +569,7 @@ begin
                                w66, w70);
       o := dl_ptr_t(t^.opnd[1]);
       if o^.kind = tree_node then
-        if (o^.op = nop_top) or (o^.op = extend_top) or (o^.op = value_top) then begin
+        if (o^.op = nop_top) or else (o^.op = extend_top) or else (o^.op = value_top) then begin
           o^.desc.size := lsize;
           o^.desc.rlen := lsize;
           o^.op := extend_top;
@@ -577,7 +577,7 @@ begin
         end;
       o := dl_ptr_t(t^.opnd[2]);
       if o^.kind = tree_node then
-        if (o^.op = nop_top) or (o^.op = extend_top) or (o^.op = value_top) then begin
+        if (o^.op = nop_top) or else (o^.op = extend_top) or else (o^.op = value_top) then begin
           o^.desc.size := rsize;
           o^.desc.rlen := rsize;
           o^.op := extend_top;
@@ -594,7 +594,7 @@ begin
       o := dl_ptr_t(t^.opnd[1]);
       if w > t^.desc.w6 then
         if o^.kind = tree_node then
-          if (o^.op = nop_top) or (o^.op = extend_top) or (o^.op = value_top) then begin
+          if (o^.op = nop_top) or else (o^.op = extend_top) or else (o^.op = value_top) then begin
             o^.desc.size := w;
             o^.desc.rlen := w;
             o^.op := extend_top;
@@ -603,7 +603,7 @@ begin
       o := dl_ptr_t(t^.opnd[2]);
       if t^.desc.w8 < w then
         if o^.kind = tree_node then
-          if (o^.op = nop_top) or (o^.op = extend_top) or (o^.op = value_top) then begin
+          if (o^.op = nop_top) or else (o^.op = extend_top) or else (o^.op = value_top) then begin
             o^.desc.size := w;
             o^.desc.rlen := w;
             o^.op := extend_top;
@@ -614,7 +614,7 @@ begin
     extend_top: begin
       o := dl_ptr_t(t^.opnd[1]);
       if o^.kind = tree_node then begin
-        if (o^.op = mod_top) or (o^.op = div_top) then begin
+        if (o^.op = mod_top) or else (o^.op = div_top) then begin
           delay_$divide_attributes(il_$node_ptr_t(o), true, strategy, w18,
                                    lsize, w26, rsize, w34, w38, w42, w46,
                                    shift, b54, b58, w62, w66, w70);
@@ -651,11 +651,11 @@ function delay_$splice;
 var
   x: dl_ptr_t;
 begin
-  if (n^.kind = gen_tree_node) or (n^.kind = tree_node) then begin
+  if (n^.kind = gen_tree_node) or else (n^.kind = tree_node) then begin
     sgn := dl_ptr_t(n)^.desc.flags.signed;
     srcsize := dl_ptr_t(n)^.desc.rlen;
   end;
-  if not force and (size = srcsize) then begin
+  if not force and then (size = srcsize) then begin
     delay_$splice := n;
     return;
   end;
@@ -753,8 +753,8 @@ begin
     else
       m := c - 1;
   end
-  else if (f^.kind = function_blk) or (f^.kind = procedure_blk) then
-    if (f^.blk_atts.call = call_pas) or
+  else if (f^.kind = function_blk) or else (f^.kind = procedure_blk) then
+    if (f^.blk_atts.call = call_pas) or else
        (f^.blk_atts.call = 6) then
       if ord(f^.xc[293]) >= i - 1 then begin
         p := dl_ptr_t(f^.xp[3]);
@@ -800,8 +800,8 @@ begin
         sinteger_ob, usinteger_ob: k := 8;
         linteger_ob, ulinteger_ob: k := 9;
         integer_ob:
-          if ((f^.kind = procedure_blk) or (f^.kind = entry_blk)
-              or (f^.kind = function_blk)) and
+          if ((f^.kind = procedure_blk) or else (f^.kind = entry_blk)
+              or else (f^.kind = function_blk)) and then
              (f^.blk_atts.call = call_c_std) then
             k := 8
           else if cargs_$options.i_star_2 then
@@ -819,7 +819,7 @@ begin
     end
     else begin
       c := type_class[k];
-      if (k >= 6) and (o^.kind <> ptr_node) and (c >= 6) then
+      if (k >= 6) and then (o^.kind <> ptr_node) and then (c >= 6) then
         c := 5;
     end;
     j := j - 1;
@@ -896,9 +896,9 @@ begin { delay_sets }
         il_utils_$adjust_uc(t, 1);
       end;
   end
-  else if (n < want) and
-          ((x^.kind = var_name) or (x^.kind = disp_node)
-           or (x^.kind = ptr_node)) then begin
+  else if (n < want) and then
+          ((x^.kind = var_name) or else (x^.kind = disp_node)
+           or else (x^.kind = ptr_node)) then begin
     if x^.kind = var_name then
       ok := not (var_$volatile in x^.vattr)
     else if x^.kind = disp_node then
@@ -1000,10 +1000,10 @@ begin
   r := delay(o, w, m, doit);
   if not doit then
     return;
-  if (r = w) and (size = r) and (o^.kind = tree_node) then
+  if (r = w) and then (size = r) and then (o^.kind = tree_node) then
     return;
-  if (o^.kind = tree_node) and (dl_ptr_t(o)^.op = extend_top) and
-     (dl_ptr_t(o)^.desc.w6 <= dl_ptr_t(o)^.desc.rlen) and
+  if (o^.kind = tree_node) and then (dl_ptr_t(o)^.op = extend_top) and then
+     (dl_ptr_t(o)^.desc.w6 <= dl_ptr_t(o)^.desc.rlen) and then
      (dl_ptr_t(o)^.desc.w6 <= size) then begin
     dl_ptr_t(o)^.desc.rlen := size;
     dl_ptr_t(o)^.desc.size := size;
@@ -1039,8 +1039,8 @@ var
   function is_indexer(
       n: il_$node_ptr_t): boolean; options(val_param);
   begin
-    is_indexer := (n^.kind = dindex_node) or
-                  ((n^.kind = tree_node) and (dl_ptr_t(n)^.op = index_top));
+    is_indexer := (n^.kind = dindex_node) or else
+                  ((n^.kind = tree_node) and then (dl_ptr_t(n)^.op = index_top));
   end;
 
 begin { delay_$propagate_index_long }
@@ -1178,22 +1178,22 @@ begin
     end;
     compare_top: begin
       o := dl_ptr_t(n^.opnd[1]);
-      if (o^.kind = tree_node) and (o^.op = unpack_top) and
+      if (o^.kind = tree_node) and then (o^.op = unpack_top) and then
          (o^.opnd[2]^.kind in [blogical_ob..char_ob, char16_ob,
                                binteger_ob]) then
-        if (dl_ptr_t(o^.opnd[2])^.int_value mod 8 = 0) and
-           (o^.desc.w8 = 8) and
-           ((o^.desc.flags.signed = ((n^.desc.w8 >= 0) and
-                                     (n^.desc.w8 <= 31) and
-                                     (n^.desc.w8 in [cond_pl..cond_le]))) or
-            (n^.desc.w8 = cond_eq) or (n^.desc.w8 = cond_ne)) then
+        if (dl_ptr_t(o^.opnd[2])^.int_value mod 8 = 0) and then
+           (o^.desc.w8 = 8) and then
+           ((o^.desc.flags.signed = ((n^.desc.w8 >= 0) and then
+                                     (n^.desc.w8 <= 31) and then
+                                     (n^.desc.w8 in [cond_pl..cond_le]))) or else
+            (n^.desc.w8 = cond_eq) or else (n^.desc.w8 = cond_ne)) then
           if delay(n^.opnd[1], n^.desc.w6, 1, false) = 1 then begin
             o := dl_ptr_t(n^.opnd[2]);
-            if (o^.kind = tree_node) and (o^.op = unpack_top) and
+            if (o^.kind = tree_node) and then (o^.op = unpack_top) and then
                (o^.opnd[2]^.kind in [blogical_ob..char_ob, char16_ob,
-                                     binteger_ob]) and
-               (dl_ptr_t(o^.opnd[2])^.int_value mod 8 = 0) and
-               (o^.desc.w8 = 8) and
+                                     binteger_ob]) and then
+               (dl_ptr_t(o^.opnd[2])^.int_value mod 8 = 0) and then
+               (o^.desc.w8 = 8) and then
                (o^.desc.flags.signed =
                 dl_ptr_t(n^.opnd[1])^.desc.flags.signed) then begin
               if delay(n^.opnd[1], n^.desc.w6, 1, false) = 1 then
@@ -1206,13 +1206,13 @@ begin
             else if o^.kind in [blogical_ob..char_ob, char16_ob,
                                 binteger_ob] then
               if dl_ptr_t(n^.opnd[1])^.desc.flags.signed then begin
-                if (o^.int_value >= -128) and (o^.int_value <= 127) then
+                if (o^.int_value >= -128) and then (o^.int_value <= 127) then
                 begin
                   n^.desc.w6 := delay(n^.opnd[1], n^.desc.w6, 1, true);
                   goto 99;
                 end;
               end
-              else if (o^.int_value >= 0) and (o^.int_value <= 255) then
+              else if (o^.int_value >= 0) and then (o^.int_value <= 255) then
               begin
                 n^.desc.w6 := delay(n^.opnd[1], n^.desc.w6, 1, true);
                 goto 99;
@@ -1248,8 +1248,8 @@ begin
       repeat
         x := delay(n^.opnd[1], n^.desc.rlen, maxw, false);
         o := dl_ptr_t(n^.opnd[1]);
-        if (x >= maxw) and (x < n^.desc.rlen) and (n^.op = rshf_top) and
-           (o^.kind = tree_node) and (o^.op = extend_top) and (x >= o^.desc.w6) and
+        if (x >= maxw) and (x < n^.desc.rlen) and then (n^.op = rshf_top) and then
+           (o^.kind = tree_node) and then (o^.op = extend_top) and then (x >= o^.desc.w6) and then
            not o^.desc.flags.signed then begin
           res := x;
           if doit then begin
@@ -1314,18 +1314,18 @@ begin
           if o^.op = align_top then
             o^.desc.w8 := 1;
         end
-        else if (o^.kind = ptr_node) or (o^.kind = sym_disp_node)
-            or (o^.kind = disp_node) or
+        else if (o^.kind = ptr_node) or else (o^.kind = sym_disp_node)
+            or else (o^.kind = disp_node) or else
                 (o^.kind = dindex_node) then
           if not sg then begin
             w := 5;
             sg := true;
           end;
-        discard(delay(n^.opnd[i], w, w, doit and sg));
+        discard(delay(n^.opnd[i], w, w, doit and then sg));
       end;
       if n^.op = func_call_top then begin
         res := n^.desc.rlen;
-        if (maxw < res) and (res <= 4) then begin
+        if (maxw < res) and then (res <= 4) then begin
           res := maxw;
           if doit then
             n^.desc.rlen := maxw;
@@ -1351,7 +1351,7 @@ begin
       res := x;
     end;
     align_top:
-      if target_properties.p_84 or (n^.desc.w8 = 0) then begin
+      if target_properties.p_84 or else (n^.desc.w8 = 0) then begin
         il_utils_$adjust_uc(il_$node_ptr_t(n), -1);
         t := n^.opnd[1];
         il_utils_$adjust_uc(t, 1);
@@ -1372,7 +1372,7 @@ begin
     addr_top: begin
       w := n^.desc.rlen;
       o := dl_ptr_t(n^.opnd[1]);
-      if (o^.kind = cmp_tree_node) or (o^.kind = tree_node) then begin
+      if (o^.kind = cmp_tree_node) or else (o^.kind = tree_node) then begin
         w := o^.desc.rlen;
         if o^.op = align_top then
           o^.desc.w8 := 1;
@@ -1403,12 +1403,12 @@ begin
       b := delay(n^.opnd[1], n^.desc.w6, maxw, false);
       o := dl_ptr_t(n^.opnd[2]);
       if (o^.kind in [blogical_ob..char_ob, char16_ob, binteger_ob])
-          and (n^.desc.w8 = 4) then begin
+          and then (n^.desc.w8 = 4) then begin
         if n^.desc.flags.signed then begin
-          if (o^.int_value <= 32767) and (o^.int_value >= -32768) then
+          if (o^.int_value <= 32767) and then (o^.int_value >= -32768) then
             n^.desc.w8 := 2;
         end
-        else if (o^.int_value <= 65535) and (o^.int_value >= 0) then
+        else if (o^.int_value <= 65535) and then (o^.int_value >= 0) then
           n^.desc.w8 := 2;
         a := n^.desc.w8;
       end
@@ -1451,7 +1451,7 @@ begin
       a := delay(n^.opnd[1], n^.desc.w6, maxw, false);
       if target_properties.p_10 = 0 then begin
         x := delay(n^.opnd[2], n^.desc.w8, maxw, false);
-        if (x < 4) and (maxw < 4) and (a < 4) then begin
+        if (x < 4) and then (maxw < 4) and then (a < 4) then begin
           res := 2;
           if not doit then
             goto 99;
@@ -1469,7 +1469,7 @@ begin
         b := delay(n^.opnd[2], 4, maxw, false);
         if maxw >= 4 then
           goto 99;
-        if (a >= 4) and (b >= 4) then
+        if (a >= 4) and then (b >= 4) then
           goto 99;
         if doit then begin
           if a < 4 then begin
@@ -1520,9 +1520,9 @@ begin
       else if n^.opnd[1]^.kind in [blogical_ob..char_ob, char16_ob,
                                    binteger_ob] then begin
         v := dl_ptr_t(n^.opnd[1])^.int_value;
-        if (v >= 0) and (v <= 7) then
+        if (v >= 0) and then (v <= 7) then
           w := 1
-        else if (v >= 8) and (v <= 15) then
+        else if (v >= 8) and then (v <= 15) then
           w := 2
         else
           w := 4;
@@ -1539,7 +1539,7 @@ begin
     end;
     unpack_top: begin
       discard(delay(n^.opnd[1], n^.desc.rlen, n^.desc.rlen, true));
-      if (3 in cargs_$options.cpu) and
+      if (3 in cargs_$options.cpu) and then
          not (n^.opnd[2]^.kind in [blogical_ob..char_ob, char16_ob,
                                    binteger_ob]) then
         w := 4
@@ -1548,7 +1548,7 @@ begin
       discard(delay(n^.opnd[2], w, w, true));
       o := dl_ptr_t(n^.opnd[2]);
       if (o^.kind in [blogical_ob..char_ob, char16_ob, binteger_ob])
-          and (o^.int_value mod 8 = 0) and
+          and then (o^.int_value mod 8 = 0) and then
          (n^.desc.w8 = 8) then begin
         if maxw = 1 then begin
           if doit then begin
@@ -1584,9 +1584,9 @@ begin
     end;
     f_extend_top: begin
       o := dl_ptr_t(n^.opnd[1]);
-      if (n^.desc.w6 = 4) and not n^.desc.flags.signed and
-         (o^.kind = tree_node) and (o^.op = extend_top) and
-         (o^.desc.rlen > o^.desc.w6) and not o^.desc.flags.signed then
+      if (n^.desc.w6 = 4) and then not n^.desc.flags.signed and then
+         (o^.kind = tree_node) and then (o^.op = extend_top) and then
+         (o^.desc.rlen > o^.desc.w6) and then not o^.desc.flags.signed then
         n^.desc.flags.signed := true;
       discard(delay(n^.opnd[1], n^.desc.w6, n^.desc.w6, doit));
     end;
@@ -1657,7 +1657,7 @@ begin
                  sym_disp_node] then begin
     if phase_vol in n^.phase then
       maxw := want;
-    if (phase_dly in n^.phase) and (n^.kind <> ptr_node) and (n^.kind <> disp_node) and
+    if (phase_dly in n^.phase) and then (n^.kind <> ptr_node) and then (n^.kind <> disp_node) and then
        (n^.kind <> sym_disp_node) then begin
       if n^.kind = dindex_node then begin
         delay := want;
@@ -1667,7 +1667,7 @@ begin
         delay := maxw;
         return;
       end;
-      if (want <> n^.regs) and (want <= 5) and (n^.regs <= 5) and
+      if (want <> n^.regs) and then (want <= 5) and then (n^.regs <= 5) and then
          not (((want = 5) or (want = 4)) and
               ((n^.regs = 5) or (n^.regs = 4))) then
         if doit then begin
@@ -1682,8 +1682,8 @@ begin
           delay := n^.regs;
           return;
         end;
-      if ((want = 4) or (want = 6) or (want = 5)) and
-         ((n^.regs = 4) or (n^.regs = 6) or (n^.regs = 5)) then
+      if ((want = 4) or else (want = 6) or else (want = 5)) and then
+         ((n^.regs = 4) or else (n^.regs = 6) or else (n^.regs = 5)) then
         delay := want
       else
         delay := n^.regs;
@@ -1703,12 +1703,12 @@ begin
         delay := res;
         return;
       end;
-      if (n^.kind = disp_node) and (n^.base^.kind = tree_node) then
+      if (n^.kind = disp_node) and then (n^.base^.kind = tree_node) then
         discard(delay(n^.base, dl_ptr_t(n^.base)^.desc.rlen,
               dl_ptr_t(n^.base)^.desc.rlen, doit))
       else
         discard(delay(n^.base, 4, 4, doit));
-      if (want > maxw) and (want < 5) and not (phase_vol in n^.rf_phase) and
+      if (want > maxw) and then (want < 5) and then not (phase_vol in n^.rf_phase) and then
          not (phase_volexpr in n^.rf_phase) then begin
         if doit then begin
           il_utils_$adjust_uc(t, -1);
@@ -1722,7 +1722,7 @@ begin
       end;
     end;
     var_name:
-      if (want > maxw) and (want < 5) and not (var_$volatile in n^.vattr) then begin
+      if (want > maxw) and then (want < 5) and then not (var_$volatile in n^.vattr) then begin
         if doit then begin
           il_utils_$adjust_uc(t, -1);
           t := add_dn(t, t, want - maxw);
@@ -1740,7 +1740,7 @@ begin
         w := n^.len
       else begin
         ph := getphase(n^.index) + getphase(n^.base);
-        if (phase_indx_lng in ph) or
+        if (phase_indx_lng in ph) or else
            not (n^.index^.kind in [tree_node, gen_tree_node, cmp_tree_node,
                                    dindex_node..disp_node, cs_node, cc_call,
                                    pf_call, cse_use_ob, sym_disp_node]) then
@@ -1755,11 +1755,11 @@ begin
     end;
     sinteger_ob, integer_ob, linteger_ob, usinteger_ob, uinteger_ob,
         ulinteger_ob, ubinteger_ob, binteger_ob:
-      if (maxw = 1) or (maxw = 4) or (maxw = 2) then begin
+      if (maxw = 1) or else (maxw = 4) or else (maxw = 2) then begin
         res := maxw;
         if doit then begin
-          if (n^.kind = sinteger_ob) or (n^.kind = binteger_ob)
-              or (n^.kind = linteger_ob) then begin
+          if (n^.kind = sinteger_ob) or else (n^.kind = binteger_ob)
+              or else (n^.kind = linteger_ob) then begin
             sg := true;
             if maxw = 1 then
               k := binteger_ob
@@ -1768,8 +1768,8 @@ begin
             else
               k := linteger_ob;
           end
-          else if (n^.kind = usinteger_ob) or (n^.kind = uinteger_ob)
-              or (n^.kind = ubinteger_ob) or
+          else if (n^.kind = usinteger_ob) or else (n^.kind = uinteger_ob)
+              or else (n^.kind = ubinteger_ob) or else
                   (n^.kind = ulinteger_ob) then begin
             sg := false;
             if maxw = 1 then
@@ -1793,13 +1793,13 @@ begin
       end;
     otherwise ;
   end;
-  if (class_size[res] < class_size[maxw]) and not doit then
+  if (class_size[res] < class_size[maxw]) and then not doit then
     res := want;
-  if (res = 5) and (maxw <> 5) then
+  if (res = 5) and then (maxw <> 5) then
     res := want;
-  if (res = 6) and (maxw <> 6) then
+  if (res = 6) and then (maxw <> 6) then
     res := want;
-  if (res = 4) and (maxw <> 4) then
+  if (res = 4) and then (maxw <> 4) then
     res := want;
   if t^.kind in [tree_node, gen_tree_node, cmp_tree_node,
                  dindex_node..disp_node, cs_node, cc_call, pf_call, cse_use_ob,
@@ -1836,7 +1836,7 @@ begin
       eval_node:
         for i := 1 to n^.xw[25] do
           if (n^.xp[12 + i]^.kind = tree_node)
-              or (n^.xp[12 + i]^.kind = cmp_tree_node) then
+              or else (n^.xp[12 + i]^.kind = cmp_tree_node) then
           begin
             w := dl_ptr_t(n^.xp[12 + i])^.desc.rlen;
             discard(delay(n^.xp[12 + i], w, w, true));

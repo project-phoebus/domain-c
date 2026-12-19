@@ -85,7 +85,7 @@ var
 begin
   m := n;
   if m <> nil then
-    if (m^.kind = disp_node) and (m^.xl[8] = 0) then
+    if (m^.kind = disp_node) and then (m^.xl[8] = 0) then
       if il_180^.blk_atts.call = call_ftn then
         m := m^.xp[6];
   skip_zero_disps := m;
@@ -220,17 +220,17 @@ begin
     if op = 63 then
       op := 67;
     if not (op in [67, 71, 73, 86, 145, 159]) then begin
-      if ((op = 130) or (op = 129)) and (size <= 4) then
+      if ((op = 130) or else (op = 129)) and then (size <= 4) then
         stack_fp(148, size, nil)
       else
         stack_fp(148, 6, nil);
     end;
   end;
   if fops[cg_fp_count].op = 148 then
-    if (fops[cg_fp_count].size <= 4) or
-        ((cg_fp_count > 1) and
-         ((fops[cg_fp_count - 1].op = 130) or
-          (fops[cg_fp_count - 1].op = 129)) and
+    if (fops[cg_fp_count].size <= 4) or else
+        ((cg_fp_count > 1) and then
+         ((fops[cg_fp_count - 1].op = 130) or else
+          (fops[cg_fp_count - 1].op = 129)) and then
          (fops[cg_fp_count - 1].size <= 4)) then
       case fops[cg_fp_count].size of
         2: fops[cg_fp_count].op := 71;
@@ -243,7 +243,7 @@ begin
   for i := cg_fp_count downto 1 do
     with fops[i] do begin
       by_value := false;
-      if (size <= 6) and (node <> nil) and (op <> 63) and (op <> 67) and
+      if (size <= 6) and then (node <> nil) and then (op <> 63) and (op <> 67) and then
           (op <> 159) then begin
         if size = 6 then begin
           if not ((node^.kind = cse_parent_ob) or (node^.kind = cse_use_ob) or
@@ -253,7 +253,7 @@ begin
         else
           by_value := true;
       end;
-      if (op <> 156) and (op <> 155) then begin
+      if (op <> 156) and then (op <> 155) then begin
         if node <> nil then
           if not (op in [63, 67, 75, 77, 157, 159]) then
             case size of
@@ -283,15 +283,15 @@ begin
               op := op + 2;
           end;
           12: begin
-            if not ((op = 143) or (op = 141) or (op = 83)) then
+            if not ((op = 143) or else (op = 141) or (op = 83)) then
               op := op + 3;
           end;
           otherwise ;
         end;
       end;
       if node <> nil then begin
-        if (node^.kind = real_ob) or (node^.kind = dpreal_ob)
-            or (node^.kind = dpcomplex_ob) or
+        if (node^.kind = real_ob) or else (node^.kind = dpreal_ob)
+            or else (node^.kind = dpcomplex_ob) or else
             (node^.kind = complex_ob) then
           op := op + 1
         else begin
@@ -300,10 +300,10 @@ begin
             emit(0, size, push, a, 0);
           end
           else begin
-            if ((2 in cargs_$options.cpu) or (4 in cargs_$options.cpu)) and
-                ((node^.kind = var_name) or (node^.kind = fortran_symbol) or
-                 (node^.kind = disp_node) or (node^.kind = ptr_node)) and
-                (chk_assign(node, size) in [16..23]) and
+            if ((2 in cargs_$options.cpu) or else (4 in cargs_$options.cpu)) and then
+                ((node^.kind = var_name) or else (node^.kind = fortran_symbol) or else
+                 (node^.kind = disp_node) or else (node^.kind = ptr_node)) and then
+                (chk_assign(node, size) in [16..23]) and then
                 (peek(node, size) in [16..23]) then begin
               address(node, size, v);
               address(node, 0, a);
@@ -336,8 +336,8 @@ begin
 
   n := fops[1].node;
   if n <> nil then
-    if (n^.kind = real_ob) or (n^.kind = dpreal_ob) or (n^.kind = dpcomplex_ob)
-        or
+    if (n^.kind = real_ob) or else (n^.kind = dpreal_ob) or else (n^.kind = dpcomplex_ob)
+        or else
         (n^.kind = complex_ob) then begin
       address(n, 0, a);
       emit(39, fops[1].size, a, cg_null_ads, 0);
@@ -348,13 +348,13 @@ begin
     with fops[i] do begin
       emit(36, 2, cg_null_ads, cg_null_ads, op);
       if node <> nil then begin
-        if (node^.kind = real_ob) or (node^.kind = dpreal_ob) or
-            (node^.kind = dpcomplex_ob) or (node^.kind = complex_ob) then begin
+        if (node^.kind = real_ob) or else (node^.kind = dpreal_ob) or else
+            (node^.kind = dpcomplex_ob) or else (node^.kind = complex_ob) then begin
           address(node, 0, a);
           emit(39, size, a, cg_null_ads, 0);
           release(a);
         end
-        else if (op in [63..65, 67..69]) and (node <> nil) and
+        else if (op in [63..65, 67..69]) and then (node <> nil) and then
             (node^.kind <> alloc_temp) then begin
           a.x := integer32(node);
           invalidate(a, delay_378[size]);
@@ -365,9 +365,9 @@ begin
   if 1 in cargs_$options.cpu then
     cg_fp_last_store := cg_fp_result
   else begin
-    if (fops[cg_fp_count].op = 73) or (fops[cg_fp_count].op = 71) then
+    if (fops[cg_fp_count].op = 73) or else (fops[cg_fp_count].op = 71) then
       setresult(0, cg_fp_result, fops[cg_fp_count].size)
-    else if (2 in cargs_$options.cpu) or (4 in cargs_$options.cpu) then
+    else if (2 in cargs_$options.cpu) or else (4 in cargs_$options.cpu) then
       begin
       if cg_fp_result <> nil then
         rlen := cg_tree_ptr_t(cg_fp_result)^.desc.rlen
@@ -417,20 +417,20 @@ var
   t: codegen_$uads_t;
 begin
   m := skip_zero_disps(n);
-  if ((op = 77) or (op = 75)) and (size <= 4) and (m <> nil) then
-    if (m^.kind = gen_tree_node) or (m^.kind = tree_node) then
-      if (cg_tree_ptr_t(m)^.op = f_math_top) and
+  if ((op = 77) or else (op = 75)) and then (size <= 4) and then (m <> nil) then
+    if (m^.kind = gen_tree_node) or else (m^.kind = tree_node) then
+      if (cg_tree_ptr_t(m)^.op = f_math_top) and then
           (cg_tree_ptr_t(m)^.desc.w6 = 11) then
-        if (fops[cg_fp_count].op = 130) or (fops[cg_fp_count].op = 129)
+        if (fops[cg_fp_count].op = 130) or else (fops[cg_fp_count].op = 129)
             then
           return;
-  if (m <> nil) and (op = 63) and (m^.kind = alloc_temp) and (cg_fp_count <> 0)
+  if (m <> nil) and then (op = 63) and then (m^.kind = alloc_temp) and then (cg_fp_count <> 0)
       then begin
     cg_fp_$push_fop(op, size, m);
     return;
   end;
-  if ((2 in cargs_$options.cpu) or (4 in cargs_$options.cpu)) and
-      ((size = 7) or (size = 6)) and ((op = 63) or (op = 1)) and
+  if ((2 in cargs_$options.cpu) or else (4 in cargs_$options.cpu)) and then
+      ((size = 7) or else (size = 6)) and then ((op = 63) or else (op = 1)) and then
       not cg_fp_long then begin
     if cg_fp_count <> 0 then begin
       cg_fp_$push_fop(op, size, m);
@@ -449,9 +449,9 @@ begin
     setresult(16, m, size);
     return;
   end;
-  if (size = 12) or (size = 8) then
+  if (size = 12) or else (size = 8) then
     cg_fp_long := true;
-  if not (1 in cargs_$options.cpu) or cg_fp_long or
+  if not (1 in cargs_$options.cpu) or else cg_fp_long or else
       not (op in [1, 10, 19, 28, 37, 46, 55, 63, 75, 77, 79, 83, 104]) then
       begin
     cg_fp_$push_fop(op, size, m);
@@ -460,7 +460,7 @@ begin
 
   if cg_fp_count <> 0 then
     purge_fp;
-  if check_use(cg_fp_in_peb, m) and (size = 4) then begin
+  if check_use(cg_fp_in_peb, m) and then (size = 4) then begin
     m := nil;
     if op = 75 then
       op := 152
@@ -472,7 +472,7 @@ begin
       return;
   if m <> nil then begin
     if size = 7 then begin
-      if (m^.kind = alloc_temp) and (op = 63) then
+      if (m^.kind = alloc_temp) and then (op = 63) then
         address(m, 0, t)
       else begin
         load_address(m, t);
@@ -497,8 +497,8 @@ begin
   r.x := 0;
   if not (cg_fp_last_op in [1, 63, 83, 104, 149, 157, 159]) then
     test_peb_busy;
-  if (size = 7) or (size = 4) then begin
-    if (m = nil) or (op = 63) or (op = 77) or (op = 75) then
+  if (size = 7) or else (size = 4) then begin
+    if (m = nil) or else (op = 63) or else (op = 77) or else (op = 75) then
       r.y := op + 1
     else
       r.y := op + 2;
@@ -515,7 +515,7 @@ begin
     if size = 7 then begin
       r.y := r.y + 1;
       if op = 63 then begin
-        if (m^.kind = alloc_temp) and (op = 63) then begin
+        if (m^.kind = alloc_temp) and then (op = 63) then begin
           cg_tree_1b4^.xw[8] := 1;
           cg_tree_1b4^.xp[6] := m;
           cg_tree_1b4^.xp[7] := m;
@@ -527,12 +527,12 @@ begin
       else
         emit(0, 4, r, t, 0);
     end;
-    if (size <> 7) or ((m^.kind = alloc_temp) and (op = 63)) then
+    if (size <> 7) or else ((m^.kind = alloc_temp) and then (op = 63)) then
       release(t)
     else
       unlock(t);
   end;
-  if (op = 75) or (op = 77) then begin
+  if (op = 75) or else (op = 77) then begin
     if size = 4 then
       cg_fp_in_peb := m
     else
@@ -607,16 +607,16 @@ begin
     rlen := t^.desc.w6
   else
     rlen := t^.desc.rlen;
-  if (t^.op = f_math_top) and (t^.desc.w6 = 11) then
+  if (t^.op = f_math_top) and then (t^.desc.w6 = 11) then
     rlen1 := t^.desc.w8
   else
     rlen1 := rlen;
   k := 1;
   op := op1;
-  if (k < t^.count) and (op2 <> 104) then begin
+  if (k < t^.count) and then (op2 <> 104) then begin
     first := skip_zero_disps(t^.opnd[2]);
-    if check_use(cg_fp_result, first) or
-        (check_use(cg_fp_last_store, first) and
+    if check_use(cg_fp_result, first) or else
+        (check_use(cg_fp_last_store, first) and then
          (1 in cargs_$options.cpu)) then begin
       op := op2;
       k := 2;
@@ -633,7 +633,7 @@ begin
     stack_fp(op, rlen, t^.opnd[3 - k]^.xp[4])
   else
     stack_fp(op, rlen, t^.opnd[3 - k]);
-  if not (((op = 130) or (op = 129)) and (t^.desc.rlen <= rlen_long)) then
+  if not (((op = 130) or (op = 129)) and then (t^.desc.rlen <= rlen_long)) then
     fp_temp(n, t^.opnd[1])
   else
     cg_fp_result := n;

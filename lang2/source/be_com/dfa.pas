@@ -80,7 +80,7 @@ begin
     lr := lr^.next;
   end;
   fg_utils_$intervals(rtn);
-  if not lir_main_da4 and not at_backend_switches.sw9 then begin
+  if not lir_main_da4 and then not at_backend_switches.sw9 then begin
     bv_$release_bit_vectors(rtn);
     fg_utils_$make_loops_unconditional(rtn);
     fg_utils_$compute_dfs_lists(rtn, level, at_backend_switches.sw3);

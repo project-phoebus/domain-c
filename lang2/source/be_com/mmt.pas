@@ -388,7 +388,7 @@ begin
           done := false;
           for k := 0 to 16 do
             if not done and (k in mmt_dynamic_classes)
-                and (mmt_lists^[k] <> nil) then begin
+                and then (mmt_lists^[k] <> nil) then begin
               t := mmt_lists^[k];
               repeat
                 if t^.desc.uplevel then begin
@@ -396,7 +396,7 @@ begin
                   done := true;
                 end;
                 t := t^.next_class;
-              until done or (t = nil);
+              until done or else (t = nil);
             end;
         end;
         mmt_rtn^.f228.uplevel_dynamic_storage_untouched := f;
@@ -439,7 +439,7 @@ begin
                        operand$well_behaved_memory] then begin
         t := mmt_lr_v_ptr_t(o^.ptr)^.token;
         if (opnd_bytes_ptr_t(o)^.rrp & 12) <> 0 then begin
-          if (prev <> nil) and (chain <> nil) then
+          if (prev <> nil) and then (chain <> nil) then
             if bv_$set1_subsumes_set2(mmt_bits, t^.related,
                                       prev^.related) then
               repeat
@@ -458,10 +458,10 @@ begin
           lr := o^.ptr;
           nt := mmt_lr_v_ptr_t(lr)^.token;
           if (mmt_lr_v_ptr_t(lr)^.f8.kind <> 28)
-              and not ((i^.opc = ord(opc$join_bp))
+              and then not ((i^.opc = ord(opc$join_bp))
                        or (i^.opc = ord(opc$return)))
-              and ((nt^.desc.base = nil)
-                   or (nt^.desc.class in [1, 13..15])) then
+              and then ((nt^.desc.base = nil)
+                   or else (nt^.desc.class in [1, 13..15])) then
             prev := nt
           else
             prev := nil;
@@ -489,12 +489,12 @@ end;
 function consider_merging_token(
     t: mmt_token_ptr_t): boolean; options(val_param); internal;
 begin
-  if t^.f.equivalent or (t = addr(mmt_all.t)) then
+  if t^.f.equivalent or else (t = addr(mmt_all.t)) then
     consider_merging_token := false
   else if not t^.f.from_alias then
     consider_merging_token := true
-  else if (t^.refs > 2) and (t^.desc.size <> 0) and (t^.desc.base <> nil)
-      and (t^.desc.class <> 13) and not t^.desc.inexact then
+  else if (t^.refs > 2) and then (t^.desc.size <> 0) and then (t^.desc.base <> nil)
+      and then (t^.desc.class <> 13) and then not t^.desc.inexact then
     consider_merging_token := false
   else
     consider_merging_token := true;
@@ -616,8 +616,8 @@ begin
                   bv_$and_to(mmt_bits, bb^.transparent, t^.related, mmt_392);
                   bv_$or(mmt_bits, mmt_392, bb^.live_gen);
                 end
-                else if ((r & 12) <> 0) and t^.f.from_alias
-                    and not t^.desc.inexact then
+                else if ((r & 12) <> 0) and then t^.f.from_alias
+                    and then not t^.desc.inexact then
                   bv_$clear(bb^.transparent, lr);
               end;
           i := i^.next;
@@ -710,7 +710,7 @@ begin
     q := b;
     while q <> nil do begin
       if q^.f.from_alias then
-        if q^.desc.uplevel or q^.desc.f19_3 then begin
+        if q^.desc.uplevel or else q^.desc.f19_3 then begin
           bv_$set(p^.related, q^.lr);
           bv_$set(q^.related, p^.lr);
         end;
@@ -732,10 +732,10 @@ var
 begin
   p := a;
   while p <> nil do begin
-    if p^.f.call_async or p^.f.async then begin
+    if p^.f.call_async or else p^.f.async then begin
       q := b;
       while q <> nil do begin
-        if q^.f.call_async or q^.f.async then begin
+        if q^.f.call_async or else q^.f.async then begin
           bv_$set(p^.related, q^.lr);
           bv_$set(q^.related, p^.lr);
         end;
@@ -865,7 +865,7 @@ begin
       classes_related_if_async(mmt_calls, mmt_lists^[c]);
     for k := 1 to mmt_count do begin
       t := mmt_token_map^[k];
-      if t^.f.async and t^.f.from_alias then begin
+      if t^.f.async and then t^.f.from_alias then begin
         bv_$set(mmt_async.t.related, t^.lr);
         bv_$set(t^.related, mmt_async.t.lr);
         m := bv_$find_next_val(mmt_rtn, t^.related, 0);
@@ -903,10 +903,10 @@ begin
                       c in mmt_dynamic_classes);
     for k := 1 to mmt_count do begin
       u := mmt_token_map^[k];
-      if u^.f.from_alias and u^.desc.phase_34 then
+      if u^.f.from_alias and then u^.desc.phase_34 then
         for m := k + 1 to mmt_count do begin
           v := mmt_token_map^[m];
-          if v^.f.from_alias and v^.desc.phase_34 then begin
+          if v^.f.from_alias and then v^.desc.phase_34 then begin
             bv_$set(u^.related, v^.lr);
             bv_$set(v^.related, u^.lr);
           end;
@@ -970,7 +970,7 @@ begin
   end;
   t := mmt_calls;
   while t <> nil do begin
-    if (t^.f.call_async = async) and (t^.reads = r) and (t^.writes = w) then begin
+    if (t^.f.call_async = async) and then (t^.reads = r) and then (t^.writes = w) then begin
       get_token_for_call := t;
       return;
     end;
@@ -1021,10 +1021,10 @@ begin
            xor(d.disp, d.size)) & 255;
   t := mmt_hash^[h];
   while t <> nil do begin
-    if (t^.desc.sym = d.sym) and (t^.desc.inexact = d.inexact)
-        and (t^.desc.phase_34 = d.phase_34) and (t^.desc.size = d.size)
-        and (t^.desc.disp = d.disp) and (t^.desc.class = d.class)
-        and (t^.desc.base = d.base) then begin
+    if (t^.desc.sym = d.sym) and then (t^.desc.inexact = d.inexact)
+        and then (t^.desc.phase_34 = d.phase_34) and then (t^.desc.size = d.size)
+        and then (t^.desc.disp = d.disp) and then (t^.desc.class = d.class)
+        and then (t^.desc.base = d.base) then begin
       get_hashed_token := t;
       return;
     end;
@@ -1070,7 +1070,7 @@ begin
       c.size := 0;
     end;
     if alias_$classes_may_be_related(c.class, c.class) = 0 then
-      if c.inexact or (c.class <> 12) then begin
+      if c.inexact or else (c.class <> 12) then begin
         c.base := nil;
         c.inexact := true;
       end;
@@ -1196,12 +1196,12 @@ begin
             bug_check('MMT_$get_single_alias_for_lr:  multiple alias descriptors for LR %3ZWD%$',
                       lr^.num);
           if found then begin
-            if (d.d.uplevel <> a^.uplevel) or (d.d.class <> a^.class)
-                or (d.d.base <> a^.base) then
+            if (d.d.uplevel <> a^.uplevel) or else (d.d.class <> a^.class)
+                or else (d.d.base <> a^.base) then
               bug_check('MMT_$get_single_alias_for_lr:  multiple alias descriptors for LR %3ZWD%$',
                         lr^.num);
-            if (d.d.size <> a^.size) or a^.inexact
-                or (d.d.disp <> a^.disp) then
+            if (d.d.size <> a^.size) or else a^.inexact
+                or else (d.d.disp <> a^.disp) then
               d.d.inexact := true;
           end;
         end;
@@ -1306,7 +1306,7 @@ begin
   while lr <> nil do begin
     if mmt_utils_$lr_is_for_memory(lr) then begin
       l := lr^.ltss;
-      if (l = nil) or (mmt_rtn_v_ptr_t(mmt_rtn)^.mem_lr = lr) then
+      if (l = nil) or else (mmt_rtn_v_ptr_t(mmt_rtn)^.mem_lr = lr) then
         t := nil
       else begin
         get_single_alias_for_lr(lr, d, found);
@@ -1330,7 +1330,7 @@ begin
           tk := t;
           if tk = nil then begin
             cls := instruction_attributes[i^.opc].class;
-            if i^.h.b2_7 and (cls in [class$load, class$store]) then
+            if i^.h.b2_7 and then (cls in [class$load, class$store]) then
               tk := get_token(alias_$desc_ptr_t(integer32(i) - 24))
             else if i^.opc = ord(opc$return) then
               tk := addr(mmt_all.t)
@@ -1383,7 +1383,7 @@ begin
       inxt := i^.next;
       if i^.opc = ord(opc$mmt_seq) then
         if mmt_seq_is_not_arg_blk_seq(i) then begin
-          if i^.opnds[1].h.write and i^.opnds[2].h.write then begin
+          if i^.opnds[1].h.write and then i^.opnds[2].h.write then begin
             g := mmt_lr_v_ptr_t(i^.opnds[1].ptr)^.token;
             t := mmt_lr_v_ptr_t(i^.opnds[2].ptr)^.token;
             g^.mate := t;
@@ -1456,7 +1456,7 @@ begin
   zero(mmt_380, mmt_bytes);
   i := bb^.first;
   while i <> nil do begin
-    if (i^.opc <> ord(opc$join_bp)) and (i^.opc <> ord(opc$label)) then
+    if (i^.opc <> ord(opc$join_bp)) and then (i^.opc <> ord(opc$label)) then
       exit;
     i := i^.next;
   end;
@@ -1468,7 +1468,7 @@ begin
                        operand$well_behaved_memory] then begin
         mmt_active := nil;
         t := mmt_lr_v_ptr_t(o^.ptr)^.token;
-        if not (o^.h.read and o^.h.intend_to_modify) then begin
+        if not (o^.h.read and then o^.h.intend_to_modify) then begin
           if o^.h.read then begin
             bv_$and_to(mmt_bits, t^.compared, t^.related, mmt_392);
             bv_$clear(mmt_392, t^.lr);
@@ -1588,9 +1588,9 @@ begin
           bv_$subtract(mmt_bits, t^.related, bv);
       end;
   if i^.opnds[1].h.read
-      and (i^.opnds[1].h.kind in [operand$inscrutable_memory,
+      and then (i^.opnds[1].h.kind in [operand$inscrutable_memory,
                                   operand$well_behaved_memory])
-      and (i^.prev <> nil) then
+      and then (i^.prev <> nil) then
     if i^.prev^.opc = ord(opc$mmt_seq) then begin
       p := i^.prev;
       j := p^.h.nopnds;
@@ -1927,7 +1927,7 @@ begin
   while bb <> nil do begin
     i := bb^.first;
     while i <> nil do begin
-      if (i^.opc = ord(opc$mmt_seq)) and i^.h.may_generate_an_exception then
+      if (i^.opc = ord(opc$mmt_seq)) and then i^.h.may_generate_an_exception then
         i := build_real_mmt_seq(i);
       for j := 1 to i^.h.nopnds do begin
         o := addr(i^.opnds[j]);
@@ -2000,15 +2000,15 @@ begin
       lr := mmt_token_map^[k]^.lr;
       good := true;
       l := lr^.ltss;
-      while good and (l <> nil) do begin
+      while good and then (l <> nil) do begin
         o := l^.refs;
         while good and (o <> nil) do begin
           i := utils_ins_$operands_instruction(o);
           if i^.opc <> ord(opc$mmt_seq) then begin
             if not (instruction_attributes[i^.opc].class in
                     [class$load, class$store])
-                or not i^.h.b2_7 or i^.h.volatile_location
-                or ((i^.h.width & 16#C0) <> 0) then
+                or else not i^.h.b2_7 or else i^.h.volatile_location
+                or else ((i^.h.width & 16#C0) <> 0) then
               good := false
             else begin
               a := alias_$desc_ptr_t(integer32(i) - 24);
@@ -2018,7 +2018,7 @@ begin
               end
               else if (lshft(1, instruction_attributes[i^.opc].w18 & 7)
                        <> a^.size)
-                  or (a^.class = 13) or a^.inexact then
+                  or else (a^.class = 13) or else a^.inexact then
                 good := false
               else
                 d := a;
@@ -2062,7 +2062,7 @@ begin
   mmt_stats[0] := 0;
   for c := 0 to 16 do
     if (alias_$classes_may_be_related(13, c) = 0)
-        or (alias_$classes_may_be_related(12, c) = 0) then
+        or else (alias_$classes_may_be_related(12, c) = 0) then
       mmt_unrelated := mmt_unrelated + [c];
   mrh_$initialize(mmt_token_heap, 1, 64, 'MMT token descriptor head%.');
   mrh_$initialize(mmt_seq_heap, 1, 44, 'MMT temp instr heap%.');
@@ -2086,7 +2086,7 @@ var
   saved, k: integer32;
   st: status_$t;
 begin
-  if not at_backend_switches.sw15 and not at_backend_switches.sw14 then begin
+  if not at_backend_switches.sw15 and then not at_backend_switches.sw14 then begin
     mmt_level := at_backend_switches.level;
     lir_utils_$sanity_check(rtn);
     mmt_rtn := rtn;

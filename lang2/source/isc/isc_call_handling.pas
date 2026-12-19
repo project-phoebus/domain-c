@@ -53,7 +53,7 @@ module isc_call_handling;
 function get_slevel(
     node: isc_node_ptr_t): integer; options(val_param);
 begin
-  if (node^.kind = procedure_blk) or (node^.kind = function_blk) then
+  if (node^.kind = procedure_blk) or else (node^.kind = function_blk) then
     get_slevel := node^.bk_f294.slevel
   else
     get_slevel := 0;
@@ -162,7 +162,7 @@ var
 begin
   if node^.cl_call = nil then begin
     if (get_slevel(node^.cl_routine) > isc_node_ptr_t(il_180)^.bk_f294.slevel)
-       and isc_node_ptr_t(il_180)^.bk_atts.nlgoto then
+       and then isc_node_ptr_t(il_180)^.bk_atts.nlgoto then
       nonlocal := request$may_cause_non_local_return
     else
       nonlocal := 0;
@@ -290,7 +290,7 @@ begin
   else
     r_ftn_io := 0;
   if (get_slevel(node^.cl_routine) > isc_node_ptr_t(il_180)^.bk_f294.slevel)
-     and isc_node_ptr_t(il_180)^.bk_atts.nlgoto then
+     and then isc_node_ptr_t(il_180)^.bk_atts.nlgoto then
     r_nonlocal := request$may_cause_non_local_return
   else
     r_nonlocal := 0;

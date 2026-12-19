@@ -371,10 +371,10 @@ begin
     bug_check('LIR_MAIN: LOCAL_FORMAL_TRANSFER_SETUP -- arg_loc$fp_reg_quad in prolog%$')
   else
     xfer^.quad := true;
-  if cand and xfer^.prolog then begin
+  if cand and then xfer^.prolog then begin
     sym := arg^.sym;
-    if (sym^.kind = var_name) and ((sym^.vr_vat = param_vat)
-                                   or (arg^.f22.mode = 2)) then begin
+    if (sym^.kind = var_name) and then ((sym^.vr_vat = param_vat)
+                                   or else (arg^.f22.mode = 2)) then begin
       sol := nil;
       r := arg^.f22.reg;
       if arg^.f18.loc = ord(arg_loc$ip_reg) then begin
@@ -458,7 +458,7 @@ begin
       end
       else begin
         result := 3;
-        if xfer^.quad or (home^.kind = 9) then
+        if xfer^.quad or else (home^.kind = 9) then
           n := loads^[4]
         else if home^.kind = 8 then
           n := loads^[3]
@@ -479,9 +479,9 @@ begin
       lir_main_400.object_with_name := home^.object_with_name;
       lir_main_400.live_range := home^.live_range;
       lir_main_400.live_range_of_imaginary_part := home^.live_range_of_imaginary_part;
-      if (home^.kind = 8) and (arg^.f18.loc = ord(arg_loc$ip_reg)) then
+      if (home^.kind = 8) and then (arg^.f18.loc = ord(arg_loc$ip_reg)) then
         result := 8
-      else if (home^.kind = 9) and (arg^.f18.loc = ord(arg_loc$ip_reg)) then begin
+      else if (home^.kind = 9) and then (arg^.f18.loc = ord(arg_loc$ip_reg)) then begin
         if arg^.w6 = 0 then
           lir_main_400.kind := 2
         else begin
@@ -501,7 +501,7 @@ begin
     end
     else begin
       lm_mem_formals := true;
-      if ((flags & 16#400) = 0) or ((flags & 16#40000000) <> 0) then
+      if ((flags & 16#400) = 0) or else ((flags & 16#40000000) <> 0) then
         result := 6
       else if xfer^.split then
         result := 5
@@ -510,7 +510,7 @@ begin
     end;
     if xfer^.split then
       n := stores^[3]
-    else if xfer^.quad or (arg^.f18.loc = ord(arg_loc$fp_reg_pair)) then
+    else if xfer^.quad or else (arg^.f18.loc = ord(arg_loc$fp_reg_pair)) then
       n := stores^[4]
     else if arg^.f18.loc = ord(arg_loc$fp_reg) then
       n := stores^[3]
@@ -717,7 +717,7 @@ begin
   lm_nconvs := 1;
   lm_convs[1] := call_conv_$ptr_t(blk^.xp[32]);
   if (blk^.blk_atts.call = call_ftn)
-     and not ((ord(blk^.xc[294]) > 0) and (ord(blk^.xc[294]) < 128)) then begin
+     and then not ((ord(blk^.xc[294]) > 0) and then (ord(blk^.xc[294]) < 128)) then begin
     ent_reg := nil;
     ent_mem := nil;
     lens := nil;
@@ -726,13 +726,13 @@ begin
     mems := nil;
     mem_max := 0;
     repeat
-      if not ((ord(blk^.xc[294]) > 0) and (ord(blk^.xc[294]) < 128)) then begin
+      if not ((ord(blk^.xc[294]) > 0) and then (ord(blk^.xc[294]) < 128)) then begin
         if blk^.kind = entry_blk then
           lir_main_c8b := true;
         conv := call_conv_$ptr_t(blk^.xp[32]);
         for j := 1 to conv^.nargs do begin
           arg := addr(conv^.args[j]);
-          if (arg^.w6 = 0) and (arg^.f20.kind < 7) then
+          if (arg^.w6 = 0) and then (arg^.f20.kind < 7) then
             case arg^.f20.kind of
               0, 1, 2: begin
                 sym := arg^.sym;
@@ -741,7 +741,7 @@ begin
                   sym^.xc[25] := chr(ord(sym^.xc[25]) ! 8);
                   sym^.xl2[14] := arg^.offset;
                 end;
-                if ((sym^.xw[13] & 16#100) <> 0) or (sym^.xl2[14] <> arg^.offset) then
+                if ((sym^.xw[13] & 16#100) <> 0) or else (sym^.xl2[14] <> arg^.offset) then
                   sym^.xc[24] := chr(ord(sym^.xc[24]) ! 16#40);
               end;
               3, 4: begin
@@ -759,7 +759,7 @@ begin
                   mems := p;
                 end
                 else begin
-                  if (ent_reg = nil) or (arg^.f18.loc > reg_max) then begin
+                  if (ent_reg = nil) or else (arg^.f18.loc > reg_max) then begin
                     reg_max := arg^.f18.loc;
                     ent_reg := conv;
                   end;
@@ -784,9 +784,9 @@ begin
       end;
       blk := blk^.xp[1];
     until (blk = nil)
-          or ((blk^.kind <> entry_blk)
-              and not ((ord(blk^.xc[294]) > 0) and (ord(blk^.xc[294]) < 128)));
-    if (ent_reg <> nil) or (ent_mem <> nil) then begin
+          or else ((blk^.kind <> entry_blk)
+              and then not ((ord(blk^.xc[294]) > 0) and then (ord(blk^.xc[294]) < 128)));
+    if (ent_reg <> nil) or else (ent_mem <> nil) then begin
       lm_nconvs := 0;
       if ent_reg <> nil then begin
         lm_nconvs := lm_nconvs + 1;
@@ -979,7 +979,7 @@ begin
                               isc_user_routines_32c, nil, nil);
     for j := 1 to conv^.nargs do begin
       arg := addr(conv^.args[j]);
-      if not arg^.by_value or (arg^.num <> 0) then begin
+      if not arg^.by_value or else (arg^.num <> 0) then begin
         lir_main_760.literal_32_bits_value := arg^.offset + 16;
         lir_main_400.kind := 11;
         lir_main_400.live_range := nil;
@@ -1068,7 +1068,7 @@ begin
           8: begin
             lir_$simple_instruction(inh, ord(opc$mtfp), 0, addr(lir_main_5b0),
                                     addr(lir_main_400), nil, nil);
-            if (lm_prolog_xfer.sol^.kind = 9) and (arg^.w6 = 0) and (arg^.size <= 4) then
+            if (lm_prolog_xfer.sol^.kind = 9) and then (arg^.w6 = 0) and then (arg^.size <= 4) then
               if conv^.args[j + 1].f18.loc <> 4 then
                 done := true;
           end;
@@ -1077,7 +1077,7 @@ begin
             done := true;
           end;
         end;
-        if not done and arg^.b25 then begin
+        if not done and then arg^.b25 then begin
           if lm_prolog_xfer.split then begin
             lir_main_760.il := arg^.sym;
             lir_main_400.kind := 2;
@@ -1141,11 +1141,11 @@ begin
             lir_main_400.kind := 11;
             lir_main_400.live_range := nil;
             sh := -1;
-            if (d <= 262143) and ((d & 7) = 0) then
+            if (d <= 262143) and then ((d & 7) = 0) then
               sh := 3
-            else if (d <= 131071) and ((d & 3) = 0) then
+            else if (d <= 131071) and then ((d & 3) = 0) then
               sh := 2
-            else if (d <= 65535) and not odd(d) then
+            else if (d <= 65535) and then not odd(d) then
               sh := 1
             else begin
               lir_main_250.object_with_name := smcontk(linteger_ob, d);
@@ -1527,8 +1527,8 @@ begin
         if arg^.f18.loc <> ord(arg_loc$memory) then begin
           sym := arg^.sym;
           if (sym^.kind = fortran_symbol)
-             or ((sym^.kind = var_name)
-                 and (sym^.vr_attr * [var_$volatile, var_$initialized,
+             or else ((sym^.kind = var_name)
+                 and then (sym^.vr_attr * [var_$volatile, var_$initialized,
                                       var_$force_to_memory, var_$isc_was_here,
                                       var_$mentioned_in_sym_disp] <> []))
                  then
@@ -1556,8 +1556,8 @@ begin
         if arg^.f18.loc <> ord(arg_loc$memory) then begin
           sym := arg^.sym;
           takes := (sym^.kind = fortran_symbol)
-                   or ((sym^.kind = var_name)
-                       and (sym^.vr_attr * [var_$volatile, var_$initialized,
+                   or else ((sym^.kind = var_name)
+                       and then (sym^.vr_attr * [var_$volatile, var_$initialized,
                                             var_$force_to_memory,
                                             var_$isc_was_here,
                                             var_$mentioned_in_sym_disp]
@@ -1640,8 +1640,8 @@ begin
     if lir_4090[k]^.f2.physical_register_user_declared then
       f := lm_forms[3]
     else if (k & 31) in bv_word_t(conv^.ip_preserved) then begin
-      if (conv^.w16 = k) and rtn^.f226.internal_db
-         and not lir_4090[conv^.w16]^.f2.physical_register_is_no_modify then
+      if (conv^.w16 = k) and then rtn^.f226.internal_db
+         and then not lir_4090[conv^.w16]^.f2.physical_register_is_no_modify then
         f := lm_forms[3]
       else
         f := lm_forms[0];
@@ -1726,7 +1726,7 @@ begin
     r := rtn^.w224;
   if r <= 31 then
     repeat
-      if ((r & 31) in bv_word_t(rtn^.saved_ip)) and (avoid <> r) then begin
+      if ((r & 31) in bv_word_t(rtn^.saved_ip)) and then (avoid <> r) then begin
         rtn^.saved_ip := integer32(bv_word_t(rtn^.saved_ip) - [r & 31]);
         pick_register := r;
         return;
@@ -2101,12 +2101,12 @@ begin
     ev := (r & 31) in bv_word_t(rtn^.saved_fp[0]);
     od := (r2 & 31) in bv_word_t(rtn^.saved_fp[0]);
     npairs := npairs + ord(ev and od);
-    if not (ev and od) then
+    if not (ev and then od) then
       nsingles := nsingles + ord(ev or od);
     ev := (r & 31) in bv_word_t(rtn^.saved_fp[1]);
     od := (r2 & 31) in bv_word_t(rtn^.saved_fp[1]);
     npairs := npairs + ord(ev and od);
-    if not (ev and od) then
+    if not (ev and then od) then
       nsingles := nsingles + ord(ev or od);
     nregs := nregs + ord((r & 31) in bv_word_t(rtn^.saved_ip))
                    + ord((r2 & 31) in bv_word_t(rtn^.saved_ip));
@@ -2143,7 +2143,7 @@ begin
   rtn^.f226.save_rpc := rtn^.f226.save_rpc or rtn^.f226.contains_call;
   save_rpc := rtn^.f226.save_rpc;
   if not rtn^.f226.contains_call then
-    if (size <= 24) and not rtn^.f226.needs_frame then
+    if (size <= 24) and then not rtn^.f226.needs_frame then
       save_rpc := false
     else
       rtn^.f226.needs_frame := true;
@@ -2155,7 +2155,7 @@ begin
       rtn^.w222 := pick_register(rtn, conv^.w14);
     if not blk^.blk_atts.sb_12_in_use then
       rtn^.w224 := pick_register(rtn, conv^.w14);
-    if rtn^.f226.quad_aligned or (npairs <> 0) then begin
+    if rtn^.f226.quad_aligned or else (npairs <> 0) then begin
       if rtn^.w222 >= 0 then
         if rtn^.w224 >= 0 then
           size := size - 8;
@@ -2172,7 +2172,7 @@ begin
   fsize := 0;
   if size < 0 then
     bug_check('LIR_MAIN_$SAVE_AND_RESTORE_CODE -- negative stack space requirement%$')
-  else if (size = 0) and not rtn^.f226.needs_frame then
+  else if (size = 0) and then not rtn^.f226.needs_frame then
     fsize := 0
   else
     fsize := (base + size + 7) & ~7;
@@ -2261,7 +2261,7 @@ begin
       prolog_store_instruction(ord(opc$storel), base, k + 3, 0);
       j := k + 1;
       found := false;
-      while (j < 30) and not found do
+      while (j < 30) and then not found do
         if (j & 31) in bv_word_t(rtn^.saved_ip) then begin
           prolog_store_instruction(ord(opc$storel), base + 4, j + 3, 0);
           if base <= 127 then
@@ -2295,7 +2295,7 @@ begin
         s := rtn^.saved_fp[1]
       else
         s := rtn^.saved_fp[0];
-      if ((r & 31) in bv_word_t(s)) and ((r2 & 31) in bv_word_t(s)) then begin
+      if ((r & 31) in bv_word_t(s)) and then ((r2 & 31) in bv_word_t(s)) then begin
         prolog_store_instruction(ord(opc$stored), base, r + 33, r2 + 33);
         epilog_load_instruction(ord(opc$loadd), base, lm_fp_ops[r], lm_fp_ops[r2]);
         base := base + 8;

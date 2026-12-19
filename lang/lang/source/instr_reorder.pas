@@ -104,11 +104,11 @@ var
     p: codegen_$cell_ptr_t;
   begin
     r := false;
-    if (c^.kind in [0, 17, 18, 20..27, 30..34, 39, 51, 52]) or
-       (c^.op = 123) or (c^.op = 119) or (c^.op = 13) or (c^.op = 116) or
-       (c^.op = 117) or ((c^.ads1.f5 & 5) <> 0) or
-       ((c^.ads2.f5 & 5) <> 0) or
-       ((c^.ads2.f1 = 1) and (c^.ads2.f2 = 13)) then
+    if (c^.kind in [0, 17, 18, 20..27, 30..34, 39, 51, 52]) or else
+       (c^.op = 123) or else (c^.op = 119) or else (c^.op = 13) or else (c^.op = 116) or else
+       (c^.op = 117) or else ((c^.ads1.f5 & 5) <> 0) or else
+       ((c^.ads2.f5 & 5) <> 0) or else
+       ((c^.ads2.f1 = 1) and then (c^.ads2.f2 = 13)) then
       r := true
     else if final_$is_unmoveable_fp_inst(c) then
       r := true
@@ -116,7 +116,7 @@ var
       p := c^.prev;
       while p^.kind in [0, 24, 32, 33] do
         p := p^.prev;
-      if (p^.op = 119) or (p^.op = 116) or (p^.op = 117) then
+      if (p^.op = 119) or else (p^.op = 116) or else (p^.op = 117) then
         case c^.op of
           12, 17, 18, 23, 24:
             r := true;
@@ -137,12 +137,12 @@ var
     r: boolean;
   begin
     r := false;
-    if not ((c^.kind = block_end_instyp) or (c^.kind = block_start_instyp) or
-            (c^.kind = line_no_instyp) or (c^.kind = def_lbl_instyp)) then
-      if (oprw_table[c^.op][1] = 'W') and
+    if not ((c^.kind = block_end_instyp) or else (c^.kind = block_start_instyp) or else
+            (c^.kind = line_no_instyp) or else (c^.kind = def_lbl_instyp)) then
+      if (oprw_table[c^.op][1] = 'W') and then
          (c^.ads1.f1 in [2, 4, 5, 6, 8, 9, 11, 15]) then
         r := true
-      else if (oprw_table[c^.op][2] = 'W') and
+      else if (oprw_table[c^.op][2] = 'W') and then
               (c^.ads2.f1 in [2, 4, 5, 6, 8, 9, 11, 15]) then
         r := true;
     store_to_memory := r;
@@ -210,15 +210,15 @@ var
       r := is_same(a^.ads2, b^.ads2);
       sa := no_src_ads(a^.kind);
       sb := no_src_ads(b^.kind);
-      if sa and not sb then begin
+      if sa and then not sb then begin
         t := is_same(a^.ads2, b^.ads1);
         r := r or t;
       end
-      else if sb and not sa then begin
+      else if sb and then not sa then begin
         t := is_same(a^.ads1, b^.ads2);
         r := r or t;
       end
-      else if not sa and not sb then begin
+      else if not sa and then not sb then begin
         t := is_same(a^.ads1, b^.ads1);
         r := r or t;
         t := is_same(a^.ads1, b^.ads2);
@@ -345,7 +345,7 @@ var
       if ok then
         ok := not store_to_memory(m);
       if ok then
-        ok := not (store_to_memory(p) and (m^.ads2.f1 = 1));
+        ok := not (store_to_memory(p) and then (m^.ads2.f1 = 1));
       if ok then begin
         fp := is_fp_instr(n);
         f2 := is_fp_instr(p);
@@ -433,10 +433,10 @@ var
       if not testcc(n, get_mask(n)) then begin
         t := store_to_memory(n);
         t2 := store_to_memory(p);
-        if not (t and t2 and (m^.ads2.f1 = 1)) then begin
+        if not (t and t2 and then (m^.ads2.f1 = 1)) then begin
           t := is_fp_instr(n);
           t2 := is_fp_instr(p);
-          if not (t and t2) then
+          if not (t and then t2) then
             move := true
           else if is_fp_instr(m) then
             move := n^.ads2.f2 <> p^.ads1.f2;
@@ -461,14 +461,14 @@ var
             t := involves(c^.ads1, p^.ads2.f2);
             t2 := involves(c^.ads2, p^.ads2.f2);
             t := t or t2;
-            if not (t and (p^.ads2.f1 = 1)) then begin
+            if not (t and then (p^.ads2.f1 = 1)) then begin
               t := is_fp_instr(b);
               t2 := is_fp_instr(n);
               if not (t and t2) then begin
                 t := involves(n^.ads1, b^.ads2.f2);
                 t2 := involves(n^.ads2, b^.ads2.f2);
                 t := t or t2;
-                if not (t and (b^.ads2.f1 = 1)) then begin
+                if not (t and then (b^.ads2.f1 = 1)) then begin
                   back := true;
                   a := m;
                   adjust_links(c, a, b, x, lines, back);
@@ -534,13 +534,13 @@ var
           if not testcc(n, get_mask(n)) then begin
             ok := true;
             if is_fp_instr(b) then
-              if (b^.ads2.f2 = c^.ads1.f2) or (b^.ads2.f2 = c^.ads2.f2) or
+              if (b^.ads2.f2 = c^.ads1.f2) or else (b^.ads2.f2 = c^.ads2.f2) or else
                  (c^.ads2.f2 <> n^.ads1.f2) then
                 ok := false;
             if ok then begin
               f1 := is_fp_instr(b);
               f2 := is_fp_instr(p);
-              if not f1 and f2 then
+              if not f1 and then f2 then
                 ok := false;
             end;
             if ok then
@@ -565,13 +565,13 @@ begin
     changed := false;
     c := first;
     while c <> s^.head do begin
-      if is_fp_instr(c) and (4 in cargs_$options.cpu) then begin
+      if is_fp_instr(c) and then (4 in cargs_$options.cpu) then begin
         cc := c;
         c := reorder_m68881(cc);
       end
       else if is_fpa_instr(c) then
         c := c^.next
-      else if not (c^.kind in [22, 24, 27, 32, 33, 34]) and
+      else if not (c^.kind in [22, 24, 27, 32, 33, 34]) and then
               (c^.ads2.f1 = 1) then begin
         cc := c;
         c := reorder_dest_reg(cc);

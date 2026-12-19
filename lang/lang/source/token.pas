@@ -76,7 +76,7 @@ begin
   first := true;
   p := token_integer_chains[h];
   while p <> nil do begin
-    if (value = p^.int_value) and (kind = p^.kind) then begin
+    if (value = p^.int_value) and then (kind = p^.kind) then begin
       smcontk := p;
       return;
     end;
@@ -165,13 +165,13 @@ begin
   t^.real_next := p;
   t^.bits[1] := hi;
   t^.bits[2] := lo;
-  if (lo = 0) and ((t^.bits[1] & 16#FFFFF) = 0) then begin
+  if (lo = 0) and then ((t^.bits[1] & 16#FFFFF) = 0) then begin
     e := rshft(t^.bits[1] & 16#7FF00000, 20);
-    if (e >= 897) and (e <= 1149) then begin
+    if (e >= 897) and then (e <= 1149) then begin
       t^.real_single_exact := true;
       t^.real_single_range := true;
     end
-    else if (e > 0) and (e <= 2045) then
+    else if (e > 0) and then (e <= 2045) then
       t^.real_single_range := true;
   end;
   floating_token := t;
@@ -208,13 +208,13 @@ begin
   if cargs_$options.frnd then begin
     m := r[1] & 16#FFFFF;
     e := m & 16#7FF00000;
-    if (e <> 16#7FF00000) and (e <> 0) then begin
+    if (e <> 16#7FF00000) and then (e <> 0) then begin
       if (r[2] & 16#3FFFFFFF) = 16#10000000 then
         r[2] := r[2] & 16#E0000000
       else begin
         neg := r[2] < 0;
         r[2] := r[2] + 16#10000000;
-        if neg and (r[2] >= 0) then
+        if neg and then (r[2] >= 0) then
           r[1] := r[1] + 1;
         r[2] := r[2] & 16#E0000000;
       end;
@@ -360,7 +360,7 @@ begin
         exit;
     end
     else begin
-      if (ia = p^.pair_b) and (ib = p^.pair_a) and not exact then begin
+      if (ia = p^.pair_b) and then (ib = p^.pair_a) and then not exact then begin
         found_swapped := true;
         token_$make_real_lit_pair := p;
         return;
@@ -410,17 +410,17 @@ begin
   first := true;
   p := token_dcomplex_chain;
   while p <> nil do begin
-    if (pre^[1] = p^.bits[1]) and (pre^[2] = p^.bits[2]) then begin
-      if (pim^[1] = p^.bits[3]) and (pim^[2] = p^.bits[4]) then begin
+    if (pre^[1] = p^.bits[1]) and then (pre^[2] = p^.bits[2]) then begin
+      if (pim^[1] = p^.bits[3]) and then (pim^[2] = p^.bits[4]) then begin
         dpcmplxtk := p;
         return;
       end;
-      if (pim^[1] < p^.bits[3]) or
-         ((pim^[1] = p^.bits[3]) and (pim^[2] < p^.bits[4])) then
+      if (pim^[1] < p^.bits[3]) or else
+         ((pim^[1] = p^.bits[3]) and then (pim^[2] < p^.bits[4])) then
         exit;
     end
-    else if (pre^[1] < p^.bits[1]) or
-            ((pre^[2] < p^.bits[2]) and (pre^[1] = p^.bits[1])) then
+    else if (pre^[1] < p^.bits[1]) or else
+            ((pre^[2] < p^.bits[2]) and then (pre^[1] = p^.bits[1])) then
       exit;
     first := false;
     prev := p;

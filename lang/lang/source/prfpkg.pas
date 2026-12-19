@@ -718,7 +718,7 @@ begin
           prtcats(line, '-INDEXL ', 8);
         if subchk then
           prtcats(line, '-SUBCHK ', 8);
-        if (1 in cpu) and (3 in cpu) then
+        if (1 in cpu) and then (3 in cpu) then
           prtcats(line, '-CPU M020 PEB ', 14)
         else if 2 in cpu then
           prtcats(line, '-CPU 660 460 160 ', 17)
@@ -726,12 +726,12 @@ begin
           prtcats(line, '-CPU MATHLIB ', 13)
         else if 10 in cpu then
           prtcats(line, '-CPU MATHLIB_SR10 ', 18)
-        else if (3 in cpu) and (4 in cpu) then begin
+        else if (3 in cpu) and then (4 in cpu) then begin
           prtcats(line, '-CPU MATHCHIP (5700 3000 580 570 560 330 90 FPU) ', 49);
           if 5 in cpu then
             prtcats(line, 'FPX ', 4);
         end
-        else if (3 in cpu) and (8 in cpu) then
+        else if (3 in cpu) and then (8 in cpu) then
           prtcats(line, '-CPU 5700 3000 580 570 560 330 90 FPA ', 38)
         else if 4 in cpu then begin
           prtcats(line, '-CPU FPU ', 9);

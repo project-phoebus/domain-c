@@ -98,8 +98,8 @@ begin
   p := s;
   if s^.line = spos_$null_position then begin
     p := start;
-    while (p^.prev <> nil) and
-          ((p^.line = spos_$null_position) or p^.hdr.inliner_generated_stmt) do
+    while (p^.prev <> nil) and then
+          ((p^.line = spos_$null_position) or else p^.hdr.inliner_generated_stmt) do
       p := p^.prev;
   end;
   opt_livevar_$find_nearest_spos_node := p;
@@ -141,9 +141,9 @@ var
 begin
   v := s^.asg_lhs;
   opt_livevar_$store_to_stack_temp := false;
-  if (v^.kind = var_name) and ((v^.xw[17] & 16#4000) <> 0) then
+  if (v^.kind = var_name) and then ((v^.xw[17] & 16#4000) <> 0) then
     opt_livevar_$store_to_stack_temp := true
-  else if (v^.kind = fortran_symbol) and ((v^.xw[13] & 16#4000) <> 0) then
+  else if (v^.kind = fortran_symbol) and then ((v^.xw[13] & 16#4000) <> 0) then
     opt_livevar_$store_to_stack_temp := true;
 end;
 
@@ -161,7 +161,7 @@ procedure opt_livevar_$report_removal(
 var
   p: g_opt_stmt_ptr_t;
 begin
-  if not (s^.hdr.inliner_generated_stmt or s^.hdr.compiler_generated_stmt) then
+  if not (s^.hdr.inliner_generated_stmt or else s^.hdr.compiler_generated_stmt) then
     if not opt_livevar_$formal_value_param_copy(s) then
       if not opt_livevar_$store_to_stack_temp(s) then begin
         p := opt_livevar_$find_nearest_spos_node(s, start);
@@ -318,7 +318,7 @@ begin
     while u <> nil do begin
       us := u^.u_ent;
       if not us^.hdr.stmt_eliminated then
-        if not ((us^.kind = eval_node) and (us^.eval_count = 1) and
+        if not ((us^.kind = eval_node) and then (us^.eval_count = 1) and then
                 (us^.eval_opnd[1]^.kind = integer_ob)) then
           dead := false;
       u := u^.u_next;
@@ -357,7 +357,7 @@ begin
     b := g_opt_blocks_ptr_t(il_11c)^[i];
     if r > runbackend_16 then
       exit;
-    while (r <= runbackend_16) and
+    while (r <= runbackend_16) and then
           (opt_4009c[r]^.block^.num = b^.num) do begin
       e := opt_4009c[r];
       if e^.vset <> nil then
@@ -374,7 +374,7 @@ begin
                 end
                 else begin
                   p := d^.vars^[k]^.du;
-                  while (p^.next <> nil) and (opt_4009c[r] <> p^.stmt) do
+                  while (p^.next <> nil) and then (opt_4009c[r] <> p^.stmt) do
                     p := p^.next;
                   if p <> nil then
                     if opt_4009c[r] <> p^.stmt then begin
@@ -420,9 +420,9 @@ begin
             p := q;
             while p <> nil do begin
               if p^.stmt = s then begin
-                if (p^.next = nil) and (d^.vars^[k]^.du = p) then
+                if (p^.next = nil) and then (d^.vars^[k]^.du = p) then
                   d^.vars^[k]^.du := nil
-                else if (p^.next <> nil) and (d^.vars^[k]^.du = p) then
+                else if (p^.next <> nil) and then (d^.vars^[k]^.du = p) then
                   d^.vars^[k]^.du := d^.vars^[k]^.du^.next
                 else
                   q^.next := p^.next;
@@ -549,7 +549,7 @@ begin
       b := g_opt_blocks_ptr_t(il_11c)^[bn];
       first := b^.first_stmt^.hdr.region;
       last := b^.last_tree_ptr^.hdr.region;
-      if (bn <> 1) and (first = 0) then begin
+      if (bn <> 1) and then (first = 0) then begin
         p := b^.first_stmt;
         while p^.hdr.region = 0 do
           p := p^.prev;
@@ -602,7 +602,7 @@ begin
             if n^.vr_vat in [static_vat, extern_vat, externdef_vat,
                              xstatic_vat, xextrndef_vat, sect_vat,
                              absolute_vat] then
-              if (il_180^.kind <> program_blk) or
+              if (il_180^.kind <> program_blk) or else
                  ((ord(n^.xc[35]) & 16#40) <> 0) then
                 keep := true;
             if not keep then
@@ -621,7 +621,7 @@ begin
                ((ord(n^.xc[44]) & 16#04) <> 0) then
               keep := true
             else if f in [1, 3, 4, 7, 8, 10, 11] then
-              if (il_180^.kind <> program_blk) or
+              if (il_180^.kind <> program_blk) or else
                  ((ord(n^.xc[44]) & 16#08) <> 0) then
                 keep := true;
           end;
@@ -639,8 +639,8 @@ begin
         s^.hdr.vnum := 0;
         adjust_uc(s^.asg_lhs, -1);
         ph := getphase(s^.asg_rhs);
-        if (ph * [phase_vol, phase_volexpr, phase_sd_eff] <> []) or
-           (s^.hdr.begins_basic_block and s^.hdr.ends_basic_block) or
+        if (ph * [phase_vol, phase_volexpr, phase_sd_eff] <> []) or else
+           (s^.hdr.begins_basic_block and then s^.hdr.ends_basic_block) or else
            s^.hdr.contains_cse then begin
           { An evaluation of the right side in its place. }
           x := s^.asg_rhs;
@@ -659,8 +659,8 @@ begin
               rr := r;
               check_cse_uses(rr);
             end;
-          if (ph * [phase_vol, phase_volexpr, phase_sd_eff] = []) and
-             s^.hdr.begins_basic_block and s^.hdr.ends_basic_block and
+          if (ph * [phase_vol, phase_volexpr, phase_sd_eff] = []) and then
+             s^.hdr.begins_basic_block and then s^.hdr.ends_basic_block and then
              not s^.hdr.contains_cse then begin
             { A lone store of no effects: an evaluation of 0. }
             opt_4009c[r] := t;
@@ -718,7 +718,7 @@ begin
           if s^.hdr.begins_basic_block then begin
             nr := s^.next^.hdr.region;
             s^.hdr.begins_basic_block := false;
-            if (nr = 0) and (s^.next^.kind = assign_node) and
+            if (nr = 0) and then (s^.next^.kind = assign_node) and
                il_utils_$is_strength_reduction_temp(s^.next^.asg_lhs) then begin
               s^.block^.first_stmt := s^.next;
               s^.next^.hdr.begins_basic_block := true;
@@ -731,7 +731,7 @@ begin
           else if s^.hdr.ends_basic_block then begin
             nr := s^.prev^.hdr.region;
             s^.hdr.ends_basic_block := false;
-            if (nr = 0) and (s^.prev^.kind = assign_node) and
+            if (nr = 0) and then (s^.prev^.kind = assign_node) and
                il_utils_$is_strength_reduction_temp(s^.prev^.asg_lhs) then
               s^.block^.last_tree_ptr := s^.prev
             else begin
@@ -981,7 +981,7 @@ begin
     repeat
       bn := opt_dfs_block^[i];
       b := g_opt_blocks_ptr_t(il_11c)^[bn];
-      if is_c and (b^.last_tree_ptr^.kind = nlbranch_node) then
+      if is_c and then (b^.last_tree_ptr^.kind = nlbranch_node) then
         live := [0..255]
       else begin
         live := [];
@@ -1032,7 +1032,7 @@ begin
       return;
     if s = nil then
       return;
-  until (s^.kind = assign_node) and s^.hdr.pascal_for_loop;
+  until (s^.kind = assign_node) and then s^.hdr.pascal_for_loop;
   lhs := s^.asg_lhs;
   v := s^.hdr.vnum;
   if v <= 0 then
@@ -1048,15 +1048,15 @@ begin
       x := l^.succ^[j];
       if ser <> x^.serial then begin
         nexits := nexits + 1;
-        if (v in opt_used^[x^.num]) or
-           ((v in opt_live_out^[x^.num]) and
+        if (v in opt_used^[x^.num]) or else
+           ((v in opt_live_out^[x^.num]) and then
             (v in opt_not_killed^[x^.num])) then
           nlive := nlive + 1;
       end;
     end;
     l := l^.link;
   end;
-  if (nexits = 1) and (nlive <> 0) then begin
+  if (nexits = 1) and then (nlive <> 0) then begin
     while s^.line = spos_$null_position do
       s := s^.prev;
     cgerr(18, s^.line, lhs);
@@ -1102,7 +1102,7 @@ begin
     opt_used^[k] := [];
     opt_not_killed^[k] := [];
   end;
-  if (12 in cargs_$options.opt_on) or (13 in cargs_$options.opt_on) then begin
+  if (12 in cargs_$options.opt_on) or else (13 in cargs_$options.opt_on) then begin
     build_du_chains;
     repeat
     until assign_elim;
@@ -1115,7 +1115,7 @@ begin
     s := b^.first_stmt;
     repeat
       lv_cur := s^.hdr.region;
-      if (lv_cur = 0) and (s^.kind <> label_node) then begin
+      if (lv_cur = 0) and then (s^.kind <> label_node) then begin
         p := s;
         if b^.flags.latch then
           while lv_cur = 0 do begin
@@ -1146,14 +1146,14 @@ begin
           varcheck(s^.asg_lhs, bb, f);
           if s^.asg_op in [add_to_aop..eor_to_aop, set_and_to_aop..set_diff_from_aop, not_to_aop..div_by_aop] then begin
             if (s^.asg_lhs^.kind = fortran_symbol)
-                and (s^.asg_lhs^.xw[8] <> 0) then
+                and then (s^.asg_lhs^.xw[8] <> 0) then
               varcheck(s^.asg_lhs, bb, f);
-            if (s^.asg_lhs^.kind = var_name) and (s^.asg_lhs^.xw[37] <> 0) then
+            if (s^.asg_lhs^.kind = var_name) and then (s^.asg_lhs^.xw[37] <> 0) then
               varcheck(s^.asg_lhs, bb, f);
           end;
         end;
         use_def_ob: begin
-          if (s^.x48^.kind = var_name) and (s^.x48^.vr_vat = param_vat) then
+          if (s^.x48^.kind = var_name) and then (s^.x48^.vr_vat = param_vat) then
             f := 1
           else
             f := 34;
@@ -1170,7 +1170,7 @@ begin
         end;
         block_entry_node: begin
           n := s^.x48;
-          if (n^.kind <> entry_blk) and (n^.kind <> inner_blk) then begin
+          if (n^.kind <> entry_blk) and then (n^.kind <> inner_blk) then begin
             il_180 := n;
             f := 34;
             if n^.kind = function_blk then
@@ -1205,12 +1205,12 @@ begin
       b := g_opt_blocks_ptr_t(il_11c)^[k];
       if b^.flags.header then
         if 11 in cargs_$options.opt_on then
-          if (il_180^.blk_atts.call = call_pas) or
+          if (il_180^.blk_atts.call = call_pas) or else
              (il_180^.blk_atts.call = 6) then
             if b^.first_stmt^.kind = label_node then
               if il_$node_ptr_t(b^.first_stmt)^.lab_atts.class = lbl_for_start then
                 for_check(k);
-      if b^.flags.b7 or b^.flags.skip then
+      if b^.flags.b7 or else b^.flags.skip then
         for v := 1 to il_180^.xw[145] do
           if (v in opt_used^[k]) or
              ((v in opt_live_out^[k]) and (v in opt_not_killed^[k])) then begin

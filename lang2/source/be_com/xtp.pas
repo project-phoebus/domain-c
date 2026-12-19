@@ -244,7 +244,7 @@ begin
       life_$process_routine(rtn);
       fg_utils_$drop_old_join_birthpoints(rtn);
     end;
-  if not lir_main_da4 and not at_backend_switches.sw9 then begin
+  if not lir_main_da4 and then not at_backend_switches.sw9 then begin
     if lir_main_c84 = 0 then begin
       df_utils_$global_walk(rtn, rtn^.l192, 0, 0);
       lir_utils_$sanity_check(rtn);

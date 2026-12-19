@@ -285,9 +285,9 @@ begin
       vfmt_$write('Enter LIR_UTILS_$TRANS_INSERT_MOVE (read) for instruction %3ZWD%.',
                   instr^.num);
     def := op^.lts^.refs;
-    if (def^.h.read and (def <> op))
-       or (not def^.h.read and (def^.link <> op))
-       or (op^.link <> nil) then begin
+    if (def^.h.read and then (def <> op))
+       or else (not def^.h.read and then (def^.link <> op))
+       or else (op^.link <> nil) then begin
       n := op^.lts^.f2.num;
       instr_bug_check('LIR_UTILS_$TRANS_INSERT_MOVE: physical LTS has multiple consumers: near line %LD, LTS %3ZWD.%2ZLD, inst %3ZWD:%3ZWD%$',
                       instr^, op^.lts^.lr^.num, n, instr^.bb^.num, instr^.num);
@@ -296,7 +296,7 @@ begin
     pair := op^.h.kind in [operand$fp_reg_pair, operand$fp_reg_pair_physical,
                            operand$fp_reg_pair_like];
     if (lr^.mate <> nil)
-       and (op^.h.kind in [operand$fp_reg_pair,
+       and then (op^.h.kind in [operand$fp_reg_pair,
                            operand$fp_reg_pair_physical,
                            operand$fp_reg_pair_like]) then begin
       if rrp$fp_reg_even_only in op^.lts^.rrp then begin
@@ -394,7 +394,7 @@ begin
       pm := lir_utils_$create_preference_move(op^.h.kind, instr, false);
       opnd_bytes_ptr_t(addr(pm^.opnds[2]))^.rrp :=
         (opnd_bytes_ptr_t(def)^.rrp & 64) ! 8;
-      if (instr^.opc = ord(opc$divi)) or (new_lts^.lr^.mate <> nil) then
+      if (instr^.opc = ord(opc$divi)) or else (new_lts^.lr^.mate <> nil) then
         opnd_bytes_ptr_t(addr(pm^.opnds[2]))^.rrp :=
           opnd_bytes_ptr_t(addr(pm^.opnds[2]))^.rrp
           ! (opnd_bytes_ptr_t(def)^.rrp & 3)
@@ -430,7 +430,7 @@ begin
     pair := op^.h.kind in [operand$fp_reg_pair, operand$fp_reg_pair_physical,
                            operand$fp_reg_pair_like];
     if (lr^.mate <> nil)
-       and (op^.h.kind in [operand$fp_reg_pair,
+       and then (op^.h.kind in [operand$fp_reg_pair,
                            operand$fp_reg_pair_physical,
                            operand$fp_reg_pair_like]) then begin
       if rrp$fp_reg_even_only in op^.lts^.rrp then begin
@@ -504,7 +504,7 @@ begin
         end;
       end;
       if mop <> nil then begin
-        if (mdef^.link <> mop) or (mop^.link <> nil) then
+        if (mdef^.link <> mop) or else (mop^.link <> nil) then
           instr_bug_check('LIR_UTILS_$TRANS_INSERT_MOVE: badly formed LTS on register pair near line %LD%$',
                           mi^);
         d := addr(mi^.opnds[5 - k]);
@@ -671,7 +671,7 @@ begin
       m^.xw[22] := 2;
   end
   else if m^.kind = fortran_symbol then begin
-    if ((lr^.mate <> nil) and (sz < 8)) or (sz < 4) then begin
+    if ((lr^.mate <> nil) and then (sz < 8)) or else (sz < 4) then begin
       name := idntk(id_ob, m^.xc[72], m^.xw[35]);
       goto 10;
     end;
@@ -1175,15 +1175,15 @@ begin
     xlts := nil;
     xlast := nil;
     prev := nil;
-    if (bb^.f.asynchronous_return and bb^.f.asynchronous_path)
-       or (bb^.f.asynchronous_path and (bb^.preds <> nil)
-           and (bb^.preds^.next_pred = nil)
-           and bb^.preds^.source^.f.asynchronous_return
-           and not bb^.preds^.source^.f.asynchronous_path) then begin
+    if (bb^.f.asynchronous_return and then bb^.f.asynchronous_path)
+       or else (bb^.f.asynchronous_path and then (bb^.preds <> nil)
+           and then (bb^.preds^.next_pred = nil)
+           and then bb^.preds^.source^.f.asynchronous_return
+           and then not bb^.preds^.source^.f.asynchronous_path) then begin
       at_entry := true;
       dynamic := true;
     end
-    else if handlers and bb^.f.entry then begin
+    else if handlers and then bb^.f.entry then begin
       at_entry := true;
       dynamic := false;
     end
@@ -1192,7 +1192,7 @@ begin
     instr := bb^.first;
     bb^.first := nil;
     while instr <> nil do begin
-      if at_entry and (instr^.opc <> 199) and (dynamic or (db_lts <> nil)) then begin
+      if at_entry and then (instr^.opc <> 199) and then (dynamic or else (db_lts <> nil)) then begin
         at_entry := false;
         spill_instr_forms.forms[3].num := 1;
         spill_instr_forms.forms[1].num := 2;
@@ -1265,10 +1265,10 @@ begin
         vfmt_$write('BB#%3ZWD%4WD: %ZA   (continued = %D)%.', bb^.num,
                     instr^.num, instruction_mnemonic[instr^.opc], 12, n);
       end;
-      if instr^.h.b2_6 and (instr^.num <> 0) then begin
+      if instr^.h.b2_6 and then (instr^.num <> 0) then begin
         if xlts = nil then begin
           xlts := utils_$find_exposed_lts(addr(lir_3ba8), bb);
-          if (xlts <> nil) and (xlts <> lir_3ba8.ltss) then begin
+          if (xlts <> nil) and then (xlts <> lir_3ba8.ltss) then begin
             head := lir_3ba8.ltss;
             if head <> nil then
               if head^.bb = bb then begin
@@ -1284,7 +1284,7 @@ begin
         end;
         if db_lts = nil then begin
           db_lts := utils_$find_exposed_lts(db_lr, bb);
-          if (db_lts <> nil) and (db_lts <> db_lr^.ltss) then begin
+          if (db_lts <> nil) and then (db_lts <> db_lr^.ltss) then begin
             head := db_lr^.ltss;
             if head <> nil then
               if head^.bb = bb then begin
@@ -1302,7 +1302,7 @@ begin
           op := addr(instr^.opnds[j]);
           l := op^.lts;
           if (op^.h.kind = operand$inscrutable_memory)
-             and (l^.lr = addr(lir_3ba8)) then begin
+             and then (l^.lr = addr(lir_3ba8)) then begin
             if (opnd_bytes_ptr_t(op)^.rrp & 12) <> 0 then
               xlts := l
             else begin
@@ -1316,7 +1316,7 @@ begin
             op^.link := nil;
             xlts^.rrp := rrp$set_t(integer(xlts^.rrp) ! opnd_bytes_ptr_t(op)^.rrp);
           end;
-          if (op^.h.kind = operand$ip_reg) and (op^.lts^.lr = db_lr) then begin
+          if (op^.h.kind = operand$ip_reg) and then (op^.lts^.lr = db_lr) then begin
             if (opnd_bytes_ptr_t(op)^.rrp & 12) <> 0 then
               db_lts := l
             else begin
@@ -1408,8 +1408,8 @@ begin
                           xlts, xlast);
           at := instr;
           while at^.h.grouped
-                or (at^.h.atomic_update and (at^.next <> nil)
-                    and at^.next^.h.atomic_update) do
+                or else (at^.h.atomic_update and then (at^.next <> nil)
+                    and then at^.next^.h.atomic_update) do
             at := at^.next;
           if trace then
             vfmt_$write('   Inserting %ZA%.', instruction_mnemonic[ni^.opc], 12);

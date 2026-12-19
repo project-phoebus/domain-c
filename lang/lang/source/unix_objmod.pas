@@ -473,7 +473,7 @@ begin
     p := p^.xp[37];
   if 7 in cargs_$options.flags_286 then
     has_ecb := false
-  else if target_properties.p_7f and (not p^.blk_atts.use_db) then
+  else if target_properties.p_7f and then (not p^.blk_atts.use_db) then
     has_ecb := false
   else
     has_ecb := true;
@@ -563,8 +563,8 @@ begin
       r := dflt;
     addr_con: begin
       q := p^.xp[2];
-      if (q^.kind = label_node) or (q^.kind = case_node_range_check)
-          or (q^.kind = case_node_no_range_check) then
+      if (q^.kind = label_node) or else (q^.kind = case_node_range_check)
+          or else (q^.kind = case_node_no_range_check) then
         r := get_reloc_symndx(q, p^.xp[6]^.xw[32])
       else
         r := get_reloc_symndx(q, 0);
@@ -670,7 +670,7 @@ procedure store_rel_info(
     in offset: integer32;
     in symndx: integer32);
 begin
-  if compressed and not block_reloc_made and
+  if compressed and then not block_reloc_made and then
      not cargs_$options.ncompress then begin
     add_reloc(data_5c50 + data_5c54 + block_start + 2, block_sect,
               get_reloc_symndx(block_node, 0), nil);
@@ -739,7 +739,7 @@ var
   i: integer32;
 begin
   if data_count <> 0 then begin
-    if not block_reloc_made and not cargs_$options.ncompress then begin
+    if not block_reloc_made and then not cargs_$options.ncompress then begin
       block_reloc_made := true;
       add_reloc(data_5c50 + data_5c54 + block_start + 2, block_sect,
                 get_reloc_symndx(block_node, 0), nil);
@@ -929,10 +929,10 @@ begin
   if not cargs_$options.u then
     for i := 1 to n^.idnt_len do begin
       c := id^.idnt_name[i];
-      if (c >= 'A') and (c <= 'Z') then
+      if (c >= 'A') and then (c <= 'Z') then
         n^.idnt_name[i] := chr(ord(c) + 32);
     end;
-  if underscore_names and cargs_$options.uc then begin
+  if underscore_names and then cargs_$options.uc then begin
     found := false;
     for i := 1 to n^.idnt_len do
       if n^.idnt_name[i] = '$' then begin
@@ -940,11 +940,11 @@ begin
         exit;
       end;
     if not found then
-      if (n^.idnt_name[id^.idnt_len] <> '_') and
+      if (n^.idnt_name[id^.idnt_len] <> '_') and then
          (n^.idnt_name[1] <> '_') then
         add_underscore := true;
   end;
-  if (n^.idnt_len > 8) or (add_underscore and (n^.idnt_len = 8)) then
+  if (n^.idnt_len > 8) or else (add_underscore and then (n^.idnt_len = 8)) then
     string_table(name, n)
   else begin
     target := 0;
@@ -1023,7 +1023,7 @@ var
   begin
     uobj_direct_index := addr - (npieces - 1) * 163808;
     if not direct then
-      if odd(data_addr) or (sect <> data_sect) or
+      if odd(data_addr) or else (sect <> data_sect) or else
          (data_addr + data_count <> addr) then begin
         dump_data;
         data_sect := sect;
@@ -1081,19 +1081,19 @@ var
       sum := sum + t^.xl[8];
       t := t^.xp[6];
     end;
-    if (t^.kind = ptr_node) and (t^.xp[6]^.kind = addr_con) then
+    if (t^.kind = ptr_node) and then (t^.xp[6]^.kind = addr_con) then
       emit_addr_con(t^.xp[6], sum) { forward }
     else if (t^.kind = ptr_node)
-        and (t^.xp[6]^.kind = reloc_absolute_addr_con) then
+        and then (t^.xp[6]^.kind = reloc_absolute_addr_con) then
       emit_abs_addr_con(t^.xp[6], sum) { forward }
     else if t^.kind = var_name then begin
       v := t;
       s := v^.xp[5]^.xp[48];
-      if (v^.vr_vat = xstatic_vat) or (v^.vr_vat = xextrndef_vat) then begin
+      if (v^.vr_vat = xstatic_vat) or else (v^.vr_vat = xextrndef_vat) then begin
         value := sum + v^.xl[14] + s^.xl[5] - s^.xl[4];
         emit_32(value);
       end
-      else if (v^.vr_vat = static_vat) or
+      else if (v^.vr_vat = static_vat) or else
               (v^.vr_vat = externdef_vat) then begin
         value := sum + v^.xl[14] - s^.xl[4];
         emit_32(value);
@@ -1167,7 +1167,7 @@ var
     if repeat_count = 1 then
       for i := 1 to len do
         emit_8(bytes[i])
-    else if not direct and ((repeat_count - 1) * len >= 6) then begin
+    else if not direct and then ((repeat_count - 1) * len >= 6) then begin
       dump_data;
       for i := 1 to len do
         emit_8(bytes[i]);
@@ -1305,7 +1305,7 @@ var
     i: integer;
   begin
     for i := 1 to ncommons do
-      if (commons[i].name = name) and (commons[i].block = block) then begin
+      if (commons[i].name = name) and then (commons[i].block = block) then begin
         id := commons[i].id;
         find_global_id := true;
         return;
@@ -1357,11 +1357,11 @@ var
             blk := t^.xl[5];
           if not find_global_id(t^.xp[1], id, univ_ptr(blk)) then
             cgerr_no_source(20, integer32(idntk(id_ob, 'CASE', 4)))
-          else if (11 in cargs_$options.flags_286) and
+          else if (11 in cargs_$options.flags_286) and then
                   (var_$bss in t^.vr_attr) then
             value := value + t^.xl[14];
         end
-        else if (t^.vr_vat = xstatic_vat) or
+        else if (t^.vr_vat = xstatic_vat) or else
                 (t^.vr_vat = xextrndef_vat) then begin
           s := t^.xp[5]^.xp[48];
           value := value + t^.xl[14] + s^.xl[5] - s^.xl[4];
@@ -1372,7 +1372,7 @@ var
             off := uobj_obj_pos + data_count + 10;
           store_fixup_info(s, off, v);
         end
-        else if (t^.vr_vat = static_vat) or
+        else if (t^.vr_vat = static_vat) or else
                 (t^.vr_vat = externdef_vat) then begin
           s := t^.xp[5]^.xp[48];
           value := value + t^.xl[14] - s^.xl[4];
@@ -1491,11 +1491,11 @@ var
     k: integer32;
   begin
     t := p^.xp[2];
-    if (t^.kind = label_node) or (t^.kind = case_node_range_check)
-        or (t^.kind = case_node_no_range_check) or
+    if (t^.kind = label_node) or else (t^.kind = case_node_range_check)
+        or else (t^.kind = case_node_no_range_check) or else
        (p^.xc[20] = chr(12)) then
       sym := p^.xp[6]^.xw[32]
-    else if (ord(p^.xc[20]) = 8) or (ord(p^.xc[20]) = 11) then
+    else if (ord(p^.xc[20]) = 8) or else (ord(p^.xc[20]) = 11) then
       sym := 0
     else
       sym := get_reloc_symndx(t, sym);
@@ -1513,7 +1513,7 @@ var
       end;
       2: begin
         t := p^.xp[2];
-        if (t^.kind = var_name) and (t^.vr_vat = externdef_vat) then begin
+        if (t^.kind = var_name) and then (t^.vr_vat = externdef_vat) then begin
           value := value + t^.xl[14];
           s := t^.xp[5]^.xp[48];
           value := value - s^.xl[4];
@@ -1525,12 +1525,12 @@ var
             off := uobj_obj_pos + data_count + 10;
           store_fixup_info(p^.xp[2]^.xp[5]^.xp[48], off, v);
         end
-        else if (t^.kind = var_name) and (t^.vr_vat = extern_vat) and
-                (11 in cargs_$options.flags_286) and
+        else if (t^.kind = var_name) and then (t^.vr_vat = extern_vat) and then
+                (11 in cargs_$options.flags_286) and then
                 (var_$bss in t^.vr_attr) then
           value := value + t^.xl[14];
         t := p^.xp[2];
-        if (t^.kind = var_name) and (t^.vr_vat = sect_vat) then begin
+        if (t^.kind = var_name) and then (t^.vr_vat = sect_vat) then begin
           v := value;
           if direct then
             off := uobj_direct_index + uobj_direct_base
@@ -1549,8 +1549,8 @@ var
       end;
       4: begin
         t := p^.xp[2];
-        if ((t^.kind = entry_blk) or (t^.kind = function_blk)
-            or (t^.kind = procedure_blk)) and
+        if ((t^.kind = entry_blk) or else (t^.kind = function_blk)
+            or else (t^.kind = procedure_blk)) and then
            (t^.blk_atts.bat = local_bat) then
           if has_ecb(t) then begin
             t := p^.xp[2];
@@ -1596,7 +1596,7 @@ var
         end;
       6: begin
         t := p^.xp[2];
-        if (t^.kind = procedure_blk) or (t^.kind = function_blk) then begin
+        if (t^.kind = procedure_blk) or else (t^.kind = function_blk) then begin
           value := t^.xp[25]^.xl[14];
           sym := t^.xp[47]^.xw[32];
           v := value;
@@ -1607,8 +1607,8 @@ var
           store_fixup_info(t^.xp[47], off, v);
         end
         else begin
-          if (t^.kind = label_node) or (t^.kind = case_node_range_check)
-              or (t^.kind = case_node_no_range_check) then
+          if (t^.kind = label_node) or else (t^.kind = case_node_range_check)
+              or else (t^.kind = case_node_no_range_check) then
             if target_properties.p_7f then
               value := sym_$displacement(t)
             else
@@ -1762,7 +1762,7 @@ var
             v := v ! 16#103F0000;
             emit_32(v);
           end
-          else if (r^.blk_atts.call = call_c) and
+          else if (r^.blk_atts.call = call_c) and then
                   (15 in cargs_$options.flags_286) then
             emit_32(16#103F201A)
           else
@@ -1772,7 +1772,7 @@ var
             if (r^.xw[185] & 16#2000) <> 0 then
               v := (lshft(r^.xw[186] & 16#FFFF, 16) ! 16#38200000) +
                    (128 - size)
-            else if (r^.blk_atts.call = call_c) and
+            else if (r^.blk_atts.call = call_c) and then
                     (15 in cargs_$options.flags_286) then
               v := 128 - size + 16#383A0000
             else
@@ -1819,7 +1819,7 @@ var
         sym := r^.xp[47]^.xw[32];
         store_rel_info(data_section_node, off, sym);
         nrelocs_5c58 := nrelocs_5c58 + 1;
-        if (ord(r^.xc[294]) > 0) and (ord(r^.xc[294]) <= 127) and
+        if (ord(r^.xc[294]) > 0) and then (ord(r^.xc[294]) <= 127) and then
            (not r^.blk_atts.save_db) then begin
           emit_16(0);
           emit_32(0);
@@ -2188,15 +2188,15 @@ var
                     patched := true
                   else
                     cgerr_no_source(20, integer32(idntk(id_ob, 'CASE', 4)));
-                  if (11 in cargs_$options.flags_286) and
+                  if (11 in cargs_$options.flags_286) and then
                      (var_$bss in q^.target^.vr_attr) then begin
                     p := putobj(q^.vaddr, 4);
                     p^ := p^ + q^.target^.xl[14];
                   end;
                 end;
               end
-              else if ((t^.vr_vat = static_vat) or
-                       (t^.vr_vat = externdef_vat)) and
+              else if ((t^.vr_vat = static_vat) or else
+                       (t^.vr_vat = externdef_vat)) and then
                       not only_externals then begin
                 s := t^.xp[5]^.xp[48];
                 p := putobj(q^.vaddr, 4);
@@ -2205,8 +2205,8 @@ var
                 freeobj(p);
                 patched := true;
               end
-              else if ((t^.vr_vat = xstatic_vat) or
-                       (t^.vr_vat = xextrndef_vat)) and
+              else if ((t^.vr_vat = xstatic_vat) or else
+                       (t^.vr_vat = xextrndef_vat)) and then
                       not only_externals then begin
                 s := t^.xp[5]^.xp[48];
                 p := putobj(q^.vaddr, 4);
@@ -2239,7 +2239,7 @@ var
               end
               else begin
                 k2 := (ord(t^.xc[11]) & 16#F0) div 16;
-                if (k2 = 1) and not only_externals then begin
+                if (k2 = 1) and then not only_externals then begin
                   s := il_$node_ptr_t(il_184)^.xp[48];
                   p := putobj(q^.vaddr, 4);
                   p^ := get_load_addr(get_section_id(q^.target)) + p^ +
@@ -2247,7 +2247,7 @@ var
                   freeobj(p);
                   patched := true;
                 end
-                else if (k2 = 7) and not only_externals then begin
+                else if (k2 = 7) and then not only_externals then begin
                   s := il_$node_ptr_t(il_184)^.xp[48];
                   p := putobj(q^.vaddr, 4);
                   p^ := get_load_addr(get_section_id(q^.target)) + p^ +
@@ -2280,7 +2280,7 @@ var
               end;
             entry_blk, function_blk, procedure_blk: begin
               k := ord(t^.blk_atts.bat);
-              if (k = 0) and not only_externals then begin
+              if (k = 0) and then not only_externals then begin
                 p := putobj(q^.vaddr, 4);
                 p^ := get_load_addr(q^.target^.xp[47]^.xw[33]) +
                       q^.target^.xp[25]^.xl[14];
@@ -2574,14 +2574,14 @@ var
           last := hi;
           j := hi - 1;
           repeat
-            while (i < j) and
-                  ((a^[i].disp < a^[last].disp) or
-                   ((a^[i].disp = a^[last].disp) and
+            while (i < j) and then
+                  ((a^[i].disp < a^[last].disp) or else
+                   ((a^[i].disp = a^[last].disp) and then
                     (a^[i].elem^.kind = fdata_default_seq))) do
               i := i + 1;
-            while (i < j) and
-                  ((a^[j].disp > a^[last].disp) or
-                   ((a^[j].disp = a^[last].disp) and
+            while (i < j) and then
+                  ((a^[j].disp > a^[last].disp) or else
+                   ((a^[j].disp = a^[last].disp) and then
                     (a^[j].elem^.kind <> fdata_default_seq))) do
               j := j - 1;
             if i < j then begin
@@ -2591,8 +2591,8 @@ var
             end;
           until i >= j;
           if i < last then
-            if (a^[i].disp > a^[last].disp) or
-               ((a^[i].disp = a^[last].disp) and
+            if (a^[i].disp > a^[last].disp) or else
+               ((a^[i].disp = a^[last].disp) and then
                 (a^[last].elem^.kind = fdata_default_seq)) then begin
               temp := a^[i];
               a^[i] := a^[last];
@@ -2641,11 +2641,11 @@ var
           end
           else begin
             k := ord(t^.vr_vat);
-            if (k = 1) or (k = 4) then begin
+            if (k = 1) or else (k = 4) then begin
               s := t^.xp[5]^.xp[48];
               d := e^.xl[3] + t^.xl[14] - s^.xl[4];
             end
-            else if (k = 7) or (k = 8) then begin
+            else if (k = 7) or else (k = 8) then begin
               s := t^.xp[5]^.xp[48];
               d := e^.xl[3] + t^.xl[14] + s^.xl[5] - s^.xl[4];
             end
@@ -2716,7 +2716,7 @@ var
           n := n + 1;
           if sorted then begin
             i := ddisp(q);
-            if (i < d) or (q^.kind = fdata_default_seq) then
+            if (i < d) or else (q^.kind = fdata_default_seq) then
               sorted := false;
             d := i;
           end;
@@ -2731,7 +2731,7 @@ var
           a^[i].disp := ddisp(q);
           q := q^.xp[1];
         end;
-        if not sorted and (n > 1) then
+        if not sorted and then (n > 1) then
           qsort(1, n);
         i := 1;
         head := nil;
@@ -2741,13 +2741,13 @@ var
         range_end := pos;
         while i <= n do begin
           q := a^[i].elem;
-          if (q^.kind = fdata_default_seq) and (range = nil) then begin
+          if (q^.kind = fdata_default_seq) and then (range = nil) then begin
             range := a^[i].elem;
             pos := q^.xl[3];
             range_end := q^.xl[6];
             i := i + 1;
           end
-          else if (pos <> q^.xl[3]) or (q^.kind = fdata_default_seq) then begin
+          else if (pos <> q^.xl[3]) or else (q^.kind = fdata_default_seq) then begin
             f := gspace32(24);
             f^.kind := fdata_nlist;
             f^.xp[1] := nil;
@@ -2816,11 +2816,11 @@ var
         end
         else begin
           k := ord(t^.vr_vat);
-          if (k = 1) or (k = 4) then begin
+          if (k = 1) or else (k = 4) then begin
             s := t^.xp[5]^.xp[48];
             init_data(s^.xw[20], e^.xl[3] + t^.xl[14] - s^.xl[4]);
           end
-          else if (k = 7) or (k = 8) then begin
+          else if (k = 7) or else (k = 8) then begin
             s := t^.xp[5]^.xp[48];
             init_data(s^.xw[20], e^.xl[3] + t^.xl[14] + s^.xl[5] - s^.xl[4]);
           end
@@ -2849,7 +2849,7 @@ var
             emit_addr_con(c, 0)
           else if c^.kind = reloc_absolute_addr_con then
             emit_abs_addr_con(c, 0)
-          else if (c^.kind = tree_node) and (c^.tr_op = addr_top) then
+          else if (c^.kind = tree_node) and then (c^.tr_op = addr_top) then
             emit_tree_node_const(c)
           else
             cgerr(20, line, idntk(id_ob, 'initial_value', 13));
@@ -2859,7 +2859,7 @@ var
     end;
 
   begin
-    if compressed and (block_start = 0) then begin
+    if compressed and then (block_start = 0) then begin
       block_start := uobj_obj_pos;
       uobj_obj_pos := (target_properties.p_90 + uobj_obj_pos - 1) &
                  (-target_properties.p_90);
@@ -2877,7 +2877,7 @@ var
       sect_size := p^.xl[6] + p^.xl[5] - p^.xl[4];
       t := sect_size + target_properties.p_90 - 1;
       sect_size := t & (-target_properties.p_90);
-      if with_data and not compressed then
+      if with_data and then not compressed then
         uobj_obj_pos := (target_properties.p_90 + uobj_obj_pos - 1) &
                    (-target_properties.p_90);
       uobj_sect_start := uobj_obj_pos;
@@ -2885,7 +2885,7 @@ var
         p^.xl[9] := uobj_obj_pos + uobj_addr_bias + data_5c54;
       data_5c4c := p^.xl[9];
       if with_data then
-        if (p^.xp[3] = nil) and (p^.xl[7] = 0) then begin
+        if (p^.xp[3] = nil) and then (p^.xl[7] = 0) then begin
           if strl_$eq(p^.xp[2]^.idnt_name, p^.xp[2]^.idnt_len, '.bss', 4) then begin
             p^.xl[9] := 0;
             goto done;
@@ -2908,7 +2908,7 @@ var
           end;
           init_data(p^.xw[20], 0);
           ecb_cursor := p^.xp[3];
-          if target_properties.p_7f and (ecb_cursor <> nil) then begin
+          if target_properties.p_7f and then (ecb_cursor <> nil) then begin
             if ecb_cursor^.kind = addr_con then
               n := (ecb_cursor^.xl[4] - p^.xl[4]) div 2
             else
@@ -2942,7 +2942,7 @@ var
       sect_size := p^.xl[5];
       sect_size := (target_properties.p_90 + sect_size - 1) &
                    (-target_properties.p_90);
-      if with_data and not compressed then
+      if with_data and then not compressed then
         uobj_obj_pos := (target_properties.p_90 + uobj_obj_pos - 1) &
                    (-target_properties.p_90);
       uobj_sect_start := uobj_obj_pos;
@@ -2997,7 +2997,7 @@ var
         underscore_names := false;
       end;
       h := scnhdr_map;
-      if with_data and (sect_size > 0) then
+      if with_data and then (sect_size > 0) then
         h^.s_scnptr := start
       else
         h^.s_scnptr := 0;
@@ -3014,7 +3014,7 @@ var
       if kind = 0 then begin
         if 6 in cargs_$options.cpu then
           h^.s_flags := h^.s_flags + [unix_objmod_$styp_secalign2];
-        if (p^.xp[3] = nil) and (p^.xl[7] = 0) then begin
+        if (p^.xp[3] = nil) and then (p^.xl[7] = 0) then begin
           h^.s_flags := h^.s_flags + [unix_objmod_$styp_zero, unix_objmod_$styp_bss];
           data_5c6c := data_5c6c + sect_size;
           if with_data and direct then begin
@@ -3029,7 +3029,7 @@ var
       end
       else begin
         h^.s_flags := h^.s_flags + [unix_objmod_$styp_overlay];
-        if (6 in cargs_$options.cpu) and (h^.s_size > 4) then
+        if (6 in cargs_$options.cpu) and then (h^.s_size > 4) then
           h^.s_flags := h^.s_flags + [unix_objmod_$styp_secalign2];
         if p^.xp[9] = nil then begin
           h^.s_flags := h^.s_flags + [unix_objmod_$styp_zero, unix_objmod_$styp_bss];
@@ -3040,7 +3040,7 @@ var
         else
           h^.s_flags := h^.s_flags + [unix_objmod_$styp_compressed, unix_objmod_$styp_bss];
         if il_$node_ptr_t(il_184)^.blk_atts.call = call_c then
-          if (ord(p^.xc[54]) > 127) or
+          if (ord(p^.xc[54]) > 127) or else
              not (7 in cargs_$options.flags_286) then
             h^.s_flags := h^.s_flags + [unix_objmod_$styp_lookup];
       end;
@@ -3137,7 +3137,7 @@ var
     if not cargs_$options.u then
       for i := 1 to id^.idnt_len do begin
         c := id^.idnt_name[i];
-        if (c >= 'A') and (c <= 'Z') then
+        if (c >= 'A') and then (c <= 'Z') then
           s[i] := chr(ord(c) + 32)
         else
           s[i] := c;
@@ -3250,7 +3250,7 @@ var
       freeobj(e);
     end;
     if il_$node_ptr_t(il_184)^.blk_atts.call = call_c then
-      if (kg_$lookup('EV_$GET_VAR                     ') <> nil) and
+      if (kg_$lookup('EV_$GET_VAR                     ') <> nil) and then
          (kg_$lookup('C_$DECODE_VERSION               ') <> nil) then begin
         nsri := nsri + 1;
         e := putobj(uobj_obj_pos, 8);
@@ -3261,10 +3261,10 @@ var
           systype_minor := 2;
         end
         else if not (ev_$get_var('COMPILESYSTYPE', 14, systype_value,
-                                 systype_len) and
+                                 systype_len) and then
                      c_$decode_version(systype_value^, systype_len,
                                        systype_major, systype_minor)) then
-          if not (ev_$get_var('SYSTYPE', 7, systype_value, systype_len) and
+          if not (ev_$get_var('SYSTYPE', 7, systype_value, systype_len) and then
                   c_$decode_version(systype_value^, systype_len,
                                     systype_major, systype_minor)) then begin
             systype_major := 0;
@@ -3609,7 +3609,7 @@ var
         uobj_scnhdr_pos := uobj_scnhdr_pos + uobj_nsects * 40;
       end
       else begin
-        if (il_d4 <> nil) and (cargs_$options.db <> 0) then begin
+        if (il_d4 <> nil) and then (cargs_$options.db <> 0) then begin
           gen_debug_$begin_compilation([1, 7, 15]);
           gen_debug_$begin_pass;
         end;
@@ -3693,7 +3693,7 @@ var
       ndirectives := 0;
       data_count := 0;
       data_section_node := sect_cursor;
-      if not cargs_$options.compress and cargs_$options.ncompress then
+      if not cargs_$options.compress and then cargs_$options.ncompress then
         data_sections(sect_cursor, 0, true, true)
       else
         data_sections(sect_cursor, 0, false, true);
@@ -3809,7 +3809,7 @@ var
     compressed := false;
     uobj_obj_pos := (target_properties.p_90 + uobj_obj_pos - 1) &
                (-target_properties.p_90);
-    if (il_d4 <> nil) and (cargs_$options.db <> 0) then begin
+    if (il_d4 <> nil) and then (cargs_$options.db <> 0) then begin
       uobj_lines_addr := uobj_obj_pos + uobj_addr_bias + data_5c54 + data_5c50;
       sect_from := uobj_obj_pos;
       gen_debug_$end_pass(p1, size, p1);
@@ -3967,7 +3967,7 @@ var
     uobj_addr_bias := base;
     s := il_110;
     while s <> nil do begin
-      if not cargs_$options.compress and cargs_$options.ncompress then begin
+      if not cargs_$options.compress and then cargs_$options.ncompress then begin
         uobj_reloc_tail := uobj_reloc_head;
         nrels.l := 0;
         rel_ptr := uobj_obj_pos;
@@ -4013,7 +4013,7 @@ var
       uobj_reloc_scnhdr_pos := uobj_reloc_scnhdr_pos + 40;
       s := s^.xp[2];
     end;
-    if (7 in cargs_$options.flags_286) and (uobj_ntvs.l > 0) then begin
+    if (7 in cargs_$options.flags_286) and then (uobj_ntvs.l > 0) then begin
       rel_ptr := uobj_obj_pos;
       create_tv_reloc_recs;
       if uobj_ntvs.l >= 65535 then begin
@@ -4092,7 +4092,7 @@ var
       s := s^.xp[1];
     end;
     gen_data_relocs;
-    if (cargs_$options.db >= 2) and (uobj_lnno_head <> nil) and
+    if (cargs_$options.db >= 2) and then (uobj_lnno_head <> nil) and then
        not cargs_$options.nclines then begin
       uobj_addr_bias := target_bases[target_index];
       uobj_lnno_list := uobj_lnno_head;
@@ -4202,7 +4202,7 @@ begin
     symbols_sections := nil;
     symbols_tail := nil;
   end;
-  if not target_properties.p_7f and cargs_$options.exp then begin
+  if not target_properties.p_7f and then cargs_$options.exp then begin
     io_release(0);
     io_release(1);
     spos_$capture_file_marks;
@@ -4233,7 +4233,7 @@ begin
       if ecb_cursor^.kind <> addr_con then
         ecb_cursor := ecb_cursor^.xp[29]
       else begin
-        if (ecb_cursor^.xc[20] = chr(2)) or (ecb_cursor^.xc[20] = chr(4)) then
+        if (ecb_cursor^.xc[20] = chr(2)) or else (ecb_cursor^.xc[20] = chr(4)) then
           ecb_cursor^.xw[11] := create_global_reference(ecb_cursor^.xp[2]);
         ecb_cursor := ecb_cursor^.xp[1];
       end;
@@ -4248,7 +4248,7 @@ begin
   end;
   ecb_cursor := il_12c;
   while ecb_cursor <> nil do begin
-    if not ((ecb_cursor^.xp[2]^.kind = var_name) and
+    if not ((ecb_cursor^.xp[2]^.kind = var_name) and then
             (ecb_cursor^.xp[2]^.vr_vat = extern_vat)) then
       cgerr_no_source(20, integer32(idntk(id_ob, 'CASE', 4)));
     ecb_cursor^.xw[6] := create_global_reference(ecb_cursor^.xp[2]);
@@ -4257,10 +4257,10 @@ begin
   ecb_cursor := il_130;
   while ecb_cursor <> nil do begin
     t := ecb_cursor^.xp[3];
-    if (((t^.kind = program_blk) or (t^.kind = procedure_blk)
-         or (t^.kind = entry_blk) or
-         (t^.kind = function_blk)) and (t^.blk_atts.bat = extern_bat)) or
-       ((t^.kind = var_name) and (t^.vr_vat = extern_vat)) then
+    if (((t^.kind = program_blk) or else (t^.kind = procedure_blk)
+         or else (t^.kind = entry_blk) or else
+         (t^.kind = function_blk)) and then (t^.blk_atts.bat = extern_bat)) or else
+       ((t^.kind = var_name) and then (t^.vr_vat = extern_vat)) then
       k := create_global_reference(t);
     ecb_cursor := ecb_cursor^.xp[1];
   end;

@@ -487,9 +487,9 @@ function assert_modifies_object(
 var
   t: il_$node_ptr_t;
 begin
-  if (c <> nil) and
-     (c^.kind in [1..5, 7..8, 12, 14..15, 19, 42..43, 46..47, 52]) and
-     (c^.ads2.f1 <> 0) and (n <> nil) and (c^.ads2.x <> 0) then begin
+  if (c <> nil) and then
+     (c^.kind in [1..5, 7..8, 12, 14..15, 19, 42..43, 46..47, 52]) and then
+     (c^.ads2.f1 <> 0) and then (n <> nil) and then (c^.ads2.x <> 0) then begin
     t := alias_$ind_for_captured_lvalue(il_$node_ptr_t(c^.ads2.x));
     assert_modifies_object := alias_$ind_for_captured_lvalue(n) = t;
   end
@@ -538,15 +538,15 @@ var
   p: codegen_$cell_ptr_t;
 begin
   r := false;
-  if (c^.ads1.f1 = 7) and (c^.ads1.y <> 0) then begin
+  if (c^.ads1.f1 = 7) and then (c^.ads1.y <> 0) then begin
     p := codegen_$cell_ptr_t(c^.ads1.y);
-    if (p^.owner = lab) and (p^.next = p) then
+    if (p^.owner = lab) and then (p^.next = p) then
       r := true;
   end;
   if not r then
-    if (c^.ads2.f1 = 7) and (c^.ads2.y <> 0) then begin
+    if (c^.ads2.f1 = 7) and then (c^.ads2.y <> 0) then begin
       p := codegen_$cell_ptr_t(c^.ads2.y);
-      if (p^.owner = lab) and (p^.next = p) then
+      if (p^.owner = lab) and then (p^.next = p) then
         r := true;
     end;
   final_$is_sole_label_consumer := r;
@@ -561,9 +561,9 @@ end;
 
 procedure detach;
 begin
-  if (c^.kind <> block_end_instyp) and (c^.kind <> block_start_instyp) then begin
+  if (c^.kind <> block_end_instyp) and then (c^.kind <> block_start_instyp) then begin
     delink(c);
-    if (c^.kind <> line_no_instyp) and (c^.kind <> def_lbl_instyp) then begin
+    if (c^.kind <> line_no_instyp) and then (c^.kind <> def_lbl_instyp) then begin
       if c^.ads1.f1 = 7 then
         detref(c^.ads1);
       if c^.ads2.f1 = 7 then
@@ -676,7 +676,7 @@ begin
   p := c^.prev;
   if p = c then
     cgerr_no_source(3, 0);
-  while (p^.kind = line_no_instyp) or (p^.kind = block_end_instyp) or
+  while (p^.kind = line_no_instyp) or else (p^.kind = block_end_instyp) or else
         (p^.kind = block_start_instyp) do
     p := p^.prev;
   prvlcc := p;
@@ -693,7 +693,7 @@ begin
   p := c^.next;
   if p = c then
     cgerr_no_source(3, 0);
-  while (p^.kind = line_no_instyp) or (p^.kind = block_end_instyp) or
+  while (p^.kind = line_no_instyp) or else (p^.kind = block_end_instyp) or else
         (p^.kind = block_start_instyp) do
     p := p^.next;
   nxtlcc := p;
@@ -706,7 +706,7 @@ end;
 function final_$in_15bit_range(
     v: integer32): boolean; options(val_param); internal;
 begin
-  final_$in_15bit_range := (v <= 32767) and (v >= -32768);
+  final_$in_15bit_range := (v <= 32767) and then (v >= -32768);
 end;
 
 { final_$sizeof - the size in bytes of operand which (1 or 2) of c, from
@@ -722,7 +722,7 @@ var
   r: integer;
 begin
   r := 0;
-  if (which = 2) or (which = 1) then
+  if (which = 2) or else (which = 1) then
     case opcontext[c^.op][which] of
       'B': r := 1;
       'W': r := 2;
@@ -754,7 +754,7 @@ begin
   if c^.kind = bsr_instyp then
     r := true
   else if c^.kind = dest1_instyp then
-    if (c^.op = 116) or (c^.op = 117) or (c^.op = 119) or (c^.op = 118) then
+    if (c^.op = 116) or else (c^.op = 117) or else (c^.op = 119) or else (c^.op = 118) then
       r := true;
   final_$is_call := r;
 end;
@@ -773,7 +773,7 @@ begin
   if c^.kind in [17..18, 22..23, 29, 39] then
     r := true
   else if c^.kind = dest1_instyp then
-    if (c^.op = 123) or (c^.op = 121) then
+    if (c^.op = 123) or else (c^.op = 121) then
       r := true;
   final_$is_branch := r;
 end;
@@ -785,7 +785,7 @@ end;
 function final_$is_call_or_branch(
     c: codegen_$cell_ptr_t): boolean; options(val_param); internal;
 begin
-  final_$is_call_or_branch := final_$is_call(c) or final_$is_branch(c);
+  final_$is_call_or_branch := final_$is_call(c) or else final_$is_branch(c);
 end;
 
 { final_$sets_m881_codes_for_fp0 - c writes FP0 (destination mode 13,
@@ -799,7 +799,7 @@ function final_$sets_m881_codes_for_fp0(
 begin
   if c = nil then
     final_$sets_m881_codes_for_fp0 := false
-  else if (c^.ads2.f1 = 13) and (c^.ads2.f2 = 16) then
+  else if (c^.ads2.f1 = 13) and then (c^.ads2.f2 = 16) then
     final_$sets_m881_codes_for_fp0 := not (c^.op in [304..309])
   else
     final_$sets_m881_codes_for_fp0 := false;
@@ -817,7 +817,7 @@ function assert_is_fp040_libname(
 begin
   if n = nil then
     assert_is_fp040_libname := false
-  else if (n^.kind = lib_dsc) and (n^.xw[4] > 7) then
+  else if (n^.kind = lib_dsc) and then (n^.xw[4] > 7) then
     assert_is_fp040_libname :=
         substr(fn_chars_ptr_t(addr(n^.xc[12]))^, 1, 7) = 'fp040_$'
   else
@@ -838,9 +838,9 @@ var
   n: il_$node_ptr_t;
 begin
   r := false;
-  if final_$is_call(c) and (c^.ads2.x <> 0) then begin
+  if final_$is_call(c) and then (c^.ads2.x <> 0) then begin
     n := il_$node_ptr_t(c^.ads2.x);
-    if (n^.kind = transfer_vector) and (n^.xp[2] <> nil) then
+    if (n^.kind = transfer_vector) and then (n^.xp[2] <> nil) then
       if assert_is_fp040_libname(n^.xp[2]) then
         r := true;
     if not (7 in cargs_$options.flags_286) then
@@ -874,12 +874,12 @@ end;
 function assert_is_pic_routine_address_load(
     c: codegen_$cell_ptr_t): boolean; options(val_param); internal;
 begin
-  if not (7 in cargs_$options.flags_286) and (c <> nil) and
-     (c^.kind = a_instyp) and (c^.op = 5) and
-     assert_is_addr_con_ref(il_$node_ptr_t(c^.ads1.x)) and
+  if not (7 in cargs_$options.flags_286) and then (c <> nil) and then
+     (c^.kind = a_instyp) and then (c^.op = 5) and
+     assert_is_addr_con_ref(il_$node_ptr_t(c^.ads1.x)) and then
      assert_is_fp040_libname(il_$node_ptr_t(c^.ads1.x)^.xp[2]) then
     assert_is_pic_routine_address_load :=
-        (c^.ads2.f1 = 1) and (c^.ads2.f2 = 8)
+        (c^.ads2.f1 = 1) and then (c^.ads2.f2 = 8)
   else
     assert_is_pic_routine_address_load := false;
 end;
@@ -906,8 +906,8 @@ end;
 
 function final_$is_unmoveable_fp_inst;
 begin
-  if (9 in cargs_$options.cpu) and final_$sets_m881_codes_for_fp0(c) then
-    final_$is_unmoveable_fp_inst := final_$is_fp040_libcall(nxtlcc(c)) or
+  if (9 in cargs_$options.cpu) and then final_$sets_m881_codes_for_fp0(c) then
+    final_$is_unmoveable_fp_inst := final_$is_fp040_libcall(nxtlcc(c)) or else
         assert_is_pic_fp040_libcall(nxtlcc(c))
   else
     final_$is_unmoveable_fp_inst := false;
@@ -928,11 +928,11 @@ var
   pv: codegen_$cell_ptr_t;
 begin
   r := false;
-  if (9 in cargs_$options.cpu) and (c^.op = 298) and (c^.ads2.f1 = 13) and
+  if (9 in cargs_$options.cpu) and then (c^.op = 298) and then (c^.ads2.f1 = 13) and then
      (c^.ads2.f2 = 16) then begin
     nx := nxtlcc(c);
     pv := prvlcc(c);
-    if final_$is_fp040_libcall(nx) and not final_$is_fp040_libcall(pv) and
+    if final_$is_fp040_libcall(nx) and then not final_$is_fp040_libcall(pv) and then
        not final_$sets_m881_codes_for_fp0(pv) then
       r := true;
   end;
@@ -977,7 +977,7 @@ var
   n: il_$node_ptr_t;
 begin
   r := false;
-  if (a.f1 = 3) and (a.x <> 0) then begin
+  if (a.f1 = 3) and then (a.x <> 0) then begin
     n := il_$node_ptr_t(a.x);
     if n^.kind in [blogical_ob..char_ob, char16_ob, binteger_ob] then
       if n^.int_value = v then
@@ -1002,20 +1002,20 @@ var
 begin
   r := false;
   if c^.ads2.f1 = 1 then
-    if (v = 0) and (c^.kind = dest1_sz_instyp) and
+    if (v = 0) and then (c^.kind = dest1_sz_instyp) and then
        in_range(ops_9_11_t(c^.op)) then
       r := true
-    else if (v = 0) and (c^.kind = logicize_instyp) and (c^.op = 125) then
+    else if (v = 0) and then (c^.kind = logicize_instyp) and then (c^.op = 125) then
       r := true
-    else if (v = 255) and (c^.kind = logicize_instyp) and (c^.op = 124) then
+    else if (v = 255) and then (c^.kind = logicize_instyp) and then (c^.op = 124) then
       r := true
-    else if (c^.kind = moveq_instyp) and (c^.op = 3) and
+    else if (c^.kind = moveq_instyp) and then (c^.op = 3) and
             final_$is_int(c^.ads1, v) then
       r := true
-    else if (c^.kind = a_instyp) and in_range(ops_4_5_t(c^.op)) and
+    else if (c^.kind = a_instyp) and then in_range(ops_4_5_t(c^.op)) and
             final_$is_int(c^.ads1, v) then
       r := true
-    else if (c^.kind = move_instyp) and in_range(ops_0_2_t(c^.op)) and
+    else if (c^.kind = move_instyp) and then in_range(ops_0_2_t(c^.op)) and
             final_$is_int(c^.ads1, v) then
       r := true;
   final_$is_int_load := r;
@@ -1045,9 +1045,9 @@ begin
   r := false;
   wa := addr(a);
   wb := addr(b);
-  if (wa^[1] = wb^[1]) and (wa^[2] = wb^[2]) and (wa^[3] = wb^[3]) then
+  if (wa^[1] = wb^[1]) and then (wa^[2] = wb^[2]) and then (wa^[3] = wb^[3]) then
     r := true
-  else if (a.f1 = b.f1) and (a.f5 = b.f5) and (a.f1 < 16) then
+  else if (a.f1 = b.f1) and (a.f5 = b.f5) and then (a.f1 < 16) then
     case a.f1 of
       0, 10:
         r := true;
@@ -1071,12 +1071,12 @@ begin
         end;
       end;
       4, 6:
-        r := (a.f2 = b.f2) and (a.f3 = b.f3) and (a.y = b.y) and
+        r := (a.f2 = b.f2) and then (a.f3 = b.f3) and (a.y = b.y) and then
              (a.f4 = b.f4);
       5, 11:
         r := a.y = b.y;
       7:
-        if (a.y <> 0) and (b.y <> 0) then
+        if (a.y <> 0) and then (b.y <> 0) then
           r := codegen_$cell_ptr_t(a.y)^.owner =
                codegen_$cell_ptr_t(b.y)^.owner;
       12:
@@ -1169,21 +1169,21 @@ var
   r: boolean;
   n: il_$node_ptr_t;
 begin
-  if involves(c^.ads1, reg) and (c^.ads1.f1 in [8, 9]) then
+  if involves(c^.ads1, reg) and then (c^.ads1.f1 in [8, 9]) then
     r := true
-  else if involves(c^.ads2, reg) and (c^.ads2.f1 in [1, 8, 9, 14]) and
-          ((c^.ads2.f1 <> 1) or (c^.kind <> src2_sz_instyp) or
+  else if involves(c^.ads2, reg) and then (c^.ads2.f1 in [1, 8, 9, 14]) and then
+          ((c^.ads2.f1 <> 1) or else (c^.kind <> src2_sz_instyp) or
            not in_range(ops_102_104_t(c^.op))) then
     r := true
   else begin
     n := il_$node_ptr_t(c^.ads2.x);
-    if (c^.kind = moverm_instyp) and ((c^.op = 207) or (c^.op = 206)) and
-       (c^.ads2.f1 = 3) and (n^.kind = integer_ob) and (reg in [0..15]) and
+    if (c^.kind = moverm_instyp) and then ((c^.op = 207) or else (c^.op = 206)) and then
+       (c^.ads2.f1 = 3) and then (n^.kind = integer_ob) and then (reg in [0..15]) and then
        odd(n^.int_value div fn_regmask[reg]) then
       r := true
     else if c^.kind = bsr_instyp then
       r := true
-    else if (c^.kind = dest1_instyp) and (c^.op = 119) then
+    else if (c^.kind = dest1_instyp) and then (c^.op = 119) then
       r := true
     else
       r := false;
@@ -1210,15 +1210,15 @@ begin
     r := false
   else begin
     n := il_$node_ptr_t(c^.ads2.x);
-    if involves(c^.ads2, reg) and (c^.ads2.f1 = 13) then
+    if involves(c^.ads2, reg) and then (c^.ads2.f1 = 13) then
       r := true
-    else if ((c^.kind = m881_moverm_instyp) or (c^.op in [358..363])) and
-            (c^.ads2.f1 = 3) and (n^.kind = integer_ob) and
+    else if ((c^.kind = m881_moverm_instyp) or else (c^.op in [358..363])) and then
+            (c^.ads2.f1 = 3) and then (n^.kind = integer_ob) and then
             odd(n^.int_value div fn_regmask[reg]) then
       r := true
     else if c^.kind = bsr_instyp then
       r := true
-    else if (c^.kind = dest1_instyp) and (c^.op = 119) then
+    else if (c^.kind = dest1_instyp) and then (c^.op = 119) then
       r := true
     else
       r := false;
@@ -1239,13 +1239,13 @@ var
   r: fn_usage_t;
 begin
   r := 0;
-  if (c^.ads1.f1 in [1, 2, 4, 6, 8, 9, 14]) and (c^.ads1.f2 = reg) then
+  if (c^.ads1.f1 in [1, 2, 4, 6, 8, 9, 14]) and then (c^.ads1.f2 = reg) then
     r := 1
-  else if (c^.ads1.f1 in [4, 6, 14]) and (c^.ads1.f3 = reg) then
+  else if (c^.ads1.f1 in [4, 6, 14]) and then (c^.ads1.f3 = reg) then
     r := 1;
-  if (c^.ads2.f1 in [1, 2, 4, 6, 8, 9, 14]) and (c^.ads2.f2 = reg) then
+  if (c^.ads2.f1 in [1, 2, 4, 6, 8, 9, 14]) and then (c^.ads2.f2 = reg) then
     r := r + 2
-  else if (c^.ads2.f1 in [4, 6, 14]) and (c^.ads2.f3 = reg) then
+  else if (c^.ads2.f1 in [4, 6, 14]) and then (c^.ads2.f3 = reg) then
     r := r + 2;
   final_$reg_is_used := r;
 end;
@@ -1266,7 +1266,7 @@ var
   u: fn_usage_t;
 begin
   u := final_$reg_is_used(c, reg);
-  if (c <> nil) and not (c^.kind in [0, 24, 32..33]) and (u in [2, 3]) then
+  if (c <> nil) and then not (c^.kind in [0, 24, 32..33]) and then (u in [2, 3]) then
     final_$reg_implicitly_used_by_inst :=
         not (c^.op in [0..5, 9..11, 124..139, 206..207, 224..230, 448..453])
   else
@@ -1299,7 +1299,7 @@ begin
   repeat
     k := p^.kind;
     done := true;
-    if (k = line_no_instyp) or (k = block_end_instyp) or
+    if (k = line_no_instyp) or else (k = block_end_instyp) or else
        (k = block_start_instyp) then begin
       r := false;
       p := p^.next;
@@ -1317,10 +1317,10 @@ begin
       else
         r := false;
     end
-    else if (p^.op = 210) or (p^.op = 212) or (p^.op = 211) then
+    else if (p^.op = 210) or else (p^.op = 212) or else (p^.op = 211) then
       r := not (reg in [0, 8])
     else if final_$reg_is_used(p, reg) <> 0 then begin
-      if (final_$reg_is_used(p, reg) in [1, 3]) and
+      if (final_$reg_is_used(p, reg) in [1, 3]) and then
          not (p^.ads1.f1 in [8, 9]) then
         r := false
       else if final_$reg_implicitly_used_by_inst(p, reg) then
@@ -1332,7 +1332,7 @@ begin
       p := p^.next;
       done := false;
     end;
-  until done or (p = fn_sect^.head);
+  until done or else (p = fn_sect^.head);
   final_$reg_is_dead_henceforth := r;
 end;
 
@@ -1449,13 +1449,13 @@ begin
   m := prvlcc(c);
   mm := prvlcc(m);
   n := nxtlcc(c);
-  if ((c^.op = 24) or (c^.op = 21)) and (c^.ads2.f1 = 1) and
-     (c^.ads2.f2 in [0..7]) and (m^.kind = move_instyp) and (m^.op = 2) and
-     sameaddr(m^.ads2, c^.ads2) and (m^.ads1.f1 = 1) and
-     (m^.ads1.f2 in [0..7]) and (m^.ads1.f2 <> c^.ads2.f2) and
-     (final_$reg_is_killed(n, c^.ads2.f2) or
-      final_$reg_is_dead_henceforth(n^.next, c^.ads2.f2)) and
-     (final_$reg_is_index(n^.ads1, c^.ads2.f2) or
+  if ((c^.op = 24) or else (c^.op = 21)) and then (c^.ads2.f1 = 1) and then
+     (c^.ads2.f2 in [0..7]) and then (m^.kind = move_instyp) and then (m^.op = 2) and
+     sameaddr(m^.ads2, c^.ads2) and then (m^.ads1.f1 = 1) and then
+     (m^.ads1.f2 in [0..7]) and then (m^.ads1.f2 <> c^.ads2.f2) and then
+     (final_$reg_is_killed(n, c^.ads2.f2) or else
+      final_$reg_is_dead_henceforth(n^.next, c^.ads2.f2)) and then
+     (final_$reg_is_index(n^.ads1, c^.ads2.f2) or else
       final_$reg_is_index(n^.ads2, c^.ads2.f2)) then begin
     if final_$reg_is_index(n^.ads1, c^.ads2.f2) then begin
       if not final_$in_15bit_range(n^.ads1.y +
@@ -1479,14 +1479,14 @@ begin
     c := n;
     r := true;
   end
-  else if (c^.op = 16) and (c^.ads2.f1 = 1) and (c^.ads2.f2 in [0..7]) and
-          (m^.kind = move_instyp) and (m^.op = 2) and
-          sameaddr(m^.ads2, c^.ads2) and (m^.ads1.f1 = 3) and
-          (c^.ads1.f1 = 1) and (c^.ads1.f2 in [0..7]) and
-          (m^.ads2.f2 <> c^.ads1.f2) and
-          (final_$reg_is_killed(n, c^.ads2.f2) or
-           final_$reg_is_dead_henceforth(n^.next, c^.ads2.f2)) and
-          (final_$reg_is_index(n^.ads1, c^.ads2.f2) or
+  else if (c^.op = 16) and then (c^.ads2.f1 = 1) and then (c^.ads2.f2 in [0..7]) and then
+          (m^.kind = move_instyp) and then (m^.op = 2) and
+          sameaddr(m^.ads2, c^.ads2) and then (m^.ads1.f1 = 3) and then
+          (c^.ads1.f1 = 1) and then (c^.ads1.f2 in [0..7]) and then
+          (m^.ads2.f2 <> c^.ads1.f2) and then
+          (final_$reg_is_killed(n, c^.ads2.f2) or else
+           final_$reg_is_dead_henceforth(n^.next, c^.ads2.f2)) and then
+          (final_$reg_is_index(n^.ads1, c^.ads2.f2) or else
            final_$reg_is_index(n^.ads2, c^.ads2.f2)) then begin
     if final_$reg_is_index(n^.ads1, c^.ads2.f2) then begin
       if not final_$in_15bit_range(n^.ads1.y +
@@ -1510,14 +1510,14 @@ begin
     c := n;
     r := true;
   end
-  else if (c^.op = 18) and (c^.ads2.f1 = 1) and (c^.ads2.f2 in [8..15]) and
-          (m^.kind = a_instyp) and (m^.op = 5) and
-          sameaddr(m^.ads2, c^.ads2) and (m^.ads1.f1 = 1) and
-          (m^.ads1.f2 in [8..15]) and (c^.ads1.f1 = 1) and
-          (c^.ads1.f2 in [0..7]) and
-          (final_$reg_is_killed(n, c^.ads2.f2) or
-           final_$reg_is_dead_henceforth(n^.next, c^.ads2.f2)) and
-          (final_$reg_is_simple_deferred(n^.ads1, c^.ads2.f2) or
+  else if (c^.op = 18) and then (c^.ads2.f1 = 1) and then (c^.ads2.f2 in [8..15]) and then
+          (m^.kind = a_instyp) and then (m^.op = 5) and
+          sameaddr(m^.ads2, c^.ads2) and then (m^.ads1.f1 = 1) and then
+          (m^.ads1.f2 in [8..15]) and then (c^.ads1.f1 = 1) and then
+          (c^.ads1.f2 in [0..7]) and then
+          (final_$reg_is_killed(n, c^.ads2.f2) or else
+           final_$reg_is_dead_henceforth(n^.next, c^.ads2.f2)) and then
+          (final_$reg_is_simple_deferred(n^.ads1, c^.ads2.f2) or else
            final_$reg_is_simple_deferred(n^.ads2, c^.ads2.f2)) then begin
     if final_$reg_is_simple_deferred(n^.ads1, c^.ads2.f2) then begin
       n^.ads1.f1 := 4;
@@ -1537,15 +1537,15 @@ begin
     c := n;
     r := true;
   end
-  else if (c^.op = 21) and (c^.ads2.f1 = 1) and (c^.ads2.f2 in [0..7]) and
-          final_$in_15bit_range(il_$node_ptr_t(c^.ads1.x)^.int_value) and
-          (n^.kind = a_instyp) and (n^.op = 18) and
-          sameaddr(n^.ads1, c^.ads2) and (n^.ads2.f1 = 1) and
-          (n^.ads2.f2 in [8..15]) and (m^.kind = a_instyp) and (m^.op = 5) and
-          (m^.ads1.f1 = 1) and (m^.ads1.f2 in [8..15]) and
-          sameaddr(m^.ads2, n^.ads2) and (mm^.kind = move_instyp) and
-          (mm^.op = 2) and (mm^.ads1.f1 = 1) and (mm^.ads1.f2 in [0..7]) and
-          sameaddr(mm^.ads2, c^.ads2) and
+  else if (c^.op = 21) and then (c^.ads2.f1 = 1) and then (c^.ads2.f2 in [0..7]) and
+          final_$in_15bit_range(il_$node_ptr_t(c^.ads1.x)^.int_value) and then
+          (n^.kind = a_instyp) and then (n^.op = 18) and
+          sameaddr(n^.ads1, c^.ads2) and then (n^.ads2.f1 = 1) and then
+          (n^.ads2.f2 in [8..15]) and then (m^.kind = a_instyp) and then (m^.op = 5) and then
+          (m^.ads1.f1 = 1) and then (m^.ads1.f2 in [8..15]) and
+          sameaddr(m^.ads2, n^.ads2) and then (mm^.kind = move_instyp) and then
+          (mm^.op = 2) and then (mm^.ads1.f1 = 1) and then (mm^.ads1.f2 in [0..7]) and
+          sameaddr(mm^.ads2, c^.ads2) and then
           final_$reg_is_dead_henceforth(n^.next, c^.ads2.f2) then begin
     n^.ads1 := mm^.ads1;
     k := getcodecell(a_instyp);
@@ -1623,7 +1623,7 @@ begin
   if c^.kind <> i_instyp then
     goto 9;
   n := nxtlcc(c);
-  if in_range(ops_107_109_t(c^.op)) and (n^.kind = cbr_instyp) then begin
+  if in_range(ops_107_109_t(c^.op)) and then (n^.kind = cbr_instyp) then begin
     ok := true;
     if il_$node_ptr_t(c^.ads1.x)^.int_value = 1 then
       case n^.op of
@@ -1655,12 +1655,12 @@ begin
     nx := c^.next;
     if nx^.kind = cbr_instyp then
       goto 9;
-    if (nx^.kind = line_no_instyp) and (nx^.next <> nil) then
+    if (nx^.kind = line_no_instyp) and then (nx^.next <> nil) then
       if nx^.next^.kind = cbr_instyp then
         goto 9;
-    if (c^.ads1.f6 = 2) and (v.w[2] = 0) and (c^.op <> 41) then begin
-      if ((ord(v.c[2]) = 0) and (c^.op <> 41)) or
-         ((ord(v.c[2]) = 255) and (c^.op = 41)) then begin
+    if (c^.ads1.f6 = 2) and then (v.w[2] = 0) and then (c^.op <> 41) then begin
+      if ((ord(v.c[2]) = 0) and (c^.op <> 41)) or else
+         ((ord(v.c[2]) = 255) and then (c^.op = 41)) then begin
         c^.ads1.x := integer32(smcontk(integer_ob, ord(v.c[1])));
         c^.op := c^.op - 2;
         c^.ads1.f6 := 0;
@@ -1673,8 +1673,8 @@ begin
       c^.size := c^.size - 2;
     end
     else if c^.ads1.f6 = 1 then
-      if ((ord(v.c[4]) = 0) and (c^.op <> 40)) or
-         ((ord(v.c[4]) = 255) and (c^.op = 40)) then begin
+      if ((ord(v.c[4]) = 0) and (c^.op <> 40)) or else
+         ((ord(v.c[4]) = 255) and then (c^.op = 40)) then begin
         c^.ads1.x := integer32(smcontk(integer_ob, ord(v.c[3])));
         c^.op := c^.op - 1;
         c^.ads1.f6 := 0;
@@ -1682,14 +1682,14 @@ begin
       end;
     goto 9;
   end;
-  if (c^.ads2.f1 = 1) and ((c^.op = 41) or (c^.op = 40)) and
-     ((v.l = 255) or (v.l = 65535)) then begin
+  if (c^.ads2.f1 = 1) and then ((c^.op = 41) or else (c^.op = 40)) and then
+     ((v.l = 255) or else (v.l = 65535)) then begin
     p1 := prvlcc(c);
     p2 := prvlcc(p1);
-    if (c^.op = 41) and (v.l = 255) and (p1^.kind = shft_cnt_instyp) and
-       (p1^.op = 80) and final_$is_int(p1^.ads1, 8) and
-       sameaddr(p1^.ads2, c^.ads2) and (p2^.kind = move_instyp) and
-       (p2^.op = 2) and (p2^.ads1.f1 = 1) and sameaddr(p2^.ads2, c^.ads2) then
+    if (c^.op = 41) and then (v.l = 255) and then (p1^.kind = shft_cnt_instyp) and then
+       (p1^.op = 80) and final_$is_int(p1^.ads1, 8) and then
+       sameaddr(p1^.ads2, c^.ads2) and then (p2^.kind = move_instyp) and then
+       (p2^.op = 2) and then (p2^.ads1.f1 = 1) and sameaddr(p2^.ads2, c^.ads2) then
       if not testcc(nxtlcc(c), 15) then begin
         k := getcodecell(dest1_sz_instyp);
         k^.op := 11;
@@ -1705,8 +1705,8 @@ begin
         c := p1;
         goto 9;
       end;
-    if (c^.op = 40) and (v.l = 255) and (n^.kind = i_instyp) and
-       (n^.op = 41) and (il_$node_ptr_t(n^.ads1.x)^.int_value = 65535) and
+    if (c^.op = 40) and then (v.l = 255) and then (n^.kind = i_instyp) and then
+       (n^.op = 41) and then (il_$node_ptr_t(n^.ads1.x)^.int_value = 65535) and
        sameaddr(c^.ads2, n^.ads2) then begin
       c^.op := 41;
       c^.ads1.f6 := 2;
@@ -1718,13 +1718,13 @@ begin
     done := found;
     repeat
       p := prvlcc(p);
-      if not (p^.kind in [0, 24, 32..33]) and ((p^.op = 7) or (p^.op = 6)) and
-         sameaddr(p^.ads2, c^.ads2) and not involves(p^.ads1, c^.ads2.f2) and
+      if not (p^.kind in [0, 24, 32..33]) and then ((p^.op = 7) or else (p^.op = 6)) and then
+         sameaddr(p^.ads2, c^.ads2) and then not involves(p^.ads1, c^.ads2.f2) and then
          (final_$sizeof(p, 2) = final_$sizeof(c, 2)) then
         found := true
       else
-        done := (p^.kind = def_lbl_instyp) or final_$is_call_or_branch(p) or
-                sameaddr(p^.ads1, c^.ads2) or involves(p^.ads1, c^.ads2.f2) or
+        done := (p^.kind = def_lbl_instyp) or final_$is_call_or_branch(p) or else
+                sameaddr(p^.ads1, c^.ads2) or else involves(p^.ads1, c^.ads2.f2) or else
                 final_$reg_is_killed(p, c^.ads2.f2);
       done := done or (p = fn_sect^.head);
     until found or done;
@@ -1735,13 +1735,13 @@ begin
     done := found;
     repeat
       p := prvlcc(p);
-      if not (p^.kind in [0, 24, 32..33]) and
-         ((p^.op = 0) or (p^.op = 2) or (p^.op = 1)) and
-         sameaddr(p^.ads2, c^.ads2) and not involves(p^.ads1, c^.ads2.f2) then
+      if not (p^.kind in [0, 24, 32..33]) and then
+         ((p^.op = 0) or else (p^.op = 2) or else (p^.op = 1)) and
+         sameaddr(p^.ads2, c^.ads2) and then not involves(p^.ads1, c^.ads2.f2) then
         found := true
       else
-        done := (p^.kind = def_lbl_instyp) or final_$is_call_or_branch(p) or
-                sameaddr(p^.ads1, c^.ads2) or involves(p^.ads1, c^.ads2.f2) or
+        done := (p^.kind = def_lbl_instyp) or final_$is_call_or_branch(p) or else
+                sameaddr(p^.ads1, c^.ads2) or else involves(p^.ads1, c^.ads2.f2) or else
                 final_$reg_is_killed(p, c^.ads2.f2);
       done := done or (p = fn_sect^.head);
     until found or done;
@@ -1836,20 +1836,20 @@ var
 begin
   r := true;
   op := c^.op;
-  if (4 in fn_ccset) and (cc_table[class_table[op]][4] = 2) then
+  if (4 in fn_ccset) and then (cc_table[class_table[op]][4] = 2) then
     goto 1;
-  if (5 in fn_ccset) and (cc_table[class_table[op]][5] = 2) then
+  if (5 in fn_ccset) and then (cc_table[class_table[op]][5] = 2) then
     goto 1;
   if 5 in cargs_$options.cpu then
     if fpx_instruction(c) then
       op := 1;
-  if (0 in fn_ccset) and (cc_table[class_table[op]][0] = 2) then
+  if (0 in fn_ccset) and then (cc_table[class_table[op]][0] = 2) then
     goto 1;
-  if (1 in fn_ccset) and (cc_table[class_table[op]][1] = 2) then
+  if (1 in fn_ccset) and then (cc_table[class_table[op]][1] = 2) then
     goto 1;
-  if (2 in fn_ccset) and (cc_table[class_table[op]][2] = 2) then
+  if (2 in fn_ccset) and then (cc_table[class_table[op]][2] = 2) then
     goto 1;
-  if (3 in fn_ccset) and (cc_table[class_table[op]][3] = 2) then
+  if (3 in fn_ccset) and then (cc_table[class_table[op]][3] = 2) then
     goto 1;
   r := false;
 1:
@@ -1884,7 +1884,7 @@ begin
     dbcc_instyp:
       r := fn_cond_cc[c^.op - 182];
     fbr_instyp, m68881_set_byte_instyp:
-      if (c^.op = 449) or (c^.op = 448) or (c^.op = 436) or (c^.op = 437) then
+      if (c^.op = 449) or else (c^.op = 448) or else (c^.op = 436) or else (c^.op = 437) then
         r := 32
       else
         r := 48;
@@ -2037,7 +2037,7 @@ begin
       first := r;
       repeat
         c := codegen_$cell_ptr_t(r^.target);
-        if (c^.ads1.f1 = 7) and (c^.ads1.x <> 0) then begin
+        if (c^.ads1.f1 = 7) and then (c^.ads1.x <> 0) then begin
           n := il_$node_ptr_t(c^.ads1.x);
           if n^.kind = label_node then begin
             if n^.xp[20] = il_$node_ptr_t(l) then
@@ -2046,7 +2046,7 @@ begin
           end;
         end;
         c := codegen_$cell_ptr_t(r^.target);
-        if (c^.ads2.f1 = 7) and (c^.ads2.x <> 0) then begin
+        if (c^.ads2.f1 = 7) and then (c^.ads2.x <> 0) then begin
           n := il_$node_ptr_t(c^.ads2.x);
           if n^.kind = label_node then begin
             if n^.xp[20] = il_$node_ptr_t(l) then
@@ -2116,7 +2116,7 @@ var
   nx: line_ptr_t;
   q: line_ptr_t;
 begin
-  if (a^.kind = line_no_instyp) and (b^.kind = line_no_instyp) then begin
+  if (a^.kind = line_no_instyp) and then (b^.kind = line_no_instyp) then begin
     if b^.line <> a^.line then begin
       ln := b^.line;
       prev := nil;
@@ -2218,7 +2218,7 @@ begin
         lines := false;
       end;
     nx := p^.next;
-    if not ((p^.kind = block_end_instyp) or (p^.kind = block_start_instyp) or
+    if not ((p^.kind = block_end_instyp) or else (p^.kind = block_start_instyp) or
             (p^.kind = line_no_instyp)) then begin
       if p = t then
         t := t^.prev;
@@ -2347,15 +2347,15 @@ begin
   r := false;
   if a^.kind = b^.kind then
     if a^.kind = assign_node then begin
-      if (a^.xp[16] = b^.xp[16]) and (a^.xw[27] = b^.xw[27]) and
+      if (a^.xp[16] = b^.xp[16]) and then (a^.xw[27] = b^.xw[27]) and then
          (a^.xw[28] = b^.xw[28]) then
         r := true;
     end
     else if a^.kind = gen_tree_node then begin
       if a = b then
         r := true
-      else if (a^.tr_op = b^.tr_op) and (a^.xl[5] = b^.xl[5]) and
-              (a^.xl[6] = b^.xl[6]) and (a^.xl[7] = b^.xl[7]) and
+      else if (a^.tr_op = b^.tr_op) and then (a^.xl[5] = b^.xl[5]) and then
+              (a^.xl[6] = b^.xl[6]) and then (a^.xl[7] = b^.xl[7]) and then
               (a^.xl[8] = b^.xl[8]) then begin
         r := true;
         for i := 1 to a^.xw[19] do
@@ -2405,7 +2405,7 @@ var
   xb: codegen_$cell_ptr_t;
 begin
   r := false;
-  if not (5 in cargs_$options.opt_on) or (5 in cargs_$options.flags_286) then
+  if not (5 in cargs_$options.opt_on) or else (5 in cargs_$options.flags_286) then
     goto 9;
   x := prvlcc(a);
   if x^.kind = def_lbl_instyp then
@@ -2414,7 +2414,7 @@ begin
   y := prvcc(b);
   n := 0;
   repeat
-    if (x^.kind <> y^.kind) or (x^.op <> y^.op) then
+    if (x^.kind <> y^.kind) or else (x^.op <> y^.op) then
       goto 1;
     case x^.kind of
       m020_dest2_instyp:
@@ -2423,7 +2423,7 @@ begin
                              il_$node_ptr_t(y^.ads2.x)) then
             goto 1;
       m020_src2_instyp:
-        if (y^.op = 214) or (y^.op = 215) then
+        if (y^.op = 214) or else (y^.op = 215) then
           if not eqlbitfield(il_$node_ptr_t(x^.ads1.x),
                              il_$node_ptr_t(y^.ads1.x)) then
             goto 1;
@@ -2438,9 +2438,9 @@ begin
     if not sameaddr(x^.ads1, y^.ads1) then
       goto 1;
     if not sameaddr(x^.ads2, y^.ads2) then begin
-      if (x^.ads2.f1 <> y^.ads2.f1) or (x^.ads2.f1 <> 7) then
+      if (x^.ads2.f1 <> y^.ads2.f1) or else (x^.ads2.f1 <> 7) then
         goto 1;
-      if not ((y^.kind = br_instyp) or (y^.kind = dbcc_instyp) or
+      if not ((y^.kind = br_instyp) or else (y^.kind = dbcc_instyp) or else
               (y^.kind = cbr_instyp)) then
         goto 1;
       if crossjump(x, y, xa, xb) then
@@ -2463,12 +2463,12 @@ begin
     y := prvcc(y);
   until false;
 1:
-  while (sb^.kind = fop_instyp) or (sb^.kind = inline_instyp) do
+  while (sb^.kind = fop_instyp) or else (sb^.kind = inline_instyp) do
     sb := nxtlcc(sb);
   while x^.next^.kind = line_no_instyp do
     x := x^.next;
   y := nxtlcc(x);
-  while (y^.kind = inline_instyp) or (y^.kind = fop_instyp) do begin
+  while (y^.kind = inline_instyp) or else (y^.kind = fop_instyp) do begin
     x := y;
     y := nxtlcc(y);
   end;
@@ -2601,9 +2601,9 @@ begin
     goto 9;
   p := prvlcc(c);
   u := cc_use(c);
-  if (p^.kind <> def_lbl_instyp) and ((u & 12) <> 0) then begin
+  if (p^.kind <> def_lbl_instyp) and then ((u & 12) <> 0) then begin
     ok := true;
-    while (class_table[p^.op] = 18) or (class_table[p^.op] = 0) do begin
+    while (class_table[p^.op] = 18) or else (class_table[p^.op] = 0) do begin
       p := prvlcc(p);
       if p^.kind = def_lbl_instyp then begin
         ok := false;
@@ -2611,9 +2611,9 @@ begin
       end;
     end;
     if ok then begin
-      if ((u & 8) <> 0) and (cc_table[class_table[p^.op]][3] = 0) then
+      if ((u & 8) <> 0) and then (cc_table[class_table[p^.op]][3] = 0) then
         c^.op := change_br_value(c^.op);
-      if ((u & 4) <> 0) and (cc_table[class_table[p^.op]][2] = 0) then
+      if ((u & 4) <> 0) and then (cc_table[class_table[p^.op]][2] = 0) then
         c^.op := change_br_value(c^.op);
     end;
   end;
@@ -2625,7 +2625,7 @@ begin
     detach(c);
     goto 9;
   end;
-  if isbranch(t) and (br_target(t) <> t) then
+  if isbranch(t) and then (br_target(t) <> t) then
     case brimply(c, t) of
       0:
         moverefcell(codegen_$cell_ptr_t(c^.ads2.y), nxtlcc(t));
@@ -2686,14 +2686,14 @@ begin
   else
     case c^.kind of
       a_instyp:
-        if (c^.op = 105) or (c^.op = 106) then
+        if (c^.op = 105) or else (c^.op = 106) then
           r := 1
         else
           r := 0;
       0, 17, 18, 19, 20, 21, 23, 24, 26, 28, 29, 30, 32, 33, 34, 39, 43:
         r := 0;
       q_instyp:
-        if (c^.ads2.f1 = 1) and (c^.ads2.f2 >= 8) then
+        if (c^.ads2.f1 = 1) and then (c^.ads2.f2 >= 8) then
           r := 0
         else
           r := 1;
@@ -2731,14 +2731,14 @@ var
   r: boolean;
 begin
   r := false;
-  if has_xcrement_addressing(c^.ads1) and (c^.ads1.f2 = reg) then
+  if has_xcrement_addressing(c^.ads1) and then (c^.ads1.f2 = reg) then
     r := true
-  else if has_xcrement_addressing(c^.ads2) and (c^.ads2.f2 = reg) then
+  else if has_xcrement_addressing(c^.ads2) and then (c^.ads2.f2 = reg) then
     r := true
-  else if (c^.ads1.f1 = 1) and (oprw_table[c^.op][1] = 'W') and
+  else if (c^.ads1.f1 = 1) and then (oprw_table[c^.op][1] = 'W') and then
           (c^.ads1.f2 = reg) then
     r := true
-  else if (c^.ads2.f1 = 1) and (oprw_table[c^.op][2] = 'W') and
+  else if (c^.ads2.f1 = 1) and then (oprw_table[c^.op][2] = 'W') and then
           (c^.ads2.f2 = reg) then
     r := true;
   reg_mod := r;
@@ -2774,14 +2774,14 @@ begin
     goto 9;
   if n^.kind <> label_node then
     goto 9;
-  if (n^.x72.cls = 13) and not n^.b41 then
+  if (n^.x72.cls = 13) and then not n^.b41 then
     goto 9;
   if c^.refs = nil then begin
     detach(c);
     goto 9;
   end;
   label_merge(c);
-  if not (5 in cargs_$options.opt_on) or (5 in cargs_$options.flags_286) then begin
+  if not (5 in cargs_$options.opt_on) or else (5 in cargs_$options.flags_286) then begin
     nx := c^.next;
     goto 9;
   end;
@@ -2796,7 +2796,7 @@ begin
           goto 1;
       end;
     r := r2;
-  until (r = c^.refs) or (c^.refs = nil);
+  until (r = c^.refs) or else (c^.refs = nil);
 1:
   nx := c^.next;
 9:
@@ -2882,7 +2882,7 @@ begin
     detach(c);
     goto 9;
   end;
-  if isbranch(t) and (br_target(t) <> t) then
+  if isbranch(t) and then (br_target(t) <> t) then
     case f_brimply(c, t) of
       0:
         moverefcell(codegen_$cell_ptr_t(c^.ads2.y), nxtlcc(t));
@@ -2966,7 +2966,7 @@ begin
   if cargs_$options.db = 3 then
     goto 9;
   t := br_target(c);
-  if (c^.kind <> casejmp_instyp) and (nxtcc(c) = t) then begin
+  if (c^.kind <> casejmp_instyp) and then (nxtcc(c) = t) then begin
     detach(c);
     goto 9;
   end;
@@ -2982,7 +2982,7 @@ begin
   if c^.kind = casejmp_instyp then
     goto 9;
   q := nxtcc(c);
-  if (t^.kind = cbr_instyp) and (br_target(t) = q) then begin
+  if (t^.kind = cbr_instyp) and then (br_target(t) = q) then begin
     c^.kind := cbr_instyp;
     c^.op := t^.op;
     reversecond(c);
@@ -2992,13 +2992,13 @@ begin
   end;
   p := prvlcc(c);
   if t^.kind = cbr_instyp then
-    if (p^.kind = dest1_sz_instyp) or
-       ((p^.ads1.f1 = 3) and ((p^.kind = move_instyp) or
-        (p^.kind = i_instyp) or (p^.kind = moveq_instyp))) then begin
+    if (p^.kind = dest1_sz_instyp) or else
+       ((p^.ads1.f1 = 3) and then ((p^.kind = move_instyp) or else
+        (p^.kind = i_instyp) or else (p^.kind = moveq_instyp))) then begin
       u := cc_use(t);
-      if ((u & 4) <> 0) and (cc_table[class_table[p^.op]][2] <> 0) then
+      if ((u & 4) <> 0) and then (cc_table[class_table[p^.op]][2] <> 0) then
         goto 2;
-      if ((u & 8) <> 0) and (cc_table[class_table[p^.op]][3] <> 0) then
+      if ((u & 8) <> 0) and then (cc_table[class_table[p^.op]][3] <> 0) then
         goto 2;
       n := il_$node_ptr_t(p^.ads1.x);
       case p^.op of
@@ -3009,8 +3009,8 @@ begin
         1:
           v := dfetch(n^.int_value, 2, true);
         2:
-          if (n^.kind = addr_con) or (n^.kind = procedure_section)
-              or (n^.kind = reloc_absolute_addr_con) or
+          if (n^.kind = addr_con) or else (n^.kind = procedure_section)
+              or else (n^.kind = reloc_absolute_addr_con) or else
              (n^.kind = data_section) then
             v := 1
           else
@@ -3034,7 +3034,7 @@ begin
       end;
     end;
 2:
-  if (5 in cargs_$options.opt_on) and not (5 in cargs_$options.flags_286) then begin
+  if (5 in cargs_$options.opt_on) and then not (5 in cargs_$options.flags_286) then begin
     r := codegen_$cell_ptr_t(c^.ads2.y);
     q := r^.next;
     first := r^.owner^.refs;
@@ -3089,7 +3089,7 @@ begin
   done := false;
   while p <> fn_sect^.head do begin
     k := p^.kind;
-    if (k in [17, 18, 19, 23, 29]) and
+    if (k in [17, 18, 19, 23, 29]) and then
        (p^.op in [120..123, 134..139, 148..153, 162..167, 176..181, 192..197]) then
       done := true
     else if k = def_lbl_instyp then
@@ -3125,15 +3125,15 @@ var
   w: integer;
 begin
   r := false;
-  if (c^.kind = m020_src2_instyp) and
-     ((c^.op = 215) or (c^.op <> 214)) and (c^.ads1.x <> 0) then begin
+  if (c^.kind = m020_src2_instyp) and then
+     ((c^.op = 215) or else (c^.op <> 214)) and then (c^.ads1.x <> 0) then begin
     n := il_$node_ptr_t(c^.ads1.x);
     if n^.kind = gen_tree_node then
       if n^.xw[19] = 2 then
         r := true
-      else if (n^.xw[19] = 3) and (n^.xp[11] <> nil) then begin
+      else if (n^.xw[19] = 3) and then (n^.xp[11] <> nil) then begin
         lo := n^.xp[11];
-        if (lo^.kind = integer_ob) and (n^.xp[12] <> nil) then begin
+        if (lo^.kind = integer_ob) and then (n^.xp[12] <> nil) then begin
           hi := n^.xp[12];
           if hi^.kind = integer_ob then begin
             w := hi^.xw[5] - lo^.xw[5] + 1;
@@ -3143,7 +3143,7 @@ begin
         end;
       end;
   end;
-  if r and (c^.op = 215) then
+  if r and then (c^.op = 215) then
     r := not assert_bfextu_requires_test(nx);
   bit_field_inst_which_obviates_test := r;
 end;
@@ -3240,7 +3240,7 @@ var
             goto 8;
           end;
           if deltest(prvlcc(t), false, w) then begin
-            if b and not passed then
+            if b and then not passed then
               moverefcell(ref, nxtlcc(fn_test));
           end
           else
@@ -3277,7 +3277,7 @@ begin
     if p^.kind <> def_lbl_instyp then begin
       cls := class_table[p^.op];
       tcls := class_table[fn_test^.op];
-      if (cls <> tcls) and (cls <> 0) then
+      if (cls <> tcls) and then (cls <> 0) then
         for i := 0 to 5 do
           if i in fn_ccset then begin
             e := cc_table[cls][i];
@@ -3292,7 +3292,7 @@ begin
       def_lbl_instyp:
         ok := ok and backov(p);
       a_instyp: begin
-        if (p^.op = 105) or (p^.op = 106) then
+        if (p^.op = 105) or else (p^.op = 106) then
           goto 9;
         if involves(fn_ads, p^.ads2.f2) then
           goto 9;
@@ -3330,7 +3330,7 @@ begin
             goto 9;
         if p^.ads2.f1 = 10 then
           goto 9;
-        if not ((p^.kind = align_instyp) or (p^.kind = def_lbl_instyp) or
+        if not ((p^.kind = align_instyp) or else (p^.kind = def_lbl_instyp) or else
                 (p^.kind = line_no_instyp)) then
           passed := true;
         k := cc_mod(p);
@@ -3344,7 +3344,7 @@ begin
           2:
             goto 9;
           1, 3, 4: begin
-            if ((k = 1) and (w = 48)) or ((k = 3) and (w = 15)) then
+            if ((k = 1) and then (w = 48)) or else ((k = 3) and then (w = 15)) then
               keep := true
             else begin
               if in_range(ops_102_104_t(fn_test^.op)) then begin
@@ -3423,7 +3423,7 @@ begin
   if b^.kind <> cbr_instyp then
     goto 9;
   c2 := nxtlcc(b);
-  if (c2^.kind = c^.kind) and sameaddr(c^.ads1, c2^.ads1) and
+  if (c2^.kind = c^.kind) and then sameaddr(c^.ads1, c2^.ads1) and then
      sameaddr(c^.ads2, c2^.ads2) then begin
     if b^.op = 145 then
       d := 72
@@ -3457,17 +3457,17 @@ var
   pv2: codegen_$cell_ptr_t;
 begin
   r := false;
-  if not has_untouchable_mem_attrs(c^.ads1) and
-     not has_untouchable_mem_attrs(c^.ads2) and
-     not has_xcrement_addressing(c^.ads1) and
+  if not has_untouchable_mem_attrs(c^.ads1) and then
+     not has_untouchable_mem_attrs(c^.ads2) and then
+     not has_xcrement_addressing(c^.ads1) and then
      not has_xcrement_addressing(c^.ads2) then begin
     nx := nxtlcc(c);
     pv := prvlcc(c);
     pv2 := prvlcc(pv);
-    if ((nx^.kind = fbr_instyp) or (nx^.kind = cbr_instyp)) and
-       ((pv^.kind = fbr_instyp) or (pv^.kind = cbr_instyp)) and
-       (pv^.kind = nx^.kind) and (pv2^.kind = c^.kind) and
-       (pv2^.op = c^.op) and sameaddr(pv2^.ads1, c^.ads1) and
+    if ((nx^.kind = fbr_instyp) or (nx^.kind = cbr_instyp)) and then
+       ((pv^.kind = fbr_instyp) or (pv^.kind = cbr_instyp)) and then
+       (pv^.kind = nx^.kind) and then (pv2^.kind = c^.kind) and then
+       (pv2^.op = c^.op) and sameaddr(pv2^.ads1, c^.ads1) and then
        sameaddr(pv2^.ads2, c^.ads2) then
       r := true;
   end;
@@ -3502,19 +3502,19 @@ begin
   done := found;
   r := found;
   p := c;
-  if (c^.op = 12) and (c^.ads1.f1 in [2, 4]) then begin
+  if (c^.op = 12) and then (c^.ads1.f1 in [2, 4]) then begin
     repeat
       p := prvlcc(p);
-      if (p^.op = 12) and (p^.ads1.f2 = c^.ads1.f2) and
+      if (p^.op = 12) and then (p^.ads1.f2 = c^.ads1.f2) and then
          ((p^.ads1.f1 = 2) or
-          ((p^.ads1.f4 = c^.ads1.f4) and (p^.ads1.f3 = c^.ads1.f3) and
+          ((p^.ads1.f4 = c^.ads1.f4) and then (p^.ads1.f3 = c^.ads1.f3) and then
            (p^.ads1.f1 = 4))) and
          sameaddr(p^.ads2, c^.ads2) then begin
         found := true;
         q := p;
       end
       else begin
-        done := (p^.kind = def_lbl_instyp) or final_$is_call_or_branch(p) or
+        done := (p^.kind = def_lbl_instyp) or else final_$is_call_or_branch(p) or else
                 final_$reg_is_killed(p, c^.ads1.f2);
         if c^.ads1.f1 = 4 then
           done := done or final_$reg_is_killed(p, c^.ads1.f3);
@@ -3532,25 +3532,25 @@ begin
             if p^.ads2.f1 = 1 then
               done := true
             else begin
-              if (p^.ads1.f1 = 3) and
-                 (il_$node_ptr_t(p^.ads1.x)^.kind = integer_ob) and
-                 ((p^.op = 24) or (p^.op = 23) or (p^.op = 22) or
-                  (p^.op = 21) or (p^.op = 20)) then
+              if (p^.ads1.f1 = 3) and then
+                 (il_$node_ptr_t(p^.ads1.x)^.kind = integer_ob) and then
+                 ((p^.op = 24) or else (p^.op = 23) or else (p^.op = 22) or else
+                  (p^.op = 21) or else (p^.op = 20)) then
                 disp := disp + il_$node_ptr_t(p^.ads1.x)^.int_value
-              else if (p^.ads1.f1 = 3) and
-                      (il_$node_ptr_t(p^.ads1.x)^.kind = integer_ob) and
-                      ((p^.op = 33) or (p^.op = 32) or (p^.op = 31) or
-                       (p^.op = 30) or (p^.op = 29)) then
+              else if (p^.ads1.f1 = 3) and then
+                      (il_$node_ptr_t(p^.ads1.x)^.kind = integer_ob) and then
+                      ((p^.op = 33) or else (p^.op = 32) or else (p^.op = 31) or else
+                       (p^.op = 30) or else (p^.op = 29)) then
                 disp := disp - il_$node_ptr_t(p^.ads1.x)^.int_value
-              else if has_xcrement_addressing(p^.ads1) or
+              else if has_xcrement_addressing(p^.ads1) or else
                       has_xcrement_addressing(p^.ads2) then begin
-                if (p^.ads1.f1 = 8) and (p^.ads1.f2 = c^.ads2.f2) then
+                if (p^.ads1.f1 = 8) and then (p^.ads1.f2 = c^.ads2.f2) then
                   disp := disp + final_$sizeof(p, 1);
-                if (p^.ads2.f1 = 8) and (p^.ads2.f2 = c^.ads2.f2) then
+                if (p^.ads2.f1 = 8) and then (p^.ads2.f2 = c^.ads2.f2) then
                   disp := disp + final_$sizeof(p, 2);
-                if (p^.ads1.f1 = 9) and (p^.ads1.f2 = c^.ads2.f2) then
+                if (p^.ads1.f1 = 9) and then (p^.ads1.f2 = c^.ads2.f2) then
                   disp := disp - final_$sizeof(p, 1);
-                if (p^.ads2.f1 = 9) and (p^.ads2.f2 = c^.ads2.f2) then
+                if (p^.ads2.f1 = 9) and then (p^.ads2.f2 = c^.ads2.f2) then
                   disp := disp - final_$sizeof(p, 2);
               end
               else
@@ -3583,14 +3583,14 @@ begin
   r := false;
   stop := false;
   p := c;
-  if (c^.kind = a_instyp) and (c^.op = 5) and (c^.ads1.f1 in [12, 15]) then
+  if (c^.kind = a_instyp) and then (c^.op = 5) and (c^.ads1.f1 in [12, 15]) then
     repeat
       p := prvlcc(p);
-      if (p^.kind = a_instyp) and (p^.op = 5) and
-         sameaddr(p^.ads1, c^.ads1) and sameaddr(p^.ads2, c^.ads2) then
+      if (p^.kind = a_instyp) and then (p^.op = 5) and
+         sameaddr(p^.ads1, c^.ads1) and then sameaddr(p^.ads2, c^.ads2) then
         r := true
       else begin
-        if (p^.kind = def_lbl_instyp) or final_$is_call_or_branch(p) or
+        if (p^.kind = def_lbl_instyp) or final_$is_call_or_branch(p) or else
            final_$reg_is_killed(p, c^.ads2.f2) then
           stop := true
         else
@@ -3619,9 +3619,9 @@ var
 begin
   r := false;
   b := nxtlcc(c);
-  if in_range(ops_102_104_t(c^.op)) and (c^.ads1.f1 = 1) and
-     sameaddr(c^.ads1, c^.ads2) and (b^.kind = cbr_instyp) and
-     (b^.op in [142..153, 156..167]) and not testcc(nxtlcc(b), 15) and
+  if in_range(ops_102_104_t(c^.op)) and then (c^.ads1.f1 = 1) and
+     sameaddr(c^.ads1, c^.ads2) and then (b^.kind = cbr_instyp) and then
+     (b^.op in [142..153, 156..167]) and not testcc(nxtlcc(b), 15) and then
      not testcc(br_target(b), 15) then begin
     r := true;
     if b^.op in [142, 145..146, 148, 150, 153, 156, 159..160, 162, 164, 167] then begin
@@ -3675,21 +3675,21 @@ begin
   l1 := nxtlcc(j);
   m2 := nxtlcc(l1);
   l2 := nxtlcc(m2);
-  if (b^.kind = cbr_instyp) and (b^.op = 145) then begin
+  if (b^.kind = cbr_instyp) and then (b^.op = 145) then begin
     if not final_$is_int_load(m1, 0) then
       goto 9;
-    if (m1^.ads2.f2 <> c^.ads2.f2) or (j^.kind <> br_instyp) or
-       not in_range(ops_120_122_t(j^.op)) or (l1^.kind <> def_lbl_instyp) then
+    if (m1^.ads2.f2 <> c^.ads2.f2) or else (j^.kind <> br_instyp) or else
+       not in_range(ops_120_122_t(j^.op)) or else (l1^.kind <> def_lbl_instyp) then
       goto 9;
     if not final_$is_sole_label_consumer(b, l1) then
       goto 9;
     v := 1;
   end
-  else if (b^.kind = cbr_instyp) and (b^.op = 144) then begin
+  else if (b^.kind = cbr_instyp) and then (b^.op = 144) then begin
     if not final_$is_int_load(m1, 1) then
       goto 9;
-    if (m1^.ads2.f2 <> c^.ads2.f2) or (j^.kind <> br_instyp) or
-       not in_range(ops_120_122_t(j^.op)) or (l1^.kind <> def_lbl_instyp) then
+    if (m1^.ads2.f2 <> c^.ads2.f2) or else (j^.kind <> br_instyp) or else
+       not in_range(ops_120_122_t(j^.op)) or else (l1^.kind <> def_lbl_instyp) then
       goto 9;
     if not final_$is_sole_label_consumer(b, l1) then
       goto 9;
@@ -3699,7 +3699,7 @@ begin
     goto 9;
   if not final_$is_int_load(m2, v) then
     goto 9;
-  if (m2^.ads2.f2 <> c^.ads2.f2) or (l2^.kind <> def_lbl_instyp) then
+  if (m2^.ads2.f2 <> c^.ads2.f2) or else (l2^.kind <> def_lbl_instyp) then
     goto 9;
   if final_$sizeof(m2, 2) <> final_$sizeof(m1, 2) then
     goto 9;
@@ -3798,11 +3798,11 @@ begin
     goto 9;
   if has_untouchable_mem_attrs(c^.ads2) then
     goto 9;
-  if in_range(ops_298_303_t(c^.op)) and (2 in cargs_$options.cpu) then
+  if in_range(ops_298_303_t(c^.op)) and then (2 in cargs_$options.cpu) then
     goto 9;
-  if (c^.kind = dest1_sz_instyp) and not in_range(ops_113_115_t(c^.op)) then
+  if (c^.kind = dest1_sz_instyp) and then not in_range(ops_113_115_t(c^.op)) then
     goto 9;
-  if (c^.kind = src2_sz_instyp) and
+  if (c^.kind = src2_sz_instyp) and then
      not in_range(ops_102_104_t(c^.op)) then begin
     if c^.op <> 16 then
       goto 9;
@@ -3819,22 +3819,22 @@ begin
       r := pv^.next;
       goto 9;
     end;
-  if (c^.kind = dest1_sz_instyp) and in_range(ops_113_115_t(c^.op)) and
-     (c^.ads2.f1 = 1) and (pv^.kind = move_instyp) and (pv^.ads1.f1 = 3) and
-     (pv^.ads2.f1 = 1) and not sameaddr(pv^.ads2, c^.ads2) and
-     (pp^.kind = move_instyp) and sameaddr(pp^.ads2, c^.ads2) then
+  if (c^.kind = dest1_sz_instyp) and then in_range(ops_113_115_t(c^.op)) and then
+     (c^.ads2.f1 = 1) and then (pv^.kind = move_instyp) and then (pv^.ads1.f1 = 3) and then
+     (pv^.ads2.f1 = 1) and then not sameaddr(pv^.ads2, c^.ads2) and then
+     (pp^.kind = move_instyp) and then sameaddr(pp^.ads2, c^.ads2) then
     if not involves(pp^.ads1, pv^.ads2.f2) then begin
       delink(pp);
       after(pv, pp);
     end;
-  if (c^.kind = dest2_instyp) or (c^.kind = i_w_instyp) then begin
-    if (c^.op = 77) or (c^.op = 76) then
+  if (c^.kind = dest2_instyp) or else (c^.kind = i_w_instyp) then begin
+    if (c^.op = 77) or else (c^.op = 76) then
       r := opt_btst(c);
     goto 9;
   end;
   if final_$is_unmoveable_ftest(c) then
     goto 9;
-  if ((c^.kind = i_instyp) or (c^.kind = src2_sz_instyp)) and then
+  if ((c^.kind = i_instyp) or else (c^.kind = src2_sz_instyp)) and then
      (in_range(ops_102_104_t(c^.op)) or else
       in_range(ops_107_109_t(c^.op))) then
     if final_$redundant_compare(c) then begin
@@ -3842,7 +3842,7 @@ begin
       goto 9;
     end;
   n := nxtcc(c);
-  if (n^.kind = cbr_instyp) and in_range(ops_113_115_t(c^.op)) then
+  if (n^.kind = cbr_instyp) and then in_range(ops_113_115_t(c^.op)) then
     if n^.op = 142 then begin
       r := makejump(c, br_target(n));
       detach(c);
@@ -3853,7 +3853,7 @@ begin
       detach(c);
       goto 9;
     end
-    else if (n^.op = 140) or (n^.op = 141) then
+    else if (n^.op = 140) or else (n^.op = 141) then
       goto 9;
   case c^.op of
     113, 114, 115:
@@ -3875,28 +3875,28 @@ begin
         goto 9;
       end;
       nd := il_$node_ptr_t(c^.ads1.x);
-      if (c^.ads1.f1 <> 3) or not (nd^.kind in [blogical_ob..char_ob,
-                                                char16_ob, binteger_ob]) or
+      if (c^.ads1.f1 <> 3) or else not (nd^.kind in [blogical_ob..char_ob,
+                                                char16_ob, binteger_ob]) or else
          (nd^.int_value <> 0) then begin
         if nd^.int_value <> -1 then
           goto 9;
-        if (c^.ads2.f1 <> 1) and (c^.ads2.f1 <> 2) then
+        if (c^.ads2.f1 <> 1) and then (c^.ads2.f1 <> 2) then
           goto 9;
         pv := prvlcc(c);
         if pv^.kind <> q_instyp then
           goto 9;
-        if (pv^.op <> 32) and (pv^.op <> 33) then
+        if (pv^.op <> 32) and then (pv^.op <> 33) then
           goto 9;
         if il_$node_ptr_t(pv^.ads1.x)^.int_value <> 1 then
           goto 9;
         if not sameaddr(pv^.ads2, c^.ads2) then
           goto 9;
-        if (n^.kind <> cbr_instyp) or (n^.op <> 144) then
+        if (n^.kind <> cbr_instyp) or else (n^.op <> 144) then
           goto 9;
         if testcc(nxtcc(n), 15) then
           goto 9;
-        if (c^.ads2.f1 = 1) and (pv^.ads2.f2 < 8) then begin
-          if (c^.op = 108) and (pv^.op = 32) then begin
+        if (c^.ads2.f1 = 1) and then (pv^.ads2.f2 < 8) then begin
+          if (c^.op = 108) and then (pv^.op = 32) then begin
             detach(pv);
             n^.kind := dbcc_instyp;
             n^.op := 183;
@@ -3906,7 +3906,7 @@ begin
             detach(c);
             goto 9;
           end;
-          if (c^.op <> 109) or (pv^.op <> 33) then
+          if (c^.op <> 109) or else (pv^.op <> 33) then
             goto 9;
           n^.op := 142;
           if not (3 in cargs_$options.cpu) then begin
@@ -3929,8 +3929,8 @@ begin
         else if c^.ads2.f1 = 2 then begin
           if has_untouchable_mem_attrs(c^.ads2) then
             goto 9;
-          if ((c^.op = 108) and (pv^.op = 32)) or
-             ((c^.op = 109) and (pv^.op = 33)) then begin
+          if ((c^.op = 108) and (pv^.op = 32)) or else
+             ((c^.op = 109) and then (pv^.op = 33)) then begin
             n^.op := 142;
             detach(c);
           end;
@@ -3967,7 +3967,7 @@ begin
   fn_ads0 := c^.ads1;
   fn_ccset := fn_ccs_t(cc_use(nxtcc(c)));
   fn_32 := nil;
-  if (c^.op >= 298) and (c^.op <= 303) then
+  if (c^.op >= 298) and then (c^.op <= 303) then
     w := 48
   else
     w := 15;
@@ -4006,15 +4006,15 @@ begin
   pv := prvlcc(c);
   pp := prvlcc(pv);
   n := il_$node_ptr_t(pp^.ads1.x);
-  if (c^.kind = move_instyp) and (c^.op = 2) and (c^.ads1.f1 = 2) and
-     (c^.ads1.y = -4) and not involves(c^.ads2, c^.ads1.f2) and
-     (pv^.kind = a_instyp) and (pv^.op = 5) and (pv^.ads1.f1 = 1) and
-     (pv^.ads1.f2 in [0..7]) and (pv^.ads2.f1 = 1) and
-     (pv^.ads2.f2 = c^.ads1.f2) and (pp^.kind = q_instyp) and
-     (pp^.op = 24) and (pp^.ads1.f1 = 3) and
+  if (c^.kind = move_instyp) and then (c^.op = 2) and then (c^.ads1.f1 = 2) and then
+     (c^.ads1.y = -4) and not involves(c^.ads2, c^.ads1.f2) and then
+     (pv^.kind = a_instyp) and then (pv^.op = 5) and then (pv^.ads1.f1 = 1) and then
+     (pv^.ads1.f2 in [0..7]) and then (pv^.ads2.f1 = 1) and then
+     (pv^.ads2.f2 = c^.ads1.f2) and then (pp^.kind = q_instyp) and then
+     (pp^.op = 24) and then (pp^.ads1.f1 = 3) and then
      (n^.kind in [blogical_ob..char_ob, char16_ob, binteger_ob])
-         and (n^.int_value = 4) and
-     (pp^.ads2.f1 = 1) and (pp^.ads2.f2 = pv^.ads1.f2) then begin
+         and then (n^.int_value = 4) and then
+     (pp^.ads2.f1 = 1) and then (pp^.ads2.f2 = pv^.ads1.f2) then begin
     c^.ads1.f1 := 8;
     c^.ads1.y := 0;
     k := getcodecell(move_instyp);
@@ -4067,10 +4067,10 @@ var
   nx: codegen_$cell_ptr_t;
   n: il_$node_ptr_t;
 begin
-  if (c^.op = 0) and (c^.ads1.f1 = 3) then begin
+  if (c^.op = 0) and then (c^.ads1.f1 = 3) then begin
     n := il_$node_ptr_t(c^.ads1.x);
     if (n^.kind in [blogical_ob..char_ob, char16_ob, binteger_ob])
-        and ((n^.int_value & 255) = 255) and
+        and then ((n^.int_value & 255) = 255) and
        not has_untouchable_mem_attrs(c^.ads2) then
       if not testcc(nxtcc(c), 15) then begin
         c^.kind := logicize_instyp;
@@ -4080,9 +4080,9 @@ begin
       end;
   end;
   p := nxtlcc(c);
-  if (p^.kind = move_instyp) and (p^.op = 1) and (c^.op = 1) and
-     (p^.ads1.f1 = 3) and (c^.ads1.f1 = 3) and (p^.ads2.f1 = 9) and
-     (p^.ads2.f2 = 15) and (c^.ads2.f1 = 9) and (c^.ads2.f2 = 15) then begin
+  if (p^.kind = move_instyp) and then (p^.op = 1) and then (c^.op = 1) and then
+     (p^.ads1.f1 = 3) and then (c^.ads1.f1 = 3) and then (p^.ads2.f1 = 9) and then
+     (p^.ads2.f2 = 15) and then (c^.ads2.f1 = 9) and then (c^.ads2.f2 = 15) then begin
     c^.op := 2;
     c^.ads1.x := integer32(smcontk(integer_ob,
         lshft(il_$node_ptr_t(p^.ads1.x)^.int_value, 16) !
@@ -4091,12 +4091,12 @@ begin
     c^.size := ilength(c);
     detach(p);
   end;
-  if in_range(ops_0_2_t(c^.op)) and (c^.ads1.f1 = 3) then
-    if not has_untouchable_mem_attrs(c^.ads2) or (3 in cargs_$options.cpu) then begin
+  if in_range(ops_0_2_t(c^.op)) and then (c^.ads1.f1 = 3) then
+    if not has_untouchable_mem_attrs(c^.ads2) or else (3 in cargs_$options.cpu) then begin
       n := il_$node_ptr_t(c^.ads1.x);
       if ((n^.kind in [blogical_ob..char_ob, char16_ob, binteger_ob])
-          and (n^.int_value = 0)) or
-         ((n^.kind = real_ob) and (n^.bits[1] = 0)) then begin
+          and (n^.int_value = 0)) or else
+         ((n^.kind = real_ob) and then (n^.bits[1] = 0)) then begin
         c^.kind := dest1_sz_instyp;
         c^.op := c^.op + 9;
         c^.ads1.f1 := 0;
@@ -4104,13 +4104,13 @@ begin
         goto 5;
       end;
     end;
-  if in_range(ops_0_2_t(c^.op)) and (c^.ads2.f1 = 9) and
+  if in_range(ops_0_2_t(c^.op)) and then (c^.ads2.f1 = 9) and then
      (c^.ads2.f2 = 15) then begin
     p := c;
     p := nxtlcc(p);
-    while (p^.kind = move_instyp) and (p^.op = c^.op) and (p^.ads2.f1 = 9) and
-          (p^.ads2.f2 = 15) and (c^.ads1.f2 <> 15) and (c^.size <> 2) and
-          sameaddr(c^.ads1, p^.ads1) and
+    while (p^.kind = move_instyp) and then (p^.op = c^.op) and then (p^.ads2.f1 = 9) and then
+          (p^.ads2.f2 = 15) and then (c^.ads1.f2 <> 15) and then (c^.size <> 2) and
+          sameaddr(c^.ads1, p^.ads1) and then
           not has_untouchable_mem_attrs(c^.ads1) do begin
       p^.ads1.f1 := 2;
       p^.ads1.f2 := 15;
@@ -4118,10 +4118,10 @@ begin
       p^.size := 2;
       p := nxtlcc(p);
     end;
-    if (c^.op = 2) and (c^.ads1.f1 = 3) then begin
+    if (c^.op = 2) and then (c^.ads1.f1 = 3) then begin
       n := il_$node_ptr_t(c^.ads1.x);
       if (n^.kind in [blogical_ob..char_ob, char16_ob, binteger_ob])
-          and (n^.int_value <= 32767) and
+          and then (n^.int_value <= 32767) and then
          (n^.int_value >= -32768) then
         if not testcc(nxtcc(c), 15) then begin
           c^.ads1.f1 := 12;
@@ -4133,7 +4133,7 @@ begin
           c^.ads1.f1 := 0;
         end;
     end;
-    if (c^.op = 2) and (c^.ads1.f1 = 1) and (c^.ads1.f2 in [8..15]) then begin
+    if (c^.op = 2) and then (c^.ads1.f1 = 1) and then (c^.ads1.f2 in [8..15]) then begin
       c^.ads1.f1 := 2;
       c^.kind := dest1_instyp;
       c^.ads1.x := 0;
@@ -4145,15 +4145,15 @@ begin
   end;
 5:
   pv := prvlcc(c);
-  if in_range(ops_0_2_t(c^.op)) and (pv^.kind = move_instyp) and
+  if in_range(ops_0_2_t(c^.op)) and then (pv^.kind = move_instyp) and then
      (pv^.op = c^.op) and
-     sameaddr(c^.ads1, pv^.ads2) and sameaddr(pv^.ads1, c^.ads2) and
-     not has_untouchable_mem_attrs(c^.ads1) and
+     sameaddr(c^.ads1, pv^.ads2) and then sameaddr(pv^.ads1, c^.ads2) and then
+     not has_untouchable_mem_attrs(c^.ads1) and then
      not has_untouchable_mem_attrs(c^.ads2) then
-    if not (has_xcrement_addressing(c^.ads2) or
+    if not (has_xcrement_addressing(c^.ads2) or else
             has_xcrement_addressing(c^.ads1)) then
       goto 7;
-  if in_range(ops_0_2_t(c^.op)) and sameaddr(c^.ads1, c^.ads2) and
+  if in_range(ops_0_2_t(c^.op)) and sameaddr(c^.ads1, c^.ads2) and then
      not (c^.ads1.f1 in [8, 9, 11, 12]) and
      not has_untouchable_mem_attrs(c^.ads2) then begin
     if not testcc(nxtcc(c), 15) then
@@ -4165,32 +4165,32 @@ begin
     c := c^.prev;
     goto 9;
   end;
-  if (c^.kind = move_instyp) and (pv^.kind = move_instyp) and
+  if (c^.kind = move_instyp) and then (pv^.kind = move_instyp) and then
      (c^.op = pv^.op) then begin
-    if (c^.ads2.f1 = 1) and sameaddr(c^.ads2, pv^.ads2) and
-       not involves(c^.ads1, pv^.ads2.f2) and
-       not has_untouchable_mem_attrs(c^.ads1) and
-       not has_untouchable_mem_attrs(pv^.ads1) and
-       not has_xcrement_addressing(c^.ads1) and
+    if (c^.ads2.f1 = 1) and sameaddr(c^.ads2, pv^.ads2) and then
+       not involves(c^.ads1, pv^.ads2.f2) and then
+       not has_untouchable_mem_attrs(c^.ads1) and then
+       not has_untouchable_mem_attrs(pv^.ads1) and then
+       not has_xcrement_addressing(c^.ads1) and then
        not has_xcrement_addressing(pv^.ads1) then
       detach(pv)
-    else if (c^.ads2.f1 = 2) and sameaddr(c^.ads2, pv^.ads2) and
-            not has_untouchable_mem_attrs(c^.ads2) and
-            not has_untouchable_mem_attrs(pv^.ads2) and
-            not has_untouchable_mem_attrs(c^.ads1) and
-            not has_untouchable_mem_attrs(pv^.ads1) and
-            not has_xcrement_addressing(c^.ads2) and
-            not has_xcrement_addressing(pv^.ads2) and
-            not has_xcrement_addressing(c^.ads1) and
+    else if (c^.ads2.f1 = 2) and sameaddr(c^.ads2, pv^.ads2) and then
+            not has_untouchable_mem_attrs(c^.ads2) and then
+            not has_untouchable_mem_attrs(pv^.ads2) and then
+            not has_untouchable_mem_attrs(c^.ads1) and then
+            not has_untouchable_mem_attrs(pv^.ads1) and then
+            not has_xcrement_addressing(c^.ads2) and then
+            not has_xcrement_addressing(pv^.ads2) and then
+            not has_xcrement_addressing(c^.ads1) and then
             not has_xcrement_addressing(pv^.ads1) then
       detach(pv);
   end
-  else if (c^.kind = move_instyp) and (c^.ads2.f1 = 1) and
-          (c^.ads1.f1 <> 1) and (c^.next^.kind = move_instyp) and
-          (c^.next^.ads2.f1 = 1) and sameaddr(c^.ads1, c^.next^.ads1) and
-          not has_untouchable_mem_attrs(c^.ads1) and
-          not has_untouchable_mem_attrs(c^.next^.ads1) and
-          not has_xcrement_addressing(c^.ads1) and
+  else if (c^.kind = move_instyp) and then (c^.ads2.f1 = 1) and then
+          (c^.ads1.f1 <> 1) and then (c^.next^.kind = move_instyp) and then
+          (c^.next^.ads2.f1 = 1) and sameaddr(c^.ads1, c^.next^.ads1) and then
+          not has_untouchable_mem_attrs(c^.ads1) and then
+          not has_untouchable_mem_attrs(c^.next^.ads1) and then
+          not has_xcrement_addressing(c^.ads1) and then
           (c^.op = c^.next^.op) then begin
     nx := c^.next;
     nx^.ads1.f1 := 1;
@@ -4205,12 +4205,12 @@ begin
   detach(t);
 9:
   pv := prvlcc(c);
-  if (c^.kind = move_instyp) and (pv^.kind = move_instyp) and
-     (c^.ads1.f1 = 1) and (pv^.ads1.f1 = 1) and (c^.ads1.f2 = pv^.ads1.f2) and
-     sameaddr(c^.ads2, pv^.ads2) and
-     (final_$sizeof(c, 1) = final_$sizeof(pv, 1)) and
-     not has_untouchable_mem_attrs(c^.ads2) and
-     not has_untouchable_mem_attrs(pv^.ads2) and
+  if (c^.kind = move_instyp) and then (pv^.kind = move_instyp) and then
+     (c^.ads1.f1 = 1) and then (pv^.ads1.f1 = 1) and then (c^.ads1.f2 = pv^.ads1.f2) and
+     sameaddr(c^.ads2, pv^.ads2) and then
+     (final_$sizeof(c, 1) = final_$sizeof(pv, 1)) and then
+     not has_untouchable_mem_attrs(c^.ads2) and then
+     not has_untouchable_mem_attrs(pv^.ads2) and then
      not has_xcrement_addressing(pv^.ads2) then
     detach(pv);
   transform_ptr_in_d_use(c);
@@ -4231,7 +4231,7 @@ var
   n: il_$node_ptr_t;
 begin
   r := false;
-  if ((c^.kind = i_instyp) or (c^.kind = q_instyp) or (c^.kind = a_instyp)) and
+  if ((c^.kind = i_instyp) or (c^.kind = q_instyp) or (c^.kind = a_instyp)) and then
      (c^.ads1.f1 = 3) then begin
     n := il_$node_ptr_t(c^.ads1.x);
     if n^.kind in [blogical_ob..char_ob, char16_ob, binteger_ob] then
@@ -4263,13 +4263,13 @@ var
   r: boolean;
 begin
   r := false;
-  if (c^.ads2.f1 = 1) and (c^.ads2.f2 = 15) then
+  if (c^.ads2.f1 = 1) and then (c^.ads2.f2 = 15) then
     if c^.op in [22..24, 31..33] then
       r := true
-    else if ((c^.op = 17) or (c^.op = 18) or (c^.op = 35) or (c^.op = 34)) and
+    else if ((c^.op = 17) or else (c^.op = 18) or else (c^.op = 35) or else (c^.op = 34)) and then
             (c^.ads1.f1 = 3) then
       r := true
-    else if (c^.op = 12) and (c^.ads1.f1 = 2) and (c^.ads1.f2 = 15) then
+    else if (c^.op = 12) and then (c^.ads1.f1 = 2) and then (c^.ads1.f2 = 15) then
       r := true;
   is_stack_adjuster := r;
 end;
@@ -4336,7 +4336,7 @@ begin
   reg := c^.ads2.f2;
   p := nxtlcc(c);
   while p <> fn_sect^.head do begin
-    if test_add_sub(p, s2) and (p^.ads2.f2 = reg) and (p^.ads2.f1 = 1) then begin
+    if test_add_sub(p, s2) and then (p^.ads2.f2 = reg) and then (p^.ads2.f1 = 1) then begin
       if s1 <> s2 then
         v := il_$node_ptr_t(c^.ads1.x)^.int_value -
              il_$node_ptr_t(p^.ads1.x)^.int_value
@@ -4377,7 +4377,7 @@ begin
         end;
       end;
       c^.ads1.x := integer32(smcontk(integer_ob, v));
-      if (c^.kind = q_instyp) and (v > 8) then begin
+      if (c^.kind = q_instyp) and then (v > 8) then begin
         if s1 = '+' then
           d := c^.op - 22
         else
@@ -4448,10 +4448,10 @@ var
 begin
   r := false;
   s := c;
-  if (s^.op = 33) and (s^.ads2.f1 = 1) and (s^.ads2.f2 <= 7) and
+  if (s^.op = 33) and then (s^.ads2.f1 = 1) and then (s^.ads2.f2 <= 7) and then
      (s^.ads1.f1 = 3) then begin
     m := prvlcc(s);
-    if (m^.op = 2) and (m^.ads2.f1 = 1) and (m^.ads2.f2 = s^.ads2.f2) and
+    if (m^.op = 2) and then (m^.ads2.f1 = 1) and then (m^.ads2.f2 = s^.ads2.f2) and then
        (m^.ads1.f1 = 3) then begin
       r := true;
       v := il_$node_ptr_t(m^.ads1.x)^.int_value -
@@ -4481,10 +4481,10 @@ var
 begin
   r := false;
   p := prvlcc(c);
-  if (c^.kind = q_instyp) and (c^.op in [22..24, 31..33]) and
-     (p^.kind = a_instyp) and (p^.op = 5) and (p^.ads1.f1 = 1) and
-     (p^.ads1.f2 in [8..15]) and (c^.ads2.f1 = 1) and
-     (c^.ads2.f2 in [8..15]) and sameaddr(c^.ads2, p^.ads2) and
+  if (c^.kind = q_instyp) and then (c^.op in [22..24, 31..33]) and then
+     (p^.kind = a_instyp) and then (p^.op = 5) and then (p^.ads1.f1 = 1) and then
+     (p^.ads1.f2 in [8..15]) and then (c^.ads2.f1 = 1) and then
+     (c^.ads2.f2 in [8..15]) and sameaddr(c^.ads2, p^.ads2) and then
      not testcc(nxtlcc(c), 15) then begin
     r := true;
     v := final_$addr_adjust_value(c);
@@ -4518,7 +4518,7 @@ var
 begin
   n := nxtlcc(c);
   if n <> fn_sect^.head then
-    if is_stack_adjuster(c) and is_stack_adjuster(n) then begin
+    if is_stack_adjuster(c) and then is_stack_adjuster(n) then begin
       s := final_$addr_adjust_value(c);
       s := final_$addr_adjust_value(n) + s;
       if s = 0 then begin
@@ -4599,24 +4599,24 @@ begin
   while p <> fn_sect^.head do begin
     if p^.kind in [0, 17..18, 21..23, 28..29, 39] then
       goto 7;
-    if (p^.kind = dest1_instyp) and (p^.op = 121) then
+    if (p^.kind = dest1_instyp) and then (p^.op = 121) then
       goto 7;
-    if (p^.kind = bsr_instyp) and not (reg in [10..12]) then
+    if (p^.kind = bsr_instyp) and then not (reg in [10..12]) then
       goto 7;
     if (p^.kind = dest1_instyp) and not (reg in [10..12]) then
-      if (p^.op = 117) or (p^.op = 119) then
+      if (p^.op = 117) or else (p^.op = 119) then
         goto 7;
     u := final_$reg_is_used(p, reg);
     if u <> 0 then begin
-      if (u in [1, 3]) and (p^.ads1.f1 <> 2) then
+      if (u in [1, 3]) and then (p^.ads1.f1 <> 2) then
         goto 7;
-      if (u in [2, 3]) and (p^.ads2.f1 <> 2) then
+      if (u in [2, 3]) and then (p^.ads2.f1 <> 2) then
         goto 7;
       if p^.op in [12..13, 213..216] then begin
         if u <> 0 then
           goto 7;
       end
-      else if (p^.ads2.f1 = 2) and (p^.ads2.f2 = reg) then begin
+      else if (p^.ads2.f1 = 2) and then (p^.ads2.f2 = reg) then begin
         if p^.ads2.y <> 0 then
           goto 7;
         s := final_$sizeof(p, 2);
@@ -4628,7 +4628,7 @@ begin
         goto 8;
       end
       else if p^.kind <> dest1_instyp then
-        if (p^.ads1.f1 = 2) and (p^.ads1.f2 = reg) then begin
+        if (p^.ads1.f1 = 2) and then (p^.ads1.f2 = reg) then begin
           if p^.ads1.y <> 0 then
             goto 7;
           s := final_$sizeof(p, 1);
@@ -4647,12 +4647,12 @@ begin
   while p <> fn_sect^.head do begin
     if p^.kind in [0, 17..18, 21..23, 28..29, 39] then
       goto 9;
-    if (p^.kind = dest1_instyp) and (p^.op = 123) then
+    if (p^.kind = dest1_instyp) and then (p^.op = 123) then
       goto 9;
-    if (p^.kind = bsr_instyp) and not (reg in [10..12]) then
+    if (p^.kind = bsr_instyp) and then not (reg in [10..12]) then
       goto 9;
     if (p^.kind = dest1_instyp) and not (reg in [10..12]) then
-      if (p^.op = 117) or (p^.op = 119) then
+      if (p^.op = 117) or else (p^.op = 119) then
         goto 9;
     u := final_$reg_is_used(p, reg);
     if u <> 0 then
@@ -4752,24 +4752,24 @@ begin
   while p <> fn_sect^.head do begin
     if p^.kind in [0, 17..18, 21..23, 28..29, 39] then
       goto 7;
-    if (p^.kind = dest1_instyp) and (p^.op = 121) then
+    if (p^.kind = dest1_instyp) and then (p^.op = 121) then
       goto 7;
-    if (p^.kind = bsr_instyp) and not (reg in [10..12]) then
+    if (p^.kind = bsr_instyp) and then not (reg in [10..12]) then
       goto 7;
     if (p^.kind = dest1_instyp) and not (reg in [10..12]) then
-      if (p^.op = 117) or (p^.op = 119) then
+      if (p^.op = 117) or else (p^.op = 119) then
         goto 7;
     u := final_$reg_is_used(p, reg);
     if u <> 0 then begin
-      if (u in [1, 3]) and (p^.ads1.f1 <> 2) then
+      if (u in [1, 3]) and then (p^.ads1.f1 <> 2) then
         goto 7;
-      if (u in [2, 3]) and (p^.ads2.f1 <> 2) then
+      if (u in [2, 3]) and then (p^.ads2.f1 <> 2) then
         goto 7;
       if p^.op in [12..13, 213..216] then begin
         if u <> 0 then
           goto 7;
       end
-      else if (p^.ads2.f1 = 2) and (p^.ads2.f2 = reg) then begin
+      else if (p^.ads2.f1 = 2) and then (p^.ads2.f2 = reg) then begin
         if p^.ads2.y <> 0 then
           goto 7;
         s := final_$sizeof(p, 2);
@@ -4781,7 +4781,7 @@ begin
         goto 8;
       end
       else if p^.kind <> dest1_instyp then
-        if (p^.ads1.f1 = 2) and (p^.ads1.f2 = reg) then begin
+        if (p^.ads1.f1 = 2) and then (p^.ads1.f2 = reg) then begin
           if p^.ads1.y <> 0 then
             goto 7;
           s := final_$sizeof(p, 1);
@@ -4800,12 +4800,12 @@ begin
   while p <> fn_sect^.head do begin
     if p^.kind in [0, 17..18, 21..23, 28..29, 39] then
       goto 9;
-    if (p^.kind = dest1_instyp) and (p^.op = 123) then
+    if (p^.kind = dest1_instyp) and then (p^.op = 123) then
       goto 9;
-    if (p^.kind = bsr_instyp) and not (reg in [10..12]) then
+    if (p^.kind = bsr_instyp) and then not (reg in [10..12]) then
       goto 9;
     if (p^.kind = dest1_instyp) and not (reg in [10..12]) then
-      if (p^.op = 117) or (p^.op = 119) then
+      if (p^.op = 117) or else (p^.op = 119) then
         goto 9;
     u := final_$reg_is_used(p, reg);
     if u <> 0 then
@@ -4900,12 +4900,12 @@ var
   nd: il_$node_ptr_t;
   d: integer32;
 begin
-  if (c^.kind = a_instyp) and ((c^.op = 105) or (c^.op = 106)) then
+  if (c^.kind = a_instyp) and then ((c^.op = 105) or else (c^.op = 106)) then
     if final_$is_int(c^.ads1, 0) then begin
       r := opttest(c);
       goto 9;
     end;
-  if (c^.kind = i_instyp) or (c^.kind = q_instyp) then
+  if (c^.kind = i_instyp) or else (c^.kind = q_instyp) then
     final_$try_reducing_literal(c);
   if c^.op = 18 then begin
     t := c;
@@ -4936,23 +4936,23 @@ begin
   end;
   merge_stack_adjusts(c);
   if c^.op = 5 then begin
-    if sameaddr(c^.ads1, c^.ads2) or final_$redundant_movea(c) then begin
+    if sameaddr(c^.ads1, c^.ads2) or else final_$redundant_movea(c) then begin
       t := c;
       c := c^.prev;
       detach(t);
       goto 8;
     end;
     n := nxtlcc(c);
-    if ((n^.kind = a_instyp) and (n^.op = 5)) or
-       ((n^.kind = move_instyp) and (n^.op = 2)) then
+    if ((n^.kind = a_instyp) and (n^.op = 5)) or else
+       ((n^.kind = move_instyp) and then (n^.op = 2)) then
       if not involves(c^.ads1, c^.ads2.f2) then
-        if sameaddr(c^.ads1, n^.ads2) and sameaddr(n^.ads1, c^.ads2) then
+        if sameaddr(c^.ads1, n^.ads2) and then sameaddr(n^.ads1, c^.ads2) then
           detach(n)
-        else if sameaddr(c^.ads1, n^.ads1) and sameaddr(c^.ads2, n^.ads2) then
+        else if sameaddr(c^.ads1, n^.ads1) and then sameaddr(c^.ads2, n^.ads2) then
           detach(n);
   end
   else if c^.op = 12 then begin
-    if (c^.ads1.f1 = 2) and (c^.ads1.f2 = c^.ads2.f2) then begin
+    if (c^.ads1.f1 = 2) and then (c^.ads1.f2 = c^.ads2.f2) then begin
       if c^.ads1.y = 0 then begin
         t := c;
         c := c^.prev;
@@ -4985,7 +4985,7 @@ begin
         c := c^.prev;
       end;
     end
-    else if (c^.ads1.f1 = 2) and (c^.ads1.y = 0) then begin
+    else if (c^.ads1.f1 = 2) and then (c^.ads1.y = 0) then begin
       c^.op := 5;
       c^.ads1.f1 := 1;
     end
@@ -4995,13 +4995,13 @@ begin
       detach(t);
     end;
   end
-  else if ((c^.op = 106) or (c^.op = 35) or (c^.op = 34) or (c^.op = 17) or
-           (c^.op = 18)) and (c^.ads1.f1 = 3) then begin
+  else if ((c^.op = 106) or else (c^.op = 35) or else (c^.op = 34) or else (c^.op = 17) or else
+           (c^.op = 18)) and then (c^.ads1.f1 = 3) then begin
     nd := il_$node_ptr_t(c^.ads1.x);
     if (nd^.kind in [blogical_ob..char_ob, char16_ob, binteger_ob])
-        and (nd^.int_value >= -32767) and
+        and then (nd^.int_value >= -32767) and then
        (nd^.int_value <= 32767) then begin
-      if (c^.op = 35) or (c^.op = 34) then
+      if (c^.op = 35) or else (c^.op = 34) then
         c^.ads1.x := integer32(smcontk(integer_ob, -nd^.int_value));
       if c^.op = 106 then begin
         c^.ads1.f6 := 1;
@@ -5017,10 +5017,10 @@ begin
     end;
   end;
 8:
-  if ((c^.op = 105) or (c^.op = 106)) and (c^.ads1.f1 = 3) then begin
+  if ((c^.op = 105) or else (c^.op = 106)) and then (c^.ads1.f1 = 3) then begin
     nd := il_$node_ptr_t(c^.ads1.x);
     if (nd^.kind in [blogical_ob..char_ob, char16_ob, binteger_ob])
-        and (nd^.int_value = 0) then begin
+        and then (nd^.int_value = 0) then begin
       c := opttest(c);
       c := c^.prev;
     end;
@@ -5086,15 +5086,15 @@ var
 begin
   r := nxtlcc(c);
   p := prvlcc(c);
-  if (c^.kind = m68881_src_ext_instyp) and in_range(ops_304_309_t(c^.op)) then
+  if (c^.kind = m68881_src_ext_instyp) and then in_range(ops_304_309_t(c^.op)) then
     if final_$redundant_compare(c) then begin
       detach(c);
       goto 9;
     end;
-  if (c^.kind = m68881_src_ext_instyp) and (c^.ads1.f1 <> 3) and
-     ((c^.op in [271..275]) or (c^.op in [247..251])) and
-     (p^.kind = m68881_reg_reg_instyp) and (p^.op = 224) and
-     (p^.ads2.f2 = c^.ads2.f2) and (4 in cargs_$options.cpu) then begin
+  if (c^.kind = m68881_src_ext_instyp) and then (c^.ads1.f1 <> 3) and then
+     ((c^.op in [271..275]) or else (c^.op in [247..251])) and then
+     (p^.kind = m68881_reg_reg_instyp) and then (p^.op = 224) and then
+     (p^.ads2.f2 = c^.ads2.f2) and then (4 in cargs_$options.cpu) then begin
     k := p^.kind;
     save := p^.ads1;
     if c^.op in [247..251] then begin
@@ -5112,18 +5112,18 @@ begin
     c^.ads1 := save;
     c^.op := op2;
   end;
-  if (c^.kind <> m68881_src_ext_instyp) and (c^.kind <> tern_src_ext_instyp) then
+  if (c^.kind <> m68881_src_ext_instyp) and then (c^.kind <> tern_src_ext_instyp) then
     goto 9;
   if c^.ads1.f1 <> 3 then
     goto 9;
   n := il_$node_ptr_t(c^.ads1.x);
-  if (n^.kind <> real_ob) and (n^.kind <> dpreal_ob) then
+  if (n^.kind <> real_ob) and then (n^.kind <> dpreal_ob) then
     goto 9;
   v.d := n^.real_value;
-  if in_range(ops_224_229_t(c^.op)) and (4 in cargs_$options.cpu) and
-     not (9 in cargs_$options.cpu) and not (10 in cargs_$options.cpu) then
+  if in_range(ops_224_229_t(c^.op)) and then (4 in cargs_$options.cpu) and then
+     not (9 in cargs_$options.cpu) and then not (10 in cargs_$options.cpu) then
     for i := 1 to 18 do
-      if (n^.bits[1] = fn_fmovecr[i].hi) and (n^.bits[2] = fn_fmovecr[i].lo) then begin
+      if (n^.bits[1] = fn_fmovecr[i].hi) and then (n^.bits[2] = fn_fmovecr[i].lo) then begin
         c^.kind := m68881_i_instyp;
         c^.op := 237;
         c^.size := 4;
@@ -5134,8 +5134,8 @@ begin
     goto 9;
   e := (rshft(n^.bits[1], 16) & 16#7FFF) - 1023;
   if n^.kind = dpreal_ob then
-    if (n^.real_value = 0.0) or
-       ((n^.kind = dpreal_ob) and (v.s * [0..28] = []) and (e <= 128) and
+    if (n^.real_value = 0.0) or else
+       ((n^.kind = dpreal_ob) and then (v.s * [0..28] = []) and then (e <= 128) and then
         (e >= -127)) then begin
       c^.ads1.x := integer32(rlcontk(n^.real_value));
       c^.ads1.f6 := 4;
@@ -5144,7 +5144,7 @@ begin
     end;
   status := pfm_$cleanup(crec);
   if status.all <> pfm_$cleanup_set then
-    if (status.subsys = 5) or (status.subsys = 0) then begin
+    if (status.subsys = 5) or else (status.subsys = 0) then begin
       pfm_$enable;
       goto 9;
     end
@@ -5192,8 +5192,8 @@ var
 begin
   n1 := nxtlcc(c);
   n2 := nxtlcc(n1);
-  if in_range(ops_124_139_t(c^.op)) and not (n1^.kind in [0, 24, 32..33]) and
-     (n1^.op = 58) and not (n2^.kind in [0, 24, 32..33]) and
+  if in_range(ops_124_139_t(c^.op)) and then not (n1^.kind in [0, 24, 32..33]) and then
+     (n1^.op = 58) and then not (n2^.kind in [0, 24, 32..33]) and then
      (n2^.op = 8) then begin
     k := getcodecell(i_instyp);
     k^.op := 41;
@@ -5206,9 +5206,9 @@ begin
     detach(n2);
     after(c, k);
   end
-  else if (n1^.kind = dest1_sz_instyp) and (n1^.op = 61) and
-          sameaddr(c^.ads2, n1^.ads2) and
-          not has_untouchable_mem_attrs(c^.ads2) and
+  else if (n1^.kind = dest1_sz_instyp) and then (n1^.op = 61) and then
+          sameaddr(c^.ads2, n1^.ads2) and then
+          not has_untouchable_mem_attrs(c^.ads2) and then
           not testcc(nxtcc(c), 15) then begin
     detach(n1);
     reversecond(c);
@@ -5230,8 +5230,8 @@ var
 begin
   r := false;
   p := nxtlcc(c);
-  while (not r and (p <> fn_sect^.head)) and (p^.kind <> unlk_instyp) do
-    if final_$is_call(p) or (p^.op = 13) or final_$reg_is_killed(p, 15) or
+  while (not r and (p <> fn_sect^.head)) and then (p^.kind <> unlk_instyp) do
+    if final_$is_call(p) or else (p^.op = 13) or final_$reg_is_killed(p, 15) or else
        final_$reg_is_killed(p, 14) then
       r := true
     else
@@ -5264,7 +5264,7 @@ var
     r: boolean;
   begin
     r := false;
-    if involves(a, 14) and (a.y <= 0) then
+    if involves(a, 14) and then (a.y <= 0) then
       r := true;
     local_var_ref := r;
   end;
@@ -5355,7 +5355,7 @@ var
 begin
   p := c^.next;
   nx := p;
-  if (29 in cargs_$options.opt_on) and not final_$stack_is_altered(c) and
+  if (29 in cargs_$options.opt_on) and not final_$stack_is_altered(c) and then
      not final_$local_var_refs(c) then begin
     final_$remove_sb_rel(c);
     detach(c);
@@ -5375,7 +5375,7 @@ begin
         n := il_180^.xp[4];
         v := nil;
         while n <> nil do begin
-          if (n^.kind = var_name) and (n^.xp[1] = l^.xp[2]) then begin
+          if (n^.kind = var_name) and then (n^.xp[1] = l^.xp[2]) then begin
             v := n;
             goto 1;
           end;
@@ -5464,21 +5464,21 @@ begin
         ;
       otherwise begin
         op := p^.op;
-        if (op = 13) or (op = 119) or (op = 123) then
+        if (op = 13) or else (op = 119) or else (op = 123) then
           goto 9;
         m := p^.ads1.f1;
         reg := p^.ads1.f2;
-        if ((op = 12) and (m = 2) and (reg = 15)) or (op = 24) or
-           (op = 23) or (op = 17) or (op = 18) then
-          if (p^.ads2.f1 = 1) and (p^.ads2.f2 = 15) then begin
+        if ((op = 12) and (m = 2) and (reg = 15)) or else (op = 24) or else
+           (op = 23) or else (op = 17) or else (op = 18) then
+          if (p^.ads2.f1 = 1) and then (p^.ads2.f2 = 15) then begin
             q := p^.next;
             detach(p);
             p := q;
             goto 1;
           end;
-        if not (m in [0, 3, 10]) and (reg = 15) then
+        if not (m in [0, 3, 10]) and then (reg = 15) then
           goto 9;
-        if not (p^.ads2.f1 in [0, 3, 10]) and (p^.ads2.f2 = 15) then
+        if not (p^.ads2.f1 in [0, 3, 10]) and then (p^.ads2.f2 = 15) then
           goto 9;
       end;
     end;
@@ -5525,10 +5525,10 @@ var
     m: il_$node_ptr_t;
     k: codegen_$cell_ptr_t;
   begin
-    if (a.f1 = 3) and (a.f6 = 3) then begin
+    if (a.f1 = 3) and then (a.f6 = 3) then begin
       n := il_$node_ptr_t(a.x);
       if n^.kind <> inline_constant then
-        if (n^.xp[2] <> nil) and (n^.xp[2]^.xp[1] = il_$node_ptr_t(fn_sect)) then
+        if (n^.xp[2] <> nil) and then (n^.xp[2]^.xp[1] = il_$node_ptr_t(fn_sect)) then
           a.x := integer32(n^.xp[2])
         else begin
           k := getcodecell(inline_instyp);
@@ -5613,7 +5613,7 @@ var
             size := n^.xl[28];
           p^.ads2.x := integer32(smcontk(integer_ob, size));
           p^.ads2.f1 := 3;
-          if (3 in cargs_$options.cpu) and (size < -32768) then begin
+          if (3 in cargs_$options.cpu) and then (size < -32768) then begin
             p^.ads2.f6 := 2;
             p^.op := 204;
             p^.size := 6;
@@ -5625,7 +5625,7 @@ var
           ;
         i_instyp: begin
           q := nxtlcc(p);
-          if in_range(ops_107_109_t(p^.op)) and
+          if in_range(ops_107_109_t(p^.op)) and then
              (q^.kind = cbr_instyp) then begin
             v := il_$node_ptr_t(p^.ads1.x)^.int_value;
             if v = 1 then
@@ -5656,10 +5656,10 @@ var
           p := c;
           fix_labeluse(p^.ads2, c);
           p := c;
-          if (p^.op = 0) and (p^.ads1.f1 = 3) then begin
+          if (p^.op = 0) and then (p^.ads1.f1 = 3) then begin
             n := il_$node_ptr_t(p^.ads1.x);
-            if (n^.kind in [blogical_ob..char_ob, char16_ob, binteger_ob]) and
-               ((n^.int_value & 255) <> 255) and (p^.ads2.f1 = 9) and
+            if (n^.kind in [blogical_ob..char_ob, char16_ob, binteger_ob]) and then
+               ((n^.int_value & 255) <> 255) and then (p^.ads2.f1 = 9) and then
                (p^.ads2.f2 = 15) then begin
               p^.op := 1;
               p^.ads1.f6 := 1;
@@ -5705,10 +5705,10 @@ var
     while p <> fn_sect^.head do begin
       kind := p^.kind;
       if not (kind in [0, 24, 28, 32..33]) then begin
-        if (kind = move_instyp) and (p^.ads2.f1 = 1) and (p^.ads1.f1 = 3) then begin
+        if (kind = move_instyp) and then (p^.ads2.f1 = 1) and then (p^.ads1.f1 = 3) then begin
           n := il_$node_ptr_t(p^.ads1.x);
           if (n^.kind in [blogical_ob..char_ob, char16_ob, binteger_ob])
-              and (n^.int_value >= -128) and
+              and then (n^.int_value >= -128) and then
              (n^.int_value <= 127) then begin
             p^.kind := moveq_instyp;
             p^.op := 3;
@@ -5726,7 +5726,7 @@ var
         p^.size := ilength(p);
         pc := pc + p^.size;
       end;
-      if (cargs_$options.db = 3) and
+      if (cargs_$options.db = 3) and then
          not ((p^.kind = block_end_instyp) or (p^.kind = block_start_instyp) or
               (p^.kind = line_no_instyp)) then
         p := p^.next
@@ -5763,9 +5763,9 @@ var
           fbr_instyp, cbr_instyp, br_instyp, dbcc_instyp: begin
             ref := codegen_$cell_ptr_t(p^.ads2.y);
             lab := ref^.owner;
-            if (4 in cargs_$options.flags_286) and
-               (lab^.prev^.kind <> align_instyp) and (lab^.addr - pc > -256) and
-               (lab^.addr <> 0) and (lab^.addr - pc < 0) then begin
+            if (4 in cargs_$options.flags_286) and then
+               (lab^.prev^.kind <> align_instyp) and then (lab^.addr - pc > -256) and then
+               (lab^.addr <> 0) and then (lab^.addr - pc < 0) then begin
               k := getcodecell(align_instyp);
               k^.op := 208;
               k^.ads1 := fn_null_ads;
@@ -5857,19 +5857,19 @@ var
       p := c;
       repeat
         p := prvlcc(p);
-        if not (p^.kind in [0, 24, 32..33]) and (p^.op in [224..230]) and
-           sameaddr(p^.ads1, c^.ads1) and (p^.ads2.f1 = 13) and
+        if not (p^.kind in [0, 24, 32..33]) and then (p^.op in [224..230]) and
+           sameaddr(p^.ads1, c^.ads1) and then (p^.ads2.f1 = 13) and then
            (p^.ads2.f2 <> c^.ads2.f2) then
           found := true
         else begin
-          done := (p^.kind = def_lbl_instyp) or final_$is_call_or_branch(p) or
-                  involves(p^.ads1, c^.ads2.f2) or
-                  final_$reg_is_killed(p, c^.ads1.f2) or
-                  final_$fp_reg_is_killed(p, c^.ads2.f2) or assert_is_lea(p) or
-                  assert_modifies_object(p, il_$node_ptr_t(c^.ads1.x)) or
-                  (p^.ads2.f1 = 4) or (p^.ads2.f1 = 12);
+          done := (p^.kind = def_lbl_instyp) or final_$is_call_or_branch(p) or else
+                  involves(p^.ads1, c^.ads2.f2) or else
+                  final_$reg_is_killed(p, c^.ads1.f2) or else
+                  final_$fp_reg_is_killed(p, c^.ads2.f2) or else assert_is_lea(p) or else
+                  assert_modifies_object(p, il_$node_ptr_t(c^.ads1.x)) or else
+                  (p^.ads2.f1 = 4) or else (p^.ads2.f1 = 12);
           if not done then
-            if (p^.ads2.f1 = 2) and (p^.ads2.f2 = c^.ads1.f2) then begin
+            if (p^.ads2.f1 = 2) and then (p^.ads2.f2 = c^.ads1.f2) then begin
               lo1 := abs(p^.ads2.y);
               hi1 := final_$sizeof(p, 2) + lo1;
               lo2 := abs(c^.ads1.y);
@@ -5881,7 +5881,7 @@ var
         end;
         done := done or (p = fn_sect^.head);
       until found or done;
-      if found and not has_untouchable_mem_attrs(p^.ads1) and
+      if found and not has_untouchable_mem_attrs(p^.ads1) and then
          not has_untouchable_mem_attrs(c^.ads1) then begin
         c^.ads1 := p^.ads2;
         c^.kind := m68881_reg_reg_instyp;
@@ -5924,16 +5924,16 @@ var
       done := found;
       repeat
         p := prvlcc(p);
-        if not (p^.kind in [0, 24, 32..33]) and (p^.op in [224..230]) and
-           (p^.ads2.f1 = 13) and (p^.ads2.f2 = c^.ads1.f2) then
+        if not (p^.kind in [0, 24, 32..33]) and then (p^.op in [224..230]) and then
+           (p^.ads2.f1 = 13) and then (p^.ads2.f2 = c^.ads1.f2) then
           found := true
         else
-          done := (p^.kind = def_lbl_instyp) or final_$is_call_or_branch(p) or
-                  ((p^.ads1.f1 = 13) and (p^.ads1.f2 = c^.ads1.f2)) or
+          done := (p^.kind = def_lbl_instyp) or else final_$is_call_or_branch(p) or else
+                  ((p^.ads1.f1 = 13) and then (p^.ads1.f2 = c^.ads1.f2)) or else
                   final_$fp_reg_is_killed(p, c^.ads1.f2);
         done := done or (p = fn_sect^.head);
       until found or done;
-      if found and (p^.ads1.f1 = 13) then begin
+      if found and then (p^.ads1.f1 = 13) then begin
         if c^.op = 430 then
           return;
         killed := false;
@@ -5941,10 +5941,10 @@ var
         repeat
           q := nxtlcc(q);
           if q <> c then
-            killed := ((q^.ads1.f1 = 13) and (q^.ads1.f2 = p^.ads1.f2)) or
+            killed := ((q^.ads1.f1 = 13) and then (q^.ads1.f2 = p^.ads1.f2)) or else
                       final_$fp_reg_is_killed(q, p^.ads1.f2);
-        until killed or (q = c);
-        if not killed and not has_untouchable_mem_attrs(p^.ads1) and
+        until killed or else (q = c);
+        if not killed and then not has_untouchable_mem_attrs(p^.ads1) and then
            not has_untouchable_mem_attrs(c^.ads1) then begin
           c^.ads1 := p^.ads1;
           if p^.ads1.f1 <> 13 then begin
@@ -5996,13 +5996,13 @@ var
       p := c;
       repeat
         p := prvlcc(p);
-        if not (p^.kind in [0, 24, 32..33]) and (p^.kind = dest1_instyp) and
-           (p^.op = 6) and sameaddr(p^.ads2, c^.ads2) and
+        if not (p^.kind in [0, 24, 32..33]) and then (p^.kind = dest1_instyp) and then
+           (p^.op = 6) and sameaddr(p^.ads2, c^.ads2) and then
            not involves(p^.ads1, c^.ads2.f2) then
           found := true
         else
-          done := (p^.kind = def_lbl_instyp) or final_$is_call_or_branch(p) or
-                  involves(p^.ads1, c^.ads2.f2) or
+          done := (p^.kind = def_lbl_instyp) or final_$is_call_or_branch(p) or else
+                  involves(p^.ads1, c^.ads2.f2) or else
                   final_$reg_is_killed(p, c^.ads2.f2);
         done := done or (p = fn_sect^.head);
       until found or done;
@@ -6016,12 +6016,12 @@ var
         done := found;
         repeat
           p := prvlcc(p);
-          if not (p^.kind in [0, 24, 32..33]) and (p^.op = 0) and
-             sameaddr(p^.ads2, c^.ads2) and
+          if not (p^.kind in [0, 24, 32..33]) and then (p^.op = 0) and
+             sameaddr(p^.ads2, c^.ads2) and then
              not involves(p^.ads1, c^.ads2.f2) then
             found := true
           else
-            done := involves(p^.ads1, c^.ads2.f2) or
+            done := involves(p^.ads1, c^.ads2.f2) or else
                     final_$reg_is_killed(p, c^.ads2.f2);
           done := done or (p = fn_sect^.head);
         until found or done;
@@ -6031,15 +6031,15 @@ var
           done := found;
           repeat
             p := prvlcc(p);
-            if not (p^.kind in [0, 24, 32..33]) and
-               (p^.kind = dest1_sz_instyp) and (p^.op = 10) and
-               sameaddr(p^.ads2, c^.ads2) and
+            if not (p^.kind in [0, 24, 32..33]) and then
+               (p^.kind = dest1_sz_instyp) and then (p^.op = 10) and then
+               sameaddr(p^.ads2, c^.ads2) and then
                not involves(p^.ads1, c^.ads2.f2) then
               found := true
             else
-              done := (p^.kind = def_lbl_instyp) or
-                      final_$is_call_or_branch(p) or
-                      involves(p^.ads1, c^.ads2.f2) or
+              done := (p^.kind = def_lbl_instyp) or else
+                      final_$is_call_or_branch(p) or else
+                      involves(p^.ads1, c^.ads2.f2) or else
                       final_$reg_is_killed(p, c^.ads2.f2);
             done := done or (p = fn_sect^.head);
           until found or done;
@@ -6049,9 +6049,9 @@ var
             repeat
               p := nxtlcc(p);
               if p <> c then
-                done := involves(p^.ads1, c^.ads2.f2) or
+                done := involves(p^.ads1, c^.ads2.f2) or else
                         (final_$reg_is_killed(p, c^.ads2.f2) and (p <> m));
-            until done or (p = c);
+            until done or else (p = c);
             if not done then begin
               p := nxtlcc(c);
               if not (p^.kind in [0, 24, 32..33]) then
@@ -6094,19 +6094,19 @@ var
       i := 1;
       okb := oka;
       p := c;
-      while (oka or okb) and (i <= 5) do begin
+      while (oka or okb) and then (i <= 5) do begin
         p := nxtlcc(p);
         cells[i] := p;
         if not (p^.kind in fn_fabs_a[i].kinds) then
           oka := false
-        else if fn_fabs_a[i].check_op and not (p^.op in fn_fabs_a[i].ops) then
+        else if fn_fabs_a[i].check_op and then not (p^.op in fn_fabs_a[i].ops) then
           oka := false
         else if fn_fabs_a[i].check_size then
           if final_$sizeof(p, 1) <> final_$sizeof(c, 1) then
             oka := false;
         if not (p^.kind in fn_fabs_b[i].kinds) then
           okb := false
-        else if fn_fabs_b[i].check_op and not (p^.op in fn_fabs_b[i].ops) then
+        else if fn_fabs_b[i].check_op and then not (p^.op in fn_fabs_b[i].ops) then
           okb := false
         else if fn_fabs_b[i].check_size then
           if final_$sizeof(p, 1) <> final_$sizeof(c, 1) then
@@ -6114,8 +6114,8 @@ var
         if oka or okb then
           i := i + 1;
       end;
-      if oka or okb then
-        if not sameaddr(cells[2]^.ads1, cells[5]^.ads1) or
+      if oka or else okb then
+        if not sameaddr(cells[2]^.ads1, cells[5]^.ads1) or else
            not sameaddr(cells[2]^.ads2, cells[5]^.ads2) then begin
           oka := false;
           okb := oka;
@@ -6165,13 +6165,13 @@ var
       done := found;
       repeat
         p := prvlcc(p);
-        if not (p^.kind in [0, 24, 32..33]) and (p^.kind = dest1_sz_instyp) and
-           ((p^.op = 9) or (p^.op = 11) or (p^.op = 10)) and
-           sameaddr(p^.ads2, c^.ads2) and
+        if not (p^.kind in [0, 24, 32..33]) and then (p^.kind = dest1_sz_instyp) and then
+           ((p^.op = 9) or else (p^.op = 11) or else (p^.op = 10)) and
+           sameaddr(p^.ads2, c^.ads2) and then
            not involves(p^.ads1, c^.ads2.f2) then
           found := true
         else
-          done := (p^.kind = def_lbl_instyp) or final_$is_call_or_branch(p) or
+          done := (p^.kind = def_lbl_instyp) or final_$is_call_or_branch(p) or else
                   involves(p^.ads1, c^.ads2.f2);
         done := done or (p = fn_sect^.head);
       until found or done;
@@ -6181,12 +6181,12 @@ var
         done := found;
         repeat
           p := nxtlcc(p);
-          if not (p^.kind in [0, 24, 32..33]) and (p^.op = 0) and
-             sameaddr(p^.ads2, c^.ads2) and
+          if not (p^.kind in [0, 24, 32..33]) and then (p^.op = 0) and
+             sameaddr(p^.ads2, c^.ads2) and then
              not involves(p^.ads1, c^.ads2.f2) then
             found := true
           else
-            done := involves(p^.ads1, c^.ads2.f2) or
+            done := involves(p^.ads1, c^.ads2.f2) or else
                     final_$reg_is_killed(p, c^.ads2.f2);
         until found or done;
         if found then begin
@@ -6194,9 +6194,9 @@ var
           repeat
             p := nxtlcc(p);
             if p <> c then
-              done := involves(p^.ads1, c^.ads2.f2) or
+              done := involves(p^.ads1, c^.ads2.f2) or else
                       final_$reg_is_killed(p, c^.ads2.f2);
-          until done or (p = c);
+          until done or else (p = c);
           if not done then
             detach(k);
         end;
@@ -6224,11 +6224,11 @@ var
       p := prvlcc(c);
       s1 := final_$sizeof(c, 2);
       s2 := final_$sizeof(p, 2);
-      if (3 in cargs_$options.cpu) and not has_untouchable_mem_attrs(c^.ads2) and
-         not has_untouchable_mem_attrs(p^.ads2) and
-         (p^.kind = dest1_sz_instyp) and in_range(ops_9_11_t(p^.op)) and
-             (s1 = s2) and
-         (s1 < 4) and
+      if (3 in cargs_$options.cpu) and then not has_untouchable_mem_attrs(c^.ads2) and then
+         not has_untouchable_mem_attrs(p^.ads2) and then
+         (p^.kind = dest1_sz_instyp) and then in_range(ops_9_11_t(p^.op)) and then
+             (s1 = s2) and then
+         (s1 < 4) and then
          final_$contiguous_distinct_addresses(c^.ads2, s1, p^.ads2, s2, lo) then begin
         c^.ads2 := lo;
         case s2 of
@@ -6257,7 +6257,7 @@ var
           move_instyp:
             p := optmove(p);
           dest1_instyp: begin
-            if (p^.op = 7) and (3 in cargs_$options.cpu) then
+            if (p^.op = 7) and then (3 in cargs_$options.cpu) then
               p := try_long_extend_opts(p);
             if p^.op = 8 then
               try_removing_previous_clr(p);
@@ -6271,7 +6271,7 @@ var
           a_instyp:
             p := opta(p);
           dest1_sz_instyp, src2_sz_instyp, i_w_instyp, dest2_instyp: begin
-            if (p^.kind = dest1_sz_instyp) and in_range(ops_9_11_t(p^.op)) then
+            if (p^.kind = dest1_sz_instyp) and then in_range(ops_9_11_t(p^.op)) then
               try_widening_clr(p);
             p := opttest(p);
           end;
@@ -6280,7 +6280,7 @@ var
           tern_src_ext_instyp:
             p := floatop(p);
           m68881_src_ext_instyp: begin
-            if (p^.op in [224..230]) and (p^.ads1.f1 = 2) and
+            if (p^.op in [224..230]) and then (p^.ads1.f1 = 2) and then
                (p^.ads2.f1 = 13) then
               p := try_loading_from_fp_reg(p);
             p := floatop(p);
@@ -6296,7 +6296,7 @@ var
           end;
           m68881_reg_reg_instyp: begin
             if sameaddr(p^.ads1, p^.ads2) then
-              if (p^.op >= 224) and (p^.op <= 229) then begin
+              if (p^.op >= 224) and then (p^.op <= 229) then begin
                 t := p;
                 p := p^.prev;
                 detach(t);
@@ -6312,7 +6312,7 @@ var
     p := first;
     first_link := true;
     while p <> fn_sect^.head do
-      if (cargs_$options.db = 3) and
+      if (cargs_$options.db = 3) and then
          not ((p^.kind = block_end_instyp) or (p^.kind = line_no_instyp) or
               (p^.kind = def_lbl_instyp)) then
         p := p^.next
@@ -6322,7 +6322,7 @@ var
           move_instyp:
             p := optmove(p);
           fpa_reg_reg_instyp:
-            if ((p^.op = 500) or (p^.op = 501)) and (p^.ads2.f2 = p^.ads2.f3) then begin
+            if ((p^.op = 500) or else (p^.op = 501)) and then (p^.ads2.f2 = p^.ads2.f3) then begin
               t := p;
               p := p^.prev;
               detach(t);
@@ -6331,9 +6331,9 @@ var
               p := p^.next;
           m68881_reg_reg_instyp: begin
             q := prvlcc(p);
-            if (q^.kind = m68881_reg_reg_instyp) and
-               (p^.op >= 224) and (p^.op <= 229) and
-               (p^.op = q^.op) and sameaddr(p^.ads1, q^.ads2) and
+            if (q^.kind = m68881_reg_reg_instyp) and then
+               (p^.op >= 224) and (p^.op <= 229) and then
+               (p^.op = q^.op) and sameaddr(p^.ads1, q^.ads2) and then
                sameaddr(p^.ads2, q^.ads1) then begin
               t := p;
               p := p^.prev;
@@ -6343,11 +6343,11 @@ var
           end;
           m68881_dst_ext_instyp: begin
             q := prvlcc(p);
-            if (q^.kind = m68881_src_ext_instyp) and
-               (p^.op >= 231) and (p^.op <= 235) and
-               (q^.op >= 225) and (q^.op <= 229) and
+            if (q^.kind = m68881_src_ext_instyp) and then
+               (p^.op >= 231) and then (p^.op <= 235) and then
+               (q^.op >= 225) and then (q^.op <= 229) and
                (q^.op - 225 = p^.op - 231) and
-               sameaddr(p^.ads1, q^.ads2) and sameaddr(q^.ads1, p^.ads2) and
+               sameaddr(p^.ads1, q^.ads2) and then sameaddr(q^.ads1, p^.ads2) and then
                not (p^.ads1.f1 in [8, 9, 11, 12]) and
                not has_untouchable_mem_attrs(p^.ads2) then begin
               t := p;
@@ -6359,9 +6359,9 @@ var
           casejmp_instyp:
             p := puncondjmp(p);
           dest1_instyp:
-            if (p^.op = 13) and (p^.size > 2) and (p^.ads2.f2 <> 15) then begin
+            if (p^.op = 13) and then (p^.size > 2) and then (p^.ads2.f2 <> 15) then begin
               k := nxtlcc(k);
-              while (k^.kind = dest1_instyp) and (k^.op = 13) and
+              while (k^.kind = dest1_instyp) and then (k^.op = 13) and then
                     sameaddr(p^.ads2, k^.ads2) do begin
                 k^.kind := move_instyp;
                 k^.op := 2;
@@ -6407,7 +6407,7 @@ var
             p := opttest(p);
           line_no_instyp: begin
             q := p^.prev;
-            if (q^.kind = rts_instyp) and (q^.prev^.kind = def_lbl_instyp) and
+            if (q^.kind = rts_instyp) and then (q^.prev^.kind = def_lbl_instyp) and then
                (q^.prev^.prev^.kind = line_no_instyp) then begin
               t := p;
               p := q;
@@ -6454,7 +6454,7 @@ var
   begin
     p := first;
     while p <> fn_sect^.head do begin
-      if not (p^.kind in [0, 24, 32..33]) and
+      if not (p^.kind in [0, 24, 32..33]) and then
          in_range(ops_448_453_t(p^.op)) then
         insert_integer_nop(prvlcc(p));
       p := p^.next;

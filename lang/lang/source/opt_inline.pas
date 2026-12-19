@@ -282,7 +282,7 @@ define
 function inline_$is_fortran_asf(
     b: il_$node_ptr_t): boolean; options(val_param); internal;
 begin
-  if (language = 2) and (b^.kind = function_blk) then
+  if (language = 2) and then (b^.kind = function_blk) then
     inline_$is_fortran_asf := b^.blk_atts.local_name_only
   else
     inline_$is_fortran_asf := false;
@@ -346,7 +346,7 @@ begin
     assert_routine_returns_void := false
   else if assert_is_void_type(b^.xp[7]) then
     assert_routine_returns_void := true
-  else if (b^.xp[24] = nil) and (b^.xp[7] <> nil) then begin
+  else if (b^.xp[24] = nil) and then (b^.xp[7] <> nil) then begin
     if b^.xp[7]^.kind = type_name then
       assert_routine_returns_void := assert_is_void_type(b^.xp[7]^.xp[7])
     else
@@ -392,9 +392,9 @@ begin
   r := nil;
   n := b^.xp[1];
   done := false;
-  while (n <> nil) and not done do begin
-    if ((n^.kind = function_blk) or (n^.kind = procedure_blk))
-        and (n^.xw[132] = 0) and
+  while (n <> nil) and then not done do begin
+    if ((n^.kind = function_blk) or else (n^.kind = procedure_blk))
+        and then (n^.xw[132] = 0) and then
        (not n^.blk_atts.visible) then begin
       lev := oi_level_ptr_t(n)^.level;
       repeat
@@ -501,7 +501,7 @@ begin
     while blk <> nil do begin
       v := blk^.xp[4];
       while v <> nil do begin
-        if (v^.kind = var_name) and (v^.xp[1] = name) then begin
+        if (v^.kind = var_name) and then (v^.xp[1] = name) then begin
           find_varn := v;
           return;
         end;
@@ -765,7 +765,7 @@ procedure inline_$mark_reference_params(
         dindex_node, disp_node: begin
           if t^.xp[7] <> nil then begin
             r := t^.xp[7];
-            if (r^.kind = fortran_symbol) or (r^.kind = var_name) then begin
+            if (r^.kind = fortran_symbol) or else (r^.kind = var_name) then begin
               get_referenced_symbol := r;
               return;
             end;
@@ -776,14 +776,14 @@ procedure inline_$mark_reference_params(
           r := nil;
           if t^.xp[7] <> nil then
             if (t^.xp[7]^.kind = fortran_symbol)
-                or (t^.xp[7]^.kind = var_name) then
+                or else (t^.xp[7]^.kind = var_name) then
               r := t^.xp[7];
           get_referenced_symbol := r;
         end;
         sym_disp_node: begin
           if t^.xp[8] <> nil then begin
             r := t^.xp[8];
-            if (r^.kind = fortran_symbol) or (r^.kind = var_name) then begin
+            if (r^.kind = fortran_symbol) or else (r^.kind = var_name) then begin
               get_referenced_symbol := r;
               return;
             end;
@@ -816,12 +816,12 @@ begin
     return;
   n := t^.xw[19];
   r := t^.xp[10];
-  if (r^.kind = disp_node) or (r^.kind = ptr_node) then
+  if (r^.kind = disp_node) or else (r^.kind = ptr_node) then
     r := r^.xp[7];
   if r^.kind = pf_call then
     r := r^.xp[5];
   if (il_180^.blk_atts.call = call_ftn)
-      and (r^.kind <> lib_dsc) then begin
+      and then (r^.kind <> lib_dsc) then begin
     for j := 1 to n - 1 do begin
       v := get_referenced_symbol(t^.xp[10 + j]);
       if v <> nil then
@@ -898,7 +898,7 @@ begin
       v := b^.xp[4];
       while v <> nil do begin
         if language = 2 then begin
-          if (rshft(ord(v^.xc[44]) & 16#F0, 4) = 1) and
+          if (rshft(ord(v^.xc[44]) & 16#F0, 4) = 1) and then
              (rshft(ord(v^.xc[11]) & 16#F0, 4) = 5) then begin
             r := v;
             v := nil;
@@ -959,7 +959,7 @@ begin
   for i := 0 to 1008 do begin
     e := addr(hash[i]);
     repeat
-      if (all <> 0) or not (3 in e^.flags) then
+      if (all <> 0) or else not (3 in e^.flags) then
         if e^.ctx = ctx then
           e^.node := nil;
       e := e^.next;
@@ -995,7 +995,7 @@ begin
   h := rshft(integer32(n), 3) mod 1009;
   p := addr(hash[h]);
   repeat
-    if (p^.node = n) and (p^.ctx = e^.caller) then
+    if (p^.node = n) and then (p^.ctx = e^.caller) then
       exit;
     p := p^.next;
   until p = nil;
@@ -1043,7 +1043,7 @@ begin
   repeat
     if p^.node = nil then
       exit;
-    if (p^.node = n) and (p^.ctx = e^.caller) then
+    if (p^.node = n) and then (p^.ctx = e^.caller) then
       exit;
     p := p^.next;
   until p = nil;
@@ -1055,12 +1055,12 @@ begin
   end
   else
     new := false;
-  if new or (p^.node = nil) or not (4 in flags) then begin
+  if new or (p^.node = nil) or else not (4 in flags) then begin
     p^.node := n;
     p^.ctx := e^.caller;
     p^.val := val;
     p^.flags := flags;
-    if (info.node = n) or (info.ind <> nil) then begin
+    if (info.node = n) or else (info.ind <> nil) then begin
       p^.info := mrh_$alloc(heap, 24);
       p^.info^ := info;
     end
@@ -1111,11 +1111,11 @@ procedure coerce(
     if have = want then
       return;
     if (want = 5) or (want = 4) then
-      if (have = 5) or (have = 4) then
+      if (have = 5) or else (have = 4) then
         return;
     n := t;
     if n^.kind = tree_node then
-      if (n^.tr_op = f_extend_top) or (n^.tr_op = extend_top) then
+      if (n^.tr_op = f_extend_top) or else (n^.tr_op = extend_top) then
         if n^.xw[13] = want then begin
           t := n^.xp[10];
           return;
@@ -1127,8 +1127,8 @@ procedure coerce(
     d.d.size := class_bytes[want];
     d.d.w6 := have;
     d.d.flags.signed := signed;
-    if (have = 6) or (have = 7) or (have = 8) or (have = 12) or
-       (want = 6) or (want = 7) or (want = 12) or (want = 8) then
+    if (have = 6) or else (have = 7) or else (have = 8) or else (have = 12) or else
+       (want = 6) or else (want = 7) or else (want = 12) or else (want = 8) then
       op := f_extend_top
     else
       op := extend_top;
@@ -1140,13 +1140,13 @@ begin
     cgerr_no_source(28, integer32(strtk('unexpected IL encountered', 25)));
   if not (want in [1, 2, 4..8, 12]) then
     cgerr_no_source(28, integer32(strtk('unexpected IL encountered', 25)));
-  if (have = 5) or (want = 5) then
+  if (have = 5) or else (want = 5) then
     if not (language in [3, 4]) then
       if not (((have = 5) or (have = 4)) and ((want = 5) or (want = 4))) then
         cgerr_no_source(28, integer32(strtk('unexpected IL encountered', 25)));
   case want of
     1, 2:
-      if (have = 6) or (have = 7) or (have = 12) or (have = 8) then begin
+      if (have = 6) or else (have = 7) or else (have = 12) or else (have = 8) then begin
         coerce(e, t, have, 4, signed);
         have := 4;
       end;
@@ -1160,7 +1160,7 @@ begin
         have := 7;
       end;
     6:
-      if (have = 2) or (have = 1) then begin
+      if (have = 2) or else (have = 1) then begin
         coerce(e, t, have, 4, signed);
         have := 4;
       end
@@ -1173,17 +1173,17 @@ begin
         coerce(e, t, have, 6, signed);
         have := 6;
       end
-      else if (have = 2) or (have = 1) then begin
+      else if (have = 2) or else (have = 1) then begin
         coerce(e, t, have, 4, signed);
         have := 4;
       end;
     8:
-      if (have = 1) or (have = 2) or (have = 7) or (have = 4) then begin
+      if (have = 1) or (have = 2) or else (have = 7) or else (have = 4) then begin
         coerce(e, t, have, 6, signed);
         have := 6;
       end;
     12:
-      if (have = 1) or (have = 2) or (have = 6) or (have = 4) then begin
+      if (have = 1) or else (have = 2) or else (have = 6) or else (have = 4) then begin
         coerce(e, t, have, 7, signed);
         have := 7;
       end;
@@ -1227,7 +1227,7 @@ function inline_$compatible_types(
 begin
   if a.rlen = b.rlen then
     inline_$compatible_types := true
-  else if (a.rlen = rlen_agg) and (a.size = b.size) then
+  else if (a.rlen = rlen_agg) and then (a.size = b.size) then
     inline_$compatible_types := true
   else if b.rlen = rlen_agg then
     inline_$compatible_types := b.size = a.size
@@ -1291,7 +1291,7 @@ begin
     end;
     get_size_rlen(v, d1);
     get_size_rlen(e^.call, d2);
-    if not inline_$compatible_types(d1, d2) and (d2.rlen <> rlen_null) then begin
+    if not inline_$compatible_types(d1, d2) and then (d2.rlen <> rlen_null) then begin
       val := v;
       coerce(e, val, d1.rlen, d2.rlen, (ord(e^.call^.xc[30]) & 64) <> 0);
       v := val;
@@ -1352,13 +1352,13 @@ var
   p: il_$node_ptr_t;
 begin
   r := t;
-  if (r^.kind = disp_node) or (r^.kind = ptr_node) then begin
-    while (r^.kind = disp_node) or (r^.kind = ptr_node) do begin
+  if (r^.kind = disp_node) or else (r^.kind = ptr_node) then begin
+    while (r^.kind = disp_node) or else (r^.kind = ptr_node) do begin
       if r^.kind = disp_node then
         r := r^.xp[6];
       if r^.kind = ptr_node then begin
         p := r^.xp[6];
-        if (p^.kind = reloc_absolute_addr_con) or (p^.kind = addr_con) then
+        if (p^.kind = reloc_absolute_addr_con) or else (p^.kind = addr_con) then
           r := r^.xp[7]
         else
           r := p;
@@ -1399,14 +1399,14 @@ var
   x: il_$node_ptr_t;
   done: boolean;
 begin
-  if (p = nil) or (p^.xw[22] = 0) then begin
-    if (language = 1) and ((e^.callee^.xw[197 + k] & 16#FFFF) >= 7) then
+  if (p = nil) or else (p^.xw[22] = 0) then begin
+    if (language = 1) and then ((e^.callee^.xw[197 + k] & 16#FFFF) >= 7) then
       pass_method := 1
     else
       pass_method := 0;
     return;
   end;
-  if (language = 1) and (p <> nil) then
+  if (language = 1) and then (p <> nil) then
     if p^.xw[22] = 2 then
       if (e^.callee^.xw[197 + k] & 16#FFFF) < 7 then
         if ord(p^.xc[46]) < 128 then begin
@@ -1423,8 +1423,8 @@ begin
     end;
     done := false;
     if a^.kind = tree_node then
-      if (a^.tr_op = compare_top) or (a^.tr_op = set_compare_top)
-          or (a^.tr_op = f_compare_top) or
+      if (a^.tr_op = compare_top) or else (a^.tr_op = set_compare_top)
+          or else (a^.tr_op = f_compare_top) or else
          (a^.tr_op = agg_compare_top) then
         done := true;
     if not done then
@@ -1433,7 +1433,7 @@ begin
         return;
       end;
   end;
-  if (language = 1) and (p <> nil) then
+  if (language = 1) and then (p <> nil) then
     if ord(p^.xc[46]) >= 128 then begin
       pass_method := 3;
       return;
@@ -1541,7 +1541,7 @@ begin
           size := 92;
   end;
   n := gspace(size);
-  if (v^.kind = fortran_symbol) or (v^.kind = var_name) then begin
+  if (v^.kind = fortran_symbol) or else (v^.kind = var_name) then begin
     len := size;
     lib_$data_move(v, n, len);
   end
@@ -1612,8 +1612,8 @@ var
 begin
   if static then begin
     d := e^.caller^.xp[48];
-    if (size + d^.xl[5] > 24576) and
-       (rshft(32768 - d^.xl[5], 2) < size) and
+    if (size + d^.xl[5] > 24576) and then
+       (rshft(32768 - d^.xl[5], 2) < size) and then
        not (3 in cargs_$options.cpu) then begin
       align(d^.xl[6], n, 0);
       offset := e^.caller^.xp[48]^.xl[6];
@@ -1631,7 +1631,7 @@ begin
   else begin
     b := e^.caller;
     t := b^.xl[28] - size;
-    if (t < -24576) and (rshft(b^.xl[28] + 31000, 2) < size) and
+    if (t < -24576) and then (rshft(b^.xl[28] + 31000, 2) < size) and then
        not (3 in cargs_$options.cpu) then begin
       align(b^.xl[44], n, 0);
       offset := e^.caller^.xl[44];
@@ -1757,7 +1757,7 @@ var
   x: il_$node_ptr_t;
   y: il_$node_ptr_t;
 begin
-  if (t^.kind <> tree_node) or (t^.tr_op <> addr_top) then
+  if (t^.kind <> tree_node) or else (t^.tr_op <> addr_top) then
     cgerr_no_source(28, integer32(token_$make_string_token(
       'set_address_exposed --- top is not addr_top.')));
   x := t^.xp[10];
@@ -1858,12 +1858,12 @@ procedure process_parameters(
         end;
       end;
       if not done then
-        if (rhs^.kind = cmp_tree_node) or (rhs^.kind = tree_node) then
+        if (rhs^.kind = cmp_tree_node) or else (rhs^.kind = tree_node) then
           if rhs^.tr_rlen <> d.rlen then
             coerce(e, s^.xp[17], rhs^.tr_rlen, d.rlen,
                    (ord(rhs^.xc[30]) & 64) <> 0);
     end;
-    if (s^.xw[26] = 6) or (s^.xw[26] = 7) or (s^.xw[26] = 12) or
+    if (s^.xw[26] = 6) or else (s^.xw[26] = 7) or else (s^.xw[26] = 12) or else
        (s^.xw[26] = 8) then
       s^.asg_op := fp_aop
     else if s^.xw[26] = 11 then
@@ -2037,7 +2037,7 @@ begin
       end;
       3: begin
         if language = 2 then begin
-          if (a^.kind = ptr_node) and (a^.xp[6]^.kind = fortran_symbol) then
+          if (a^.kind = ptr_node) and then (a^.xp[6]^.kind = fortran_symbol) then
             adr := a^.xp[6]
           else begin
             d.d.size := 4;
@@ -2057,13 +2057,13 @@ begin
           c^.xp2[14] := pv;
         end
         else begin
-          if (a^.kind = ptr_node) and (a^.xp[6]^.kind = var_name) then
+          if (a^.kind = ptr_node) and then (a^.xp[6]^.kind = var_name) then
             adr := a^.xp[6]
           else if (a^.kind = reloc_absolute_addr_con)
-              or (a^.kind = addr_con) then
+              or else (a^.kind = addr_con) then
             adr := a
           else begin
-            if (language = 1) and (a^.kind = integer_ob) then begin
+            if (language = 1) and then (a^.kind = integer_ob) then begin
               get_size_rlen(f, d3);
               if d3.rlen = rlen_byte then
                 a := smcontk(binteger_ob, a^.xl[2])
@@ -2105,7 +2105,7 @@ begin
         end
         else begin
           a := actual_actual(a, ind);
-          if (a^.kind = reloc_absolute_addr_con) or (a^.kind = addr_con) then
+          if (a^.kind = reloc_absolute_addr_con) or else (a^.kind = addr_con) then
             a := find_varn(e^.scope, a);
           if a^.kind = var_name then begin
             v := copy_var(e, f);
@@ -2127,7 +2127,7 @@ begin
       cls := rshft(ord(f^.xc[11]) & 16#F0, 4)
     else
       cls := ord(f^.vr_vat);
-    if (p <> nil) and (p^.xw[22] = 0) then begin
+    if (p <> nil) and then (p^.xw[22] = 0) then begin
       if m = 1 then
         fl := [1]
       else
@@ -2152,7 +2152,7 @@ begin
       end;
     end
     else if sub = 1 then begin
-      if (val^.kind = tree_node) and (val^.tr_op = addr_top) then
+      if (val^.kind = tree_node) and then (val^.tr_op = addr_top) then
         val := val^.xp[10]
       else begin
         val := add_pn(val, c, 2, 0);
@@ -2247,7 +2247,7 @@ begin
               prev := q;
               q := q^.xp[3];
             end;
-          if (q <> nil) and (q^.xp[1] = d^.xp[1]) then
+          if (q <> nil) and then (q^.xp[1] = d^.xp[1]) then
             put_hash_info(e, d, q, [], empty_info)
           else begin
             v := copy_var(e, d);
@@ -2312,7 +2312,7 @@ begin
   repeat
     v := b^.xp[4];
     joined := false;
-    while (v <> nil) and not joined do begin
+    while (v <> nil) and then not joined do begin
       get_hash_info(e, v, nv, fl, info);
       if 3 in fl then begin
         if cb^.xp[5] = nil then
@@ -2326,7 +2326,7 @@ begin
       end
       else if language = 2 then begin
         if nv = nil then
-          if (v^.kind = fortran_symbol) and (rshft(ord(v^.xc[44]) & 16#F0,
+          if (v^.kind = fortran_symbol) and then (rshft(ord(v^.xc[44]) & 16#F0,
               4) = 6) then begin
             get_hash_info(e, v^.xp[12], x, fl, info);
             if x <> nil then begin
@@ -2378,7 +2378,7 @@ begin
           put_on_bct(e, cb, nv);
           put_hash_info(e, v, nv, [3], empty_info);
         end
-        else if (nv = nil) and (v^.kind = var_name) then
+        else if (nv = nil) and then (v^.kind = var_name) then
           if v^.vr_vat in [static_vat, dynm_vat, xdynm_vat, xstatic_vat] then
             if not (var_$display_ptr in v^.vr_attr) then begin
               nv := copy_var(e, v);
@@ -2397,7 +2397,7 @@ begin
         if 3 in fl then
           w := nil
         else begin
-          if (nv <> nil) and (fl = []) then
+          if (nv <> nil) and then (fl = []) then
             put_hash_info(e, w, nv, [3], empty_info);
           w := w^.xp[1];
         end;
@@ -2431,7 +2431,7 @@ begin
       put_hash_info(e, s, n, [], empty_info);
     end;
     s := s^.xp[2];
-  until (s^.kind = blk_end_node) and (s^.xp[12] = e^.callee);
+  until (s^.kind = blk_end_node) and then (s^.xp[12] = e^.callee);
 end;
 
 { process_operand - statement or tree t of the callee, for edge e,
@@ -2579,7 +2579,7 @@ var
         s := n;
         if val <> nil then begin
           s := val;
-          if (s^.kind = tree_node) and (s^.tr_op = addr_top) then
+          if (s^.kind = tree_node) and then (s^.tr_op = addr_top) then
             s := s^.xp[10];
           if s^.kind = reloc_absolute_addr_con then
             s := s^.xp[3];
@@ -2715,13 +2715,13 @@ var
     found: boolean;
     rebase: boolean;
   begin
-    if (a.v <> nil) and (b.v <> nil) and
-       ((a.v^.kind = fortran_symbol) or (a.v^.kind = var_name)) and
+    if (a.v <> nil) and then (b.v <> nil) and then
+       ((a.v^.kind = fortran_symbol) or (a.v^.kind = var_name)) and then
        ((b.v^.kind = fortran_symbol) or (b.v^.kind = var_name)) then begin
       n := t;
       found := true;
       rebase := true;
-      if (n^.kind = sb_register) or (n^.kind = ap_register) then begin
+      if (n^.kind = sb_register) or else (n^.kind = ap_register) then begin
         if a.v^.kind = fortran_symbol then
           aoff := a.v^.xl[3]
         else
@@ -2735,27 +2735,27 @@ var
           boff := b.v^.xl[14];
         end;
       end
-      else if (n^.kind = fortran_symbol) and
-              (var_$display_ptr in n^.fs_attr) and
+      else if (n^.kind = fortran_symbol) and then
+              (var_$display_ptr in n^.fs_attr) and then
               (oi_level_ptr_t(e^.caller)^.level <
                oi_level_ptr_t(e^.callee)^.level) then begin
         boff := b.v^.xl[3];
         cls := rshft(ord(b.v^.xc[11]) & 16#F0, 4);
         aoff := a.v^.xl[3];
       end
-      else if (n^.kind = var_name) and (var_$display_ptr in n^.vr_attr) and
+      else if (n^.kind = var_name) and then (var_$display_ptr in n^.vr_attr) and then
               (n^.xp[1] = e^.caller^.xp[74]) then begin
         aoff := a.v^.xl[14];
         boff := b.v^.xl[14];
         cls := ord(b.v^.vr_vat);
       end
-      else if (n^.kind = tree_node) and (n^.tr_op = addr_top) and
+      else if (n^.kind = tree_node) and then (n^.tr_op = addr_top) and then
               (n^.xp[10]^.kind = fortran_symbol) then begin
         cls := rshft(ord(b.v^.xc[11]) & 16#F0, 4);
         boff := b.v^.xl[3];
         rebase := false;
       end
-      else if (n^.kind = tree_node) and (n^.tr_op = addr_top) and
+      else if (n^.kind = tree_node) and then (n^.tr_op = addr_top) and then
               (n^.xp[10]^.kind = var_name) then begin
         boff := b.v^.xl[14];
         cls := ord(b.v^.vr_vat);
@@ -2764,7 +2764,7 @@ var
       else
         found := false;
       if found then begin
-        if rebase and (ctx.sdn = nil) then
+        if rebase and then (ctx.sdn = nil) then
           d := disp_offset(ctx.dnode) - aoff
         else
           d := disp_offset(ctx.dnode);
@@ -2885,8 +2885,8 @@ var
     end;
     sym0 := sym;
     get_sym_ind_info(e, x, ctx, raw, sub);
-    if (raw.v <> nil) and (sub.v <> nil) and
-       ((raw.v^.kind = fortran_symbol) or (raw.v^.kind = var_name)) and
+    if (raw.v <> nil) and then (sub.v <> nil) and then
+       ((raw.v^.kind = fortran_symbol) or (raw.v^.kind = var_name)) and then
        ((sub.v^.kind = fortran_symbol) or (sub.v^.kind = var_name)) then begin
       if raw.v^.kind = fortran_symbol then
         off := raw.v^.xl[3]
@@ -2900,8 +2900,8 @@ var
       if (flags * [0, 1, 2]) <> [] then
         ctx.subst := true;
       done := false;
-      if (t^.kind = ptr_node) and (base^.kind = fortran_symbol) and
-         (var_$display_ptr in base^.fs_attr) and
+      if (t^.kind = ptr_node) and then (base^.kind = fortran_symbol) and then
+         (var_$display_ptr in base^.fs_attr) and then
          (oi_level_ptr_t(e^.caller)^.level <
           oi_level_ptr_t(e^.callee)^.level) then begin
         if ctx.sdn = nil then begin
@@ -2916,8 +2916,8 @@ var
         process_operand(e, x, t, ctx, r);
         done := true;
       end
-      else if (t^.kind = ptr_node) and (base^.kind = var_name) and
-              (var_$display_ptr in base^.vr_attr) and
+      else if (t^.kind = ptr_node) and then (base^.kind = var_name) and then
+              (var_$display_ptr in base^.vr_attr) and then
               (base^.xp[1] = e^.caller^.xp[74]) then begin
         if ctx.sdn = nil then begin
           d := disp_offset(ctx.dnode) - off;
@@ -2931,12 +2931,12 @@ var
         process_operand(e, x, t, ctx, r);
         done := true;
       end
-      else if (t^.kind = ptr_node) and (base^.kind = ptr_node) and
-              (base^.xp[6]^.kind = fortran_symbol) and
-              (var_$display_ptr in base^.xp[6]^.fs_attr) and
-              (ctx.sdn <> nil) and (ctx.sdn^.xp[8]^.kind = fortran_symbol) and
-              (integer(rshft(ord(ctx.sdn^.xp[8]^.xc[11]) & 16#F0, 4)) in [2, 5]) and
-              (ctx.sdn^.xp[8]^.xl[3] > 0) and
+      else if (t^.kind = ptr_node) and then (base^.kind = ptr_node) and then
+              (base^.xp[6]^.kind = fortran_symbol) and then
+              (var_$display_ptr in base^.xp[6]^.fs_attr) and then
+              (ctx.sdn <> nil) and then (ctx.sdn^.xp[8]^.kind = fortran_symbol) and then
+              (integer(rshft(ord(ctx.sdn^.xp[8]^.xc[11]) & 16#F0, 4)) in [2, 5]) and then
+              (ctx.sdn^.xp[8]^.xl[3] > 0) and then
               (oi_level_ptr_t(e^.caller)^.level <
                oi_level_ptr_t(e^.callee)^.level) then begin
         t := ctx.sdn^.xp[8];
@@ -2944,21 +2944,21 @@ var
         process_operand(e, x, t, ctx, r);
         done := true;
       end
-      else if (t^.kind = ptr_node) and (base^.kind = ptr_node) and
-              (base^.xp[6]^.kind = var_name) and
-              (var_$display_ptr in base^.xp[6]^.vr_attr) and
-              (ctx.sdn <> nil) and (ctx.sdn^.xp[8]^.kind = var_name) and
-              (ctx.sdn^.xp[8]^.vr_vat in [dynm_vat, param_vat]) and
-              (ctx.sdn^.xp[8]^.xl[14] > 0) and
+      else if (t^.kind = ptr_node) and then (base^.kind = ptr_node) and then
+              (base^.xp[6]^.kind = var_name) and then
+              (var_$display_ptr in base^.xp[6]^.vr_attr) and then
+              (ctx.sdn <> nil) and then (ctx.sdn^.xp[8]^.kind = var_name) and then
+              (ctx.sdn^.xp[8]^.vr_vat in [dynm_vat, param_vat]) and then
+              (ctx.sdn^.xp[8]^.xl[14] > 0) and then
               (base^.xp[6]^.xp[1] = e^.caller^.xp[74]) then begin
         t := ctx.sdn^.xp[8];
         ctx.sdn^.xp[8] := nil;
         process_operand(e, x, t, ctx, r);
         done := true;
       end
-      else if (t^.kind = ptr_node) and (t^.xp[6]^.kind = tree_node) and
-              (t^.xp[6]^.tr_op = index_top) and
-              (t^.xp[6]^.xp[10]^.kind = sb_register) and (cls in [1,
+      else if (t^.kind = ptr_node) and then (t^.xp[6]^.kind = tree_node) and then
+              (t^.xp[6]^.tr_op = index_top) and then
+              (t^.xp[6]^.xp[10]^.kind = sb_register) and then (cls in [1,
                   7]) then begin
         p := t;
         w := p^.xp[6];
@@ -2978,9 +2978,9 @@ var
       else
         process_operand(e, x, base, ctx, r);
       if not done then
-        if (sym0^.kind = fortran_symbol) or (sym0^.kind = var_name) then
+        if (sym0^.kind = fortran_symbol) or else (sym0^.kind = var_name) then
           sym := sub.sym
-        else if (sym0^.kind = id_ob) and (sub.sym <> nil) and
+        else if (sym0^.kind = id_ob) and then (sub.sym <> nil) and then
                 (sub.sym^.kind = var_name) then
           sym := sub.sym^.xp[1]
         else begin
@@ -2998,7 +2998,7 @@ begin
   if t = nil then
     return;
   if ctx.call <> nil then
-    if (t^.kind = function_blk) or (t^.kind = procedure_blk) then
+    if (t^.kind = function_blk) or else (t^.kind = procedure_blk) then
       return;
   if not ctx.subst then
     case t^.kind of
@@ -3054,10 +3054,10 @@ begin
       get_hash_info(e, orig^.xp[12], n^.xp[12], flags2, info);
     end;
     assign_node:
-      if (orig^.xp[16]^.kind = fortran_symbol) and
+      if (orig^.xp[16]^.kind = fortran_symbol) and then
          (var_$display_ptr in orig^.xp[16]^.fs_attr) then
         t := nil
-      else if (t^.xp[17]^.kind = display_register) and
+      else if (t^.xp[17]^.kind = display_register) and then
               not inline_$is_fortran_asf(e^.caller) then begin
         put_hash_info(e, t^.xp[16], il_node_153, [], empty_info);
         t := nil;
@@ -3128,7 +3128,7 @@ begin
       t := n;
       if ctx.subst then
         t^.xw[8] := ctx.uses;
-      if (t^.tr_op = func_call_top) or (t^.tr_op = call_top) then begin
+      if (t^.tr_op = func_call_top) or else (t^.tr_op = call_top) then begin
         ctx.call := t;
         process_operand(e, x, t^.xp[10], ctx, r);
         ctx.call := nil;
@@ -3162,7 +3162,7 @@ begin
       if ctx.subst then
         t^.xw[8] := ctx.uses;
       process_opr_ind(e, x, t, t^.xp[6], t^.xp[7], ctx, r, orig);
-      if (t^.kind = ptr_node) and (t^.xp[6]^.kind = tree_node) and
+      if (t^.kind = ptr_node) and then (t^.xp[6]^.kind = tree_node) and then
          (t^.xp[6]^.tr_op = addr_top) then
         t := t^.xp[6]^.xp[10];
       if r.node = orig then
@@ -3218,7 +3218,7 @@ begin
       process_operand(e, x, t^.xp[8], ctx, r);
       if t^.xp[8]^.kind = ptr_node then
         t^.xp[8] := t^.xp[8]^.xp[6]
-      else if (t^.xp[8]^.kind = tree_node) and
+      else if (t^.xp[8]^.kind = tree_node) and then
               (t^.xp[8]^.tr_op = addr_top) then
         t^.xp[8] := t^.xp[8]^.xp[10];
       process_opr_ind(e, x, t, t^.xp[6], t^.xp[7], ctx, r, orig);
@@ -3305,7 +3305,7 @@ begin
     process_operand(e, x, t, ctx, info);
     if t <> nil then
       put_on_il_stream(t);
-    if (s^.kind = blk_end_node) and (s^.xp[12] = e^.callee) then
+    if (s^.kind = blk_end_node) and then (s^.xp[12] = e^.callee) then
       exit;
     s := s^.xp[2];
   until false;
@@ -3406,7 +3406,7 @@ begin
     b := next_contained_block(e^.callee, b);
   end;
   last^.xp[1] := save;
-  if (e^.scope^.xp[4] <> nil) and (e^.scope^.xp[5] = nil) then begin
+  if (e^.scope^.xp[4] <> nil) and then (e^.scope^.xp[5] = nil) then begin
     v := e^.scope^.xp[4];
     repeat
       if v^.kind = fortran_symbol then
@@ -3492,7 +3492,7 @@ begin
     end;
   b := next_contained_block(cal, cal);
   while b <> nil do begin
-    if (b^.kind = procedure_blk) or (b^.kind = function_blk) then begin
+    if (b^.kind = procedure_blk) or else (b^.kind = function_blk) then begin
       call_status := 40;
       return;
     end;
@@ -3526,7 +3526,7 @@ begin
         size := size + d.size + 7;
         if language in [3, 4] then begin
           w := e^.call^.xp[10]^.xw[9 + 2 * k];
-          if ((w = 7) or (w = 6)) and not ((d.rlen = rlen_r8) or (d.rlen = rlen_r4)) then begin
+          if ((w = 7) or (w = 6)) and then not ((d.rlen = rlen_r8) or (d.rlen = rlen_r4)) then begin
             call_status := 35;
             return;
           end;
@@ -3539,7 +3539,7 @@ begin
             call_status := 35;
             return;
           end;
-          if (d.rlen = rlen_agg) and (w <> 11) then begin
+          if (d.rlen = rlen_agg) and then (w <> 11) then begin
             call_status := 35;
             return;
           end;
@@ -3578,20 +3578,20 @@ begin
     call_status := 39;
     return;
   end;
-  if (not cal^.blk_atts.inline) and not cargs_$options.force_inline then
+  if (not cal^.blk_atts.inline) and then not cargs_$options.force_inline then
     if (cal^.xw[136] & 16#FFFF) > 100 then begin
       call_status := 39;
       return;
     end;
   v := cal^.xp[4];
   found := false;
-  while (v <> nil) and not found do
+  while (v <> nil) and then not found do
     if e^.callee^.blk_atts.call = call_ftn then begin
       found := (v^.xw[13] & 16#100) <> 0;
       v := v^.xp[1];
     end
     else if (v^.kind = var_name)
-        and (v^.xp[7]^.kind <> procedure_blk) then begin
+        and then (v^.xp[7]^.kind <> procedure_blk) then begin
       found := (v^.xw[17] & 16#100) <> 0;
       v := v^.xp[4];
     end
@@ -3701,7 +3701,7 @@ begin
                               blockdata_blk] then begin
         c := ed^.callee;
         if c^.blk_atts.visited_depth_first then begin
-          if c^.blk_atts.inline or cargs_$options.force_inline then
+          if c^.blk_atts.inline or else cargs_$options.force_inline then
             if c^.blk_atts.inlineable then
               if x.line <> 0 then
                 cgerr(38, x.line, c^.xp[74]);
@@ -3725,7 +3725,7 @@ begin
           end
           else if st <> 27 then begin
             c := ed^.callee;
-            if c^.blk_atts.inline or cargs_$options.force_inline then
+            if c^.blk_atts.inline or else cargs_$options.force_inline then
               if c^.blk_atts.inlineable then
                 if x.line <> 0 then
                   cgerr(st, x.line, c^.xp[74]);
@@ -3827,7 +3827,7 @@ begin
     assert_contains_symbolically_opaque_addressing := false;
     return;
   end;
-  if (t^.kind = fortran_symbol) or (t^.kind = var_name) then begin
+  if (t^.kind = fortran_symbol) or else (t^.kind = var_name) then begin
     assert_contains_symbolically_opaque_addressing := false;
     return;
   end;
@@ -3999,14 +3999,14 @@ begin
   if b^.xp[48]^.xl[5] > 24576 then
     if not (3 in cargs_$options.cpu) then
       return;
-  if (not b^.blk_atts.inline) and not cargs_$options.force_inline then
+  if (not b^.blk_atts.inline) and then not cargs_$options.force_inline then
     if (b^.xw[136] & 16#FFFF) > 100 then
       return;
   n := b^.xp[1];
   while n <> nil do
     if oi_level_ptr_t(n)^.level < oi_level_ptr_t(b)^.level then
       n := nil
-    else if (oi_level_ptr_t(n)^.level = oi_level_ptr_t(b)^.level) and
+    else if (oi_level_ptr_t(n)^.level = oi_level_ptr_t(b)^.level) and then
             (n^.kind <> entry_blk) then
       n := nil
     else if n^.kind = entry_blk then begin
@@ -4074,7 +4074,7 @@ begin
     end
     else if f^.xp[7]^.kind = param_name then
       if (f^.xp[7]^.xp[4]^.kind = func__type)
-          or (f^.xp[7]^.xp[4]^.kind = proc__type) then begin
+          or else (f^.xp[7]^.xp[4]^.kind = proc__type) then begin
         callee_status := 41;
         return;
       end;
@@ -4136,7 +4136,7 @@ begin
                 any := true;
               end
               else if status <> 27 then
-                if b^.blk_atts.inline or cargs_$options.force_inline then
+                if b^.blk_atts.inline or else cargs_$options.force_inline then
                   if b^.xw[150] <> 0 then begin
                     if inline_$is_fortran_asf(b) then
                       report := 25 in cargs_$options.opt_on
@@ -4186,8 +4186,8 @@ begin
   b := il_184;
   while b <> nil do begin
     ed := oi_edge_ptr_t(b^.xp[61]);
-    if (b^.kind = program_blk) or (b^.kind = function_blk)
-        or (b^.kind = procedure_blk) then begin
+    if (b^.kind = program_blk) or else (b^.kind = function_blk)
+        or else (b^.kind = procedure_blk) then begin
       if ed = nil then begin
         if not b^.blk_atts.calls_extern_non_lib_routine then
           b^.blk_atts.never_entered_recursively := true
@@ -4215,19 +4215,19 @@ begin
     done := true;
     b := il_184;
     while b <> nil do begin
-      if (b^.kind = program_blk) or (b^.kind = function_blk)
-          or (b^.kind = procedure_blk) then begin
+      if (b^.kind = program_blk) or else (b^.kind = function_blk)
+          or else (b^.kind = procedure_blk) then begin
         if not b^.blk_atts.calls_extern_non_lib_routine then begin
           all := true;
           ed := oi_edge_ptr_t(b^.xp[61]);
           while ed <> nil do begin
-            if all and (ed^.callee <> nil) then
+            if all and then (ed^.callee <> nil) then
               all := ed^.callee^.blk_atts.never_entered_recursively
             else
               all := false;
             ed := ed^.caller_next;
           end;
-          if all and (not b^.blk_atts.never_entered_recursively) then begin
+          if all and then (not b^.blk_atts.never_entered_recursively) then begin
             b^.blk_atts.never_entered_recursively := true;
             done := false;
           end;
@@ -4239,7 +4239,7 @@ begin
             all := all and ed^.caller^.blk_atts.never_entered_recursively;
             ed := ed^.callee_next;
           end;
-          if all and (not b^.blk_atts.never_entered_recursively) then begin
+          if all and then (not b^.blk_atts.never_entered_recursively) then begin
             b^.blk_atts.never_entered_recursively := true;
             done := false;
           end;

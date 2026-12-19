@@ -361,17 +361,17 @@ var
 begin
   is_spill_instruction := false;
   c := instruction_attributes[instr^.opc].class;
-  if (c = class$load) and
-     (instr^.opnds[2].h.kind = operand$ip_reg_like) and
-     (lr_ptr_t(instr^.opnds[2].ptr) = dbg_rtn_ptr_t(rtn)^.sf_lr) and
+  if (c = class$load) and then
+     (instr^.opnds[2].h.kind = operand$ip_reg_like) and then
+     (lr_ptr_t(instr^.opnds[2].ptr) = dbg_rtn_ptr_t(rtn)^.sf_lr) and then
      (instr^.opnds[1].h.kind = operand$displacement_stack_frame) then begin
     is_load := true;
     s := dbg_sym_ptr_t(instr^.opnds[1].link);
     v := lr_ptr_t(instr^.opnds[3].ptr)^.node20;
   end
-  else if (c = class$store) and
-     (instr^.opnds[3].h.kind = operand$ip_reg_like) and
-     (lr_ptr_t(instr^.opnds[3].ptr) = dbg_rtn_ptr_t(rtn)^.sf_lr) and
+  else if (c = class$store) and then
+     (instr^.opnds[3].h.kind = operand$ip_reg_like) and then
+     (lr_ptr_t(instr^.opnds[3].ptr) = dbg_rtn_ptr_t(rtn)^.sf_lr) and then
      (instr^.opnds[2].h.kind = operand$displacement_stack_frame) then begin
     is_load := false;
     s := dbg_sym_ptr_t(instr^.opnds[2].link);
@@ -383,7 +383,7 @@ begin
     if v <> nil then
       if s^.kind = var_name then begin
         if 29 in s^.vflags then
-          if (s = v) or (s^.var_of = v) then begin
+          if (s = v) or else (s^.var_of = v) then begin
             is_spill_instruction := true;
             sym := s;
             var_sym := v;
@@ -565,7 +565,7 @@ var
     j: integer32;
   begin
     for i := 0 to count do
-      if not all and odd(i) then
+      if not all and then odd(i) then
         arr[i] := nil
       else begin
         arr[i] := base;
@@ -617,7 +617,7 @@ var
       lr := rtn^.lr_map^[i];
       r := lr^.f2.physical_register_number;
       if rrp$ip_reg in lr^.rrp then begin
-        if (ip_phys^[r] = lr) or (r > 29) then begin
+        if (ip_phys^[r] = lr) or else (r > 29) then begin
           lr^.node20 := nil;
           next;
         end;
@@ -815,7 +815,7 @@ begin
               if lr^.id <> 0 then
                 bv_$set_if_not_killed(nk, lr, eu);
             end
-            else if h.write or h.modify then begin
+            else if h.write or else h.modify then begin
               if pm then
                 if not interesting_variable(ptr) then
                   next;
@@ -1003,7 +1003,7 @@ begin
         return;
     cur := dbg_lr_ptr_t(lr)^.current;
   end;
-  if (cur = nil) or ((cur^.stop <> start) and (cur^.stop <> at)) then begin
+  if (cur = nil) or else ((cur^.stop <> start) and then (cur^.stop <> at)) then begin
     r := mrh_$alloc_fixed(dl_heap);
     r^.start := start;
     if cur <> nil then
@@ -1034,7 +1034,7 @@ begin
       openp := addr(dl_fp_open^[lr^.f2.physical_register_number]);
     if openp^ <> nil then
       if kind <> 3 then
-        if (slot <> 0) or (lr^.mate = nil) then begin
+        if (slot <> 0) or else (lr^.mate = nil) then begin
           reg := lr^.f2.physical_register_number;
           vfmt_$write('DBG_LIFE_$OPEN_PC_RANGE: Register %wd already open.%.',
               reg);
@@ -1084,15 +1084,15 @@ begin
     n := instruction_attributes[i^.opc].nresults;
     for k := 1 to n do
       if i^.opnds[k].h.kind in [operand$ip_reg..operand$fp_reg_pair_physical] then
-        if i^.opnds[k].h.read or i^.opnds[k].h.intend_to_modify then
+        if i^.opnds[k].h.read or else i^.opnds[k].h.intend_to_modify then
           if lr_ptr_t(i^.opnds[k].ptr) = lr then
             for j := k + 1 to n do
               if i^.opnds[j].h.kind in [operand$ip_reg..operand$fp_reg_pair_physical] then
-                if i^.opnds[j].h.write or i^.opnds[j].h.modify then begin
+                if i^.opnds[j].h.write or else i^.opnds[j].h.modify then begin
                   v := lr_ptr_t(i^.opnds[j].ptr)^.node20;
                   if v <> nil then
                     if (v^.kind = fortran_symbol)
-                        or (v^.kind = var_name) then begin
+                        or else (v^.kind = var_name) then begin
                       kf := k;
                       jf := j;
                       goto 10;
@@ -1181,7 +1181,7 @@ begin
       while lr <> nil do begin
         if lr^.node20 <> nil then begin
           v := lr^.node20;
-          if (v^.kind = fortran_symbol) or (v^.kind = var_name) then begin
+          if (v^.kind = fortran_symbol) or else (v^.kind = var_name) then begin
             if rrp$fp_reg in lr^.rrp then
               kind := 2
             else
@@ -1248,7 +1248,7 @@ begin
               else if v^.kind = fortran_symbol then
                 v^.flast_bb := bb;
             end;
-            if h.write or h.modify then
+            if h.write or else h.modify then
               if not pm or interesting_variable(ptr) then begin
                 dbg_life_$close_pc_range(instr^.l28, ord(h.kind), h.num);
                 lr := ptr;
@@ -1261,7 +1261,7 @@ begin
                 if lr^.node20 <> nil then begin
                   v := lr^.node20;
                   if (v^.kind = fortran_symbol)
-                      or (v^.kind = var_name) then begin
+                      or else (v^.kind = var_name) then begin
                     clobbered := false;
                     if last_call <> nil then begin
                       c := addr(last_call^.opnds[last_call^.h.nopnds + 1]);
@@ -1331,7 +1331,7 @@ begin
       while lr <> nil do begin
         if lr^.node20 <> nil then begin
           v := lr^.node20;
-          if (v^.kind = fortran_symbol) or (v^.kind = var_name) then begin
+          if (v^.kind = fortran_symbol) or else (v^.kind = var_name) then begin
             if v^.kind = var_name then
               lb := v^.vlast_bb
             else
@@ -1427,7 +1427,7 @@ var
         else
           prev^.next := r^.next;
       end
-      else if (r^.start = first_loc) and (r^.stop = first_loc) then begin
+      else if (r^.start = first_loc) and then (r^.stop = first_loc) then begin
         r^.stop := r^.stop + 1;
         prev := r;
       end

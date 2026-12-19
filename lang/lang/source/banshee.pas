@@ -118,7 +118,7 @@ begin
         case p^.kind of
           40: begin
             access := opcontext[p^.op][1];
-            if (access = 'D') and (c^.ads2.f1 = 9) then
+            if (access = 'D') and then (c^.ads2.f1 = 9) then
               form := 2
             else
               form := 1;
@@ -126,7 +126,7 @@ begin
           end;
           42: begin
             access := opcontext[p^.op][2];
-            if (access = 'D') and (c^.ads2.f1 = 9) then
+            if (access = 'D') and then (c^.ads2.f1 = 9) then
               form := 4
             else
               form := 3;
@@ -134,7 +134,7 @@ begin
           end;
           50: begin
             access := opcontext[p^.op][2];
-            if (access = 'D') and (c^.ads2.f1 = 9) then
+            if (access = 'D') and then (c^.ads2.f1 = 9) then
               form := 4
             else
               form := 3;
@@ -258,12 +258,12 @@ begin
           il_c4 := il_c4 ! 32;
         end;
       end;
-      if ((c^.kind = 39) or (c^.kind = 43)) and
-         ((last_kind = 41) or (last_kind = 44)) then begin
+      if ((c^.kind = 39) or else (c^.kind = 43)) and then
+         ((last_kind = 41) or else (last_kind = 44)) then begin
         ok := true;
         p := c^.prev;
         while p <> prev_c do begin
-          if (p^.kind in [0, 2, 24, 32, 33]) or (p^.op = 201) then
+          if (p^.kind in [0, 2, 24, 32, 33]) or else (p^.op = 201) then
             p := p^.prev
           else if p^.ads2.f1 <> 1 then begin
             ok := false;
@@ -281,7 +281,7 @@ begin
                 end;
               19, 20, 21, 28, 29, 30, 39, 40, 41, 45, 46, 47, 67, 68, 69,
               107, 108, 109:
-                if (p^.ads1.f1 = 3) and (p^.ads1.f6 = 1) then
+                if (p^.ads1.f1 = 3) and then (p^.ads1.f6 = 1) then
                   p := p^.prev
                 else begin
                   ok := false;

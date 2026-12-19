@@ -96,8 +96,8 @@ begin
       if r^.node <> nil then begin
         t := r^.node;
         if (t^.kind = fortran_symbol) or (t^.kind = var_name) then
-          if (t^.kind <> var_name) or ((t^.xw[17] & 16#400) <> 0) then
-            if (t^.kind <> fortran_symbol) or ((t^.xw[13] & 16#400) <> 0) then
+          if (t^.kind <> var_name) or else ((t^.xw[17] & 16#400) <> 0) then
+            if (t^.kind <> fortran_symbol) or else ((t^.xw[13] & 16#400) <> 0) then
               if r^.uses <= 1 then
                 reg_cost_$wasteful_param_load := true
               else if r^.uses <= 4 then
@@ -197,25 +197,25 @@ begin
     assigned := false;
     if t^.kind = var_name then begin
       cls := ord(t^.vr_vat);
-      if (cls = 2) or ((cls = 1) and (il_180^.kind = program_blk))
-          or (cls = 5) then
+      if (cls = 2) or else ((cls = 1) and then (il_180^.kind = program_blk))
+          or else (cls = 5) then
         assigned := false
       else
         for s := rr^.first to rr^.last do
           if (opt_4009c[s]^.hdr.vnum = v)
-              and (opt_4009c[s]^.kind <> use_def_ob) then begin
+              and then (opt_4009c[s]^.kind <> use_def_ob) then begin
             assigned := true;
             exit;
           end;
     end
     else if t^.kind = fortran_symbol then begin
       cls := rshft(ord(t^.xc[11]) & 16#F0, 4);
-      if (cls in [0, 2]) or ((cls = 1) and (il_180^.kind = program_blk)) then
+      if (cls in [0, 2]) or else ((cls = 1) and then (il_180^.kind = program_blk)) then
         assigned := false
       else
         for s := rr^.first to rr^.last do
           if (opt_4009c[s]^.hdr.vnum = v)
-              and (opt_4009c[s]^.kind <> use_def_ob) then begin
+              and then (opt_4009c[s]^.kind <> use_def_ob) then begin
             assigned := true;
             exit;
           end;
@@ -239,7 +239,7 @@ begin
             x := x^.next;
           s2 := x^.hdr.region;
         end;
-        if (s1 = 0) and (bn <> 1) then begin
+        if (s1 = 0) and then (bn <> 1) then begin
           x := g_opt_blocks_ptr_t(il_11c)^[b^.bnum]^.first_stmt;
           while x^.hdr.region = 0 do
             x := x^.prev;
@@ -263,10 +263,10 @@ begin
             st := opt_4009c[s];
             if st^.block^.flags.latch then
               if (rr^.node^.kind = fortran_symbol)
-                  or (rr^.node^.kind = var_name) then
+                  or else (rr^.node^.kind = var_name) then
                 if il_utils_$is_strength_reduction_temp(rr^.node) then
-                  if (st^.kind = assign_node) and (st^.asg_op = scalar_aop) and
-                     (st^.asg_rlen = rlen_addr) and (st^.asg_lhs = rr^.node) then
+                  if (st^.kind = assign_node) and then (st^.asg_op = scalar_aop) and then
+                     (st^.asg_rlen = rlen_addr) and then (st^.asg_lhs = rr^.node) then
                     rr^.flags := rr^.flags + [2];
             if not test_stmt(rr, 2 * s) then
               if not test_stmt(rr, 2 * s + 1) then
@@ -283,7 +283,7 @@ begin
                       if assigned then
                         loads := loads + 1;
                   if (st^.vars^[v]^.count = 0)
-                      and (st^.kind = cbranch_node) then begin
+                      and then (st^.kind = cbranch_node) then begin
                     rr^.uses := rr^.uses + 2;
                     uses := uses + 2;
                   end;
@@ -298,12 +298,12 @@ begin
                 if test_stmt(rr, 2 * s + 1) then begin
                   rr^.defs := rr^.defs + 1;
                   defs := defs + 1;
-                  if not test_stmt(rr, 2 * s) and (st^.vars^[v]^.du <> nil) and
-                     (((st^.vset <> nil) and (v in st^.vset^)) or
+                  if not test_stmt(rr, 2 * s) and then (st^.vars^[v]^.du <> nil) and then
+                     (((st^.vset <> nil) and then (v in st^.vset^)) or else
                       (st^.kind = use_def_ob)) then
                     loads := loads + 1
                   else if (st^.kind = use_def_ob)
-                      and (st^.vars^[v]^.du <> nil) then
+                      and then (st^.vars^[v]^.du <> nil) then
                     if test_stmt(rr, 2 * s) then
                       loads := loads + 1;
                   if st^.kind <> use_def_ob then
@@ -335,11 +335,11 @@ begin
                     end;
                   end;
                 end;
-              if ((st^.vars^[v]^.flags & 1) <> 0) or
+              if ((st^.vars^[v]^.flags & 1) <> 0) or else
                  ((opt_4009c[opt_region]^.vars^[v]^.flags & 1) <> 0) then
                 rr^.flags := rr^.flags + [2]
               else if rr^.node^.kind = var_name then begin
-                if (v <> 0) and (opt_var_types^[v].base <> nil) then begin
+                if (v <> 0) and then (opt_var_types^[v].base <> nil) then begin
                   if opt_var_types^[v].base^.kind = real_type then
                     rr^.flags := rr^.flags + [4]
                   else if opt_var_types^[v].base^.kind = ptr_type then
@@ -393,8 +393,8 @@ begin
             if uses = 0 then
               if (rr^.node^.kind in [real_ob..dpreal_ob,
                                      dindex_node..disp_node, addr_con,
-                                     reloc_absolute_addr_con]) or
-                 ((v = 0) and ((rr^.node^.kind = fortran_symbol) or
+                                     reloc_absolute_addr_con]) or else
+                 ((v = 0) and then ((rr^.node^.kind = fortran_symbol) or else
                                (rr^.node^.kind = var_name))) then begin
                 rr^.defs := 1;
                 c := st^.block^.consts;
@@ -419,11 +419,11 @@ begin
                     if st^.block^.flags.latch then
                       defs := defs + 1
                     else if (rr^.node^.kind = fortran_symbol)
-                        or (rr^.node^.kind = var_name) then begin
+                        or else (rr^.node^.kind = var_name) then begin
                       x := g_opt_blocks_ptr_t(il_11c)^[bn]^.first_stmt;
                       repeat
                         if (x^.kind = assign_node)
-                            and (x^.asg_lhs = rr^.node) then
+                            and then (x^.asg_lhs = rr^.node) then
                           defs := defs + 1;
                         if g_opt_blocks_ptr_t(il_11c)^[bn]^.last_tree_ptr = x then
                           exit;
@@ -439,7 +439,7 @@ begin
       if b <> nil then begin
         { A load at each successor the range does not reach. }
         if v <> 0 then
-          if assigned or (8 in rr^.flags) then begin
+          if assigned or else (8 in rr^.flags) then begin
             nb := g_opt_blocks_ptr_t(il_11c)^[bn];
             if test_stmt(rr, 2 * nb^.last_tree_ptr^.hdr.region) then
               if nb^.nsucc <> 0 then
@@ -471,9 +471,9 @@ begin
     if v <> 0 then
       if reg_cost_$wasteful_param_load(rr) then
         rr^.flags := rr^.flags + [0];
-    if (rr^.node^.kind = fortran_symbol) or (rr^.node^.kind = var_name) then
-      if (v <> 0) and (4 in rr^.flags) and (rr^.cost < 10) and
-         (rr^.defs = 1) and (rr^.uses <= 2) then
+    if (rr^.node^.kind = fortran_symbol) or else (rr^.node^.kind = var_name) then
+      if (v <> 0) and then (4 in rr^.flags) and then (rr^.cost < 10) and then
+         (rr^.defs = 1) and then (rr^.uses <= 2) then
         rr^.flags := rr^.flags + [0];
     if 0 in rr^.flags then begin
       rr^.node := nil;
@@ -502,9 +502,9 @@ begin
       { A cse parent's class: its tree's register class. }
       if rr^.node^.kind = cse_parent_ob then begin
         t2 := g_opt_cse_ptr_t(rr^.node)^.p_tree;
-        if (t2^.kind = tree_node) or (t2^.kind = cmp_tree_node) then begin
+        if (t2^.kind = tree_node) or else (t2^.kind = cmp_tree_node) then begin
           cls := g_opt_tree_ptr_t(t2)^.rlen;
-          if (cls = 6) or (cls = 8) or (cls = 7) then begin
+          if (cls = 6) or else (cls = 8) or else (cls = 7) then begin
             if cargs_$options.cpu * [2, 4, 8, 9, 10] <> [] then
               rr^.flags := rr^.flags + [4]
             else
@@ -521,56 +521,56 @@ begin
 
       { The constants' classes. }
       if (rr^.node^.kind = reloc_absolute_addr_con)
-          or (rr^.node^.kind = addr_con) then
+          or else (rr^.node^.kind = addr_con) then
         rr^.flags := rr^.flags + [2];
-      if (rr^.node^.kind = dpreal_ob) or (rr^.node^.kind = real_ob) then
+      if (rr^.node^.kind = dpreal_ob) or else (rr^.node^.kind = real_ob) then
         if cargs_$options.cpu * [2, 4, 8, 9, 10] <> [] then
           rr^.flags := rr^.flags + [4]
         else
           rr^.flags := rr^.flags + [0];
-      if (rr^.node^.kind = dindex_node) or (rr^.node^.kind = disp_node) or
+      if (rr^.node^.kind = dindex_node) or else (rr^.node^.kind = disp_node) or else
          (rr^.node^.kind = ptr_node) then begin
         lang := il_180^.blk_atts.call;
-        if has_skip or not (18 in cargs_$options.opt_on) or (lang <> 2) or
+        if has_skip or else not (18 in cargs_$options.opt_on) or else (lang <> 2) or else
            (rr^.node^.kind = dindex_node) then
           rr^.flags := rr^.flags + [2]
         else begin
           t := rr^.node;
           t2 := t^.xp[7];
-          if (t2 <> nil) and (t2^.kind = fortran_symbol) and (t^.xp[6] <> nil)
-              and
+          if (t2 <> nil) and then (t2^.kind = fortran_symbol) and then (t^.xp[6] <> nil)
+              and then
              ((t^.xp[6]^.kind = ptr_node)
-              or (t^.xp[6]^.kind = reloc_absolute_addr_con) or
-              (t^.xp[6]^.kind = addr_con)) and
-             (rshft(ord(t2^.xc[44]) & 16#F0, 4) = 3) and
-             (t2^.xl[7] = 0) and (t2^.xl[8] = 0) and (t2^.xl2[14] <> 0) and
+              or else (t^.xp[6]^.kind = reloc_absolute_addr_con) or else
+              (t^.xp[6]^.kind = addr_con)) and then
+             (rshft(ord(t2^.xc[44]) & 16#F0, 4) = 3) and then
+             (t2^.xl[7] = 0) and then (t2^.xl[8] = 0) and then (t2^.xl2[14] <> 0) and then
              ((ord(t2^.xc[10]) & 15) in [1..5]) then begin
             cls := ord(t2^.xc[10]) & 15;
-            if (t^.xp[6]^.kind = ptr_node) and
-               ((t^.xp[6]^.xp[6]^.kind = cse_parent_ob) or
+            if (t^.xp[6]^.kind = ptr_node) and then
+               ((t^.xp[6]^.xp[6]^.kind = cse_parent_ob) or else
                 (t^.xp[6]^.xp[6]^.kind = tree_node)) then
               rr^.flags := rr^.flags + [2]
-            else if (cls in [1, 2, 3]) and
+            else if (cls in [1, 2, 3]) and then
                     not opt_4009c[rr^.first]^.hdr.loophascalls then
               rr^.flags := rr^.flags + [3]
-            else if (cargs_$options.cpu * [2, 4, 8, 9, 10] <> []) and
+            else if (cargs_$options.cpu * [2, 4, 8, 9, 10] <> []) and then
                     not opt_4009c[rr^.first]^.hdr.loophascalls then
               rr^.flags := rr^.flags + [4]
             else
               rr^.flags := rr^.flags + [2];
           end
-          else if (t^.kind = ptr_node) and (t2^.kind = common_block_name) and
-                  (t2^.xp[3]^.xl[8] = 0) and (t2^.xp[3]^.xl[7] = 0) and
+          else if (t^.kind = ptr_node) and then (t2^.kind = common_block_name) and then
+                  (t2^.xp[3]^.xl[8] = 0) and then (t2^.xp[3]^.xl[7] = 0) and then
                   not opt_4009c[rr^.first]^.hdr.loophascalls then begin
             t3 := t2^.xp[3];
             if (t^.xp[6]^.kind = cse_parent_ob)
-                or (t^.xp[6]^.kind = tree_node) then
+                or else (t^.xp[6]^.kind = tree_node) then
               rr^.flags := rr^.flags + [2]
-            else if (t3^.kind = fortran_symbol) and
+            else if (t3^.kind = fortran_symbol) and then
                     ((ord(t3^.xc[10]) & 15) in [1, 2, 3]) then
               rr^.flags := rr^.flags + [3]
-            else if (t3^.kind = fortran_symbol) and
-                    ((ord(t3^.xc[10]) & 15) in [4, 5]) and
+            else if (t3^.kind = fortran_symbol) and then
+                    ((ord(t3^.xc[10]) & 15) in [4, 5]) and then
                     (cargs_$options.cpu * [2, 4, 8, 9, 10] <> []) then
               rr^.flags := rr^.flags + [4]
             else
@@ -581,8 +581,8 @@ begin
         end;
       end;
       { No register for a variable of no cost. }
-      if (rr^.node^.kind = fortran_symbol) or (rr^.node^.kind = var_name) then
-        if (rr^.priority = 0) and (rr^.cost = 0) then
+      if (rr^.node^.kind = fortran_symbol) or else (rr^.node^.kind = var_name) then
+        if (rr^.priority = 0) and then (rr^.cost = 0) then
           rr^.flags := rr^.flags + [0];
     end;
   end;

@@ -137,10 +137,10 @@ begin
       prev_lts := nil;
       lts := lr^.ltss;
       found := false;
-      while (lts <> nil) and not found do begin
+      while (lts <> nil) and then not found do begin
         prev_op := nil;
         op := lts^.refs;
-        while (op <> nil) and not found do
+        while (op <> nil) and then not found do
           if op = target then
             found := true
           else begin
@@ -189,7 +189,7 @@ var
   n: fga_node_ptr_t;
 begin
   result := false;
-  if allow_imm and (op^.h.kind = operand$immediate) then begin
+  if allow_imm and then (op^.h.kind = operand$immediate) then begin
     is_const := true;
     value := op^.value;
     result := true;
@@ -208,8 +208,8 @@ begin
         result := analyze_source(addr(instr^.opnds[1]), allow_imm,
                                  is_const, value);
       end
-      else if allow_imm and (instr^.opc = ord(opc$loadl))
-              and (instr^.opnds[1].h.kind = operand$displacement_XSB_base) then begin
+      else if allow_imm and then (instr^.opc = ord(opc$loadl))
+              and then (instr^.opnds[1].h.kind = operand$displacement_XSB_base) then begin
         n := fga_node_ptr_t(instr^.opnds[1].link);
         if n^.w4 in [0, 3, 4, 7, 10] then begin
           instr^.h.b2_6 := true;
@@ -307,7 +307,7 @@ begin
   end;
   if br = nil then
     goto 99;
-  if (br^.opc <> ord(opc$beq)) and (br^.opc <> ord(opc$bne)) then
+  if (br^.opc <> ord(opc$beq)) and then (br^.opc <> ord(opc$bne)) then
     goto 99;
   if br^.opnds[2].h.kind <> operand$ip_condition_codes then
     goto 99;
@@ -315,14 +315,14 @@ begin
   if not (rrp$write in lts^.rrp) then
     goto 99;
   cmp := utils_ins_$operands_instruction(lts^.refs);
-  if (cmp^.opc = ord(opc$move)) or (cmp^.opc = ord(opc$tst)) then begin
+  if (cmp^.opc = ord(opc$move)) or else (cmp^.opc = ord(opc$tst)) then begin
     src1 := addr(cmp^.opnds[1]);
     src2 := nil;
     value := 0;
     known := true;
   end
-  else if (cmp^.opc = ord(opc$add)) or (cmp^.opc = ord(opc$rsub))
-          or (cmp^.opc = ord(opc$sub)) then begin
+  else if (cmp^.opc = ord(opc$add)) or else (cmp^.opc = ord(opc$rsub))
+          or else (cmp^.opc = ord(opc$sub)) then begin
     src1 := addr(cmp^.opnds[1]);
     src2 := addr(cmp^.opnds[2]);
     known := false;
@@ -367,8 +367,8 @@ begin
   res := nil;
   for k := 1 to call^.h.nopnds do begin
     op := addr(call^.opnds[k]);
-    if (op^.lts^.lr^.f2.physical_register_number = 0) and op^.lts^.lr^.f2.physical_register
-       and op^.h.write and (op^.h.kind = operand$ip_reg) then begin
+    if (op^.lts^.lr^.f2.physical_register_number = 0) and then op^.lts^.lr^.f2.physical_register
+       and then op^.h.write and then (op^.h.kind = operand$ip_reg) then begin
       res := op;
       exit;
     end;
@@ -563,17 +563,17 @@ begin
       nx := bb_ptr_t(bb^.l134);
       if bb^.f14.kind <> 1 then begin
         first := bb^.first;
-        if (first = bb^.last) and (first <> nil) then
+        if (first = bb^.last) and then (first <> nil) then
           if instruction_attributes[first^.opc].class = class$jump then
             if (bb^.succs <> nil)
-               and (univ_ptr(bb^.succs) = first^.opnds[1].ptr) then
+               and then (univ_ptr(bb^.succs) = first^.opnds[1].ptr) then
               fg_utils_$forward_this_block(rtn, bb, first);
       end;
       bb := nx;
     end;
   end;
   fg_utils_$compute_dfs_lists(rtn, level, at_backend_switches.sw3);
-  if rtn^.f226.contains_call or rtn^.f226.asynchronous_return then
+  if rtn^.f226.contains_call or else rtn^.f226.asynchronous_return then
     rtn^.f226.needs_frame := true;
   fga_$optimize_ap_read_in_return(rtn);
   if rtn^.f226.asynchronous_return then
@@ -591,7 +591,7 @@ begin
     end;
   end;
   rtn^.l192 := rtn^.l192 + 96;
-  if (handlers or rtn^.f226.asynchronous_return) and not at_backend_switches.sw9 then begin
+  if (handlers or else rtn^.f226.asynchronous_return) and then not at_backend_switches.sw9 then begin
     df_utils_$global_walk_with_async_protection(rtn, rtn^.l192, 1, level);
     lir_utils_$sanity_check(rtn);
     lir_utils_$fix_store_through_lrs(rtn);

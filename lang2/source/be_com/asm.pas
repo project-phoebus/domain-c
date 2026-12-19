@@ -512,7 +512,7 @@ begin
   end;
   e := pool^.heads[align];
   while e <> nil do begin
-    if (e^.lit^.p0 = lit^.p0) and (size = e^.size) then begin
+    if (e^.lit^.p0 = lit^.p0) and then (size = e^.size) then begin
       unique := false;
       goto 9;
     end;
@@ -808,7 +808,7 @@ begin
   if at_backend_switches.sw10 then
     vfmt_$write('%/bump_locations():  From (bb = %8ZLH #%wd)   To (bb = %8ZLH #%wd)   increment = %8ld%.',
                 bb, bb^.num, to_bb, to_bb^.num, incr);
-  while (bb <> nil) and (bb <> to_bb) do begin
+  while (bb <> nil) and then (bb <> to_bb) do begin
     i := bb^.first;
     while i <> nil do begin
       i^.l28 := i^.l28 + incr;
@@ -903,7 +903,7 @@ begin
   i := i + 1;
   if i < 66 then
     if (ltorg_cand[i].inst = nil)
-       or (total + pending^.hi - target_properties.p_5c > ltorg_cand[i].loc) then
+       or else (total + pending^.hi - target_properties.p_5c > ltorg_cand[i].loc) then
       goto 1;
   strategy := 0;
   if ltorg_cand[-1].inst <> nil then begin
@@ -911,7 +911,7 @@ begin
     lim := target_properties.p_5c - 32;
     if lim > n then begin
       pool_end := start - committed^.lo + total;
-      if (pool_end < lim) or (committed^.lo < 0) then
+      if (pool_end < lim) or else (committed^.lo < 0) then
         strategy := 3;
     end;
   end;
@@ -963,7 +963,7 @@ begin
           pool. }
         j := lir_$new_instruction(ord(opc$jump));
         p := ltorg_cand[i].inst;
-        if p^.h.b2_6 and (instruction_attributes[p^.opc].class in two_word_classes) then
+        if p^.h.b2_6 and then (instruction_attributes[p^.opc].class in two_word_classes) then
           j^.l28 := p^.l28 + 8
         else
           j^.l28 := p^.l28 + 4;
@@ -1072,7 +1072,7 @@ begin
   if n^.kind = entry_blk then
     n := n^.parent;
   if (r^.frame_size <> 0)
-     and (n^.f378.b379_6 or (not r^.f226.b1) or info^.f26.b7 or n^.f378.b379_7) then begin
+     and then (n^.f378.b379_6 or else (not r^.f226.b1) or else info^.f26.b7 or else n^.f378.b379_7) then begin
     discard(new_instruction(ord(opc$move), bb, info^.reg, 1, -1));
     if r^.frame_size <= 128 then begin
       r^.f148 := r^.f148 + [1];
@@ -1094,7 +1094,7 @@ begin
     r^.w214 := 8;
     node^.w286 := 8;
   end
-  else if r^.f226.b1 and not info^.f26.b7 and (r^.frame_size > 128) then begin
+  else if r^.f226.b1 and then not info^.f26.b7 and then (r^.frame_size > 128) then begin
     r^.f148 := r^.f148 + [0, 1];
     words := 4;
     s := new_instruction(ord(opc$storel), bb, 1, 0, info^.reg);
@@ -1177,12 +1177,12 @@ begin
     if d > hi then
       hi := d;
   end;
-  if (i^.opc <> ord(opc$add)) or (lo < 0) or (hi > 32767) then
+  if (i^.opc <> ord(opc$add)) or else (lo < 0) or else (hi > 32767) then
     goto 9;
   l := i^.prev;
   while l <> nil do begin
-    if (l^.opc = ord(opc$loadl)) and (l^.opnds[3].h.num = i^.opnds[1].h.num)
-       and (l^.opnds[1].h.count = 2) then
+    if (l^.opc = ord(opc$loadl)) and then (l^.opnds[3].h.num = i^.opnds[1].h.num)
+       and then (l^.opnds[1].h.count = 2) then
       goto 1;
     l := l^.prev;
   end;
@@ -1193,7 +1193,7 @@ begin
     tbl^.h.opc := ord(opc$tableb);
     l^.opc := ord(opc$loadbu);
     if (kind = operand$ip_reg)
-       or ((kind = operand$ip_reg_like) and (l^.opnds[1].h.reg = 31)) then begin
+       or else ((kind = operand$ip_reg_like) and then (l^.opnds[1].h.reg = 31)) then begin
       l^.opnds[1].h.count := 0;
       old.all := instruction_assembly[ord(opc$loadl)].w0;
       old.scale := 2;
@@ -1215,7 +1215,7 @@ begin
     tbl^.h.opc := ord(opc$tablew);
     l^.opc := ord(opc$loadwu);
     if (kind = operand$ip_reg)
-       or ((kind = operand$ip_reg_like) and (l^.opnds[1].h.reg = 31)) then begin
+       or else ((kind = operand$ip_reg_like) and then (l^.opnds[1].h.reg = 31)) then begin
       l^.opnds[1].h.count := 1;
       old.all := instruction_assembly[ord(opc$loadl)].w0;
       old.scale := 2;
@@ -1444,7 +1444,7 @@ begin
     if i^.opnds[1].h.kind = operand$flow_graph_edge then
       fg_edge_ptr_t(i^.opnds[1].ptr)^.target^.f.needs_label := true;
   end
-  else if (i^.opc = ord(opc$ipccnop)) and i^.h.grouped then begin
+  else if (i^.opc = ord(opc$ipccnop)) and then i^.h.grouped then begin
     if cls in two_word_classes then begin
       i^.opc := ord(opc$nop);
       i^.h.sets_cc := false;
@@ -1458,7 +1458,7 @@ begin
     i^.opc := ord(opc$tstb);
 
   { Its literals. }
-  if (i^.h.nopnds <> 0) and (i^.opnds[1].h.kind = operand$displacement_literal_pool) then begin
+  if (i^.h.nopnds <> 0) and then (i^.opnds[1].h.kind = operand$displacement_literal_pool) then begin
     size := asm_$size_of_direct_literal(addr(i^.opnds[1]));
     if not target_properties.p_be then begin
       if size > target_properties.p_5c then
@@ -1482,7 +1482,7 @@ begin
             nb^.next := bb^.next;
             nb^.next114 := bb;
             bb^.next := nb;
-            if i^.h.b2_6 or (instruction_attributes[i^.opc].class in fp_classes) then
+            if i^.h.b2_6 or else (instruction_attributes[i^.opc].class in fp_classes) then
               i^.l28 := (location_counter + 7) & (-8)
             else
               i^.l28 := location_counter;
@@ -1507,10 +1507,10 @@ begin
     end;
     asm_$operand_in_literal_pool(addr(i^.opnds[1]), addr(pending));
   end
-  else if (i^.opc = ord(opc$loadl)) and (i^.opnds[1].h.kind = operand$immediate)
-          and (i^.opnds[1].link <> nil) then begin
+  else if (i^.opc = ord(opc$loadl)) and then (i^.opnds[1].h.kind = operand$immediate)
+          and then (i^.opnds[1].link <> nil) then begin
     sym := univ_ptr(i^.opnds[1].link);
-    if (sym^.kind = addr_con) and (sym^.b20 = chr(12)) then begin
+    if (sym^.kind = addr_con) and then (sym^.b20 = chr(12)) then begin
       lit := sym_$reformat_literal(sym^.l8);
       size := asm_$size_of_indirect_literal(lit);
       discard(add_literal_to_literal_pool(lit, size, addr(pool2), unique));
@@ -1526,7 +1526,7 @@ begin
       scan := scan^.next;
       cell_head_ptr_t(scan)^.b2 := cell_head_ptr_t(scan)^.b2 & 15;
       scls := instruction_attributes[scan^.opc].class;
-      if (scls in fp_classes) or (bb^.f.atomic and (scls = class$load)) then begin
+      if (scls in fp_classes) or else (bb^.f.atomic and then (scls = class$load)) then begin
         i^.h.b2_7 := true;
         goto 1;
       end;
@@ -1605,7 +1605,7 @@ begin
     i := i^.next;
     if i = nil then
       goto 3;
-    if at_backend_switches.sw9 and prev^.h.grouped then
+    if at_backend_switches.sw9 and then prev^.h.grouped then
       dump_pass_one_instruction(i, bb, '+', location_counter, state);
     if prev^.h.grouped then
       if i^.opc = ord(opc$ipccnop) then begin
@@ -1615,7 +1615,7 @@ begin
         i := excise_instruction(i, bb);
         if i = nil then
           goto 3;
-        if at_backend_switches.sw9 and prev^.h.grouped then
+        if at_backend_switches.sw9 and then prev^.h.grouped then
           dump_pass_one_instruction(i, bb, '+', location_counter, state);
       end
       else if bb^.f.atomic then
@@ -1713,7 +1713,7 @@ begin
         vfmt_$write('    literal_scope_base            = %8ZLH%.', scope_base);
     end;
     if (committed^.lo < 0)
-       or (committed^.lo + target_properties.p_5c
+       or else (committed^.lo + target_properties.p_5c
            > committed^.size + location_counter + pending.size) then begin
       if pending.lo >= 0 then
         combine_literal_pools(committed, addr(pending));
@@ -1792,7 +1792,7 @@ begin
           i^.h.sets_cc := false;
           i^.opc := opc;
         end
-        else if (opc = ord(opc$tsts)) or (opc = ord(opc$tstd)) then begin
+        else if (opc = ord(opc$tsts)) or else (opc = ord(opc$tstd)) then begin
           if opc = ord(opc$tsts) then
             opc := ord(opc$moves)
           else
@@ -1801,7 +1801,7 @@ begin
           i^.opc := opc;
         end
         else if instruction_attributes[opc].class = class$trap_cond then begin
-          if (i^.opnds[1].h.kind = operand$fp_reg) or (i^.opnds[1].h.kind = operand$ip_reg) then begin
+          if (i^.opnds[1].h.kind = operand$fp_reg) or else (i^.opnds[1].h.kind = operand$ip_reg) then begin
             j := 3;
             opc := opc - 20;
           end
@@ -1867,8 +1867,8 @@ begin
                         bug_check('ASM_$PROCESS_ROUTINE -- target of branch is forwarded basic block%$');
                       word.disp18 := arshft(tb^.first^.l28 - i^.l28, 2) & 16#3FFFF;
                     end
-                    else if ((form = 1) and (op^.h.kind <> operand$displacement_routine))
-                            or ((form = 2) and (op^.h.kind <> operand$spare_3)) then
+                    else if ((form = 1) and then (op^.h.kind <> operand$displacement_routine))
+                            or else ((form = 2) and then (op^.h.kind <> operand$spare_3)) then
                       bug_check('ASM_$PROCESS_ROUTINE -- unexpected operand kind for long PC displacement%$');
                   3:
                     word.imm16 := (-v) & 16#FFFF;
@@ -1882,11 +1882,11 @@ begin
                   8, 10, 11, 16, 20, 24, 25, 27, 28, 29, 30:
                     begin
                       op^.h.num := 0;
-                      if (cell_head_ptr_t(i)^.modify <> 0) or (cell_head_ptr_t(i)^.lsq <> 0) then begin
+                      if (cell_head_ptr_t(i)^.modify <> 0) or else (cell_head_ptr_t(i)^.lsq <> 0) then begin
                         { A load or store that modifies its base or has a
                           qualifier: an 8-bit displacement. }
                         if (op^.h.kind in [operand$displacement_arg_block .. operand$displacement_XSB_base])
-                           or (v > 127) or (v < -128) then
+                           or else (v > 127) or else (v < -128) then
                           bug_check('ASM_$PROCESS_ROUTINE -- illegal 8 bit displacement%$');
                         template.all := instruction_assembly[opc].w0;
                         word.b27 := true;
@@ -1950,7 +1950,7 @@ begin
                             i^.opc := opc;
                             template.all := instruction_assembly[opc].w4;
                           end;
-                      if (form = 26) and ((v & 16#FFFF) <> 0) and (((~v) & 16#FFFF0000) = 0) then begin
+                      if (form = 26) and then ((v & 16#FFFF) <> 0) and then (((~v) & 16#FFFF0000) = 0) then begin
                         { A negative value of 16 bits: ADD's immediate form. }
                         template.all := instruction_assembly[ord(opc$add)].w4;
                         word.imm16 := v & 16#FFFF;
@@ -2027,7 +2027,7 @@ begin
               end;
             15:
               begin
-                if (opc = ord(opc$divi)) and not odd(reg) then
+                if (opc = ord(opc$divi)) and then not odd(reg) then
                   bug_check('ASM_$PROCESS_ROUTINE -- even divisor in DIVI%$');
                 word.f0 := reg & 63;
               end;
@@ -2046,7 +2046,7 @@ begin
         else if odd(instruction_attributes[opc].b14_7_1) then
           word.b13_9 := (i^.h.width - 1) & 31
         else if (instruction_attributes[opc].class in load_store_classes)
-                and (instruction_assembly[opc].w4 <> template.all) then begin
+                and then (instruction_assembly[opc].w4 <> template.all) then begin
           word.am := cell_head_ptr_t(i)^.modify;
           word.lsq := cell_head_ptr_t(i)^.lsq;
         end
@@ -2061,8 +2061,8 @@ begin
           word.b24 := true;
         if i^.h.sets_cc then
           if ((instr_attr_view_ptr_t(addr(instruction_attributes[opc]))^.opnds[1].form = 3)
-              or (instr_attr_view_ptr_t(addr(instruction_attributes[opc]))^.opnds[1].form = 10))
-             and (instruction_assembly[opc].w4 = template.all) then
+              or else (instr_attr_view_ptr_t(addr(instruction_attributes[opc]))^.opnds[1].form = 10))
+             and then (instruction_assembly[opc].w4 = template.all) then
             word.b26 := true
           else
             word.b14 := true;

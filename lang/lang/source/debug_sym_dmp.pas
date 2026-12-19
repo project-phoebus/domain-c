@@ -533,7 +533,7 @@ begin
   s := il_$node_ptr_t(section);
   if s = nil then
     bug_check('\\DEBUG_SYM_DMP_\ADD_NAME_TO_SECTION -- handle is NIL.%$');
-  if (s^.kind <> common_block_name) or
+  if (s^.kind <> common_block_name) or else
      (idntk(id_ob, '.some_symbol_section', 20) <> s^.xp[1]) then
     bug_check('\\DEBUG_SYM_DMP_\ADD_NAME_TO_SECTION -- handle does not point to a section$debug section.%$');
   s^.xp[1] := idntk(id_ob, name, len);
@@ -584,7 +584,7 @@ begin
   k := (ord(sym^.xc[11]) & 16#F0) div 16;
   if k = 3 then
     v^.vr_vat := sect_vat
-  else if (k = 5) and ((ord(sym^.xc[44]) & 2) <> 0) then
+  else if (k = 5) and then ((ord(sym^.xc[44]) & 2) <> 0) then
     v^.vr_vat := dynm_vat
   else
     v^.vr_vat := il_$vat_t(k);
@@ -794,7 +794,7 @@ var
   r: pinteger;
 begin
   r := reg;
-  if (reg >= 16) and (reg <= 23) then
+  if (reg >= 16) and then (reg <= 23) then
     if 8 in cargs_$options.cpu then
       r := 33 + reg - 16;
   reg_translate_68k := r;
@@ -834,7 +834,7 @@ var
   s: il_$node_ptr_t;
   loc: univ_ptr;
 begin
-  if (7 in cargs_$options.flags_286) and (v^.vr_vat = extern_vat) then begin
+  if (7 in cargs_$options.flags_286) and then (v^.vr_vat = extern_vat) then begin
     if not (var_$bss in v^.vr_attr) then begin
       failed := true;
       return;
@@ -856,25 +856,25 @@ begin
       end;
       dynm_vat: begin
         flag := false;
-        if (target_properties.p_10 >= 1) and
+        if (target_properties.p_10 >= 1) and then
            (target_properties.p_10 <= 3) then begin
           reg := reg_translate_at(blk^.xw[186], 0);
           { var_$is_formal_parameter as an integer one-bit test: the
             image tests the longword loaded for bit 26, `btst #10,D0'
             (cc.m68k 0x0A8C92), where `in' loads the word at +34
             (codegen-patterns 5.1) }
-          if blk^.blk_atts.b378_2 and
-             (not (var_$is_a_register_candidate in v^.vr_attr)) and
+          if blk^.blk_atts.b378_2 and then
+             (not (var_$is_a_register_candidate in v^.vr_attr)) and then
              ((integer32(v^.vr_attr) & 16#400) <> 0) then
             flag := true;
         end
-        else if (not blk^.blk_atts.must_have_own_frame) and
+        else if (not blk^.blk_atts.must_have_own_frame) and then
                 (v^.xp[7]^.kind = param_name) then
           reg := 15
         else
           reg := 14;
         if (v^.xp[7]^.kind = param_name)
-            and (v^.xp[7]^.xp[4]^.kind = dynamic_array_type) then
+            and then (v^.xp[7]^.xp[4]^.kind = dynamic_array_type) then
           loc := loc_build__relative_loc(2, reg, v^.xl[14],
                                          addr(indirect_cell), nil)
         else if flag then
@@ -890,7 +890,7 @@ begin
           failed := true;
           return;
         end;
-        if (v^.xl[14] <> 0) and (not (var_$bss in v^.vr_attr)) then
+        if (v^.xl[14] <> 0) and then (not (var_$bss in v^.vr_attr)) then
           bug_check('\\DEBUG_SYM_DMP_\GET_MEMORY_LOC -- Compiler failure, bad address constant.%$');
         loc := loc_build__relative_loc(1, blk^.xp[48]^.xw[21], con^.xl[4],
                                        addr(indirect_cell), nil);
@@ -904,10 +904,10 @@ begin
       end;
       param_vat: begin
         flag := false;
-        if (target_properties.p_10 >= 1) and
+        if (target_properties.p_10 >= 1) and then
            (target_properties.p_10 <= 3) then begin
           reg := reg_translate_at(blk^.xw[186], 0);
-          if blk^.blk_atts.b378_2 and
+          if blk^.blk_atts.b378_2 and then
              (not (var_$is_a_register_candidate in v^.vr_attr)) then
             flag := true;
         end
@@ -923,7 +923,7 @@ begin
                                          addr(indirect_cell), nil);
       end;
       xdynm_vat: begin
-        if (target_properties.p_10 >= 1) and
+        if (target_properties.p_10 >= 1) and then
            (target_properties.p_10 <= 3) then begin
           reg := reg_translate_at(blk^.xw[186], 0);
           if blk^.xp[18] = nil then
@@ -1032,7 +1032,7 @@ begin
         loc := get_memory_loc(r^.v, blk, failed);
       end
       else begin
-        if (target_properties.p_10 >= 1) and
+        if (target_properties.p_10 >= 1) and then
            (target_properties.p_10 <= 3) then
           reg := reg_translate_at((ord(r^.reg_ind) & 252) div 4,
                                   ord(r^.reg_type))
@@ -1050,7 +1050,7 @@ begin
             bug_check('\\DEBUG_SYM_DMP_\GET_VAR_LOCATION_REP -- Bad indirection count.%$');
         end;
       end;
-      if (target_properties.p_10 >= 1) and
+      if (target_properties.p_10 >= 1) and then
          (target_properties.p_10 <= 3) then begin
         for i := 1 to r^.count do
           loc_build__pc_range(list, loc, r^.ranges[i].lo, r^.ranges[i].hi);
@@ -1152,7 +1152,7 @@ begin
       end;
       program_blk, procedure_blk, function_blk: begin
         r := f^.blk;
-        if not has_ecb(f^.blk) or (r^.xl[27] = 0) or
+        if not has_ecb(f^.blk) or (r^.xl[27] = 0) or else
            (dsd_$block_p_t(r)^.level > 0) then
           loc := get_sect_rel_location_rep(r^.xp[47]^.xw[31], r^.xl[39])
         else
@@ -1161,7 +1161,7 @@ begin
         if not ((target_properties.p_10 >= 1) and
                 (target_properties.p_10 <= 3)) then begin
           r := f^.blk;
-          if not (7 in cargs_$options.flags_286) or
+          if not (7 in cargs_$options.flags_286) or else
              ((r^.xl2[93] & 16#81000) <> 16#81000) then begin
             s := r^.xp[48];
             if s^.xl[6] + s^.xl[5] - s^.xl[4] > 0 then begin
@@ -1175,7 +1175,7 @@ begin
             end;
           end;
           r := f^.blk;
-          if (r^.xl[60] <> 0) and r^.blk_atts.pass_display then begin
+          if (r^.xl[60] <> 0) and then r^.blk_atts.pass_display then begin
             regval := 9;
             list := loc_build__open_list(loc_pool, 0, false);
             loc := loc_build__register_loc(14);
@@ -1301,11 +1301,11 @@ begin
   if t^.kind in [integer_type..char_string_con_type, univ_ptr_type,
                  null_set_type, void_type, cc_func_returning_type] then
     is_simple_type := true
-  else if (t^.kind = subr_type) and (t^.xp[1]^.kind = integer_type) and
+  else if (t^.kind = subr_type) and then (t^.xp[1]^.kind = integer_type) and then
           (((t^.xp[2]^.xl[2] = -32767) and (t^.xp[3]^.xl[2] = 32767)) or
-           ((t^.xp[2]^.xl[2] = -128) and (t^.xp[3]^.xl[2] = 127))) then
+           ((t^.xp[2]^.xl[2] = -128) and then (t^.xp[3]^.xl[2] = 127))) then
     is_simple_type := true
-  else if (t^.kind = ptr_type) and (t^.xp[1]^.kind = void_type) then
+  else if (t^.kind = ptr_type) and then (t^.xp[1]^.kind = void_type) then
     is_simple_type := true
   else
     is_simple_type := false;
@@ -1515,7 +1515,7 @@ function get_tag(
 var
   b, t: il_$node_ptr_t;
 begin
-  if (rec^.kind = record_type) and (rec^.xp[9] <> nil) then begin
+  if (rec^.kind = record_type) and then (rec^.xp[9] <> nil) then begin
     get_tag := rec^.xp[9];
     return;
   end;
@@ -1742,7 +1742,7 @@ begin
         get_type_rep := pds_$make_type(22, r);
       end;
     ptr_type:
-      if (t^.xp[1]^.kind = void_type) or (t^.xp[1]^.kind = id_ob) then
+      if (t^.xp[1]^.kind = void_type) or else (t^.xp[1]^.kind = id_ob) then
         get_type_rep := pds_$make_type(16, nil)
       else begin
         et := get_type_rep(t^.xp[1]);
@@ -1757,10 +1757,10 @@ begin
       get_type_rep := pds_$make_type(22, r);
     end;
     subr_type:
-      if (t^.xp[1]^.kind = integer_type) and (t^.xp[2]^.xl[2] = -32767) and
+      if (t^.xp[1]^.kind = integer_type) and then (t^.xp[2]^.xl[2] = -32767) and then
          (t^.xp[3]^.xl[2] = 32767) then
         get_type_rep := pds_$make_type(2, nil)
-      else if (t^.xp[1]^.kind = integer_type) and (t^.xp[2]^.xl[2] = -128) and
+      else if (t^.xp[1]^.kind = integer_type) and then (t^.xp[2]^.xl[2] = -128) and then
               (t^.xp[3]^.xl[2] = 127) then
         get_type_rep := pds_$make_type(1, nil)
       else begin
@@ -1778,8 +1778,8 @@ begin
     end;
     parray_type, array_type, char_array_type: begin
       type_exp(t^.xp[1], addr(te));
-      if (t^.kind = char_array_type) and
-         ((te.base^.kind = subr_type) or (te.base^.kind = integer_type)) then
+      if (t^.kind = char_array_type) and then
+         ((te.base^.kind = subr_type) or else (te.base^.kind = integer_type)) then
         et := pds_$make_type(14, nil)
       else
         et := get_type_rep(t^.xp[1]);
@@ -2024,7 +2024,7 @@ function skip_unreferenced_include_object(
 var
   in_main, referenced: boolean;
 begin
-  if cargs_$options.cd or cargs_$options.dbh then
+  if cargs_$options.cd or else cargs_$options.dbh then
     skip_unreferenced_include_object := false
   else begin
     case o^.kind of
@@ -2086,14 +2086,14 @@ begin
         if (o^.xw[17] & 16#4000) <> 0 then
           goto 10;
         t := o^.xp[7];
-        if (t^.kind = function_blk) or (t^.kind = procedure_blk) then
+        if (t^.kind = function_blk) or else (t^.kind = procedure_blk) then
           goto 10;
-        if (o^.xp[5] = il_178) or (o^.xp[5] = nil) then
+        if (o^.xp[5] = il_178) or else (o^.xp[5] = nil) then
           goto 10;
-        if (o^.vr_vat = param_vat) and (t^.kind = param_name) and
+        if (o^.vr_vat = param_vat) and then (t^.kind = param_name) and then
            (t^.xw[22] = 0) then
           goto 10;
-        if (t^.kind = param_name) and (t^.xp[4]^.kind = dope_vector) then
+        if (t^.kind = param_name) and then (t^.xp[4]^.kind = dope_vector) then
           goto 10;
         rec := get_variable_rep(o, blk);
       end
@@ -2104,8 +2104,8 @@ begin
       end
       else if o^.kind = const_name then begin
         v := o^.xp[8];
-        if ((v^.kind = gen_tree_node) or (v^.kind = tree_node))
-            and (v^.tr_op = addr_top) then
+        if ((v^.kind = gen_tree_node) or else (v^.kind = tree_node))
+            and then (v^.tr_op = addr_top) then
           goto 10;
         t := o^.xp[7];
         if t^.kind = enum_type then
@@ -2114,15 +2114,15 @@ begin
               goto 10;
         rec := get_const_rep(o);
       end
-      else if (o^.kind = label_name) and (o^.xp[1]^.kind = id_ob) then
+      else if (o^.kind = label_name) and then (o^.xp[1]^.kind = id_ob) then
         rec := get_label_rep(o)
       else if o^.kind = fortran_symbol then begin
         cls := (ord(o^.xc[44]) & 16#F0) div 16;
-        if ((cls = 3) and (((o^.xw[13] & 16#4000) = 0) or
-                           (o = blk^.xp[24]))) or
-           ((cls = 1) and (o = blk^.xp[24])) then begin
+        if ((cls = 3) and then (((o^.xw[13] & 16#4000) = 0) or else
+                           (o = blk^.xp[24]))) or else
+           ((cls = 1) and then (o = blk^.xp[24])) then begin
           v := varn_from_fortran_symbol(o, blk, true);
-          if (o = blk^.xp[24]) and
+          if (o = blk^.xp[24]) and then
              ((ord(o^.xc[44]) & 16#F0) div 16 = 3) then begin
             v^.xp[1] := blk^.xp[74];
             v^.xw[4] := blk^.xw[150];
@@ -2151,7 +2151,7 @@ begin
       o := o^.xp[1]
     else
       o := o^.xp[4];
-    if not second and (o = nil) then begin
+    if not second and then (o = nil) then begin
       second := true;
       o := blk^.xp[6];
     end;
@@ -2172,8 +2172,8 @@ begin
     end;
     tg := tg^.xp[1];
   end;
-  if (blk^.kind = program_blk) or (blk^.kind = function_blk)
-      or (blk^.kind = procedure_blk) then begin
+  if (blk^.kind = program_blk) or else (blk^.kind = function_blk)
+      or else (blk^.kind = procedure_blk) then begin
     rec := get_entry_rep(blk);
     pds_$enter_named_record_current_scope(rec);
   end;
@@ -2192,11 +2192,11 @@ begin
   b := il_184;
   if b <> nil then
     if b^.kind = module_blk then
-      if (b^.xp[1]^.kind = module_blk) or (b^.xp[1]^.kind = program_blk) then
+      if (b^.xp[1]^.kind = module_blk) or else (b^.xp[1]^.kind = program_blk) then
         b := b^.xp[1];
   first := b;
   while b <> nil do begin
-    if b^.blk_atts.coded or (b = first) then begin
+    if b^.blk_atts.coded or else (b = first) then begin
       pds_$begin_scope;
       cur_proc := b;
       process_named_objects(b);
@@ -2221,7 +2221,7 @@ begin
   pds_$create_symbols_sections(addr(add_symbols_section));
   first := sym_sections;
   s := first;
-  while (s <> nil) and (s^.xp[2] <> nil) do
+  while (s <> nil) and then (s^.xp[2] <> nil) do
     s := s^.xp[2];
   last := s;
 end;
@@ -2295,7 +2295,7 @@ begin
       r^.text[i] := e^.node^.idnt_name[k];
       if fold then begin
         c := r^.text[i];
-        if (c >= 'A') and (c <= 'Z') then
+        if (c >= 'A') and then (c <= 'Z') then
           r^.text[i] := chr(ord('a') + ord(c) - ord('A'));
       end;
       i := i + 1;
@@ -2514,8 +2514,8 @@ begin
     if b^.xp[74] <> nil then
       if b^.xp[74]^.kind <> error_ob then
         rec^.name := make_relative_ref(get_debug_offset(b^.xp[74]), off);
-    if not ((b^.kind = module_blk) or (b^.kind = blockdata_blk)
-            or (b^.kind = entry_blk)) then
+    if not ((b^.kind = module_blk) or else (b^.kind = blockdata_blk)
+            or else (b^.kind = entry_blk)) then
       if b^.xp[38] <> nil then begin
         rec^.nranges := n;
         r := dsd_$code_rng_p_t(b^.xp[38]);
@@ -2798,13 +2798,13 @@ begin
   b := il_184;
   if b <> nil then
     if b^.kind = module_blk then
-      if (b^.xp[1]^.kind = module_blk) or (b^.xp[1]^.kind = program_blk) then
+      if (b^.xp[1]^.kind = module_blk) or else (b^.xp[1]^.kind = program_blk) then
         b := b^.xp[1];
   first := b;
   head := nil;
   while b <> nil do begin
-    if (b^.kind <> blockdata_blk) and
-       (b^.blk_atts.coded or (b = first)) then begin
+    if (b^.kind <> blockdata_blk) and then
+       (b^.blk_atts.coded or else (b = first)) then begin
       e := mrh_$alloc_fixed(block_heap);
       e^.block := b;
       e^.child := nil;
@@ -2853,12 +2853,12 @@ begin
   b := il_184;
   if b <> nil then
     if b^.kind = module_blk then
-      if (b^.xp[1]^.kind = module_blk) or (b^.xp[1]^.kind = program_blk) then
+      if (b^.xp[1]^.kind = module_blk) or else (b^.xp[1]^.kind = program_blk) then
         b := b^.xp[1];
   first := b;
   while b <> nil do begin
-    if b^.blk_atts.coded or (b = first) then
-      if (dsd_$block_p_t(b)^.level > 0) or
+    if b^.blk_atts.coded or else (b = first) then
+      if (dsd_$block_p_t(b)^.level > 0) or else
          (b^.blk_atts.bat = extern_bat) then
         add_string(strings_27, b^.xp[74])
       else
@@ -2880,7 +2880,7 @@ begin
   else
     hdr^.b3 := 3;
   hdr^.w6 := 3;
-  if (target_properties.p_10 >= 1) and (target_properties.p_10 <= 3) then
+  if (target_properties.p_10 >= 1) and then (target_properties.p_10 <= 3) then
     hdr^.w4 := 1
   else
     hdr^.w4 := nblocks;
@@ -2939,7 +2939,7 @@ begin
   if cargs_$options.db >= 2 then begin
     mrh_$initialize(locs_heap, 1, 0, 'debug_sym_dmp locs heap%.');
     mrh_$initialize(fixup_heap, 1, 16, 'debug_sym_dmp loc fixup heap%.');
-    if (target_properties.p_10 >= 1) and (target_properties.p_10 <= 3) then
+    if (target_properties.p_10 >= 1) and then (target_properties.p_10 <= 3) then
       kind := 2
     else
       kind := 1;

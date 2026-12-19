@@ -85,7 +85,7 @@ begin
     return;
   if r^.kind = cse_use_ob then
     r := r^.xp[5];
-  if (r^.kind = tree_node) and (r^.tr_op = extend_top) then
+  if (r^.kind = tree_node) and then (r^.tr_op = extend_top) then
     r := r^.xp[10];
   if r^.kind <> tree_node then
     return;
@@ -199,7 +199,7 @@ begin
                               cc_lognot_ptop,
                               signed_div_top..unsigned_mod_top,
                               isc_signed_rem_top..isc_unsigned_mod_top,
-                              ada_expon_top]) or
+                              ada_expon_top]) or else
            cargs_$options.fpra then begin
           r := aop_pattern_search(n, lhs, slot^.xp[10], a, b);
           if r <> nil then begin
@@ -255,7 +255,7 @@ begin
   end;
   e := n^.xp[17];
   slot := addr(n^.xp[17]);
-  while (e^.kind = tree_node) and (e^.tr_op = extend_top) do begin
+  while (e^.kind = tree_node) and then (e^.tr_op = extend_top) do begin
     slot := addr(e^.xp[10]);
     e := e^.xp[10];
   end;
@@ -353,14 +353,14 @@ begin
   if b^.kind = cse_parent_ob then
     b := b^.xp[1];
   if (b^.kind in [var_name, dindex_node, ptr_node, disp_node, sym_disp_node])
-      or
-     ((b^.kind = fortran_symbol) and (rshft(ord(b^.xc[44]) & 16#F0,
+      or else
+     ((b^.kind = fortran_symbol) and then (rshft(ord(b^.xc[44]) & 16#F0,
                                             4) = 3)) then begin
     if il_utils_$trees_equivalent(a, b) = 0 then
       r := true;
   end
   else if b^.kind = tree_node then begin
-    if (b^.tr_op = func_call_top) or (b^.tr_op = call_top) then
+    if (b^.tr_op = func_call_top) or else (b^.tr_op = call_top) then
       first := 2
     else
       first := 1;
@@ -385,7 +385,7 @@ begin
     bug_check('IL_UTILS_$\USER_ATOMICNESS --- node^.kind is not an assign_node.%.');
   l := n^.xp[16];
   r := n^.xp[17];
-  if (phase_atm in getphase(l)) and (r^.kind = tree_node) then
+  if (phase_atm in getphase(l)) and then (r^.kind = tree_node) then
     user_atomicness := contains_same_lvalue(l, r)
   else
     user_atomicness := false;
@@ -404,7 +404,7 @@ begin
   if (n = nil) or else (n^.kind <> assign_node) then
     bug_check('IL_UTILS_$\IMPLICIT_ATOMICNESS  --- node^.kind is not an assign_node.%.');
   l := n^.xp[16];
-  if (phase_atm in getphase(l)) and ((n^.asg_op = field_aop) or
+  if (phase_atm in getphase(l)) and then ((n^.asg_op = field_aop) or else
                                      (n^.asg_op = pack_aop)) then
     implicit_atomicness := true
   else
@@ -443,7 +443,7 @@ begin
     if op in [scalar_aop, agg_aop, pack_aop, fp_aop] then
       if not (op in [add_to_aop..eor_to_aop, set_and_to_aop..set_diff_from_aop,
                      not_to_aop..div_by_aop]) then begin
-        if (op = pack_aop) or (op = agg_aop) then begin
+        if (op = pack_aop) or else (op = agg_aop) then begin
           l := t^.xp[17];
           case l^.kind of
             var_name: l^.xc[33] := chr(ord(l^.xc[33]) ! 16#20);
@@ -458,8 +458,8 @@ begin
           aop_to_mem(t);
       end;
   user := user_atomicness(t);
-  if implicit_atomicness(t) or
-     (user and not (t^.asg_op in [add_to_aop..eor_to_aop,
+  if implicit_atomicness(t) or else
+     (user and then not (t^.asg_op in [add_to_aop..eor_to_aop,
                                   set_and_to_aop..set_diff_from_aop,
                                   not_to_aop..div_by_aop])) then
     cgerr(30, il_utils_$src_line(t),

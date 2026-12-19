@@ -427,9 +427,9 @@ begin
             reset_bit_vector(false)
           else begin
             callee := exs_tree_ptr_t(site)^.opnd;
-            if ((callee^.kind = program_blk) or (callee^.kind = function_blk)
+            if ((callee^.kind = program_blk) or else (callee^.kind = function_blk)
                 or (callee^.kind = procedure_blk))
-               and (callee^.info <> nil) then begin
+               and then (callee^.info <> nil) then begin
               explicit := callee^.info^.explicit;
               copy_bit_vector(callee^.info^.raised);
             end
@@ -510,8 +510,8 @@ begin
   exceptions_on := has_exceptions;
   propagation_on := propagates;
   if il_13c <> 0 then
-    if (il_f0[2] = nil) or (il_f0[1] = nil) or (il_138 = 0)
-       or (il_f0[0] = nil) then
+    if (il_f0[2] = nil) or else (il_f0[1] = nil) or else (il_138 = 0)
+       or else (il_f0[0] = nil) then
       ass_$precondition_fail(
         'EXS_$INITIALISE -- compilation unit has exception frames but has not defined the exception_processor or predefined constraint_error, numeric_error and storage_error exceptions%$');
   mem_$open_pool(pool, 'exs_$ exception bit vectors%', false);
@@ -628,7 +628,7 @@ begin
       'EXS_$INIT_EXCEPTION_HANDLER_ENQUIRY -- previous enquiry not complete%$');
   check_frame(frame);
   walk_frame := frame;
-  if exceptions_on and (raised = nil) then
+  if exceptions_on and then (raised = nil) then
     raised := bvs_$create_bit_vector(pool, il_140 + 1, false);
   exception_info(site, check_storage, exc, site_flag, site_word, raised,
                  all_handled, explicit);
@@ -783,9 +783,9 @@ begin
     next_state := 2
   else
     next_state := 0;
-  if use_strategy and (first_handler <> nil) and (second_handler = nil)
-     and (exc <> nil) and all_handled
-     and (28 in cargs_$options.opt_on) then begin
+  if use_strategy and then (first_handler <> nil) and then (second_handler = nil)
+     and then (exc <> nil) and then all_handled
+     and then (28 in cargs_$options.opt_on) then begin
     handled := true;
     handler := first_handler;
     enquiry := false;
@@ -843,10 +843,10 @@ begin
   if not enquiry then
     ass_$precondition_fail(
       'EXS_$END_EXCEPTION_HANDLER_ENQUIRY -- no enquiry started%$');
-  if (next_state <> 2) or (walk_frame <> nil) then begin
+  if (next_state <> 2) or else (walk_frame <> nil) then begin
     site := cache_site;
-    if (site^.kind = cmp_tree_node) or (site^.kind = gen_tree_node)
-        or (site^.kind = tree_node) then begin
+    if (site^.kind = cmp_tree_node) or else (site^.kind = gen_tree_node)
+        or else (site^.kind = tree_node) then begin
       n := ord(exs_tree_ptr_t(site)^.op);
       ass_$precondition_fail(
         'EXS_$END_EXCEPTION_HANDLER_ENQUIRY -- have not processed all handlers of tree node enquiry (ord(tree_node.op)=%lsd)%$',

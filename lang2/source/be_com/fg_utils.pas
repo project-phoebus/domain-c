@@ -205,7 +205,7 @@ begin
     src := e^.source;
     prev := nil;
     f := src^.succs;
-    while (f <> nil) and (f <> e) do begin
+    while (f <> nil) and then (f <> e) do begin
       prev := f;
       f := f^.next_succ;
     end;
@@ -222,7 +222,7 @@ begin
     src := e^.target;
     prev := nil;
     f := src^.preds;
-    while (f <> nil) and (f <> e) do begin
+    while (f <> nil) and then (f <> e) do begin
       prev := f;
       f := f^.next_pred;
     end;
@@ -349,7 +349,7 @@ begin
           dup := f;
       f := f^.next_succ;
     end;
-    if (dup = nil) and (tgt <> nil) then begin
+    if (dup = nil) and then (tgt <> nil) then begin
       e^.target := tgt;
       e^.next_pred := tgt^.preds;
       tgt^.preds := e;
@@ -685,7 +685,7 @@ begin
   prev := nil;
   found := nil;
   e := bb^.succs;
-  while (e <> nil) and (found = nil) do begin
+  while (e <> nil) and then (found = nil) do begin
     if e^.target^.f.entry then begin
       ins := e^.target^.first;
       if ins^.opnds[1].h.kind <> operand$symbol_definition then
@@ -827,7 +827,7 @@ begin
       visit_interval_contents(m, depth + 1);
     e := m^.succs;
     while e <> nil do
-      if not in_interval(e^.target^.l70, h) and (e^.target <> h) then begin
+      if not in_interval(e^.target^.l70, h) and then (e^.target <> h) then begin
         m^.f.loop_exit := true;
         if m^.f.additional_entry then
           m^.f.conditional_entry := true;
@@ -902,7 +902,7 @@ begin
       p := e^.source;
       while p^.l70 <> nil do
         p := p^.l70;
-      if not (first and (p^.order > cur^.order)) then begin
+      if not (first and then (p^.order > cur^.order)) then begin
         any := true;
         if p^.l78 = nil then begin
           if next = nil then
@@ -929,7 +929,7 @@ begin
       first := false;
       goto 1;
     end;
-    if any and not h^.f.additional_entry then begin
+    if any and then not h^.f.additional_entry then begin
       h^.f.distinguished_entry := true;
       m := h^.l78;
       if m = h then
@@ -1040,8 +1040,8 @@ begin
   while list <> nil do begin
     src := list^.source;
     last := src^.last;
-    if (last^.opc <> ord(opc$jump)) or (src^.succs^.next_succ <> nil)
-       or src^.f.hidden_successor_edges then
+    if (last^.opc <> ord(opc$jump)) or else (src^.succs^.next_succ <> nil)
+       or else src^.f.hidden_successor_edges then
       return;
     p := last^.prev;
     if p <> nil then
@@ -1130,7 +1130,7 @@ var
   j: instr_ptr_t;
 begin
   i := hdr^.first;
-  while (i^.opc = ord(opc$join_bp)) or (i^.opc = ord(opc$label)) do
+  while (i^.opc = ord(opc$join_bp)) or else (i^.opc = ord(opc$label)) do
     i := i^.next;
   while i^.opc <> ord(opc$jump) do begin
     if i^.h.b2_6 then begin
@@ -1142,7 +1142,7 @@ begin
     i := i^.next;
   end;
   j := e^.source^.last;
-  if (j^.opc <> ord(opc$jump)) or (j^.opnds[1].h.kind <> operand$flow_graph_edge) then
+  if (j^.opc <> ord(opc$jump)) or else (j^.opnds[1].h.kind <> operand$flow_graph_edge) then
     bug_check('FG_UTILS_$copy_bb_contents:  exposed JUMP%$');
   j^.opnds[1].ptr := lir_$add_flow_graph_edge(e^.source,
                                               fg_edge_ptr_t(i^.opnds[1].ptr)^.target);
@@ -1183,7 +1183,7 @@ begin
   e := hdr^.succs;
   if hdr <> e^.target^.l70 then
     e := e^.next_succ;
-  if (n_edges(list, false) > 3) or an_exit_has_multiple_successors(list) then begin
+  if (n_edges(list, false) > 3) or else an_exit_has_multiple_successors(list) then begin
     nb := build_exit(rtn, list);
     nb^.mark146 := mark;
   end;
@@ -1290,7 +1290,7 @@ begin
     return;
   i := h^.first;
   while i <> nil do begin
-    if i^.h.may_generate_an_exception and not i^.h.volatile_location then begin
+    if i^.h.may_generate_an_exception and then not i^.h.volatile_location then begin
       every_interval_block_exits := false;
       return;
     end;
@@ -1300,7 +1300,7 @@ begin
   while m <> nil do begin
     i := m^.first;
     while i <> nil do begin
-      if i^.h.may_generate_an_exception and not i^.h.volatile_location then begin
+      if i^.h.may_generate_an_exception and then not i^.h.volatile_location then begin
         every_interval_block_exits := false;
         return;
       end;
@@ -1881,7 +1881,7 @@ begin
           end;
           if bb^.f14.kind <> 2 then
             if (bb = d)
-               or (not bv_$test(d^.transparent, lr) and (d <> dom_rtn^.dfs_first)) then begin
+               or else (not bv_$test(d^.transparent, lr) and then (d <> dom_rtn^.dfs_first)) then begin
               discard(fg_utils_$insert_join_birthpoint(lr, bb));
               bv_$set(bb^.transparent, lr);
             end;
@@ -1891,8 +1891,8 @@ begin
   repeat
     lr := bv_$find_next(dom_rtn, bb^.avail_in, lr);
     if lr <> nil then
-      if bv_$test(bb^.avail_out, lr) or bv_$test(bb^.transparent, lr)
-         or (bb = dom_rtn^.dfs_first) then begin
+      if bv_$test(bb^.avail_out, lr) or else bv_$test(bb^.transparent, lr)
+         or else (bb = dom_rtn^.dfs_first) then begin
         s := mrh_$alloc_fixed(bucket_heap);
         s^.bb := bb;
         s^.next := stk_ptr_t(lr^.l60);
@@ -1908,8 +1908,8 @@ begin
   repeat
     lr := bv_$find_next(dom_rtn, bb^.avail_in, lr);
     if lr <> nil then
-      if bv_$test(bb^.avail_out, lr) or bv_$test(bb^.transparent, lr)
-         or (bb = dom_rtn^.dfs_first) then begin
+      if bv_$test(bb^.avail_out, lr) or else bv_$test(bb^.transparent, lr)
+         or else (bb = dom_rtn^.dfs_first) then begin
         s := stk_ptr_t(lr^.l60);
         if s = nil then
           bug_check('FG_UTILS_$TRAVERSE: birthpoint stack is NIL, 2, BB %3WZD, LR %3WZD%$',
@@ -2363,7 +2363,7 @@ begin
           prev := s;
         end
         else begin
-          if s^.f2.exposed or s^.f2.final then
+          if s^.f2.exposed or else s^.f2.final then
             bug_check('FG_UTILS_$DROP_OLD_BIRTHPOINTS: exposed/final segments should have been dropped%$');
           if prev = nil then
             lr^.ltss := s^.next
@@ -2575,7 +2575,7 @@ begin
       if b^.preds = nil then
         b^.f20.b20_6 := false;
     end;
-    if b^.f20.b20_4 or b^.f20.b20_6 or b^.f20.b20_5 then begin
+    if b^.f20.b20_4 or else b^.f20.b20_6 or else b^.f20.b20_5 then begin
       b^.l150 := prev;
       prev := b;
     end;
@@ -2696,7 +2696,7 @@ begin
   list := nil;
   b := dom_rtn^.bbs72;
   while b <> nil do begin
-    if b^.f20.b20_4 or b^.f20.b20_6 then begin
+    if b^.f20.b20_4 or else b^.f20.b20_6 then begin
       b^.l150 := list;
       list := b;
     end;

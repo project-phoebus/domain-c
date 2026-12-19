@@ -233,7 +233,7 @@ begin
     if d.base <> nil then
       case d.base^.kind of
         var_name: begin
-          if (d.base^.vr_vat = extern_vat) or (d.base^.vr_vat = param_vat) then
+          if (d.base^.vr_vat = extern_vat) or else (d.base^.vr_vat = param_vat) then
             r := true;
         end;
         type_name: begin
@@ -280,7 +280,7 @@ end;
 procedure s_extend;
 begin
   if too > from then begin
-    if (from = 1) and (too = 4) and (3 in cargs_$options.cpu) then
+    if (from = 1) and then (too = 4) and then (3 in cargs_$options.cpu) then
       emit(61, 4, a, cg_null_ads, 0)
     else begin
       if from = 1 then
@@ -404,7 +404,7 @@ var
   t: codegen_$uads_t;
 begin
   if count <> 0 then begin
-    if (count = 1) and (a.f1 <> 1) and (size = 2) then begin
+    if (count = 1) and then (a.f1 <> 1) and then (size = 2) then begin
       address(smcontk(integer_ob, 1), 0, t);
       emit(13, size, a, t, how);
       unlock(t);
@@ -442,7 +442,7 @@ begin
           emit(13, size, a, t, how);
           count := count - 8;
         end;
-        if (count = 1) and ((how = 3) or (how = 1)) then
+        if (count = 1) and then ((how = 3) or else (how = 1)) then
           emit(1, size, a, a, 0)
         else if count <> 0 then begin
           address(smcontk(integer_ob, count), 0, t);
@@ -493,7 +493,7 @@ begin
       a := cg_zero_ads;
     end;
     set_con_ob, namelist_constant_ob: begin
-      if (n^.set_len = 4) or (n^.set_len = 2) or (n^.set_len = 1) then
+      if (n^.set_len = 4) or else (n^.set_len = 2) or else (n^.set_len = 1) then
         address(n, n^.set_len, a)
       else begin
         v.w := n^.set_words[1];

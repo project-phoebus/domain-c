@@ -695,8 +695,8 @@ begin
         if fu = 3 then
           goto 10;
         i := oli_sched[row, fu];
-        if (i <> nil) and (oli_iter[i^.num] = it) and (i <> oli_decr)
-            and (i <> oli_branch) then begin
+        if (i <> nil) and then (oli_iter[i^.num] = it) and then (i <> oli_decr)
+            and then (i <> oli_branch) then begin
           for m := 0 to fu - 1 do
             if oli_sched[row, m] <> nil then
               if oli_sched[row, m] = i then
@@ -1252,7 +1252,7 @@ begin
     if s^.refs^.link <> nil then
       goto 99;
     t := s;
-    while (t^.next <> nil) and (t^.next^.bb = oli_bb) and
+    while (t^.next <> nil) and then (t^.next^.bb = oli_bb) and then
         not t^.f2.exposed do
       t := t^.next;
     if not t^.f2.exposed then
@@ -1417,7 +1417,7 @@ begin
       ea := iv_utils_$create_mul_expression(
           iv_utils_$create_value_expression(lshft(1, sh)), ea);
   end;
-  if (i^.h.modify = 1) or (b^.h.kind in [operand$none,
+  if (i^.h.modify = 1) or else (b^.h.kind in [operand$none,
       operand$flow_graph_edge..operand$immediate, operand$spare_2]) then
     eb := iv_utils_$create_value_expression(0)
   else begin
@@ -1545,7 +1545,7 @@ var
   q: oli_step_ptr_t;
 begin
   d := 0;
-  while (p <> nil) and (p^.next <> nil) do begin
+  while (p <> nil) and then (p^.next <> nil) do begin
     q := p^.next;
     d := d + (p^.instr^.opnds[p^.out_k].h.b2_3_0
         + q^.instr^.opnds[q^.in_k].h.b2_3_0);
@@ -1688,7 +1688,7 @@ begin
       if abs(diff mod d) > m then
         dep := true;
     end
-    else if ((d > 0) and (diff < 0)) or ((d < 0) and (diff > 0)) then
+    else if ((d > 0) and (diff < 0)) or else ((d < 0) and then (diff > 0)) then
       dep := true;
   end;
 99:
@@ -1712,7 +1712,7 @@ var
 begin
   dep := false;
   if iv_expressions_differ_by_const(e1, e2, d) then
-    if ((d mod gcd(a, b)) <> 0) and (x = y) then
+    if ((d mod gcd(a, b)) <> 0) and then (x = y) then
       dep := true
     else begin
       m := x;
@@ -1745,11 +1745,11 @@ begin
     m := x;
     if m < y then
       m := y;
-    if (abs(d) >= m) and (((a < 0) and (b > 0) and (d < 0)) or
-        ((d > 0) and (a > 0) and (b < 0))) then
+    if (abs(d) >= m) and then (((a < 0) and (b > 0) and (d < 0)) or else
+        ((d > 0) and then (a > 0) and then (b < 0))) then
       dep := true
     else if (d = 0) and (abs(a) >= m) and (abs(b) >= m) then
-      if ((a > 0) and (b > 0)) or ((a < 0) and (b < 0)) then
+      if ((a > 0) and (b > 0)) or else ((a < 0) and then (b < 0)) then
         dep := true;
   end;
   slope_test := dep;
@@ -1817,7 +1817,7 @@ begin
           lo := a * n + d;
           hi := d - b * n;
         end;
-        if ((hi < 0) and (lo < 0)) or ((hi > 0) and (lo > 0)) then
+        if ((hi < 0) and (lo < 0)) or else ((hi > 0) and then (lo > 0)) then
           dep := true;
       end;
   banarjees_test := dep;
@@ -1849,17 +1849,17 @@ begin
     if a = b then
       if a = 0 then begin
         if d = 0 then begin
-          if (instruction_attributes[i1^.opc].class <> class$store) and
+          if (instruction_attributes[i1^.opc].class <> class$store) and then
               (instruction_attributes[i2^.opc].class <> class$store) then
             goto 99;
         end
-        else if (d >= x) and (d >= y) then
+        else if (d >= x) and then (d >= y) then
           goto 99;
         record_recurrence(i1, i2, 1);
         dep := true;
       end
       else if d mod a = 0 then
-        if (instruction_attributes[i1^.opc].class = class$store) or
+        if (instruction_attributes[i1^.opc].class = class$store) or else
             (instruction_attributes[i2^.opc].class = class$store) then begin
           record_recurrence(i1, i2, d div a);
           dep := true;
@@ -1898,7 +1898,7 @@ begin
     goto 99;
   end;
   r := mmt_utils_$addr_compare(a, b, report, disp);
-  if (instruction_attributes[a^.opc].class <> class$store) and
+  if (instruction_attributes[a^.opc].class <> class$store) and then
      (instruction_attributes[b^.opc].class <> class$store) then
     goto 99;
   if oli_mem_dep = 2 then
@@ -1920,30 +1920,30 @@ begin
   init_b := induction_initial_value_of(base_b, disp_b, b);
   sa := lshft(1, instruction_attributes[a^.opc].w18 & 7);
   sb := lshft(1, instruction_attributes[b^.opc].w18 & 7);
-  if (r <> 1) and (r <> 3) then
-    if (inc_a^.kind = iv_value) and (inc_b^.kind = iv_value) then begin
+  if (r <> 1) and then (r <> 3) then
+    if (inc_a^.kind = iv_value) and then (inc_b^.kind = iv_value) then begin
       if simple_test(inc_a^.value, inc_b^.value, init_a, init_b, sa,
           sb) then
         r := 3;
     end
     else begin
       va := iv_expressions_differ_by_const(inc_a, inc_b, d1);
-      if iv_expressions_differ_by_const(init_a, init_b, d2) and va then
+      if iv_expressions_differ_by_const(init_a, init_b, d2) and then va then
         if sa = sb then
           if d2 mod d1 <> 0 then
             r := 3;
     end;
-  if a^.h.b2_7 and b^.h.b2_7 then
+  if a^.h.b2_7 and then b^.h.b2_7 then
     if not alias_$related(alias_$desc_ptr_t(integer32(a) - 24)^,
         alias_$desc_ptr_t(integer32(b) - 24)^) then
       goto 99;
   oli_mem_dep := 2;
-  if (inc_a^.kind = iv_value) and (inc_b^.kind = iv_value) then
+  if (inc_a^.kind = iv_value) and then (inc_b^.kind = iv_value) then
     if gcd_test(inc_a^.value, inc_b^.value, init_a, init_b, sa, sb)
-        or slope_test(inc_a^.value, inc_b^.value, init_a, init_b, sa, sb)
-        or banarjees_test(inc_a^.value, inc_b^.value, init_a, init_b, sa,
+        or else slope_test(inc_a^.value, inc_b^.value, init_a, init_b, sa, sb)
+        or else banarjees_test(inc_a^.value, inc_b^.value, init_a, init_b, sa,
         sb)
-        or recurrence_test(inc_a^.value, inc_b^.value, init_a, init_b, a,
+        or else recurrence_test(inc_a^.value, inc_b^.value, init_a, init_b, a,
         b, sa, sb) then
       oli_mem_dep := 1;
 99:
@@ -1981,10 +1981,10 @@ begin
   s := bb^.finals;
   while s <> nil do begin
     t := s;
-    while (t^.next <> nil) and (t^.next^.bb = bb) and
+    while (t^.next <> nil) and then (t^.next^.bb = bb) and then
         not t^.f2.exposed do
       t := t^.next;
-    if t^.f2.exposed and (t <> s) then
+    if t^.f2.exposed and then (t <> s) then
       if not (t^.refs^.h.kind in [operand$argument_block_memory..
           operand$well_behaved_memory]) then
         if t^.l24 = 0 then
@@ -2083,7 +2083,7 @@ begin
       end;
     end;
     171: begin                          { addd }
-      if i^.opnds[3].h.modify and i^.opnds[6].h.modify then begin
+      if i^.opnds[3].h.modify and then i^.opnds[6].h.modify then begin
         res := true;
         goto 10;
       end;
@@ -2092,10 +2092,10 @@ begin
             operand$well_behaved_memory] then
           if i^.opnds[k + 3].h.kind in [operand$ip_reg..
               operand$well_behaved_memory] then
-            if not (modified(i^.opnds[k].lts) or
+            if not (modified(i^.opnds[k].lts) or else
                 modified(i^.opnds[k + 3].lts)) then
               if can_join(i^.opnds[k].lts, i^.opnds[3].lts)
-                  and can_join(i^.opnds[k].lts, i^.opnds[3].lts)
+                  and then can_join(i^.opnds[k].lts, i^.opnds[3].lts)
                   and parity_matches(i, k, 3)
                   and parity_matches(i, k + 1, 6) then begin
                 res := true;
@@ -2104,7 +2104,7 @@ begin
               end;
     end;
     155: begin                          { subs }
-      if i^.opnds[3].h.modify and i^.opnds[2].h.intend_to_modify then begin
+      if i^.opnds[3].h.modify and then i^.opnds[2].h.intend_to_modify then begin
         res := true;
         goto 10;
       end;
@@ -2119,8 +2119,8 @@ begin
           end;
     end;
     172: begin                          { subd }
-      if i^.opnds[5].h.intend_to_modify and i^.opnds[2].h.intend_to_modify
-          and i^.opnds[3].h.modify and i^.opnds[6].h.modify then begin
+      if i^.opnds[5].h.intend_to_modify and then i^.opnds[2].h.intend_to_modify
+          and then i^.opnds[3].h.modify and then i^.opnds[6].h.modify then begin
         res := true;
         goto 10;
       end;
@@ -2311,7 +2311,7 @@ begin
       if o^.h.kind in [operand$ip_reg..operand$well_behaved_memory] then
           begin
         if (opnd_bytes_ptr_t(o)^.rrp & 12) <> 0 then
-          if (o^.link <> nil) or o^.lts^.f2.first_in_bb then begin
+          if (o^.link <> nil) or else o^.lts^.f2.first_in_bb then begin
             oli_instr_v_ptr_t(i)^.enable := oli_instr_v_ptr_t(i)^.enable + 1;
             t := o^.lts;
             oli_lts_v_ptr_t(t)^.enable := 0;
@@ -2331,7 +2331,7 @@ begin
           if not t^.f2.exposed then
             r := r^.link;
           while r <> nil do begin
-            if r^.h.read and not r^.h.intend_to_modify then begin
+            if r^.h.read and then not r^.h.intend_to_modify then begin
               j := utils_ins_$operands_instruction(r);
               oli_instr_v_ptr_t(j)^.enable := oli_instr_v_ptr_t(j)^.enable + 1;
             end;
@@ -2454,8 +2454,8 @@ begin
     181, 184: begin                     { muls, muld }
       if not i^.h.fp_ccs then
         if oli_fp_budget > 0 then
-          if ((i^.opc = 181) and (oli_2e20 > 0)) or
-              ((i^.opc = 184) and (oli_2e1c > 0)) then begin
+          if ((i^.opc = 181) and then (oli_2e20 > 0)) or else
+              ((i^.opc = 184) and then (oli_2e1c > 0)) then begin
             if i^.opc = 181 then
               lim := s - (oli_ii * oli_2e20) div oli_n5s
             else
@@ -2502,10 +2502,10 @@ begin
     154, 155, 171, 172: begin           { adds, subs, addd, subd }
       if oli_5op[i^.num] then
         if oli_fp_budget > 0 then
-          if (((i^.opc = 154) or (i^.opc = 155)) and (oli_2e18 > 0)) or
-              (((i^.opc = 171) or (i^.opc = 172)) and (oli_2e14 > 0)) then
+          if (((i^.opc = 154) or else (i^.opc = 155)) and then (oli_2e18 > 0)) or else
+              (((i^.opc = 171) or else (i^.opc = 172)) and then (oli_2e14 > 0)) then
             if is_5op_candidate(i) then begin
-              if (i^.opc = 154) or (i^.opc = 155) then
+              if (i^.opc = 154) or else (i^.opc = 155) then
                 lim := slot - (oli_ii * oli_2e18) div oli_nmuls
               else
                 lim := slot - (oli_ii * oli_2e14) div oli_nmuld;
@@ -2515,8 +2515,8 @@ begin
                 if oli_sched[s, 2] = nil then begin
                   j := oli_sched[s, 1];
                   if j <> nil then
-                    if ((j^.opc = 181) and ((i^.opc = 154) or (i^.opc = 155)))
-                        or ((j^.opc = 184) and ((i^.opc = 171) or
+                    if ((j^.opc = 181) and then ((i^.opc = 154) or else (i^.opc = 155)))
+                        or else ((j^.opc = 184) and then ((i^.opc = 171) or else
                         (i^.opc = 172))) then
                       if not j^.h.fp_ccs then
                         goto 10;
@@ -2535,7 +2535,7 @@ begin
           if oli_sched[s, 2] = nil then begin
             if oli_5op[i^.num] then
               if is_5op_candidate(i) then
-                if (i^.opc = 154) or (i^.opc = 155) then
+                if (i^.opc = 154) or else (i^.opc = 155) then
                   oli_2e20 := oli_2e20 + 1
                 else
                   oli_2e1c := oli_2e1c + 1;
@@ -2722,7 +2722,7 @@ begin
       if not t^.f2.exposed then
         r := r^.link;
       while r <> nil do begin
-        if r^.h.read and not r^.h.intend_to_modify then
+        if r^.h.read and then not r^.h.intend_to_modify then
           decrement_ienable_count(utils_ins_$operands_instruction(r));
         r := r^.link;
       end;
@@ -2757,7 +2757,7 @@ begin
         j := utils_ins_$operands_instruction(r);
         d := i^.opnds[k].h.b2_3_0 + r^.h.b2_3_0;
         it := oli_iter[j^.num];
-        if (instruction_attributes[j^.opc].class in [4..7, 18, 19, 26]) or
+        if (instruction_attributes[j^.opc].class in [4..7, 18, 19, 26]) or else
             (instruction_attributes[i^.opc].class in [4..7, 18, 19, 26]) then
           d := oli_slot[j^.num] - d
         else
@@ -2777,13 +2777,13 @@ begin
     end
     else if i^.opnds[k].h.kind in [operand$ip_reg..
         operand$well_behaved_memory] then
-      if i^.opnds[k].h.read and not i^.opnds[k].h.intend_to_modify then begin
+      if i^.opnds[k].h.read and then not i^.opnds[k].h.intend_to_modify then begin
         r := i^.opnds[k].lts^.refs^.link;
         while r <> nil do begin
           if r^.h.intend_to_modify then begin
             j := utils_ins_$operands_instruction(r);
             unc := (instruction_attributes[j^.opc].class in
-                [4..7, 18, 19, 26]) or
+                [4..7, 18, 19, 26]) or else
                 (instruction_attributes[i^.opc].class in [4..7, 18, 19, 26]);
             if unc then begin
               if oli_iter[j^.num] > iter then begin
@@ -2849,10 +2849,10 @@ begin
   end;
   if s^.f2.first_in_bb then begin
     u := s;
-    while (u^.next <> nil) and (u^.next^.bb = s^.bb) and
+    while (u^.next <> nil) and then (u^.next^.bb = s^.bb) and then
         not u^.f2.exposed do
       u := u^.next;
-    if all or not u^.f2.exposed then begin
+    if all or else not u^.f2.exposed then begin
       ticks_to_most_remote_consumer := oli_ii - sl + (oli_iters - it) * oli_ii;
       goto 99;
     end;
@@ -2864,7 +2864,7 @@ begin
     end;
     d := oli_ii - sl + (oli_iters - it) * oli_ii + oli_slot[j^.num]
         + (oli_iter[j^.num] - 1) * oli_ii;
-    if r^.h.intend_to_modify and (j <> i) then
+    if r^.h.intend_to_modify and then (j <> i) then
       d := ticks_to_most_remote_consumer(i, addr(j^.opnds[2]),
           j^.opnds[2].lts, all) + d;
     ticks_to_most_remote_consumer := d;
@@ -2878,7 +2878,7 @@ begin
   while r <> nil do begin
     j := utils_ins_$operands_instruction(r);
     d := oli_slot[j^.num] - sl + (oli_iter[j^.num] - it) * oli_ii;
-    if r^.h.intend_to_modify and (j <> i) then begin
+    if r^.h.intend_to_modify and then (j <> i) then begin
       for k := j^.h.nopnds downto 1 do
         if j^.opnds[k].h.kind in [operand$ip_reg..
             operand$well_behaved_memory] then
@@ -3109,7 +3109,7 @@ begin
         end
         else if o^.h.kind in [operand$ip_reg..operand$well_behaved_memory]
             then
-          if o^.h.read and not o^.h.intend_to_modify then begin
+          if o^.h.read and then not o^.h.intend_to_modify then begin
             s := o^.lts;
             if not s^.f2.first_in_bb then
               if not (rrp$modify in s^.rrp) then begin
@@ -3157,7 +3157,7 @@ begin
     end;
     fp := fp + fp_in;
     ip := ip + ip_in;
-    if (fp > 64) or (ip > 24) then begin
+    if (fp > 64) or else (ip > 24) then begin
       excess_register_pressure := true;
       exit;
     end;
@@ -3907,7 +3907,7 @@ begin
       for m := 1 to oli_niters do
         p^.cols^[m] := v;
   end
-  else if (oli_2e24 = oli_niters * 2 + k - 3) or
+  else if (oli_2e24 = oli_niters * 2 + k - 3) or else
       (oli_niters * 2 - 3 >= oli_2e24) then
     p^.cols^[k] := v;
 end;
@@ -3971,7 +3971,7 @@ begin
   end
   else
     p := bb^.first;
-  if (v^.kind = 3) and (v^.value = 0) then begin
+  if (v^.kind = 3) and then (v^.value = 0) then begin
     if a = b then
       return;
     if kind = 1 then
@@ -4050,7 +4050,7 @@ begin
   p := oli_cols;
   a := oli_ivadjs;
   while p <> nil do begin
-    if (a <> nil) and (p^.lr = a^.ilts^.lr) then begin
+    if (a <> nil) and then (p^.lr = a^.ilts^.lr) then begin
       mv := a^.final;
       a := a^.next;
     end
@@ -4119,7 +4119,7 @@ begin
     r := m^.mv;
     goto 99;
   end;
-  if (m^.save.h.kind = operand$immediate) and (a^.final.kind = 3) then begin
+  if (m^.save.h.kind = operand$immediate) and then (a^.final.kind = 3) then begin
     m^.done := true;
     kind := 3;
     if m^.def then
@@ -4353,8 +4353,8 @@ begin
     goto 20;
   end;
   q := ticks_to_most_remote_consumer(nil, nil, o^.lts, true) div oli_iters;
-  if (oli_iters - 1 = it) or
-      ((it + q > oli_iters - 2) and (oli_iters - 2 >= it)) then begin
+  if (oli_iters - 1 = it) or else
+      ((it + q > oli_iters - 2) and then (oli_iters - 2 >= it)) then begin
     r.kind := 1;
     r.ptr := get_live_exposed_lr(it - oli_iters + 1, o^.lts^.lr);
   end
@@ -4367,8 +4367,8 @@ begin
     r.ptr := find_final_lr_in_column(o^.lts^.lr, k);
   end;
   if r.kind = 1 then
-    if (oli_iters - 1 + oli_niters = it) or
-        ((it + q > oli_iters - 2 + oli_niters) and
+    if (oli_iters - 1 + oli_niters = it) or else
+        ((it + q > oli_iters - 2 + oli_niters) and then
         (oli_iters - 2 + oli_niters >= it)) then
       record_live_exposed_lr(it - oli_iters - oli_niters + 1, r.ptr,
           o^.lts^.lr);
@@ -4380,9 +4380,9 @@ begin
         if not o^.lts^.f2.first_in_bb then
           record_final_lr_in_column(r.ptr, o^.lts^.lr, k);
       q := t div oli_ii + it;
-      if (oli_iters - 1 >= it) and (oli_iters - 2 < q) then
+      if (oli_iters - 1 >= it) and then (oli_iters - 2 < q) then
         record_live_exposed_lr(oli_iters - 1 - it, r.ptr, o^.lts^.lr)
-      else if (oli_iters * 2 - 2 < q) and (oli_iters - 1 < it) and
+      else if (oli_iters * 2 - 2 < q) and then (oli_iters - 1 < it) and then
           (oli_iters * 2 - 1 >= it) then
         record_live_exposed_lr(oli_iters * 2 - 1 - it, r.ptr, o^.lts^.lr);
     end;
@@ -4533,12 +4533,12 @@ begin
     c := oli_iters - 1 + oli_niters - it
   else
     c := oli_iters - 1 - it;
-  if (oli_iters - 2 >= a) and (oli_iters - 2 < b) then
+  if (oli_iters - 2 >= a) and then (oli_iters - 2 < b) then
     goto 10
-  else if (oli_iters - 2 + oli_niters >= a) and
+  else if (oli_iters - 2 + oli_niters >= a) and then
       (oli_iters - 2 + oli_niters < b) then
     goto 10;
-  if ((opnd_bytes_ptr_t(o)^.rrp & 3) <> 0) and
+  if ((opnd_bytes_ptr_t(o)^.rrp & 3) <> 0) and then
       (o^.h.kind <> operand$fp_reg_pair) then begin
     u := o^.link;
     while u <> nil do begin
@@ -4610,7 +4610,7 @@ begin
     lr := get_live_exposed_lr(c, o^.lts^.lr);
 30:
   bv_$make_live_range_complex(oli_rtn, lr);
-  if (b - it >= oli_iters) or o^.lts^.f2.first_in_bb then
+  if (b - it >= oli_iters) or else o^.lts^.f2.first_in_bb then
     record_final_lr_in_column(lr, o^.lts^.lr, k);
   get_write_lr := lr;
 end;
@@ -4647,14 +4647,14 @@ begin
     if i^.opnds[m].h.kind in [operand$ip_reg..operand$well_behaved_memory]
         then begin
       q := addr(new^.opnds[m]);
-      if (i^.opc = 154) and oli_paired[i^.num] and (oli_5op_k[i^.num] <> 2)
+      if (i^.opc = 154) and oli_paired[i^.num] and then (oli_5op_k[i^.num] <> 2)
           then begin                    { adds }
         if m = 2 then
           q := addr(new^.opnds[1])
         else if m = 1 then
           q := addr(new^.opnds[2]);
       end
-      else if (i^.opc = 171) and oli_paired[i^.num] and
+      else if (i^.opc = 171) and then oli_paired[i^.num] and then
           (oli_5op_k[i^.num] <> 2) then begin   { addd }
         if m = 2 then
           q := addr(new^.opnds[1])
@@ -4673,7 +4673,7 @@ begin
         operand$argument_block_memory, operand$inscrutable_memory,
         operand$well_behaved_memory: begin
           s := i^.opnds[m].lts;
-          if s^.f2.exposed and s^.f2.first_in_bb then
+          if s^.f2.exposed and then s^.f2.first_in_bb then
             q^.ptr := s^.lr
           else
             q^.ptr := oli_mem_lr;
@@ -4749,7 +4749,7 @@ begin
         if s^.l24 <> 0 then begin
           red := oli_red_ptr_t(s^.l24);
           if red^.h.kind = 5 then
-            if (q^.h.kind <> operand$fp_reg_pair) or q^.h.fp_reg_even_only
+            if (q^.h.kind <> operand$fp_reg_pair) or else q^.h.fp_reg_even_only
                 then
               if k = 0 then
                 for n := 0 to oli_niters - 1 do
@@ -4921,7 +4921,7 @@ begin
       oli_branch^.opc);
   p := oli_body^.last;
   while (instruction_attributes[p^.opc].class in
-      [class$branch, class$fp_branch, class$jump]) or
+      [class$branch, class$fp_branch, class$jump]) or else
       (oli_instr_v_ptr_t(p)^.unum > n) do
     p := p^.prev;
   i := lir_$optimizer_new_instruction(p, 15, true);    { bhs }
@@ -5078,7 +5078,7 @@ begin
       if t^.bb^.order > oli_prolog_bb^.order then
         exit;
       if t^.bb = oli_prolog_bb then
-        if t^.f2.first_in_bb and not t^.f2.exposed then begin
+        if t^.f2.first_in_bb and then not t^.f2.exposed then begin
           utils_$add_birthpoint(t, oli_body, false);
           goto 30;
         end;
@@ -5103,7 +5103,7 @@ begin
       if t^.bb^.order > oli_prolog_bb^.order then
         exit;
       if t^.f2.first_in_bb and not t^.f2.exposed then
-        if (t^.bb = oli_prolog_bb) or (t^.bb = oli_body) then begin
+        if (t^.bb = oli_prolog_bb) or else (t^.bb = oli_body) then begin
           utils_$add_birthpoint(t, oli_body_tail, false);
           goto 40;
         end;
@@ -5131,7 +5131,7 @@ begin
         if t^.bb^.order > oli_prolog_bb^.order then
           exit;
         if t^.f2.first_in_bb and not t^.f2.exposed then
-          if (t^.bb = oli_body) or (t^.bb = oli_prolog_bb) then begin
+          if (t^.bb = oli_body) or else (t^.bb = oli_prolog_bb) then begin
             utils_$add_birthpoint(t, b, false);
             done := true;
             exit;
@@ -5162,7 +5162,7 @@ begin
         if t^.bb^.order > oli_prolog_bb^.order then
           exit;
         if t^.bb^.order <= oli_preheader^.order then
-          if t^.f2.first_in_bb and not t^.f2.exposed then begin
+          if t^.f2.first_in_bb and then not t^.f2.exposed then begin
             utils_$add_birthpoint(t, b, false);
             done := true;
             exit;
@@ -5190,7 +5190,7 @@ begin
       while t <> nil do begin
         if t^.bb^.order >= oli_body^.order then
           exit;
-        if t^.f2.first_in_bb and not t^.f2.exposed then begin
+        if t^.f2.first_in_bb and then not t^.f2.exposed then begin
           x := s^.l28;
           while x <> nil do begin
             utils_$add_birthpoint(t, x^.bb, false);
@@ -5318,7 +5318,7 @@ begin
     else
       goto 99;
   end
-  else if (i^.opc = 79) or (i^.opc = 137) then begin   { add, addi }
+  else if (i^.opc = 79) or else (i^.opc = 137) then begin   { add, addi }
     if o^.h.num = 1 then
       k := 2
     else if o^.h.num = 2 then
@@ -5375,7 +5375,7 @@ begin
     else
       k := 2;
   end
-  else if (i^.opc = 79) or (i^.opc = 137) then begin   { add, addi }
+  else if (i^.opc = 79) or else (i^.opc = 137) then begin   { add, addi }
     if o^.h.num = 1 then
       k := 2
     else
@@ -5420,7 +5420,7 @@ begin
       k := 3
     else
       k := 2
-  else if (i^.opc = 79) or (i^.opc = 137) then   { add, addi }
+  else if (i^.opc = 79) or else (i^.opc = 137) then   { add, addi }
     if o^.h.num = 1 then
       k := 2
     else
@@ -5473,7 +5473,7 @@ begin
     if l^.h.kind <> 2 then
       goto 20;
     e := s;
-    while not e^.f2.exposed and (e^.next <> nil) do
+    while not e^.f2.exposed and then (e^.next <> nil) do
       e := e^.next;
     a := mrh_$alloc(oli_heap, 48);
     a^.h.kind := 6;
@@ -5936,7 +5936,7 @@ begin
       opnd_bytes_ptr_t(addr(i^.opnds[6]))^.rrp := 10;
       i^.opnds[6].ptr := lr_ptr_t(i^.opnds[3].ptr)^.mate;
       if dst <> nil then
-        if (dst = a) or (dst = b) then begin
+        if (dst = a) or else (dst = b) then begin
           if dst = a then begin
             i^.opnds[1].h.intend_to_modify := true;
             i^.opnds[4].h.intend_to_modify := true;
@@ -6323,8 +6323,8 @@ begin
   else begin
     s := i^.opnds[2].lts;
     oli_decr := utils_ins_$operands_instruction(s^.refs);
-    if (oli_decr^.opc <> 81) or         { sub }
-        (oli_decr^.opnds[1].h.kind <> operand$immediate) or
+    if (oli_decr^.opc <> 81) or else         { sub }
+        (oli_decr^.opnds[1].h.kind <> operand$immediate) or else
         (oli_decr^.opnds[1].value <> 1) then
       ok := false
     else

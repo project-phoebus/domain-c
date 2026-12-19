@@ -357,7 +357,7 @@ begin
   prev := addr(head);
   bb := rtn^.bbs;
   while bb <> nil do begin
-    if exp and bb^.f.needs_label then
+    if exp and then bb^.f.needs_label then
       discard(basic_block_label(bb));
     label_seen := false;
     pending := nil;
@@ -379,11 +379,11 @@ begin
                 opc := 72;              { tstw }
             81:                         { sub }
               if (instr^.opnds[1].h.kind = operand$ip_reg)
-                 and (instr^.opnds[3].h.reg = 31) then
+                 and then (instr^.opnds[3].h.reg = 31) then
                 opc := 74;              { cmp }
             79:                         { add }
               if (instr^.opnds[1].h.kind = operand$immediate)
-                 and (instr^.opnds[3].h.reg = 31) then begin
+                 and then (instr^.opnds[3].h.reg = 31) then begin
                 opc := 74;
                 instr^.opnds[1].value := -instr^.opnds[1].value;
               end;
@@ -433,18 +433,18 @@ begin
               hdr.c.b0_6 := true;
           end;
         end
-        else if (opc = 204) or (opc = 196) then begin   { ltorg, entry }
+        else if (opc = 204) or else (opc = 196) then begin   { ltorg, entry }
           nres := 1;
           size := 32;
         end
-        else if (nres >= 2) and (instr^.opnds[2].h.kind in
+        else if (nres >= 2) and then (instr^.opnds[2].h.kind in
                  [operand$displacement_routine..operand$displacement_literal_pool,
                   operand$exception_information]) then begin
           hdr.c.b0_6 := true;
           nres := 2;
           size := 44;
         end
-        else if (nres > 0) and (instr^.opnds[1].h.kind in
+        else if (nres > 0) and then (instr^.opnds[1].h.kind in
                  [operand$displacement_routine..operand$displacement_literal_pool,
                   operand$exception_information]) then begin
           hdr.c.b0_7 := true;
@@ -493,14 +493,14 @@ begin
            [class$branch, class$fp_branch, class$jump, class$return] then begin
           if (instr^.opnds[1].h.kind in
               [operand$ip_reg..operand$well_behaved_memory])
-             and (instr^.opnds[1].lts = rtn^.l112) then
+             and then (instr^.opnds[1].lts = rtn^.l112) then
             mark_start_of_epilogue(rtn, last_mark, prev, pending);
           pending := nil;
         end
         else if cell^.l16 <> 0 then
           pending := nil
-        else if (pending = nil) and (cell^.h.opc <> 192)
-                and (instruction_attributes[cell^.h.opc].class <> class$entry)
+        else if (pending = nil) and then (cell^.h.opc <> 192)
+                and then (instruction_attributes[cell^.h.opc].class <> class$entry)
         then
           pending := prev;
         prev := cell;

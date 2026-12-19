@@ -189,7 +189,7 @@ begin
         w := r^[i].reg;
         vfmt_$write('d%d  %$', w);
       end
-      else if (r^[i].reg >= 8) and (r^[i].reg <= 15) then begin
+      else if (r^[i].reg >= 8) and then (r^[i].reg <= 15) then begin
         w := r^[i].reg - 8;
         vfmt_$write('a%d  %$', w);
       end
@@ -202,29 +202,29 @@ begin
       if r^[i].live <> nil then
         for k := 1 to reg_words do
           if r^[i].live^[k - 1] <> [] then begin
-            if (0 in r^[i].live^[k - 1]) and
-               ((k = 1) or not (31 in r^[i].live^[k - 2])) then begin
+            if (0 in r^[i].live^[k - 1]) and then
+               ((k = 1) or else not (31 in r^[i].live^[k - 2])) then begin
               vfmt_$write(' [ %$');
               dump_lifetime_endpoint((k - 1) * 32);
               vfmt_$write('..%$');
             end;
             b := 0;
             while b < 31 do begin
-              if (b in r^[i].live^[k - 1]) and
+              if (b in r^[i].live^[k - 1]) and then
                  not ((b + 1) in r^[i].live^[k - 1]) then begin
                 dump_lifetime_endpoint((k - 1) * 32 + b);
                 vfmt_$write(' ] %$');
               end;
               b := b + 1;
-              if (b in r^[i].live^[k - 1]) and
+              if (b in r^[i].live^[k - 1]) and then
                  not ((b - 1) in r^[i].live^[k - 1]) then begin
                 vfmt_$write(' [ %$');
                 dump_lifetime_endpoint((k - 1) * 32 + b);
                 vfmt_$write('..%$');
               end;
             end;
-            if (31 in r^[i].live^[k - 1]) and
-               ((k = reg_words) or not (0 in r^[i].live^[k])) then begin
+            if (31 in r^[i].live^[k - 1]) and then
+               ((k = reg_words) or else not (0 in r^[i].live^[k])) then begin
               dump_lifetime_endpoint((k - 1) * 32 + 31);
               vfmt_$write(' ] %$');
             end;
@@ -357,8 +357,8 @@ var
 begin
   for k := 1 to n do begin
     v := r^[k].node;
-    if (v^.kind = var_name) and (not (var_$allocated in v^.vr_attr)) then begin
-      if (2 in r^[k].flags) or (r^[k].avail * [8..11] <> []) then
+    if (v^.kind = var_name) and then (not (var_$allocated in v^.vr_attr)) then begin
+      if (2 in r^[k].flags) or else (r^[k].avail * [8..11] <> []) then
         short := false
       else if v^.xp[7] = runbackend_10 then
         short := true
@@ -385,9 +385,9 @@ begin
     k := 1;
     repeat
       v := r^[k].node;
-      if (v^.kind = var_name) and (not (var_$allocated in v^.vr_attr)) and
-         (v^.vr_vat <> extern_vat) and (v^.xl[14] = 0) and
-         (v^.vr_vat <> sect_vat) and
+      if (v^.kind = var_name) and then (not (var_$allocated in v^.vr_attr)) and then
+         (v^.vr_vat <> extern_vat) and then (v^.xl[14] = 0) and then
+         (v^.vr_vat <> sect_vat) and then
          not ((v^.xp[7]^.kind = function_blk)
               or (v^.xp[7]^.kind = procedure_blk)) then begin
         v^.vr_vat := dynm_vat;
@@ -398,10 +398,10 @@ begin
           d.size := d.size + 1;
         if d.size >= a then begin
           v^.vr_attr := v^.vr_attr + [var_$allocated];
-          if (v^.vr_vat = static_vat) or (v^.vr_vat = externdef_vat) then begin
+          if (v^.vr_vat = static_vat) or else (v^.vr_vat = externdef_vat) then begin
             sect := il_180^.xp[48];
-            if (sect^.xl[5] + d.size > 24576) and
-               (rshft(32768 - sect^.xl[5], 2) < d.size) and
+            if (sect^.xl[5] + d.size > 24576) and then
+               (rshft(32768 - sect^.xl[5], 2) < d.size) and then
                not (3 in cargs_$options.cpu) then begin
               align(sect^.xl[6], shift, 0);
               v^.xl[14] := il_180^.xp[48]^.xl[6];
@@ -417,8 +417,8 @@ begin
               il_180^.xp[48]^.xl[5] := il_180^.xp[48]^.xl[5] + d.size;
             end;
           end
-          else if (il_180^.xl[28] - d.size < -24576) and
-                  (rshft(il_180^.xl[28] + 31000, 2) < d.size) and
+          else if (il_180^.xl[28] - d.size < -24576) and then
+                  (rshft(il_180^.xl[28] + 31000, 2) < d.size) and then
                   not (3 in cargs_$options.cpu) then begin
             align(il_180^.xl[44], shift, 0);
             v^.vr_vat := xdynm_vat;
@@ -504,8 +504,8 @@ begin
                 cls := rshft(ord(v^.xc[11]) & 16#F0, 4);
                 if cls in [1, 4, 7, 8, 11] then begin
                   sect := il_180^.xp[48];
-                  if (sz + sect^.xl[5] > 24576) and
-                     (rshft(32768 - sect^.xl[5], 2) < sz) and
+                  if (sz + sect^.xl[5] > 24576) and then
+                     (rshft(32768 - sect^.xl[5], 2) < sz) and then
                      not (3 in cargs_$options.cpu) then begin
                     align(sect^.xl[6], shift, 0);
                     v^.xl[3] := il_180^.xp[48]^.xl[6];
@@ -519,8 +519,8 @@ begin
                     v^.xc[11] := chr((ord(v^.xc[11]) & 16#0F) ! 16#10);
                   end;
                 end
-                else if (il_180^.xl[28] - sz < -24576) and
-                        (rshft(il_180^.xl[28] + 31000, 2) < sz) and
+                else if (il_180^.xl[28] - sz < -24576) and then
+                        (rshft(il_180^.xl[28] + 31000, 2) < sz) and then
                         not (3 in cargs_$options.cpu) then begin
                   align(il_180^.xl[44], shift, 0);
                   v^.xc[11] := chr((ord(v^.xc[11]) & 16#0F) ! 16#60);
@@ -634,7 +634,7 @@ begin
   if s^.hdr.region = 0 then
     repeat
       s := s^.prev;
-    until (s = nil) or (s^.hdr.region <> 0);
+    until (s = nil) or else (s^.hdr.region <> 0);
   find_prev := s^.hdr.region;
 end;
 
@@ -757,8 +757,8 @@ var
       if (opt_4009c[opt_region]^.vars^[v]^.flags & 8) <> 0 then
         return;
       if not opt_var_types^[v].flags.ranged then
-        if (opt_var_types^[v].base^.kind <> set_type) and
-           (opt_var_types^[v].base^.kind <> real_type) and
+        if (opt_var_types^[v].base^.kind <> set_type) and then
+           (opt_var_types^[v].base^.kind <> real_type) and then
            (opt_var_types^[v].base^.kind <> ptr_type) then
           return;
       if opt_var_types^[v].base^.kind = set_type then
@@ -783,7 +783,7 @@ var
         if rshft(ord(t^.xc[11]) & 16#F0, 4) <> 5 then
           return;
       cls := rshft(ord(t^.xc[11]) & 16#F0, 4);
-      if (cls <> 5) and (sz in [4, 5]) then begin
+      if (cls <> 5) and then (sz in [4, 5]) then begin
         if cargs_$options.cpu * [2, 4, 8..10] = [] then
           return;
         if not il_180^.blk_atts.need_fp_fcw then
@@ -814,7 +814,7 @@ var
           defined_var := true;
           return;
         end;
-        if (st^.kind = use_def_ob) or (st^.kind = assign_node) then begin
+        if (st^.kind = use_def_ob) or else (st^.kind = assign_node) then begin
           if st^.kind = assign_node then
             if st^.asg_rhs <> e^.node then
               if st^.hdr.contains_fp_expr then begin
@@ -871,7 +871,7 @@ var
     for bn := opt_first_block to opt_last_block do begin
       b := g_opt_blocks_ptr_t(il_11c)^[bn];
       p := b^.first_stmt^.hdr.region * 2;
-      if (bn <> 1) and (p = 0) then
+      if (bn <> 1) and then (p = 0) then
         p := find_prev(b^.first_stmt) * 2;
       for i := 1 to n do begin
         rr := addr(r^[i]);
@@ -884,11 +884,11 @@ var
             next;
         if (rr^.node^.kind in [real_ob..dpreal_ob, tree_node..gen_tree_node,
                                dindex_node..disp_node, addr_con,
-                               reloc_absolute_addr_con]) and
+                               reloc_absolute_addr_con]) and then
            b^.flags.latch then
           if not test_stmt(rr, p - 1) then
             next;
-        if il_utils_$is_strength_reduction_temp(rr^.node) and
+        if il_utils_$is_strength_reduction_temp(rr^.node) and then
            b^.flags.latch then
           if not test_stmt(rr, p - 1) then
             next;
@@ -922,12 +922,12 @@ begin
   while s <> nil do begin
     if s^.hdr.vnum <> 0 then
       reg_nest := reg_nest + 1;
-    if (s^.kind = assign_node) and (s^.asg_op = scalar_aop) then
+    if (s^.kind = assign_node) and then (s^.asg_op = scalar_aop) then
       if il_utils_$is_strength_reduction_temp(s^.asg_lhs) then
         reg_nest := reg_nest + 1;
     b := s^.block;
-    if (b^.first_stmt = s) or (b^.num = opt_first_block) then
-      if b^.flags.latch and (s^.kind = eval_node) then
+    if (b^.first_stmt = s) or else (b^.num = opt_first_block) then
+      if b^.flags.latch and then (s^.kind = eval_node) then
         for i := 1 to s^.eval_count do
           if s^.eval_opnd[i]^.kind in [real_ob..dpreal_ob,
                                        dindex_node..disp_node, addr_con,
@@ -955,15 +955,15 @@ begin
         add_cse_ranges(s^.hdr.region);
       if cargs_$options.opt_on * [17, 18, 20] <> [] then begin
         b := s^.block;
-        if (b^.first_stmt = s) or (b^.num = opt_first_block) then
-          if b^.flags.latch and (s^.kind = eval_node) then
+        if (b^.first_stmt = s) or else (b^.num = opt_first_block) then
+          if b^.flags.latch and then (s^.kind = eval_node) then
             for i := 1 to s^.eval_count do
               if s^.eval_opnd[i]^.kind in [real_ob..dpreal_ob,
                                            dindex_node..disp_node, addr_con,
                                            reloc_absolute_addr_con] then
                 add_con_range(s^.hdr.region, s^.eval_opnd[i]);
       end;
-      if (s^.kind = assign_node) and (s^.asg_op = scalar_aop) then
+      if (s^.kind = assign_node) and then (s^.asg_op = scalar_aop) then
         if il_utils_$is_strength_reduction_temp(s^.asg_lhs) then
           add_con_range(s^.hdr.region, s^.asg_lhs);
       s := s^.next;
@@ -980,7 +980,7 @@ begin
           if x <> nil then
             if x^.kind <> cse_parent_ob then
               for j := 1 to reg_nranges do
-                if (reg_ranges^[j].node = x) and (i <> j) then
+                if (reg_ranges^[j].node = x) and then (i <> j) then
                   if ranges_intersect(addr(reg_ranges^[i]),
                                       addr(reg_ranges^[j])) then begin
                     changed := true;
@@ -1015,8 +1015,8 @@ begin
           for i := 1 to reg_nranges do begin
             x := reg_ranges^[i].node;
             if x <> nil then
-              if (x^.kind <> dindex_node) and (x^.kind <> ptr_node) and
-                 (x^.kind <> cse_parent_ob) and (x^.kind <> disp_node) then
+              if (x^.kind <> dindex_node) and then (x^.kind <> ptr_node) and then
+                 (x^.kind <> cse_parent_ob) and then (x^.kind <> disp_node) then
                 for j := i + 1 to reg_nranges do
                   if reg_ranges^[j].node = reg_ranges^[i].node then
                     if reg_ranges^[i].reg = reg_ranges^[j].reg then

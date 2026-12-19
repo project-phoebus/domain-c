@@ -127,10 +127,10 @@ begin
   if len1 = len2 then begin
     for i := 1 to len1 do begin
       c1 := s1[i];
-      if (c1 >= 'a') and (c1 <= 'z') then
+      if (c1 >= 'a') and then (c1 <= 'z') then
         c1 := chr(ord(c1) - 32);
       c2 := s2[i];
-      if (c2 >= 'a') and (c2 <= 'z') then
+      if (c2 >= 'a') and then (c2 <= 'z') then
         c2 := chr(ord(c2) - 32);
       if c1 <> c2 then
         return;
@@ -252,13 +252,13 @@ begin
   if insensitive then begin
     for i := 1 to pattern_len do begin
       c := pattern[i];
-      if (c >= 'a') and (c <= 'z') then
+      if (c >= 'a') and then (c <= 'z') then
         c := chr(ord(c) - 32);
       pat[i] := c;
     end;
     for i := 1 to text_len do begin
       c := text[i];
-      if (c >= 'a') and (c <= 'z') then
+      if (c >= 'a') and then (c <= 'z') then
         c := chr(ord(c) - 32);
       txt[i] := c;
     end;

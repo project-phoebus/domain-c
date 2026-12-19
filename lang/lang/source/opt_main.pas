@@ -779,7 +779,7 @@ function assert_is_call_tree(
 begin
   if n = nil then
     assert_is_call_tree := false
-  else if (n^.kind = cmp_tree_node) or (n^.kind = tree_node) then
+  else if (n^.kind = cmp_tree_node) or else (n^.kind = tree_node) then
     assert_is_call_tree := (g_opt_tree_ptr_t(n)^.op = func_call_top) or
                            (g_opt_tree_ptr_t(n)^.op = call_top)
   else
@@ -823,24 +823,24 @@ var
   l: il_$node_ptr_t;
 begin
   ok := false;
-  if (a^.kind = assign_node) and (a^.asg_op = fp_aop) and
-     ((a^.asg_rlen = rlen_r8) or (a^.asg_rlen = rlen_r4)) and
+  if (a^.kind = assign_node) and then (a^.asg_op = fp_aop) and then
+     ((a^.asg_rlen = rlen_r8) or (a^.asg_rlen = rlen_r4)) and then
      (om_complex_size[a^.asg_rlen] = size) then begin
     l := a^.asg_lhs;
-    if (l^.kind = disp_node) and (l^.xl[8] = half)
-        and (l^.xp[6] = s^.asg_rhs) then
-      if (b^.kind = assign_node) and (b^.asg_op = fp_aop) and
-         ((b^.asg_rlen = rlen_r8) or (b^.asg_rlen = rlen_r4)) and
-         (om_complex_size[b^.asg_rlen] = size) and
+    if (l^.kind = disp_node) and then (l^.xl[8] = half)
+        and then (l^.xp[6] = s^.asg_rhs) then
+      if (b^.kind = assign_node) and then (b^.asg_op = fp_aop) and
+         ((b^.asg_rlen = rlen_r8) or (b^.asg_rlen = rlen_r4)) and then
+         (om_complex_size[b^.asg_rlen] = size) and then
          (b^.asg_lhs = s^.asg_rhs) then
-        if (c^.kind = assign_node) and (c^.asg_op = fp_aop) and
-           ((c^.asg_rlen = rlen_r8) or (c^.asg_rlen = rlen_r4)) and
-           (om_complex_size[c^.asg_rlen] = size) and
+        if (c^.kind = assign_node) and then (c^.asg_op = fp_aop) and
+           ((c^.asg_rlen = rlen_r8) or (c^.asg_rlen = rlen_r4)) and then
+           (om_complex_size[c^.asg_rlen] = size) and then
            (c^.asg_lhs = a^.asg_rhs) then
           if assert_is_fortran_temp(c^.asg_lhs) then
-            if (d^.kind = assign_node) and (d^.asg_op = fp_aop) and
-               ((d^.asg_rlen = rlen_r8) or (d^.asg_rlen = rlen_r4)) and
-               (om_complex_size[d^.asg_rlen] = size) and
+            if (d^.kind = assign_node) and then (d^.asg_op = fp_aop) and then
+               ((d^.asg_rlen = rlen_r8) or (d^.asg_rlen = rlen_r4)) and then
+               (om_complex_size[d^.asg_rlen] = size) and then
                (d^.asg_lhs = b^.asg_rhs) then
               if assert_is_fortran_temp(d^.asg_lhs) then
                 if il_utils_$search_tree_for_node(c^.asg_rhs, s^.asg_lhs,
@@ -868,15 +868,15 @@ var
   l: il_$node_ptr_t;
 begin
   opt_main_$complex_intrinsic_decomposition := false;
-  if (a^.kind = assign_node) and (a^.asg_op = fp_aop) and
-     ((a^.asg_rlen = rlen_r8) or (a^.asg_rlen = rlen_r4)) and
+  if (a^.kind = assign_node) and then (a^.asg_op = fp_aop) and
+     ((a^.asg_rlen = rlen_r8) or (a^.asg_rlen = rlen_r4)) and then
      (om_complex_size[a^.asg_rlen] = size) then begin
     l := a^.asg_lhs;
-    if (l^.kind = disp_node) and (l^.xl[8] = half)
-        and (l^.xp[6] = s^.asg_rhs) then
-      if (b^.kind = assign_node) and (b^.asg_op = fp_aop) and
-         ((b^.asg_rlen = rlen_r8) or (b^.asg_rlen = rlen_r4)) and
-         (om_complex_size[b^.asg_rlen] = size) and
+    if (l^.kind = disp_node) and then (l^.xl[8] = half)
+        and then (l^.xp[6] = s^.asg_rhs) then
+      if (b^.kind = assign_node) and then (b^.asg_op = fp_aop) and then
+         ((b^.asg_rlen = rlen_r8) or (b^.asg_rlen = rlen_r4)) and then
+         (om_complex_size[b^.asg_rlen] = size) and then
          (b^.asg_lhs = s^.asg_rhs) then
         opt_main_$complex_intrinsic_decomposition := true;
   end;
@@ -907,7 +907,7 @@ var
   u: il_$node_ptr_t;
   k: integer;
 begin
-  if (s^.kind = assign_node) and (s^.asg_op = agg_aop) then
+  if (s^.kind = assign_node) and then (s^.asg_op = agg_aop) then
     if assert_is_fortran_temp(s^.asg_rhs) then begin
       k := ord(s^.asg_rhs^.xc[10]) & 15;
       if k = 6 then begin
@@ -1358,7 +1358,7 @@ begin
     entry := 0;
     for i := 1 to opt_last_block do begin
       if assert_is_entry_label(
-           il_$node_ptr_t(g_opt_blocks_ptr_t(il_11c)^[i]^.first_stmt)) or
+           il_$node_ptr_t(g_opt_blocks_ptr_t(il_11c)^[i]^.first_stmt)) or else
          assert_is_unsafe_abnormal_label(
            il_$node_ptr_t(g_opt_blocks_ptr_t(il_11c)^[i]^.first_stmt)) then
         entry := i;
@@ -1586,7 +1586,7 @@ begin
   r := false;
   call := false;
   if n <> nil then
-    if (n^.kind = cmp_tree_node) or (n^.kind = tree_node) then
+    if (n^.kind = cmp_tree_node) or else (n^.kind = tree_node) then
       call := (g_opt_tree_ptr_t(n)^.op = func_call_top) or (g_opt_tree_ptr_t(n)^.op = call_top);
   if call then begin
     p := g_opt_tree_ptr_t(n)^.opnd[1];
@@ -1653,9 +1653,9 @@ begin
           e := s^.last_tree_ptr;
           if e^.kind = cbranch_node then begin
             c := g_opt_tree_ptr_t(e^.br_cond);
-            if (c^.kind = cmp_tree_node) and (c^.op = compare_top) then begin
+            if (c^.kind = cmp_tree_node) and then (c^.op = compare_top) then begin
               neg := not e^.br_sense;
-              if ((c^.w28 = 7) and neg) or (e^.br_sense and (c^.w28 = 6)) then
+              if ((c^.w28 = 7) and neg) or else (e^.br_sense and then (c^.w28 = 6)) then
                 if s^.nsucc = 2 then begin
                   x := c^.opnd[2];
                   if x^.kind in [blogical_ob..char_ob, char16_ob,
@@ -1666,7 +1666,7 @@ begin
                     end;
                 end;
               if not done then
-                if ((c^.w28 = 6) and neg) or (e^.br_sense and (c^.w28 = 7)) then
+                if ((c^.w28 = 6) and neg) or else (e^.br_sense and then (c^.w28 = 7)) then
                   if s^.nsucc = 1 then begin
                     x := c^.opnd[2];
                     if x^.kind in [blogical_ob..char_ob, char16_ob,
@@ -1686,15 +1686,15 @@ begin
           e := s^.last_tree_ptr;
           if e^.kind = cbranch_node then begin
             c := g_opt_tree_ptr_t(e^.br_cond);
-            if (c^.kind = cmp_tree_node) and (c^.op = compare_top) then begin
+            if (c^.kind = cmp_tree_node) and then (c^.op = compare_top) then begin
               neg := not e^.br_sense;
-              if ((c^.w28 = 7) and neg) or (e^.br_sense and (c^.w28 = 6)) then
+              if ((c^.w28 = 7) and neg) or else (e^.br_sense and then (c^.w28 = 6)) then
                 if s^.nsucc = 2 then begin
                   assert_cleanup_body(s^.succ^[2]);
                   done := true;
                 end;
               if not done then
-                if ((c^.w28 = 6) and neg) or (e^.br_sense and (c^.w28 = 7)) then
+                if ((c^.w28 = 6) and neg) or else (e^.br_sense and then (c^.w28 = 7)) then
                   if s^.succ^[1] <> nil then begin
                     assert_cleanup_body(s^.succ^[1]);
                     done := true;
@@ -1741,7 +1741,7 @@ begin
       compute_successors(b);
       compute_abnormality_due_to_proc_calls(b);
     end;
-    if (s^.kind = cbranch_node) or (s^.kind = branch_node) then begin
+    if (s^.kind = cbranch_node) or else (s^.kind = branch_node) then begin
       t := g_opt_block_ptr_t(s^.br_target^.xp[13]);
       if t <> nil then
         add_predecessor(t, g_opt_blocks_ptr_t(il_11c)^[n]);
@@ -1770,7 +1770,7 @@ begin
     if n = opt_first_block - 1 then
       exit;
     b := g_opt_blocks_ptr_t(il_11c)^[i];
-    if not b^.flags.visited and (b^.npreds = 0) then
+    if not b^.flags.visited and then (b^.npreds = 0) then
       dfs(b, n);
   end;
   if n <> opt_first_block - 1 then
@@ -1977,8 +1977,8 @@ begin
         t := g_opt_nodes_ptr_t(il_120)^[j];
         if assert_is_call_tree(t) then begin
           r := g_opt_tree_ptr_t(t)^.opnd[1];
-          if (r^.kind = procedure_blk) or (r^.kind = entry_blk)
-              or (r^.kind = function_blk) then
+          if (r^.kind = procedure_blk) or else (r^.kind = entry_blk)
+              or else (r^.kind = function_blk) then
             if r^.blk_atts.pass_display then
               if ord(r^.xc[294]) <= ord(il_180^.xc[294]) then begin
                 v := il_180^.xp[60];
@@ -2051,19 +2051,19 @@ begin
           s^.next := t;
           stop := true;
         end
-        else if (t^.kind = label_node) and
+        else if (t^.kind = label_node) and then
                 ((il_$node_ptr_t(t)^.lab_atts.class <> lbl_user) or
-                 il_$node_ptr_t(t)^.abnormal or
+                 il_$node_ptr_t(t)^.abnormal or else
                  (il_$node_ptr_t(t)^.xw[25] <> 0)) then begin
           s^.next := t;
           t^.prev := s;
           stop := true;
         end
-        else if (t^.kind = blk_end_node) or (t^.kind = block_entry_node) then
+        else if (t^.kind = blk_end_node) or else (t^.kind = block_entry_node) then
           stop := true
         else begin
           code := true;
-          if not (t^.hdr.inliner_generated_stmt or
+          if not (t^.hdr.inliner_generated_stmt or else
                   t^.hdr.compiler_generated_stmt) then
             quiet := false;
           if t^.kind = assign_node then
@@ -2090,7 +2090,7 @@ begin
                 if assert_is_defined_spos(t^.line) then
                   exit;
                 if (t^.kind = blk_end_node)
-                    or (t^.kind = block_entry_node) then
+                    or else (t^.kind = block_entry_node) then
                   exit;
                 t := t^.next;
               end;
@@ -2133,10 +2133,10 @@ begin
     end;
     if assert_is_artificial_statement(il_$node_ptr_t(s)) then
       s^.hdr.compiler_generated_stmt := true;
-    if (s^.kind = assign_node) and (s^.next^.kind <> assign_node) then
+    if (s^.kind = assign_node) and then (s^.next^.kind <> assign_node) then
       assign_opt(s)
-    else if (s^.kind = assign_node) and (s^.next^.kind = assign_node) then
-      if (s^.next^.asg_op <= isc_agg_aop) and (s^.next^.asg_op in [strcat_aop..strncpy_aop]) then
+    else if (s^.kind = assign_node) and then (s^.next^.kind = assign_node) then
+      if (s^.next^.asg_op <= isc_agg_aop) and then (s^.next^.asg_op in [strcat_aop..strncpy_aop]) then
         assign_opt(s);
     s := s^.next;
   end;
@@ -2164,25 +2164,25 @@ begin
   if il_180^.blk_atts.call <> call_ftn then
     if t <> nil then begin
       n := t;
-      if (n^.kind = ptr_node) and ((n^.xl[1] & 30) = 0) then begin
+      if (n^.kind = ptr_node) and then ((n^.xl[1] & 30) = 0) then begin
         a := g_opt_tree_ptr_t(n^.xp[6]);
-        if (a^.kind = tree_node) and (a^.op = add_top) and (a^.rlen = rlen_addr) then begin
+        if (a^.kind = tree_node) and then (a^.op = add_top) and then (a^.rlen = rlen_addr) then begin
           x := a^.opnd[1];
           al := ord(n^.xc[22]);
           if al > 127 then
             al := al - 256;
-          if (x^.kind = var_name) and
-             ((a^.opnd[2]^.kind = var_name) or (a^.opnd[2]^.kind = dindex_node)
-              or
+          if (x^.kind = var_name) and then
+             ((a^.opnd[2]^.kind = var_name) or else (a^.opnd[2]^.kind = dindex_node)
+              or else
               (a^.opnd[2]^.kind = disp_node)
-                  or (a^.opnd[2]^.kind = ptr_node)) then
+                  or else (a^.opnd[2]^.kind = ptr_node)) then
             r := add_dindexn(a^.opnd[2], n^.xp[7], x, 0, 4, al, ord(n^.xc[23]))
           else begin
             y := a^.opnd[2];
             if y^.kind <> var_name then
               return;
-            if not ((x^.kind = var_name) or (x^.kind = dindex_node)
-                    or (x^.kind = disp_node) or
+            if not ((x^.kind = var_name) or else (x^.kind = dindex_node)
+                    or else (x^.kind = disp_node) or else
                     (x^.kind = ptr_node)) then
               return;
             r := add_dindexn(x, n^.xp[7], y, 0, 4, al, ord(n^.xc[23]));
@@ -2219,7 +2219,7 @@ begin
   if t^.kind in [tree_node..gen_tree_node, cmp_tree_node,
                  dindex_node..disp_node, cs_node, cc_call, pf_call, cse_use_ob,
                  sym_disp_node] then
-    if ((t^.xl[1] & 24) <> 0) or (t^.xw[8] > 1) then
+    if ((t^.xl[1] & 24) <> 0) or else (t^.xw[8] > 1) then
       return;
   case t^.kind of
     cse_parent_ob:
@@ -2251,11 +2251,11 @@ begin
       makedindex(t^.xp[6], t);
       makedindex(t^.xp[9], t);
       a := g_opt_tree_ptr_t(t^.xp[9]);
-      if (a^.kind = tree_node) and (a^.op = lshf_top) then begin
+      if (a^.kind = tree_node) and then (a^.op = lshf_top) then begin
         c := a^.opnd[2];
         if c^.kind in [blogical_ob..char_ob, char16_ob, binteger_ob] then
           if c^.int_value <= 3 then
-            if (t^.xw[21] = a^.rlen) and (t^.xw[8] = 1) then begin
+            if (t^.xw[21] = a^.rlen) and then (t^.xw[8] = 1) then begin
               t^.xw[20] := c^.xw[5];
               adjust_uc(t^.xp[9], -1);
               t^.xp[9] := g_opt_tree_ptr_t(t^.xp[9])^.opnd[1];
@@ -2263,13 +2263,13 @@ begin
             end;
       end;
       a := g_opt_tree_ptr_t(t^.xp[9]);
-      if (a^.kind = tree_node) and (a^.op = mul_top) then begin
+      if (a^.kind = tree_node) and then (a^.op = mul_top) then begin
         c := a^.opnd[2];
         if c^.kind in [blogical_ob..char_ob, char16_ob, binteger_ob] then
-          if (c^.int_value = 2) or (c^.int_value = 8) or
+          if (c^.int_value = 2) or else (c^.int_value = 8) or else
              (c^.int_value = 4) then
-            if (t^.xw[21] = a^.rlen) and (t^.xw[21] = a^.w26) and
-               (t^.xw[21] = a^.w28) and (t^.xw[8] = 1) then begin
+            if (t^.xw[21] = a^.rlen) and then (t^.xw[21] = a^.w26) and then
+               (t^.xw[21] = a^.w28) and then (t^.xw[8] = 1) then begin
               if c^.int_value = 8 then
                 t^.xw[20] := 3
               else if c^.int_value = 4 then
@@ -2282,13 +2282,13 @@ begin
             end;
       end;
       a := g_opt_tree_ptr_t(t^.xp[9]);
-      if (a^.kind = tree_node) and (a^.op = mul_top) then begin
+      if (a^.kind = tree_node) and then (a^.op = mul_top) then begin
         c := a^.opnd[2];
         if c^.kind in [blogical_ob..char_ob, char16_ob, binteger_ob] then
-          if (c^.int_value = 2) or (c^.int_value = 8) or
+          if (c^.int_value = 2) or else (c^.int_value = 8) or else
              (c^.int_value = 4) then
-            if (t^.xw[21] = a^.rlen) and (t^.xw[21] <> a^.w26) and
-               (t^.xw[21] = a^.w28) and (t^.xw[21] = 2) and
+            if (t^.xw[21] = a^.rlen) and then (t^.xw[21] <> a^.w26) and then
+               (t^.xw[21] = a^.w28) and then (t^.xw[21] = 2) and then
                (t^.xw[8] = 1) then begin
               if c^.int_value = 8 then
                 t^.xw[20] := 3
@@ -2355,7 +2355,7 @@ begin
             ;
         end;
         s := s^.next;
-      until (s^.kind = blk_end_node) and (s^.x48^.kind <> inner_blk);
+      until (s^.kind = blk_end_node) and then (s^.x48^.kind <> inner_blk);
   end;
 end;
 
@@ -2408,7 +2408,7 @@ var
   begin
     no_enforce_parens_and_ucs_eq_1 := false;
     c := g_opt_tree_ptr_t(b^.opnd[1]);
-    if not (phase_enf_paren in b^.flags) and not (phase_enf_paren in c^.flags) then begin
+    if not (phase_enf_paren in b^.flags) and then not (phase_enf_paren in c^.flags) then begin
       if f then begin
         x := b^.opnd[2];
         if x^.kind = disp_node then
@@ -2419,7 +2419,7 @@ var
           if x^.xp[6]^.kind <> fortran_symbol then
             return;
       end;
-      if (a^.uses = 1) and (a^.opnd[1]^.xw[8] = 1) and (b^.uses = 1) and
+      if (a^.uses = 1) and then (a^.opnd[1]^.xw[8] = 1) and then (b^.uses = 1) and then
          (c^.uses = 1) then
         no_enforce_parens_and_ucs_eq_1 := true;
     end;
@@ -2457,14 +2457,14 @@ var
     k: integer32;
   begin
     if t^.kind in [blogical_ob..char_ob, char16_ob, binteger_ob] then begin
-      if (t^.int_value >= -32768) and (t^.int_value <= 32767) then
+      if (t^.int_value >= -32768) and then (t^.int_value <= 32767) then
         possible_rlens_of_operand := [2, 4]
       else
         possible_rlens_of_operand := [4];
     end
-    else if (t^.kind = disp_node) and (t^.xl[8] = 2) and (t^.xw[8] = 1) and
-            ((t^.xp[6]^.kind = fortran_symbol) or (t^.xp[6]^.kind = var_name))
-                and
+    else if (t^.kind = disp_node) and then (t^.xl[8] = 2) and then (t^.xw[8] = 1) and then
+            ((t^.xp[6]^.kind = fortran_symbol) or else (t^.xp[6]^.kind = var_name))
+                and then
             (opt_str_$opmod_of_operand(t^.xp[6], 2, true) = 4) then
       possible_rlens_of_operand := [2, 4]
     else begin
@@ -2485,9 +2485,9 @@ var
   begin
     if t^.kind in [blogical_ob..char_ob, char16_ob, binteger_ob] then
       size := 4
-    else if (t^.kind = disp_node) and (t^.xl[8] = 2) and (t^.xw[8] = 1) and
-            ((t^.xp[6]^.kind = fortran_symbol) or (t^.xp[6]^.kind = var_name))
-                and
+    else if (t^.kind = disp_node) and then (t^.xl[8] = 2) and then (t^.xw[8] = 1) and then
+            ((t^.xp[6]^.kind = fortran_symbol) or else (t^.xp[6]^.kind = var_name))
+                and then
             (opt_str_$opmod_of_operand(t^.xp[6], 2, true) = 4) then begin
       t := t^.xp[6];
       size := 4;
@@ -2525,7 +2525,7 @@ var
       bug_check('opt_main:  bad call to fixup_rlen_of_mul%.');
     pa := possible_rlens_of_operand(t^.opnd[1], a, t^.dflags.signed);
     pb := possible_rlens_of_operand(t^.opnd[2], b, t^.dflags.signed);
-    if (t^.rlen = rlen) and (a in pa) and (b in pb) and (t^.op = mul_top) then
+    if (t^.rlen = rlen) and then (a in pa) and then (b in pb) and then (t^.op = mul_top) then
       return;
     if not ((rlen = rlen_word) and (a = 2) and (b = 2)) then begin
       crush_disp_2(t^.opnd[1], a);
@@ -2562,15 +2562,15 @@ begin
       return;
     end;
   a := g_opt_tree_ptr_t(m^.opnd[1]);
-  if (a^.kind = tree_node) and (a^.op = extend_top) then
+  if (a^.kind = tree_node) and then (a^.op = extend_top) then
     a := g_opt_tree_ptr_t(a^.opnd[1]);
   { a sum's variable operand put second }
-  if (m^.op = lshf_top) or (m^.op = mul_top) then
+  if (m^.op = lshf_top) or else (m^.op = mul_top) then
     if m^.opnd[2]^.kind in [blogical_ob..char_ob, char16_ob, binteger_ob] then
-      if (a^.kind = tree_node) and (a^.op = add_top) then begin
+      if (a^.kind = tree_node) and then (a^.op = add_top) then begin
         x := a^.opnd[1];
-        if (x^.kind = var_name) or (x^.kind = fortran_symbol)
-            or (x^.kind = sym_disp_node) or
+        if (x^.kind = var_name) or else (x^.kind = fortran_symbol)
+            or else (x^.kind = sym_disp_node) or else
            (x^.kind = disp_node) then
           if a^.opnd[2]^.kind = tree_node then begin
             a^.opnd[1] := a^.opnd[2];
@@ -2579,21 +2579,21 @@ begin
       end;
   done := false;
   { (b * c' + v) * c }
-  if (m^.op = lshf_top) or (m^.op = mul_top) then
+  if (m^.op = lshf_top) or else (m^.op = mul_top) then
     if m^.opnd[2]^.kind in [blogical_ob..char_ob, char16_ob, binteger_ob] then
-      if (a^.kind = tree_node) and (a^.op = add_top) then begin
+      if (a^.kind = tree_node) and then (a^.op = add_top) then begin
         x := a^.opnd[2];
         b := g_opt_tree_ptr_t(a^.opnd[1]);
-        if (x^.kind = var_name) or (x^.kind = fortran_symbol)
-            or (x^.kind = sym_disp_node) or
+        if (x^.kind = var_name) or else (x^.kind = fortran_symbol)
+            or else (x^.kind = sym_disp_node) or else
            (x^.kind = disp_node) then
           if b^.kind = tree_node then
-            if (b^.op = lshf_top) or (b^.op = mul_top) then
+            if (b^.op = lshf_top) or else (b^.op = mul_top) then
               if b^.opnd[2]^.kind in [blogical_ob..char_ob, char16_ob,
                                       binteger_ob] then begin
                 x := b^.opnd[1];
-                if (x^.kind = var_name) or (x^.kind = fortran_symbol)
-                    or (x^.kind = sym_disp_node) or
+                if (x^.kind = var_name) or else (x^.kind = fortran_symbol)
+                    or else (x^.kind = sym_disp_node) or else
                    (x^.kind = disp_node) then begin
                   if not no_enforce_parens_and_ucs_eq_1(m, a, true) then
                     begin
@@ -2601,7 +2601,7 @@ begin
                       return;
                     end;
                   b := g_opt_tree_ptr_t(a^.opnd[1]);
-                  if (m^.op = mul_top) and (b^.op = lshf_top) then
+                  if (m^.op = mul_top) and then (b^.op = lshf_top) then
                     convert_lshf_to_mul(b);
                   p := g_opt_tree_ptr_t(opt_str_$product_of(
                          m^.op, il_$node_ptr_t(b), m^.opnd[2], b^.rlen,
@@ -2625,17 +2625,17 @@ begin
     if m^.op = lshf_top then
       if m^.opnd[2]^.kind in [blogical_ob..char_ob, char16_ob,
                               binteger_ob] then
-        if (a^.kind = tree_node) and (a^.op = add_top) then begin
+        if (a^.kind = tree_node) and then (a^.op = add_top) then begin
           c := g_opt_tree_ptr_t(a^.opnd[2]);
-          if (c^.kind = tree_node) and (c^.op = lshf_top) then
+          if (c^.kind = tree_node) and then (c^.op = lshf_top) then
             if c^.opnd[2]^.kind in [blogical_ob..char_ob, char16_ob,
                                     binteger_ob] then
               if c^.opnd[1]^.kind in [var_name..fortran_symbol,
                                       dindex_node..disp_node] then begin
                 b := g_opt_tree_ptr_t(a^.opnd[1]);
-                if (b^.kind = tree_node) and (b^.op = add_top) then begin
+                if (b^.kind = tree_node) and then (b^.op = add_top) then begin
                   p := g_opt_tree_ptr_t(b^.opnd[1]);
-                  if (p^.kind = tree_node) and (p^.op = lshf_top) then
+                  if (p^.kind = tree_node) and then (p^.op = lshf_top) then
                     if p^.opnd[2]^.kind in [blogical_ob..char_ob, char16_ob,
                                             binteger_ob] then
                       if p^.opnd[1]^.kind in [var_name..fortran_symbol,
@@ -2657,7 +2657,7 @@ begin
                           ops[2] := m^.opnd[2];
                           b^.opnd[2] := buildtreenode(lshf_top, m^.size, ops, 2);
                           x := b^.opnd[2];
-                          if (g_opt_tree_ptr_t(x)^.rlen = rlen_long) and
+                          if (g_opt_tree_ptr_t(x)^.rlen = rlen_long) and then
                              (a^.rlen = rlen_word) then begin
                             a^.rlen := rlen_long;
                             if b^.rlen = rlen_word then
@@ -2676,20 +2676,20 @@ begin
       if m^.op = lshf_top then
         if m^.opnd[2]^.kind in [blogical_ob..char_ob, char16_ob,
                                 binteger_ob] then
-          if (a^.kind = tree_node) and (a^.op = add_top) then begin
+          if (a^.kind = tree_node) and then (a^.op = add_top) then begin
             b := g_opt_tree_ptr_t(a^.opnd[1]);
             c := g_opt_tree_ptr_t(a^.opnd[2]);
-            if ((b^.kind = var_name) or (b^.kind = fortran_symbol)
-                or (b^.kind = sym_disp_node) or
+            if ((b^.kind = var_name) or else (b^.kind = fortran_symbol)
+                or else (b^.kind = sym_disp_node) or else
                 (b^.kind = disp_node)) and
-               ((c^.kind = var_name) or (c^.kind = fortran_symbol)
-                or (c^.kind = sym_disp_node) or
-                (c^.kind = disp_node)) and
-               not (phase_enf_paren in m^.flags) and not (phase_enf_paren in a^.flags) and
-               (m^.uses = 1) and (a^.uses = 1) then
-              if (b^.kind <> disp_node) or
+               ((c^.kind = var_name) or else (c^.kind = fortran_symbol)
+                or else (c^.kind = sym_disp_node) or else
+                (c^.kind = disp_node)) and then
+               not (phase_enf_paren in m^.flags) and then not (phase_enf_paren in a^.flags) and then
+               (m^.uses = 1) and then (a^.uses = 1) then
+              if (b^.kind <> disp_node) or else
                  (il_$node_ptr_t(b)^.xp[6]^.kind = fortran_symbol) then
-                if (c^.kind <> disp_node) or
+                if (c^.kind <> disp_node) or else
                    (il_$node_ptr_t(c)^.xp[6]^.kind = fortran_symbol) then begin
                   ops[1] := il_$node_ptr_t(c);
                   ops[2] := m^.opnd[2];
@@ -2748,7 +2748,7 @@ begin
     return;
   if e^.kind in [blogical_ob..char_ob, char16_ob, binteger_ob] then
     n := e^.int_value
-  else if (e^.kind = dpreal_ob) or (e^.kind = real_ob) then begin
+  else if (e^.kind = dpreal_ob) or else (e^.kind = real_ob) then begin
     n := trunc(e^.real_value);
     if n <> e^.real_value then
       return;
@@ -2777,7 +2777,7 @@ begin
     acc := nil;
   k := 1;
   while k <= hi do begin
-    if (k = hi) and (bits = 1) then
+    if (k = hi) and then (bits = 1) then
       acc := p
     else begin
       tmp := p;
@@ -2896,7 +2896,7 @@ begin
       cbranch_node:
         dwalk(s^.br_cond);
       block_entry_node:
-        if (s^.x48^.kind <> entry_blk) and (s^.x48^.kind <> inner_blk) then
+        if (s^.x48^.kind <> entry_blk) and then (s^.x48^.kind <> inner_blk) then
           il_180 := s^.x48;
       return_node:
         if s^.x48 <> nil then
@@ -2934,8 +2934,8 @@ begin
   if il_180^.xw[145] <> 0 then
     for i := opt_region to runbackend_16 do begin
       s := opt_4009c[i];
-      if (s^.kind <> branch_node) and (s^.kind <> label_node)
-          and not s^.hdr.stmt_eliminated and
+      if (s^.kind <> branch_node) and then (s^.kind <> label_node)
+          and then not s^.hdr.stmt_eliminated and then
          (s^.kind <> nlbranch_node) then
         for v := 1 to il_180^.xw[145] do begin
           s := opt_4009c[i];
@@ -3054,7 +3054,7 @@ begin
       p := s;
     3: begin
       p := s^.next;
-      while (p^.kind = use_def_ob) and (p^.arg_num > 0) do
+      while (p^.kind = use_def_ob) and then (p^.arg_num > 0) do
         p := p^.next;
       p := p^.prev;
     end;
@@ -3156,7 +3156,7 @@ begin
     create_use_def_ob(s, il_$node_ptr_t(call), at, v, 0, 0)
   else begin
     if v <> nil then begin
-      if (v^.kind = var_name) and (v^.vr_vat = param_vat) then
+      if (v^.kind = var_name) and then (v^.vr_vat = param_vat) then
         create_use_def_ob(s, il_$node_ptr_t(call), at, v, num, 0)
       else if cls <> 3 then
         create_use_def_ob(s, il_$node_ptr_t(call), at, v, num, 1);
@@ -3238,7 +3238,7 @@ begin
     end;
     if cls in [1, 3, 4, 7, 8, 10, 11] then
       if (blk^.kind <> program_blk)
-          or (2 in cargs_$options.flags_286) then begin
+          or else (2 in cargs_$options.flags_286) then begin
         assert_defined_on_entry := true;
         return;
       end;
@@ -3251,17 +3251,17 @@ begin
       assert_defined_on_entry := false;
       return;
     end;
-    if (v^.vr_vat = param_vat) and (t^.kind <> param_name) then
+    if (v^.vr_vat = param_vat) and then (t^.kind <> param_name) then
       return;
     if t^.kind = param_name then begin
       if t^.xw[22] <> 3 then
         return;
       if (ord(te.c[25]) & 16#40) = 0 then
-        if not ((te.tp^.kind = univ_ptr_type) or (te.tp^.kind = set_type) or
+        if not ((te.tp^.kind = univ_ptr_type) or else (te.tp^.kind = set_type) or
                 (te.tp^.kind = ptr_type)) then
           return;
     end;
-    if (v^.vr_vat = param_vat) and (t^.kind = param_name) then
+    if (v^.vr_vat = param_vat) and then (t^.kind = param_name) then
       if (ord(te.c[25]) & 16#40) <> 0 then
         return;
     if v^.vr_attr * [var_$initialized, var_$uplevel] <> [] then
@@ -3300,7 +3300,7 @@ var
   te: il_utils_$type_info_t;
 begin
   s := g_opt_stmt_ptr_t(rtn^.xp[25]);
-  while (s^.kind = label_node) or (s^.kind = eval_node) do
+  while (s^.kind = label_node) or else (s^.kind = eval_node) do
     s := s^.next;
   if s^.kind = block_entry_node then
     first := s^.next
@@ -3314,19 +3314,19 @@ begin
         if not opt_track_lines then
           if rshft(ord(v^.xc[44]) & 16#F0, 4) = 3 then
             if assert_defined_on_entry(v, te, rtn, rtn) then
-              if (v^.xl2[14] = 0) and (v^.xp[8] = nil) and
+              if (v^.xl2[14] = 0) and then (v^.xp[8] = nil) and then
                  (rtn^.kind <> inner_blk) then
                 create_use_def_ob(first, nil, il_$node_ptr_t(s), v, 0, 0);
         v := v^.xp[1];
       end
       else begin
-        if not opt_track_lines and (v^.kind = var_name) then
+        if not opt_track_lines and then (v^.kind = var_name) then
           if v^.xp[7]^.kind <> procedure_blk then begin
             type_exp(v, addr(te));
-            if ((v^.vr_vat = param_vat) and (v^.xp[7]^.kind = param_name)) or
-               ((ord(te.c[25]) & 16#40) <> 0) or
-               (te.tp^.kind = real_type) or (te.tp^.kind = set_type) or
-               (te.tp^.kind = ptr_type) or (v^.vr_vat = static_vat) then
+            if ((v^.vr_vat = param_vat) and then (v^.xp[7]^.kind = param_name)) or else
+               ((ord(te.c[25]) & 16#40) <> 0) or else
+               (te.tp^.kind = real_type) or else (te.tp^.kind = set_type) or else
+               (te.tp^.kind = ptr_type) or else (v^.vr_vat = static_vat) then
               if assert_defined_on_entry(v, te, rtn, nil) then
                 create_use_def_ob(first, nil, il_$node_ptr_t(s), v, 0, 0);
           end;
@@ -3365,7 +3365,7 @@ begin
           repeat
             add_use_defs_for_statics_and_params(r);
             r := r^.xp[1];
-          until (r = nil) or (r^.kind <> inner_blk);
+          until (r = nil) or else (r^.kind <> inner_blk);
         end;
 end;
 
@@ -3399,7 +3399,7 @@ begin
   v := find_var(s^.x48);
   if v = 0 then
     return;
-  if (s^.arg_call = nil) and (s^.arg_num = 0) and (s^.x48 <> nil) then begin
+  if (s^.arg_call = nil) and then (s^.arg_num = 0) and then (s^.x48 <> nil) then begin
     opt_4009c[om_stmt_num]^.hdr.vnum := v;
     return;
   end;
@@ -3415,8 +3415,8 @@ begin
       return;
   end;
   x := s^.x48;
-  if (x^.kind = ptr_node) or (x^.kind = dindex_node)
-      or (x^.kind = disp_node) then
+  if (x^.kind = ptr_node) or else (x^.kind = dindex_node)
+      or else (x^.kind = disp_node) then
     return;
   if g_opt_tree_ptr_t(s^.arg_call)^.opnd[1]^.kind <> lib_dsc then begin
     if paramclass(s^.arg_call, -s^.arg_num - 1) in [1, 3, 4] then
@@ -3537,7 +3537,7 @@ begin
   r := il_180;
   while r <> nil do begin
     v := r^.xp[4];
-    while (k <= om_nvars) and (v <> nil) and (om_nvars > 0) do begin
+    while (k <= om_nvars) and then (v <> nil) and then (om_nvars > 0) do begin
       ok := false;
       if v^.kind = var_name then
         if v^.vr_attr * [var_$volatile, var_$uplevel, var_$address_exposed,
@@ -3637,7 +3637,7 @@ begin
     while opt_4009c[r]^.hdr.stmt_eliminated do
       r := r + 1;
     if s^.kind <> reg_list_ob then
-      while (r < runbackend_16) and (opt_4009c[r] <> s) do begin
+      while (r < runbackend_16) and then (opt_4009c[r] <> s) do begin
         if s^.kind = assign_node then
           if il_utils_$is_strength_reduction_temp(s^.asg_lhs) then
             exit;
@@ -3668,7 +3668,7 @@ begin
     if assert_is_label(il_$node_ptr_t(s)) then
       if il_$node_ptr_t(s)^.lab_atts.class = lbl_proc then
         if s^.next^.kind = block_entry_node then
-          if (s^.next^.x48^.kind <> entry_blk) and
+          if (s^.next^.x48^.kind <> entry_blk) and then
              (s^.next^.x48^.kind <> inner_blk) then
             return;
   end;
@@ -3740,7 +3740,7 @@ var
     e := s;
     repeat
       e := e^.prev;
-    until (e = nil) or (e^.kind = eval_node);
+    until (e = nil) or else (e^.kind = eval_node);
     if e <> nil then
       if s^.br_cond <> e^.eval_opnd[1] then
         e := nil;
@@ -3803,8 +3803,8 @@ var
     begin
       if size = 4 then begin
         a := g_opt_tree_ptr_t(t);
-        if (a^.kind = tree_node) and (a^.op = extend_top) and (a^.uses = 1) and
-           (a^.dflags.signed = sgn) and (a^.w26 = 2) then begin
+        if (a^.kind = tree_node) and then (a^.op = extend_top) and then (a^.uses = 1) and then
+           (a^.dflags.signed = sgn) and then (a^.w26 = 2) then begin
           size := 2;
           t := a^.opnd[1];
         end;
@@ -3853,11 +3853,11 @@ var
               mark_begins_basic_block(s);
           end;
           e := s;
-          if (s^.kind = cbranch_node) and not opt_track_lines
-              and s^.hdr.b42_6 then begin
+          if (s^.kind = cbranch_node) and then not opt_track_lines
+              and then s^.hdr.b42_6 then begin
             c := s^.br_cond;
             found := false;
-            if (c^.kind = tree_node) and (c^.xw[8] > 1) then begin
+            if (c^.kind = tree_node) and then (c^.xw[8] > 1) then begin
               e := find_eval(s);
               found := e <> nil;
             end;
@@ -3903,7 +3903,7 @@ var
             end;
           end
           else if (s^.kind = assign_node) and assert_is_a_variable(s^.asg_lhs)
-              and
+              and then
                   (m^.op = func_call_top) then begin
             found := false;
             for j := 2 to m^.count - m^.w26 do
@@ -3938,8 +3938,8 @@ var
           end;
           for j := m^.count downto 2 do begin
             x := m^.opnd[j];
-            if (x^.kind = var_name) or (x^.kind = ptr_node)
-                or (x^.kind = fortran_symbol) then
+            if (x^.kind = var_name) or else (x^.kind = ptr_node)
+                or else (x^.kind = fortran_symbol) then
               il_126 := il_126 + 1;
             x := m^.opnd[j];
             v := nil;
@@ -3948,18 +3948,18 @@ var
                 v := x;
               disp_node:
                 if (x^.xp[6]^.kind = fortran_symbol)
-                    or (x^.xp[6]^.kind = var_name) then
+                    or else (x^.xp[6]^.kind = var_name) then
                   v := x^.xp[6];
               cs_node: begin
                 c := x^.xp[5];
                 if c^.kind = fortran_symbol then
                   v := c
                 else if (c^.kind = dindex_node)
-                    and (c^.xp[7]^.kind = fortran_symbol) then
+                    and then (c^.xp[7]^.kind = fortran_symbol) then
                   v := c^.xp[7]
-                else if (c^.kind = disp_node) and
+                else if (c^.kind = disp_node) and then
                         ((c^.xp[6]^.kind = fortran_symbol)
-                         or (c^.xp[6]^.kind = var_name)) then
+                         or else (c^.xp[6]^.kind = var_name)) then
                   v := c^.xp[6];
               end;
               otherwise
@@ -3974,20 +3974,20 @@ var
             count_interior_nodes_for_postorder_node_list(m^.opnd[j], s);
             ph := getphase(m^.opnd[j]);
             m^.flags := m^.flags + (ph - [phase_enf_paren]);
-            if (phase_vol in m^.flags) and (m^.op <> addr_top) then
+            if (phase_vol in m^.flags) and then (m^.op <> addr_top) then
               m^.flags := m^.flags - [phase_vol] + [phase_volexpr];
           end
         else begin
-          if (target_properties.p_85 < chr(128)) and not opt_track_lines and
+          if (target_properties.p_85 < chr(128)) and then not opt_track_lines and then
              (m^.op = mul_top) then begin
-            if (m^.opnd[1]^.kind = tree_node) and
-               (g_opt_tree_ptr_t(m^.opnd[1])^.op = extend_top) and (m^.w26 = 4) and
-               (g_opt_tree_ptr_t(m^.opnd[1])^.w26 = 2) and
-               (m^.opnd[2]^.kind = tree_node) and
-               (g_opt_tree_ptr_t(m^.opnd[2])^.op = extend_top) and (m^.w28 = 4) and
-               (g_opt_tree_ptr_t(m^.opnd[2])^.w26 = 2) and
+            if (m^.opnd[1]^.kind = tree_node) and then
+               (g_opt_tree_ptr_t(m^.opnd[1])^.op = extend_top) and then (m^.w26 = 4) and then
+               (g_opt_tree_ptr_t(m^.opnd[1])^.w26 = 2) and then
+               (m^.opnd[2]^.kind = tree_node) and then
+               (g_opt_tree_ptr_t(m^.opnd[2])^.op = extend_top) and then (m^.w28 = 4) and then
+               (g_opt_tree_ptr_t(m^.opnd[2])^.w26 = 2) and then
                (g_opt_tree_ptr_t(m^.opnd[1])^.dflags.signed =
-                g_opt_tree_ptr_t(m^.opnd[2])^.dflags.signed) and
+                g_opt_tree_ptr_t(m^.opnd[2])^.dflags.signed) and then
                (m^.dflags.signed <>
                 g_opt_tree_ptr_t(m^.opnd[1])^.dflags.signed) then begin
               m^.dflags.signed := g_opt_tree_ptr_t(m^.opnd[1])^.dflags.signed;
@@ -4005,7 +4005,7 @@ var
             count_interior_nodes_for_postorder_node_list(m^.opnd[j], s);
             ph := getphase(m^.opnd[j]);
             m^.flags := m^.flags + (ph - [phase_cse, phase_enf_paren]);
-            if (phase_vol in m^.flags) and (m^.op <> addr_top) then
+            if (phase_vol in m^.flags) and then (m^.op <> addr_top) then
               m^.flags := m^.flags - [phase_vol] + [phase_volexpr];
           end;
         end;
@@ -4023,7 +4023,7 @@ var
         ph := getphase(t^.xp[6]) + getphase(t^.xp[7]);
         m^.flags := m^.flags + (ph - [phase_cse, phase_indx_lng, phase_nvr_invld, phase_enf_paren]);
         if phase_vol in m^.flags then
-          if not ((t^.xp[6]^.kind = var_name) and
+          if not ((t^.xp[6]^.kind = var_name) and then
                   (t^.xp[6]^.vr_vat = param_vat)) then
             m^.flags := m^.flags - [phase_vol] + [phase_volexpr];
         il_126 := il_126 + 1;
@@ -4128,7 +4128,7 @@ var
             if cur^.x48^.kind = entry_blk then
               entry_block := true;
             if (cur^.x48^.kind <> entry_blk)
-                and (cur^.x48^.kind <> inner_blk) then begin
+                and then (cur^.x48^.kind <> inner_blk) then begin
               il_180 := cur^.x48;
               add_def_for_params_at_routine_entry(cur);
             end
@@ -4222,11 +4222,11 @@ var
     case t^.kind of
       cmp_tree_node, tree_node: begin
         e := opt_4009c[om_stmt_num];
-        if (m^.op = func_call_top) or (m^.op = call_top) then begin
+        if (m^.op = func_call_top) or else (m^.op = call_top) then begin
           for j := m^.count downto 2 do begin
             x := m^.opnd[j];
-            if (x^.kind = var_name) or (x^.kind = ptr_node)
-                or (x^.kind = fortran_symbol) then begin
+            if (x^.kind = var_name) or else (x^.kind = ptr_node)
+                or else (x^.kind = fortran_symbol) then begin
               n := gspace(12);
               n^.kind := actparam;
               n^.xw[3] := j;
@@ -4243,7 +4243,7 @@ var
           add_interior_node_to_postorder_node_list(m^.opnd[1]);
         end
         else begin
-          if (m^.rlen = rlen_r4) or (m^.rlen = rlen_r8) or (m^.rlen = rlen_c16) or
+          if (m^.rlen = rlen_r4) or else (m^.rlen = rlen_r8) or else (m^.rlen = rlen_c16) or else
              (m^.rlen = rlen_c8) then
             e^.hdr.contains_fp_expr := true;
           if m^.op in [sub_top, div_top..mod_top, bit_test_top, call_top..func_call_top, set_diff_top, f_sub_top, f_div_top] then
@@ -4309,7 +4309,7 @@ var
               note_variable_use(t, e^.vset)
             else if cur^.asg_lhs = t then
               e^.hdr.vnum := v
-            else if (cur^.asg_lhs^.kind = disp_node) and
+            else if (cur^.asg_lhs^.kind = disp_node) and then
                     (cur^.asg_lhs^.xp[6] = t) then
               e^.hdr.vnum := v
             else
@@ -4395,7 +4395,7 @@ var
           p := cur^.prev;
           if p <> nil then
             if p^.kind <> branch_node then
-              if (p^.kind <> nlbranch_node) or
+              if (p^.kind <> nlbranch_node) or else
                  (il_180^.blk_atts.call = call_ftn) then
                 if p^.kind <> blk_end_node then
                   npred := 1
@@ -4448,8 +4448,8 @@ var
               nsucc := nsucc + nb;
           x := cur^.x48;
           if x <> nil then
-            if (x^.kind = var_name) or (x^.kind = ptr_node)
-                or (x^.kind = fortran_symbol) then
+            if (x^.kind = var_name) or else (x^.kind = ptr_node)
+                or else (x^.kind = fortran_symbol) then
               if x^.kind <> ptr_node then
                 note_variable_use(x, cur^.vset)
               else if x^.xp[6] <> nil then
@@ -4471,7 +4471,7 @@ var
           if cur^.x48^.kind = entry_blk then
             entry_block := true;
           if (cur^.x48^.kind <> entry_blk) and (cur^.x48^.kind <> inner_blk)
-              and
+              and then
              not opt_track_lines then begin
             init_opt_info_for_vars(first_rtn, rtn_block, cur, om_block_num);
             blk^.loop := nil;
@@ -4479,7 +4479,7 @@ var
             blk^.flags.run := true;
             nblk := 1;
           end
-          else if (cur^.x48^.kind = entry_blk) and not opt_track_lines then
+          else if (cur^.x48^.kind = entry_blk) and then not opt_track_lines then
             blk^.flags.b6 := true;
         end;
         blk_end_node:
@@ -4517,8 +4517,8 @@ var
                 e := opt_4009c[om_stmt_num];
                 e^.vars := mem_$alloc(opt_main_18, il_180^.xw[145] * 4);
                 for k := 1 to il_180^.xw[145] do
-                  if (e^.hdr.vnum = k) or
-                     ((e^.vset <> nil) and (k in e^.vset^)) then begin
+                  if (e^.hdr.vnum = k) or else
+                     ((e^.vset <> nil) and then (k in e^.vset^)) then begin
                     e^.vars^[k] := mem_$alloc(opt_main_18, 18);
                     e^.vars^[k]^ := opt_4009c[opt_region]^.vars^[k]^;
                     e^.vars^[k]^.count := 0;
@@ -4618,8 +4618,8 @@ begin
   pas_$new(om_not_killed_tab, max_blocks * 32);
   pas_$new(om_dfs_block_tab, max_blocks * 2);
   pas_$new(om_dfs_number_tab, max_blocks * 2);
-  if (om_live_out_tab = nil) or (om_used_tab = nil) or
-     (om_not_killed_tab = nil) or (om_dfs_block_tab = nil) or
+  if (om_live_out_tab = nil) or else (om_used_tab = nil) or else
+     (om_not_killed_tab = nil) or else (om_dfs_block_tab = nil) or else
      (om_dfs_number_tab = nil) then
     cgerr_no_source(9, 0);
   for k := 1 to max_blocks do begin
@@ -4675,7 +4675,7 @@ begin
       compute_variable_type_descriptors(opt_var_types);
       compute_depth_first_order_of_basic_blocks;
       compute_basic_block_dominance_relationships(entry_block, abnormal);
-      if (cargs_$options.tree = 14) or (cargs_$options.tree = 15) then
+      if (cargs_$options.tree = 14) or else (cargs_$options.tree = 15) then
         goto dump;
       recompute_usedef_for_uplevel_addressing;
       if cargs_$options.tree = 16 then
@@ -4702,7 +4702,7 @@ begin
       if 20 in cargs_$options.opt_on then begin
         prfpkg_$activate_phase(11);
         strengthreduce;
-        if (cargs_$options.tree >= 21) and (cargs_$options.tree <= 30) then
+        if (cargs_$options.tree >= 21) and then (cargs_$options.tree <= 30) then
           goto done;
         fixup_blocks;
         prfpkg_$activate_phase(18);
@@ -4716,7 +4716,7 @@ begin
         recompute_usedef_for_strength_reduction;
         prfpkg_$activate_phase(18);
       end;
-      if assert_common_subexpression_phase_is_enabled or
+      if assert_common_subexpression_phase_is_enabled or else
          (16 in cargs_$options.opt_on) then begin
         prfpkg_$activate_phase(12);
         alloc_hoist((il_126 & 16#FFFF) * 2);
@@ -4736,7 +4736,7 @@ begin
           goto dump;
         prfpkg_$activate_phase(18);
       end;
-      if assert_common_subexpression_phase_is_enabled or
+      if assert_common_subexpression_phase_is_enabled or else
          target_properties.p_7f then begin
         prfpkg_$activate_phase(12);
         if cargs_$options.tree = 35 then
@@ -4757,8 +4757,8 @@ begin
       end;
       if not target_properties.p_7f then
         estimate_register_consumption_of_all_statements;
-      if (11 in cargs_$options.opt_on) or
-         (target_properties.p_7f and (cargs_$options.opt <> 0)) then begin
+      if (11 in cargs_$options.opt_on) or else
+         (target_properties.p_7f and then (cargs_$options.opt <> 0)) then begin
         prfpkg_$activate_phase(13);
         if cargs_$options.tree = 39 then
           goto dump;

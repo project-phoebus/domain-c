@@ -439,7 +439,7 @@ begin
     flag := false;
   cls := instruction_attributes[instr^.opc].class;
   if cls in post_calls then begin
-    if flag or (instruction_attributes[instr^.opc].class <> class$call)
+    if flag or else (instruction_attributes[instr^.opc].class <> class$call)
     then begin
       clob := post_clob_ptr_t(addr(instr^.opnds[instr^.h.nopnds + 1]));
       c^.writes[0] := c^.writes[0] + bv_word_t(clob^.ip);
@@ -471,7 +471,7 @@ begin
       reg := reg & 31;
       if op^.h.read then
         c^.reads[w] := c^.reads[w] + [reg]
-      else if op^.h.write or op^.h.modify then
+      else if op^.h.write or else op^.h.modify then
         c^.writes[w] := c^.writes[w] + [reg];
     end;
   end;
@@ -674,7 +674,7 @@ begin
     t := e^.target;
     if t^.f.forwarded then
       bug_check('POST: DROPPABLE_JUMP_ADDR -- block is marked forwarded%$')
-    else if (next <> nil) and next^.f.forwarded then
+    else if (next <> nil) and then next^.f.forwarded then
       bug_check('POST: DROPPABLE_JUMP_ADDR -- block is marked forwarded%$')
     else
       droppable_jump_addr := next = t;
@@ -982,11 +982,11 @@ begin
         if op^.h.kind in [operand$ip_reg..operand$fp_reg_pair_like,
                           operand$case_jump_base] then
           if not ((op^.h.reg = 31) or (op^.h.reg = 30)) then
-            if op^.h.read or op^.h.intend_to_modify then begin
+            if op^.h.read or else op^.h.intend_to_modify then begin
               if bit_vector_test(bb^.transparent, op^.h.num) then
                 bit_vector_set(bb^.live_gen, op^.h.num);
             end
-            else if op^.h.write or op^.h.modify then
+            else if op^.h.write or else op^.h.modify then
               bit_vector_clear(bb^.transparent, op^.h.num);
       end;
       if instruction_attributes[instr^.opc].class = class$branch then
@@ -1013,7 +1013,7 @@ begin
         case instr^.opc of
           ord(opc$loadse): begin
             trace_message('Combining LOADSE/O pair into LOADD');
-            if not (instr^.h.grouped and (instr^.next <> nil)) then
+            if not (instr^.h.grouped and then (instr^.next <> nil)) then
               bug_check('POST_$INITIALIZE -- loadse not part of pair%$')
             else if instr^.next^.opc <> ord(opc$loadso) then
               bug_check('POST_$INITIALIZE -- loadse not part of pair%$');
@@ -1026,7 +1026,7 @@ begin
           end;
           ord(opc$storese): begin
             trace_message('Combining STORESE/O pair into STORED');
-            if not (instr^.h.grouped and (instr^.next <> nil)) then
+            if not (instr^.h.grouped and then (instr^.next <> nil)) then
               bug_check('POST_$INITIALIZE -- storese not part of pair%$')
             else if instr^.next^.opc <> ord(opc$storeso) then
               bug_check('POST_$INITIALIZE -- storese not part of pair%$');
@@ -1100,9 +1100,9 @@ begin
         if bb^.l42 <> e^.target^.l42 then
           if exs_$frame_has_handler_for_predefined_exception(
                  univ_ptr(bb^.l42), 1)
-             or (exs_$frame_has_handler_for_predefined_exception(
+             or else (exs_$frame_has_handler_for_predefined_exception(
                      univ_ptr(e^.target^.l42), 1)
-                 and not exs_$frame_is_lexically_nested(
+                 and then not exs_$frame_is_lexically_nested(
                      univ_ptr(e^.target^.l42), univ_ptr(bb^.l42))) then
           begin
             bit_vector_clear(bb^.transparent, post_fp_exc);
@@ -1154,7 +1154,7 @@ begin
   flag := false;
   res := check_register_conflicts(instr, mode, conf, flag);
   if flag then
-    if not (res and (mode = 1)) then begin
+    if not (res and then (mode = 1)) then begin
       if mode = 2 then
         mode := 3;
       res := res or check_register_conflicts(instr, mode, conf, flag);
@@ -1229,7 +1229,7 @@ begin
           goto 9;
     end;
     3: begin
-      if (i^.opc = ord(opc$ipccnop)) and i^.h.grouped then
+      if (i^.opc = ord(opc$ipccnop)) and then i^.h.grouped then
         a0 := i^.next
       else
         a0 := i;
@@ -1428,7 +1428,7 @@ begin
       end;
 1:
       if (i^.opc = ord(opc$ipccnop))
-         or (instruction_attributes[i^.opc].class in post_fp_ops) then begin
+         or else (instruction_attributes[i^.opc].class in post_fp_ops) then begin
         p := i;
         a0 := i;
         discard(pass_bundle(a0, last, 3, conf));
@@ -1589,7 +1589,7 @@ var
   mode: integer;
 begin
   if ipcc <> nil then
-    if (ipcc^.opc <> ord(opc$ipccnop)) or ipcc^.h.grouped then
+    if (ipcc^.opc <> ord(opc$ipccnop)) or else ipcc^.h.grouped then
       goto 9;
   get_insertion_point_and_conflicts(nil, bb, ins, addr(conf), count);
   if ins = nil then
@@ -1619,7 +1619,7 @@ begin
         add_exit_active_conflicts(e^.target, bb, addr(conf2), addr(conf));
         a2 := can_steal_bundle_from_bb(e^.target, 2, addr(conf2), 0, false);
         if a2 <> nil then
-          if (src_bb = nil) or (src_bb^.f.depth < e^.target^.f.depth) then
+          if (src_bb = nil) or else (src_bb^.f.depth < e^.target^.f.depth) then
             if instr_can_be_moved_along_all_edges(a2, e^.target, bb) then
             begin
               src_bb := e^.target;
@@ -1638,7 +1638,7 @@ begin
         add_exit_active_conflicts(e^.target, bb, addr(conf2), addr(conf));
         a2 := can_steal_bundle_from_bb(e^.target, 1, addr(conf2), 0, false);
         if a2 <> nil then
-          if (src_bb = nil) or (src_bb^.f.depth < e^.target^.f.depth) then
+          if (src_bb = nil) or else (src_bb^.f.depth < e^.target^.f.depth) then
             if instr_can_be_moved_along_all_edges(a2, e^.target, bb) then
             begin
               src_bb := e^.target;
@@ -1669,7 +1669,7 @@ begin
       d4 := count;
       d0i := copy_instr_to_new_bb(steal, e^.source, ins, false);
       if (ins^.opc = ord(opc$ipccnop))
-         or (instruction_attributes[ins^.opc].class in post_fp_ops) then
+         or else (instruction_attributes[ins^.opc].class in post_fp_ops) then
         d0i^.h.grouped := true;
       s := e^.source;
       s^.live_out^[0] := s^.live_out^[0] + conf.writes[0];
@@ -1683,8 +1683,8 @@ begin
       if sets_cc then begin
         e^.source^.live_out^[3] := e^.source^.live_out^[3] + [0];
         src_bb^.live_in^[3] := src_bb^.live_in^[3] + [0];
-        if (d4 <> 0) and (t <> nil) then
-          if (t^.opc = ord(opc$ipccnop)) and not t^.h.grouped then begin
+        if (d4 <> 0) and then (t <> nil) then
+          if (t^.opc = ord(opc$ipccnop)) and then not t^.h.grouped then begin
             p := get_prev_needed_inst(ins^.prev);
             t2 := ins;
             if p^.h.grouped then
@@ -1790,14 +1790,14 @@ begin
     kk := 0;
     if trap^.opnds[2].h.kind in [operand$ip_reg..
                                  operand$fp_reg_pair_physical] then
-      if trap^.opnds[2].h.write or trap^.opnds[2].h.modify then begin
+      if trap^.opnds[2].h.write or else trap^.opnds[2].h.modify then begin
         kind := trap^.opnds[2].h.kind;
         trap^.opnds[2].h.kind := operand$none;
         if kind in [operand$fp_reg_pair, operand$fp_reg_pair_physical,
                     operand$fp_reg_pair_like] then
           for k := 3 to trap^.h.nopnds do
             if trap^.opnds[k].h.kind = kind then
-              if trap^.opnds[k].h.write or trap^.opnds[k].h.modify then
+              if trap^.opnds[k].h.write or else trap^.opnds[k].h.modify then
               begin
                 kk := k;
                 trap^.opnds[k].h.kind := operand$none;
@@ -1882,7 +1882,7 @@ begin
     trace_block_entry(bb);
     i := get_needed_inst(bb^.first);
     while i <> nil do begin
-      if (i^.opc <> ord(opc$ipccnop)) or i^.h.grouped then begin
+      if (i^.opc <> ord(opc$ipccnop)) or else i^.h.grouped then begin
         b := i;
         discard(pass_bundle(b, last, 0, addr(conf)));
         i := b;
@@ -1971,8 +1971,8 @@ begin
             if not i^.h.grouped then
               if i^.opc = ord(opc$move) then
                 if i^.opnds[1].h.kind = operand$immediate then
-                  if (i^.opnds[1].value = -1) or (i^.opnds[1].value = 1)
-                     or (i^.opnds[1].value = 0) then begin
+                  if (i^.opnds[1].value = -1) or else (i^.opnds[1].value = 1)
+                     or else (i^.opnds[1].value = 0) then begin
                     value := i^.opnds[1].value;
                     instr := i;
                     i := get_needed_inst(i^.next);
@@ -2053,7 +2053,7 @@ begin
         a2 := ins;
   new := insert_instruction(opc, bb, a2, false);
   if (a2^.opc = ord(opc$ipccnop))
-     or (instruction_attributes[a2^.opc].class in post_fp_ops) then
+     or else (instruction_attributes[a2^.opc].class in post_fp_ops) then
     new^.h.grouped := true;
   find_ip_slot_and_insert_instr := new;
 end;
@@ -2192,7 +2192,7 @@ begin
     else
       join := nil;
     rev := (instruction_attributes[br^.opc].b15 & 8) <> 0;
-    if not ((ahead > 0) or ((val2 = 1) and (rev = sense))) then begin
+    if not ((ahead > 0) or else ((val2 = 1) and then (rev = sense))) then begin
       if join = nil then
         goto 5;
       if can_steal_bundle_from_bb(join, 0, addr(conf), 2, true) = nil then
@@ -2321,8 +2321,8 @@ begin
       nxt := cur;
       discard(pass_bundle(nxt, last, 2, addr(curconf)));
       if (instruction_attributes[cur^.opc].class = class$load)
-         and (nxt <> nil) and not cur^.h.grouped
-         and (cur^.opnds[1].h.kind in [operand$none, operand$ip_reg_like..
+         and then (nxt <> nil) and then not cur^.h.grouped
+         and then (cur^.opnds[1].h.kind in [operand$none, operand$ip_reg_like..
                   operand$fp_reg_pair_like, operand$flow_graph_edge..
                   operand$immediate, operand$exception_information]) then
       begin
@@ -2366,12 +2366,12 @@ begin
           curconf.reads[3] := curconf.reads[3] + [2];
         t := nxt;
         discard(pass_bundle(t, last, 2, addr(nextconf)));
-        if (nxt^.opc <> ord(opc$ipccnop)) or nxt^.h.grouped then
+        if (nxt^.opc <> ord(opc$ipccnop)) or else nxt^.h.grouped then
           nextconf.reads[3] := nextconf.reads[3] - [0];
         if (curconf.writes[3] * nextconf.reads[3] = [])
-           and (curconf.writes[2] * nextconf.reads[2] = [])
-           and (nextconf.reads[0] * curconf.writes[0] = [])
-           and (curconf.writes[1] * nextconf.reads[1] = []) then
+           and then (curconf.writes[2] * nextconf.reads[2] = [])
+           and then (nextconf.reads[0] * curconf.writes[0] = [])
+           and then (curconf.writes[1] * nextconf.reads[1] = []) then
           goto 1;
         t := prevb;
         discard(pass_bundle(t, last, 2, addr(prevconf)));
@@ -2424,7 +2424,7 @@ begin
         cur^.next := prevb;
         prevb^.prev := cur;
       end
-      else if (cur^.opc = ord(opc$ipccnop)) and not cur^.h.grouped then begin
+      else if (cur^.opc = ord(opc$ipccnop)) and then not cur^.h.grouped then begin
         a2 := nil;
         if nxt <> nil then
           if not (instruction_attributes[nxt^.opc].class in post_transfers)
@@ -2432,7 +2432,7 @@ begin
             t := nxt;
             discard(pass_bundle(t, last, 2, addr(nextconf)));
             if (t = nil)
-               or (instruction_attributes[t^.opc].class <> class$branch) then
+               or else (instruction_attributes[t^.opc].class <> class$branch) then
               if not (0 in (nextconf.reads[3] + nextconf.writes[3])) then
                 a2 := nxt;
           end;
@@ -2750,7 +2750,7 @@ begin
               if e2^.next_succ = nil then begin
                 t1 := e1^.target;
                 t2 := e2^.target;
-                if (t1 <> bb) and (t2 <> bb) then begin
+                if (t1 <> bb) and then (t2 <> bb) then begin
                   if t1^.l70 = bb then
                     exitb := t2
                   else
@@ -2967,7 +2967,7 @@ begin
     first := i;
     i := first;
     next_bundle(i, last);
-    if (i = nil) and (last <> first) then begin
+    if (i = nil) and then (last <> first) then begin
       if odd(first^.h.modify) then
         bug_check('POST_$BRANCH_SHADOW_TRUE -- unconditional jump shadow is not .sf%$');
       shadow := get_needed_inst(first^.next);
@@ -3001,8 +3001,8 @@ begin
         d7 := d6;
         next_bundle(d6, last);
         if (d7^.opnds[1].h.kind = operand$flow_graph_edge)
-           and (d7^.opnds[1].ptr = e) then begin
-          if (d7^.h.modify <> 2) or at_backend_switches.sw10 then
+           and then (d7^.opnds[1].ptr = e) then begin
+          if (d7^.h.modify <> 2) or else at_backend_switches.sw10 then
             goto 3;
           if first^.opnds[1].h.kind = operand$flow_graph_edge then
             if fg_edge_ptr_t(first^.opnds[1].ptr)^.target = src^.next then
@@ -3251,14 +3251,14 @@ begin
         next_bundle(b, x);
         nx := b;
       end
-      else if odd(br^.h.modify) and (jlast <> jmp) then
+      else if odd(br^.h.modify) and then (jlast <> jmp) then
         goto 1;
       if nx <> nil then
         goto 1;
       trace_message('Bcc goes to next block, swapping it with JUMP');
       br^.opnds[1] := jmp^.opnds[1];
       br^.opc := xor(br^.opc, 1);
-      if odd(jmp^.h.modify) or odd(br^.h.modify) or (jlast <> jmp) then begin
+      if odd(jmp^.h.modify) or else odd(br^.h.modify) or else (jlast <> jmp) then begin
         m := br^.h.modify;
         br^.h.modify := (m div 2) + (m & 1) * 2;
       end;
@@ -3328,7 +3328,7 @@ begin
       next_bundle(b, x3);
       nx := b;
     end
-    else if odd(br^.h.modify) and (jlast <> jmp) then
+    else if odd(br^.h.modify) and then (jlast <> jmp) then
       goto 1;
     if nx <> nil then
       goto 1;
@@ -3655,7 +3655,7 @@ begin
                                   operand$case_jump_base] then
           loaded := loaded - [i^.opnds[k].h.num];
       if (instruction_attributes[i^.opc].class = class$load)
-         and (i^.opnds[3].h.kind in [operand$ip_reg, operand$ip_reg_physical,
+         and then (i^.opnds[3].h.kind in [operand$ip_reg, operand$ip_reg_physical,
                                      operand$ip_reg_like,
                                      operand$case_jump_base]) then begin
         saved := [i^.opnds[3].h.num];
@@ -3812,8 +3812,8 @@ begin
   res := bv_word_t(16#3FFFFFFF);
   i := bb^.last;
   while i <> nil do begin
-    if ((i^.prev <> nil) and i^.prev^.h.grouped)
-       or (instruction_attributes[i^.opc].class
+    if ((i^.prev <> nil) and then i^.prev^.h.grouped)
+       or else (instruction_attributes[i^.opc].class
            in [class$branch, class$fp_branch, class$jump, class$limit,
                class$pmove, class$return]) then
       i := get_prev_needed_inst(i^.prev)
@@ -3864,7 +3864,7 @@ begin
   while bb <> nil do begin
     trace_block_entry(bb);
     i := flush_labels(bb);
-    if (i <> nil) and (instruction_attributes[i^.opc].class = class$call)
+    if (i <> nil) and then (instruction_attributes[i^.opc].class = class$call)
     then begin
       regs := [];
       e := bb^.preds;
@@ -3910,18 +3910,18 @@ begin
         shadowed := i^.h.modify = 3;
       end
       else if (cls = class$store)
-              and (i^.opnds[1].h.kind in [operand$ip_reg,
+              and then (i^.opnds[1].h.kind in [operand$ip_reg,
                        operand$ip_reg_physical, operand$ip_reg_like,
                        operand$case_jump_base])
-              and not shadowed then begin
+              and then not shadowed then begin
         regs := [i^.opnds[1].h.num];
         shadowed := false;
       end
       else if (cls = class$load)
-              and (i^.opnds[3].h.kind in [operand$ip_reg,
+              and then (i^.opnds[3].h.kind in [operand$ip_reg,
                        operand$ip_reg_physical, operand$ip_reg_like,
                        operand$case_jump_base])
-              and not shadowed then begin
+              and then not shadowed then begin
         regs := [i^.opnds[3].h.num];
         shadowed := false;
       end

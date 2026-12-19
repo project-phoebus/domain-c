@@ -355,16 +355,16 @@ begin
         res := nil;
     end;
     if (q^.kind = 15)
-       and ((q^.opc = ord(opc$move)) or (q^.opc = ord(opc$copyd))
-            or (q^.opc = ord(opc$copys)))
-       and ((q^.requests & request$preference_move) <> 0)
-       and (p <> isc_user_routines_1cc[isc_user_routines_30c])
-       and (p^.kind in [1, 5, 8, 10, 11, 12, 15, 16])
+       and then ((q^.opc = ord(opc$move)) or else (q^.opc = ord(opc$copyd))
+            or else (q^.opc = ord(opc$copys)))
+       and then ((q^.requests & request$preference_move) <> 0)
+       and then (p <> isc_user_routines_1cc[isc_user_routines_30c])
+       and then (p^.kind in [1, 5, 8, 10, 11, 12, 15, 16])
        and (rshft(attr^.opnds[nres].b2 & 16#C0, 6) = 3)
-       and (res <> nil) then begin
+       and then (res <> nil) then begin
       dst := q^.op1;
       lr := isc_lr_ptr_t(res^.live_range);
-      if (res^.live_range = dst^.live_range) and not lr^.f10.isc_is_cse then begin
+      if (res^.live_range = dst^.live_range) and then not lr^.f10.isc_is_cse then begin
         n := 0;
         s := isc_solution_ptr_t(p^.linkage_reg);
         if s <> nil then
@@ -426,8 +426,8 @@ begin
           p^.next := q^.next;
           if isc_user_routines_18c[isc_user_routines_30c] = q then
             isc_user_routines_18c[isc_user_routines_30c] := p;
-          if isc_user_routines_354 or isc_user_routines_356
-             or at_backend_switches.sw14 then begin
+          if isc_user_routines_354 or else isc_user_routines_356
+             or else at_backend_switches.sw14 then begin
             writeln;
             writeln(tl_star_rule);
             write('ISC: end_statement: source line ');
@@ -989,7 +989,7 @@ begin
     write(requests_to_string(requests));
     writeln;
   end;
-  if (opc <> ord(opc$adj_move)) and (opc <> ord(opc$costly)) then begin
+  if (opc <> ord(opc$adj_move)) and then (opc <> ord(opc$costly)) then begin
     r := mrh_$alloc(isc_heap, 108);
     r^.kind := 15;
     r^.inh := inh;

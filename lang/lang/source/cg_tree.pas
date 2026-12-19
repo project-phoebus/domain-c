@@ -216,7 +216,7 @@ begin
   if n = nil then
     assert_is_a_tree := false
   else
-    assert_is_a_tree := (n^.kind = cmp_tree_node) or (n^.kind = gen_tree_node)
+    assert_is_a_tree := (n^.kind = cmp_tree_node) or else (n^.kind = gen_tree_node)
         or
         (n^.kind = tree_node);
 end;
@@ -230,7 +230,7 @@ function assert_is_f_math_op(
     n: il_$node_ptr_t;
     fn: cg_class_t): boolean; options(val_param); internal;
 begin
-  if assert_is_a_tree(n) and (cg_tree_ptr_t(n)^.op = f_math_top) then
+  if assert_is_a_tree(n) and then (cg_tree_ptr_t(n)^.op = f_math_top) then
     assert_is_f_math_op := cg_tree_ptr_t(n)^.desc.w6 = fn
   else
     assert_is_f_math_op := false;
@@ -302,21 +302,21 @@ var
 begin
   n := cg_tree_ptr_t(t);
   rtn := 176;
-  if (n^.desc.rlen = rlen_c16) or (n^.desc.rlen = rlen_c8) or
+  if (n^.desc.rlen = rlen_c16) or else (n^.desc.rlen = rlen_c8) or else
       assert_is_f_math_op(t, math_aimag) then
     rtn := 21
-  else if (n^.op = f_extend_top) and ((n^.desc.w6 = rlen_c16) or (n^.desc.w6 = rlen_c8)) then
+  else if (n^.op = f_extend_top) and then ((n^.desc.w6 = rlen_c16) or else (n^.desc.w6 = rlen_c8)) then
     rtn := 21
-  else if (n^.op = f_compare_top) and ((n^.desc.w6 = rlen_c16) or (n^.desc.w6 = rlen_c8)) then
+  else if (n^.op = f_compare_top) and then ((n^.desc.w6 = rlen_c16) or else (n^.desc.w6 = rlen_c8)) then
     rtn := 21
-  else if (cargs_$options.cpu * [2, 4, 8, 9, 10] = []) and
+  else if (cargs_$options.cpu * [2, 4, 8, 9, 10] = []) and then
       (n^.op in [f_add_top..f_expon_top, cc_c3expr_ptop..cc_logand_ptop, cc_lognot_ptop]) then
     rtn := 18
   else if 9 in cargs_$options.cpu then begin
     fn := n^.desc.w6;
     if n^.op = f_math_top then begin
-      if not ((fn = math_min) or (fn = math_max) or (fn = math_sqrt) or (fn = math_abs)) and
-          (fn in [math_abs..math_round]) and tree_math[fn].ok then begin
+      if not ((fn = math_min) or (fn = math_max) or (fn = math_sqrt) or (fn = math_abs)) and then
+          (fn in [math_abs..math_round]) and then tree_math[fn].ok then begin
         rtn := tree_math[fn].rtn;
         if n^.desc.rlen = rlen_r8 then
           if not ((fn = math_nint) or (fn = math_trunc)) then
@@ -332,8 +332,8 @@ begin
         else
           rtn := 144;
       end
-      else if ((n^.desc.flags & 16#4000) = 0) and (fn = rlen_long) and
-          ((n^.desc.rlen = rlen_r8) or (n^.desc.rlen = rlen_r4)) then
+      else if ((n^.desc.flags & 16#4000) = 0) and then (fn = rlen_long) and then
+          ((n^.desc.rlen = rlen_r8) or else (n^.desc.rlen = rlen_r4)) then
         rtn := 18
       else if n^.desc.rlen < rlen_long then
         rtn := 18;
@@ -359,22 +359,22 @@ begin
   end
   else begin
     fn := n^.desc.w6;
-    if ((n^.op = f_extend_top) and ((n^.desc.flags & 16#4000) = 0) and (fn = rlen_long)) or
-        (((fn = 7) or (fn = 6)) and
-         ((n^.desc.rlen = rlen_long) or (n^.desc.rlen = rlen_word))) then
+    if ((n^.op = f_extend_top) and then ((n^.desc.flags & 16#4000) = 0) and then (fn = rlen_long)) or else
+        (((fn = 7) or (fn = 6)) and then
+         ((n^.desc.rlen = rlen_long) or else (n^.desc.rlen = rlen_word))) then
       rtn := 18
-    else if (n^.op = f_extend_top) and (10 in cargs_$options.cpu) and
-        ((n^.desc.rlen = rlen_long) or (n^.desc.rlen = rlen_word)) then
+    else if (n^.op = f_extend_top) and then (10 in cargs_$options.cpu) and then
+        ((n^.desc.rlen = rlen_long) or else (n^.desc.rlen = rlen_word)) then
       rtn := 18
     else if n^.op = f_math_top then begin
       if 10 in cargs_$options.cpu then
         rtn := 18
-      else if (1 in cargs_$options.cpu) and (fn <> math_abs) then
+      else if (1 in cargs_$options.cpu) and then (fn <> math_abs) then
         rtn := 18
-      else if (8 in cargs_$options.cpu) and
+      else if (8 in cargs_$options.cpu) and then
           not ((fn = math_min) or (fn = math_max) or (fn = math_sqrt) or (fn = math_abs)) then
         rtn := 18
-      else if (2 in cargs_$options.cpu) and
+      else if (2 in cargs_$options.cpu) and then
           not (fn in [math_abs..math_log, math_exp, math_atan, math_sqrt, math_trunc,
                       math_max, math_min]) then
         rtn := 18
@@ -404,19 +404,19 @@ var
   rtn: integer;
 begin
   r := false;
-  if ((n^.kind = gen_tree_node) or (n^.kind = tree_node)) and
-      ((cg_tree_ptr_t(n)^.op = f_add_top) or (cg_tree_ptr_t(n)^.op = f_sub_top) or
-       (cg_tree_ptr_t(n)^.op = f_div_top) or (cg_tree_ptr_t(n)^.op = f_mul_top)) then
+  if ((n^.kind = gen_tree_node) or else (n^.kind = tree_node)) and then
+      ((cg_tree_ptr_t(n)^.op = f_add_top) or else (cg_tree_ptr_t(n)^.op = f_sub_top) or else
+       (cg_tree_ptr_t(n)^.op = f_div_top) or else (cg_tree_ptr_t(n)^.op = f_mul_top)) then
     if cargs_$options.cpu * [2, 4, 8, 9, 10] <> [] then
-      if (cg_tree_ptr_t(n)^.desc.rlen = rlen_r8) or
+      if (cg_tree_ptr_t(n)^.desc.rlen = rlen_r8) or else
           (cg_tree_ptr_t(n)^.desc.rlen = rlen_r4) then begin
         lib := r;
         r := true;
         if cargs_$options.cpu * [8, 9] = [] then begin
           for i := cg_tree_ptr_t(n)^.count downto 1 do begin
             m := cg_tree_ptr_t(n)^.opnd[i];
-            if (m^.kind = gen_tree_node) or (m^.kind = tree_node) then
-              if (cg_tree_ptr_t(m)^.desc.rlen = rlen_r8) or
+            if (m^.kind = gen_tree_node) or else (m^.kind = tree_node) then
+              if (cg_tree_ptr_t(m)^.desc.rlen = rlen_r8) or else
                   (cg_tree_ptr_t(m)^.desc.rlen = rlen_r4) then
                 if cg_tree_$needs_lib_support(m, rtn) then
                   if rtn = 18 then begin
@@ -428,7 +428,7 @@ begin
             r := false;
         end;
       end;
-  if r and (cg_fp_count <> 0) then
+  if r and then (cg_fp_count <> 0) then
     purge_fp;
   cg_tree_$prefers_inline_float := r;
 end;
@@ -490,7 +490,7 @@ var
 begin
   if not (4 in cargs_$options.cpu) then
     bug_check('cg_tree_$adjust_before_round needs m881_hw support!%.');
-  if (n^.kind = dpreal_ob) or (n^.kind = real_ob) then begin
+  if (n^.kind = dpreal_ob) or else (n^.kind = real_ob) then begin
     d := n^.real_value;
     if d >= 0.0 then
       d := d + 0.5
@@ -559,7 +559,7 @@ begin
     two := true
   else
     two := false;
-  if (t^.op = f_expon_top) or (t^.op = f_extend_top) then
+  if (t^.op = f_expon_top) or else (t^.op = f_extend_top) then
     sz1 := t^.desc.w6
   else if assert_is_f_math_op(n, math_nint) then
     sz1 := t^.desc.w8
@@ -573,7 +573,7 @@ begin
   home := chk_assign(n, t^.desc.rlen);
   r2 := cg_null_ads;
   if two then begin
-    if (rtn = 133) or (rtn = 131) then
+    if (rtn = 133) or else (rtn = 131) then
       reg := 0
     else
       reg := 17;
@@ -592,9 +592,9 @@ begin
   else
     address(t^.opnd[1], sz1, a);
   if two then
-    if (rtn = 133) or (rtn = 131) then
+    if (rtn = 133) or else (rtn = 131) then
       unlock(r2);
-  if (a.f1 = 13) and (a.f2 = 16) then begin
+  if (a.f1 = 13) and then (a.f2 = 16) then begin
     address(rlcontk(0.0), 6, z);
     emit(47, 6, a, z, 6);
     release(z);
@@ -605,7 +605,7 @@ begin
   end;
   unlock(a);
   gen_call(nil, std_lib_rtns[rtn]);
-  if assert_is_f_math_op(n, math_nint) and (t^.desc.rlen <= rlen_long) then begin
+  if assert_is_f_math_op(n, math_nint) and then (t^.desc.rlen <= rlen_long) then begin
     kill_register(0);
     address_reg(16, a);
     address_reg(0, r2);
@@ -697,10 +697,10 @@ begin
   if n^.kind in [blogical_ob..char_ob, char16_ob, binteger_ob] then begin
     v := n^.xl[2];
     if signed then begin
-      if (v < -32768) or (v > 32767) then
+      if (v < -32768) or else (v > 32767) then
         n := smcontk(sinteger_ob, dfetch(v, 2, true));
     end
-    else if (v < 0) or (v > 65535) then
+    else if (v < 0) or else (v > 65535) then
       n := smcontk(usinteger_ob, dfetch(v, 2, false));
     if load then
       load_operand(n, 4, a)
@@ -846,7 +846,7 @@ var
           exit;
         end;
       if hb <> 0 then
-        if ((lshft(1, hb - 1) & c) <> 0) and (hb <= 30) and
+        if ((lshft(1, hb - 1) & c) <> 0) and then (hb <= 30) and then
             consecutivebits(c, hb) then begin
           rest := lshft(1, hb + 1) - c;
           if c = rest then begin
@@ -951,14 +951,14 @@ var
         n^.desc.rlen := save;
       end;
       cg_addr_regs[acc.f2].size := n^.desc.rlen;
-      if (sp = 1) and (stack[1].op = 0) and (stack[0].op = 1) then begin
+      if (sp = 1) and then (stack[1].op = 0) and then (stack[0].op = 1) then begin
         inquire(n^.opnd[1], n^.desc.rlen, t);
         if t.f1 <> 0 then
           same := true
         else
           get_temp_register(n^.opnd[1], n^.desc.rlen, t);
       end
-      else if (sp = 0) and (stack[0].op = 1) then
+      else if (sp = 0) and then (stack[0].op = 1) then
         t := cg_null_ads
       else
         get_temp_register(n^.opnd[1], n^.desc.rlen, t);
@@ -970,14 +970,14 @@ var
         0:
           if i = sp then begin
             if gen then begin
-              if (t.f2 <> 31) and not same then begin
+              if (t.f2 <> 31) and then not same then begin
                 emit(0, n^.desc.rlen, t, acc, 0);
                 kill_register(t.f2);
               end;
             end
             else
               cost := cost + 3;
-            if (i = 1) and stack[i].flag and (stack[i - 1].op = 1) then begin
+            if (i = 1) and then stack[i].flag and then (stack[i - 1].op = 1) then begin
               i := i - 1;
               doshft(acc, stack[i].val, n^.desc.rlen);
               if gen then
@@ -1004,7 +1004,7 @@ var
           if i = sp then begin
             if gen then begin
               same := false;
-              if (sp >= 1) and (stack[sp].op = 1) and
+              if (sp >= 1) and then (stack[sp].op = 1) and then
                   (stack[sp - 1].op = 1) then
                 same := true
               else if sp = 0 then
@@ -1091,7 +1091,7 @@ end;
 
 function cg_tree_$is_decomposable_const_mul;
 begin
-  if assert_is_a_tree(n) and (cg_tree_ptr_t(n)^.op = mul_top) then
+  if assert_is_a_tree(n) and then (cg_tree_ptr_t(n)^.op = mul_top) then
     cg_tree_$is_decomposable_const_mul := do_const_mul(cg_tree_ptr_t(n), 1)
   else
     cg_tree_$is_decomposable_const_mul := false;
@@ -1194,7 +1194,7 @@ var
       e := n^.opnd[1];
       if e^.kind = integer_ob then begin
         v := e^.xl[2];
-        if (v = 31) or (v = 15) or (v = 7) then begin
+        if (v = 31) or else (v = 15) or else (v = 7) then begin
           sz := rshft(e^.xl[2] + 1, 3);
           opr := cg_zero_ads;
           inst := 18;
@@ -1233,10 +1233,10 @@ var
           range := true;
         end;
       end;
-      if (bits <= 8) and (inst <> 13) then
+      if (bits <= 8) and then (inst <> 13) then
         address(n^.opnd[2], il_$node_ptr_t(n)^.xw[11], ops)
-      else if (inst = 18) and (peek(n^.opnd[2], il_$node_ptr_t(n)^.xw[11]) = 31) and
-          (not (phase_devrd in getphase(n^.opnd[2])) or (sz = n^.desc.size)) then begin
+      else if (inst = 18) and then (peek(n^.opnd[2], il_$node_ptr_t(n)^.xw[11]) = 31) and then
+          (not (phase_devrd in getphase(n^.opnd[2])) or else (sz = n^.desc.size)) then begin
         address(n^.opnd[2], sz, ops);
         if ops.f1 <> 1 then
           ops.y := ops.y + (n^.desc.size - sz);
@@ -1245,7 +1245,7 @@ var
         load_operand(n^.opnd[2], il_$node_ptr_t(n)^.xw[11], ops);
       release(opr);
       release(ops);
-      if (ops.f1 = 1) and (ops.f2 > 7) then begin
+      if (ops.f1 = 1) and then (ops.f2 > 7) then begin
         load_operand(n^.opnd[2], sz, ops);
         release(ops);
       end;
@@ -1273,7 +1273,7 @@ var
           address(smcontk(integer_ob, r mod 32), 0, ops);
           s.y := s.y + (r div 32) * 4;
           if (n^.desc.flags & 16#400) <> 0 then
-            if (v < 0) or (bits < v) then begin
+            if (v < 0) or else (bits < v) then begin
               address(templabel, 0, opt);
               emit(21, 5, opt, cg_null_ads, 0);
               range := true;
@@ -1431,7 +1431,7 @@ var
         release(m2);
       end;
       if (n^.opnd[1]^.kind in [blogical_ob..char_ob, char16_ob, binteger_ob])
-          and
+          and then
           (n^.opnd[1]^.xl[2] = 0) then
         setresult(m.f2, il_$node_ptr_t(n), n^.desc.rlen)
       else begin
@@ -1493,12 +1493,12 @@ var
     address(n^.opnd[1], 0, opr);
     get_register(il_$node_ptr_t(n), n^.desc.rlen, ops);
     if cnst then
-      if (off >= 8) and (off + n^.desc.w8 <= 16) then begin
+      if (off >= 8) and then (off + n^.desc.w8 <= 16) then begin
         off := off - 8;
         opr.y := opr.y + 1;
       end;
-    if cnst and (off = 0) and (n^.desc.w8 = 8) then begin
-      if ((n^.desc.flags & 16#4000) = 0) and (n^.desc.rlen > rlen_byte) then begin
+    if cnst and then (off = 0) and then (n^.desc.w8 = 8) then begin
+      if ((n^.desc.flags & 16#4000) = 0) and then (n^.desc.rlen > rlen_byte) then begin
         anyconst(0, n^.desc.rlen, c);
         emit(0, n^.desc.rlen, ops, c, 0);
         unlock(c);
@@ -1507,9 +1507,9 @@ var
       if (n^.desc.flags & 16#4000) <> 0 then
         s_extend(ops, 1, n^.desc.rlen);
     end
-    else if (3 in cargs_$options.cpu) and
-        (not (opr.f1 in [1, 3, 8, 9]) or
-         ((opr.f1 = 1) and (opr.f2 in [0..7]))) then begin
+    else if (3 in cargs_$options.cpu) and then
+        (not (opr.f1 in [1, 3, 8, 9]) or else
+         ((opr.f1 = 1) and then (opr.f2 in [0..7]))) then begin
       opr.x := integer32(n);
       if cnst then begin
         if off + n^.desc.w8 > 16 then
@@ -1546,8 +1546,8 @@ var
       rs := sz;
       if n^.desc.rlen > sz then
         rs := n^.desc.rlen;
-      if cnst and ((n^.desc.flags & 16#4000) = 0) then begin
-        if (off <> 0) or (rs <> sz) then begin
+      if cnst and then ((n^.desc.flags & 16#4000) = 0) then begin
+        if (off <> 0) or else (rs <> sz) then begin
           anyconst(genmask(off, hi, bits), rs, opt);
           emit(0, rs, ops, opt, 0);
           unlock(opt);
@@ -1646,8 +1646,8 @@ var
     unit := 2;
     if odd(cnt) then
       unit := 1
-    else if (n^.op = agg_compare_top) and ((n^.desc.flags & 16#400) <> 0) then
-      if unaligned(n^.opnd[1]) or unaligned(n^.opnd[2]) then
+    else if (n^.op = agg_compare_top) and then ((n^.desc.flags & 16#400) <> 0) then
+      if unaligned(n^.opnd[1]) or else unaligned(n^.opnd[2]) then
         unit := 1;
     if unit = 2 then begin
       cnt := rshft(cnt, 1);
@@ -1665,7 +1665,7 @@ var
     if cnt = 0 then begin
       if (n^.opnd[2]^.kind in [blogical_ob..char_ob, char_string_ob, char16_ob,
                                set_con_ob, binteger_ob, namelist_constant_ob])
-                               and
+                               and then
           not (n^.opnd[1]^.kind in [blogical_ob..char_ob, char_string_ob,
                                     char16_ob, set_con_ob, binteger_ob,
                                     namelist_constant_ob]) then
@@ -1683,7 +1683,7 @@ var
         address(n^.opnd[2], unit, ops)
       else
         agg_opr(n^.opnd[2], ops);
-      if (ops.f1 = 1) and (opr.f1 <> 1) then begin
+      if (ops.f1 = 1) and then (opr.f1 <> 1) then begin
         t := opr;
         opr := ops;
         ops := t;
@@ -1843,13 +1843,13 @@ var
   begin
     if cg_fp_count <> 0 then
       purge_fp;
-    if (n^.opnd[2]^.kind in [blogical_ob..char_ob, char16_ob, binteger_ob]) and
+    if (n^.opnd[2]^.kind in [blogical_ob..char_ob, char16_ob, binteger_ob]) and then
         (7 in cargs_$options.opt_on) then
       if do_const_mul(n, 0) then
         return;
     d := n^.desc;
     m := mdmcase(n^.desc.w6, n^.desc.w8, n^.desc.rlen);
-    if (m = 3) or (m = 4) then begin
+    if (m = 3) or else (m = 4) then begin
       n^.desc.w6 := n^.desc.w8;
       n^.desc.w8 := d.w6;
       t := n^.opnd[1];
@@ -1916,13 +1916,13 @@ var
       otherwise ;
     end;
     if 1 in cargs_$options.cpu then begin
-      if ((n^.desc.flags & 16#4000) = 0) or (k = 1) then
+      if ((n^.desc.flags & 16#4000) = 0) or else (k = 1) then
         gen_call(il_$node_ptr_t(n), std_lib_rtns[k])
       else begin
         p := peb_ads;
         opr.f1 := 0;
         if not check_use(cg_fp_in_peb, n^.opnd[1]) then
-          if check_use(cg_fp_in_peb, n^.opnd[2]) and
+          if check_use(cg_fp_in_peb, n^.opnd[2]) and then
               not ((k = 2) or (k = 0)) then begin
             t := n^.opnd[1];
             n^.opnd[1] := n^.opnd[2];
@@ -1938,7 +1938,7 @@ var
           end;
         opr.x := integer32(n^.opnd[1]);
         release(opr);
-        if (k = 3) or (k = 1) then
+        if (k = 3) or else (k = 1) then
           address(n^.opnd[2], 4, ops)
         else
           movewlx(n^.opnd[2], ops, (n^.desc.flags & 16#4000) <> 0, false);
@@ -1975,10 +1975,10 @@ var
         end;
         emit(op, 4, opr, ops, 0);
       end
-      else if (k = 0) or (k = 2) then begin
+      else if (k = 0) or else (k = 2) then begin
         movewlx(n^.opnd[2], opr, (n^.desc.flags & 16#4000) <> 0, true);
         setresult(opr.f2, il_$node_ptr_t(n), 4);
-        if (2 in cargs_$options.cpu) and ((n^.desc.flags & 16#4000) = 0) then
+        if (2 in cargs_$options.cpu) and then ((n^.desc.flags & 16#4000) = 0) then
           load_operand(n^.opnd[1], 4, ops)
         else
           address(n^.opnd[1], 4, ops);
@@ -2134,12 +2134,12 @@ var
       end;
     end
     else if how = 0 then begin
-      if (1 in cargs_$options.cpu) and ((rtn = 5) or (rtn = 4)) then begin
+      if (1 in cargs_$options.cpu) and then ((rtn = 5) or else (rtn = 4)) then begin
         opt := peb_ads;
         opr.f1 := 0;
         if check_use(cg_fp_in_peb, n^.opnd[1]) then
           pop := 151
-        else if check_use(cg_fp_in_peb, n^.opnd[2]) and (rtn <> 4) then begin
+        else if check_use(cg_fp_in_peb, n^.opnd[2]) and then (rtn <> 4) then begin
           pop := 152;
           t := n^.opnd[1];
           n^.opnd[1] := n^.opnd[2];
@@ -2180,7 +2180,7 @@ var
     end
     else begin
       setobjcache(n^.opnd[1], getobjcache(il_$node_ptr_t(n)));
-      if (n^.desc.w6 > rlen_word) or (lsize = 2) or (w26 = 0) then begin
+      if (n^.desc.w6 > rlen_word) or else (lsize = 2) or else (w26 = 0) then begin
         sz := n^.desc.rlen;
         n^.desc.rlen := n^.desc.w6;
         load_result(il_$node_ptr_t(n), -1, opr);
@@ -2190,7 +2190,7 @@ var
         movewlx(n^.opnd[1], opr, true, true)
       else
         movewlx(n^.opnd[1], opr, false, true);
-      if (n^.desc.w8 > rlen_word) or (rsize = 2) or (w34 = 0) then
+      if (n^.desc.w8 > rlen_word) or else (rsize = 2) or else (w34 = 0) then
         address(n^.opnd[2], n^.desc.w8, c)
       else if w34 = 3 then
         movewlx(n^.opnd[2], c, true, true)
@@ -2203,8 +2203,8 @@ var
           bug_check('Inconsistent computation of long_m020_mod%.');
         if m020 then begin
           r := peek(n^.opnd[2], n^.desc.w8);
-          if (n^.desc.w6 = rlen_long) and (n^.desc.w8 = rlen_long) and (r in [0..7]) and
-              (not cg_addr_cache[r].live or (cg_addr_cache[r].obj = nil)) and
+          if (n^.desc.w6 = rlen_long) and then (n^.desc.w8 = rlen_long) and then (r in [0..7]) and then
+              (not cg_addr_cache[r].live or else (cg_addr_cache[r].obj = nil)) and then
               not b58 then begin
             cg_addr_locks[r] := cg_addr_locks[r] + 1;
             address_reg(r, rem);
@@ -2228,7 +2228,7 @@ var
         res := opr.f2;
       end;
       extend_div_proc_result(n, ext, opr);
-      if cargs_$options.b27c_1 and (n^.op = mod_top) and b58 then begin
+      if cargs_$options.b27c_1 and then (n^.op = mod_top) and then b58 then begin
         address_reg(res, a);
         emit(18, n^.desc.rlen, a, cg_zero_ads, 0);
         address(templabel, 0, lab2);
@@ -2308,7 +2308,7 @@ var
       unlock(d)
     else
       release(d);
-    if (size > 4) and (src <> nil) then
+    if (size > 4) and then (src <> nil) then
       unlock(s)
     else
       release(s);
@@ -2357,19 +2357,19 @@ var
     set1 := n^.opnd[1];
     if not get_childs_agg_temp(il_$node_ptr_t(n)) then begin
       if (set1^.kind in [blogical_ob..char_ob, char16_ob, binteger_ob])
-          or (set1^.kind = set_con_ob) then
+          or else (set1^.kind = set_con_ob) then
         if set_is_nil(set1) then
           set1 := nil;
       copy_set_aggregate(set1, n^.opnd[1], n^.desc.size);
     end;
-    if (n^.opnd[3]^.kind in [blogical_ob..char_ob, char16_ob, binteger_ob]) and
+    if (n^.opnd[3]^.kind in [blogical_ob..char_ob, char16_ob, binteger_ob]) and then
         (n^.opnd[2]^.kind in [blogical_ob..char_ob, char16_ob,
                               binteger_ob]) then begin
       hi := n^.opnd[3]^.xl[2];
       if hi > bits then
         hi := bits;
       len := hi - n^.opnd[2]^.xl[2];
-      if (len < 0) or (n^.opnd[2]^.xl[2] > bits) or
+      if (len < 0) or else (n^.opnd[2]^.xl[2] > bits) or else
           (n^.opnd[2]^.xl[2] < 0) then
         return;
       anyconst(hi, w, k);
@@ -2479,7 +2479,7 @@ var
     set1 := n^.opnd[1];
     if not get_childs_agg_temp(il_$node_ptr_t(n)) then begin
       if (set1^.kind in [blogical_ob..char_ob, char16_ob, binteger_ob])
-          or (set1^.kind = set_con_ob) then
+          or else (set1^.kind = set_con_ob) then
         if set_is_nil(set1) then
           set1 := nil;
       copy_set_aggregate(set1, n^.opnd[1], n^.desc.size);
@@ -2487,7 +2487,7 @@ var
     if n^.opnd[2]^.kind in [blogical_ob..char_ob, char16_ob,
                             binteger_ob] then begin
       bits := bits - n^.opnd[2]^.xl[2];
-      if ((n^.desc.flags & 16#400) = 0) or (bits >= 0) then begin
+      if ((n^.desc.flags & 16#400) = 0) or else (bits >= 0) then begin
         bits := rshft(bits, 3);
         anyconst(n^.opnd[2]^.xl[2], w, v);
         address(n^.opnd[1], 5, s);
@@ -2634,14 +2634,14 @@ var
     l := n^.opnd[1];
     if r^.kind in [blogical_ob..real_ob, char16_ob, binteger_ob] then begin
       if (l^.kind in [blogical_ob..real_ob, char16_ob, reloc_absolute_addr_con,
-                      binteger_ob]) or (l^.kind = char32_string_ob) or
+                      binteger_ob]) or else (l^.kind = char32_string_ob) or else
           (l^.kind = char_string_ob) then
         load_operand(n^.opnd[1], size, opr)
       else begin
-        if (size = rlen_addr) and (peek(l, rlen_addr) = 31) and
+        if (size = rlen_addr) and then (peek(l, rlen_addr) = 31) and then
             (peek(n^.opnd[1], rlen_long) <> 31) then
           size := rlen_long
-        else if (size = rlen_long) and (peek(n^.opnd[1], rlen_long) = 31) and
+        else if (size = rlen_long) and then (peek(n^.opnd[1], rlen_long) = 31) and then
             (peek(n^.opnd[1], rlen_addr) <> 31) then
           size := rlen_addr;
         address(n^.opnd[1], size, opr);
@@ -2654,8 +2654,8 @@ var
       n^.desc.w8 := swap_cc[n^.desc.w8];
       if n^.opnd[1]^.kind = reloc_absolute_addr_con then
         load_operand(n^.opnd[1], size, opr)
-      else if zero_check(n^.opnd[2]) and (size = rlen_addr) and
-          (peek(n^.opnd[1], rlen_addr) = 31) and (peek(n^.opnd[1], rlen_long) <> 31) then
+      else if zero_check(n^.opnd[2]) and then (size = rlen_addr) and then
+          (peek(n^.opnd[1], rlen_addr) = 31) and then (peek(n^.opnd[1], rlen_long) <> 31) then
         address(n^.opnd[1], rlen_long, opr)
       else
         address(n^.opnd[1], size, opr);
@@ -2663,22 +2663,22 @@ var
     else begin
       inquire(l, size, opr);
       if opr.f1 = 0 then begin
-        if (size = rlen_long) and (peek(n^.opnd[1], rlen_addr) <> 31) then begin
+        if (size = rlen_long) and then (peek(n^.opnd[1], rlen_addr) <> 31) then begin
           size := rlen_addr;
           inquire(n^.opnd[1], size, opr);
         end
-        else if (size = rlen_addr) and (peek(n^.opnd[1], rlen_long) <> 31) then begin
+        else if (size = rlen_addr) and then (peek(n^.opnd[1], rlen_long) <> 31) then begin
           size := rlen_long;
           inquire(n^.opnd[1], size, opr);
         end
         else begin
           inquire(n^.opnd[2], size, opr);
           if opr.f1 = 0 then
-            if (size = rlen_long) and (peek(n^.opnd[2], rlen_addr) <> 31) then begin
+            if (size = rlen_long) and then (peek(n^.opnd[2], rlen_addr) <> 31) then begin
               size := rlen_addr;
               inquire(n^.opnd[2], size, opr);
             end
-            else if (size = rlen_addr) and (peek(n^.opnd[2], rlen_long) <> 31) then begin
+            else if (size = rlen_addr) and then (peek(n^.opnd[2], rlen_long) <> 31) then begin
               size := rlen_long;
               inquire(n^.opnd[2], size, opr);
             end;
@@ -2693,19 +2693,19 @@ var
         end;
       end;
     end;
-    if zero_check(n^.opnd[2]) and not ((opr.f1 = 1) and (opr.f2 >= 8)) then
+    if zero_check(n^.opnd[2]) and then not ((opr.f1 = 1) and then (opr.f2 >= 8)) then
       address(n^.opnd[2], 0, ops)
     else if peek(n^.opnd[2], size) = 31 then begin
-      if (size = rlen_long) and (peek(n^.opnd[2], rlen_addr) <> 31) then
+      if (size = rlen_long) and then (peek(n^.opnd[2], rlen_addr) <> 31) then
         address(n^.opnd[2], rlen_addr, ops)
-      else if (size = rlen_addr) and (peek(n^.opnd[2], rlen_long) <> 31) then
+      else if (size = rlen_addr) and then (peek(n^.opnd[2], rlen_long) <> 31) then
         address(n^.opnd[2], rlen_long, ops)
       else
         address(n^.opnd[2], size, ops);
     end
     else
       address(n^.opnd[2], size, ops);
-    if (opr.f1 <> 1) and (ops.f1 = 1) then begin
+    if (opr.f1 <> 1) and then (ops.f1 = 1) then begin
       opt := ops;
       ops := opr;
       opr := opt;
@@ -2714,9 +2714,9 @@ var
     release(opr);
     release(ops);
     r := il_$node_ptr_t(ops.x);
-    if (opr.f1 = 1) and (opr.f2 >= 8) and (ops.f1 = 3) and
+    if (opr.f1 = 1) and then (opr.f2 >= 8) and then (ops.f1 = 3) and then
         (r^.kind in [blogical_ob..char_ob, char16_ob, binteger_ob])
-            and (r^.xl[2] <= 32767) and
+            and then (r^.xl[2] <= 32767) and then
         (r^.xl[2] >= -32768) then begin
       anyconst(r^.xl[2], 2, c);
       emit(18, 2, opr, c, 0);
@@ -2751,9 +2751,9 @@ var
   var
     m: codegen_$uads_t;
   begin
-    if (n^.kind <> dpreal_ob) and (n^.kind <> real_ob)
-        and (a.f1 = 13) then begin
-      if (n^.kind = fortran_symbol) or (n^.kind = var_name) then
+    if (n^.kind <> dpreal_ob) and then (n^.kind <> real_ob)
+        and then (a.f1 = 13) then begin
+      if (n^.kind = fortran_symbol) or else (n^.kind = var_name) then
         address(n, 0, m)
       else begin
         if t^.kind <> alloc_temp then
@@ -2810,8 +2810,8 @@ var
 
     procedure switch;
     begin
-      if (8 in cargs_$options.cpu) and ((n^.desc.w6 = cond_eq) or
-          (n^.desc.w6 = cond_gt) or (n^.desc.w6 = cond_lt)) then
+      if (8 in cargs_$options.cpu) and then ((n^.desc.w6 = cond_eq) or else
+          (n^.desc.w6 = cond_gt) or else (n^.desc.w6 = cond_lt)) then
         swapped := not swapped
       else begin
         tmp := n^.opnd[1];
@@ -2830,12 +2830,12 @@ var
     if not ((n^.opnd[2]^.kind = dpcomplex_ob)
             or (n^.opnd[2]^.kind = complex_ob) or
         (n^.opnd[2]^.kind = dpreal_ob) or (n^.opnd[2]^.kind = real_ob)) then
-      if (n^.opnd[1]^.kind = real_ob) or (n^.opnd[1]^.kind = dpreal_ob) or
+      if (n^.opnd[1]^.kind = real_ob) or else (n^.opnd[1]^.kind = dpreal_ob) or else
           (n^.opnd[1]^.kind = dpcomplex_ob)
-              or (n^.opnd[1]^.kind = complex_ob) then
+              or else (n^.opnd[1]^.kind = complex_ob) then
         switch;
-    if (cargs_$options.cpu * [2, 4, 8, 9, 10] <> []) and
-        ((n^.desc.w6 = rlen_r8) or (n^.desc.w6 = rlen_r4)) then begin
+    if (cargs_$options.cpu * [2, 4, 8, 9, 10] <> []) and then
+        ((n^.desc.w6 = rlen_r8) or else (n^.desc.w6 = rlen_r4)) then begin
       if cg_fp_count <> 0 then
         purge_fp;
       loaded := false;
@@ -2850,8 +2850,8 @@ var
         loaded := true;
         address(n^.opnd[2], n^.desc.w6, ops);
       end
-      else if ((n^.opnd[2]^.kind = dpreal_ob) or (n^.opnd[2]^.kind = real_ob))
-          and
+      else if ((n^.opnd[2]^.kind = dpreal_ob) or else (n^.opnd[2]^.kind = real_ob))
+          and then
           (n^.opnd[2]^.real_value = 0.0) then begin
         address(n^.opnd[1], n^.desc.w6, opr);
         address(n^.opnd[2], 0, ops);
@@ -2875,7 +2875,7 @@ var
         end;
         address(n^.opnd[2], n^.desc.w6, ops);
       end;
-      if cargs_$options.frnd and not (8 in cargs_$options.cpu) then begin
+      if cargs_$options.frnd and then not (8 in cargs_$options.cpu) then begin
         t := il_$node_ptr_t(n);
         if not loaded then
           round_fp_to_ieee(opr, n^.opnd[1], t, n^.desc.w6);
@@ -2887,7 +2887,7 @@ var
       else
         emit(47, n^.desc.w6, opr, ops, n^.desc.w6);
       cg_fp_1000 := il_$node_ptr_t(n);
-      if (8 in cargs_$options.cpu) and swapped then begin
+      if (8 in cargs_$options.cpu) and then swapped then begin
         unlock(opr);
         unlock(ops);
       end
@@ -2897,7 +2897,7 @@ var
       end;
     end
     else begin
-      if ((n^.opnd[2]^.kind = dpreal_ob) or (n^.opnd[2]^.kind = real_ob)) and
+      if ((n^.opnd[2]^.kind = dpreal_ob) or else (n^.opnd[2]^.kind = real_ob)) and then
           (n^.opnd[2]^.real_value = 0.0) then begin
         if 8 in cargs_$options.cpu then begin
           push_fpa_opr(n^.opnd[1], 1, n^.desc.w6, 16);
@@ -2938,7 +2938,7 @@ var
           k := 1;
         if check_use(cg_fp_result, n^.opnd[k]) then begin
           if cargs_$options.frnd then
-            if (n^.desc.w6 = rlen_c16) or (n^.desc.w6 = rlen_c8) then begin
+            if (n^.desc.w6 = rlen_c16) or else (n^.desc.w6 = rlen_c8) then begin
               if n^.desc.w6 = rlen_c8 then
                 sz := rlen_r4
               else
@@ -3001,7 +3001,7 @@ var
           ok := true
         else begin
           w := weight(r);
-          if ((w <= 15000) or (w = 16000)) and (cg_addr_locks[r] = 0) then
+          if ((w <= 15000) or else (w = 16000)) and then (cg_addr_locks[r] = 0) then
             ok := true;
         end;
       end;
@@ -3098,19 +3098,19 @@ begin
     add_top: begin
       if cg_fp_count <> 0 then
         purge_fp;
-      if (n^.desc.rlen = rlen_addr) and (peek(n^.opnd[2], 4) <> 31) then begin
+      if (n^.desc.rlen = rlen_addr) and then (peek(n^.opnd[2], 4) <> 31) then begin
         load_result(il_$node_ptr_t(n), -1, opr);
         address(n^.opnd[2], 4, ops);
       end
-      else if (n^.desc.rlen = rlen_addr) and (peek(n^.opnd[1], 4) <> 31) then begin
+      else if (n^.desc.rlen = rlen_addr) and then (peek(n^.opnd[1], 4) <> 31) then begin
         load_result(il_$node_ptr_t(n), -2, opr);
         address(n^.opnd[1], 4, ops);
       end
       else begin
         load_result(il_$node_ptr_t(n), 2, opr);
-        if (n^.desc.rlen = rlen_long) and (peek(n^.opnd[2], 5) <> 31) then
+        if (n^.desc.rlen = rlen_long) and then (peek(n^.opnd[2], 5) <> 31) then
           address(n^.opnd[2], 5, ops)
-        else if (n^.desc.rlen = rlen_addr) and (peek(n^.opnd[2], 4) <> 31) then
+        else if (n^.desc.rlen = rlen_addr) and then (peek(n^.opnd[2], 4) <> 31) then
           address(n^.opnd[2], 4, ops)
         else
           address(n^.opnd[2], n^.desc.rlen, ops);
@@ -3137,7 +3137,7 @@ begin
       end
       else
         load_result(il_$node_ptr_t(n), -1, opr);
-      if (n^.desc.rlen = rlen_addr) and (peek(n^.opnd[2], 4) <> 31) then
+      if (n^.desc.rlen = rlen_addr) and then (peek(n^.opnd[2], 4) <> 31) then
         address(n^.opnd[2], 4, ops)
       else if (n^.desc.rlen = rlen_long) and (peek(n^.opnd[2], 5) <> 31) then
         address(n^.opnd[2], 5, ops)
@@ -3171,14 +3171,14 @@ begin
       tree_rlen := n^.desc.rlen;
       if n^.opnd[2]^.kind in [blogical_ob..char_ob, char16_ob,
                               binteger_ob] then
-        if (n^.op = and_top) and (n^.opnd[2]^.xl[2] < 0) and
+        if (n^.op = and_top) and then (n^.opnd[2]^.xl[2] < 0) and then
             (tree_rlen = rlen_long) then begin
           if n^.opnd[2]^.xl[2] >= -128 then
             tree_rlen := rlen_byte
           else if n^.opnd[2]^.xl[2] >= -32767 then
             tree_rlen := rlen_word;
         end
-        else if (n^.op = or_top) and (n^.opnd[2]^.xl[2] > 0) and
+        else if (n^.op = or_top) and then (n^.opnd[2]^.xl[2] > 0) and then
             (tree_rlen = rlen_long) then begin
           if n^.opnd[2]^.xl[2] <= 127 then
             tree_rlen := rlen_byte
@@ -3332,9 +3332,9 @@ begin
       if cg_fp_count <> 0 then
         purge_fp;
       setobjcache(n^.opnd[1], getobjcache(il_$node_ptr_t(n)));
-      if ((n^.opnd[1]^.kind = var_name) or (n^.opnd[1]^.kind = fortran_symbol)
-          or
-          (n^.opnd[1]^.kind = disp_node) or (n^.opnd[1]^.kind = ptr_node)) and
+      if ((n^.opnd[1]^.kind = var_name) or else (n^.opnd[1]^.kind = fortran_symbol)
+          or else
+          (n^.opnd[1]^.kind = disp_node) or else (n^.opnd[1]^.kind = ptr_node)) and then
           (n^.desc.rlen = rlen_long) then begin
         address(n^.opnd[1], 5, ops);
         if ops.f1 <> 2 then begin
@@ -3465,13 +3465,13 @@ begin
         inst := 45;
         if is_scale_candidate(n) then begin
           dv.d := n^.opnd[2]^.real_value;
-          if (dv.lo = 0) and ((dv.hi & 16#FFFFF) = 0) then
+          if (dv.lo = 0) and then ((dv.hi & 16#FFFFF) = 0) then
             e := rshft(dv.hi & 16#7FF00000, 20) - 1023
           else begin
             dv.d := 1.0 / dv.d;
             e := -(rshft(dv.hi & 16#7FF00000, 20) - 1023);
           end;
-          if (e >= -128) and (e <= 127) then
+          if (e >= -128) and then (e <= 127) then
             tree_rlen := rlen_byte
           else
             tree_rlen := rlen_word;
@@ -3490,7 +3490,7 @@ begin
           emit_mul_add(inst, n^.desc.rlen, opr, ops)
         else
           emit(inst, n^.desc.rlen, opr, ops, tree_rlen);
-        if cargs_$options.frnd and not (8 in cargs_$options.cpu) then begin
+        if cargs_$options.frnd and then not (8 in cargs_$options.cpu) then begin
           t := il_$node_ptr_t(n);
           round_fp_to_ieee(opr, il_$node_ptr_t(n), t, n^.desc.rlen);
         end;
@@ -3530,14 +3530,14 @@ begin
             inst := 45;
           end
           else begin
-            if (dv.lo = 0) and ((dv.hi & 16#FFFFF) = 0) then
+            if (dv.lo = 0) and then ((dv.hi & 16#FFFFF) = 0) then
               e := -(rshft(dv.hi & 16#7FF00000, 20) - 1023)
             else begin
               dv.d := 1.0 / dv.d;
               e := rshft(dv.hi & 16#7FF00000, 20) - 1023;
             end;
             ops.x := integer32(smcontk(integer_ob, e));
-            if (e >= -128) and (e <= 127) then
+            if (e >= -128) and then (e <= 127) then
               tree_rlen := rlen_byte
             else
               tree_rlen := rlen_word;
@@ -3557,7 +3557,7 @@ begin
         end
         else
           emit(inst, n^.desc.rlen, opr, ops, tree_rlen);
-        if cargs_$options.frnd and not (8 in cargs_$options.cpu) then begin
+        if cargs_$options.frnd and then not (8 in cargs_$options.cpu) then begin
           t := il_$node_ptr_t(n);
           round_fp_to_ieee(opr, il_$node_ptr_t(n), t, n^.desc.rlen);
         end;
@@ -3582,12 +3582,12 @@ begin
       (8, 12) by the FPA's or the floating stack's 83 and the routine
       tree_fn_rtn[14]; else fpa_fop_proc or fop_proc (83). }
     f_neg_top:
-      if (cargs_$options.cpu * [2, 4, 8, 9, 10] <> []) and
-          ((n^.desc.rlen = rlen_r8) or (n^.desc.rlen = rlen_r4)) then begin
+      if (cargs_$options.cpu * [2, 4, 8, 9, 10] <> []) and then
+          ((n^.desc.rlen = rlen_r8) or else (n^.desc.rlen = rlen_r4)) then begin
         if cg_fp_count <> 0 then
           purge_fp;
         tree_rlen := fp_rlen(n^.desc, 1);
-        if ((il_$node_ptr_t(n)^.xw[3] & 16#4000) <> 0) and
+        if ((il_$node_ptr_t(n)^.xw[3] & 16#4000) <> 0) and then
             (peek(n^.opnd[1], n^.desc.rlen) in [16..23]) then begin
           load_fp_result(il_$node_ptr_t(n), -1, ops);
           opr := ops;
@@ -3603,7 +3603,7 @@ begin
           emit(49, n^.desc.rlen, opr, ops, tree_rlen);
         unlock(opr);
       end
-      else if (n^.desc.rlen = rlen_c16) or (n^.desc.rlen = rlen_c8) then begin
+      else if (n^.desc.rlen = rlen_c16) or else (n^.desc.rlen = rlen_c8) then begin
         if 8 in cargs_$options.cpu then begin
           push_fpa_opr(n^.opnd[1], 1, n^.desc.rlen, 16);
           emit_jsr(83, n^.desc.rlen, 0);
@@ -3680,11 +3680,11 @@ begin
           fp_temp(il_$node_ptr_t(n), t1);
         end;
       end
-      else if (9 in cargs_$options.cpu) and (n^.desc.rlen = rlen_long) and
-          ((n^.desc.w6 = rlen_r8) or (n^.desc.w6 = rlen_r4)) then
+      else if (9 in cargs_$options.cpu) and then (n^.desc.rlen = rlen_long) and then
+          ((n^.desc.w6 = rlen_r8) or else (n^.desc.w6 = rlen_r4)) then
         cg_tree_$call_fast_math_lib(il_$node_ptr_t(n))
-      else if ((n^.desc.flags & 16#4000) = 0) and (n^.desc.w6 = rlen_long) and
-          ((n^.desc.rlen = rlen_r8) or (n^.desc.rlen = rlen_r4)) then begin
+      else if ((n^.desc.flags & 16#4000) = 0) and then (n^.desc.w6 = rlen_long) and then
+          ((n^.desc.rlen = rlen_r8) or else (n^.desc.rlen = rlen_r4)) then begin
         if 8 in cargs_$options.cpu then begin
           push_fpa_opr(n^.opnd[1], 1, n^.desc.w6, 0);
           if n^.desc.rlen = rlen_r8 then
@@ -3702,8 +3702,8 @@ begin
           fp_temp(il_$node_ptr_t(n), t1);
         end;
       end
-      else if ((n^.desc.flags & 16#4000) = 0) and
-          ((n^.desc.w6 = rlen_r8) or (n^.desc.w6 = rlen_r4)) and
+      else if ((n^.desc.flags & 16#4000) = 0) and then
+          ((n^.desc.w6 = rlen_r8) or else (n^.desc.w6 = rlen_r4)) and then
           (n^.desc.rlen = rlen_long) then begin
         if 8 in cargs_$options.cpu then begin
           push_fpa_opr(n^.opnd[1], 1, n^.desc.w6, 16);
@@ -3721,14 +3721,14 @@ begin
         end;
         setresult(0, il_$node_ptr_t(n), n^.desc.rlen);
       end
-      else if (cargs_$options.cpu * [2, 4, 8, 9, 10] <> []) and
-          not ((n^.desc.rlen = rlen_c16) or (n^.desc.rlen = rlen_c8)) and
-          not ((cargs_$options.cpu * [9, 10] <> []) and
+      else if (cargs_$options.cpu * [2, 4, 8, 9, 10] <> []) and then
+          not ((n^.desc.rlen = rlen_c16) or (n^.desc.rlen = rlen_c8)) and then
+          not ((cargs_$options.cpu * [9, 10] <> []) and then
                (n^.desc.rlen <= rlen_long)) then begin
         if cg_fp_count <> 0 then
           purge_fp;
         if n^.desc.w6 <= rlen_long then begin
-          if (n^.desc.rlen = rlen_c16) or (n^.desc.rlen = rlen_c8) then begin
+          if (n^.desc.rlen = rlen_c16) or else (n^.desc.rlen = rlen_c8) then begin
             address_reg(16, opr);
             cg_addr_locks[16] := cg_addr_locks[16] + 1;
             if n^.desc.rlen = rlen_c8 then
@@ -3741,8 +3741,8 @@ begin
             tree_rlen := n^.desc.rlen;
           end;
           address(n^.opnd[1], n^.desc.w6, ops);
-          if (4 in cargs_$options.cpu) and
-              (cargs_$options.cpu * [9, 10] = []) and
+          if (4 in cargs_$options.cpu) and then
+              (cargs_$options.cpu * [9, 10] = []) and then
               (n^.desc.rlen <= rlen_long) then begin
             release(ops);
             get_temp_register(n^.opnd[1], n^.desc.w6, opu);
@@ -3765,7 +3765,7 @@ begin
             tree_rlen := rlen_r4
           else
             tree_rlen := n^.desc.w6;
-          if ((n^.desc.w6 = rlen_c16) or (n^.desc.w6 = rlen_c8)) and
+          if ((n^.desc.w6 = rlen_c16) or else (n^.desc.w6 = rlen_c8)) and then
               not (peek(n^.opnd[1], n^.desc.w6) in [16..23]) then begin
             address(n^.opnd[1], 0, opt);
             if n^.desc.w6 = rlen_c8 then begin
@@ -3787,7 +3787,7 @@ begin
           else
             load_operand(n^.opnd[1], n^.desc.w6, ops);
           get_register(il_$node_ptr_t(n), n^.desc.rlen, opr);
-          if (4 in cargs_$options.cpu) and
+          if (4 in cargs_$options.cpu) and then
               not (10 in cargs_$options.cpu) then begin
             release(ops);
             get_temp_register(n^.opnd[1], tree_rlen, opu);
@@ -3809,17 +3809,17 @@ begin
           end;
           unlock(opr);
         end
-        else if ((n^.desc.w6 = rlen_r8) or (n^.desc.w6 = rlen_r4)) and
-            (8 in cargs_$options.cpu) and (n^.desc.rlen < rlen_c8) then begin
+        else if ((n^.desc.w6 = rlen_r8) or else (n^.desc.w6 = rlen_r4)) and then
+            (8 in cargs_$options.cpu) and then (n^.desc.rlen < rlen_c8) then begin
           get_register(il_$node_ptr_t(n), n^.desc.rlen, opr);
           address(n^.opnd[1], n^.desc.w6, ops);
           emit_extend(n^.desc.rlen, opr, ops, n^.desc.w6);
           release(ops);
           unlock(opr);
         end
-        else if (cargs_$options.frnd or
-            (cargs_$options.xansi and cargs_$options.std)) and
-            (4 in cargs_$options.cpu) and (n^.desc.rlen = rlen_r4) and
+        else if (cargs_$options.frnd or else
+            (cargs_$options.xansi and then cargs_$options.std)) and then
+            (4 in cargs_$options.cpu) and then (n^.desc.rlen = rlen_r4) and then
             (n^.desc.w6 = rlen_r8) then begin
           load_fp_result(il_$node_ptr_t(n), -1, opr);
           t := il_$node_ptr_t(n);
@@ -3827,7 +3827,7 @@ begin
           setresult(opr.f2, il_$node_ptr_t(n), n^.desc.rlen);
           unlock(opr);
         end
-        else if (n^.desc.rlen = rlen_c16) or (n^.desc.rlen = rlen_c8) then begin
+        else if (n^.desc.rlen = rlen_c16) or else (n^.desc.rlen = rlen_c8) then begin
           if peek(n^.opnd[1], n^.desc.w6) <> 16 then begin
             address_reg(16, opr);
             address(n^.opnd[1], n^.desc.w6, ops);
@@ -3840,11 +3840,11 @@ begin
         end
         else begin
           t := n^.opnd[1];
-          if (n^.desc.rlen = rlen_r8) and (n^.desc.w6 = rlen_r4) and
-              ((t^.kind = gen_tree_node) or (t^.kind = tree_node)) and
-              (cg_tree_ptr_t(t)^.op = f_extend_top) and
-              (cg_tree_ptr_t(t)^.opnd[1]^.kind = fortran_symbol) and
-              ((ord(cg_tree_ptr_t(t)^.opnd[1]^.xc[10]) & 15) = 6) and
+          if (n^.desc.rlen = rlen_r8) and then (n^.desc.w6 = rlen_r4) and then
+              ((t^.kind = gen_tree_node) or else (t^.kind = tree_node)) and then
+              (cg_tree_ptr_t(t)^.op = f_extend_top) and then
+              (cg_tree_ptr_t(t)^.opnd[1]^.kind = fortran_symbol) and then
+              ((ord(cg_tree_ptr_t(t)^.opnd[1]^.xc[10]) & 15) = 6) and then
               not (8 in cargs_$options.cpu) then begin
             address(cg_tree_ptr_t(t)^.opnd[1], 8, ops);
             get_register(t, 6, opr);
@@ -3858,7 +3858,7 @@ begin
             n^.desc.w6 := rlen_r8;
           load_fp_result(il_$node_ptr_t(n), -1, opr);
           unlock(opr);
-          if (8 in cargs_$options.cpu) and (n^.desc.rlen = rlen_r8) and
+          if (8 in cargs_$options.cpu) and then (n^.desc.rlen = rlen_r8) and then
               (n^.desc.w6 = rlen_r4) then
             emit_extend(n^.desc.rlen, opr, opr, n^.desc.w6);
         end;
@@ -3936,8 +3936,8 @@ begin
                 stack_fp(inst, 7, nil);
             end;
           end
-          else if ((n^.desc.rlen <> rlen_c8) or (n^.desc.w6 <> rlen_r4)) and
-              not ((n^.desc.rlen = rlen_c16) and (n^.desc.w6 = rlen_r8)) then begin
+          else if ((n^.desc.rlen <> rlen_c8) or (n^.desc.w6 <> rlen_r4)) and then
+              not ((n^.desc.rlen = rlen_c16) and then (n^.desc.w6 = rlen_r8)) then begin
             if 8 in cargs_$options.cpu then begin
               if inst = 79 then
                 emit_clr_fp1(n^.desc.w6)
@@ -3948,7 +3948,7 @@ begin
               stack_fp(inst, n^.desc.w6, nil);
           end;
         end;
-        if ((n^.desc.rlen = rlen_c16) or (n^.desc.rlen = rlen_c8)) and
+        if ((n^.desc.rlen = rlen_c16) or (n^.desc.rlen = rlen_c8)) and then
             not ((n^.desc.w6 = rlen_c16) or (n^.desc.w6 = rlen_c8)) then begin
           if 8 in cargs_$options.cpu then
             emit_clr_fp1(7)
@@ -3980,7 +3980,7 @@ begin
       if n^.kind <> cmp_tree_node then begin
         get_register(il_$node_ptr_t(n), 1, opt);
         if 8 in cargs_$options.cpu then begin
-          if (n^.desc.w8 = cond_eq) or (n^.desc.w8 = cond_gt) or
+          if (n^.desc.w8 = cond_eq) or else (n^.desc.w8 = cond_gt) or else
               (n^.desc.w8 = cond_lt) then
             emit(19, 1, opt, cg_null_ads, cond_cs)
           else
@@ -4013,7 +4013,7 @@ begin
       inl := ((4 in cargs_$options.cpu) and
           (n^.desc.w6 in [math_abs..math_atan, math_sqrt, math_trunc, math_max,
                           math_min])) or
-          ((2 in cargs_$options.cpu) and
+          ((2 in cargs_$options.cpu) and then
           (n^.desc.w6 in [math_abs..math_log, math_exp, math_atan, math_sqrt, math_trunc,
                           math_max, math_min]));
       if not inl then
@@ -4021,9 +4021,9 @@ begin
             (n^.desc.w6 = math_sqrt) or (n^.desc.w6 = math_min) or
             (n^.desc.w6 = math_max));
       if inl then
-        if not ((n^.desc.w6 = math_abs) or (n^.desc.w6 = math_sqrt) or
+        if not ((n^.desc.w6 = math_abs) or else (n^.desc.w6 = math_sqrt) or else
             (n^.desc.w6 = math_max)) then
-          inl := not (10 in cargs_$options.cpu) or (n^.desc.w6 = math_min);
+          inl := not (10 in cargs_$options.cpu) or else (n^.desc.w6 = math_min);
       if inl then
         inl := (n^.desc.rlen = rlen_r8) or (n^.desc.rlen = rlen_r4);
       if not inl then begin
@@ -4033,7 +4033,7 @@ begin
           if cargs_$options.cpu * [2, 4, 8, 9, 10] <> [] then begin
             if cg_fp_count <> 0 then
               purge_fp;
-            if ((il_$node_ptr_t(n)^.xw[3] & 16#4000) <> 0) and
+            if ((il_$node_ptr_t(n)^.xw[3] & 16#4000) <> 0) and then
                 (peek(n^.opnd[1], n^.desc.rlen) in [16..23]) then begin
               load_fp_result(il_$node_ptr_t(n), -1, ops);
               opr := ops;
@@ -4046,8 +4046,8 @@ begin
               release(ops);
               get_register(il_$node_ptr_t(n), n^.desc.rlen, opr);
             end;
-            if not (3 in cargs_$options.cpu) and (ops.f1 = 4) and
-                ((ops.y + n^.desc.size > 127) or
+            if not (3 in cargs_$options.cpu) and then (ops.f1 = 4) and then
+                ((ops.y + n^.desc.size > 127) or else
                  (ops.y + n^.desc.size < -128)) then begin
               unlock(ops);
               get_temp_register(n^.opnd[1], 5, opt);
@@ -4082,8 +4082,8 @@ begin
             fp_temp(il_$node_ptr_t(n), t1);
           end;
         end
-        else if (n^.desc.w6 = math_nint) and (n^.desc.rlen <= rlen_r8) and
-            (4 in cargs_$options.cpu) and
+        else if (n^.desc.w6 = math_nint) and then (n^.desc.rlen <= rlen_r8) and then
+            (4 in cargs_$options.cpu) and then
             (cargs_$options.cpu * [5, 9, 10] = []) then begin
           sz := n^.desc.w8;
           cg_tree_$adjust_before_round(n^.opnd[1], sz, opr);
@@ -4108,7 +4108,7 @@ begin
             unlock(ops);
           end;
         end
-        else if (tree_fn_rtn[n^.desc.w6] = 137) or
+        else if (tree_fn_rtn[n^.desc.w6] = 137) or else
             (tree_fn_rtn[n^.desc.w6] = 132) then begin
           if 8 in cargs_$options.cpu then begin
             fpa_fop_proc(il_$node_ptr_t(n), tree_fn_rtn[n^.desc.w6],
@@ -4125,14 +4125,14 @@ begin
           end;
         end
         else begin
-          if (cargs_$options.cpu * [2, 4, 8, 9, 10] <> []) and
+          if (cargs_$options.cpu * [2, 4, 8, 9, 10] <> []) and then
               (n^.desc.rlen = rlen_r8) then
             for k := 1 to n^.count do
               cg_tree_$spill_fp_reg_contents_before_fpp(n^.opnd[k],
                   n^.desc.rlen);
           if 8 in cargs_$options.cpu then begin
             fpa_fop_proc(il_$node_ptr_t(n), tree_fn_rtn[n^.desc.w6], 104);
-            if (n^.desc.w6 = math_nint) and (n^.desc.rlen <= rlen_long) then
+            if (n^.desc.w6 = math_nint) and then (n^.desc.rlen <= rlen_long) then
               setresult(0, il_$node_ptr_t(n), n^.desc.rlen)
             else
               setresult(16, il_$node_ptr_t(n), n^.desc.rlen);
@@ -4158,10 +4158,10 @@ begin
               cg_tree_$call_fast_math_lib(il_$node_ptr_t(n))
             else begin
               inreg := false;
-              if ((il_$node_ptr_t(n)^.xw[3] & 16#4000) <> 0) and
+              if ((il_$node_ptr_t(n)^.xw[3] & 16#4000) <> 0) and then
                   (peek(n^.opnd[1], n^.desc.rlen) in [16..23]) then begin
                 r := chk_assign(il_$node_ptr_t(n), n^.desc.rlen);
-                inreg := (r = 31) or cg_addr_cache[r].live;
+                inreg := (r = 31) or else cg_addr_cache[r].live;
               end;
               if inreg then begin
                 load_fp_result(il_$node_ptr_t(n), -1, ops);
@@ -4172,13 +4172,13 @@ begin
                 release(ops);
                 get_register(il_$node_ptr_t(n), n^.desc.rlen, opr);
               end;
-              if (n^.desc.w6 = math_sqrt) and (4 in cargs_$options.cpu) and
-                  (ops.f1 = 13) and (ops.f2 <> opr.f2) and
+              if (n^.desc.w6 = math_sqrt) and then (4 in cargs_$options.cpu) and then
+                  (ops.f1 = 13) and then (ops.f2 <> opr.f2) and then
                   not (5 in cargs_$options.cpu) then begin
                 emit(0, n^.desc.rlen, opr, ops, 0);
                 ops := opr;
               end;
-              if (n^.desc.w6 = math_log) and (4 in cargs_$options.cpu) and
+              if (n^.desc.w6 = math_log) and then (4 in cargs_$options.cpu) and then
                   not (5 in cargs_$options.cpu) then begin
                 emit(0, n^.desc.rlen, opr, ops, 0);
                 address(rlcontk(0.5), 6, opu);
@@ -4338,7 +4338,7 @@ begin
         inst := cond_le;
       m := il_180^.blk_atts.call;
       { 6: a convention the dump does not name (il.ins.pas) }
-      if ((m = call_pas) or (m = 6)) and ((n^.desc.flags & 16#4000) = 0) then
+      if ((m = call_pas) or else (m = 6)) and then ((n^.desc.flags & 16#4000) = 0) then
         if inst = cond_ge then
           inst := cond_hi
         else
@@ -4385,7 +4385,7 @@ begin
         purge_fp;
       load_result(il_$node_ptr_t(n), -1, opr);
       address(n^.opnd[2], n^.desc.rlen, ops);
-      if (n^.desc.rlen = rlen_word) or
+      if (n^.desc.rlen = rlen_word) or else
           ((n^.desc.rlen = rlen_long) and (3 in cargs_$options.cpu)) then
         emit(38, n^.desc.rlen, opr, ops, 0)
       else begin
@@ -4449,9 +4449,9 @@ begin
     n^.kind := gen_tree_node;
     if at_backend_506 then
       if n^.w18 < 0 then
-        if ((cargs_$options.cpu * [2, 4, 8, 9, 10] <> []) and
-            ((rlen = rlen_r8) or (rlen = rlen_r4)) and
-            (peek(il_$node_ptr_t(n), rlen) in [16..23])) or
+        if ((cargs_$options.cpu * [2, 4, 8, 9, 10] <> []) and then
+            ((rlen = rlen_r8) or else (rlen = rlen_r4)) and then
+            (peek(il_$node_ptr_t(n), rlen) in [16..23])) or else
             (rlen <= rlen_r4) then
           get_temp(il_$node_ptr_t(n), true);
   end;
@@ -4492,7 +4492,7 @@ var
     if p = nil then
       return;
     r := getobjcache(t);
-    while (p^.kind = ptr_node) or (p^.kind = disp_node) do begin
+    while (p^.kind = ptr_node) or else (p^.kind = disp_node) do begin
       if i = 1 then
         setobjcache(p, r);
       p := p^.xp[6];
@@ -4522,7 +4522,7 @@ var
   end;
 
 begin
-  if (cg_tree_ptr_t(n)^.op <> call_top) and (cg_tree_ptr_t(n)^.op <> func_call_top) then begin
+  if (cg_tree_ptr_t(n)^.op <> call_top) and then (cg_tree_ptr_t(n)^.op <> func_call_top) then begin
     first := true;
     if cg_tree_ptr_t(n)^.op in [sub_top, div_top..mod_top, bit_test_top, call_top..func_call_top, set_diff_top, f_sub_top, f_div_top] then
       for i := cg_tree_ptr_t(n)^.count downto 1 do
@@ -4585,7 +4585,7 @@ var
 begin
   cg_addr_2ba := cg_addr_2ba + 1;
   p := n;
-  while (p^.kind = ptr_node) or (p^.kind = disp_node) do
+  while (p^.kind = ptr_node) or else (p^.kind = disp_node) do
     p := p^.xp[6];
   case p^.kind of
     cmp_tree_node, tree_node:
@@ -4628,8 +4628,8 @@ begin
         else if not cg_addr_cache[r].live then
           cgerr(3, cg_line, p);
       end
-      else if (t^.xp[3] = cg_stmt) or
-          ((rshft(cg_stmt^.xl2[10] & 16#FFFF00, 8) = 0) and
+      else if (t^.xp[3] = cg_stmt) or else
+          ((rshft(cg_stmt^.xl2[10] & 16#FFFF00, 8) = 0) and then
            (t^.xp[3] <> nil)) then begin
         tree_walk(t);
         if r <> 31 then begin
@@ -4648,11 +4648,11 @@ begin
       r := chk_assign(t, size);
       if t^.kind = gen_tree_node then begin
         if r <> 31 then
-          if (peek(t, size) <> r) or not cg_addr_cache[r].live then
+          if (peek(t, size) <> r) or else not cg_addr_cache[r].live then
             cgerr(3, cg_line, p);
       end
       else begin
-        if (r = 31) or (t^.xw[9] < 0) then
+        if (r = 31) or else (t^.xw[9] < 0) then
           if t^.xp[10]^.kind <> alloc_temp then
             if at_backend_506 then
               if t^.xw[9] < 0 then

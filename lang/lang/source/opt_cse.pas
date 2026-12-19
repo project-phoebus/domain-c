@@ -376,7 +376,7 @@ begin
         otherwise ;
       end;
       s := s^.next;
-    until (s = nil) or (s = b^.last_tree_ptr^.next);
+    until (s = nil) or else (s = b^.last_tree_ptr^.next);
   end;
   if lo <> opt_first_block then begin
     hi := lo - 1;
@@ -411,9 +411,9 @@ procedure check_uplevel_and_moved_check(
     var up: boolean); internal;
 begin
   moved_check(t);
-  if (t^.kind = var_name) and ((t^.xw[17] & 16#100) <> 0) then
+  if (t^.kind = var_name) and then ((t^.xw[17] & 16#100) <> 0) then
     up := true
-  else if (t^.kind = fortran_symbol) and ((t^.xw[13] & 16#100) <> 0) then
+  else if (t^.kind = fortran_symbol) and then ((t^.xw[13] & 16#100) <> 0) then
     up := true;
 end;
 
@@ -507,7 +507,7 @@ function assert_disp_over_ptr(
 begin
   if t = nil then
     assert_disp_over_ptr := false
-  else if (t^.kind = sym_disp_node) or (t^.kind = disp_node) then
+  else if (t^.kind = sym_disp_node) or else (t^.kind = disp_node) then
     assert_disp_over_ptr := t^.xp[6]^.kind = ptr_node
   else
     assert_disp_over_ptr := false;
@@ -525,7 +525,7 @@ procedure cse_$set_hoistability(
 begin
   if (t^.kind in [tree_node, gen_tree_node, cmp_tree_node,
                   dindex_node..disp_node, cs_node, cc_call, pf_call,
-                  cse_use_ob, sym_disp_node]) and
+                  cse_use_ob, sym_disp_node]) and then
      (g_opt_tree_ptr_t(t)^.stmt <> 0) then
     h := opt_loop_hoist^[g_opt_tree_ptr_t(t)^.stmt]
   else
@@ -586,7 +586,7 @@ begin
         nopnds := 1;
         opnds[1] := t^.xp[6];
         alias_$alias_desc_with_size(opnds[1], 4, descs[1].d);
-        if (t^.kind = sym_disp_node) or (t^.kind = disp_node) then begin
+        if (t^.kind = sym_disp_node) or else (t^.kind = disp_node) then begin
           descs[1].d.class := 0;
           if assert_disp_over_ptr(t) then begin
             opnds[2] := t^.xp[6]^.xp[6];
@@ -630,12 +630,12 @@ begin
         else
           for j := 1 to tr^.count do
             check_uplevel_and_moved_check(tr^.opnd[j], up);
-        if (tr^.op = addr_top) and (tr^.opnd[1]^.kind = tree_node) then
+        if (tr^.op = addr_top) and then (tr^.opnd[1]^.kind = tree_node) then
           up := true;
         if tr^.op = addr_top then begin
           x := tr^.opnd[1];
-          if ((x^.kind = var_name) and ((x^.xw[17] & 16#1000) = 0)) or
-             ((x^.kind = fortran_symbol) and ((x^.xw[13] & 16#1000) = 0)) then
+          if ((x^.kind = var_name) and then ((x^.xw[17] & 16#1000) = 0)) or else
+             ((x^.kind = fortran_symbol) and then ((x^.xw[13] & 16#1000) = 0)) then
             up := true;
         end;
         if not up then
@@ -662,7 +662,7 @@ begin
                     rel := j;
                     exit;
                   end;
-                if (rel > 0) and (hoist[rel] <> 0) then
+                if (rel > 0) and then (hoist[rel] <> 0) then
                   for j := 1 to nopnds do
                     if (hoist[j] > hoist[rel]) and (hoist[rel] <> 0) then
                       rel := j
@@ -673,7 +673,7 @@ begin
                                             cc_call, pf_call, cse_use_ob,
                                                 sym_disp_node] then
                         rel := j;
-                if (rel > 0) and (hoist[rel] <> 0) then
+                if (rel > 0) and then (hoist[rel] <> 0) then
                   for i := 1 to nopnds do
                     for j := i + 1 to nopnds do
                       if hoist[j] <> 0 then
@@ -730,7 +730,7 @@ begin
       moved_check(st^.br_cond);
     block_entry_node: begin
       x := st^.br_target;
-      if (x^.kind <> entry_blk) and (x^.kind <> inner_blk) then
+      if (x^.kind <> entry_blk) and then (x^.kind <> inner_blk) then
         il_180 := x;
     end;
     otherwise ;
@@ -747,7 +747,7 @@ function assert_zombie_tree(
 begin
   if t = nil then
     assert_zombie_tree := false
-  else if (t^.kind = cmp_tree_node) or (t^.kind = tree_node) then
+  else if (t^.kind = cmp_tree_node) or else (t^.kind = tree_node) then
     assert_zombie_tree := t^.uses <= 0
   else
     assert_zombie_tree := false;
@@ -922,7 +922,7 @@ begin
           if phase_volexpr in xt^.flags then
             goto 20;
           if xt^.uses <> 0 then begin
-            if (xt^.op = call_top) or (xt^.op = func_call_top) then begin
+            if (xt^.op = call_top) or else (xt^.op = func_call_top) then begin
               if assert_disp_over_ptr(t) then
                 extra := 1
               else
@@ -935,10 +935,10 @@ begin
             if not same then
               goto 20;
             if xt^.uses <> 0 then
-              if (t^.kind = tree_node) and (tt^.op = xt^.op) and
-                 (xt^.count = nopnds) and (xt^.size = tt^.size) and
-                 (xt^.rlen = tt^.rlen) and (xt^.w26 = tt^.w26) and
-                 (xt^.w28 = tt^.w28) and
+              if (t^.kind = tree_node) and then (tt^.op = xt^.op) and then
+                 (xt^.count = nopnds) and then (xt^.size = tt^.size) and then
+                 (xt^.rlen = tt^.rlen) and then (xt^.w26 = tt^.w26) and then
+                 (xt^.w28 = tt^.w28) and then
                  (xt^.dflags.signed = tt^.dflags.signed) then begin
                 for m := 1 to xt^.count do
                   if xt^.opnd[m] <> tt^.opnd[m] then
@@ -955,24 +955,24 @@ begin
                 stop := true;
                 exit;
               end;
-          if (xt^.op = value_top) and (t^.kind = ptr_node) and (t^.xp[6] = x) then
+          if (xt^.op = value_top) and then (t^.kind = ptr_node) and then (t^.xp[6] = x) then
             goto 90;
         end;
         dindex_node, disp_node, sym_disp_node, ptr_node: begin
           if not same then
             goto 20;
-          if (x^.kind = t^.kind) and (x^.xp[6] = t^.xp[6]) then
-            if (x^.xp[7] = t^.xp[7]) or
-               not ((x^.kind = ptr_node) or (x^.kind = dindex_node)) then
-              if not (((x^.kind = disp_node) or (x^.kind = dindex_node)) and
+          if (x^.kind = t^.kind) and then (x^.xp[6] = t^.xp[6]) then
+            if (x^.xp[7] = t^.xp[7]) or else
+               not ((x^.kind = ptr_node) or else (x^.kind = dindex_node)) then
+              if not (((x^.kind = disp_node) or else (x^.kind = dindex_node)) and then
                       (x^.xl[8] <> t^.xl[8])) then
                 if not ((x^.kind = sym_disp_node)
-                        and (x^.xp[8] <> t^.xp[8])) then
-                  if not (((x^.kind = ptr_node) or (x^.kind = dindex_node)) and
-                          target_properties.p_7f and
+                        and then (x^.xp[8] <> t^.xp[8])) then
+                  if not (((x^.kind = ptr_node) or else (x^.kind = dindex_node)) and then
+                          target_properties.p_7f and then
                           (x^.xc[22] <> t^.xc[22])) then
-                    if (x^.kind <> dindex_node) or
-                       ((x^.xw[21] = t^.xw[21]) and (x^.xp[9] = t^.xp[9]) and
+                    if (x^.kind <> dindex_node) or else
+                       ((x^.xw[21] = t^.xw[21]) and then (x^.xp[9] = t^.xp[9]) and then
                         (x^.xw[20] = t^.xw[20])) then begin
                       stop := true;
                       cse_$cse_two_nodes(i, j);
@@ -1038,9 +1038,9 @@ begin
             end;
             if il_180^.blk_atts.call = call_ftn then
               if (xs^.asg_lhs^.kind = disp_node)
-                  or (xs^.asg_lhs^.kind = fortran_symbol) then
+                  or else (xs^.asg_lhs^.kind = fortran_symbol) then
                 if (opnds[m]^.kind = disp_node)
-                    or (opnds[m]^.kind = fortran_symbol) then begin
+                    or else (opnds[m]^.kind = fortran_symbol) then begin
                   if opnds[m]^.kind = disp_node then
                     p := opnds[m]^.xp[6]
                   else
@@ -1050,7 +1050,7 @@ begin
                   else
                     q := xs^.asg_lhs;
                   if (p^.kind = fortran_symbol)
-                      and (q^.kind = fortran_symbol) then
+                      and then (q^.kind = fortran_symbol) then
                     if rshft(ord(p^.xc[44]) & 16#F0, 4) = 3 then
                       if rshft(ord(q^.xc[44]) & 16#F0, 4) = 3 then begin
                         r := p^.xp[7];
@@ -1117,7 +1117,7 @@ begin
 20:
       j := j - 1;
       steps := steps + 1;
-      if (steps <= cse_limit) and (j <> 0) and not stop then
+      if (steps <= cse_limit) and then (j <> 0) and then not stop then
         goto 10;
 90:
     end;

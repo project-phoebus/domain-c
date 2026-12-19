@@ -2356,6 +2356,10 @@ answered by this policy and needs no reply.
    probably wrote one `if' with `and's (Rev 8.89 short-circuits them).
    Keep the nested form, or emit `and' (or `and then', if Rev 8.89 had
    it) and log the evaluation as a dpc gap?
+   **Note (2026-12-19):** Rev 8.89 has `and then', and evaluates a plain
+   `and' whole as dpc does (docs/rev889-patterns.md 204): no dpc gap.
+   The generated tries may be `and then's; the nested form gives the same
+   branches.  Left with the generator (domain-c-ast, held).
 274. Translator GB, the rule file's names that are ours: the flags
    `check_permissible' and `no_could_deadlock_child' (the launch brief
    said "at_most_no_could_deadlock_child": set, the rule allows no

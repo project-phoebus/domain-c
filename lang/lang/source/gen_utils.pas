@@ -161,7 +161,7 @@ var
 begin
   p := il_130;
   while p <> nil do begin
-    if (sym = p^.xp[3]) and (value = p^.xl[4]) and (kind = p^.xw[10]) then
+    if (sym = p^.xp[3]) and then (value = p^.xl[4]) and then (kind = p^.xw[10]) then
     begin
       make_abs_addr_con := p;
       return;
@@ -214,8 +214,8 @@ begin
     if p^.kind <> addr_con then
       p := p^.xp[29]
     else begin
-      if (p^.xl[3] = value) and (sym = p^.xp[2]) and
-         ((kind = 8) or (ord(p^.xc[20]) = kind)) then begin
+      if (p^.xl[3] = value) and then (sym = p^.xp[2]) and then
+         ((kind = 8) or else (ord(p^.xc[20]) = kind)) then begin
         check_for_addr_con := p;
         return;
       end;
@@ -225,10 +225,10 @@ begin
       related := ((k = lib_dsc) or (k = fortran_symbol) or (k = var_name))
           and (sk = lib_dsc);
       if not related then
-        related := (k = lib_dsc) and ((sk = var_name) or (sk = lib_dsc)
-                                      or (sk = fortran_symbol));
-      if related and (p^.xl[3] = value) and
-         ((kind = 8) or (ord(p^.xc[20]) = kind)) then begin
+        related := (k = lib_dsc) and then ((sk = var_name) or else (sk = lib_dsc)
+                                      or else (sk = fortran_symbol));
+      if related and then (p^.xl[3] = value) and then
+         ((kind = 8) or else (ord(p^.xc[20]) = kind)) then begin
         if sk = var_name then begin
           len1 := sym^.xp[1]^.idnt_len;
           for i := 1 to len1 do
@@ -374,7 +374,7 @@ var
   t, p: il_$node_ptr_t;
 begin
   debug_sym_dmp_1090 := false;
-  if not no_inlib and (7 in cargs_$options.flags_286) then begin
+  if not no_inlib and then (7 in cargs_$options.flags_286) then begin
     case sym^.kind of
       var_name, common_block_name:
         change_name_lower_case(sym^.xp[1], name);
@@ -415,8 +415,8 @@ begin
         goto in_section;
       end;
     end;
-    if (kind = 4) and ((sym^.kind = function_blk)
-                       or (sym^.kind = procedure_blk)) and
+    if (kind = 4) and then ((sym^.kind = function_blk)
+                       or else (sym^.kind = procedure_blk)) and then
        (sym^.blk_atts.bat = extern_bat) then begin
       flags := 4 ! opt;
       if objutil_$inlib_lookup_symbol(name, sym^.xp[74]^.idnt_len, flags,
@@ -425,7 +425,7 @@ begin
         goto in_section;
       end;
     end;
-    if (kind = 4) and (sym^.kind = fortran_symbol) then begin
+    if (kind = 4) and then (sym^.kind = fortran_symbol) then begin
       flags := 4 ! opt;
       if objutil_$inlib_lookup_symbol(name, sym^.xw[35], flags, info) then
       begin
@@ -433,7 +433,7 @@ begin
         goto in_section;
       end;
     end;
-    if (kind = 4) and (sym^.kind = fortran_symbol) then begin
+    if (kind = 4) and then (sym^.kind = fortran_symbol) then begin
       flags := 2 ! opt;
       if objutil_$inlib_lookup_symbol(name, sym^.xw[35], flags, info) then
       begin
@@ -441,7 +441,7 @@ begin
         goto in_section;
       end;
     end;
-    if (sym^.kind = var_name) and (sym^.vr_vat = extern_vat) then begin
+    if (sym^.kind = var_name) and then (sym^.vr_vat = extern_vat) then begin
       flags := 2 ! opt;
       if objutil_$inlib_lookup_symbol(name, sym^.xp[1]^.idnt_len, flags,
                                       info) then begin
@@ -490,7 +490,7 @@ begin
     if p^.kind <> addr_con then
       p := p^.xp[29]
     else begin
-      if (sym = p^.xp[2]) and (ord(p^.xc[20]) = kind) and
+      if (sym = p^.xp[2]) and then (ord(p^.xc[20]) = kind) and then
          (value = p^.xl[6]) then begin
         get_proc_addr_con := p;
         return;
@@ -505,7 +505,7 @@ begin
   t^.xp[2] := sym;
   t^.xl[3] := 0;
   t^.xl[6] := value;
-  if (kind = 6) or (kind = 12) then
+  if (kind = 6) or else (kind = 12) then
     sect^.xl[4] := sect^.xl[4] - 4
   else if kind = 7 then
     sect^.xl[4] := sect^.xl[4] - 8
@@ -663,9 +663,9 @@ var
         c := a^.idnt_name[i];
         if not (0 in cargs_$options.flags_286) then begin
           d := b^.idnt_name[i];
-          if (c in ['A'..'Z']) and (d in ['a'..'z']) then
+          if (c in ['A'..'Z']) and then (d in ['a'..'z']) then
             c := chr(ord(c) + 32)
-          else if (c in ['a'..'z']) and (d in ['A'..'Z']) then
+          else if (c in ['a'..'z']) and then (d in ['A'..'Z']) then
             c := chr(ord(c) - 32);
         end;
         if c <> b^.idnt_name[i] then
@@ -827,8 +827,8 @@ begin
     n := get_id_name(p^.xp[2]);
     m := get_id_name(sym);
     if m = n then begin
-      if (p^.xp[2]^.kind = lib_dsc) and ((sym^.kind = function_blk)
-                                         or (sym^.kind = procedure_blk))
+      if (p^.xp[2]^.kind = lib_dsc) and then ((sym^.kind = function_blk)
+                                         or else (sym^.kind = procedure_blk))
       then begin
         p^.xp[2] := sym;
         get_transfer_vector := p;
@@ -836,7 +836,7 @@ begin
       end;
       rb := il_184;
       if (rb^.blk_atts.call <> 6)
-          or (sym^.kind = lib_dsc) then
+          or else (sym^.kind = lib_dsc) then
       begin
         get_transfer_vector := p;
         return;
@@ -905,7 +905,7 @@ begin
   sect^.xp[3] := t;
   t^.xp[2] := sym;
   t^.xl[3] := value;
-  if (kind = 11) and (sym^.kind = char_string_ob) then
+  if (kind = 11) and then (sym^.kind = char_string_ob) then
     sect^.xl[4] := sect^.xl[4] - ((sym^.str_len + 3) & 16#FFFFFFFC)
   else
     sect^.xl[4] := sect^.xl[4] - 4;

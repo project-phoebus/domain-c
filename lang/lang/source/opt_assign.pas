@@ -112,7 +112,7 @@ var
   full: integer32;
   m: integer32;
 begin
-  if (off < 0) or (off > 3) then
+  if (off < 0) or else (off > 3) then
     cgerr_no_source(28, integer32(strtk('invalid offset in merge_assignments', 35)));
   if t^.asg_op in [scalar_aop..eor_to_aop, pack_aop, lshft_to_aop] then
     w := t^.asg_rhs^.int_value;
@@ -323,15 +323,15 @@ var
     var_is_ok := true;
     k := v^.kind;
     if (k = fortran_symbol) or (k = var_name) then
-      if (k = var_name) and (v^.xp[7]^.kind <> procedure_blk) and
+      if (k = var_name) and then (v^.xp[7]^.kind <> procedure_blk) and then
          (v^.vr_attr * [var_$volatile, var_$address_exposed,
                         var_$nooptimize] = []) then begin
         type_exp(v, addr(te));
-        if ((v^.vr_vat = param_vat) and (v^.xp[7]^.kind = param_name))
-            or te.flags.ranged or
-           (te.base^.kind = real_type) or (te.base^.kind = set_type) or
+        if ((v^.vr_vat = param_vat) and then (v^.xp[7]^.kind = param_name))
+            or else te.flags.ranged or else
+           (te.base^.kind = real_type) or else (te.base^.kind = set_type) or else
            (te.base^.kind = ptr_type) then begin
-          if (v^.vr_vat = static_vat) and (il_180^.kind = program_blk) then
+          if (v^.vr_vat = static_vat) and then (il_180^.kind = program_blk) then
             var_is_ok := false
           else if v^.vr_vat in [static_vat, extern_vat, externdef_vat,
                                 xstatic_vat, xextrndef_vat] then
@@ -344,11 +344,11 @@ var
       end
       else if k = fortran_symbol then begin
         f := rshft(ord(v^.xc[44]) & 16#F0, 4);
-        if (f = 3) or
-           (((ord(v^.xc[44]) & 16#08) <> 0) and (f = 1) and
+        if (f = 3) or else
+           (((ord(v^.xc[44]) & 16#08) <> 0) and then (f = 1) and then
             (rshft(ord(v^.xc[45]) & 16#38, 3) = 1)) then
-          if (v^.xp[8] = nil) or
-             ((v^.xp[8] <> nil) and
+          if (v^.xp[8] = nil) or else
+             ((v^.xp[8] <> nil) and then
               (rshft(ord(v^.xc[11]) & 16#F0, 4) = 5)) then
             if v^.xp[7] = nil then
               if v^.xp2[14] = nil then
@@ -391,9 +391,9 @@ var
       return;
     if t^.asg_op in [strcat_aop..strncpy_aop] then
       return;
-    if t^.hdr.contains_cse or t^.hdr.stmt_eliminated then
+    if t^.hdr.contains_cse or else t^.hdr.stmt_eliminated then
       return;
-    if (il_180^.blk_atts.call = call_ftn) and
+    if (il_180^.blk_atts.call = call_ftn) and then
        (18 in cargs_$options.opt_on) then
       return;
     lhs := t^.asg_lhs;
@@ -407,18 +407,18 @@ var
       return;
     if il_180^.blk_atts.call = call_ftn then
       if (t^.asg_rhs^.kind = cs_node)
-          or (t^.asg_rhs^.kind = char_string_ob) then
+          or else (t^.asg_rhs^.kind = char_string_ob) then
         return;
     rhs := t^.asg_rhs;
-    if (rhs^.kind = fortran_symbol) or (rhs^.kind = var_name) then
+    if (rhs^.kind = fortran_symbol) or else (rhs^.kind = var_name) then
       if not var_is_ok(rhs) then
         return;
     lhs := t^.asg_lhs;
-    if (lhs^.kind = fortran_symbol) or (lhs^.kind = var_name) then
+    if (lhs^.kind = fortran_symbol) or else (lhs^.kind = var_name) then
       if not var_is_ok(lhs) then
         return;
     if t^.asg_op = scalar_aop then
-      if target_properties.p_84 or (t^.asg_rlen <> rlen_byte) then begin
+      if target_properties.p_84 or else (t^.asg_rlen <> rlen_byte) then begin
         ok_node := true;
         return;
       end;
@@ -427,12 +427,12 @@ var
       return;
     end;
     if t^.asg_op = agg_aop then
-      if target_properties.p_84 or not t^.asg_flags.chars then begin
+      if target_properties.p_84 or else not t^.asg_flags.chars then begin
         ok_node := true;
         return;
       end;
     if consts then
-      if (t^.asg_op = neg_to_aop) or (t^.asg_op = not_to_aop) then
+      if (t^.asg_op = neg_to_aop) or else (t^.asg_op = not_to_aop) then
         ok_node := true
       else if t^.asg_op in [scalar_aop..eor_to_aop, pack_aop, lshft_to_aop] then
         if t^.asg_rhs^.kind in [blogical_ob..char_ob, char16_ob,
@@ -479,7 +479,7 @@ var
     if a <> b then
       case a^.kind of
         dindex_node:
-          if (a^.xp[6] = b^.xp[6]) and (a^.xp[9] = b^.xp[9]) and
+          if (a^.xp[6] = b^.xp[6]) and then (a^.xp[9] = b^.xp[9]) and then
              (a^.xw[20] = b^.xw[20]) then begin
             da := da + a^.xl[8];
             db := db + b^.xl[8];
@@ -488,7 +488,7 @@ var
             return;
         ptr_node: begin
           f := il_180^.blk_atts.call;
-          if (a^.xp[6] <> b^.xp[6]) or (a^.xp[7] <> b^.xp[7]) or
+          if (a^.xp[6] <> b^.xp[6]) or else (a^.xp[7] <> b^.xp[7]) or
              (f in [3, 4]) then
             return;
         end;
@@ -503,7 +503,7 @@ var
       end_b := size_b + db;
       if end_b = da then
         at_offset := 1
-      else if (end_a >= end_b) and (da <= db) then
+      else if (end_a >= end_b) and then (da <= db) then
         at_offset := 2;
     end;
   end;
@@ -512,7 +512,7 @@ begin
   if not (8 in cargs_$options.opt_on) then
     return;
   cur := start;
-  while (cur^.prev^.kind = assign_node) or (cur^.prev^.kind = use_def_ob) do
+  while (cur^.prev^.kind = assign_node) or else (cur^.prev^.kind = use_def_ob) do
     cur := cur^.prev;
 10:
   while cur^.kind = use_def_ob do
@@ -521,7 +521,7 @@ begin
     cur := cur^.next;
     if cur = nil then
       return;
-    if (cur^.kind = assign_node) or (cur^.kind = use_def_ob) then
+    if (cur^.kind = assign_node) or else (cur^.kind = use_def_ob) then
       goto 10;
     return;
   end;
@@ -531,7 +531,7 @@ begin
     src := nil
   else
     src := cur^.asg_rhs;
-  if (cur^.asg_op = agg_len_aop) or (cur^.asg_op = agg_aop) then
+  if (cur^.asg_op = agg_len_aop) or else (cur^.asg_op = agg_aop) then
     size := cur^.asg_size
   else
     size := delay_378[cur^.asg_rlen];
@@ -556,11 +556,11 @@ begin
     both := false;
   if not ok_node(t, both) then
     goto 30;
-  if (t^.asg_op = agg_len_aop) or (t^.asg_op = agg_aop) then
+  if (t^.asg_op = agg_len_aop) or else (t^.asg_op = agg_aop) then
     tsize := t^.asg_size
   else
     tsize := delay_378[t^.asg_rlen];
-  if both and (t^.asg_op in [scalar_aop..eor_to_aop, pack_aop, not_to_aop..lshft_to_aop]) then begin
+  if both and then (t^.asg_op in [scalar_aop..eor_to_aop, pack_aop, not_to_aop..lshft_to_aop]) then begin
     if not assert_merge_would_produce_misleading_aliasing(prev, t) then
       if at_offset(prev^.asg_lhs, size_a, t^.asg_lhs, tsize, diff) = 2 then begin
         merge_assignments(prev, t, diff);
@@ -577,7 +577,7 @@ begin
       goto 30;
   end;
   k := at_offset(cur^.asg_lhs, size, t^.asg_lhs, tsize, diff);
-  if (k <> 1) and (k <> -1) then
+  if (k <> 1) and then (k <> -1) then
     goto 30;
   if n = 1 then
     dir := k
@@ -679,7 +679,7 @@ begin
           p := p^.next;
         until p^.kind <> use_def_ob;
       end;
-      if (buflen = 4) or (buflen = 2) then
+      if (buflen = 4) or else (buflen = 2) then
         if isnum then
           x := smcontk(integer_ob, buf.l)
         else

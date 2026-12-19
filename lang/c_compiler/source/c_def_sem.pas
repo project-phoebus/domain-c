@@ -261,7 +261,7 @@ begin
         s := s^.next;
       end;
       b := b^.outer;
-    until local or (b = nil);
+    until local or else (b = nil);
     if not local and report then
       error1(23, name.line, name.id);
   end;
@@ -471,8 +471,8 @@ var
 begin
   r := false;
   holder := nil;
-  while (t^.kind = array_type) or (t^.kind = type_name)
-      or (t^.kind = char_array_type) do
+  while (t^.kind = array_type) or else (t^.kind = type_name)
+      or else (t^.kind = char_array_type) do
     case t^.kind of
       type_name:
         t := c_sym_ptr_t(t)^.td_type;
@@ -481,7 +481,7 @@ begin
     end;
   case t^.kind of
     record_type:
-      if (t^.su_fields = nil) and (t^.su_tag <> nil) then begin
+      if (t^.su_fields = nil) and then (t^.su_tag <> nil) then begin
         holder := t^.su_tag;
         r := true;
       end;
@@ -615,7 +615,7 @@ var
     te, ti: type_exp_t;
   begin
     el := a^.arr_elem;
-    if (el^.kind = array_type) or (el^.kind = char_array_type) then
+    if (el^.kind = array_type) or else (el^.kind = char_array_type) then
       if el^.arr_elsize = 0 then begin
         fix_array_decl(el);
         if el^.arr_elsize = 0 then
@@ -667,7 +667,7 @@ begin
       with c_sym_ptr_t(n)^ do begin
         w := (var_attr.size_bits + 7) div 8;
         e^.bytes := w;
-        if (e^.size = 0) or (14 in var_flags) then
+        if (e^.size = 0) or else (14 in var_flags) then
           e^.size := w;
         e^.flags.b25_5 := 19 in var_attr.bits;
         e^.flags.b25_4 := 0 in var_attr.bits;
@@ -837,7 +837,7 @@ begin
       integer_type, enum_type: begin
         if u^.kind = enum_type then
           u := u^.enum_int;
-        if (u^.len = 1) or (u^.len = 2) then
+        if (u^.len = 1) or else (u^.len = 2) then
           r := int_type;
       end;
       real_type:
@@ -910,9 +910,9 @@ begin
       n := n - 1;
       ell := true;
     end;
-    if (cnt = 0) and (l^.types[1]^.kind = void_type) then
+    if (cnt = 0) and then (l^.types[1]^.kind = void_type) then
       goto 9;
-    if ((cnt > n) and not ell) or (cnt < n) then begin
+    if ((cnt > n) and then not ell) or else (cnt < n) then begin
       error0(212, lex_line);
       ok := false;
     end
@@ -952,8 +952,8 @@ var
   i: integer;
 begin
   ok := true;
-  if (a = nil) or (b = nil) then begin
-    if (a <> nil) or (b <> nil) then
+  if (a = nil) or else (b = nil) then begin
+    if (a <> nil) or else (b <> nil) then
       if a = nil then begin
         if not all_promoted_types(b) then
           ok := false;
@@ -1001,13 +1001,13 @@ begin
   ok := true;
   if a = b then
     goto 9;
-  while (b^.kind = type_name) or (a^.kind = type_name) or
+  while (b^.kind = type_name) or else (a^.kind = type_name) or
         ((a^.kind = char_array_type) and (b^.kind = char_array_type)) or
         ((a^.kind = array_type) and (b^.kind = array_type)) or
-        ((a^.kind = ptr_type) and (b^.kind = ptr_type)) or
-        (((a^.kind = cc_func_returning_type) or (a^.kind = function_blk)) and
+        ((a^.kind = ptr_type) and (b^.kind = ptr_type)) or else
+        (((a^.kind = cc_func_returning_type) or (a^.kind = function_blk)) and then
          ((b^.kind = cc_func_returning_type)
-          or (b^.kind = function_blk))) do begin
+          or else (b^.kind = function_blk))) do begin
     if a^.kind = type_name then
       a := c_sym_ptr_t(a)^.td_type
     else if b^.kind = type_name then
@@ -1016,11 +1016,11 @@ begin
       a := def_drop_tnames(a^.ptr_to);
       b := def_drop_tnames(b^.ptr_to);
       if loose then
-        if (a^.kind = void_type) or (b^.kind = void_type) then
+        if (a^.kind = void_type) or else (b^.kind = void_type) then
           goto 9;
     end
     else if (a^.kind = cc_func_returning_type)
-        or (a^.kind = function_blk) then begin
+        or else (a^.kind = function_blk) then begin
       if a^.kind = cc_func_returning_type then begin
         pa := a^.fn_params;
         a := a^.fn_result;
@@ -1043,7 +1043,7 @@ begin
       end;
     end
     else begin
-      if (a^.arr_size <> b^.arr_size) and (a^.arr_size <> 0) and
+      if (a^.arr_size <> b^.arr_size) and then (a^.arr_size <> 0) and then
          (b^.arr_size <> 0) then begin
         ok := false;
         goto 9;
@@ -1054,9 +1054,9 @@ begin
   end;
   if a <> b then
     if cargs_$options.xansi then begin
-      if not (((a^.kind = enum_type) and (b^.kind = integer_type) and
-               (a^.enum_int = b)) or
-              ((b^.kind = enum_type) and (a^.kind = integer_type) and
+      if not (((a^.kind = enum_type) and then (b^.kind = integer_type) and then
+               (a^.enum_int = b)) or else
+              ((b^.kind = enum_type) and then (a^.kind = integer_type) and then
                (b^.enum_int = a))) then
         ok := false;
     end
@@ -1222,7 +1222,7 @@ var
     a: il_$node_ptr_t;
     c: integer;
   begin
-    if (kind = 3) and (v^.var_vat = vat_sect) then begin
+    if (kind = 3) and then (v^.var_vat = vat_sect) then begin
       delete_section(v^.var_sect);
       v^.var_sect := il_178;
     end;
@@ -1232,9 +1232,9 @@ var
       def_alloc_var(v, te.bytes);
     a := il_130;
     while a <> nil do begin
-      if (a^.xp[3] = il_$node_ptr_t(v)) or
+      if (a^.xp[3] = il_$node_ptr_t(v)) or else
          ((a^.xp[3]^.kind = common_block_name)
-          and (a^.xp[3]^.xp[1] = v^.name)) then begin
+          and then (a^.xp[3]^.xp[1] = v^.name)) then begin
         a^.xw[10] := 10;
         a^.xp[3] := il_$node_ptr_t(v);
       end;
@@ -1247,8 +1247,8 @@ var
       else begin
         c := ord(a^.xc[20]);
         if c = kind then
-          if ((c = 3) and (a^.xp[2]^.xp[1] = v^.name)) or
-             ((c <> 3) and (a^.xp[2] = il_$node_ptr_t(v))) then begin
+          if ((c = 3) and (a^.xp[2]^.xp[1] = v^.name)) or else
+             ((c <> 3) and then (a^.xp[2] = il_$node_ptr_t(v))) then begin
             a^.xl[3] := a^.xl[3] + v^.var_offset;
             if v^.var_vat = vat_stat then
               a^.xc[20] := chr(10)
@@ -1347,8 +1347,8 @@ var
   var
     te: type_exp_t;
   begin
-    if not (16 in v^.var_flags) or
-       ((16 in v^.var_flags) and (v^.var_offset = 0)) then begin
+    if not (16 in v^.var_flags) or else
+       ((16 in v^.var_flags) and then (v^.var_offset = 0)) then begin
       type_exp(v, addr(te));
       v^.var_flags := v^.var_flags + [16];
       v^.var_offset := te.bytes;
@@ -1359,17 +1359,17 @@ var
 begin
   bss := false;
   if vat = vat_extdef then begin
-    if not (11 in cargs_$options.flags_286) or (16 in decl.flags) then
+    if not (11 in cargs_$options.flags_286) or else (16 in decl.flags) then
       nvat := vat_sect
-    else if not init and (11 in cargs_$options.flags_286) then begin
+    else if not init and then (11 in cargs_$options.flags_286) then begin
       nvat := vat_ext;
       bss := true;
     end
     else
       nvat := vat_extdef;
   end
-  else if (vat = vat_ext) and init then begin
-    if cargs_$options.xansi and
+  else if (vat = vat_ext) and then init then begin
+    if cargs_$options.xansi and then
        not ((il_180^.kind = inner_blk)
             or (il_180^.kind = function_blk)) then begin
       if 11 in cargs_$options.flags_286 then
@@ -1385,9 +1385,9 @@ begin
   else
     nvat := vat;
 
-  if ((vat = vat_extdef) or (vat = vat_ext)) or
-     ((il_180 = cdef_outer_block) and (vat = vat_stat)) then begin
-    if (vat = vat_ext) and cargs_$options.xansi then begin
+  if ((vat = vat_extdef) or (vat = vat_ext)) or else
+     ((il_180 = cdef_outer_block) and then (vat = vat_stat)) then begin
+    if (vat = vat_ext) and then cargs_$options.xansi then begin
       s := c_sym_ptr_t(blk_fnd_name(name, true, false,
                                     c_blk_ptr_t(il_180)));
       if s = c_sym_ptr_t(il_178) then
@@ -1400,18 +1400,18 @@ begin
     if s = c_sym_ptr_t(il_178) then
       if lnktbl_first_name <> nil then
         s := c_sym_ptr_t(blk_fnd_name(name, false, false, lnktbl));
-    if (s <> c_sym_ptr_t(il_178)) and (s^.kind = var_name) then begin
+    if (s <> c_sym_ptr_t(il_178)) and then (s^.kind = var_name) then begin
       res := s;
       v := s;
       ov := v^.var_vat;
       if not (((not cargs_$options.xansi and
                 (ov in [vat_ext, vat_sect])) or
-               (ov in [vat_stat, vat_xstat])) and (vat = vat_stat)) and
+               (ov in [vat_stat, vat_xstat])) and (vat = vat_stat)) and then
          not ((vat = vat_extdef) and
               (ov in [vat_ext, vat_extdef, vat_xextdef, vat_sect])) then
         if not ((vat = vat_ext) and
                 (ov in [vat_stat, vat_ext, vat_extdef, vat_xstat,
-                        vat_xextdef, vat_sect])) or
+                        vat_xextdef, vat_sect])) or else
            ((ov in [vat_stat, vat_xstat]) and
             (v^.block <> cdef_outer_block)) then
           goto 8;
@@ -1424,7 +1424,7 @@ begin
           type_exp(decl.dtype, addr(t2));
           if t1.size < t2.size then begin
             v^.var_type := decl.dtype;
-            if (v^.var_vat = vat_ext) and (16 in v^.var_flags) then
+            if (v^.var_vat = vat_ext) and then (16 in v^.var_flags) then
               bss := true;
           end
           else
@@ -1477,18 +1477,18 @@ begin
             otherwise
               ;
           end;
-          if (vat = vat_ext) and (il_180 <> cdef_outer_block) and
+          if (vat = vat_ext) and then (il_180 <> cdef_outer_block) and then
              cargs_$options.xansi then begin
             x := blk_fnd_name(name, true, false, c_blk_ptr_t(il_180));
             if x = il_178 then
               def_virt_varn(name, s, c_blk_ptr_t(il_180));
           end;
-          if (il_180 = cdef_outer_block) and
+          if (il_180 = cdef_outer_block) and then
              (v^.block = il_$node_ptr_t(lnktbl)) then
             lnktbl_to_modblk(s);
         end;
         vat_stat, vat_xstat:
-          if (v^.var_vat = vat_stat) or (v^.var_vat = vat_xstat) then begin
+          if (v^.var_vat = vat_stat) or else (v^.var_vat = vat_xstat) then begin
             if init then
               if has_data_init(s) then
                 error2(132, lex_line, s, smcontk(integer_ob, s^.line));
@@ -1522,7 +1522,7 @@ begin
     end;
   end;
 
-  if (vat = vat_stat) or (vat = vat_extdef) or (vat = vat_ext) then begin
+  if (vat = vat_stat) or else (vat = vat_extdef) or else (vat = vat_ext) then begin
     v := gspace(88);
     v^.var_sect := il_178;
   end
@@ -1535,18 +1535,18 @@ begin
   v^.var_78 := -1;
   if bss then
     alloc_bss(v);
-  if not cargs_$options.xansi and ((vat = vat_extdef) or (vat = vat_ext)) then
+  if not cargs_$options.xansi and then ((vat = vat_extdef) or else (vat = vat_ext)) then
     blk := c_blk_ptr_t(cdef_outer_block)
   else
     blk := c_blk_ptr_t(il_180);
-  if (vat = vat_ext) and (il_180 <> cdef_outer_block) and
+  if (vat = vat_ext) and then (il_180 <> cdef_outer_block) and then
      cargs_$options.xansi then begin
     lnktbl_def_name(name, v);
     def_virt_varn(name, v, blk);
   end
   else
     def_name(name, v, blk);
-  if (vat = vat_extdef) or (init and (vat = vat_ext)) then
+  if (vat = vat_extdef) or else (init and then (vat = vat_ext)) then
     il_144 := il_144 + 1;
   if nvat = vat_sect then
     make_comblk_sect(v, name, il_$node_ptr_t(decl.unused_28));
@@ -1570,7 +1570,7 @@ var
   v: c_sym_ptr_t;
   a: c_dattr_t;
 begin
-  if (vat = vat_stat) or (vat = vat_extdef) or (vat = vat_ext) then begin
+  if (vat = vat_stat) or else (vat = vat_extdef) or else (vat = vat_ext) then begin
     v := gspace(88);
     v^.var_sect := il_178;
   end
@@ -1754,7 +1754,7 @@ begin
   end;
   l := drec_ptr_t(last);
   if l^.dsym = v then begin
-    if (l^.value = con) and (l^.offset + l^.size = offset) then begin
+    if (l^.value = con) and then (l^.offset + l^.size = offset) then begin
       x := gspace(16);
       x^.kind := fdata_clist;
       x^.con := con;
@@ -1765,7 +1765,7 @@ begin
       return;
     end;
     x := drep_ptr_t(l^.value);
-    if (x^.kind = fdata_clist) and (x^.con = con) and
+    if (x^.kind = fdata_clist) and then (x^.con = con) and then
        (l^.offset + l^.size = offset) then begin
       x^.count := x^.count + 1;
       l^.size := l^.size + get_constant_size(con);
@@ -1908,8 +1908,8 @@ begin
       sv := c^.int_value;
       uv := sv;
       if sv < 0 then
-        if (c^.kind = usinteger_ob) or (c^.kind = uinteger_ob)
-            or (c^.kind = ubinteger_ob) or
+        if (c^.kind = usinteger_ob) or else (c^.kind = uinteger_ob)
+            or else (c^.kind = ubinteger_ob) or else
            (c^.kind = ulinteger_ob) then
           sv := 0
         else
@@ -1933,21 +1933,21 @@ begin
     end;
     case t^.enum_int^.len of
       1:
-        if (t^.enum_low >= 0) and (t^.enum_uhigh > 127) then begin
+        if (t^.enum_low >= 0) and then (t^.enum_uhigh > 127) then begin
           t^.enum_int := uchar_type;
           k := 86;
         end
         else
           k := 87;
       2:
-        if (t^.enum_low >= 0) and (t^.enum_uhigh > 32767) then begin
+        if (t^.enum_low >= 0) and then (t^.enum_uhigh > 32767) then begin
           t^.enum_int := ushort_type;
           k := 83;
         end
         else
           k := 80;
       otherwise
-        if (t^.enum_low >= 0) and (t^.enum_uhigh < 0) then begin
+        if (t^.enum_low >= 0) and then (t^.enum_uhigh < 0) then begin
           t^.enum_int := uint_type;
           k := 85;
         end
@@ -1960,26 +1960,26 @@ begin
       sv := c^.int_value;
       case k of
         87, 200:
-          if (sv < -128) or (sv > 127) then
+          if (sv < -128) or else (sv > 127) then
             error1(28, s^.line, c);
         86:
-          if (sv < 0) or (sv > 255) then
+          if (sv < 0) or else (sv > 255) then
             error1(28, s^.line, c);
         80:
-          if (sv < -32768) or (sv > 32767) then
+          if (sv < -32768) or else (sv > 32767) then
             error1(28, s^.line, c);
         83:
-          if (sv < 0) or (sv > 65535) then
+          if (sv < 0) or else (sv > 65535) then
             error1(28, s^.line, c);
         82:
-          if ((c^.kind = usinteger_ob) or (c^.kind = uinteger_ob)
-              or (c^.kind = ubinteger_ob) or
-              (c^.kind = ulinteger_ob)) and (sv < 0) then
+          if ((c^.kind = usinteger_ob) or else (c^.kind = uinteger_ob)
+              or else (c^.kind = ubinteger_ob) or else
+              (c^.kind = ulinteger_ob)) and then (sv < 0) then
             error1(28, s^.line, c);
         85:
           if not ((c^.kind = ubinteger_ob) or (c^.kind = ulinteger_ob)
                   or (c^.kind = uinteger_ob) or
-                  (c^.kind = usinteger_ob)) and (sv < 0) then
+                  (c^.kind = usinteger_ob)) and then (sv < 0) then
             error1(28, s^.line, c);
         otherwise
           ;
@@ -2096,7 +2096,7 @@ begin
     ok := false;
     if u <> nil then
       if u^.kind = record_type then
-        ok := (u^.su_fields <> nil) and
+        ok := (u^.su_fields <> nil) and then
               (u^.su_fields <> c_field_ptr_t(il_178));
     if ok then begin
       p^.ptr_to := tgt;
@@ -2136,7 +2136,7 @@ begin
     ok := false;
     if s <> nil then begin
       st := s^.body.stype;
-      if (st <> c_type_ptr_t(il_178)) and (st <> nil) then
+      if (st <> c_type_ptr_t(il_178)) and then (st <> nil) then
         ok := st^.kind = record_type;
     end;
     if ok then
@@ -2176,7 +2176,7 @@ begin
   f^.fn_unused_16 := x16;
   f^.fn_unused_20 := x20;
   r := def_drop_tnames(f^.fn_result);
-  if (f^.fn_conv <> 4) and (f^.fn_params = nil) and (r^.kind = real_type) and
+  if (f^.fn_conv <> 4) and then (f^.fn_params = nil) and then (r^.kind = real_type) and then
      (r^.len = 6) then
     f^.fn_result := double_type;
   def_func := f;
@@ -2232,20 +2232,20 @@ begin
   fflags := c_flags_t(merge_attribs_natural(a, decl.dtype));
   w := width.value;
   al := a.w10;
-  if (w <> nil) and (w <> il_178) then
+  if (w <> nil) and then (w <> il_178) then
     if not (w^.kind in [sinteger_ob..ubinteger_ob, binteger_ob]) then
       error1(66, width.line, width.sym)
     else if w^.int_value < 0 then
       error1(160, width.line, w)
     else if w^.int_value > 32 then
       error1(238, width.line, width.sym)
-    else if (w^.int_value = 0) and (name.id <> id_at) then
+    else if (w^.int_value = 0) and then (name.id <> id_at) then
       error1(84, name.line, name.id)
     else begin
       isbf := true;
       a.size_bits := w^.int_value;
     end;
-  if isbf and not te.flags.ranged then begin
+  if isbf and then not te.flags.ranged then begin
     isbf := false;
     error1(91, name.line, name.id);
   end;
@@ -2274,7 +2274,7 @@ begin
         a.align := al;
       end
       else begin
-        if (te.size = 1) or (te.base^.kind = char_array_type) then
+        if (te.size = 1) or else (te.base^.kind = char_array_type) then
           al := 0
         else
           al := 1;
@@ -2297,7 +2297,7 @@ begin
       neg := te.base^.enum_low < 0;
       if w^.int_value < 32 then
         if neg then begin
-          if (lshft(-1, w^.int_value - 1) > te.base^.enum_low) or
+          if (lshft(-1, w^.int_value - 1) > te.base^.enum_low) or else
              (lshft(1, w^.int_value - 1) <= te.base^.enum_high) then
             error0(317, name.line);
         end
@@ -2337,16 +2337,16 @@ begin
   end;
   if (6 in cargs_$options.cpu) <> cargs_$options.alnchk then
     if not isbf then begin
-      if (fal < a.align) and not (12 in a.flags) then
+      if (fal < a.align) and then not (12 in a.flags) then
         error3(234, name.line, name.id, smcontk(integer_ob, fal),
                smcontk(integer_ob, a.align));
     end
-    else if straddle and (fal < 2) then
+    else if straddle and then (fal < 2) then
       error1(235, lex_line, name.id);
   if isbf then
-    if (((bitoff = 0) and ((w^.int_value = 16) or (w^.int_value = 8))) or
-        ((w^.int_value = 32) and not odd(off)) or
-        ((bitoff = 8) and (w^.int_value = 8))) and
+    if (((bitoff = 0) and then ((w^.int_value = 16) or else (w^.int_value = 8))) or else
+        ((w^.int_value = 32) and then not odd(off)) or else
+        ((bitoff = 8) and then (w^.int_value = 8))) and then
        (te.base^.kind = integer_type) then begin
       isbf := false;
       if w^.int_value = 8 then begin
@@ -2379,7 +2379,7 @@ begin
     st.attr.align := a.w10;
   if not st.has_bf then
     st.has_bf := isbf;
-  if (ftype^.kind = array_type) or (ftype^.kind = char_array_type) then
+  if (ftype^.kind = array_type) or else (ftype^.kind = char_array_type) then
     st.has_arr := true;
   f := gspace(52);
   f^.name := name.id;
@@ -2407,7 +2407,7 @@ begin
   nsz := off + ((bitoff + a.size_bits) div 16) * 2;
   nbit := (bitoff + a.size_bits) mod 16;
   if kind = 16 then begin
-    if (nsz > st.size) or ((nsz = st.size) and (nbit > st.bitoff)) then begin
+    if (nsz > st.size) or else ((nsz = st.size) and then (nbit > st.bitoff)) then begin
       st.size := nsz;
       st.bitoff := nbit;
     end;
@@ -2423,7 +2423,7 @@ begin
     p := st.first;
     id := name.id;
     repeat
-      if (name.id <> id_at) and (p^.name = id) then begin
+      if (name.id <> id_at) and then (p^.name = id) then begin
         error1(53, name.line, id);
         id := il_178;
         p^.ftype := c_type_ptr_t(il_178);
@@ -2537,7 +2537,7 @@ begin
                smcontk(integer_ob, 8));
         a.size_bits := 8;
       end
-      else if (a.size_bits > 8) and ((a.size_bits & 15) <> 0) then begin
+      else if (a.size_bits > 8) and then ((a.size_bits & 15) <> 0) then begin
         old := a.size_bits;
         a.size_bits := ((a.size_bits + 15) div 16) * 16;
         error2(241, lex_line, smcontk(integer_ob, old), smcontk(integer_ob,
@@ -2546,8 +2546,8 @@ begin
       goto 1;
     end;
   end;
-  if ((a.size_bits > 8) and ((a.size_bits & 15) <> 0)) and
-     not ((te.base^.kind = parray_type) or (te.base^.kind = array_type) or
+  if ((a.size_bits > 8) and ((a.size_bits & 15) <> 0)) and then
+     not ((te.base^.kind = parray_type) or else (te.base^.kind = array_type) or
           (te.base^.kind = char_array_type)) then begin
     old := a.size_bits;
     sz := ((a.size_bits + 15) div 16) * 2;
@@ -2558,7 +2558,7 @@ begin
   else
     sz := a.size_bits div 8;
 1:
-  if not (12 in a.flags) and (sz <> 0) then begin
+  if not (12 in a.flags) and then (sz <> 0) then begin
     y := sz;
     n := 0;
     while not odd(y) do begin
@@ -2586,7 +2586,7 @@ begin
       arr^.arr_size := (ti.high - ti.low + 1) * sz;
       arr^.arr_index := index.dtype;
     end;
-  if (a.w10 = 0) and ((te.size = 1) or (te.base^.kind = char_array_type)) then
+  if (a.w10 = 0) and then ((te.size = 1) or else (te.base^.kind = char_array_type)) then
     arr^.kind := char_array_type
   else begin
     arr^.kind := array_type;
@@ -2596,7 +2596,7 @@ begin
   if def_incomplete_su(elem.dtype, holder) then
     add_incomplete_type(il_$node_ptr_t(arr), holder);
   attr_validate(a, il_$node_ptr_t(arr));
-  if ((a.size_bits div 8) mod lshft(1, a.align) <> 0) and
+  if ((a.size_bits div 8) mod lshft(1, a.align) <> 0) and then
      not (12 in a.flags) then
     error0(240, lex_line);
   if al2 > a.w10 then
@@ -2605,7 +2605,7 @@ begin
           al2))
     else
       arr^.arr_attr.align := al2;
-  if (arr^.arr_elem^.kind = type_name) and (sz <> te.bytes) then
+  if (arr^.arr_elem^.kind = type_name) and then (sz <> te.bytes) then
     error3(261, lex_line, smcontk(integer_ob, sz), elem.name,
            smcontk(integer_ob, te.size));
   def_arr := arr;
@@ -2675,18 +2675,18 @@ begin
   if proto then
     if s <> c_sym_ptr_t(il_178) then begin
       b := c_blk_ptr_t(s^.var_type);
-      if (b^.params = nil) and (b^.bits.bat = 2) then
+      if (b^.params = nil) and then (b^.bits.bat = 2) then
         proto := false;
     end;
   if kind = function_blk then begin
     type_exp(rtype, addr(t2));
-    if (conv <> 4) and (t2.base^.kind = real_type) and (t2.base^.len = 6) and
+    if (conv <> 4) and then (t2.base^.kind = real_type) and then (t2.base^.len = 6) and then
        not proto then
       rtype := double_type;
     a := decl.attr;
     discard(merge_attribs(a, il_$node_ptr_t(rtype)));
     if conv = 4 then
-      if (cls = 0) or (protos <> nil) then
+      if (cls = 0) or else (protos <> nil) then
         error0(283, nm.line);
   end;
   n := 0;
@@ -2715,8 +2715,8 @@ begin
     lev := 0;
     fl := 2;
   end;
-  if (nm.id = cdef_id_setjmp) or (nm.id = cdef_id_usetjmp) or
-     (nm.id = cdef_id_sigsetjmp) or (nm.id = cdef_id_pfm_cleanup) then
+  if (nm.id = cdef_id_setjmp) or else (nm.id = cdef_id_usetjmp) or else
+     (nm.id = cdef_id_sigsetjmp) or else (nm.id = cdef_id_pfm_cleanup) then
     fl := fl ! 4;
   if s <> c_sym_ptr_t(il_178) then begin
     b := c_blk_ptr_t(s^.var_type);
@@ -2728,7 +2728,7 @@ begin
     if not check_types(b^.result, rtype, false) then
       goto 8;
     ok := true;
-    if (protos <> nil) or (b^.params <> nil) then begin
+    if (protos <> nil) or else (b^.params <> nil) then begin
       if b^.params = nil then begin
         if b^.bits.bat = 0 then
           ok := check_oldef_proto(nm.id, protos, b^.old_parms,
@@ -2746,7 +2746,7 @@ begin
     if ok then begin
       if cls = 2 then
         return;
-      if (b^.bits.bat <> 0) or (cls <> 0) then begin
+      if (b^.bits.bat <> 0) or else (cls <> 0) then begin
         b^.old_parms := parms;
         b^.bits.bat := cls;
         if proto then
@@ -2767,8 +2767,8 @@ begin
       error2(24, nm.line, nm.id, smcontk(integer_ob, s^.line));
     nm.id := il_178;
   end
-  else if (protos = nil) and (kind = function_blk)
-      and cargs_$options.type_opt then
+  else if (protos = nil) and then (kind = function_blk)
+      and then cargs_$options.type_opt then
     error1(213, lex_line, nm.id);
   enc := c_blk_ptr_t(il_180);
   if kind = function_blk then
@@ -2862,9 +2862,9 @@ begin
   blk := b;
   nopromo := false;
   proto := false;
-  if cargs_$options.type_opt and (blk^.params <> nil) then begin
+  if cargs_$options.type_opt and then (blk^.params <> nil) then begin
     proto := true;
-    if promote and (blk^.params^.types[1]^.kind <> label_ob) then
+    if promote and then (blk^.params^.types[1]^.kind <> label_ob) then
       nopromo := proto;
   end;
   case b^.kind of
@@ -2876,8 +2876,8 @@ begin
       blk^.code_sect := cdef_code_sect;
       blk^.data_sect := cdef_data_sect;
       type_exp(rt, addr(t));
-      if (t.base^.kind = integer_type) and not proto
-          and (t.base^.len < 4) then begin
+      if (t.base^.kind = integer_type) and then not proto
+          and then (t.base^.len < 4) then begin
         if t.base^.signed then
           rt := int_type
         else
@@ -2910,22 +2910,22 @@ begin
             error2(35, lex_line, blk^.name.id, p^.pname.id);
         end;
         type_exp(p^.ptype, addr(tp));
-        if (tp.base^.kind = real_type) and (tp.base^.len = 6) and
+        if (tp.base^.kind = real_type) and then (tp.base^.len = 6) and then
            not nopromo then begin
           p^.ptype := double_type;
           type_exp(p^.ptype, addr(tp));
         end;
         sz := 4;
         if tp.base^.kind = real_type then begin
-          if ((tp.base^.len = 6) and not nopromo) or
+          if ((tp.base^.len = 6) and not nopromo) or else
              (tp.base^.len = 7) then
             sz := 8;
         end
         else if tp.base^.kind = record_type then
           sz := tp.bytes
-        else if ((tp.base^.kind = enum_type) or (tp.base^.kind = integer_type))
-            and
-                (tp.size < 4) and nopromo then
+        else if ((tp.base^.kind = enum_type) or else (tp.base^.kind = integer_type))
+            and then
+                (tp.size < 4) and then nopromo then
           sz := 2;
         total := total + sz;
         p^.flags := c_flags_t(merge_attribs(p^.attr,
@@ -2934,15 +2934,15 @@ begin
         d.dtype := p;
         d.flags := [];
         if (tp.base^.kind = array_type)
-            or (tp.base^.kind = char_array_type) then
+            or else (tp.base^.kind = char_array_type) then
           vat := vat_param
         else
           vat := vat_dynm;
         v := def_varn(p^.pname, d, vat, false);
         if v^.kind = var_name then begin
-          if not nopromo and
+          if not nopromo and then
              ((tp.base^.kind = integer_type)
-              or (tp.base^.kind = enum_type)) then
+              or else (tp.base^.kind = enum_type)) then
             v^.var_offset := off + 4 - tp.size
           else
             v^.var_offset := off;
@@ -2954,8 +2954,8 @@ begin
         p := p^.next;
       end;
       blk^.parm_size := total;
-      if cargs_$options.type_opt and (blk^.params <> nil) and
-         not promote and (blk^.params^.types[1]^.kind <> label_ob) then
+      if cargs_$options.type_opt and then (blk^.params <> nil) and then
+         not promote and then (blk^.params^.types[1]^.kind <> label_ob) then
         if not check_oldef_proto(blk^.name.id, blk^.params, pl, n) then
           if cargs_$options.usrch then
             error1(258, blk^.name.line, blk^.name.id)
@@ -2970,7 +2970,7 @@ begin
         d.flags := [];
         rv := add_varn(blk^.name.id, d, vat_dynm);
         blk^.ret_var := rv;
-        if (rl > 6) and
+        if (rl > 6) and then
            not ((rl = 7) and (6 in cargs_$options.cpu)) then begin
           rv^.var_offset := 8;
           blk^.ret_var^.var_vat := vat_param;
@@ -3015,8 +3015,8 @@ procedure alloc_on_stk(
     var vat: c_vat_t); options(val_param); internal;
 begin
   cdef_50^.frame_size := cdef_50^.saved_frame;
-  if (cdef_50^.frame_size - size < -24576) and
-     ((cdef_50^.frame_size + 31000) div 4 < size) and
+  if (cdef_50^.frame_size - size < -24576) and then
+     ((cdef_50^.frame_size + 31000) div 4 < size) and then
      not (3 in cargs_$options.cpu) then begin
     calc_align(cdef_50^.x176, align, 0);
     off := cdef_50^.x176;
@@ -3063,7 +3063,7 @@ begin
       al := x;
     if al <= 0 then
       al := 1;
-    if (v^.var_vat = vat_sect) and (v^.var_sect^.xl[5] = 0) then begin
+    if (v^.var_vat = vat_sect) and then (v^.var_sect^.xl[5] = 0) then begin
       if odd(size) then
         size := size + 1;
       v^.var_sect^.xl[5] := size;
@@ -3073,20 +3073,20 @@ begin
       v^.var_attr.align := x;
     end;
     if not ((v^.var_type^.kind = function_blk)
-            or (v^.var_type^.kind = procedure_blk)) and
-       (v^.var_vat <> vat_sect) and (v^.var_vat <> vat_ext) and
-       not (18 in v^.var_flags) and (v^.var_offset = 0) then begin
+            or (v^.var_type^.kind = procedure_blk)) and then
+       (v^.var_vat <> vat_sect) and then (v^.var_vat <> vat_ext) and then
+       not (18 in v^.var_flags) and then (v^.var_offset = 0) then begin
       if v^.var_vat = vat_local then
         v^.var_vat := avat;
-      if (size = 0) and not (14 in v^.var_flags) then
+      if (size = 0) and then not (14 in v^.var_flags) then
         error1(15, v^.line, v^.name);
       if odd(size) then
         size := size + 1;
       v^.var_attr.align := al;
-      if (v^.var_vat = vat_stat) or (v^.var_vat = vat_extdef) then begin
+      if (v^.var_vat = vat_stat) or else (v^.var_vat = vat_extdef) then begin
         ds := c_blk_ptr_t(il_180)^.data_sect;
-        if (ds^.xl[5] + size > 24576) and
-           ((32768 - ds^.xl[5]) div 4 < size) and
+        if (ds^.xl[5] + size > 24576) and then
+           ((32768 - ds^.xl[5]) div 4 < size) and then
            not (3 in cargs_$options.cpu) then begin
           calc_align(ds^.xl[6], al, 0);
           v^.var_offset := ds^.xl[6];

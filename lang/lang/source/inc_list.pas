@@ -143,8 +143,8 @@ begin
     absolute := ['/']
   else
     absolute := ['.', '/', '~'];
-  if (name^.str_chars[1] in absolute) or
-     ((name^.str_chars[2] = '(') and (name^.str_len > 2) and
+  if (name^.str_chars[1] in absolute) or else
+     ((name^.str_chars[2] = '(') and then (name^.str_len > 2) and then
       (name^.str_chars[1] = '$')) then begin
     pathlen := name^.str_len - 1;
     if open_include_file(name^.str_chars, pathlen, sid, false,
@@ -166,7 +166,7 @@ begin
       len := dir^.length;
       for j := 1 to len do
         path[j] := dir^.body[j];
-      if (path[len] <> '/') and (path[len] <> '\') then begin
+      if (path[len] <> '/') and then (path[len] <> '\') then begin
         len := len + 1;
         path[len] := '/';
       end;
@@ -221,17 +221,17 @@ begin
   kind := 1;
   if lib^.body[1] = '/' then
     kind := 0
-  else if (lib^.length > 1) and (lib^.body[1] = '$') and
+  else if (lib^.length > 1) and then (lib^.body[1] = '$') and then
           (lib^.body[2] = '(') then
     kind := 0
   else if lib^.body[1] = '.' then begin
-    if (lib^.length > 1) and (lib^.body[2] = '/') then
+    if (lib^.length > 1) and then (lib^.body[2] = '/') then
       kind := 0
     else
       kind := 2;
   end
   else if lib^.body[1] = '~' then begin
-    if not cargs_$options.usrch and (lib^.length > 1) and
+    if not cargs_$options.usrch and then (lib^.length > 1) and then
        (lib^.body[2] <> '/') then
       kind := 2;
   end;

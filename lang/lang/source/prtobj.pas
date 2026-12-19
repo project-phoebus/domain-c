@@ -127,7 +127,7 @@ begin
     prtcats(line^, '<NIL>', 5);
     return;
   end;
-  if cargs_$options.addr and (n^.kind <> id_ob) then begin
+  if cargs_$options.addr and then (n^.kind <> id_ob) then begin
     prthex(line^, integer32(n), 8);
     prtcatc(line^, ':');
   end;
@@ -136,12 +136,12 @@ begin
     return;
   end;
   kind := n^.kind;
-  if (kind <= id_ob) or (kind in [varying_ob, nil_ob,
+  if (kind <= id_ob) or else (kind in [varying_ob, nil_ob,
                                   const_cob..signed_cob]) then begin
     if kind = badchar_ob then begin
       prtcats(line^, 'BAD CHAR: ', 10);
       c := n^.xc[18];
-      if (c >= ' ') and (c <= '~') then begin
+      if (c >= ' ') and then (c <= '~') then begin
         prtcatc(line^, '''');
         prtcatc(line^, c);
         prtcats(line^, ''' ', 2);
@@ -332,12 +332,12 @@ begin
     end;
     dindex_node, ptr_node, disp_node: begin
       w := ord(n^.xp[6]^.kind);
-      if (w = 138) or (w = 147) or (w = 146) then
+      if (w = 138) or else (w = 147) or else (w = 146) then
         prtcatc(line^, '~');
       if n^.xp[7] <> nil then begin
         p := n^.xp[7];
         w := ord(p^.kind);
-        if (w = 122) or (w = 174) or (w = 173) then
+        if (w = 122) or else (w = 174) or else (w = 173) then
           prtcats(line^, '<*>', 3)
         else if w >= 76 then
           prtobj(line^, p);
@@ -361,7 +361,7 @@ begin
       add_kind_if_full('(alloc_temp)');
     end;
     gen_tree_node, cmp_tree_node:
-      if (n^.tr_op = func_call_top) and (n^.tr_rlen = rlen_cs) then
+      if (n^.tr_op = func_call_top) and then (n^.tr_rlen = rlen_cs) then
         prtobj(line^, n^.xp[11])
       else begin
         prtcatc(line^, 'T');

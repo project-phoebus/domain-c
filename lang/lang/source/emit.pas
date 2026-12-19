@@ -189,7 +189,7 @@ begin
     0:
       chk_op_restr := ((a.f1 = 1) or (a.f1 = 14)) and (a.f2 < 8);
     1:
-      chk_op_restr := (a.f1 = 1) and (a.f2 >= 8);
+      chk_op_restr := (a.f1 = 1) and then (a.f2 >= 8);
     21:
       chk_op_restr := a.f1 = 1;
     2:
@@ -197,7 +197,7 @@ begin
         n := il_$node_ptr_t(a.x);
         if n^.kind in [blogical_ob..char_ob, char16_ob, binteger_ob] then begin
           v := n^.int_value;
-          chk_op_restr := (v >= -128) and (v <= 127);
+          chk_op_restr := (v >= -128) and then (v <= 127);
         end
         else
           chk_op_restr := false;
@@ -206,19 +206,19 @@ begin
         chk_op_restr := false;
     19: begin
       b := (a.f1 = 1) and (a.f2 < 8);
-      chk_op_restr := (b or (a.f1 in [2, 4, 8, 9, 12])) and
+      chk_op_restr := (b or else (a.f1 in [2, 4, 8, 9, 12])) and then
                       ((a.f5 & 4) = 0);
     end;
     3: begin
       b := (a.f1 = 1) and (a.f2 < 8);
-      chk_op_restr := b or (a.f1 in [2, 4, 8, 9, 11, 12, 15]);
+      chk_op_restr := b or else (a.f1 in [2, 4, 8, 9, 11, 12, 15]);
     end;
     4:
       if a.f1 = 3 then begin
         n := il_$node_ptr_t(a.x);
         if n^.kind in [blogical_ob..char_ob, char16_ob, binteger_ob] then
           chk_op_restr := n^.int_value = 0
-        else if (n^.kind = real_ob) or (n^.kind = dpreal_ob) then
+        else if (n^.kind = real_ob) or else (n^.kind = dpreal_ob) then
           chk_op_restr := n^.real_value = 0.0
         else
           chk_op_restr := false;
@@ -242,7 +242,7 @@ begin
         n := il_$node_ptr_t(a.x);
         if n^.kind in [blogical_ob..char_ob, char16_ob, binteger_ob] then begin
           v := n^.int_value;
-          chk_op_restr := (v >= 1) and (v <= 8);
+          chk_op_restr := (v >= 1) and then (v <= 8);
         end
         else
           chk_op_restr := false;
@@ -371,9 +371,9 @@ var
 begin
   if a.f1 = 3 then begin
     if tst_imd(il_$node_ptr_t(a.x)) or
-       ((il_$node_ptr_t(a.x)^.kind = dpreal_ob) and (size = 7)) or
+       ((il_$node_ptr_t(a.x)^.kind = dpreal_ob) and (size = 7)) or else
        ((il_$node_ptr_t(a.x)^.kind = reloc_absolute_addr_con)
-        and (size = 4)) then
+        and then (size = 4)) then
       case code of
         2, 4, 6, 15:
           a.f6 := 0;
@@ -424,7 +424,7 @@ function adrlen(
 begin
   case a.f1 of
     2:
-      if (a.y > 32767) or (a.y < -32768) then
+      if (a.y > 32767) or else (a.y < -32768) then
         adrlen := 6
       else if a.y <> 0 then
         adrlen := 2
@@ -446,9 +446,9 @@ begin
     5, 7:
       adrlen := 2;
     4, 6:
-      if (a.y >= -128) and (a.y <= 127) then
+      if (a.y >= -128) and then (a.y <= 127) then
         adrlen := 2
-      else if (a.y >= -32768) and (a.y <= 32767) then
+      else if (a.y >= -32768) and then (a.y <= 32767) then
         adrlen := 4
       else
         adrlen := 6;
@@ -568,11 +568,11 @@ begin
     14:
       n := adrlen(c^.ads2) + 4;
     17, 18, 31:
-      if (c^.op = 120) or (c^.op = 116) or
-         ((c^.op >= 140) and (c^.op <= 153)) then
+      if (c^.op = 120) or (c^.op = 116) or else
+         ((c^.op >= 140) and then (c^.op <= 153)) then
         n := 2
-      else if (c^.op = 121) or (c^.op = 117) or
-              ((c^.op >= 154) and (c^.op <= 167)) then
+      else if (c^.op = 121) or (c^.op = 117) or else
+              ((c^.op >= 154) and then (c^.op <= 167)) then
         n := 4
       else
         n := 6;
@@ -596,7 +596,7 @@ begin
     43, 48:
       n := 4;
     39:
-      if (c^.op >= 436) and (c^.op <= 441) then
+      if (c^.op >= 436) and then (c^.op <= 441) then
         n := 4
       else
         n := 6;
@@ -709,14 +709,14 @@ begin
         i := i + 1;
         ok := chk_op_restr(dst, e^[i].dst) and chk_op_restr(src, e^[i].src) and
               chk_sz_restr(size, e^[i].sz);
-        if ok and (missing * e^[i].flags = []) then begin
+        if ok and then (missing * e^[i].flags = []) then begin
           c := getcodecell(e^[i].kind);
           c^.op := e^[i].op;
           xlow := x;
           r := c;
           pack_ads(src, c^.ads1);
           pack_ads(dst, c^.ads2);
-          if (e^[i].kind = 37) or (e^[i].kind = 40) then
+          if (e^[i].kind = 37) or else (e^[i].kind = 40) then
             if x <> 0 then
               t := xlow
             else
@@ -728,7 +728,7 @@ begin
             chk_imd(c^.ads1, e^[i].src, 4)
           else
             chk_imd(c^.ads1, e^[i].src, t);
-          if (e^[i].kind = 42) and (x <> 0) then
+          if (e^[i].kind = 42) and then (x <> 0) then
             t := xlow
           else
             t := size;
@@ -771,7 +771,7 @@ begin
               c^.ads2.f6 := 0;
             39, 43: begin
               k := xlow;
-              if (k = cond_eq) or (k = cond_ne) then
+              if (k = cond_eq) or else (k = cond_ne) then
                 c^.op := k + e^[i].op - 6
               else if k in [cond_ge, cond_lt, cond_le, cond_gt] then
                 c^.op := k + e^[i].op - 10
@@ -814,25 +814,25 @@ procedure emit;
 var
   c: codegen_$cell_ptr_t;
 begin
-  if (8 in cargs_$options.cpu) and (op = 0) and
-     ((src.f1 = 13) or (dst.f1 = 13)) then
+  if (8 in cargs_$options.cpu) and then (op = 0) and then
+     ((src.f1 = 13) or else (dst.f1 = 13)) then
     emit_assign(size, dst, src)
   else if at_backend_506 then begin
     if size = 5 then
       size := 4;
     if not ((8 in cargs_$options.cpu) and
-            (((src.f1 = 16) and (src.f2 in [16..23])) or
-             ((dst.f1 = 16) and (dst.f2 in [16..23])))) then
-      if (src.f1 = 13) or (dst.f1 = 13) then begin
+            (((src.f1 = 16) and (src.f2 in [16..23])) or else
+             ((dst.f1 = 16) and then (dst.f2 in [16..23])))) then
+      if (src.f1 = 13) or else (dst.f1 = 13) then begin
         if size = 4 then
           size := 6;
       end
       else if size = 6 then
         size := 4
-      else if (8 in cargs_$options.cpu) and (size = 7) then
+      else if (8 in cargs_$options.cpu) and then (size = 7) then
         size := 4;
-    if (op >= 14) and (op <= 17) then
-      if (dst.f1 = 1) and (dst.f2 < 8) then
+    if (op >= 14) and then (op <= 17) then
+      if (dst.f1 = 1) and then (dst.f2 < 8) then
         size := 4
       else
         size := 1;

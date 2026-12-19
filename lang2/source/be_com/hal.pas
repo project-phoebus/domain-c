@@ -146,7 +146,7 @@ begin
           last^.mark146 := mark;
         end;
         last := hal_hammock_ptr_t(last^.l98)^.tail;
-        if (first = bb) and (hal_hammock_ptr_t(bb^.l98)^.tail = last) then
+        if (first = bb) and then (hal_hammock_ptr_t(bb^.l98)^.tail = last) then
           rec := hal_hammock_ptr_t(bb^.l98)
         else begin
           rec := mrh_$alloc_fixed(hammock_heap);
@@ -212,7 +212,7 @@ begin
       i := i^.prev;
     if i <> nil then
       if i^.opc = ord(opc$call) then
-        if ((i^.h.width & 8) <> 0) or ((i^.h.width & 16#20) <> 0) then
+        if ((i^.h.width & 8) <> 0) or else ((i^.h.width & 16#20) <> 0) then
           result := true;
   end;
   bb_contains_final_call := result;
@@ -241,7 +241,7 @@ begin
   bb^.avail_out := vec;
   child := bb^.l46;
   if child <> nil then begin
-    if not bb^.f.additional_entry and not bb^.f.loop_exit then
+    if not bb^.f.additional_entry and then not bb^.f.loop_exit then
       if not bb_contains_final_call(bb) then begin
         bb^.l150 := list;
         list := bb;
@@ -280,7 +280,7 @@ var
   e: fg_edge_ptr_t;
   s: bb_ptr_t;
 begin
-  if bb^.f.additional_entry or (bb^.order > head^.order) then begin
+  if bb^.f.additional_entry or else (bb^.order > head^.order) then begin
     result := false;
     if test then begin
       collect_or_test_hammock_contents := false;
@@ -289,7 +289,7 @@ begin
   end
   else
     result := true;
-  if (bb <> tail) and (bb^.mark146 <> mark) then begin
+  if (bb <> tail) and then (bb^.mark146 <> mark) then begin
     bb^.mark146 := mark;
     if bb <> head then begin
       if not test then begin
@@ -307,7 +307,7 @@ begin
     e := bb^.succs;
     while e <> nil do begin
       s := e^.target;
-      if (s <> tail) and (s^.mark146 < mark) then begin
+      if (s <> tail) and then (s^.mark146 < mark) then begin
         if s^.f.distinguished_entry then
           head^.f.hammock_with_loops := true;
         if not collect_or_test_hammock_contents(s, head, tail, test,
@@ -333,7 +333,7 @@ end;
 function bb_interval(
     bb: bb_ptr_t): bb_ptr_t; options(val_param); internal;
 begin
-  if bb^.f.distinguished_entry and not bb^.f.irreducible then
+  if bb^.f.distinguished_entry and then not bb^.f.irreducible then
     bb_interval := bb
   else
     bb_interval := bb^.l70;
@@ -463,11 +463,11 @@ begin
     k := head^.order;
     while tail <> nil do begin
       found := false;
-      if not tail^.f.additional_entry and (tail^.f.depth = head^.f.depth) then begin
+      if not tail^.f.additional_entry and then (tail^.f.depth = head^.f.depth) then begin
         iv := bb_interval(tail);
         if iv = bb_interval(head) then
           if (k mod 32) in tail^.avail_out^[k div 32] then
-            if not head^.f.distinguished_entry or loop_header_safe(head, tail) then
+            if not head^.f.distinguished_entry or else loop_header_safe(head, tail) then
               found := no_path_through_head_in_hammock(rtn, head, tail);
       end;
       if found then begin
@@ -578,7 +578,7 @@ begin
   prev := nil;
   i := head^.first;
   while (i <> nil) and then
-        ((i^.opc = ord(opc$join_bp)) or (i^.opc = ord(opc$label))) do begin
+        ((i^.opc = ord(opc$join_bp)) or else (i^.opc = ord(opc$label))) do begin
     nx := i^.next;
     if i^.opc = ord(opc$label) then begin
       i^.bb := nb;
@@ -617,7 +617,7 @@ var
 begin
   bb := rtn^.bbs;
   while bb <> nil do begin
-    if bb^.f.distinguished_entry and not bb^.f.irreducible then
+    if bb^.f.distinguished_entry and then not bb^.f.irreducible then
       guarantee_header(bb);
     bb := bb^.next;
   end;
@@ -669,7 +669,7 @@ var
 begin
   bb := rtn^.bbs72;
   while bb <> nil do begin
-    if bb^.f.loop_exit or (bb^.f.distinguished_entry and (bb^.l74 = nil)) then
+    if bb^.f.loop_exit or else (bb^.f.distinguished_entry and then (bb^.l74 = nil)) then
      if bb^.succs^.next_succ <> nil then
       if bb^.succs^.next_succ^.next_succ = nil then begin
         if bb^.f.distinguished_entry then

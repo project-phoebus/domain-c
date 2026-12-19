@@ -201,7 +201,7 @@ begin
   if n <> asn_target then
     if (n^.kind in [tree_node..gen_tree_node, cmp_tree_node,
                     dindex_node..disp_node, cs_node, cc_call, pf_call,
-                    cse_use_ob, sym_disp_node]) and
+                    cse_use_ob, sym_disp_node]) and then
         ((n^.xl[1] & 16#6000) <> 0) then
       r := true
     else
@@ -259,17 +259,17 @@ begin
                 n^.xw[3] := n^.xw[3] ! 16#2000;
               if (n^.xl[1] & 16#6000) = 0 then
                 r := false
-              else if ((n^.xw[3] & 16#2000) <> 0) and
+              else if ((n^.xw[3] & 16#2000) <> 0) and then
                   ((n^.xw[3] & 16#4000) = 0) then begin
                 m := cg_tree_ptr_t(n)^.opnd[1];
                 if m^.kind = tree_node then
                   if (((cg_tree_ptr_t(n)^.op = sub_top) or
-                       (cg_tree_ptr_t(n)^.op = add_top)) and
-                      ((cg_tree_ptr_t(m)^.op = sub_top) or
-                       (cg_tree_ptr_t(m)^.op = add_top))) or
+                       (cg_tree_ptr_t(n)^.op = add_top)) and then
+                      ((cg_tree_ptr_t(m)^.op = sub_top) or else
+                       (cg_tree_ptr_t(m)^.op = add_top))) or else
                      (((cg_tree_ptr_t(n)^.op = f_sub_top) or
-                       (cg_tree_ptr_t(n)^.op = f_add_top)) and
-                      ((cg_tree_ptr_t(m)^.op = f_sub_top) or
+                       (cg_tree_ptr_t(n)^.op = f_add_top)) and then
+                      ((cg_tree_ptr_t(m)^.op = f_sub_top) or else
                        (cg_tree_ptr_t(m)^.op = f_add_top))) then begin
                     d := cg_tree_ptr_t(n)^.desc;
                     op := cg_tree_ptr_t(n)^.op;
@@ -326,7 +326,7 @@ begin
                       dindex_node..disp_node, cs_node, cc_call, pf_call,
                       cse_use_ob, sym_disp_node] then
   begin
-    if not keep or ((n^.xl[1] & 16#6000) <> 16#6000) then
+    if not keep or else ((n^.xl[1] & 16#6000) <> 16#6000) then
       n^.xl[1] := n^.xl[1] & ~16#6000;
     case n^.kind of
       cmp_tree_node, tree_node:
@@ -336,7 +336,7 @@ begin
           2: begin
             tleftright(cg_tree_ptr_t(n)^.opnd[1], (n^.xw[3] & 16#4000) <> 0);
             tleftright(cg_tree_ptr_t(n)^.opnd[2], (n^.xw[3] & 16#2000) <> 0);
-            if (cg_tree_ptr_t(n)^.op in [add_top, mul_top, and_top, or_top, f_add_top, f_mul_top, eor_top]) and
+            if (cg_tree_ptr_t(n)^.op in [add_top, mul_top, and_top, or_top, f_add_top, f_mul_top, eor_top]) and then
                 ((n^.xw[3] & 16#2000) <> 0) then begin
               n^.xw[3] := (n^.xw[3] & ~16#2000) ! 16#4000;
               w := cg_tree_ptr_t(n)^.desc.w6;
@@ -481,7 +481,7 @@ begin
   idx := 0;
   unit := 4;
   if (s.desc.flags & 16#400) <> 0 then
-    if unaligned(s.right) or unaligned(s.left) then
+    if unaligned(s.right) or else unaligned(s.left) then
       unit := 1;
   if s.desc.rlen = rlen_cs then
     len := s.desc.size - s.desc.w8
@@ -516,15 +516,15 @@ begin
       otherwise
         cgerr(28, il_d0, nil);
     end;
-    if (cnt < 0) or ((cnt = 1) and (rem = 0)) or
-        ((cnt = 0) and (rem <= 2)) then begin
+    if (cnt < 0) or else ((cnt = 1) and then (rem = 0)) or else
+        ((cnt = 0) and then (rem <= 2)) then begin
       is_const := true;
       by_opr := false;
     end
     else
       agg_opr(s.right, opb);
   end
-  else if (cnt <= 0) and (s.desc.w6 = 0) then begin
+  else if (cnt <= 0) and then (s.desc.w6 = 0) then begin
     address(n, idx, opb);
     by_opr := false;
   end
@@ -538,13 +538,13 @@ begin
     cg_asn_$block_move(count1, unit, opb, opa, r1, r2);
   end
   else begin
-    if ((s.desc.rlen = rlen_cs) and (s.desc.w8 <> 0)) or
+    if ((s.desc.rlen = rlen_cs) and then (s.desc.w8 <> 0)) or else
         (s.left^.kind = dindex_node) then begin
       load_address(s.left, opa);
       kill_register(opa.f2);
       opa.f1 := 8;
     end
-    else if ((cnt = 0) and (rem <= 2)) or ((cnt = 1) and (rem = 0)) or
+    else if ((cnt = 0) and then (rem <= 2)) or else ((cnt = 1) and then (rem = 0)) or else
         (cnt < 0) then begin
       address(s.left, 0, opa);
       if cnt * unit + opa.y > 127 then begin
@@ -572,12 +572,12 @@ begin
         unlock(opb);
         anyconst(v, unit, opb);
       end;
-      if (cnt = 0) and (rem = 0) and (s.desc.rlen <> rlen_cs) then begin
+      if (cnt = 0) and then (rem = 0) and then (s.desc.rlen <> rlen_cs) then begin
         remove_postincrement(opb);
         remove_postincrement(opa);
       end;
       emit(0, unit, opa, opb, 0);
-      if not by_opr and not is_const then
+      if not by_opr and then not is_const then
         if opb.f1 = 1 then begin
           cg_tree_1b4^.xw[8] := 1;
           cg_tree_1b4^.xp[6] := s.right;
@@ -600,13 +600,13 @@ begin
       unlock(opb);
       anyconst(buf.w[(off + 2) div 2], 2, opb);
     end;
-    if (rem = 2) and (s.desc.rlen <> rlen_cs) then begin
+    if (rem = 2) and then (s.desc.rlen <> rlen_cs) then begin
       remove_postincrement(opb);
       remove_postincrement(opa);
     end;
     emit(0, 2, opa, opb, 0);
     off := off + 2;
-    if not by_opr and not is_const then
+    if not by_opr and then not is_const then
       if opb.f1 = 1 then begin
         cg_tree_1b4^.xw[8] := 1;
         cg_tree_1b4^.xp[6] := s.right;
@@ -636,9 +636,9 @@ begin
   else
     release(opb);
 
-  if (s.desc.rlen = rlen_cs) and (s.desc.w8 <> 0) then begin
+  if (s.desc.rlen = rlen_cs) and then (s.desc.w8 <> 0) then begin
     pad := s.desc.w8;
-    if (unit = 1) or (pad = 1) then
+    if (unit = 1) or else (pad = 1) then
       load_operand(smcontk(integer_ob, 16#20), unit, opb)
     else
       load_operand(smcontk(integer_ob, 16#20202020), unit, opb);
@@ -780,7 +780,7 @@ begin
     opa.y := opa.y + byte;
     width := 1;
   end;
-  if (opa.f1 in [1, 2]) or (byte = 0) then begin
+  if (opa.f1 in [1, 2]) or else (byte = 0) then begin
     anyconst(pos, 1, opb);
     emit(op, width, opa, opb, 0);
   end
@@ -829,11 +829,11 @@ var
 begin
   off := s.desc.w6;
   address(s.left, 0, opb);
-  if (off >= 8) and (off + s.desc.w8 <= 16) and (opb.f1 <> 1) then begin
+  if (off >= 8) and then (off + s.desc.w8 <= 16) and then (opb.f1 <> 1) then begin
     off := off - 8;
     opb.y := opb.y + 1;
   end;
-  if (off = 0) and (s.desc.w8 = 8) then begin
+  if (off = 0) and then (s.desc.w8 = 8) then begin
     address(s.right, s.desc.rlen, opa);
     if opa.f1 in [2, 4..6, 8, 9, 11, 15] then
       case s.desc.rlen of
@@ -846,7 +846,7 @@ begin
     fault_free_assign(1, opb, opa);
     size := 1;
   end
-  else if (3 in cargs_$options.cpu) and (s.asnop = 10) then begin
+  else if (3 in cargs_$options.cpu) and then (s.asnop = 10) then begin
     opb.x := integer32(cg_stmt);
     if off + s.desc.w8 > 16 then
       size := 4
@@ -876,7 +876,7 @@ begin
     end
     else begin
       reg := peek(s.right, s.desc.rlen);
-      if (reg <> 31) and cg_addr_cache[reg].live then begin
+      if (reg <> 31) and then cg_addr_cache[reg].live then begin
         address(s.right, s.desc.rlen, t);
         get_register(nil, s.desc.rlen, opa);
         emit(0, s.desc.rlen, opa, t, 0);
@@ -884,13 +884,13 @@ begin
       end
       else
         load_operand(s.right, s.desc.rlen, opa);
-      if (s.asnop = 10) and (bits - hi > 0) then begin
+      if (s.asnop = 10) and then (bits - hi > 0) then begin
         shift(opa, size, bits - hi, 3);
         kill_register(opa.f2);
       end;
       if lshft(1, bits) - 1 <> mask then
-        if (s.asnop = 12) or
-            (((s.desc.flags & 16#4000) <> 0) and (off <> 0)) then begin
+        if (s.asnop = 12) or else
+            (((s.desc.flags & 16#4000) <> 0) and then (off <> 0)) then begin
           anyconst(mask, size, t);
           emit(3, size, opa, t, 0);
           kill_register(opa.f2);
@@ -1014,23 +1014,23 @@ var
 begin
   found := 31;
   r := chk_assign(s.left, s.desc.rlen);
-  if (r = 31) and (cg_pass = 1) then begin
+  if (r = 31) and then (cg_pass = 1) then begin
     if s.next^.kind = reg_list_ob then begin
       r := getobjcache(s.left);
       if r <> 31 then
-        if (cg_addr_cache[r].obj <> s.left) or
+        if (cg_addr_cache[r].obj <> s.left) or else
             (cg_addr_cache[r].size <> s.desc.rlen) then
           r := 31;
       l := asn_reg_list_ptr_t(s.next);
       for i := 1 to l^.count do
         if l^.ents[i].w10 = 32 then
-          if not (l^.ents[i].reg in [0..7]) or (s.desc.rlen = rlen_addr) or
+          if not (l^.ents[i].reg in [0..7]) or else (s.desc.rlen = rlen_addr) or
               (s.desc.rlen = rlen_long) or (s.desc.rlen = rlen_word) or
               (s.desc.rlen = rlen_byte) then
-            if not (l^.ents[i].reg in [8..15]) or (s.desc.rlen = rlen_addr) then
-              if not (l^.ents[i].reg in [16..23]) or (s.desc.rlen = rlen_r8) or
+            if not (l^.ents[i].reg in [8..15]) or else (s.desc.rlen = rlen_addr) then
+              if not (l^.ents[i].reg in [16..23]) or else (s.desc.rlen = rlen_r8) or
                   (s.desc.rlen = rlen_r4) then
-                if (r = 31) or (r = l^.ents[i].reg) then begin
+                if (r = 31) or else (r = l^.ents[i].reg) then begin
                   asn_target := cspe(l^.ents[i].obj);
                   if target(s.left) then
                     tleftright(s.left, false)
@@ -1046,13 +1046,13 @@ begin
     else
       r := getobjcache(s.left);
   end
-  else if (cg_pass = 1) and ((s.asnop = 11) or (s.asnop = 0)) then begin
+  else if (cg_pass = 1) and then ((s.asnop = 11) or else (s.asnop = 0)) then begin
     asn_target := s.left;
     tleftright(s.right, target(s.right));
   end
   else if r = 31 then
     r := getobjcache(s.left);
-  if not (s.asnop in [1..5, 7..9, 13..24]) and (r <> 31) then
+  if not (s.asnop in [1..5, 7..9, 13..24]) and then (r <> 31) then
     setobjcache(s.right, r);
   tree_walk(s.left);
   tree_walk(s.right);
@@ -1068,10 +1068,10 @@ begin
   { The destination's register. }
   via_long := false;
   size := s.desc.rlen;
-  if (size = 5) and not (s.asnop in [0..2]) then
+  if (size = 5) and then not (s.asnop in [0..2]) then
     size := 4;
   home := chk_assign(s.left, size);
-  if (home = 31) and (s.left^.kind = disp_node) then begin
+  if (home = 31) and then (s.left^.kind = disp_node) then begin
     for i := 0 to 12 do
       if cg_addr_cache[i].obj = s.left^.xp[6] then begin
         p := cg_addr_cache[i].obj;
@@ -1079,7 +1079,7 @@ begin
         if i <= 7 then
           if p^.kind = ptr_node then
             if (p^.xp[6]^.kind = reloc_absolute_addr_con)
-                or (p^.xp[6]^.kind = addr_con) then
+                or else (p^.xp[6]^.kind = addr_con) then
               if 18 in cargs_$options.opt_on then
                 if il_180^.blk_atts.call = call_ftn then
                   skip := p^.xp[7]^.kind = common_block_name;
@@ -1122,13 +1122,13 @@ begin
       end;
   if home = 31 then
     goto memory;
-  if (peek(s.left, size) <> home) and (s.asnop <> 11) and (s.asnop <> 0) then
+  if (peek(s.left, size) <> home) and then (s.asnop <> 11) and then (s.asnop <> 0) then
     goto memory;
 
   { The operation on the register. }
   if cg_fp_count <> 0 then
     purge_fp;
-  if (s.asnop = 11) or (s.asnop = 0) then begin
+  if (s.asnop = 11) or else (s.asnop = 0) then begin
     cg_addr_locks[home] := cg_addr_locks[home] + 1;
     address_reg(home, opa);
     opa.x := integer32(s.left);
@@ -1152,14 +1152,14 @@ begin
     0:
       if peek(s.right, size) <> 31 then
         address(s.right, size, opb)
-      else if (size = 5) and (peek(s.right, 4) <> 31) then
+      else if (size = 5) and then (peek(s.right, 4) <> 31) then
         address(s.right, 4, opb)
-      else if (size = 4) and (peek(s.right, 5) <> 31) then
+      else if (size = 4) and then (peek(s.right, 5) <> 31) then
         address(s.right, 5, opb)
       else
         address(s.right, size, opb);
     1, 2:
-      if (size = 5) or (size = 4) then begin
+      if (size = 5) or else (size = 4) then begin
         if peek(s.right, 5) <> 31 then
           address(s.right, 5, opb)
         else if peek(s.right, 4) <> 31 then
@@ -1202,7 +1202,7 @@ begin
       opb := cg_null_ads;
     15, 16:
       if (s.right^.kind in [blogical_ob..char_ob, char16_ob, binteger_ob])
-          and (s.right^.xl[2] <= 8) then
+          and then (s.right^.xl[2] <= 8) then
         anyconst(s.right^.xl[2], s.desc.w8, opb)
       else
         load_operand(s.right, s.desc.w8, opb);
@@ -1212,11 +1212,11 @@ begin
   case s.asnop of
     0:
       if (s.right^.kind in [blogical_ob..char_ob, char16_ob, binteger_ob])
-          and (s.right^.xl[2] = 0) and
-          (home >= 8) and (home <= 15) then
+          and then (s.right^.xl[2] = 0) and then
+          (home >= 8) and then (home <= 15) then
         emit(2, sz, opa, opa, 0)
-      else if (8 in cargs_$options.cpu) and
-          ((opa.f1 = 13) or (opb.f1 = 13)) then
+      else if (8 in cargs_$options.cpu) and then
+          ((opa.f1 = 13) or else (opb.f1 = 13)) then
         emit_assign(sz, opa, opb)
       else
         emit(asn_ops[s.asnop], sz, opa, opb, 0);
@@ -1232,7 +1232,7 @@ begin
     16:
       emit(asn_ops[s.asnop], sz, opa, opb, 2);
     11:
-      if (opb.f1 <> opa.f1) or (opb.f2 <> opa.f2) then
+      if (opb.f1 <> opa.f1) or else (opb.f2 <> opa.f2) then
         if 8 in cargs_$options.cpu then
           emit_assign(sz, opa, opb)
         else
@@ -1260,10 +1260,10 @@ begin
   end;
 
   { The register's new contents. }
-  if ((s.asnop = 11) or (s.asnop = 0)) and not (phase_volexpr in getphase(s.right)) then
+  if ((s.asnop = 11) or else (s.asnop = 0)) and then not (phase_volexpr in getphase(s.right)) then
   begin
-    if not ((s.right^.kind = disp_node) and
-            (s.right^.xp[6] = cg_addr_regs[home].obj) and
+    if not ((s.right^.kind = disp_node) and then
+            (s.right^.xp[6] = cg_addr_regs[home].obj) and then
             (size + s.right^.xl[8] = cg_addr_regs[home].size)) then
       setresult(home, s.right, size);
   end
@@ -1311,8 +1311,8 @@ begin
 
   { In memory. }
 memory:
-  if (cg_fp_count <> 0) and
-      ((s.desc.rlen < rlen_r4) or (s.asnop = 11) or (s.asnop = 0)) then
+  if (cg_fp_count <> 0) and then
+      ((s.desc.rlen < rlen_r4) or else (s.asnop = 11) or else (s.asnop = 0)) then
     purge_fp;
   rlen := s.desc.rlen;
   case s.asnop of
@@ -1385,7 +1385,7 @@ memory:
       else
         goto generic;
       address(s.left, 0, opa);
-      if (opa.f1 <> 2) and (off <> 0) then begin
+      if (opa.f1 <> 2) and then (off <> 0) then begin
         address(s.right, rlen, opb);
         emit(3, rlen, opa, opb, 0);
       end
@@ -1453,7 +1453,7 @@ memory:
       else
         goto generic;
       address(s.left, 0, opa);
-      if (opa.f1 <> 2) and (off <> 0) then begin
+      if (opa.f1 <> 2) and then (off <> 0) then begin
         address(s.right, rlen, opb);
         emit(4, rlen, opa, opb, 0);
       end
@@ -1493,9 +1493,9 @@ memory:
           goto generic;
         if (lo & 7) <> 0 then
           goto generic;
-        if not ((n = 32) or (n = 16) or (n = 8)) then
+        if not ((n = 32) or else (n = 16) or (n = 8)) then
           goto generic;
-        if not (3 in cargs_$options.cpu) and (lo = 8) and (n = 16) then
+        if not (3 in cargs_$options.cpu) and then (lo = 8) and then (n = 16) then
           goto generic;
         direct := rshft(n, 3) = rlen;
       end;
@@ -1531,7 +1531,7 @@ memory:
     end;
     15:
       if (s.right^.kind in [blogical_ob..char_ob, char16_ob, binteger_ob])
-          and (s.right^.xl[2] = 1) then
+          and then (s.right^.xl[2] = 1) then
       begin
         address(s.left, 0, opa);
         if rlen = rlen_word then
@@ -1570,8 +1570,8 @@ memory:
         goto done;
       end;
     16:
-      if (rlen = rlen_word) and (s.right^.kind in [blogical_ob..char_ob, char16_ob,
-                                           binteger_ob]) and
+      if (rlen = rlen_word) and then (s.right^.kind in [blogical_ob..char_ob, char16_ob,
+                                           binteger_ob]) and then
           (s.right^.xl[2] = 1) then begin
         address(s.left, 0, opa);
         shift(opa, rlen, s.right^.xw[5], 2);
@@ -1602,7 +1602,7 @@ memory:
 
     { Aggregates, sets, bit fields, the floating operators. }
     6:
-      if (cg_fp_count <> 0) and (s.desc.size = 8) then begin
+      if (cg_fp_count <> 0) and then (s.desc.size = 8) then begin
         s.desc.rlen := rlen_r8;
         s.asnop := 11;
         goto floating;
@@ -1616,8 +1616,8 @@ memory:
     11:
       goto floating;
     21, 19: begin
-      if (cargs_$options.cpu * [2, 4] <> []) and
-          ((rlen = rlen_r4) or (rlen = rlen_r8)) and (cg_fp_count <> 0) then
+      if (cargs_$options.cpu * [2, 4] <> []) and then
+          ((rlen = rlen_r4) or else (rlen = rlen_r8)) and then (cg_fp_count <> 0) then
         purge_fp;
       load_modifiable(s.right, s.desc.rlen, opa);
       address(s.left, rlen, opb);
@@ -1634,12 +1634,12 @@ memory:
       setresult(opa.f2, s.left, rlen);
     end;
     22, 20: begin
-      if ((2 in cargs_$options.cpu) or (4 in cargs_$options.cpu)) and
-          ((rlen = rlen_r4) or (rlen = rlen_r8)) and (cg_fp_count <> 0) then
+      if ((2 in cargs_$options.cpu) or (4 in cargs_$options.cpu)) and then
+          ((rlen = rlen_r4) or else (rlen = rlen_r8)) and then (cg_fp_count <> 0) then
         purge_fp;
       r := peek(s.right, rlen);
-      if (r <> 31) and (peek(s.left, rlen) = r) and
-          (cg_addr_cache[r].obj = s.right) and cg_addr_cache[r].live then
+      if (r <> 31) and then (peek(s.left, rlen) = r) and then
+          (cg_addr_cache[r].obj = s.right) and then cg_addr_cache[r].live then
       begin
         address(s.left, rlen, opa);
         get_temp_register(s.left, rlen, opb);
@@ -1678,11 +1678,11 @@ memory:
   { A floating store (11). }
 floating:
   rlen := s.desc.rlen;
-  if ((2 in cargs_$options.cpu) or (4 in cargs_$options.cpu)) and
-      ((rlen = rlen_r4) or (rlen = rlen_r8)) and (cg_fp_count <> 0) then
+  if ((2 in cargs_$options.cpu) or (4 in cargs_$options.cpu)) and then
+      ((rlen = rlen_r4) or else (rlen = rlen_r8)) and then (cg_fp_count <> 0) then
     purge_fp;
   if (cargs_$options.cpu * [2, 4, 8, 9, 10] <> []) and
-      register_tickle(s.right, false) and ((rlen = rlen_r4) or (rlen = rlen_r8)) then
+      register_tickle(s.right, false) and then ((rlen = rlen_r4) or else (rlen = rlen_r8)) then
   begin
     load_operand(s.right, fp_rlen(s.desc, 2), opb);
     unlock(opb);
@@ -1691,9 +1691,9 @@ floating:
   { Through a floating register when one holds either side. }
   if ((peek(s.right, fp_rlen(s.desc, 2)) in [16..23]) or
       (chk_assign(s.right, fp_rlen(s.desc, 2)) in [16..23]) or
-      (chk_assign(s.left, fp_rlen(s.desc, 1)) in [16..23])) and
-     (cargs_$options.cpu * [2, 4, 8, 9, 10] <> []) and
-     ((rlen = rlen_r4) or (rlen = rlen_r8)) then
+      (chk_assign(s.left, fp_rlen(s.desc, 1)) in [16..23])) and then
+     (cargs_$options.cpu * [2, 4, 8, 9, 10] <> []) and then
+     ((rlen = rlen_r4) or else (rlen = rlen_r8)) then
     use_reg := true
   else if (8 in cargs_$options.cpu) and (rlen > rlen_r8) then
     use_reg := (chk_assign(s.left, fp_rlen(s.desc, 1)) in [16..23]) or
@@ -1729,7 +1729,7 @@ floating:
       opa.x := integer32(s.left);
     release(opb);
     invalidate(opa, s.desc.size);
-    if (cg_addr_regs[opb.f2].obj2 = nil) or
+    if (cg_addr_regs[opb.f2].obj2 = nil) or else
         (cg_addr_regs[opb.f2].obj2 <> cg_addr_cache[opb.f2].obj) then begin
       cg_addr_regs[opb.f2].obj2 := cspe(s.left);
       cg_addr_regs[opb.f2].size := rlen;
@@ -1789,7 +1789,7 @@ floating:
   { The other operators: the source loaded or addressed, the operation
     on the destination. }
 generic:
-  if (rlen = rlen_addr) and ((peek(s.right, 4) <> 31) or (s.asnop <> 0)) then
+  if (rlen = rlen_addr) and then ((peek(s.right, 4) <> 31) or else (s.asnop <> 0)) then
     size := 4
   else
     size := rlen;
@@ -1802,13 +1802,13 @@ generic:
     lim := 65535;
   if s.right^.kind in [blogical_ob..char_ob, char16_ob, binteger_ob] then begin
     skip := false;
-    if (ord(s.right^.xc[11]) = 255) and (size = 1) then
+    if (ord(s.right^.xc[11]) = 255) and then (size = 1) then
       skip := not (phase_devwt in getphase(s.left));
-    if not skip and not ((size <= 2) and (s.asnop = 0)) then begin
+    if not skip and then not ((size <= 2) and then (s.asnop = 0)) then begin
       v := s.right^.xl[2];
-      if ((v >= -128) and (v < 0)) or ((v >= lim) and (v <= 127)) then
+      if ((v >= -128) and then (v < 0)) or else ((v >= lim) and then (v <= 127)) then
         in_reg := true
-      else if (v < 0) or (v >= lim) then
+      else if (v < 0) or else (v >= lim) then
         in_reg := register_tickle(s.right, in_reg);
     end;
   end
@@ -1817,7 +1817,7 @@ generic:
   if in_reg then
     load_operand(s.right, size, opb)
   else if s.asnop = 0 then begin
-    if (size = 4) and (peek(s.right, 5) <> 31) then
+    if (size = 4) and then (peek(s.right, 5) <> 31) then
       address(s.right, 5, opb)
     else
       address(s.right, size, opb);
@@ -1827,21 +1827,21 @@ generic:
   else
     load_operand(s.right, size, opb);
   address(s.left, 0, opa);
-  if (s.asnop = 0) and zero_check(s.right) and (opa.f1 = 1) and
-      (opa.f2 >= 8) and (opa.f2 <= 15) then
+  if (s.asnop = 0) and zero_check(s.right) and (opa.f1 = 1) and then
+      (opa.f2 >= 8) and then (opa.f2 <= 15) then
     emit(2, size, opa, opa, 0)
   else if s.asnop = 0 then
     fault_free_assign(size, opa, opb)
   else
     emit(asn_ops[s.asnop], size, opa, opb, 0);
   invalidate(opa, s.desc.size);
-  if (opb.f1 = 1) and ((s.asnop = 11) or (s.asnop = 0)) and
+  if (opb.f1 = 1) and then ((s.asnop = 11) or else (s.asnop = 0)) and then
       not (phase_vol in getphase(s.left)) then
     if chk_assign(cg_addr_regs[opb.f2].obj, cg_addr_regs[opb.f2].size) <>
         opb.f2 then
       if chk_assign(cg_addr_regs[opb.f2].obj2,
           cg_addr_regs[opb.f2].size) <> opb.f2 then begin
-        if (opb.f2 in [0..7]) and (size = 5) then
+        if (opb.f2 in [0..7]) and then (size = 5) then
           size := 4
         else if opb.f2 in [8..15] then
           size := 5;

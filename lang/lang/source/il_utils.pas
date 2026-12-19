@@ -113,20 +113,20 @@ begin
     if t^.kind = procedure_blk then
       res := 3
     else if (v^.vr_attr * [var_$volatile, var_$address_exposed,
-                           var_$nooptimize] <> []) or
+                           var_$nooptimize] <> []) or else
             (v^.vr_vat = externdef_vat) then
       res := 2
     else begin
       is5 := (v^.vr_vat = param_vat) and (t^.kind = param_name);
-      if is5 or ((ord(info.c[25]) & 16#40) <> 0) then
+      if is5 or else ((ord(info.c[25]) & 16#40) <> 0) then
         wanted := true
       else
         wanted := (info.tp^.kind = set_type) or (info.tp^.kind = ptr_type) or
                   (info.tp^.kind = real_type);
       if not wanted then
         res := 1
-      else if (blk^.kind <> program_blk) and
-              not blk^.blk_atts.never_entered_recursively and
+      else if (blk^.kind <> program_blk) and then
+              not blk^.blk_atts.never_entered_recursively and then
               (v^.vr_vat in [static_vat, extern_vat, externdef_vat,
                              xstatic_vat, xextrndef_vat, sect_vat,
                              absolute_vat]) then
@@ -149,29 +149,29 @@ begin
       else
         res := 11;
     end
-    else if blk^.blk_atts.local_name_only and (blk^.kind <> inner_blk) then
+    else if blk^.blk_atts.local_name_only and then (blk^.kind <> inner_blk) then
       res := 9
-    else if (k = 3) and ((ord(v^.xc[10]) & 15) = 7) then begin
+    else if (k = 3) and then ((ord(v^.xc[10]) & 15) = 7) then begin
       if v^.fs_attr * [var_$volatile, var_$address_exposed,
                        var_$nooptimize] = [] then
         res := 12
       else
         res := 7;
     end
-    else if (k <> 3) and
-            not (((ord(v^.xc[44]) & 8) <> 0) and (k = 1) and
+    else if (k <> 3) and then
+            not (((ord(v^.xc[44]) & 8) <> 0) and then (k = 1) and then
                  (rshft(ord(v^.xc[45]) & 16#38, 3) = 1)) then
       res := 7
     else begin
       n := rshft(ord(v^.xc[11]) & 16#F0, 4);
-      if (v^.xp[8] <> nil) and (n <> 5) then
+      if (v^.xp[8] <> nil) and then (n <> 5) then
         res := 7
-      else if (v^.xl[7] <> 0) or (v^.xl2[14] <> 0) then
+      else if (v^.xl[7] <> 0) or else (v^.xl2[14] <> 0) then
         res := 7
       else if v^.fs_attr * [var_$volatile, var_$address_exposed,
                             var_$nooptimize] <> [] then
         res := 7
-      else if (n in [1, 3, 4, 7, 8, 10, 11]) and
+      else if (n in [1, 3, 4, 7, 8, 10, 11]) and then
               (not blk^.blk_atts.never_entered_recursively) then
         res := 7
       else if n in [1, 3, 4, 7, 8, 10, 11] then
@@ -222,11 +222,11 @@ begin
   b := blk;
   while b <> nil do begin
     v := b^.xp[4];
-    while (v <> nil) and (n < 255) do begin
-      if (v^.kind = var_name) and
+    while (v <> nil) and then (n < 255) do begin
+      if (v^.kind = var_name) and then
          (v^.vr_attr * [var_$volatile, var_$address_exposed,
-                        var_$nooptimize] = []) and
-         not ((v^.vr_vat = param_vat) and (v^.xp[7]^.kind = param_name)) then
+                        var_$nooptimize] = []) and then
+         not ((v^.vr_vat = param_vat) and then (v^.xp[7]^.kind = param_name)) then
         type_exp(v, addr(info));
       case il_utl_$classify_variable(v, info, b, next) of
         1:
@@ -243,9 +243,9 @@ begin
           v^.xw[8] := 0;
         11: begin
           q := v^.xp[12];
-          if (q <> il_178) and (q <> nil) then begin
-            q^.nlgoto := q^.nlgoto or ((ord(v^.xc[44]) & 1) <> 0);
-            q^.abnormal := q^.abnormal or ((ord(v^.xc[44]) & 2) <> 0);
+          if (q <> il_178) and then (q <> nil) then begin
+            q^.nlgoto := q^.nlgoto or else ((ord(v^.xc[44]) & 1) <> 0);
+            q^.abnormal := q^.abnormal or else ((ord(v^.xc[44]) & 2) <> 0);
           end;
         end;
         12: begin
@@ -261,7 +261,7 @@ begin
       end;
       v := next;
     end;
-    if (b^.xp[1] <> nil) and (b^.xp[1]^.kind = inner_blk) then
+    if (b^.xp[1] <> nil) and then (b^.xp[1]^.kind = inner_blk) then
       b := b^.xp[1]
     else
       b := nil;
@@ -335,7 +335,7 @@ begin
           for i := 1 to p^.xw[19] do
             il_utils_$adjust_uc(p^.xp[9 + i], -1);
         end
-        else if (delta > 0) and (delta = p^.xw[8]) then begin
+        else if (delta > 0) and then (delta = p^.xw[8]) then begin
           for i := 1 to p^.xw[19] do begin
             on_spine := false;
             if kept_spine <> nil then
@@ -354,7 +354,7 @@ begin
           il_utils_$adjust_uc(p^.xp[5], -1);
           il_utils_$adjust_uc(p^.xp[6], -1);
         end
-        else if (delta > 0) and (delta = p^.xw[8]) then begin
+        else if (delta > 0) and then (delta = p^.xw[8]) then begin
           il_utils_$adjust_uc(p^.xp[5], 1);
           il_utils_$adjust_uc(p^.xp[6], 1);
         end;
@@ -414,7 +414,7 @@ begin
     q := q^.xp[2];
     if t = nil then
       exit;
-    if (t^.kind = blk_end_node) and (t^.xp[12] = spine) then
+    if (t^.kind = blk_end_node) and then (t^.xp[12] = spine) then
       exit;
   end;
   kept_spine := nil;
@@ -467,7 +467,7 @@ begin
   else
     info := nil;
   if info <> nil then
-    if (info^.point = nil) or (info^.point = old) then
+    if (info^.point = nil) or else (info^.point = old) then
       opt_str_$set_substitution_point(new, old)
     else
       opt_str_$add_substitution_point(new, old);
@@ -483,7 +483,7 @@ function il_utils_$tree_node_operand_is_spine(
     op: il_$top_t;
     i: integer): boolean;
 begin
-  if (op = isc_call_top) or (op = isc_func_call_hidden_temp_top) or (op = isc_func_call_top) then
+  if (op = isc_call_top) or else (op = isc_func_call_hidden_temp_top) or else (op = isc_func_call_top) then
     il_utils_$tree_node_operand_is_spine := (i = 3) or (i = 2)
   else
     il_utils_$tree_node_operand_is_spine := false;
@@ -556,7 +556,7 @@ var
   var
     i: integer32;
   begin
-    if (found = nil) and (t <> nil) then
+    if (found = nil) and then (t <> nil) then
       case t^.kind of
         eval_node:
           for i := t^.xw[25] downto 1 do
@@ -611,7 +611,7 @@ function il_utils_$source_generated_top_level_node(
 var
   p: il_$node_ptr_t;
 begin
-  if (t = nil) or
+  if (t = nil) or else
      not (t^.kind in [eval_node, assign_node, branch_node, cbranch_node,
                       label_node, block_entry_node, blk_end_node,
                       nlbranch_node, return_node, use_def_ob,
@@ -622,7 +622,7 @@ begin
                           pa_mmu_bip]) then
     bug_check('il_utils_$source_generated_top_level_node -- NIL or non-top level node%$');
   p := t;
-  while (p <> nil) and (p^.xw[10] = spos_$null_position) do
+  while (p <> nil) and then (p^.xw[10] = spos_$null_position) do
     p := p^.xp[2];
   if p = nil then
     p := t;
@@ -642,7 +642,7 @@ var
   p: il_$node_ptr_t;
 begin
   p := t;
-  if (p = nil) or
+  if (p = nil) or else
      not (p^.kind in [eval_node, assign_node, branch_node, cbranch_node,
                       label_node, block_entry_node, blk_end_node,
                       nlbranch_node, return_node, use_def_ob,
@@ -652,7 +652,7 @@ begin
                           insert_bit_field, bit_field_assign, spine_mark,
                           pa_mmu_bip]) then
     bug_check('IL_UTILS_$\SRC_LINE --- tp^.kind is not a top_level node.%.');
-  while (p <> nil) and (p^.xw[10] = spos_$null_position) do
+  while (p <> nil) and then (p^.xw[10] = spos_$null_position) do
     p := p^.xp[1];
   if p = nil then
     il_utils_$src_line := 0
@@ -714,21 +714,21 @@ begin
             return;
         il_utils_$trees_equivalent := 0;
       end
-      else if (op = chk_top) or (op = addr_top) then
+      else if (op = chk_top) or else (op = addr_top) then
         il_utils_$trees_equivalent :=
           il_utils_$trees_equivalent(a^.xp[10], b^.xp[10]);
     end;
     dindex_node:
-      if (a^.xw[21] = b^.xw[21]) and (a^.xw[20] = b^.xw[20]) and
-         (a^.xl[8] = b^.xl[8]) and (a^.xc[22] = b^.xc[22]) and
-         (a^.xc[23] = b^.xc[23]) and
+      if (a^.xw[21] = b^.xw[21]) and then (a^.xw[20] = b^.xw[20]) and then
+         (a^.xl[8] = b^.xl[8]) and then (a^.xc[22] = b^.xc[22]) and then
+         (a^.xc[23] = b^.xc[23]) and then
          (iu_node_ptr_t(a)^.phase * iu_equiv_phase =
           iu_node_ptr_t(b)^.phase * iu_equiv_phase) then
         if il_utils_$trees_equivalent(a^.xp[6], b^.xp[6]) = 0 then
           if il_utils_$trees_equivalent(a^.xp[9], b^.xp[9]) = 0 then
             il_utils_$trees_equivalent := 0;
     disp_node:
-      if (a^.xl[8] = b^.xl[8]) and
+      if (a^.xl[8] = b^.xl[8]) and then
          (iu_node_ptr_t(a)^.phase * iu_equiv_phase =
           iu_node_ptr_t(b)^.phase * iu_equiv_phase) then
         if il_utils_$trees_equivalent(a^.xp[6], b^.xp[6]) = 0 then

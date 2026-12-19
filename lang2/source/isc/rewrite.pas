@@ -338,7 +338,7 @@ var
   n: rw_ptr_t;
   off: integer32;
 begin
-  if (rlen = rlen_r4) or (rlen = rlen_r8) or (rlen = rlen_c16) or (rlen = rlen_c8) then
+  if (rlen = rlen_r4) or else (rlen = rlen_r8) or else (rlen = rlen_c16) or else (rlen = rlen_c8) then
     kind := 123
   else
     kind := 122;
@@ -513,7 +513,7 @@ begin
       r := node^.opnd[1];
       if r^.kind = cc_call then
         c^.opnd[1] := rw_ptr_t(r^.cs_x4[4])
-      else if (r^.kind = fortran_symbol) and (r^.fs_p40 <> nil) then
+      else if (r^.kind = fortran_symbol) and then (r^.fs_p40 <> nil) then
         c^.opnd[1] := r^.fs_p40
       else
         c^.opnd[1] := r;
@@ -524,7 +524,7 @@ begin
         c^.opnd[1] := rw_ptr_t(at_lib_dsc_ptr[node^.desc.rlen * 20
                                              + node^.desc.w6 - 121])
       else if node^.op = 42 then begin
-        if (node^.desc.w8 = 7) or (node^.desc.w8 = 6) then
+        if (node^.desc.w8 = 7) or else (node^.desc.w8 = 6) then
           c^.opnd[1] := rw_ptr_t(at_lib_dsc_ptr[34 + node^.desc.rlen])
         else
           c^.opnd[1] := rw_ptr_t(at_lib_dsc_ptr[38 + node^.desc.rlen]);
@@ -567,7 +567,7 @@ begin
       c^.opnd[1] := rw_ptr_t(at_lib_dsc_ptr[55])
     else if node^.kind = release_dynamic_space then
       c^.opnd[1] := rw_ptr_t(at_lib_dsc_ptr[54])
-    else if (node^.kind = assign_node) and (node^.aop = 32) then
+    else if (node^.kind = assign_node) and then (node^.aop = 32) then
       c^.opnd[1] := rw_ptr_t(at_lib_dsc_ptr[50])
     else if node^.kind = bit_field_assign then
       c^.opnd[1] := rw_ptr_t(at_lib_dsc_ptr[58])
@@ -590,19 +590,19 @@ begin
   end
   else if rw_ptr_t(il_180)^.bk_args < conv^.args_size then
     rw_ptr_t(il_180)^.bk_args := conv^.args_size;
-  if (rw_ptr_t(il_180)^.bk_args < 24) and is_call then
+  if (rw_ptr_t(il_180)^.bk_args < 24) and then is_call then
     rw_ptr_t(il_180)^.bk_args := 24;
 
   { the kind of call }
-  if (node^.kind = nlbranch_node) or (node^.kind = assign_node)
-      or (node^.kind = release_dynamic_space)
-     or (node^.kind = raise_exception) or (node^.kind = bit_field_assign)
-         or (node^.kind = blk_end_node)
-     or (node^.op = 15) then begin
+  if (node^.kind = nlbranch_node) or else (node^.kind = assign_node)
+      or else (node^.kind = release_dynamic_space)
+     or else (node^.kind = raise_exception) or else (node^.kind = bit_field_assign)
+         or else (node^.kind = blk_end_node)
+     or else (node^.op = 15) then begin
     c^.op := 30;
     first := 1;
   end
-  else if (node^.op = 16) and (conv^.args[1].f16.rlen = rlen_null) then begin
+  else if (node^.op = 16) and then (conv^.args[1].f16.rlen = rlen_null) then begin
     c^.op := 30;
     first := 2;
   end
@@ -679,14 +679,14 @@ begin
       end;
     end
     else if (node^.kind = release_dynamic_space)
-        or (node^.kind = raise_exception) then
+        or else (node^.kind = raise_exception) then
       arg := node^.st_p48
     else
       bug_check('REWRITE: unrecognized IL kind for the call.op%.');
 
     { a byte or halfword passed to op 86's routine: widened }
-    if (node^.kind = tree_node) and (j = 2) and (node^.op = 86)
-       and ((node^.desc.rlen = rlen_word) or (node^.desc.rlen = rlen_byte)) then begin
+    if (node^.kind = tree_node) and then (j = 2) and then (node^.op = 86)
+       and then ((node^.desc.rlen = rlen_word) or else (node^.desc.rlen = rlen_byte)) then begin
       t := mrh_$alloc(rw_heap_ptr_t(addr(lir_3f60))^, 44);
       t^.kind := tree_node;
       t^.rewritten := true;
@@ -699,29 +699,29 @@ begin
     end;
     if arg^.kind = cs_node then
       arg := arg^.cs_value;
-    if (arg^.kind = fortran_symbol) and (arg^.fs_f44.cls = 6) then begin
+    if (arg^.kind = fortran_symbol) and then (arg^.fs_f44.cls = 6) then begin
       d := arg^.fs_p48;
       if d^.kind in [blogical_ob..complex_ob, char_string_ob..char32_string_ob,
                      char16_ob, set_con_ob, rec_const_ob, dpcomplex_ob,
                      binteger_ob] then
         arg := d;
     end;
-    if (arg^.kind = addr_con) and (arg^.ac_f20.b20 = 4)
-       and (arg^.ac_sym^.kind = fortran_symbol)
-           and (arg^.ac_sym^.fs_f44.cls = 1)
-       and (arg^.ac_sym^.fs_p40 <> nil) then
+    if (arg^.kind = addr_con) and then (arg^.ac_f20.b20 = 4)
+       and then (arg^.ac_sym^.kind = fortran_symbol)
+           and then (arg^.ac_sym^.fs_f44.cls = 1)
+       and then (arg^.ac_sym^.fs_p40 <> nil) then
       arg^.ac_sym := arg^.ac_sym^.fs_p40
-    else if (arg^.kind = fortran_symbol) and (arg^.fs_f44.cls = 1)
-            and (arg^.fs_p40 <> nil)
-            and (arg^.fs_p40 <> rw_ptr_t(il_180))
-            and (rshft(arg^.fs_p40^.bk_w376 & 16#180, 7) = 0) then
+    else if (arg^.kind = fortran_symbol) and then (arg^.fs_f44.cls = 1)
+            and then (arg^.fs_p40 <> nil)
+            and then (arg^.fs_p40 <> rw_ptr_t(il_180))
+            and then (rshft(arg^.fs_p40^.bk_w376 & 16#180, 7) = 0) then
       arg := rw_ptr_t(make_new_addr_con(5, il_$node_ptr_t(arg^.fs_p40), 0,
                  rw_ptr_t(il_180)^.bk_sect, false));
 
     { the original of a split double given to the last of its parts }
     if saved <> nil then
       if (j = conv^.nargs)
-         or (conv^.args[j].num <> conv^.args[j + 1].num) then begin
+         or else (conv^.args[j].num <> conv^.args[j + 1].num) then begin
         node^.opnd[conv^.args[j].num + ord(is_call)] := saved;
         saved := nil;
       end;
@@ -733,9 +733,9 @@ begin
     copy := not (phase_proc_reg in getphase(arg)) and not cand;
     if conv^.args[j].by_value then begin
       value := arg;
-      if (arg^.kind = tree_node) and (j < conv^.nargs)
-         and (conv^.args[j + 1].num = conv^.args[j].num)
-         and (arg^.desc.rlen = rlen_r8) then begin
+      if (arg^.kind = tree_node) and then (j < conv^.nargs)
+         and then (conv^.args[j + 1].num = conv^.args[j].num)
+         and then (arg^.desc.rlen = rlen_r8) then begin
         home := make_expression_temporary(123, 64);
         home^.vr_attr := home^.vr_attr ! 16#2000;
         size := 8;
@@ -746,7 +746,7 @@ begin
         node^.opnd[x] := home;
       end;
     end
-    else if cand and (arg^.kind = disp_node) then begin
+    else if cand and then (arg^.kind = disp_node) then begin
       get_rlen_and_size(il_$node_ptr_t(arg^.rf_base), rl, size);
       rlen := rl;
       bits := isc_$precision_from_rlen_and_size(rlen, size);
@@ -768,8 +768,8 @@ begin
       value^.rf_base := home;
       arg := arg^.rf_base;
     end
-    else if ((arg^.kind = var_name) or (arg^.kind = fortran_symbol))
-        and copy then begin
+    else if ((arg^.kind = var_name) or else (arg^.kind = fortran_symbol))
+        and then copy then begin
       if arg^.kind = var_name then
         arg^.vr_attr := arg^.vr_attr ! 16#402000
       else
@@ -777,7 +777,7 @@ begin
       value := arg;
     end
     else if copy
-            or (arg^.kind in [blogical_ob..complex_ob, char_string_ob,
+            or else (arg^.kind in [blogical_ob..complex_ob, char_string_ob,
                               program_blk..function_blk, label_node..disp_node,
                               set_con_ob, addr_con,
                               entry_blk, transfer_vector,
@@ -794,7 +794,7 @@ begin
       value := arg;
     end
     else begin
-      if (arg^.kind = var_name) and (arg^.vr_vat <> 5) then begin
+      if (arg^.kind = var_name) and then (arg^.vr_vat <> 5) then begin
         get_rlen_and_size(il_$node_ptr_t(arg), rl, size);
         rlen := rl;
       end
@@ -819,8 +819,8 @@ begin
       a^.l42 := (a^.l42 & 16#FF0000FF) ! lshft(stmt, 8);
       a^.line := line;
       a^.next := c^.opnd[2];
-      if (a^.rlen = rlen_r4) or (a^.rlen = rlen_r8) or (a^.rlen = rlen_c16)
-         or (a^.rlen = rlen_c8) then
+      if (a^.rlen = rlen_r4) or else (a^.rlen = rlen_r8) or else (a^.rlen = rlen_c16)
+         or else (a^.rlen = rlen_c8) then
         a^.aop := 11
       else if a^.rlen = rlen_agg then
         a^.aop := 6
@@ -832,7 +832,7 @@ begin
       a^.src := arg;
       a^.dst := home;
       if not conv^.args[j].by_value
-         and (conv^.args[j].f22.mode in [1, 3, 4]) and cand then begin
+         and then (conv^.args[j].f22.mode in [1, 3, 4]) and cand then begin
         b := mrh_$alloc(rw_heap_ptr_t(addr(lir_3f60))^, 80);
         b^.kind := assign_node;
         b^.rewritten := true;
@@ -844,8 +844,8 @@ begin
         b^.rlen := rlen;
         b^.src := home;
         b^.dst := arg;
-        if (b^.rlen = rlen_r4) or (b^.rlen = rlen_r8) or (b^.rlen = rlen_c16)
-           or (b^.rlen = rlen_c8) then
+        if (b^.rlen = rlen_r4) or else (b^.rlen = rlen_r8) or else (b^.rlen = rlen_c16)
+           or else (b^.rlen = rlen_c8) then
           b^.aop := 11
         else if b^.rlen = rlen_agg then
           b^.aop := 6
@@ -867,9 +867,9 @@ begin
     else begin
       an^.size := conv^.args[j].size;
       an^.rlen := conv^.args[j].f16.rlen;
-      if (conv^.args[j].f16.rlen = 6) or (conv^.args[j].f16.rlen = 7)
-         or (conv^.args[j].f16.rlen = 12)
-         or (conv^.args[j].f16.rlen = 8) then
+      if (conv^.args[j].f16.rlen = 6) or else (conv^.args[j].f16.rlen = 7)
+         or else (conv^.args[j].f16.rlen = 12)
+         or else (conv^.args[j].f16.rlen = 8) then
         an^.aop := 11
       else if conv^.args[j].f16.rlen = 11 then
         an^.aop := 6
@@ -924,10 +924,10 @@ begin
       an^.rlen := rlen_addr;
       an^.aop := 0;
     end;
-    if (c^.op = 32) and (j = 1) then
+    if (c^.op = 32) and then (j = 1) then
       c^.opnd[5] := an^.src;
     if conv^.args[j].by_value
-       and (conv^.args[j].f22.mode in [3, 4]) then begin
+       and then (conv^.args[j].f22.mode in [3, 4]) then begin
       o := mrh_$alloc(rw_heap_ptr_t(addr(lir_3f60))^, 80);
       o^.kind := assign_node;
       o^.rewritten := true;
@@ -980,8 +980,8 @@ begin
   if conv^.b27 and conv^.needs_db then begin
     rconv := rtn_ptr_t(at_backend_4fc)^.conv;
     db := rtn_ptr_t(at_backend_4fc)^.db_lr;
-    if not db^.f2.physical_register or (db^.f2.physical_register_number <> conv^.w16)
-       or ((rconv^.w16 & 31) in bv_word_t(rconv^.ip76)) then begin
+    if not db^.f2.physical_register or else (db^.f2.physical_register_number <> conv^.w16)
+       or else ((rconv^.w16 & 31) in bv_word_t(rconv^.ip76)) then begin
       an := mrh_$alloc(rw_heap_ptr_t(addr(lir_3f60))^, 80);
       an^.kind := assign_node;
       an^.rewritten := true;
@@ -1022,15 +1022,15 @@ begin
   end;
 
   { FORTRAN I/O }
-  if (res^.kind = tree_node) and (res^.op = 30) then begin
+  if (res^.kind = tree_node) and then (res^.op = 30) then begin
     res^.f12.fio := false;
     lib := res^.opnd[1];
     if lib^.kind = lib_dsc then begin
       if lib^.ld_len > 9 then
         if strl_$eq(lib^.ld_words[lib^.ld_skip], 10, 'fio_$xfer_', 10)
-           or strl_$eq(lib^.ld_words[lib^.ld_skip], 9, 'fio_$inq_', 9) then
+           or else strl_$eq(lib^.ld_words[lib^.ld_skip], 9, 'fio_$inq_', 9) then
           res^.f12.fio := true;
-      if not res^.f12.fio and (lib^.ld_len > 5) then
+      if not res^.f12.fio and then (lib^.ld_len > 5) then
         if strl_$eq(lib^.ld_words[lib^.ld_skip], 5, 'fio_$', 5) then begin
           res^.f12.fio := true;
           old := res;
@@ -1042,8 +1042,8 @@ begin
           res^.opnd[1] := old;
           for i := 2 to node^.count do begin
             d := node^.opnd[i];
-            if (d^.kind = fortran_symbol) and (d^.fs_f44.cls = 6)
-               and (d^.fs_p48^.kind = label_node) then begin
+            if (d^.kind = fortran_symbol) and then (d^.fs_f44.cls = 6)
+               and then (d^.fs_p48^.kind = label_node) then begin
               res^.count := res^.count + 1;
               res^.opnd[res^.count] := d;
             end;
@@ -1115,7 +1115,7 @@ begin
   end;
   n^.uses := n^.uses + 1;
   k := n^.uses;
-  if (k > 1) and (n^.kind <> cse_use_ob) then begin
+  if (k > 1) and then (n^.kind <> cse_use_ob) then begin
     n^.phase := n^.phase + [phase_lcl_cse];
     rw_hdr_ptr_t(addr(n^.phase))^.l8 := 0;
   end;
@@ -1187,7 +1187,7 @@ begin
     5: begin op := e^.op5; a := e^.a5; b := e^.b5; rest := e^.s6; end;
     6: begin op := e^.op6; a := e^.a6; b := e^.b6; rest := 0; end;
   end;
-  if neg or (rest <> 0) then
+  if neg or else (rest <> 0) then
     ops[k] := make_tree_node;
   if rw_shift_tab[op] = 0 then
     sh := nil
@@ -1312,7 +1312,7 @@ begin
       e := addr(rw_m16[m]);
     if m > 1023 then
       goto 1;
-    if (e^.s1 = 0) and not (more and (m = 1)) then
+    if (e^.s1 = 0) and then not (more and then (m = 1)) then
       goto 1;
     node^.op := 3;
     t := make_tree_node;
@@ -1331,7 +1331,7 @@ begin
       rw_desc.w6 := rw_desc.rlen;
       rw_desc.w8 := rw_desc.rlen;
     end
-    else if ((x^.kind = var_name) or (x^.kind = fortran_symbol))
+    else if ((x^.kind = var_name) or else (x^.kind = fortran_symbol))
             and isc_$is_a_register_candidate(x) then
       ops[0] := x
     else begin
@@ -1483,7 +1483,7 @@ begin
       n := rw_ptr_t(isc_node_ptr_t(n)^.cu_tree);
       goto 1;
     end
-    else if (n^.kind = tree_node) and (n^.op in [0, 7, 8, 17, 18,
+    else if (n^.kind = tree_node) and then (n^.op in [0, 7, 8, 17, 18,
                                                  63]) then begin
       n := n^.opnd[1];
       goto 1;
@@ -1548,7 +1548,7 @@ begin
   cnt := t^.uses - 1;
   if cnt < 4 then
     goto 1;
-  if (t^.kind <> tree_node) and (t^.kind <> gen_tree_node) then
+  if (t^.kind <> tree_node) and then (t^.kind <> gen_tree_node) then
     goto 1;
   if t^.op <> 17 then
     goto 1;
@@ -1587,7 +1587,7 @@ begin
   end;
   if t^.desc.rlen = rlen_null then
     goto 1;
-  if (t^.desc.rlen < rlen_null) or (t^.desc.rlen > rlen_long) then
+  if (t^.desc.rlen < rlen_null) or else (t^.desc.rlen > rlen_long) then
     goto 1;
   range := hi - lo;
   if range >= 1024 then
@@ -1606,7 +1606,7 @@ begin
     t^.desc.w6 := t^.desc.rlen;
     t^.desc.rlen := rlen_long;
   end;
-  if (lo > 0) and (lo < 8) then begin
+  if (lo > 0) and then (lo < 8) then begin
     lo := 0;
     range := hi;
   end;
@@ -1899,7 +1899,7 @@ begin
   dst := node^.dst;
   src := node^.src;
   len := node^.size - w56;
-  if (dst^.kind = fortran_symbol) or (dst^.kind = var_name) then
+  if (dst^.kind = fortran_symbol) or else (dst^.kind = var_name) then
     p := dst
   else begin
     t := mrh_$alloc(isc_preserve_heap, 44);

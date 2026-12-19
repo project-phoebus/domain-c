@@ -193,8 +193,8 @@ procedure attr_check_align(
 begin
   if align_messages then
     with cexs_stack[k] do
-      if not typ.flags.align_ok and
-          (not typ.flags.align_attr or (cargs_$options.info >= 4)) and
+      if not typ.flags.align_ok and then
+          (not typ.flags.align_attr or else (cargs_$options.info >= 4)) and then
           not typ.flags.b24_0 then begin
         if typ.flags.align_attr then
           lex_24dc := lex_24dc + 1
@@ -220,7 +220,7 @@ begin
   repeat
     bytes := rshft(bytes, 1);
     n := n + 1;
-  until (bytes = 0) or (n = 3);
+  until (bytes = 0) or else (n = 3);
   attr_natural_align_from_bytes := n;
 end;
 
@@ -249,7 +249,7 @@ var
 begin
   case node^.kind of
     type_name:
-      if (11 in a.bits) and (a.size > node^.xl[11]) then begin
+      if (11 in a.bits) and then (a.size > node^.xl[11]) then begin
         type_exp(node^.xp[7], addr(texp));
         if texp.base^.kind in [char_array_type, array_type, record_type,
                                varying_type, parray_type,
@@ -399,7 +399,7 @@ begin
         return;
       end;
   end;
-  if ((6 in cargs_$options.cpu) = cargs_$options.alnchk) and (natural > 1) then
+  if ((6 in cargs_$options.cpu) = cargs_$options.alnchk) and then (natural > 1) then
     natural := 1;
   if in_type then begin
     if te^.flags.align < align then begin
@@ -419,7 +419,7 @@ begin
         te^.flags.align_ok := true
       else begin
         type_exp(typ, addr(t));
-        if (t.base^.kind = array_type) or (t.base^.kind = parray_type) or
+        if (t.base^.kind = array_type) or else (t.base^.kind = parray_type) or else
             (t.base^.kind = record_type) then
           te^.flags.align_ok := true;
       end;
@@ -456,7 +456,7 @@ begin
   negative := false;
   if texp.flags.ranged then begin
     n := abs(texp.low);
-    if (n < 0) or (texp.high = 16#7FFFFFFF) then begin
+    if (n < 0) or else (texp.high = 16#7FFFFFFF) then begin
       bits := 32;
       negative := true;
     end
@@ -478,7 +478,7 @@ begin
   end
   else begin
     b := il_$node_ptr_t(texp.base);
-    if (b^.kind = set_type) and (b^.xw[6] <= 32) then
+    if (b^.kind = set_type) and then (b^.xw[6] <= 32) then
       bits := b^.xw[6]
     else if scalar then
       bits := texp.size * 8
@@ -547,7 +547,7 @@ var
   end;
 
 begin
-  if (code in [1, 6..10]) and not (6 in cargs_$options.cpu) then begin
+  if (code in [1, 6..10]) and then not (6 in cargs_$options.cpu) then begin
     error1(cerr_code_map[71], lex_line, name);
     return;
   end;
@@ -565,7 +565,7 @@ begin
       attr.bits := attr.bits + [code];
     end;
   end
-  else if (code = 19) and (code in attr.bits) then
+  else if (code = 19) and then (code in attr.bits) then
     error1(cerr_code_map[66], lex_line, name)
   else
     attr.bits := attr.bits + [code];
@@ -648,7 +648,7 @@ begin
         if node^.xp[7]^.kind = param_name then
           mask := []
         else begin
-          if (1 in attr.bits) and not (5 in attr.bits) then
+          if (1 in attr.bits) and then not (5 in attr.bits) then
             error0(cerr_code_map[73], lex_line);
           mask := [6, 7, 14, 15, 17];
         end;
@@ -677,15 +677,15 @@ begin
           if bad <> [] then
             case p^.xw[20] of
               0:
-                if (p^.xw[21] < 4) or (p^.xw[21] > 29) then
+                if (p^.xw[21] < 4) or else (p^.xw[21] > 29) then
                   error3(cerr_code_map[76], lex_line, find_conflict(bad),
                       smcontk(integer_ob, p^.xw[21]), p^.xp[2]);
               1:
-                if (p^.xw[21] < 0) or (p^.xw[21] > 63) then
+                if (p^.xw[21] < 0) or else (p^.xw[21] > 63) then
                   error3(cerr_code_map[76], lex_line, find_conflict(bad),
                       smcontk(integer_ob, p^.xw[21]), p^.xp[2]);
               2:
-                if (p^.xw[21] > 63) or odd(p^.xw[21]) or (p^.xw[21] < 0) then
+                if (p^.xw[21] > 63) or else odd(p^.xw[21]) or else (p^.xw[21] < 0) then
                   error3(cerr_code_map[76], lex_line, find_conflict(bad),
                       smcontk(integer_ob, p^.xw[21]), p^.xp[2]);
               3:
@@ -819,7 +819,7 @@ var
   flags: attr_bits_t;
 begin
   have := false;
-  if (typ = nil) or (typ = il_178) then begin
+  if (typ = nil) or else (typ = il_178) then begin
     attr.bits := [];
     attr.size := 32;
     attr.align := 2;
@@ -838,8 +838,8 @@ begin
       t.min_align := an^.tattr_24.min_align;
       have := true;
     end
-    else if (typ^.kind = char_array_type) or (typ^.kind = array_type)
-        or (typ^.kind = char16_array_type) or
+    else if (typ^.kind = char_array_type) or else (typ^.kind = array_type)
+        or else (typ^.kind = char16_array_type) or else
         (typ^.kind = parray_type) then begin
       t.bits := an^.vattr_16.bits - [11, 12, 19];
       t.size := an^.vattr_16.size;
@@ -862,23 +862,23 @@ begin
     end;
     if have then begin
       attr.bits := attr.bits + t.bits * [0..4];
-      if (attr.bits * [3, 4] <> t.bits * [3, 4]) and
-          (attr.bits * [3, 4] <> []) and (t.bits * [3, 4] <> []) then
+      if (attr.bits * [3, 4] <> t.bits * [3, 4]) and then
+          (attr.bits * [3, 4] <> []) and then (t.bits * [3, 4] <> []) then
         error1(cerr_code_map[70], lex_line, id_device);
-      if (attr.bits * [5..10] <> t.bits * [5..10]) and
+      if (attr.bits * [5..10] <> t.bits * [5..10]) and then
           (18 in t.bits * attr.bits) then begin
         conflict := (attr.bits + t.bits) * [5..10];
         error2(cerr_code_map[72], lex_line, find_conflict(conflict),
             find_conflict(conflict));
       end
       else if 18 in t.bits then begin
-        if (18 in attr.bits) and (attr.value <> t.value) then
+        if (18 in attr.bits) and then (attr.value <> t.value) then
           error1(cerr_code_map[70], lex_line, find_conflict(attr.bits));
         attr.bits := attr.bits + t.bits * [5..10, 18];
         attr.value := t.value;
       end;
       if 11 in t.bits then begin
-        if (11 in attr.bits) and (attr.size <> t.size) then
+        if (11 in attr.bits) and then (attr.size <> t.size) then
           error1(cerr_code_map[70], lex_line, id_size);
         attr.bits := attr.bits + [11];
         attr.size := t.size;
@@ -917,22 +917,22 @@ begin
   if 11 in attr.bits then begin
     if texp.flags.ranged then begin
       bits := attr_packed_size(texp, true, negative);
-      if (attr.size > 32) or (attr.size < bits) or
-          ((texp.base^.kind = char_type) and (attr.size <> 8)) then begin
+      if (attr.size > 32) or else (attr.size < bits) or else
+          ((texp.base^.kind = char_type) and then (attr.size <> 8)) then begin
         error1(cerr_code_map[68], lex_line, smcontk(integer_ob, attr.size));
         attr.size := bits;
       end;
     end
     else if texp.base^.kind = set_type then begin
-      if (attr.size > 256) or
+      if (attr.size > 256) or else
           (il_$node_ptr_t(texp.base)^.xw[6] > attr.size) then begin
         error1(cerr_code_map[68], lex_line, smcontk(integer_ob, attr.size));
         attr.size := il_$node_ptr_t(texp.base)^.xw[6];
       end;
     end
     else if texp.base^.kind = real_type then begin
-      if ((texp.base^.len = 6) and (attr.size <> 32)) or
-          ((texp.base^.len = 7) and (attr.size <> 64)) then begin
+      if ((texp.base^.len = 6) and then (attr.size <> 32)) or else
+          ((texp.base^.len = 7) and then (attr.size <> 64)) then begin
         error1(cerr_code_map[68], lex_line, smcontk(integer_ob, attr.size));
         if texp.base^.len = 6 then
           attr.size := 32
@@ -940,8 +940,8 @@ begin
           attr.size := 64;
       end;
     end
-    else if (texp.base^.kind = array_type) or (texp.base^.kind = parray_type)
-        or
+    else if (texp.base^.kind = array_type) or else (texp.base^.kind = parray_type)
+        or else
         (texp.base^.kind = record_type) then begin
       bits := attr_packed_size(texp, false, negative);
       if bits > attr.size then begin
@@ -963,7 +963,7 @@ begin
     attr.size := texp.bytes * 8;
 
   if not (12 in attr.bits) then begin
-    if have and ((12 in t.bits) or not (11 in attr.bits)) then begin
+    if have and then ((12 in t.bits) or else not (11 in attr.bits)) then begin
       attr.align := t.align;
       attr.min_align := t.min_align;
       if not (11 in attr.bits) then
@@ -981,16 +981,16 @@ begin
     end;
   end
   else begin
-    if have and not (12 in t.bits) and not (13 in attr.bits) and
+    if have and then not (12 in t.bits) and then not (13 in attr.bits) and then
         (attr.align < t.min_align) then
       error1(cerr_code_map[70], lex_line, id_aligned);
-    if not have or not (12 in t.bits) then begin
+    if not have or else not (12 in t.bits) then begin
       attr.natural := attr_calc_align(typ, texp.bytes, attr);
       if 13 in attr.bits then
         attr.align := attr.natural;
       attr.min_align := attr.align;
     end;
-    if (attr.align = -1) and
+    if (attr.align = -1) and then
         (texp.base^.kind in [char_array_type, array_type, record_type,
                              varying_type, parray_type,
                              char16_array_type]) then begin
@@ -1000,7 +1000,7 @@ begin
     else if texp.base^.kind = record_type then begin
       f := texp.base^.su_fields;
       while f <> nil do begin
-        if (12 in f^.attr.bits) and (attr.align < f^.attr.align) then begin
+        if (12 in f^.attr.bits) and then (attr.align < f^.attr.align) then begin
           error1(cerr_code_map[70], lex_line, id_aligned);
           exit;
         end;
@@ -1008,7 +1008,7 @@ begin
       end;
     end
     else if (texp.base^.kind = real_type)
-        or (texp.base^.kind = integer_type) then begin
+        or else (texp.base^.kind = integer_type) then begin
       if attr.align > attr.natural then begin
         error1(cerr_code_map[67], lex_line, smcontk(integer_ob, attr.natural));
         attr.align := attr.natural;
@@ -1042,7 +1042,7 @@ begin
     end
     else
       pad_align := attr.size;
-    if cargs_$options.b28b_0 and not (12 in attr.bits) then
+    if cargs_$options.b28b_0 and then not (12 in attr.bits) then
       attr.size := pad_natural
     else
       attr.size := pad_align;
@@ -1089,7 +1089,7 @@ var
   n: integer;
 begin
   merge_attribs := merge_attribs_natural(attr, typ);
-  if ((6 in cargs_$options.cpu) = cargs_$options.alnchk) and
+  if ((6 in cargs_$options.cpu) = cargs_$options.alnchk) and then
       not cargs_$options.b28b_0 then begin
     n := 1;
     if n < attr.min_align then
@@ -1196,7 +1196,7 @@ begin
       conv := ord(target_properties.p_13a);
     opts.convention := conv;
   end;
-  if not (conv in opts.opts_24) and not (conv in opts.opts_32) then
+  if not (conv in opts.opts_24) and then not (conv in opts.opts_32) then
     opts.opts_28 := opts.opts_28 + [conv];
   all := opts.opts_24 + opts.opts_28 + opts.opts_32;
   if parent <> nil then begin

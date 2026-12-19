@@ -763,7 +763,7 @@ var
   hw: lir_ihdr_t;
   k: integer32;
 begin
-  if (opc = 0) or (opc > 211) then
+  if (opc = 0) or else (opc > 211) then
     bug_check('LIR_ BEGIN_INSTRUCTION -- opcode not support in target ISP%$');
   if (flags & 16#200000) <> 0 then
     if not lir_4228 then begin
@@ -789,7 +789,7 @@ begin
   if not (cls in [class$branch, class$fp_branch]) then
     if lir_4224 then
       lir_4222 := true
-    else if (line <> 0) and lir_4220 and (line <> lir_41b8) then begin
+    else if (line <> 0) and then lir_4220 and then (line <> lir_41b8) then begin
       lir_4222 := true;
       lir_421c := true;
     end;
@@ -896,7 +896,7 @@ begin
     lir_2f58.h.nopnds := lir_2f58.h.nopnds + 1;
   end;
   if lir_2f58.h.b2_7
-     and (instruction_attributes[lir_2f58.opc].class in
+     and then (instruction_attributes[lir_2f58.opc].class in
           [2, 4, 7, 14, 15, 16, 20, 21, 22, 23, 24, 27]) then begin
     p := mrh_$alloc(lir_heap_ptr_t(lir_main_heap)^, lir_41a4.lo + 24);
     lir_desc_ptr_t(p)^ := lir_2f40;
@@ -1016,7 +1016,7 @@ begin
     bb^.first := instr
   else begin
     last^.next := instr;
-    if (instr^.l32 = 0) and (univ_ptr(last) <> lir_main_c44) then
+    if (instr^.l32 = 0) and then (univ_ptr(last) <> lir_main_c44) then
       instr^.l32 := last^.l32;
   end;
   bb^.last := instr;
@@ -1189,7 +1189,7 @@ var
   src: bb_ptr_t;
 begin
   lab := label_p;
-  if not lir_4222 and (lir_41fc <> nil) then begin
+  if not lir_4222 and then (lir_41fc <> nil) then begin
     lir_421c := true;
     i := lir_41fc^.first;
     while i <> nil do begin
@@ -1244,7 +1244,7 @@ begin
       bug_check('LIR_$FREE_LIFETIME_SEGMENT -- LTS %3ZWD.%2ZLD freed twice%$',
                 lts^.lr^.num, n);
     end;
-  if (lts^.lr = nil) or not lts^.lr^.f2.physical_register then begin
+  if (lts^.lr = nil) or else not lts^.lr^.f2.physical_register then begin
     lts^.f2.freed := true;
     lts^.next := lir_41dc;
     lir_41dc := lts;
@@ -1763,7 +1763,7 @@ begin
   end
   else begin
     if action = 3 then begin
-      if (sol^.literal_32_bits_value < 0) and ((sol^.literal_32_bits_value & 16#FFFF) <> 0) then
+      if (sol^.literal_32_bits_value < 0) and then ((sol^.literal_32_bits_value & 16#FFFF) <> 0) then
         action := 17
       else
         action := 2;
@@ -1795,11 +1795,11 @@ begin
                 sol^.f78.scale, instruction_mnemonic[lir_2f58.opc], 12);
   if action in [21, 22, 23] then
     if sol^.live_range <> nil then
-      if sol^.f78.physical_register or sol^.live_range^.f2.physical_register then
+      if sol^.f78.physical_register or else sol^.live_range^.f2.physical_register then
         if (sol^.f78.physical_register_number <> sol^.live_range^.f2.physical_register_number)
-           or (sol^.f78.physical_register_user_declared <> sol^.live_range^.f2.physical_register_user_declared)
-           or (sol^.f78.physical_register <> sol^.live_range^.f2.physical_register)
-           or (sol^.f78.physical_register_is_no_modify <> sol^.live_range^.f2.physical_register_is_no_modify) then begin
+           or else (sol^.f78.physical_register_user_declared <> sol^.live_range^.f2.physical_register_user_declared)
+           or else (sol^.f78.physical_register <> sol^.live_range^.f2.physical_register)
+           or else (sol^.f78.physical_register_is_no_modify <> sol^.live_range^.f2.physical_register_is_no_modify) then begin
           writeln('* * * * Physical register attributes are different');
           if sol^.inherited_attributes <> nil then begin
             writeln('at source line ', stmt_v_ptr_t(sol^.inherited_attributes)^.line:1, '.');
@@ -1823,16 +1823,16 @@ begin
     if sol^.live_range <> nil then begin
       lr := sol^.live_range;
       if ((action = 21) and (rrp$fp_reg in lr^.rrp))
-         or ((action <> 21) and (rrp$ip_reg in lr^.rrp)) then begin
+         or else ((action <> 21) and then (rrp$ip_reg in lr^.rrp)) then begin
         n := form.num;
         bug_check('LIR_$BUILD_OPERAND -- properties of LR %wd conflict with requirements of %a operand %ld%$',
                   lr^.num, instruction_mnemonic[lir_2f58.opc], 12, n);
       end;
       if lr^.f2.physical_register then
         if (sol^.f78.physical_register_number <> lr^.f2.physical_register_number)
-           or (sol^.f78.physical_register_user_declared <> lr^.f2.physical_register_user_declared)
-           or (sol^.f78.physical_register_is_no_modify <> lr^.f2.physical_register_is_no_modify)
-           or not sol^.f78.physical_register then
+           or else (sol^.f78.physical_register_user_declared <> lr^.f2.physical_register_user_declared)
+           or else (sol^.f78.physical_register_is_no_modify <> lr^.f2.physical_register_is_no_modify)
+           or else not sol^.f78.physical_register then
           bug_check('LIR_$BUILD_OPERAND -- assigned LR properties not propagated to solution%$');
     end;
   if sol^.f78.physical_register then
@@ -1855,7 +1855,7 @@ begin
     otherwise goto 85;
   end;
 50:
-      if (disp < target_properties.p_60) or (disp > target_properties.p_5c) then
+      if (disp < target_properties.p_60) or else (disp > target_properties.p_5c) then
         goto 90;
       if sym_$reformat_literal_operand(sol^.object_with_name, sol^.bytes, disp, op) then begin
         if op^.h.kind <> operand$displacement_literal_pool then
@@ -1891,7 +1891,7 @@ begin
         else
           flags := 0;
         op^.link := sol^.object_with_name;
-        if ((flags & 16#400) <> 0) and ((flags & 16#40000000) = 0) then
+        if ((flags & 16#400) <> 0) and then ((flags & 16#40000000) = 0) then
           op^.h.kind := operand$displacement_arg_block
         else
           op^.h.kind := operand$displacement_stack_frame;
@@ -1916,7 +1916,7 @@ begin
         bug_check('LIR_$BUILD_OPERAND -- displacement is %ld MOD %ld for operand %ld of %a%$',
                   v1, v2, n, instruction_mnemonic[lir_2f58.opc], 12);
       end;
-      if (disp < build_low_bound[action]) or (disp > build_high_bound[action]) then
+      if (disp < build_low_bound[action]) or else (disp > build_high_bound[action]) then
         goto 90;
       nd := sol^.object_with_name;
       if nd = nil then
@@ -2006,8 +2006,8 @@ begin
       if nd <> nil then
         if nd^.kind = physical_register_ob then
           if ((build_arg_loc[action].v = nd^.w4) and (sol^.f78.physical_register_number = nd^.w6))
-             or ((nd^.w6 = (sol^.f78.physical_register_number & 16#FE)) and (action = 27)
-                 and (nd^.w4 = 2)) then begin
+             or else ((nd^.w6 = (sol^.f78.physical_register_number & 16#FE)) and then (action = 27)
+                 and then (nd^.w4 = 2)) then begin
             lir_2f58.l28 := lir_2f58.l28 ! 16#8000;
             goto 30;
           end;
@@ -2017,8 +2017,8 @@ begin
       k := form.num - 1;
       while k > 0 do begin
         if (lir_2f58.opnds[k].h.kind = op^.h.kind)
-           and (lir_pre_opnd_ptr_t(addr(lir_2f58.opnds[k]))^.lr = lr)
-           and lir_2f58.opnds[k].h.read then begin
+           and then (lir_pre_opnd_ptr_t(addr(lir_2f58.opnds[k]))^.lr = lr)
+           and then lir_2f58.opnds[k].h.read then begin
           convert_to_intend_to_modify(addr(lir_2f58.opnds[k]));
           rrp := rrp + [rrp$modify];
           goto 30;
@@ -2262,7 +2262,7 @@ begin
       props := props_ptr_t(addr(i^.opnds[i^.h.nopnds + 1]))^
     else
       props := nil;
-    if (props = nil) or not props^.no_arg_block_read then
+    if (props = nil) or else not props^.no_arg_block_read then
       if lir_41a0 <> 0 then begin
         cnt := 0;
         for k := lir_41a0 downto 1 do
@@ -2299,9 +2299,9 @@ begin
     if src^.exception_frame <> lir_41e4 then begin
       cls := a^.class;
       if not ((cls in [class$branch, class$fp_branch])
-              and (ord(i^.opnds[1].h.kind) in [15, 16])) then
+              and then (ord(i^.opnds[1].h.kind) in [15, 16])) then
         if not (cls in [4, 6, 10, 14, 18, 19, 24, 26]) then begin
-          if not ((i^.opc = ord(opc$call)) and odd(hw.h.lsq)) then
+          if not ((i^.opc = ord(opc$call)) and then odd(hw.h.lsq)) then
             lir_421c := true;
           lir_41e4 := src^.exception_frame;
           lir_4222 := true;
@@ -2424,7 +2424,7 @@ begin
         hw.h.preference := false;
   if (a^.w18 & 16#40) <> 0 then begin
     d2 := hw.h.nopnds;
-    if a^.b14_0 or hw.h.sets_cc then
+    if a^.b14_0 or else hw.h.sets_cc then
       d2 := d2 - 1;
     if (a^.w18 & 16#80) <> 0 then
       build_non_register_reference(addr(i^.opnds[d2]), 8, d2, [rrp$read],
@@ -2446,15 +2446,15 @@ begin
     build_non_register_reference(addr(i^.opnds[d2]), 7, d2, [rrp$write],
                                  addr(lir_d88));
   end;
-  if ((a^.w18 & 16#100) <> 0) and ((a^.w18 & 16#200) <> 0) then begin
+  if ((a^.w18 & 16#100) <> 0) and then ((a^.w18 & 16#200) <> 0) then begin
     hw.h.fp_ccs := false;
     hw.h.sets_cc := false;
   end;
   if (a^.class in [2, 4, 7, 14, 15, 16, 20, 21, 22, 23, 24, 27])
-     and ((flags & 16#1000) = 0) then begin
+     and then ((flags & 16#1000) = 0) then begin
     utils_$strip_may_gen_exception(i);
     hw.h.may_generate_an_exception := i^.h.may_generate_an_exception;
-    if (i^.opc = 202) and (ord(i^.opnds[1].h.kind) = 0) then begin
+    if (i^.opc = 202) and then (ord(i^.opnds[1].h.kind) = 0) then begin
       build_non_register_reference(addr(i^.opnds[1]), 9, 1, [rrp$read],
           lir_pre_opnd_ptr_t(addr(i^.opnds[1]))^.lr);
       build_non_register_reference(addr(i^.opnds[2]), 9, 2, [rrp$write],
@@ -2471,8 +2471,8 @@ begin
         d4 := d4 - 1;
     memw := false;
     if (a^.class in [2, 4, 7, 12, 14, 20, 21, 23, 24])
-       or ((a^.class in [class$load_pair, class$mfpr])
-           and ((flags & 16#800) <> 0)) then begin
+       or else ((a^.class in [class$load_pair, class$mfpr])
+           and then ((flags & 16#800) <> 0)) then begin
       d4 := d4 - 1;
       memw := true;
       if utils_$instr_is_ref_to_argument_block(i) then begin
@@ -2483,7 +2483,7 @@ begin
         lr := lir_41d8;
         mkind := 10;
       end
-      else if (a^.class = class$store) or (i^.opc = 202) then begin
+      else if (a^.class = class$store) or else (i^.opc = 202) then begin
         lr := addr(lir_e38);
         mkind := 9;
       end
@@ -2501,11 +2501,11 @@ begin
       mkind := 10;
     end;
     keep := d4;
-    if (props = nil) or not props^.no_memory_read or props^.b29 then
+    if (props = nil) or else not props^.no_memory_read or else props^.b29 then
       build_non_register_reference(addr(i^.opnds[d4]), mkind, d4, [rrp$read],
                                    lr);
     if memw then begin
-      if i^.h.b2_2 and (mkind = 9) and (a^.class = class$store) then begin
+      if i^.h.b2_2 and then (mkind = 9) and then (a^.class = class$store) then begin
         if i^.opnds[2].h.kind <> operand$immediate then
           bug_check('LIR_$COMPLETE_INSTRUCTION -- non-immediate arg block offset%$');
         off := i^.opnds[2].value;
@@ -2524,7 +2524,7 @@ begin
         lr := addr(lir_e38)
       else
         lr := lir_41d8;
-      if (props = nil) or not props^.no_memory_write or props^.b29 then begin
+      if (props = nil) or else not props^.no_memory_write or else props^.b29 then begin
         if lr = addr(lir_e38) then
           lir_4218 := true;
         d4 := d4 + 1;
@@ -2589,7 +2589,7 @@ begin
   end;
   isbr := a^.class = class$call;
   if ord(target_properties.p_bf[2]) >= 128 then
-    if isbr or hw.h.may_generate_an_exception then begin
+    if isbr or else hw.h.may_generate_an_exception then begin
       k := utils_$find_unused_operand_slot(i, 1);
       xop := addr(i^.opnds[k]);
       xb := univ_ptr(xop);
@@ -2616,8 +2616,8 @@ begin
         exs_$end_exception_handler_enquiry(handled2);
       end;
     end;
-  if ((i^.opc = ord(opc$call)) and odd(hw.h.lsq))
-     or (a^.class = class$trap) then begin
+  if ((i^.opc = ord(opc$call)) and then odd(hw.h.lsq))
+     or else (a^.class = class$trap) then begin
     bb^.f.hidden_successor_edges := true;
     discard(lir_$add_flow_graph_edge(bb, lir_41f8));
     lir_4224 := false;
@@ -2625,10 +2625,10 @@ begin
     lir_4222 := true;
   end
   else if ((flags & 16#10200) <> 0)
-          or (((flags & 16#20000) <> 0) and (lir_41c0 > 0))
-          or ((flags & 16#80000) <> 0) then begin
+          or else (((flags & 16#20000) <> 0) and then (lir_41c0 > 0))
+          or else ((flags & 16#80000) <> 0) then begin
     if ((flags & 16#10200) = 0)
-       and not (((flags & 16#20000) <> 0) and (lir_41c0 > 0)) then
+       and then not (((flags & 16#20000) <> 0) and then (lir_41c0 > 0)) then
       lir_421e := true;
     lir_4224 := false;
     lir_421c := true;
@@ -2726,7 +2726,7 @@ var
   i: instr_ptr_t;
 begin
   a := addr(instruction_attributes[opc]);
-  if not ((a^.class in [1, 5, 6]) and (a^.nresults = 1)) then
+  if not ((a^.class in [1, 5, 6]) and then (a^.nresults = 1)) then
     bug_check('LIR_$BRANCH_INSTRUCTION -- illegal opcode: %a%$',
               instruction_mnemonic[opc], 12);
   begin_instruction(attrs, opc, flags, nil, 0);
@@ -2754,7 +2754,7 @@ var
 begin
   a := addr(instruction_attributes[opc]);
   if not ((instruction_attributes[opc].class in [1, 5, 6])
-          and (instruction_attributes[opc].nresults = 3)) then
+          and then (instruction_attributes[opc].nresults = 3)) then
     bug_check('LIR_$OPERATE_AND_BRANCH_INSTRUCTION -- illegal opcode: %a%$',
               instruction_mnemonic[opc], 12);
   begin_instruction(attrs, opc, flags, nil, 0);
@@ -2906,14 +2906,14 @@ var
 begin
   if opc = ord(opc$cmp) then
     if ((sol1^.kind = 14) and (sol1^.literal_32_bits_value = 0))
-       or ((sol1^.f78.physical_register_number = 31) and (sol1^.kind = 11)
-           and sol1^.f78.physical_register) then begin
+       or else ((sol1^.f78.physical_register_number = 31) and then (sol1^.kind = 11)
+           and then sol1^.f78.physical_register) then begin
       opc := ord(opc$tst);
       sol1 := sol2;
     end;
   a := addr(instruction_attributes[opc]);
   if not (instruction_attributes[opc].class in [0, 3, 7, 8, 12, 13, 14, 17, 27])
-     or odd(instruction_attributes[opc].b14_7_1) then
+     or else odd(instruction_attributes[opc].b14_7_1) then
     bug_check('LIR_$SIMPLE_INSTRUCTION -- illegal opcode: %a%$',
               instruction_mnemonic[opc], 12);
   if instruction_attributes[opc].class in [class$trap, class$trap_cond] then begin
@@ -2921,8 +2921,8 @@ begin
     goto 99;
   end;
   if instruction_attributes[opc].b6_0 then
-    if (sol1^.kind = sol2^.kind) and (sol1^.f78.scale = sol2^.f78.scale)
-       and (sol1^.f78.physical_register = sol2^.f78.physical_register) then
+    if (sol1^.kind = sol2^.kind) and then (sol1^.f78.scale = sol2^.f78.scale)
+       and then (sol1^.f78.physical_register = sol2^.f78.physical_register) then
       if sol1^.f78.physical_register then begin
         if sol1^.f78.physical_register_number = sol2^.f78.physical_register_number then
           goto 99;
@@ -2972,7 +2972,7 @@ begin
     bug_check('LIR_$FIELD_INSTRUCTION -- illegal opcode: %a%$',
               instruction_mnemonic[opc], 12);
   begin_instruction(attrs, opc, flags, nil, 0);
-  if (width <= 0) or (width > 32) then
+  if (width <= 0) or else (width > 32) then
     bug_check('LIR_$FIELD_INSTRUCTION -- illegal field width: %D%$', width);
   lir_2f58.h.width := width;
   lir_$build_operand(addr(lir_2f58.opnds[1]), sol1, a^.opnds[1]);
@@ -3130,9 +3130,9 @@ var
   i: instr_ptr_t;
 begin
   m := addr(lir_3ba8);
-  if (lir_41d4 = m) and (lir_41d8 = m) then
+  if (lir_41d4 = m) and then (lir_41d8 = m) then
     return;
-  if not (rrp$read in lir_41d8^.rrp) or not (rrp$read in lir_41d4^.rrp) then
+  if not (rrp$read in lir_41d8^.rrp) or else not (rrp$read in lir_41d4^.rrp) then
     bug_check('LIR_$COMMON_LHS_RHS_TOKEN -- MMT_SEQ was pointless -- no consumers%$');
   i := lir_$get_new_instruction(attrs, ord(opc$mmt_seq), 0, nil, 3);
   build_non_register_reference(addr(i^.opnds[1]), 10, 1, [rrp$read], lir_41d8);
@@ -3163,7 +3163,7 @@ var
   wr: lr_ptr_t;
 begin
   okl := alias_$get_alias_desc(lhs, 1, dl);
-  if okl and (dl.class = 16) then
+  if okl and then (dl.class = 16) then
     return;
   if alias_$get_alias_desc(rhs, 1, dr) then begin
     dl.inexact := true;
@@ -3176,7 +3176,7 @@ begin
           return;
   end;
   m := addr(lir_3ba8);
-  if (lir_41d8 <> m) or (lir_41d4 <> m) then
+  if (lir_41d8 <> m) or else (lir_41d4 <> m) then
     bug_check('LIR_$DISJOINT_LHS_AND_RHS_TOKENS -- nested disjoint tokens unsupported%$');
   i := lir_$get_new_instruction(attrs, ord(opc$mmt_seq), 0, nil, 4);
   rd := lir_$new_live_range;
@@ -3320,15 +3320,15 @@ var
   lab: lir_label_ptr_t;
 begin
   node := node_p;
-  if not ((node^.kind = tree_node) and (node^.tr_op = isc_fio_init)
-          and (node^.xw[19] <= 3)) then
+  if not ((node^.kind = tree_node) and then (node^.tr_op = isc_fio_init)
+          and then (node^.xw[19] <= 3)) then
     bug_check('LIR_$BEGIN_FORTRAN_IO_SEQUENCE -- bad argument.%$');
   cnt := 0;
   for k := 0 to node^.xw[19] - 2 do begin
     e := node^.xp[11 + k];
     if e <> nil then begin
-      if (e^.kind <> fortran_symbol) or (rshft(ord(e^.xc[44]) & 16#F0, 4) <> 6)
-         or ((ord(e^.xc[45]) & 16#10) <> 0) then
+      if (e^.kind <> fortran_symbol) or else (rshft(ord(e^.xc[44]) & 16#F0, 4) <> 6)
+         or else ((ord(e^.xc[45]) & 16#10) <> 0) then
         bug_check('LIR_$BEGIN_FORTRAN_IO_SEQUENCE -- unexpected symbol.%$');
       cnt := cnt + 1;
       lab := isc_$get_label(e^.xp[12]);

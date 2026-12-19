@@ -367,7 +367,7 @@ end;
 
 procedure bin_$check_window; internal;
 begin
-  while (emit_108.e10c + 512 <= emit_108.e110) or
+  while (emit_108.e10c + 512 <= emit_108.e110) or else
         (emit_108.e118 = nil) do begin
     if emit_108.e118 <> nil then begin
       freeobj(emit_108.e118);
@@ -472,7 +472,7 @@ var
   frame: ^frame_t;
   p: ^integer32;
 begin
-  if exceptions and cell^.h.b0_5 then begin
+  if exceptions and then cell^.h.b0_5 then begin
     k := 1;
     while cell^.opnds[k].h.kind <> operand$exception_information do
       k := k + 1;
@@ -487,7 +487,7 @@ begin
       range_start := cell^.l8;
     end;
   end;
-  if exceptions and (cur_frame <> nil) then begin
+  if exceptions and then (cur_frame <> nil) then begin
     frame := cur_frame;
     if univ_ptr(cur_rtn^.node) <> frame^.owner then begin
       add_exception_table_entry(range_start, last_end - range_start,
@@ -667,7 +667,7 @@ begin
         exit;
       map := lst_13c;
       v := map^[stmt];
-    until (v <> line) and (v <> 0);
+    until (v <> line) and then (v <> 0);
   if count > 0 then
     count := count - 1;
 end;
@@ -701,7 +701,7 @@ procedure initialize_block(
     block: bin_node_ptr_t;
     pc: integer32); options(val_param); internal;
 begin
-  if (block^.kind = inner_blk) or (block = cur_node) then
+  if (block^.kind = inner_blk) or else (block = cur_node) then
     if block^.range = nil then begin
       block^.start_pc := pc;
       block^.range := new_code_range(block, pc);
@@ -1009,7 +1009,7 @@ begin
     if first then begin
       set_current_block(block, pc);
       map := lst_13c;
-      if stmt_bits^[0] and (map^[0] <> 0) then begin
+      if stmt_bits^[0] and then (map^[0] <> 0) then begin
         map_statement_to_src_loc_and_offset(0, loc, count, block_0);
         gen_debug_$lines_def(loc.file_index, loc.line, count, pc);
       end;
@@ -1038,7 +1038,7 @@ var
   line: integer;
 begin
   rtn := cur_rtn;
-  if debug and (rtn <> nil) then begin
+  if debug and then (rtn <> nil) then begin
     r := ranges;
     if r <> nil then begin
       ranges := nil;
@@ -1106,7 +1106,7 @@ var
   report: boolean;
 begin
   d := sym_$displacement(opnd^.link) + opnd^.value;
-  if (d > 32767) or (d < -32768) then
+  if (d > 32767) or else (d < -32768) then
     bug_check('BIN: RESOLVE_AP_OR_SF_RELATIVE_DISP -- displacement exceeds 16 bits%$');
   if opnd^.h.num >= 128 then
     if lshft(1, instruction_attributes[cell^.h.opc].w18 & 7) + d >
@@ -1261,7 +1261,7 @@ begin
       cell_1.l16 := e^.pos;
       cell_1.l8 := e^.loc;
       bin_$put_cc_long_to_pure_text(addr(cell_1));
-      if debug and (lst_13c <> nil) then
+      if debug and then (lst_13c <> nil) then
         emit_dot_lines_for_cc(addr(cell_1));
       e^.loc := e^.loc + 4;
     end;
@@ -1286,7 +1286,7 @@ begin
     end;
     cell_2.h := h.h;
     bin_$put_cc_long_to_pure_text(addr(cell_2));
-    if debug and (lst_13c <> nil) then
+    if debug and then (lst_13c <> nil) then
       emit_dot_lines_for_cc(addr(cell_2));
     e^.loc := e^.loc + 4;
     if not stub_form then begin
@@ -1344,7 +1344,7 @@ begin
         size := size + 4
       else
         size := size + 12;
-      if (e^.next = nil) and (size <> 0) then begin
+      if (e^.next = nil) and then (size <> 0) then begin
         add_unwind_for_exception_stub(cur_rtn, start, size);
         while p <> nil do begin
           put_exception(p);
@@ -1477,10 +1477,10 @@ begin
         frame_limit := rtn^.l176
       else begin
         kp := node^.parent;
-        if (kp^.kind <> function_blk) and (kp^.kind <> procedure_blk)
-            and (kp^.kind <> program_blk) then
+        if (kp^.kind <> function_blk) and then (kp^.kind <> procedure_blk)
+            and then (kp^.kind <> program_blk) then
           frame_limit := rtn^.l176
-        else if not node^.f378.b379_7 and not node^.f378.b379_6 then
+        else if not node^.f378.b379_7 and then not node^.f378.b379_6 then
           frame_limit := 1000000
         else
           frame_limit := kp^.p124^.l172;
@@ -1542,14 +1542,14 @@ begin
           goto skip;
         end
         else begin
-          if cell^.h.b0_2 and ((opc = 181) or (opc = 184)) then
+          if cell^.h.b0_2 and then ((opc = 181) or else (opc = 184)) then
             cell^.l12 := cell^.next^.l12;
           if emitting then
             if not (cls in [class$fp_double, class$immediate,
-                            class$fp_single]) or
+                            class$fp_single]) or else
                ((cell^.h.b2 & 64) <> 0) then
               bin_$advance_to_location(cell^.l8);
-          if ((cell^.h.b2 & 64) <> 0) and
+          if ((cell^.h.b2 & 64) <> 0) and then
              (cls in [class$fp_double, class$immediate,
                       class$fp_single]) then begin
             if listing then begin
@@ -1563,7 +1563,7 @@ begin
               bin_$put_cc_long_to_pure_text(addr(cell_nop));
           end;
           k := 0;
-          if cell^.h.b0_6 and
+          if cell^.h.b0_6 and then
              (cell^.opnds[2].h.kind in [operand$displacement_arg_block,
                                         operand$displacement_stack_frame,
                                         operand$displacement_XSB_base]) then begin
@@ -1580,7 +1580,7 @@ begin
                               cell^.opnds[1].link);
                 pool := univ_ptr(cell^.opnds[1].link);
                 d := pool^.addr + cell^.opnds[1].value - cell^.l8;
-                if (d > 32767) or (d < -32768) then
+                if (d > 32767) or else (d < -32768) then
                   bug_check('BIN_$EMIT_COMPILATION_PURE_TEXT -- literal pool displacement exceeds 16 bits%$');
                 end;
               operand$displacement_routine: begin
@@ -1589,7 +1589,7 @@ begin
                 if node^.data_sect <> target^.data_sect then
                   d := d + target^.w284;
                 d := arshft(d, 2);
-                if (d > 131071) or (d < -131072) then
+                if (d > 131071) or else (d < -131072) then
                   bug_check('BIN_$EMIT_COMPILATION_PURE_TEXT -- illegal 20 bit displacement%$');
                 end;
               operand$displacement_arg_block, operand$displacement_stack_frame,
@@ -1635,7 +1635,7 @@ begin
               bin_$put_cc_long_to_pure_text(cell);
             cell^.h.opc := saved;
           end
-          else if ((cell^.h.b2 & 64) <> 0) and
+          else if ((cell^.h.b2 & 64) <> 0) and then
                   not (cls in [class$fp_double, class$immediate,
                                class$fp_single]) then begin
             if listing then begin
@@ -1649,9 +1649,9 @@ begin
               bin_$put_cc_long_to_pure_text(addr(cell_fnop));
           end;
         end;
-        if debug and (lst_13c <> nil) then
+        if debug and then (lst_13c <> nil) then
           if not (cls in [class$fp_double, class$immediate,
-                          class$fp_single]) or
+                          class$fp_single]) or else
              ((cell^.h.b2 & 64) <> 0) then
             emit_dot_lines_for_cc(cell);
       skip:
