@@ -1493,13 +1493,17 @@ an_kind_t(...), '>')', PAS_$WRITE with the run time's name table).
     8.89 compares in place, `cmpi.b #19,(7,A2,D0.w)'; dpc does for a
     char, but loads a subrange's byte into a cleared register and
     compares a word (`clr.w D0; move.b (A0),D0; cmpi.w #11,D0'), for
-    [byte] 0..31 as for 0..255.  Counted with dpc be77f29, in place and
-    widened: cc.a88k 1425 and 48, ours 185 and 342; cc.m68k 103 and 0,
-    ours 182 and 41 (the originals' by a linear disassembly, which takes
-    in some data: 63 and 50 of the in-place ones are followed by no
-    instruction).  Of the 48, 30 use the register again within six
-    instructions and one compares with 255 (0x243290).  Compiles; the
-    code differs.  domain-pascal has it as domain-pascal-j1uy.
+    [byte] 0..31 as for 0..255.  In named
+    routines the originals compare in place and widen: cc.a88k (from
+    0x1D0000) 270 and 66, cc.m68k (0x060000..0x137FFF) 58 and 3.  (The
+    1425 first given here took in 1088 outside any named routine.)
+    The field seems to decide: the instruction class (+7) is in place
+    153 times and widened 10; fields declared 0..255 here are widened
+    (an operand's num, 0x27C284, beside the class in place in one
+    routine; +33 and +3 each time, 4 and 4).  So a subrange within
+    0..127 may be compared in place and one up to 255 widened; not
+    shown.  domain-pascal has it as domain-pascal-j1uy; dpc fe5e254 with
+    --compiler-revision=8.89 compares both in place.
 
 54. **Adjacent booleans of a packed record cleared one by one.**
     Consecutive assignments of false (and of 0 to the byte beside them)
@@ -1524,3 +1528,20 @@ an_kind_t(...), '>')', PAS_$WRITE with the run time's name table).
     dpc's form (dpc 7926d9c).  Compiles, and the code is right; it
     differs.  Reproducer: `if s^.op in [a27..a30]' with op of an
     enumeration a0..a37, against the same with op: 0..37 and [27..30].
+
+56. **An opcode tested for a range: a subtraction and one compare.**  An
+    open question: the source form is not known.  Where final.pas tests
+    a cell's op (+48, up to 505) with `in [lo..hi]', the image has no
+    set: `clr.l D0; move.w (48,A2),D0; subi.l #9,D0; cmpi.l #2,D0;
+    bhi.s' (final_$is_int_load, cc.m68k 0x109236: [9..11]).  34 such
+    compares in 0x0F0000..0x137FFF, of 16 ranges, 102..104 (6),
+    113..115 (5), 9..11 and 107..109 (3 each) the most frequent.  Where
+    several ranges are tested (reversecond, up to 0x10B8FA) the opcode is
+    loaded once and each range has its own `move.l D0,D1; subi.l; cmpi.l;
+    bls'.  dpc (7926d9c) gives `btst' in a longword or in a table after
+    the code for `in', and two compares for `(op >= lo) and (op <= hi)',
+    whether op is an integer, 0..511 or an enumeration of 506 members.
+    The zero extension says that op is not signed; codegen_$cell_t has
+    an integer.  A type of more than 256 members cannot be a set's base,
+    which may be why no set is built, but that is not shown.  Compiles;
+    the code differs.

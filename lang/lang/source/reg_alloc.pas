@@ -155,7 +155,7 @@ procedure dump_lifetimes(
 var
   i: integer;
   k: integer;
-  b: integer;
+  b: 0..31;
   v: integer32;
   w: integer32;
   t: il_$node_ptr_t;

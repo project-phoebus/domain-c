@@ -159,7 +159,7 @@ procedure get_extra_regs_from_set(
     n: integer;
     s: reg_save_$regs_t); options(val_param); internal;
 var
-  b: integer;
+  b: 0..31;
 begin
   b := 24;
   while (n > 0) and (b <= 30) do begin
