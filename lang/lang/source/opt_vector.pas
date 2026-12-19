@@ -831,82 +831,88 @@ end;
 function bad_dindex(
     v: il_$node_ptr_t;
     t: il_$node_ptr_t): boolean; options(val_param); internal;
+label
+  10;
 var
-  r: boolean;
   i: il_$node_ptr_t;
   a: il_$node_ptr_t;
   k: il_$kind_t;
   b: il_$node_ptr_t;
   c: il_$node_ptr_t;
 begin
-  r := true;
-  if t <> nil then
-    if t^.kind = dindex_node then
-      if t^.xp[9] = v then
-        r := false
-      else begin
-        i := t^.xp[9];
-        if i^.kind = disp_node then begin
-          if i^.xp[6] = v then
-            r := false;
-        end
-        else if i^.kind = tree_node then
-          if (ov_tree_ptr_t(i)^.op = lshf_top) or (ov_tree_ptr_t(i)^.op = extend_top) or
-             (ov_tree_ptr_t(i)^.op = mul_top) then
-            if ov_tree_ptr_t(i)^.opnd[1] = v then
-              r := false
-            else begin
-              a := ov_tree_ptr_t(i)^.opnd[1];
-              k := a^.kind;
-              if (k = disp_node) or else (k = ptr_node) then begin
-                if a^.xp[6] = v then
-                  r := false;
-              end
-              else begin
-                if ov_tree_ptr_t(i)^.op = lshf_top then
-                  if k = tree_node then
-                    if ov_tree_ptr_t(a)^.op = add_top then
-                      if ov_tree_ptr_t(a)^.opnd[2]^.kind in [blogical_ob..char_ob, char16_ob, binteger_ob] then begin
-                        b := ov_tree_ptr_t(a)^.opnd[1];
-                        if b^.kind = tree_node then
-                          if ov_tree_ptr_t(b)^.op = mul_top then
-                            if ov_tree_ptr_t(b)^.opnd[1] = v then
-                              if ov_tree_ptr_t(b)^.opnd[2]^.kind in [blogical_ob..char_ob, char16_ob, binteger_ob] then
-                                if t^.xp[7]^.kind = fortran_symbol then begin
-                                  strided := true;
-                                  r := false;
-                                end;
-                      end;
-                if r then begin
-                  i := t^.xp[9];
-                  if ov_tree_ptr_t(i)^.op = lshf_top then
-                    if k = tree_node then begin
-                      a := ov_tree_ptr_t(i)^.opnd[1];
-                      if ov_tree_ptr_t(a)^.op = add_top then
-                        if ov_tree_ptr_t(a)^.opnd[2]^.kind in [blogical_ob..char_ob, char16_ob, binteger_ob] then begin
-                          b := ov_tree_ptr_t(a)^.opnd[1];
-                          if b^.kind = tree_node then
-                            if ov_tree_ptr_t(b)^.op = mul_top then begin
-                              c := ov_tree_ptr_t(b)^.opnd[1];
-                              if c^.kind = tree_node then begin
-                                b := ov_tree_ptr_t(b)^.opnd[2];
-                                if b^.kind = fortran_symbol then
-                                  if (b^.xw[13] & 16#4000) <> 0 then
-                                    if ov_tree_ptr_t(c)^.op = add_top then
-                                      if ov_tree_ptr_t(c)^.opnd[1] = v then
-                                        if ov_tree_ptr_t(c)^.opnd[2]^.kind in [blogical_ob..char_ob, char16_ob, binteger_ob] then begin
-                                          strided := true;
-                                          r := false;
-                                        end;
-                              end;
-                            end;
-                        end;
-                    end;
-                end;
-              end;
-            end;
-      end;
-  bad_dindex := r;
+  bad_dindex := true;
+  if t = nil then
+    return;
+  if t^.kind <> dindex_node then
+    return;
+  if t^.xp[9] = v then
+    goto 10;
+  i := t^.xp[9];
+  if i^.kind = disp_node then begin
+    if i^.xp[6] <> v then
+      return;
+    goto 10;
+  end;
+  if i^.kind <> tree_node then
+    return;
+  if not ((ov_tree_ptr_t(i)^.op = lshf_top) or (ov_tree_ptr_t(i)^.op = extend_top) or
+          (ov_tree_ptr_t(i)^.op = mul_top)) then
+    return;
+  if ov_tree_ptr_t(i)^.opnd[1] = v then
+    goto 10;
+  a := ov_tree_ptr_t(i)^.opnd[1];
+  k := a^.kind;
+  if (k = disp_node) or else (k = ptr_node) then begin
+    if a^.xp[6] <> v then
+      return;
+    goto 10;
+  end;
+  if ov_tree_ptr_t(i)^.op = lshf_top then
+    if k = tree_node then
+      if ov_tree_ptr_t(a)^.op = add_top then
+        if ov_tree_ptr_t(a)^.opnd[2]^.kind in [blogical_ob..char_ob, char16_ob, binteger_ob] then begin
+          b := ov_tree_ptr_t(a)^.opnd[1];
+          if b^.kind = tree_node then
+            if ov_tree_ptr_t(b)^.op = mul_top then
+              if ov_tree_ptr_t(b)^.opnd[1] = v then
+                if ov_tree_ptr_t(b)^.opnd[2]^.kind in [blogical_ob..char_ob, char16_ob, binteger_ob] then
+                  if t^.xp[7]^.kind = fortran_symbol then begin
+                    strided := true;
+                    goto 10;
+                  end;
+        end;
+  i := t^.xp[9];
+  if ov_tree_ptr_t(i)^.op <> lshf_top then
+    return;
+  if k <> tree_node then
+    return;
+  a := ov_tree_ptr_t(i)^.opnd[1];
+  if ov_tree_ptr_t(a)^.op <> add_top then
+    return;
+  if not (ov_tree_ptr_t(a)^.opnd[2]^.kind in [blogical_ob..char_ob, char16_ob, binteger_ob]) then
+    return;
+  b := ov_tree_ptr_t(a)^.opnd[1];
+  if b^.kind <> tree_node then
+    return;
+  if ov_tree_ptr_t(b)^.op <> mul_top then
+    return;
+  c := ov_tree_ptr_t(b)^.opnd[1];
+  if c^.kind <> tree_node then
+    return;
+  b := ov_tree_ptr_t(b)^.opnd[2];
+  if b^.kind <> fortran_symbol then
+    return;
+  if (b^.xw[13] & 16#4000) = 0 then
+    return;
+  if ov_tree_ptr_t(c)^.op <> add_top then
+    return;
+  if ov_tree_ptr_t(c)^.opnd[1] <> v then
+    return;
+  if not (ov_tree_ptr_t(c)^.opnd[2]^.kind in [blogical_ob..char_ob, char16_ob, binteger_ob]) then
+    return;
+  strided := true;
+10:
+  bad_dindex := false;
 end;
 
 { compare_disp - references a and b (147) are the same: the same node,

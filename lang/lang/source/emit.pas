@@ -189,7 +189,7 @@ begin
     0:
       chk_op_restr := ((a.f1 = 1) or (a.f1 = 14)) and (a.f2 < 8);
     1:
-      chk_op_restr := (a.f1 = 1) and then (a.f2 >= 8);
+      chk_op_restr := (a.f1 = 1) and (a.f2 >= 8);
     21:
       chk_op_restr := a.f1 = 1;
     2:
@@ -197,7 +197,7 @@ begin
         n := il_$node_ptr_t(a.x);
         if n^.kind in [blogical_ob..char_ob, char16_ob, binteger_ob] then begin
           v := n^.int_value;
-          chk_op_restr := (v >= -128) and then (v <= 127);
+          chk_op_restr := (v >= -128) and (v <= 127);
         end
         else
           chk_op_restr := false;
@@ -206,12 +206,12 @@ begin
         chk_op_restr := false;
     19: begin
       b := (a.f1 = 1) and (a.f2 < 8);
-      chk_op_restr := (b or else (a.f1 in [2, 4, 8, 9, 12])) and then
+      chk_op_restr := (b or (a.f1 in [2, 4, 8, 9, 12])) and
                       ((a.f5 & 4) = 0);
     end;
     3: begin
       b := (a.f1 = 1) and (a.f2 < 8);
-      chk_op_restr := b or else (a.f1 in [2, 4, 8, 9, 11, 12, 15]);
+      chk_op_restr := b or (a.f1 in [2, 4, 8, 9, 11, 12, 15]);
     end;
     4:
       if a.f1 = 3 then begin
@@ -242,7 +242,7 @@ begin
         n := il_$node_ptr_t(a.x);
         if n^.kind in [blogical_ob..char_ob, char16_ob, binteger_ob] then begin
           v := n^.int_value;
-          chk_op_restr := (v >= 1) and then (v <= 8);
+          chk_op_restr := (v >= 1) and (v <= 8);
         end
         else
           chk_op_restr := false;

@@ -93,44 +93,61 @@ function tm_utils_$can_encode_as_immediate_operand(
     value: integer32;
     opc: integer;
     k: integer32): boolean;
+label
+  10;
 var
   form: integer;
-  ok: boolean;
 begin
-  tm_utils_$can_encode_as_immediate_operand := false;
   if instruction_attributes[opc].nresults < k then
-    return;
+    goto 10;
   form := instr_attr_view_ptr_t(addr(instruction_attributes[opc]))^.opnds[k].form;
   case form of
+    1, 2, 3, 4, 5, 14, 17, 18, 19, 22, 24, 25, 27, 28, 29, 30, 32, 38, 41:
+      goto 10;
     23, 33, 34:
-      ok := (value >= -240) and then (value <= 15);
+      if not ((value >= -240) and then (value <= 15)) then
+        goto 10;
     7, 9:
-      ok := (value >= -128) and then (value <= 127);
+      if not ((value >= -128) and then (value <= 127)) then
+        goto 10;
     6, 35:
-      ok := (value >= -3072) and then (value <= 1023);
+      if not ((value >= -3072) and then (value <= 1023)) then
+        goto 10;
     21, 31, 36, 39, 40, 42:
-      ok := (value >= -57344) and then (value <= 8191);
+      if not ((value >= -57344) and then (value <= 8191)) then
+        goto 10;
     37:
-      ok := ((value & 2047) = 0) or else ((value >= -57344) and then (value <= 8191));
+      if not (((value & 2047) = 0)
+              or else ((value >= -57344) and then (value <= 8191))) then
+        goto 10;
     8, 10, 11:
-      ok := (value >= -32768) and then (value <= 32767);
+      if not ((value >= -32768) and then (value <= 32767)) then
+        goto 10;
     13:
-      ok := (value & 16#FFFFE000) = 0;
+      if (value & 16#FFFFE000) <> 0 then
+        goto 10;
     15, 16:
-      ok := (value & 16#FFFFFFE0) = 0;
+      if (value & 16#FFFFFFE0) <> 0 then
+        goto 10;
     20:
-      ok := (value & 16#FFFFFFF0) = 0;
+      if (value & 16#FFFFFFF0) <> 0 then
+        goto 10;
     26:
-      ok := (value < -32768) or else (value > 32767)
-            or else ((value & 16#FFFF0000) = 0) or else ((value & 16#FFFF) = 0);
+      if not ((value < -32768) or else (value > 32767)
+              or else (((value & 16#FFFF0000) = 0) or ((value & 16#FFFF) = 0))) then
+        goto 10;
     12:
-      ok := ((value & 16#FFFF0000) = 0) or ((value & 16#FFFF) = 0);
+      if not (((value & 16#FFFF0000) = 0) or ((value & 16#FFFF) = 0)) then
+        goto 10;
     otherwise
-      ok := false;
+      goto 10;
   end;
-  if ok then
-    if (ord(operand_forms_mask[form]) & value) = 0 then
-      tm_utils_$can_encode_as_immediate_operand := true;
+  if (ord(operand_forms_mask[form]) & value) = 0 then begin
+    tm_utils_$can_encode_as_immediate_operand := true;
+    return;
+  end;
+10:
+  tm_utils_$can_encode_as_immediate_operand := false;
 end;
 
 { tm_utils_$can_convert_to_immediate_operand - whether value can replace

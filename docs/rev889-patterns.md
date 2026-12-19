@@ -1571,9 +1571,8 @@ cc.m68k unless marked.
     twice is there twice, unless it ends with a call (gap 61).  Both
     are common: assert_is_entry_block_entry (0x0DB72A) has one `false'
     for two tests, il_node_has_float_value and sym_$has_displacement
-    keep theirs apart.  One shared tail without a call is known
-    (il_utils_$is_strength_reduction_temp, cc.m68k 0x07E1F4,
-    domain-pascal-acbl).
+    keep theirs apart.  This holds for arms of ONE instruction; longer
+    ones Rev 8.89 merges itself (item 215).
     Two sources test the same thing again after `or else': `(p = nil)
     or else ((p <> nil) and then ...)' has the second `cmpa.w #0' in
     int_const_in_fp_reg (cc.a88k 0x25BA72) and def_blk_skeleton
@@ -1595,3 +1594,16 @@ cc.m68k unless marked.
     (0x225190) have the failing value at the end, behind a label.
     Elsewhere `f := false; return' at each test stands: most of the 38
     other functions tried so came out further from the image.
+215. **An arm of two or more instructions may be merged by the compiler.**
+    Tails without a call or a push that reach the same join: the two
+    images keep 2744 of one instruction repeated and 53 of two or more.
+    The sign is `bne next; bra T', the arm gone and its branch left
+    (usewalk, cc.m68k 0x0E732A to 0x0E7382, six times `found := true');
+    a `goto' gives the plain `beq T'.  So such an arm stays written out
+    in the source, and only one-instruction arms say how the source
+    joins its tests.  A conditional branch to the join counts as one:
+    two arms `beq T; st D0' are merged and a lone `st D0' beside them is
+    not (unaligned, cc.m68k 0x0F9CBC, 0x0F9CC2).  Not a fixed rule: a last arm falling into the join
+    is often kept (build_call_graph_walk_il 0x0B0FA6, 0x0B0FC6), and so
+    are tails with a call inside (body_opr 0x04B8F0, 0x04B9B4).
+    domain-pascal-acbl.

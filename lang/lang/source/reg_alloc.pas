@@ -721,6 +721,8 @@ var
 
   function defined_var(
       s: g_opt_stmt_ptr_t): boolean; options(val_param);
+  label
+    10;
   var
     v: integer;
     e: g_opt_var_ptr_t;
@@ -744,10 +746,8 @@ var
         return;
       if opt_var_types^[v].base = nil then
         return;
-      if t^.vr_vat = param_vat then begin
-        defined_var := true;
-        return;
-      end;
+      if t^.vr_vat = param_vat then
+        goto 10;
       if opt_var_types^[v].base^.kind = real_type then begin
         if cargs_$options.cpu * [2, 4, 8..10] = [] then
           return;
@@ -762,9 +762,8 @@ var
            (opt_var_types^[v].base^.kind <> ptr_type) then
           return;
       if opt_var_types^[v].base^.kind = set_type then
-        defined_var := opt_var_types^[v].size <= 4
-      else
-        defined_var := true;
+        if opt_var_types^[v].size > 4 then
+          return;
     end
     else if t^.kind = fortran_symbol then begin
       if rshft(ord(t^.xc[44]) & 16#F0, 4) <> 3 then
@@ -798,40 +797,31 @@ var
       if rshft(ord(t^.xc[44]) & 16#F0, 4) = 3 then
         if sz = 7 then
           return;
-      if not (sz in [4..6]) then begin
-        defined_var := true;
-        return;
-      end;
+      if not (sz in [4..6]) then
+        goto 10;
       if il_180^.kind = function_blk then
-        if il_180^.xp[24] = t then begin
-          defined_var := true;
-          return;
-        end;
+        if il_180^.xp[24] = t then
+          goto 10;
       ch := e^.du;
       while ch <> nil do begin
         st := ch^.stmt;
-        if st^.hdr.contains_fp_expr then begin
-          defined_var := true;
-          return;
-        end;
+        if st^.hdr.contains_fp_expr then
+          goto 10;
         if (st^.kind = use_def_ob) or else (st^.kind = assign_node) then begin
           if st^.kind = assign_node then
             if st^.asg_rhs <> e^.node then
-              if st^.hdr.contains_fp_expr then begin
-                defined_var := true;
-                return;
-              end;
+              if st^.hdr.contains_fp_expr then
+                goto 10;
         end
-        else begin
-          defined_var := true;
-          return;
-        end;
+        else
+          goto 10;
         ch := ch^.next;
       end;
       e^.node^.fs_attr := e^.node^.fs_attr + [var_$nooptimize];
-    end
-    else
-      defined_var := true;
+      return;
+    end;
+10:
+    defined_var := true;
   end;
 
   { editregassign - for each basic block, the registers holding a
