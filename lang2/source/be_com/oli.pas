@@ -5804,10 +5804,10 @@ begin
             value, op, kind);
         a^.final.kind := kind;
         case kind of
-          0: a^.final.ptr := nil;
           1: a^.final.ptr := lr;
-          2: a^.final.ptr := op;
           3: a^.final.value := value;
+          2: a^.final.ptr := op;
+          0: a^.final.ptr := nil;
           otherwise
         end;
         iv_utils_$delete_expression(e);

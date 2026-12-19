@@ -834,10 +834,10 @@ begin { kfold_$general }
           cond_gt: if v1 > v2 then v1 := 255 else v1 := 0;
           cond_le: if v1 <= v2 then v1 := 255 else v1 := 0;
           cond_ge: if v1 >= v2 then v1 := 255 else v1 := 0;
-          cond_hi: if uv1 > uv2 then v1 := 255 else v1 := 0;
           cond_ls: if uv1 <= uv2 then v1 := 255 else v1 := 0;
           cond_cc: if uv1 >= uv2 then v1 := 255 else v1 := 0;
           cond_cs: if uv1 < uv2 then v1 := 255 else v1 := 0;
+          cond_hi: if uv1 > uv2 then v1 := 255 else v1 := 0;
           otherwise ;
         end;
       end;
@@ -1024,6 +1024,7 @@ begin { kfold_$general }
     case t^.op of
       f_add_top: a := a + b;
       f_sub_top: a := a - b;
+      f_neg_top: a := -a;
       f_mul_top: a := a * b;
       f_div_top: begin
         if b = 0.0 then begin
@@ -1032,7 +1033,6 @@ begin { kfold_$general }
         end;
         a := a / b;
       end;
-      f_neg_top: a := -a;
       f_compare_top:
         case t^.desc.w8 of
           cond_eq: if a = b then v1 := 255 else v1 := 0;

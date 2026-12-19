@@ -994,8 +994,6 @@ begin
         done := false;
         case formal_local_transfer_setup(addr(lm_prolog_xfer), arg,
                                          addr(lm_loads), addr(lm_stores)) of
-          0:
-            done := true;
           1: begin
             lir_$load_instruction(inh, ord(opc$loadl), 0, addr(lir_main_760),
                                   isc_user_routines_33c, addr(lir_main_400), nil, 0, 0, 7);
@@ -1072,6 +1070,8 @@ begin
               if conv^.args[j + 1].f18.loc <> 4 then
                 done := true;
           end;
+          0:
+            done := true;
           otherwise begin
             bug_check('LIR_MAIN_$BEGIN_ROUTINE -- unexpected result from formal_local_transfer_setup%$');
             done := true;

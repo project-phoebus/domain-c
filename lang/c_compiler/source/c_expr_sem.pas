@@ -738,8 +738,52 @@ begin { coerce }
         end
       else
         case t.base^.kind of
+          enum_type:
+            case typ.base^.kind of
+              enum_type: begin
+                cexs_23be := true;
+                if typ.size <> t.size then
+                  common_enum_code
+                else
+                  ok := true;
+                typ := t;
+              end;
+              integer_type: begin
+                if typ.size <> t.size then
+                  common_enum_code
+                else
+                  ok := true;
+                typ := t;
+              end;
+              ptr_type: begin
+                cexs_23be := true;
+                pointer_and_integer_or_enum;
+              end;
+              real_type: begin
+                cexs_23be := true;
+                real_to_integer_or_enum;
+              end;
+              otherwise ;
+            end;
+          ptr_type:
+            case typ.base^.kind of
+              enum_type: begin
+                cexs_23be := true;
+                pointer_and_integer_or_enum;
+              end;
+              integer_type: pointer_and_integer_or_enum;
+              ptr_type: pointer_to_pointer;
+              otherwise ;
+            end;
           integer_type:
             case typ.base^.kind of
+              enum_type: begin
+                if typ.size <> t.size then
+                  common_enum_code
+                else
+                  ok := true;
+                typ := t;
+              end;
               integer_type: begin
                 sgn := typ.base^.signed;
                 tsgn := t.base^.signed;
@@ -757,13 +801,6 @@ begin { coerce }
                     typ.base := uchar_type;
               end;
               real_type: real_to_integer_or_enum;
-              enum_type: begin
-                if typ.size <> t.size then
-                  common_enum_code
-                else
-                  ok := true;
-                typ := t;
-              end;
               ptr_type: pointer_and_integer_or_enum;
               otherwise ;
             end;
@@ -783,43 +820,6 @@ begin { coerce }
                 ok := true;
               end;
               real_type: real_to_real;
-              otherwise ;
-            end;
-          enum_type:
-            case typ.base^.kind of
-              integer_type: begin
-                if typ.size <> t.size then
-                  common_enum_code
-                else
-                  ok := true;
-                typ := t;
-              end;
-              real_type: begin
-                cexs_23be := true;
-                real_to_integer_or_enum;
-              end;
-              enum_type: begin
-                cexs_23be := true;
-                if typ.size <> t.size then
-                  common_enum_code
-                else
-                  ok := true;
-                typ := t;
-              end;
-              ptr_type: begin
-                cexs_23be := true;
-                pointer_and_integer_or_enum;
-              end;
-              otherwise ;
-            end;
-          ptr_type:
-            case typ.base^.kind of
-              enum_type: begin
-                cexs_23be := true;
-                pointer_and_integer_or_enum;
-              end;
-              integer_type: pointer_and_integer_or_enum;
-              ptr_type: pointer_to_pointer;
               otherwise ;
             end;
           otherwise ;
@@ -1558,19 +1558,12 @@ begin { body_opr }
             node := add_disp_node(n, sym, 0, true);
         end;
       end;
-    5:
-      reference_operand(2);
     6: begin
       t := double_type;
       if name^.id <> nil then
         if name^.id^.kind = real_ob then
           t := float_type;
       stack_operand(name^.id, t, true);
-    end;
-    7: begin
-      n := name^.id;
-      stack_operand(n, c_type_ptr_t(n), false);
-      cexs_stack[cexs_23bc].bits.b57_4 := false;
     end;
     8:
       if name^.id^.kind = ulinteger_ob then
@@ -1583,6 +1576,13 @@ begin { body_opr }
       else
         stack_operand(il_178, c_type_ptr_t(il_178), false);
       reference_operand(2);
+    end;
+    5:
+      reference_operand(2);
+    7: begin
+      n := name^.id;
+      stack_operand(n, c_type_ptr_t(n), false);
+      cexs_stack[cexs_23bc].bits.b57_4 := false;
     end;
     otherwise ;
   end;
@@ -2282,18 +2282,22 @@ begin { build_builtin_tree }
   end
   else begin
     case op of
-      32: desc.w6 := 0;
       37: desc.w6 := 7;
       38: desc.w6 := 2;
       39: desc.w6 := 6;
-      40, 52: desc.w6 := 4;
       41: desc.w6 := 1;
       42: desc.w6 := 9;
+      40, 52: desc.w6 := 4;
       51: desc.w6 := 8;
-      53: desc.w6 := 3;
       54: begin
         tnop := f_expon_top;
         desc.w8 := 7;
+      end;
+      32: desc.w6 := 0;
+      53: desc.w6 := 3;
+      61: begin
+        tnop := strlen_top;
+        desc.rlen := rlen_long;
       end;
       57: begin
         tnop := strcmp_top;
@@ -2310,10 +2314,6 @@ begin { build_builtin_tree }
           desc.w6 := 0
         else
           desc.w6 := 1;
-      end;
-      61: begin
-        tnop := strlen_top;
-        desc.rlen := rlen_long;
       end;
       otherwise ;
     end;
@@ -2588,581 +2588,6 @@ begin { expr_op }
   oc := get_oc(ia);
 
   case op of
-
-    { Comparisons. }
-    0, 1, 2, 3, 4, 5: begin
-      desc.w6 := cexs_cond[op];
-      case oc of
-        0: scl_cmp(desc, bas, bas + 1, op);
-        1:
-          if (op = 3) or else (op = 2) then begin
-            if op = 2 then
-              k := cexs_23bc
-            else
-              k := bas;
-            add_tn(not_top, desc, k, k);
-            add_tn(and_top, desc, bas, cexs_23bc);
-            push_con(0);
-            desc.w6 := cexs_cond[0];
-          end;
-        2:
-          if (op = 0) or else (op = 1) then
-            tnop := agg_compare_top
-          else
-            tnop := set_compare_top;
-        3: desc.rlen := desc.size;
-        4: tnop := agg_compare_top;
-        5: tnop := f_compare_top;
-        otherwise ;
-      end;
-      desc.w8 := desc.w6;
-      desc.w6 := desc.rlen;
-      desc.rlen := rlen_byte;
-      boolean_result;
-    end;
-
-    7:
-      desc.rlen := cexs_stack[cexs_23bc].typ.size;
-
-    { Addition. }
-    8, 49:
-      case oc of
-        0:
-          if (ta^.kind = ptr_type) or else (tb^.kind = ptr_type) then begin
-            if (ta^.kind = ptr_type) and then (tb^.kind = ptr_type) then begin
-              error2(124, name^.line, cexs_stack[ia].sym, cexs_stack[ib].sym);
-              goto 99;
-            end;
-            if ta^.kind <> ptr_type then begin
-              swap_top;
-              ta := cexs_stack[ia].typ.base;
-              tb := cexs_stack[ib].typ.base;
-              init_aux(desc, cexs_stack[ia].typ);
-            end;
-            if (tb^.kind <> integer_type)
-                and then (tb^.kind <> enum_type) then begin
-              error1(125, name^.line, cexs_stack[ib].sym);
-              goto 99;
-            end;
-            p := ta^.ptr_to;
-            while p^.kind = type_name do
-              p := c_sym_ptr_t(p)^.td_type;
-            if p^.kind = cc_func_returning_type then begin
-              error1(120, name^.line, cexs_stack[ia].sym);
-              goto 99;
-            end;
-            if p^.kind = void_type then begin
-              error1(250, name^.line, cexs_stack[ia].sym);
-              goto 99;
-            end;
-            esz := (ta^.ptr_attr.size_bits + 7) div 8;
-            if esz = 0 then
-              error1(286, name^.line, cexs_stack[ia].sym)
-            else if esz > 1 then
-              if (cexs_stack[ib].node^.kind in [blogical_ob..char_ob, char16_ob, binteger_ob]) and then
-                 (cexs_stack[ib].node^.int_value = 1) then begin
-                cexs_23bc := cexs_23bc - 1;
-                push_con(esz);
-              end
-              else begin
-                push_con(esz);
-                expr_op(11, name, 2);
-              end;
-            adjust_length(ib, 1, 4);
-            if (cexs_stack[ib].node^.kind in [sinteger_ob..ubinteger_ob,
-                                              binteger_ob]) and then (esz > 0) then
-              check_for_out_of_bounds(ia,
-                  cexs_stack[ib].node^.int_value div esz, esz);
-          end
-          else begin
-            sa := result_signedness(cexs_stack[bas].typ.base^.signed,
-                                    cexs_stack[bas].typ.size,
-                                    cexs_stack[bas + 1].typ.base^.signed,
-                                    cexs_stack[bas + 1].typ.size,
-                                    cargs_$options.xansi);
-            if op = 8 then begin
-              adjust_length(bas, 1, 4);
-              adjust_length(bas + 1, 1, 4);
-            end;
-            double_coerce;
-            if op = 8 then begin
-              w := arith(0, cexs_stack[bas].typ.high,
-                         cexs_stack[bas + 1].typ.high);
-              v := arith(0, cexs_stack[bas].typ.low,
-                         cexs_stack[bas + 1].typ.low);
-              if not sa then
-                v := 0;
-              cexs_stack[bas].typ.low := v;
-              cexs_stack[bas].typ.high := w;
-            end;
-            init_aux(desc, cexs_stack[ia].typ);
-            desc.flags.b6 := sa;
-          end;
-        1: begin
-          do_coerce;
-          tnop := or_top;
-        end;
-        2: begin
-          do_coerce;
-          tnop := set_or_top;
-        end;
-        5: begin
-          do_coerce;
-          tnop := f_add_top;
-        end;
-        otherwise ;
-      end;
-
-    { Subtraction. }
-    9, 50:
-      case oc of
-        0:
-          if (ta^.kind = ptr_type) or else (tb^.kind = ptr_type) then begin
-            if ta^.kind = ptr_type then begin
-              p := ta^.ptr_to;
-              while p^.kind = type_name do
-                p := c_sym_ptr_t(p)^.td_type;
-              if p^.kind = cc_func_returning_type then begin
-                error1(120, name^.line, cexs_stack[ia].sym);
-                goto 99;
-              end;
-              if p^.kind = void_type then begin
-                error1(250, name^.line, cexs_stack[ia].sym);
-                goto 99;
-              end;
-            end;
-            if (ta^.kind = ptr_type) and then (tb^.kind = ptr_type) then begin
-              discard(coerce(cexs_stack[ia].typ, ib, true));
-              x196 := (ta^.ptr_attr.size_bits + 7) div 8;
-              if x196 = 0 then
-                error1(286, name^.line, cexs_stack[ia].sym)
-              else if (tb^.ptr_attr.size_bits + 7) div 8 <> x196 then begin
-                x196 := 0;
-                error2(126, name^.line, cexs_stack[ia].sym,
-                       cexs_stack[ib].sym);
-                goto 99;
-              end;
-              type_exp(int_type, addr(cexs_stack[ia].typ));
-              type_exp(int_type, addr(cexs_stack[ib].typ));
-              init_aux(desc, cexs_stack[ia].typ);
-            end
-            else begin
-              if not ((ta^.kind = ptr_type)
-                      and then (tb^.kind = integer_type)) then begin
-                error2(127, name^.line, cexs_stack[ia].sym,
-                       cexs_stack[ib].sym);
-                goto 99;
-              end;
-              esz := (ta^.ptr_attr.size_bits + 7) div 8;
-              if esz = 0 then
-                error1(286, name^.line, cexs_stack[ia].sym)
-              else if esz > 1 then begin
-                push_con(esz);
-                expr_op(11, name, 2);
-              end;
-              adjust_length(ib, 1, 4);
-            end;
-          end
-          else begin
-            if op = 9 then begin
-              w := cexs_stack[bas].typ.high - cexs_stack[bas + 1].typ.low;
-              v := cexs_stack[bas].typ.low - cexs_stack[bas + 1].typ.high;
-            end;
-            sa := result_signedness(cexs_stack[bas].typ.base^.signed,
-                                    cexs_stack[bas].typ.size,
-                                    cexs_stack[bas + 1].typ.base^.signed,
-                                    cexs_stack[bas + 1].typ.size,
-                                    cargs_$options.xansi);
-            if not sa then
-              v := 0;
-            if op = 9 then begin
-              if w < v then begin
-                w := 2147483647;
-                if sa then
-                  v := -2147483647;
-              end;
-              if (cexs_stack[bas].typ.size = 1) or else
-                 (cexs_stack[bas].typ.size = 2) then begin
-                adjust_length(bas, 1, 4);
-                if cargs_$options.xansi then
-                  cexs_stack[bas].typ.base := int_type;
-              end;
-              if (cexs_stack[bas + 1].typ.size = 1) or else
-                 (cexs_stack[bas + 1].typ.size = 2) then begin
-                adjust_length(bas + 1, 1, 4);
-                if cargs_$options.xansi then
-                  cexs_stack[bas + 1].typ.base := int_type;
-              end;
-            end;
-            double_coerce;
-            if op = 9 then begin
-              cexs_stack[bas].typ.high := w;
-              cexs_stack[bas].typ.low := v;
-            end;
-            init_aux(desc, cexs_stack[bas].typ);
-            desc.flags.b6 := sa;
-          end;
-        1: begin
-          do_coerce;
-          add_tn(not_top, desc, cexs_23bc, cexs_23bc);
-          tnop := and_top;
-        end;
-        2: begin
-          do_coerce;
-          tnop := set_diff_top;
-        end;
-        5: begin
-          do_coerce;
-          tnop := f_sub_top;
-        end;
-        otherwise ;
-      end;
-
-    { Multiplication (47: of a subscript by its element size). }
-    11, 47: begin
-      if op = 47 then begin
-        x310 := true;
-        oc := 0;
-      end;
-      case oc of
-        0: begin
-          if cexs_stack[bas].node^.kind in [sinteger_ob..ubinteger_ob,
-                                            binteger_ob] then
-            swap_top;
-          desc.flags.b6 := result_signedness(
-              cexs_stack[bas].typ.base^.signed, cexs_stack[bas].typ.size,
-              cexs_stack[bas + 1].typ.base^.signed,
-              cexs_stack[bas + 1].typ.size, cargs_$options.xansi);
-          mult_div_mod_prep;
-          desc.rlen := rlen_word;
-          if cexs_stack[bas].typ.size = 2 then begin
-            type_exp(cexs_stack[bas].typ.base, addr(it));
-            it.size := 4;
-            discard(coerce(it, bas, true));
-          end;
-          if cexs_stack[bas + 1].typ.size = 2 then begin
-            type_exp(cexs_stack[bas + 1].typ.base, addr(it));
-            it.size := 4;
-            discard(coerce(it, bas + 1, true));
-          end;
-          w := cexs_stack[bas].typ.low;
-          if w < 0 then
-            w := -w;
-          if w < 0 then
-            w := 2147483647;
-          if w < cexs_stack[bas].typ.high then
-            w := cexs_stack[bas].typ.high;
-          v := cexs_stack[bas + 1].typ.low;
-          if v < 0 then
-            v := -v;
-          if v < 0 then
-            v := 2147483647;
-          if v < cexs_stack[bas + 1].typ.high then
-            v := cexs_stack[bas + 1].typ.high;
-          v := arith(2, w, v);
-          if desc.flags.b6 then begin
-            w := -v;
-            if v > 32767 then
-              desc.rlen := rlen_long;
-          end
-          else begin
-            w := 0;
-            if v > 65535 then
-              desc.rlen := rlen_long
-            else if x310 then
-              if v > 32767 then
-                desc.rlen := rlen_long;
-          end;
-          if desc.rlen = rlen_word then begin
-            adjust_length(bas, 1, 2);
-            adjust_length(bas + 1, 1, 2);
-          end;
-          desc.w6 := cexs_stack[bas].typ.size;
-          desc.w8 := cexs_stack[bas + 1].typ.size;
-          if power_of_two then begin
-            cexs_23bc := cexs_23bc - 1;
-            desc.rlen := rlen_long;
-            adjust_length(bas, 1, desc.rlen);
-            if neg then
-              expr_op(21, name, 1);
-            push_con(shift);
-            tnop := lshf_top;
-            desc.w8 := 1;
-          end;
-          cexs_stack[bas].typ.size := desc.rlen;
-          desc.size := desc.rlen;
-          cexs_stack[bas].typ.low := w;
-          cexs_stack[bas].typ.high := v;
-          mult_div_mod_sign(bas, desc.flags.b6);
-        end;
-        1: begin
-          do_coerce;
-          tnop := and_top;
-        end;
-        2: begin
-          do_coerce;
-          tnop := set_and_top;
-        end;
-        5: begin
-          do_coerce;
-          tnop := f_mul_top;
-        end;
-        otherwise ;
-      end;
-    end;
-
-    { Division. }
-    12:
-      if oc = 5 then begin
-        tnop := f_div_top;
-        do_coerce;
-      end
-      else begin
-        desc.flags.b6 := result_signedness(
-            cexs_stack[bas].typ.base^.signed, cexs_stack[bas].typ.size,
-            cexs_stack[bas + 1].typ.base^.signed,
-            cexs_stack[bas + 1].typ.size, cargs_$options.xansi);
-        mult_div_mod_prep;
-        if not cexs_stack[bas].typ.base^.signed and power_of_two then begin
-          cexs_23bc := cexs_23bc - 1;
-          push_con(shift);
-          expr_op(43, name, 2);
-          if neg then
-            expr_op(21, name, 1);
-          tnop := nop_top;
-        end
-        else begin
-          with cexs_stack[bas] do
-            if cexs_stack[bas + 1].typ.low < 0 then
-              if -typ.high < typ.low then
-                typ.low := -typ.high
-              else if -typ.low > typ.high then
-                typ.high := -typ.low;
-          desc.rlen := cexs_stack[bas].typ.size;
-          desc.size := cexs_stack[bas].typ.size;
-          desc.w6 := cexs_stack[bas].typ.size;
-          desc.w8 := cexs_stack[bas + 1].typ.size;
-          adjust_length(bas, 1, 4);
-          adjust_length(bas + 1, 1, 4);
-          desc.rlen := rlen_long;
-          desc.size := 4;
-          desc.w6 := 4;
-          desc.w8 := 4;
-        end;
-        mult_div_mod_sign(bas, desc.flags.b6);
-      end;
-
-    { Remainder: by a power of two, a mask. }
-    14: begin
-      n := cexs_stack[bas + 1].node;
-      if (n^.kind = sinteger_ob) or else (n^.kind = linteger_ob)
-          or else (n^.kind = integer_ob) then begin
-        v := n^.int_value;
-        if (cexs_stack[bas].typ.low >= 0) and then (v > 0) and then
-           (((v - 1) & v) = 0) then begin
-          w := v - 1;
-          cexs_stack[bas + 1].node := smcontk(integer_ob, w);
-          cexs_stack[bas + 1].typ.high := w;
-          cexs_stack[bas + 1].typ.low := w;
-          expr_op(33, name, 2);
-          return;
-        end;
-      end;
-      desc.flags.b6 := result_signedness(
-          cexs_stack[bas + 1].typ.base^.signed,
-          cexs_stack[bas + 1].typ.size,
-          cexs_stack[bas].typ.base^.signed, cexs_stack[bas].typ.size,
-          cargs_$options.xansi);
-      adjust_length(bas, 1, 4);
-      adjust_length(bas + 1, 1, 4);
-      desc.rlen := cexs_stack[bas + 1].typ.size;
-      desc.w6 := cexs_stack[bas].typ.size;
-      desc.w8 := cexs_stack[bas + 1].typ.size;
-      if desc.w6 = 2 then begin
-        adjust_length(bas, 1, 4);
-        desc.w6 := 4;
-        desc.size := 2;
-      end;
-      cexs_stack[bas].typ.size := cexs_stack[bas + 1].typ.size;
-      mult_div_mod_sign(bas, desc.flags.b6);
-      type_exp(cexs_stack[bas].typ.base, addr(it));
-      cexs_stack[bas].typ.low := it.low;
-      cexs_stack[bas].typ.high := it.high;
-    end;
-
-    { Logical not, or, and. }
-    16, 25, 26: begin
-      if op <> 16 then begin
-        test_ne_zero;
-        swap_top;
-      end;
-      test_ne_zero;
-      x260 := 0;
-      type_exp(int_type, addr(cexs_stack[cexs_23bc].typ));
-      init_aux(desc, cexs_stack[cexs_23bc].typ);
-    end;
-
-    { Address of. }
-    17: begin
-      tnop := addr_top;
-      with cexs_stack[bas] do begin
-        if node^.kind = var_name then begin
-          c_sym_ptr_t(node)^.var_flags := c_sym_ptr_t(node)^.var_flags + [21];
-          if typ.flags.ranged then
-            flag_61 := true;
-        end;
-        p := typ.base;
-        q5 := typ.flags.b25_5;
-        q4 := typ.flags.b25_4;
-        if (p^.kind = array_type) or else (p^.kind = char_array_type) then begin
-          ft := typ.base^.arr_elem;
-          q5 := q5 or (19 in typ.base^.arr_attr.bits);
-          q4 := q4 or (0 in typ.base^.arr_attr.bits);
-          type_exp(ft, addr(typ));
-        end
-        else if p^.kind = function_blk then begin
-          blk := c_blk_ptr_t(p);
-          sa := blk^.bits.save_db;
-          blk^.bits.visible := true;
-          blk^.bits.save_db := true;
-          if not sa and then (blk^.bits.bat = 0) then begin
-            ft := p;
-            adjust_blk_for_db(ft);
-            p := ft;
-          end;
-          off := 0;
-          node := get_addr_con(4, il_$node_ptr_t(p), off,
-                               c_blk_ptr_t(il_180)^.data_sect, false);
-          tnop := nop_top;
-          fd.dtype := blk^.result;
-          attr20_ptr_t(addr(fd.flags))^ := attr20_ptr_t(addr(blk^.attr))^;
-          ft := def_func(fd, nil, blk^.bits.call,
-                         rshft(int32_ptr_t(addr(blk^.bits))^, 11),
-                         blk^.params, integer32(blk^.old_parms), 0);
-        end
-        else
-          ft := typ.node;
-        p := def_ptr(ft, nil);
-        p^.ptr_attr.size_bits := typ.bytes * 8;
-        type_exp(p, addr(typ));
-        if q5 then
-          typ.base^.ptr_attr.bits := typ.base^.ptr_attr.bits + [19];
-        if q4 then
-          typ.base^.ptr_attr.bits := typ.base^.ptr_attr.bits + [0];
-        init_aux(desc, typ);
-      end;
-    end;
-
-    { Calls and builtins. }
-    18, 32, 37, 38, 39, 40, 41, 42, 51, 52, 53, 54, 55, 56, 57, 58, 59,
-    60, 61:
-      with cexs_stack[bas] do begin
-        if typ.base^.kind = cc_func_returning_type then begin
-          isfn := true;
-          pl := typ.base^.fn_params;
-          conv := typ.base^.fn_conv;
-          rt := typ.base^.fn_result;
-          if conv = 4 then begin
-            type_exp(rt, addr(typ));
-            init_aux(desc, typ);
-            goto 98;
-          end;
-        end
-        else begin
-          node := il_$node_ptr_t(typ.base);
-          isfn := false;
-          pl := c_blk_ptr_t(node)^.params;
-          conv := c_blk_ptr_t(node)^.bits.call;
-          rt := c_blk_ptr_t(node)^.result;
-        end;
-        if cargs_$options.type_opt and then (pl <> nil) then begin
-          if pl^.types[pl^.count]^.kind = label_ob then begin
-            maxn := 32767;
-            minn := pl^.count - 1;
-          end
-          else if pl^.types[pl^.count]^.kind = void_type then begin
-            minn := 0;
-            maxn := 0;
-          end
-          else begin
-            minn := pl^.count;
-            maxn := pl^.count;
-          end;
-          if nargs - 1 < minn then
-            error1(82, line, sym)
-          else if nargs - 1 > maxn then
-            error1(81, line, sym)
-          else begin
-            k := bas + 1;
-            j := 1;
-            for m := 1 to pl^.count do begin
-              p := pl^.types[j];
-              if (p^.kind = label_ob) or (p^.kind = void_type) then
-                goto 97;
-              type_exp(p, addr(it));
-              type_exp(cexs_stack[k].typ.base, addr(at));
-              diff := it.base^.kind <> at.base^.kind;
-              if p^.kind = real_type then
-                float_operand(k, p);
-              if (((at.base^.kind = integer_type)
-                   or else (at.base^.kind = enum_type)) and then
-                  (it.base^.kind = ptr_type)) or else
-                 ((at.base^.kind = ptr_type) and then
-                  ((it.base^.kind = integer_type)
-                   or else (it.base^.kind = enum_type))) then
-                if (it.base^.kind = ptr_type)
-                    and then (at.base^.kind = integer_type) and then
-                   ((cexs_stack[k].node^.kind = sinteger_ob) or else
-                    (cexs_stack[k].node^.kind = linteger_ob) or
-                    (cexs_stack[k].node^.kind = integer_ob)) and then
-                   (cexs_stack[k].node^.int_value = 0) then
-                  diff := false
-                else
-                  error1(221, line, smcontk(integer_ob, j));
-              if coerce(it, k, true) then begin
-                if diff then
-                  error2(216, line, smcontk(integer_ob, j), sym);
-              end
-              else
-                error2(83, line, smcontk(integer_ob, j), sym);
-              k := k + 1;
-              j := j + 1;
-            end;
-          end;
-        end;
-97:
-        type_exp(rt, addr(typ));
-        if not isfn then
-          attr_set_align_dsc(node, addr(typ));
-        if typ.size > 32768 then
-          error1(121, line, sym);
-        init_aux(desc, typ);
-        if conv = 4 then
-          goto 98;
-        top := cexs_23bc;
-        k := bas + 1;
-        if op <> 18 then begin
-          build_builtin_tree(op, bas, cexs_23bc);
-          goto 96;
-        end;
-        add_tn(tnop, desc, bas, top);
-        cexs_23bc := bas;
-        t := cexs_stack[cexs_23bc].node;
-        n := gspace((c_tree_ptr_t(t)^.count - 1) * 4 + 20);
-        n^.kind := cc_call;
-        n^.xw[2] := 0;
-        n^.xw[3] := 0;
-        n^.xp[4] := c_tree_ptr_t(t)^.opnd[1];
-        c_tree_ptr_t(t)^.opnd[1] := n;
-        j := 0;
-        for i := k to top do begin
-          n^.xw[10 + j] := cexs_stack[i].typ.size;
-          n^.xw[11 + j] := get_rlen(cexs_stack[i].typ);
-          j := j + 2;
-        end;
-        goto 96;
-      end;
-
     { Subscript. }
     19:
       with cexs_stack[bas] do begin
@@ -3278,6 +2703,42 @@ begin { expr_op }
         end;
       end;
 
+
+    { Comparisons. }
+    0, 1, 2, 3, 4, 5: begin
+      desc.w6 := cexs_cond[op];
+      case oc of
+        0: scl_cmp(desc, bas, bas + 1, op);
+        1:
+          if (op = 3) or else (op = 2) then begin
+            if op = 2 then
+              k := cexs_23bc
+            else
+              k := bas;
+            add_tn(not_top, desc, k, k);
+            add_tn(and_top, desc, bas, cexs_23bc);
+            push_con(0);
+            desc.w6 := cexs_cond[0];
+          end;
+        5: tnop := f_compare_top;
+        2:
+          if (op = 0) or else (op = 1) then
+            tnop := agg_compare_top
+          else
+            tnop := set_compare_top;
+        3: desc.rlen := desc.size;
+        4: tnop := agg_compare_top;
+        otherwise ;
+      end;
+      desc.w8 := desc.w6;
+      desc.w6 := desc.rlen;
+      desc.rlen := rlen_byte;
+      boolean_result;
+    end;
+
+    7:
+      desc.rlen := cexs_stack[cexs_23bc].typ.size;
+
     { Unary plus. }
     20:
       with cexs_stack[cexs_23bc] do
@@ -3305,52 +2766,594 @@ begin { expr_op }
             cexs_stack[cexs_23bc].typ.low := 0;
           end;
 
-    { Conditional: the result the wider of the two values' types. }
-    24: begin
-      if tb^.kind = ptr_type then begin
-        k := ia;
-        ia := ib;
-        ib := k;
-      end;
-      if (ta^.kind = integer_type) and then (tb^.kind = integer_type) then
-        if csyn_60[csyn_202] = 4 then begin
-          n := cexs_stack[ia].node;
-          if n^.kind = linteger_ob then
-            type_exp(int_type, addr(cexs_stack[ia].typ))
-          else if (n^.kind = integer_ob) or else (n^.kind = sinteger_ob) then
-            type_exp(short_type, addr(cexs_stack[ia].typ));
+    { Complement. }
+    46:
+      with cexs_stack[cexs_23bc] do
+        if typ.base^.kind = integer_type then begin
+          if cargs_$options.xansi then
+            if (typ.size = 1) or else (typ.size = 2) then begin
+              type_exp(int_type, addr(it));
+              discard(coerce(it, cexs_23bc, true));
+              init_aux(desc, it);
+            end
+            else if not typ.base^.signed then begin
+              typ.high := 2147483647;
+              typ.low := 0;
+            end;
         end
-        else if (cexs_stack[ia].node^.kind = integer_ob) or else
-                (cexs_stack[ib].node^.kind = integer_ob) then begin
-          adjust_length(ia, 1, 4);
-          adjust_length(ib, 1, 4);
+        else if typ.base^.kind = enum_type then
+          if cargs_$options.xansi then begin
+            type_exp(int_type, addr(it));
+            discard(coerce(it, cexs_23bc, true));
+            init_aux(desc, it);
+          end;
+
+    { Calls and builtins. }
+    18, 32, 37, 38, 39, 40, 41, 42, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60,
+        61:
+      with cexs_stack[bas] do begin
+        if typ.base^.kind = cc_func_returning_type then begin
+          isfn := true;
+          pl := typ.base^.fn_params;
+          conv := typ.base^.fn_conv;
+          rt := typ.base^.fn_result;
+          if conv = 4 then begin
+            type_exp(rt, addr(typ));
+            init_aux(desc, typ);
+            goto 98;
+          end;
+        end
+        else begin
+          node := il_$node_ptr_t(typ.base);
+          isfn := false;
+          pl := c_blk_ptr_t(node)^.params;
+          conv := c_blk_ptr_t(node)^.bits.call;
+          rt := c_blk_ptr_t(node)^.result;
         end;
-      do_coerce;
-      init_aux(desc, cexs_stack[ia].typ);
-      w := cexs_stack[ib].typ.high;
-      if w < cexs_stack[ib + 1].typ.high then
-        w := cexs_stack[ib + 1].typ.high;
-      cexs_stack[ia].typ.high := w;
-      v := cexs_stack[ib].typ.low;
-      if v > cexs_stack[ib + 1].typ.low then
-        v := cexs_stack[ib + 1].typ.low;
-      cexs_stack[ia].typ.low := v;
-      cexs_23bc := cexs_23bc + 1;
-      cexs_stack[cexs_23bc] := cexs_stack[bas];
-      test_ne_zero;
-      cexs_stack[bas] := cexs_stack[cexs_23bc];
-      cexs_23bc := cexs_23bc - 1;
-      cexs_stack[bas].typ := cexs_stack[ia].typ;
-      cexs_stack[bas].sym := name^.id;
-      case get_oc(ia) of
-        2, 4: x260 := 6;
-        3: begin
-          x260 := 0;
-          desc.rlen := desc.size;
+        if cargs_$options.type_opt and then (pl <> nil) then begin
+          if pl^.types[pl^.count]^.kind = label_ob then begin
+            maxn := 32767;
+            minn := pl^.count - 1;
+          end
+          else if pl^.types[pl^.count]^.kind = void_type then begin
+            minn := 0;
+            maxn := 0;
+          end
+          else begin
+            minn := pl^.count;
+            maxn := pl^.count;
+          end;
+          if nargs - 1 < minn then
+            error1(82, line, sym)
+          else if nargs - 1 > maxn then
+            error1(81, line, sym)
+          else begin
+            k := bas + 1;
+            j := 1;
+            for m := 1 to pl^.count do begin
+              p := pl^.types[j];
+              if (p^.kind = label_ob) or (p^.kind = void_type) then
+                goto 97;
+              type_exp(p, addr(it));
+              type_exp(cexs_stack[k].typ.base, addr(at));
+              diff := it.base^.kind <> at.base^.kind;
+              if p^.kind = real_type then
+                float_operand(k, p);
+              if (((at.base^.kind = integer_type)
+                   or else (at.base^.kind = enum_type)) and then
+                  (it.base^.kind = ptr_type)) or else
+                 ((at.base^.kind = ptr_type) and then
+                  ((it.base^.kind = integer_type)
+                   or else (it.base^.kind = enum_type))) then
+                if (it.base^.kind = ptr_type)
+                    and then (at.base^.kind = integer_type) and then
+                   ((cexs_stack[k].node^.kind = sinteger_ob) or else
+                    (cexs_stack[k].node^.kind = linteger_ob) or
+                    (cexs_stack[k].node^.kind = integer_ob)) and then
+                   (cexs_stack[k].node^.int_value = 0) then
+                  diff := false
+                else
+                  error1(221, line, smcontk(integer_ob, j));
+              if coerce(it, k, true) then begin
+                if diff then
+                  error2(216, line, smcontk(integer_ob, j), sym);
+              end
+              else
+                error2(83, line, smcontk(integer_ob, j), sym);
+              k := k + 1;
+              j := j + 1;
+            end;
+          end;
         end;
-        5: x260 := 11;
-        otherwise
-          x260 := 0;
+97:
+        type_exp(rt, addr(typ));
+        if not isfn then
+          attr_set_align_dsc(node, addr(typ));
+        if typ.size > 32768 then
+          error1(121, line, sym);
+        init_aux(desc, typ);
+        if conv = 4 then
+          goto 98;
+        top := cexs_23bc;
+        k := bas + 1;
+        if op <> 18 then begin
+          build_builtin_tree(op, bas, cexs_23bc);
+          goto 96;
+        end;
+        add_tn(tnop, desc, bas, top);
+        cexs_23bc := bas;
+        t := cexs_stack[cexs_23bc].node;
+        n := gspace((c_tree_ptr_t(t)^.count - 1) * 4 + 20);
+        n^.kind := cc_call;
+        n^.xw[2] := 0;
+        n^.xw[3] := 0;
+        n^.xp[4] := c_tree_ptr_t(t)^.opnd[1];
+        c_tree_ptr_t(t)^.opnd[1] := n;
+        j := 0;
+        for i := k to top do begin
+          n^.xw[10 + j] := cexs_stack[i].typ.size;
+          n^.xw[11 + j] := get_rlen(cexs_stack[i].typ);
+          j := j + 2;
+        end;
+        goto 96;
+      end;
+
+    { Addition. }
+    8, 49:
+      case oc of
+        1: begin
+          do_coerce;
+          tnop := or_top;
+        end;
+        2: begin
+          do_coerce;
+          tnop := set_or_top;
+        end;
+        5: begin
+          do_coerce;
+          tnop := f_add_top;
+        end;
+        0:
+          if (ta^.kind = ptr_type) or else (tb^.kind = ptr_type) then begin
+            if (ta^.kind = ptr_type) and then (tb^.kind = ptr_type) then begin
+              error2(124, name^.line, cexs_stack[ia].sym, cexs_stack[ib].sym);
+              goto 99;
+            end;
+            if ta^.kind <> ptr_type then begin
+              swap_top;
+              ta := cexs_stack[ia].typ.base;
+              tb := cexs_stack[ib].typ.base;
+              init_aux(desc, cexs_stack[ia].typ);
+            end;
+            if (tb^.kind <> integer_type)
+                and then (tb^.kind <> enum_type) then begin
+              error1(125, name^.line, cexs_stack[ib].sym);
+              goto 99;
+            end;
+            p := ta^.ptr_to;
+            while p^.kind = type_name do
+              p := c_sym_ptr_t(p)^.td_type;
+            if p^.kind = cc_func_returning_type then begin
+              error1(120, name^.line, cexs_stack[ia].sym);
+              goto 99;
+            end;
+            if p^.kind = void_type then begin
+              error1(250, name^.line, cexs_stack[ia].sym);
+              goto 99;
+            end;
+            esz := (ta^.ptr_attr.size_bits + 7) div 8;
+            if esz = 0 then
+              error1(286, name^.line, cexs_stack[ia].sym)
+            else if esz > 1 then
+              if (cexs_stack[ib].node^.kind in [blogical_ob..char_ob, char16_ob, binteger_ob]) and then
+                 (cexs_stack[ib].node^.int_value = 1) then begin
+                cexs_23bc := cexs_23bc - 1;
+                push_con(esz);
+              end
+              else begin
+                push_con(esz);
+                expr_op(11, name, 2);
+              end;
+            adjust_length(ib, 1, 4);
+            if (cexs_stack[ib].node^.kind in [sinteger_ob..ubinteger_ob,
+                                              binteger_ob]) and then (esz > 0) then
+              check_for_out_of_bounds(ia,
+                  cexs_stack[ib].node^.int_value div esz, esz);
+          end
+          else begin
+            sa := result_signedness(cexs_stack[bas].typ.base^.signed,
+                                    cexs_stack[bas].typ.size,
+                                    cexs_stack[bas + 1].typ.base^.signed,
+                                    cexs_stack[bas + 1].typ.size,
+                                    cargs_$options.xansi);
+            if op = 8 then begin
+              adjust_length(bas, 1, 4);
+              adjust_length(bas + 1, 1, 4);
+            end;
+            double_coerce;
+            if op = 8 then begin
+              w := arith(0, cexs_stack[bas].typ.high,
+                         cexs_stack[bas + 1].typ.high);
+              v := arith(0, cexs_stack[bas].typ.low,
+                         cexs_stack[bas + 1].typ.low);
+              if not sa then
+                v := 0;
+              cexs_stack[bas].typ.low := v;
+              cexs_stack[bas].typ.high := w;
+            end;
+            init_aux(desc, cexs_stack[ia].typ);
+            desc.flags.b6 := sa;
+          end;
+        otherwise ;
+      end;
+
+    { Subtraction. }
+    9, 50:
+      case oc of
+        1: begin
+          do_coerce;
+          add_tn(not_top, desc, cexs_23bc, cexs_23bc);
+          tnop := and_top;
+        end;
+        2: begin
+          do_coerce;
+          tnop := set_diff_top;
+        end;
+        5: begin
+          do_coerce;
+          tnop := f_sub_top;
+        end;
+        0:
+          if (ta^.kind = ptr_type) or else (tb^.kind = ptr_type) then begin
+            if ta^.kind = ptr_type then begin
+              p := ta^.ptr_to;
+              while p^.kind = type_name do
+                p := c_sym_ptr_t(p)^.td_type;
+              if p^.kind = cc_func_returning_type then begin
+                error1(120, name^.line, cexs_stack[ia].sym);
+                goto 99;
+              end;
+              if p^.kind = void_type then begin
+                error1(250, name^.line, cexs_stack[ia].sym);
+                goto 99;
+              end;
+            end;
+            if (ta^.kind = ptr_type) and then (tb^.kind = ptr_type) then begin
+              discard(coerce(cexs_stack[ia].typ, ib, true));
+              x196 := (ta^.ptr_attr.size_bits + 7) div 8;
+              if x196 = 0 then
+                error1(286, name^.line, cexs_stack[ia].sym)
+              else if (tb^.ptr_attr.size_bits + 7) div 8 <> x196 then begin
+                x196 := 0;
+                error2(126, name^.line, cexs_stack[ia].sym,
+                       cexs_stack[ib].sym);
+                goto 99;
+              end;
+              type_exp(int_type, addr(cexs_stack[ia].typ));
+              type_exp(int_type, addr(cexs_stack[ib].typ));
+              init_aux(desc, cexs_stack[ia].typ);
+            end
+            else begin
+              if not ((ta^.kind = ptr_type)
+                      and then (tb^.kind = integer_type)) then begin
+                error2(127, name^.line, cexs_stack[ia].sym,
+                       cexs_stack[ib].sym);
+                goto 99;
+              end;
+              esz := (ta^.ptr_attr.size_bits + 7) div 8;
+              if esz = 0 then
+                error1(286, name^.line, cexs_stack[ia].sym)
+              else if esz > 1 then begin
+                push_con(esz);
+                expr_op(11, name, 2);
+              end;
+              adjust_length(ib, 1, 4);
+            end;
+          end
+          else begin
+            if op = 9 then begin
+              w := cexs_stack[bas].typ.high - cexs_stack[bas + 1].typ.low;
+              v := cexs_stack[bas].typ.low - cexs_stack[bas + 1].typ.high;
+            end;
+            sa := result_signedness(cexs_stack[bas].typ.base^.signed,
+                                    cexs_stack[bas].typ.size,
+                                    cexs_stack[bas + 1].typ.base^.signed,
+                                    cexs_stack[bas + 1].typ.size,
+                                    cargs_$options.xansi);
+            if not sa then
+              v := 0;
+            if op = 9 then begin
+              if w < v then begin
+                w := 2147483647;
+                if sa then
+                  v := -2147483647;
+              end;
+              if (cexs_stack[bas].typ.size = 1) or else
+                 (cexs_stack[bas].typ.size = 2) then begin
+                adjust_length(bas, 1, 4);
+                if cargs_$options.xansi then
+                  cexs_stack[bas].typ.base := int_type;
+              end;
+              if (cexs_stack[bas + 1].typ.size = 1) or else
+                 (cexs_stack[bas + 1].typ.size = 2) then begin
+                adjust_length(bas + 1, 1, 4);
+                if cargs_$options.xansi then
+                  cexs_stack[bas + 1].typ.base := int_type;
+              end;
+            end;
+            double_coerce;
+            if op = 9 then begin
+              cexs_stack[bas].typ.high := w;
+              cexs_stack[bas].typ.low := v;
+            end;
+            init_aux(desc, cexs_stack[bas].typ);
+            desc.flags.b6 := sa;
+          end;
+        otherwise ;
+      end;
+
+    { Multiplication (47: of a subscript by its element size). }
+    11, 47: begin
+      if op = 47 then begin
+        x310 := true;
+        oc := 0;
+      end;
+      case oc of
+        1: begin
+          do_coerce;
+          tnop := and_top;
+        end;
+        2: begin
+          do_coerce;
+          tnop := set_and_top;
+        end;
+        5: begin
+          do_coerce;
+          tnop := f_mul_top;
+        end;
+        0: begin
+          if cexs_stack[bas].node^.kind in [sinteger_ob..ubinteger_ob,
+                                            binteger_ob] then
+            swap_top;
+          desc.flags.b6 := result_signedness(
+              cexs_stack[bas].typ.base^.signed, cexs_stack[bas].typ.size,
+              cexs_stack[bas + 1].typ.base^.signed,
+              cexs_stack[bas + 1].typ.size, cargs_$options.xansi);
+          mult_div_mod_prep;
+          desc.rlen := rlen_word;
+          if cexs_stack[bas].typ.size = 2 then begin
+            type_exp(cexs_stack[bas].typ.base, addr(it));
+            it.size := 4;
+            discard(coerce(it, bas, true));
+          end;
+          if cexs_stack[bas + 1].typ.size = 2 then begin
+            type_exp(cexs_stack[bas + 1].typ.base, addr(it));
+            it.size := 4;
+            discard(coerce(it, bas + 1, true));
+          end;
+          w := cexs_stack[bas].typ.low;
+          if w < 0 then
+            w := -w;
+          if w < 0 then
+            w := 2147483647;
+          if w < cexs_stack[bas].typ.high then
+            w := cexs_stack[bas].typ.high;
+          v := cexs_stack[bas + 1].typ.low;
+          if v < 0 then
+            v := -v;
+          if v < 0 then
+            v := 2147483647;
+          if v < cexs_stack[bas + 1].typ.high then
+            v := cexs_stack[bas + 1].typ.high;
+          v := arith(2, w, v);
+          if desc.flags.b6 then begin
+            w := -v;
+            if v > 32767 then
+              desc.rlen := rlen_long;
+          end
+          else begin
+            w := 0;
+            if v > 65535 then
+              desc.rlen := rlen_long
+            else if x310 then
+              if v > 32767 then
+                desc.rlen := rlen_long;
+          end;
+          if desc.rlen = rlen_word then begin
+            adjust_length(bas, 1, 2);
+            adjust_length(bas + 1, 1, 2);
+          end;
+          desc.w6 := cexs_stack[bas].typ.size;
+          desc.w8 := cexs_stack[bas + 1].typ.size;
+          if power_of_two then begin
+            cexs_23bc := cexs_23bc - 1;
+            desc.rlen := rlen_long;
+            adjust_length(bas, 1, desc.rlen);
+            if neg then
+              expr_op(21, name, 1);
+            push_con(shift);
+            tnop := lshf_top;
+            desc.w8 := 1;
+          end;
+          cexs_stack[bas].typ.size := desc.rlen;
+          desc.size := desc.rlen;
+          cexs_stack[bas].typ.low := w;
+          cexs_stack[bas].typ.high := v;
+          mult_div_mod_sign(bas, desc.flags.b6);
+        end;
+        otherwise ;
+      end;
+    end;
+
+    { Division. }
+    12:
+      if oc = 5 then begin
+        tnop := f_div_top;
+        do_coerce;
+      end
+      else begin
+        desc.flags.b6 := result_signedness(
+            cexs_stack[bas].typ.base^.signed, cexs_stack[bas].typ.size,
+            cexs_stack[bas + 1].typ.base^.signed,
+            cexs_stack[bas + 1].typ.size, cargs_$options.xansi);
+        mult_div_mod_prep;
+        if not cexs_stack[bas].typ.base^.signed and power_of_two then begin
+          cexs_23bc := cexs_23bc - 1;
+          push_con(shift);
+          expr_op(43, name, 2);
+          if neg then
+            expr_op(21, name, 1);
+          tnop := nop_top;
+        end
+        else begin
+          with cexs_stack[bas] do
+            if cexs_stack[bas + 1].typ.low < 0 then
+              if -typ.high < typ.low then
+                typ.low := -typ.high
+              else if -typ.low > typ.high then
+                typ.high := -typ.low;
+          desc.rlen := cexs_stack[bas].typ.size;
+          desc.size := cexs_stack[bas].typ.size;
+          desc.w6 := cexs_stack[bas].typ.size;
+          desc.w8 := cexs_stack[bas + 1].typ.size;
+          adjust_length(bas, 1, 4);
+          adjust_length(bas + 1, 1, 4);
+          desc.rlen := rlen_long;
+          desc.size := 4;
+          desc.w6 := 4;
+          desc.w8 := 4;
+        end;
+        mult_div_mod_sign(bas, desc.flags.b6);
+      end;
+
+    { Remainder: by a power of two, a mask. }
+    14: begin
+      n := cexs_stack[bas + 1].node;
+      if (n^.kind = sinteger_ob) or else (n^.kind = linteger_ob)
+          or else (n^.kind = integer_ob) then begin
+        v := n^.int_value;
+        if (cexs_stack[bas].typ.low >= 0) and then (v > 0) and then
+           (((v - 1) & v) = 0) then begin
+          w := v - 1;
+          cexs_stack[bas + 1].node := smcontk(integer_ob, w);
+          cexs_stack[bas + 1].typ.high := w;
+          cexs_stack[bas + 1].typ.low := w;
+          expr_op(33, name, 2);
+          return;
+        end;
+      end;
+      desc.flags.b6 := result_signedness(
+          cexs_stack[bas + 1].typ.base^.signed,
+          cexs_stack[bas + 1].typ.size,
+          cexs_stack[bas].typ.base^.signed, cexs_stack[bas].typ.size,
+          cargs_$options.xansi);
+      adjust_length(bas, 1, 4);
+      adjust_length(bas + 1, 1, 4);
+      desc.rlen := cexs_stack[bas + 1].typ.size;
+      desc.w6 := cexs_stack[bas].typ.size;
+      desc.w8 := cexs_stack[bas + 1].typ.size;
+      if desc.w6 = 2 then begin
+        adjust_length(bas, 1, 4);
+        desc.w6 := 4;
+        desc.size := 2;
+      end;
+      cexs_stack[bas].typ.size := cexs_stack[bas + 1].typ.size;
+      mult_div_mod_sign(bas, desc.flags.b6);
+      type_exp(cexs_stack[bas].typ.base, addr(it));
+      cexs_stack[bas].typ.low := it.low;
+      cexs_stack[bas].typ.high := it.high;
+    end;
+
+    { Shifts. }
+    29, 30:
+      with cexs_stack[bas] do begin
+        if typ.size < 4 then
+          adjust_length(bas, 1, 4);
+        init_aux(desc, typ);
+        desc.w6 := typ.size;
+        if cexs_stack[bas + 1].node^.kind in [sinteger_ob..ubinteger_ob,
+                                              binteger_ob] then
+          desc.w8 := desc.w6
+        else
+          desc.w8 := cexs_stack[bas + 1].typ.size;
+        if typ.base^.signed then
+          if tnop = lshf_top then
+            tnop := alshf_top
+          else
+            tnop := arshf_top;
+        typ.low := -2147483647;
+        typ.high := 2147483647;
+        n := cexs_stack[bas + 1].node;
+        if n^.kind in [sinteger_ob..ubinteger_ob, binteger_ob] then
+          if n^.int_value < 0 then
+            error1(94, cexs_stack[bas + 1].line, smcontk(integer_ob,
+                n^.int_value));
+      end;
+
+    { Shift assignments. }
+    31, 43:
+      with cexs_stack[bas] do begin
+        desc.w6 := typ.size;
+        if cexs_stack[bas + 1].node^.kind in [sinteger_ob..ubinteger_ob,
+                                              binteger_ob] then
+          desc.w8 := cexs_stack[bas + 1].typ.size
+        else
+          desc.w8 := desc.w6;
+        if typ.base^.signed and then (typ.low < 0) then
+          if tnop = lshf_top then
+            tnop := alshf_top
+          else
+            tnop := arshf_top;
+      end;
+
+    { Address of. }
+    17: begin
+      tnop := addr_top;
+      with cexs_stack[bas] do begin
+        if node^.kind = var_name then begin
+          c_sym_ptr_t(node)^.var_flags := c_sym_ptr_t(node)^.var_flags + [21];
+          if typ.flags.ranged then
+            flag_61 := true;
+        end;
+        p := typ.base;
+        q5 := typ.flags.b25_5;
+        q4 := typ.flags.b25_4;
+        if (p^.kind = array_type) or else (p^.kind = char_array_type) then begin
+          ft := typ.base^.arr_elem;
+          q5 := q5 or (19 in typ.base^.arr_attr.bits);
+          q4 := q4 or (0 in typ.base^.arr_attr.bits);
+          type_exp(ft, addr(typ));
+        end
+        else if p^.kind = function_blk then begin
+          blk := c_blk_ptr_t(p);
+          sa := blk^.bits.save_db;
+          blk^.bits.visible := true;
+          blk^.bits.save_db := true;
+          if not sa and then (blk^.bits.bat = 0) then begin
+            ft := p;
+            adjust_blk_for_db(ft);
+            p := ft;
+          end;
+          off := 0;
+          node := get_addr_con(4, il_$node_ptr_t(p), off,
+                               c_blk_ptr_t(il_180)^.data_sect, false);
+          tnop := nop_top;
+          fd.dtype := blk^.result;
+          attr20_ptr_t(addr(fd.flags))^ := attr20_ptr_t(addr(blk^.attr))^;
+          ft := def_func(fd, nil, blk^.bits.call,
+                         rshft(int32_ptr_t(addr(blk^.bits))^, 11),
+                         blk^.params, integer32(blk^.old_parms), 0);
+        end
+        else
+          ft := typ.node;
+        p := def_ptr(ft, nil);
+        p^.ptr_attr.size_bits := typ.bytes * 8;
+        type_exp(p, addr(typ));
+        if q5 then
+          typ.base^.ptr_attr.bits := typ.base^.ptr_attr.bits + [19];
+        if q4 then
+          typ.base^.ptr_attr.bits := typ.base^.ptr_attr.bits + [0];
+        init_aux(desc, typ);
       end;
     end;
 
@@ -3404,11 +3407,11 @@ begin { expr_op }
       init_aux(desc, cexs_stack[ia].typ);
       case oc of
         2, 4: x260 := 6;
+        5: x260 := 11;
         3: begin
           x260 := 0;
           desc.rlen := desc.size;
         end;
-        5: x260 := 11;
         otherwise begin
           x260 := 0;
           if cexs_stack[ia].sym <> nil then
@@ -3458,48 +3461,6 @@ begin { expr_op }
       end;
     end;
 
-    { Shifts. }
-    29, 30:
-      with cexs_stack[bas] do begin
-        if typ.size < 4 then
-          adjust_length(bas, 1, 4);
-        init_aux(desc, typ);
-        desc.w6 := typ.size;
-        if cexs_stack[bas + 1].node^.kind in [sinteger_ob..ubinteger_ob,
-                                              binteger_ob] then
-          desc.w8 := desc.w6
-        else
-          desc.w8 := cexs_stack[bas + 1].typ.size;
-        if typ.base^.signed then
-          if tnop = lshf_top then
-            tnop := alshf_top
-          else
-            tnop := arshf_top;
-        typ.low := -2147483647;
-        typ.high := 2147483647;
-        n := cexs_stack[bas + 1].node;
-        if n^.kind in [sinteger_ob..ubinteger_ob, binteger_ob] then
-          if n^.int_value < 0 then
-            error1(94, cexs_stack[bas + 1].line, smcontk(integer_ob,
-                n^.int_value));
-      end;
-
-    { Shift assignments. }
-    31, 43:
-      with cexs_stack[bas] do begin
-        desc.w6 := typ.size;
-        if cexs_stack[bas + 1].node^.kind in [sinteger_ob..ubinteger_ob,
-                                              binteger_ob] then
-          desc.w8 := cexs_stack[bas + 1].typ.size
-        else
-          desc.w8 := desc.w6;
-        if typ.base^.signed and then (typ.low < 0) then
-          if tnop = lshf_top then
-            tnop := alshf_top
-          else
-            tnop := arshf_top;
-      end;
-
     { The comma. }
     44: begin
       init_aux(desc, cexs_stack[ib].typ);
@@ -3507,27 +3468,66 @@ begin { expr_op }
       cexs_stack[bas].typ := cexs_stack[ib].typ;
     end;
 
-    { Complement. }
-    46:
-      with cexs_stack[cexs_23bc] do
-        if typ.base^.kind = integer_type then begin
-          if cargs_$options.xansi then
-            if (typ.size = 1) or else (typ.size = 2) then begin
-              type_exp(int_type, addr(it));
-              discard(coerce(it, cexs_23bc, true));
-              init_aux(desc, it);
-            end
-            else if not typ.base^.signed then begin
-              typ.high := 2147483647;
-              typ.low := 0;
-            end;
+    { Logical not, or, and. }
+    16, 25, 26: begin
+      if op <> 16 then begin
+        test_ne_zero;
+        swap_top;
+      end;
+      test_ne_zero;
+      x260 := 0;
+      type_exp(int_type, addr(cexs_stack[cexs_23bc].typ));
+      init_aux(desc, cexs_stack[cexs_23bc].typ);
+    end;
+
+    { Conditional: the result the wider of the two values' types. }
+    24: begin
+      if tb^.kind = ptr_type then begin
+        k := ia;
+        ia := ib;
+        ib := k;
+      end;
+      if (ta^.kind = integer_type) and then (tb^.kind = integer_type) then
+        if csyn_60[csyn_202] = 4 then begin
+          n := cexs_stack[ia].node;
+          if n^.kind = linteger_ob then
+            type_exp(int_type, addr(cexs_stack[ia].typ))
+          else if (n^.kind = integer_ob) or else (n^.kind = sinteger_ob) then
+            type_exp(short_type, addr(cexs_stack[ia].typ));
         end
-        else if typ.base^.kind = enum_type then
-          if cargs_$options.xansi then begin
-            type_exp(int_type, addr(it));
-            discard(coerce(it, cexs_23bc, true));
-            init_aux(desc, it);
-          end;
+        else if (cexs_stack[ia].node^.kind = integer_ob) or else
+                (cexs_stack[ib].node^.kind = integer_ob) then begin
+          adjust_length(ia, 1, 4);
+          adjust_length(ib, 1, 4);
+        end;
+      do_coerce;
+      init_aux(desc, cexs_stack[ia].typ);
+      w := cexs_stack[ib].typ.high;
+      if w < cexs_stack[ib + 1].typ.high then
+        w := cexs_stack[ib + 1].typ.high;
+      cexs_stack[ia].typ.high := w;
+      v := cexs_stack[ib].typ.low;
+      if v > cexs_stack[ib + 1].typ.low then
+        v := cexs_stack[ib + 1].typ.low;
+      cexs_stack[ia].typ.low := v;
+      cexs_23bc := cexs_23bc + 1;
+      cexs_stack[cexs_23bc] := cexs_stack[bas];
+      test_ne_zero;
+      cexs_stack[bas] := cexs_stack[cexs_23bc];
+      cexs_23bc := cexs_23bc - 1;
+      cexs_stack[bas].typ := cexs_stack[ia].typ;
+      cexs_stack[bas].sym := name^.id;
+      case get_oc(ia) of
+        2, 4: x260 := 6;
+        5: x260 := 11;
+        3: begin
+          x260 := 0;
+          desc.rlen := desc.size;
+        end;
+        otherwise
+          x260 := 0;
+      end;
+    end;
 
     { The other operators: the common end (op_tab's tnop). }
     otherwise ;
