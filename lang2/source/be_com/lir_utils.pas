@@ -1246,7 +1246,7 @@ begin
             xlts^.rrp := xlts^.rrp + [rrp$read];
             xlts^.refs := nil;
           end;
-          j := ni^.h.nopnds - ord(instruction_attributes[ni^.opc].b14_0);
+          j := ni^.h.nopnds - ord(instruction_attributes[ni^.opc].f14.b14_0);
           add_new_operand(ni, j, operand$inscrutable_memory, 16, xlts, xlast);
           count := count + 1;
           ni^.num := count;

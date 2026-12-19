@@ -424,7 +424,7 @@ begin
       end
       else if not (instruction_attributes[opc].class in
                    [class$limit, class$pmove]) then begin
-        nres := instruction_attributes[opc].nresults;
+        nres := instruction_attributes[opc].f11.nresults;
         if exp then begin
           size := code_cell_size[opc];
           if nres > 0 then begin
@@ -460,7 +460,7 @@ begin
            [class$alu, class$call, class$fp_double, class$immediate,
             class$trap, class$load_pair, class$load, class$fp_single,
             class$svc, class$store] then begin
-          k := instruction_attributes[opc].nresults + 1;
+          k := instruction_attributes[opc].f11.nresults + 1;
           while k <= instr^.h.nopnds do begin
             if instr^.opnds[k].h.kind = operand$exception_information
             then begin

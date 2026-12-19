@@ -1335,7 +1335,7 @@ var
   k: integer32;
   op: opnd_ptr_t;
   e: fg_edge_ptr_t;
-  cls: integer;
+  cls: instr_class_t;
 begin
   n := template^.h.nopnds;
   cls := instruction_attributes[template^.opc].class;
@@ -1395,7 +1395,7 @@ function utils_$copy_instr_template_to_bb_end(
     bb: bb_ptr_t): instr_ptr_t;
 var
   before: instr_ptr_t;
-  cls: integer;
+  cls: instr_class_t;
 begin
   before := bb^.last;
   while before^.prev <> nil do begin
@@ -1732,7 +1732,7 @@ begin
     while i <> nil do begin
       i^.bb := bb;
       attr := addr(instruction_attributes[i^.opc]);
-      for k := 1 to instruction_attributes[i^.opc].nresults do begin
+      for k := 1 to instruction_attributes[i^.opc].f11.nresults do begin
         op := addr(i^.opnds[k]);
         if (op^.h.kind in [operand$ip_reg..operand$fp_reg_pair_physical])
            and op^.h.intend_to_modify
@@ -1745,7 +1745,7 @@ begin
           end;
           op^.lts^.rrp := op^.lts^.rrp - [rrp$intend_to_modify];
           op^.h.intend_to_modify := false;
-          nr := instruction_attributes[i^.opc].nresults;
+          nr := instruction_attributes[i^.opc].f11.nresults;
           dst := addr(i^.opnds[nr]);
           if not dst^.h.modify then
             bug_check('UTILS_$STRIP_EXTRANEOUS_MODIFIES -- destination is not a modify access%$');
@@ -2416,7 +2416,7 @@ end;
 function utils_$instr_is_ref_to_memory_home(
     instr: instr_ptr_t): boolean;
 var
-  cls: integer;
+  cls: instr_class_t;
   data: lts_ptr_t;
   k: integer32;
   base: lr_ptr_t;
@@ -2554,7 +2554,7 @@ end;
 procedure utils_$strip_may_gen_exception(
     instr: instr_ptr_t);
 var
-  cls: integer;
+  cls: instr_class_t;
   kind: operand$t;
   base: lts_ptr_t;
 begin

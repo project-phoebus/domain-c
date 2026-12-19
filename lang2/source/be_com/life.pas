@@ -408,7 +408,7 @@ begin
     while ref <> nil do begin
       if ref^.h.kind = operand$fp_reg_pair then begin
         instr := utils_ins_$operands_instruction(ref);
-        j := instruction_attributes[instr^.opc].nresults;
+        j := instruction_attributes[instr^.opc].f11.nresults;
         k := 1;
         while k <= instr^.h.nopnds do begin
           if (instr^.opnds[k].h.kind = operand$fp_reg_pair)

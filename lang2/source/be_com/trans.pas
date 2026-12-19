@@ -326,7 +326,7 @@ procedure trans_branches(
     bb: bb_ptr_t); options(val_param); internal;
 var
   i, d, e: instr_ptr_t;
-  cls: integer;
+  cls: instr_class_t;
   cc, ccop: opnd_ptr_t;
   l, l3, l1: lts_ptr_t;
   k: operand$t;
@@ -2112,7 +2112,7 @@ begin
   while b <> nil do begin
     i := b^.first;
     while i <> nil do begin
-      if instruction_attributes[i^.opc].b6_0 then
+      if instruction_attributes[i^.opc].f6.b6_0 then
         tr_utils_$attempt_copy_elimination(rtn, i);
       i := i^.next;
     end;

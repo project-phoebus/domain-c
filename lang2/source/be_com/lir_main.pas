@@ -1887,7 +1887,7 @@ var
   b: bb_ptr_t;
 begin
   n := instr^.h.nopnds;
-  if instruction_attributes[instr^.opc].b14_0 then
+  if instruction_attributes[instr^.opc].f14.b14_0 then
     n := n - 1;
   instr^.opnds[n].h.kind := operand$inscrutable_memory;
   opnd_bytes_ptr_t(addr(instr^.opnds[n]))^.rrp := 16;

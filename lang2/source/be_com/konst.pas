@@ -1321,7 +1321,7 @@ begin
         op^.h.fp_reg_even_only := false;
         op^.value := v;
         op^.link := nil;
-        if instruction_attributes[i^.opc].b6_0 then
+        if instruction_attributes[i^.opc].f6.b6_0 then
           i^.h.preference := false;
       end;
     end;

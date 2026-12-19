@@ -1296,7 +1296,7 @@ var
   i, inxt: instr_ptr_t;
   bb: bb_ptr_t;
   j, k, n4, size, total, p: integer32;
-  cls: integer;
+  cls: instr_class_t;
   st: status_$t;
 begin
   allocate_initialize;

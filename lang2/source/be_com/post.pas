@@ -420,7 +420,7 @@ var
   op: opnd_ptr_t;
   clob: post_clob_ptr_t;
   reg, w: integer32;
-  cls: integer;
+  cls: instr_class_t;
 begin
   res := false;
   if mode = 0 then
@@ -900,7 +900,7 @@ begin
       if not instr^.h.b2_6 then
         bug_check('POST_$INITIALIZE -- deleted instruction found%$');
       instr^.prev := prev;
-      if instruction_attributes[instr^.opc].b6_0 then
+      if instruction_attributes[instr^.opc].f6.b6_0 then
         if instr^.opnds[1].h.kind in [operand$ip_reg..
                                       operand$fp_reg_pair_physical] then
           if instr^.opnds[1].h.count = 0 then
@@ -1872,7 +1872,7 @@ var
   bb, l54: bb_ptr_t;
   i, a0, b, last: instr_ptr_t;
   conf: post_conf_t;
-  cls: integer;
+  cls: instr_class_t;
   found: boolean;
   e: fg_edge_ptr_t;
 begin
@@ -2900,7 +2900,7 @@ begin
     jump := mrh_$alloc(post_heap, 56);
     jump^.opc := ord(opc$jump);
     hdr.l := 16#40C0;
-    hdr.h.nopnds := instruction_attributes[ord(opc$jump)].nopnds;
+    hdr.h.nopnds := instruction_attributes[ord(opc$jump)].f11.nopnds;
     jump^.h := hdr.h;
     jump^.opnds[1].h.kind := operand$flow_graph_edge;
     jump^.opnds[1].ptr := lir_$add_flow_graph_edge(target, nb);
@@ -3648,7 +3648,7 @@ begin
               emergency_nop(bb, i, i^.opnds[2].h.num, false);
             end;
       loaded := saved;
-      n := instruction_attributes[i^.opc].nresults;
+      n := instruction_attributes[i^.opc].f11.nresults;
       for k := 1 to n do
         if i^.opnds[k].h.kind in [operand$ip_reg, operand$ip_reg_physical,
                                   operand$ip_reg_like,
@@ -3691,7 +3691,7 @@ var
   tainted, nop, after_call: boolean;
   size: integer32;
   e: fg_edge_ptr_t;
-  cls: integer;
+  cls: instr_class_t;
 begin
   trace_pass_start('POST_$FIX_LDCC_BUG', 18);
   bb := post_rtn^.bbs;
@@ -3857,7 +3857,7 @@ var
   conf: post_conf_t;
   shadowed: boolean;
   e: fg_edge_ptr_t;
-  cls: integer;
+  cls: instr_class_t;
 begin
   trace_pass_start('POST_$FIX_MEM_REF_THEN_CALL_BUG', 31);
   bb := post_rtn^.bbs;

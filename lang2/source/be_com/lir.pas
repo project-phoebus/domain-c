@@ -757,7 +757,7 @@ procedure begin_instruction(
 var
   a: instr_attr_ptr_t;
   line: integer32;
-  cls: integer;
+  cls: instr_class_t;
   size: integer32;
   n: integer32;
   hw: lir_ihdr_t;
@@ -794,10 +794,10 @@ begin
       lir_421c := true;
     end;
   size := instr_size[opc];
-  n := a^.nopnds;
+  n := a^.f11.nopnds;
   hw.l := 0;
   hw.h.atomic_update := lir_4228;
-  hw.h.may_generate_an_exception := a^.b11_7;
+  hw.h.may_generate_an_exception := a^.f11.b11_7;
   hw.h.volatile_location := (flags & 16#400000) <> 0;
   hw.h.do_not_delete := hw.h.volatile_location;
   if (flags & 16#8000000) <> 0 then begin
@@ -1393,7 +1393,7 @@ var
   i: instr_ptr_t;
 begin
   i := mrh_$alloc(lir_heap_ptr_t(lir_main_heap)^, instr_size[opc]);
-  i^.h.nopnds := instruction_attributes[opc].nopnds;
+  i^.h.nopnds := instruction_attributes[opc].f11.nopnds;
   i^.opc := opc;
   lir_$new_instruction := i;
 end;
@@ -1448,11 +1448,11 @@ begin
   i^.class := chr(a^.class);
   hw.l := 16#4000;
   if default_size then
-    hw.h.nopnds := a^.nopnds
+    hw.h.nopnds := a^.f11.nopnds
   else
     hw.h.nopnds := n;
-  hw.h.preference := a^.b6_0;
-  hw.h.may_generate_an_exception := a^.b11_7;
+  hw.h.preference := a^.f6.b6_0;
+  hw.h.may_generate_an_exception := a^.f11.b11_7;
   hw.h.b0_1 := anchor^.h.b0_1;
   i^.h := hw.h;
   i^.l32 := anchor^.l32;
@@ -2217,7 +2217,7 @@ var
   a: instr_attr_ptr_t;
   hw: lir_ihdr_t;
   src: lir_inherited_ptr_t;
-  cls: integer;
+  cls: instr_class_t;
   nres: integer32;
   slot: integer32;
   op: lir_pre_opnd_ptr_t;
@@ -2319,13 +2319,13 @@ begin
                 instruction_mnemonic[i^.opc], 12);
     if (flags & 48) <> 0 then
       if (flags & 16) = 0 then begin
-        if not (a^.amse in [1, 3, 4, 5, 6]) then
+        if not (a^.f0.amse in [1, 3, 4, 5, 6]) then
           bug_check('LIR_$COMPLETE_INSTRUCTION -- postmodify addressing not supported: %a%$',
                     instruction_mnemonic[i^.opc], 12);
         hw.h.modify := 1;
       end
       else if (flags & 32) = 0 then begin
-        if not (a^.amse in [1, 2, 3, 4, 5, 6]) then
+        if not (a^.f0.amse in [1, 2, 3, 4, 5, 6]) then
           bug_check('LIR_$COMPLETE_INSTRUCTION -- premodify addressing not supported: %a%$',
                     instruction_mnemonic[i^.opc], 12);
         hw.h.modify := 2;
@@ -2353,7 +2353,7 @@ begin
         bug_check('LIR_$COMPLETE_INSTRUCTION -- mutliple conflicting qualifiers: %a%$',
                   instruction_mnemonic[i^.opc], 12);
   end;
-  nres := a^.nresults;
+  nres := a^.f11.nresults;
   if a^.class in [class$call, class$svc] then
     while ord(i^.opnds[nres + 1].h.kind) <> 0 do
       nres := nres + 1;
@@ -2408,7 +2408,7 @@ begin
     hw.h.sets_cc := (a^.w18 & 16#200) <> 0;
   end;
   if (flags & 15) <> 0 then begin
-    if not a^.b14_0 then
+    if not a^.f14.b14_0 then
       bug_check('LIR_$COMPLETE_INSTRUCTION -- set CCs request on %a%$',
                 instruction_mnemonic[lir_2f58.opc], 12);
     if (a^.w18 & 16#80) <> 0 then
@@ -2423,7 +2423,7 @@ begin
         hw.h.preference := false;
   if (a^.w18 & 16#40) <> 0 then begin
     d2 := hw.h.nopnds;
-    if a^.b14_0 or hw.h.sets_cc then
+    if a^.f14.b14_0 or hw.h.sets_cc then
       d2 := d2 - 1;
     if (a^.w18 & 16#80) <> 0 then
       build_non_register_reference(addr(i^.opnds[d2]), 8, d2, [rrp$read],
@@ -2461,7 +2461,7 @@ begin
       lir_4218 := true;
     end;
     d4 := hw.h.nopnds;
-    if a^.b14_0 then
+    if a^.f14.b14_0 then
       d4 := d4 - 1
     else if ord(i^.opnds[hw.h.nopnds].h.kind) <> 0 then
       if ord(i^.opnds[hw.h.nopnds - 1].h.kind) <> 0 then
@@ -2725,7 +2725,7 @@ var
   i: instr_ptr_t;
 begin
   a := addr(instruction_attributes[opc]);
-  if not ((a^.class in [1, 5, 6]) and (a^.nresults = 1)) then
+  if not ((a^.class in [1, 5, 6]) and (a^.f11.nresults = 1)) then
     bug_check('LIR_$BRANCH_INSTRUCTION -- illegal opcode: %a%$',
               instruction_mnemonic[opc], 12);
   begin_instruction(attrs, opc, flags, nil, 0);
@@ -2753,7 +2753,7 @@ var
 begin
   a := addr(instruction_attributes[opc]);
   if not ((instruction_attributes[opc].class in [1, 5, 6])
-          and (instruction_attributes[opc].nresults = 3)) then
+          and (instruction_attributes[opc].f11.nresults = 3)) then
     bug_check('LIR_$OPERATE_AND_BRANCH_INSTRUCTION -- illegal opcode: %a%$',
               instruction_mnemonic[opc], 12);
   begin_instruction(attrs, opc, flags, nil, 0);
@@ -2869,7 +2869,7 @@ begin
   end
   else begin
     begin_instruction(attrs, opc, flags, nil, 0);
-    if instruction_attributes[opc].nresults <> 0 then begin
+    if instruction_attributes[opc].f11.nresults <> 0 then begin
       lir_$build_operand(addr(lir_2f58.opnds[1]), sol, a^.opnds[1]);
       if lir_2f58.opnds[1].h.kind = operand$fp_reg_pair then
         lir_41a4.l := lir_41a4.l + 24;
@@ -2912,14 +2912,14 @@ begin
     end;
   a := addr(instruction_attributes[opc]);
   if not (instruction_attributes[opc].class in [0, 3, 7, 8, 12, 13, 14, 17, 27])
-     or odd(instruction_attributes[opc].b14_7_1) then
+     or odd(instruction_attributes[opc].f14.b14_7_1) then
     bug_check('LIR_$SIMPLE_INSTRUCTION -- illegal opcode: %a%$',
               instruction_mnemonic[opc], 12);
   if instruction_attributes[opc].class in [class$trap, class$trap_cond] then begin
     lir_$trap_instruction(attrs, opc, flags, sol1);
     goto 99;
   end;
-  if instruction_attributes[opc].b6_0 then
+  if instruction_attributes[opc].f6.b6_0 then
     if (sol1^.kind = sol2^.kind) and (sol1^.f78.scale = sol2^.f78.scale)
        and (sol1^.f78.physical_register = sol2^.f78.physical_register) then
       if sol1^.f78.physical_register then begin
@@ -2930,7 +2930,7 @@ begin
         if sol2^.live_range = sol1^.live_range then
           goto 99;
   begin_instruction(attrs, opc, flags, nil, 0);
-  n := instruction_attributes[opc].nresults;
+  n := instruction_attributes[opc].f11.nresults;
   if n <> 0 then begin
     lir_$build_operand(addr(lir_2f58.opnds[1]), sol1, a^.opnds[1]);
     if n > 1 then begin
@@ -2940,7 +2940,7 @@ begin
         if n > 3 then
           lir_$build_operand(addr(lir_2f58.opnds[4]), sol4, a^.opnds[4]);
       end
-      else if instruction_attributes[opc].b6_0 then
+      else if instruction_attributes[opc].f6.b6_0 then
         if lir_2f58.opnds[1].h.kind = lir_2f58.opnds[2].h.kind then
           if lir_2f58.opnds[1].h.count = 0 then
             lir_2f58.h.preference := true;
@@ -2967,7 +2967,7 @@ var
   a: instr_attr_view_ptr_t;
 begin
   a := addr(instruction_attributes[opc]);
-  if not odd(instruction_attributes[opc].b14_7_1) then
+  if not odd(instruction_attributes[opc].f14.b14_7_1) then
     bug_check('LIR_$FIELD_INSTRUCTION -- illegal opcode: %a%$',
               instruction_mnemonic[opc], 12);
   begin_instruction(attrs, opc, flags, nil, 0);
@@ -3495,7 +3495,7 @@ begin
       or (call^.tr_op = isc_func_call_hidden_temp_top);
   regs := addr(instr^.opnds[instr^.h.nopnds + 1]);
   a := addr(instruction_attributes[instr^.opc]);
-  n.l := instruction_attributes[instr^.opc].nresults;
+  n.l := instruction_attributes[instr^.opc].f11.nresults;
   if target^.kind = 5 then
     target := solution_ptr_t(target^.base_register);
   lir_$build_operand(addr(instr^.opnds[1]), target, a^.opnds[1]);

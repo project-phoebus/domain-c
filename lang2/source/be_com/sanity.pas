@@ -352,18 +352,18 @@ begin
         m := instr^.h.modify;
         if m <> 0 then begin
           if m = 1 then begin
-            if not (attr^.amse in [1, 3..6]) then
+            if not (attr^.f0.amse in [1, 3..6]) then
               phase_bug_check('[%M12A]_$CHECK_ENTIRE_ROUTINE: illegal postmodify address mode: %A%$',
                               instruction_mnemonic[instr^.opc], 12);
           end
           else if m = 2 then begin
-            if not (attr^.amse in [1..6]) then
+            if not (attr^.f0.amse in [1..6]) then
               phase_bug_check('[%M12A]_$CHECK_ENTIRE_ROUTINE: illegal premodify address mode: %A%$',
                               instruction_mnemonic[instr^.opc], 12);
           end;
         end;
         if (instr^.h.modify <> 0) or (instr^.h.lsq <> 0) then begin
-          ix := attr^.amse;
+          ix := attr^.f0.amse;
           if (ix in [3, 6]) and (instr^.h.lsq <> 0) then
             ix := 1;
           if attr^.class in [class$load, class$mfpr] then
@@ -400,7 +400,7 @@ begin
       end;
 
       { Its operands. }
-      nexp := attr^.nresults;
+      nexp := attr^.f11.nresults;
       j := 1;
       i := 1;
       for k := 1 to instr^.h.nopnds do begin

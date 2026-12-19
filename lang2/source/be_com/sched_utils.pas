@@ -206,7 +206,7 @@ var
 begin
   a := addr(instruction_attributes[instr^.opc]);
   av := su_attr_ptr_t(a);
-  n := a^.nresults;
+  n := a^.f11.nresults;
   d := 0;
   case ord(op^.h.kind) of
     0, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25,

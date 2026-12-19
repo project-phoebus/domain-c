@@ -1444,7 +1444,7 @@ begin
                                 op^.h.num := 0;
                                 op^.lts := nil;
                                 opnd_bytes_ptr_t(op)^.rrp := 0;
-                                d^.h.preference := instruction_attributes[d^.opc].b6_0;
+                                d^.h.preference := instruction_attributes[d^.opc].f6.b6_0;
                               end;
                         end;
                 end;

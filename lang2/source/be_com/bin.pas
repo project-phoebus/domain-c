@@ -1423,7 +1423,7 @@ var
   n2: integer32;
   n3: integer32;
   cell: cell_ptr_t;
-  cls: integer;
+  cls: instr_class_t;
   opc: integer;
   d: integer32;
   mask: integer32;

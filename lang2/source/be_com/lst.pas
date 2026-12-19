@@ -1746,7 +1746,7 @@ begin
                                        class$fp_single])) or
                  cell^.h.b0_2;
     if opc <> 1 then begin
-      nops := attr^.nresults;
+      nops := attr^.f11.nresults;
       dots := (opc = 110) and (cell_head_ptr_t(cell)^.offset <> 0);
       implied_disp := false;
       negative_disp := false;
@@ -1788,7 +1788,7 @@ begin
             add_char(' ')
           else
             add_char(',');
-          if odd(attr^.b14_7_1) and ((attrv^.opnds[k].b2 & 16#C0) <> 0) then
+          if odd(attr^.f14.b14_7_1) and ((attrv^.opnds[k].b2 & 16#C0) <> 0) then
           begin
             dots := true;
             add_string('..,', 3);
@@ -1904,7 +1904,7 @@ begin
         end;
         if k > 1 then
           add_char(',');
-        if odd(attr^.b14_7_1) and ((attrv^.opnds[k].b2 & 16#C0) <> 0) then begin
+        if odd(attr^.f14.b14_7_1) and ((attrv^.opnds[k].b2 & 16#C0) <> 0) then begin
           add_char('#');
           add_small_integer(cell_head_ptr_t(cell)^.width);
           add_char(',');

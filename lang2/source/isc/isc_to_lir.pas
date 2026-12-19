@@ -341,7 +341,7 @@ begin
   while q <> nil do begin
     p := q^.prev;
     attr := instr_attr_view_ptr_t(addr(instruction_attributes[p^.opc]));
-    nres := instruction_attributes[p^.opc].nresults;
+    nres := instruction_attributes[p^.opc].f11.nresults;
     case p^.kind of
       8: res := p^.op3;
       10: res := p^.result;

@@ -5527,7 +5527,7 @@ begin
       while b <> nil do begin
         i := b^.first;
         while i <> nil do begin
-          if instruction_attributes[i^.opc].b6_0 then
+          if instruction_attributes[i^.opc].f6.b6_0 then
             tr_utils_$attempt_copy_elimination(rtn, i)
           else if (i^.opc = 79) or (i^.opc = 81) then   { add, sub }
             discard(tr_utils_$attempt_autoincrement(rtn, i));

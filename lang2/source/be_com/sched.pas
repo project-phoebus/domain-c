@@ -1541,7 +1541,7 @@ label
 var
   i: sc_instr_ptr_t;
   nxt: sc_instr_ptr_t;
-  cls: integer;
+  cls: instr_class_t;
   branch: sc_instr_ptr_t;
   op: sc_opnd_ptr_t;
   lts: sc_lts_ptr_t;
@@ -3196,7 +3196,7 @@ procedure final_p2_instr_update(
 var
   k: integer32;
   op: sc_opnd_ptr_t;
-  cls: integer;
+  cls: instr_class_t;
   slot: integer32;
 begin
   for k := 1 to i^.h.nopnds do begin
@@ -3477,7 +3477,7 @@ begin
       if sc_fp_slot <> nil then begin
         if sc_fp_add <> nil then
           goto 20;
-        if not odd(instruction_attributes[sc_fp_slot^.opc].b6_7_1) then
+        if not odd(instruction_attributes[sc_fp_slot^.opc].f6.b6_7_1) then
           goto 20;
       end;
       if (instruction_attributes[sc_ready.cur^.opc].class in

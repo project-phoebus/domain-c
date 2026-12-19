@@ -1085,7 +1085,7 @@ begin
       vfmt_$write(' %ld:%ld%$', integer32(h.disp2), integer32(h.disp3));
   end;
   vfmt_$write(' ]%$');
-  if odd(instruction_attributes[opc].b14_7_1) then
+  if odd(instruction_attributes[opc].f14.b14_7_1) then
     vfmt_$write('  fw=%ld%$', integer32(h.width));
   if instr^.b41 <> chr(0) then
     vfmt_$write('  n_written_fp_reg=%ld%$', integer32(ord(instr^.b41)));
@@ -1170,7 +1170,7 @@ begin
                     integer32(op^.svc));
       otherwise
     end;
-    if (instruction_attributes[opc].nresults >= k)
+    if (instruction_attributes[opc].f11.nresults >= k)
        and ((attr^.opnds[k].b2 & 16#C0) div 64 = 1) then begin
       mode := h.modify;
       if mode = 1 then
@@ -1352,7 +1352,7 @@ begin
         extra := 3;
     end;
   end
-  else if instruction_attributes[instr^.opc].b14_0 then begin
+  else if instruction_attributes[instr^.opc].f14.b14_0 then begin
     if instr^.h.sets_cc or instr^.h.fp_ccs then
       case dmp_ihdr_ptr_t(instr)^.lsq of
         0: begin
@@ -1503,7 +1503,7 @@ begin
           end;
         end;
         vfmt_$write('%M10ZA%$', dmp_line.body);
-        if instruction_attributes[instr^.opc].nresults >= k then begin
+        if instruction_attributes[instr^.opc].f11.nresults >= k then begin
           sym := op^.link;
           off := op^.value;
         end;
@@ -1538,7 +1538,7 @@ begin
           vfmt_$write('%M2ZA %4ZLH+%2ZLH%$', lname,
                       integer32(op^.link) & 16#FFFF,
                       op^.value & 16#FF);
-        if instruction_attributes[instr^.opc].nresults >= k then begin
+        if instruction_attributes[instr^.opc].f11.nresults >= k then begin
           if at_backend_phase >= phase$asm then
             lit := lpe_ptr_t(op^.link)^.lit
           else
@@ -1551,7 +1551,7 @@ begin
           vfmt_$write('#x%8ZLH%$', op^.value)
         else
           vfmt_$write('#%9JSLD%$', op^.value);
-        if instruction_attributes[instr^.opc].nresults >= k then
+        if instruction_attributes[instr^.opc].f11.nresults >= k then
           sym := op^.link;
       end;
       25: begin
@@ -1572,7 +1572,7 @@ begin
     end;
   8:
   end;
-  if odd(instruction_attributes[instr^.opc].b14_7_1) then
+  if odd(instruction_attributes[instr^.opc].f14.b14_7_1) then
     vfmt_$write('  fw=%ld%$', integer32(instr^.h.width));
   dmp_line.length := 6;
   dmp_line.body[1] := ' ';

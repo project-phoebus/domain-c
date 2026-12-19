@@ -266,7 +266,7 @@ var
   result: boolean;
   instr: instr_ptr_t;
   br: instr_ptr_t;
-  cls: integer;
+  cls: instr_class_t;
   lts: lts_ptr_t;
   cmp: instr_ptr_t;
   src1: opnd_ptr_t;

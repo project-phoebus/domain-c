@@ -204,6 +204,12 @@ type
   lr_map_ptr_t = ^lr_map_t;
   fg_edge_ptr_t = ^fg_edge_t;
 
+  { An instruction class (class$...: 0..27).  The original tests one in
+    a set with no range check (`move.b (7,A2,D2.w),D1; move.l #c,D2;
+    btst D1,D2', post 0x261B6A and on), so its type lies within a
+    longword set's members; the name and the upper bound are ours. }
+  instr_class_t = 0..31;
+
   { An opcode's attributes (the section instruction_attributes, 20
     bytes by opcode, for opc$undefined..opc$adj_move).  Fields by
     offset: b6_0 (lir's opt_new_instruction copies it to an
@@ -214,37 +220,48 @@ type
     b14_0, b15, b19 (bits read by post, utils, ra_utils).  batch A
     (PA3, sanity): amse (+1 bits 6..4) the opcode's access size, the
     index of the amse_ tables (a load's or store's immediate
-    displacement range); +0..+1 were w0. }
+    displacement range); +0..+1 were w0.  The bits are in packed
+    records of their own (f0, f6, f11, f14: ours) so that class can be
+    a byte of a narrower type: dpc takes no `[byte]' field wider than
+    its type in a packed record. }
   instr_attr_ptr_t = ^instr_attr_t;
-  instr_attr_t = packed record
-    b0_7_4: 0..15;                      { +0 }
-    interaction: 0..31;                 { +0 .3..0, +1 .7: how the
+  instr_attr_t = record
+    f0: packed record                   { +0 }
+      b0_7_4: 0..15;
+      interaction: 0..31;               { +0 .3..0, +1 .7: how the
                                           instruction interacts with
                                           its neighbours in the pipeline
                                           (tm_utils' distances: `andi.w
                                           #3968' of the word; batch A,
                                           PA4: were b0, b1_7) }
-    amse: 0..7;                         { +1 .6..4 }
-    b1_3_0: 0..15;
+      amse: 0..7;                       { +1 .6..4 }
+      b1_3_0: 0..15;
+    end;
     w2: 0..65535;                       { +2 }
-    b4: 0..255;                         { +4 (asm: compared with 10) }
-    num1: 0..255;                       { +5: 1 in every entry }
-    b6_7_1: 0..127;                     { +6 }
-    b6_0: boolean;
-    class: 0..255;                      { +7: class$... }
-    form2: 0..255;                      { +8 }
-    num2: 0..255;                       { +9: 2 }
-    b10: 0..255;                        { +10 }
-    b11_7: boolean;                     { +11 }
-    nopnds: 0..15;
-    nresults: 0..7;
-    b12: 0..255;                        { +12 }
-    num3: 0..255;                       { +13: 3 }
-    b14_7_1: 0..127;                    { +14 }
-    b14_0: boolean;
-    b15: 0..255;                        { +15 }
-    b16: 0..255;                        { +16 }
-    num4: 0..255;                       { +17: 4 }
+    b4: [byte] 0..255;                  { +4 (asm: compared with 10) }
+    num1: [byte] 0..255;                { +5: 1 in every entry }
+    f6: [byte] packed record            { +6 }
+      b6_7_1: 0..127;
+      b6_0: boolean;
+    end;
+    class: [byte] instr_class_t;        { +7: class$... }
+    form2: [byte] 0..255;               { +8 }
+    num2: [byte] 0..255;                { +9: 2 }
+    b10: [byte] 0..255;                 { +10 }
+    f11: [byte] packed record           { +11 }
+      b11_7: boolean;
+      nopnds: 0..15;
+      nresults: 0..7;
+    end;
+    b12: [byte] 0..255;                 { +12 }
+    num3: [byte] 0..255;                { +13: 3 }
+    f14: [byte] packed record           { +14 }
+      b14_7_1: 0..127;
+      b14_0: boolean;
+    end;
+    b15: [byte] 0..255;                 { +15 }
+    b16: [byte] 0..255;                 { +16 }
+    num4: [byte] 0..255;                { +17: 4 }
     w18: 0..65535;                      { +18 }
   end;
   instr_attrs_t = array [0..211] of instr_attr_t;

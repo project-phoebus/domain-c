@@ -1820,7 +1820,7 @@ begin
         if not instruction_assembly[opc].no_hex then
           word.all := 0;
         template.all := instruction_assembly[opc].w0;
-        for k := 1 to instruction_attributes[opc].nresults do begin
+        for k := 1 to instruction_attributes[opc].f11.nresults do begin
           op := addr(i^.opnds[k]);
           if op^.h.kind in [operand$ip_reg .. operand$fp_reg_pair_physical,
                             operand$ip_reg_like .. operand$fp_reg_pair_like,
@@ -2042,7 +2042,7 @@ begin
         { The opcode's own fields. }
         if instruction_assembly[opc].squash then
           word.squash := rshft(57, 2 * cell_head_ptr_t(i)^.modify) & 3
-        else if odd(instruction_attributes[opc].b14_7_1) then
+        else if odd(instruction_attributes[opc].f14.b14_7_1) then
           word.b13_9 := (i^.h.width - 1) & 31
         else if (instruction_attributes[opc].class in load_store_classes)
                 and (instruction_assembly[opc].w4 <> template.all) then begin
