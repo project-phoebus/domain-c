@@ -237,8 +237,11 @@ procedure bv_$copy(
 var
   i: word_index_t;
 begin
-  for i := 0 to rshft(n + 31, 5) - 1 do
+  i := 0;
+  repeat
     dst^[i] := src^[i];
+    i := i + 1;
+  until i > rshft(n + 31, 5) - 1;
 end;
 
 { bv_$copy_and_test - dst := src; whether a bit of it is set.
@@ -255,11 +258,13 @@ var
   i: word_index_t;
 begin
   bv_$copy_and_test := false;
-  for i := 0 to rshft(n + 31, 5) - 1 do begin
+  i := 0;
+  repeat
     dst^[i] := src^[i];
     if dst^[i] <> [] then
       bv_$copy_and_test := true;
-  end;
+    i := i + 1;
+  until i > rshft(n + 31, 5) - 1;
 end;
 
 { bv_$equal - whether a and b have the same bits.
@@ -274,11 +279,14 @@ function bv_$equal(
 var
   i: word_index_t;
 begin
-  for i := 0 to rshft(n + 31, 5) - 1 do
+  i := 0;
+  repeat
     if a^[i] <> b^[i] then begin
       bv_$equal := false;
       return;
     end;
+    i := i + 1;
+  until i > rshft(n + 31, 5) - 1;
   bv_$equal := true;
 end;
 
@@ -293,8 +301,11 @@ procedure bv_$or(
 var
   i: word_index_t;
 begin
-  for i := 0 to rshft(n + 31, 5) - 1 do
+  i := 0;
+  repeat
     dst^[i] := dst^[i] + src^[i];
+    i := i + 1;
+  until i > rshft(n + 31, 5) - 1;
 end;
 
 { bv_$and - dst := dst and src.
@@ -309,8 +320,11 @@ procedure bv_$and(
 var
   i: word_index_t;
 begin
-  for i := 0 to rshft(n + 31, 5) - 1 do
+  i := 0;
+  repeat
     dst^[i] := dst^[i] * src^[i];
+    i := i + 1;
+  until i > rshft(n + 31, 5) - 1;
 end;
 
 { bv_$and_to - dst := a and b.
@@ -326,8 +340,11 @@ procedure bv_$and_to(
 var
   i: word_index_t;
 begin
-  for i := 0 to rshft(n + 31, 5) - 1 do
+  i := 0;
+  repeat
     dst^[i] := a^[i] * b^[i];
+    i := i + 1;
+  until i > rshft(n + 31, 5) - 1;
 end;
 
 { bv_$subtract - dst := dst and not src.
@@ -342,8 +359,11 @@ procedure bv_$subtract(
 var
   i: word_index_t;
 begin
-  for i := 0 to rshft(n + 31, 5) - 1 do
+  i := 0;
+  repeat
     dst^[i] := dst^[i] - src^[i];
+    i := i + 1;
+  until i > rshft(n + 31, 5) - 1;
 end;
 
 { bv_$set1_subsumes_set2 - whether set2 has no bit set1 lacks.
@@ -359,11 +379,14 @@ function bv_$set1_subsumes_set2(
 var
   i: word_index_t;
 begin
-  for i := 0 to rshft(n + 31, 5) - 1 do
+  i := 0;
+  repeat
     if set2^[i] - set1^[i] <> [] then begin
       bv_$set1_subsumes_set2 := false;
       return;
     end;
+    i := i + 1;
+  until i > rshft(n + 31, 5) - 1;
   bv_$set1_subsumes_set2 := true;
 end;
 
@@ -686,11 +709,13 @@ begin
   last := rshft(n + 31, 5) - 1;
   bb := rtn^.bbs;
   while bb <> nil do begin
-    for i := 0 to last do begin
+    i := 0;
+    repeat
       bb^.avail_in^[i] := [];
       bb^.avail_out^[i] := fill;
       bb^.avail_gen^[i] := [];
-    end;
+      i := i + 1;
+    until i > last;
     bb := bb^.next;
   end;
   avail_fill := fill;
@@ -735,13 +760,16 @@ begin
     bb^.live_gen := bv_ptr_t(p + words * 4);
     bb^.transparent := bv_ptr_t(p + words * 8);
     bb^.live_out := bv_ptr_t(p + words * 12);
-    if not zero_them then
-      for i := 0 to words - 1 do begin
+    if not zero_them then begin
+      i := 0;
+      repeat
         bb^.live_in^[i] := [];
         bb^.live_gen^[i] := [];
         bb^.transparent^[i] := [0..31];
         bb^.live_out^[i] := [];
-      end;
+        i := i + 1;
+      until i > words - 1;
+    end;
     p := p + words * 16;
     bb := bb^.next;
   end;
@@ -838,34 +866,51 @@ begin
       e := bb^.succs;
       if e <> nil then begin
         s := e^.target;
-        for i := 0 to last do
+        i := 0;
+        repeat
           tmp[i] := s^.live_in^[i];
+          i := i + 1;
+        until i > last;
         e := e^.next_succ;
         while e <> nil do begin
           s := e^.target;
-          for i := 0 to last do
+          i := 0;
+          repeat
             tmp[i] := tmp[i] + s^.live_in^[i];
+            i := i + 1;
+          until i > last;
           e := e^.next_succ;
         end;
-        for i := 0 to last do
+        i := 0;
+        repeat
           if bb^.live_out^[i] <> tmp[i] then begin
             stable := false;
-            for j := i to last do
+            j := i;
+            repeat
               bb^.live_out^[j] := tmp[j];
+              j := j + 1;
+            until j > last;
             exit;
           end;
+          i := i + 1;
+        until i > last;
       end;
-      for i := 0 to last do begin
+      i := 0;
+      repeat
         w := (bb^.live_out^[i] * bb^.transparent^[i]) + bb^.live_gen^[i];
         if w <> bb^.live_in^[i] then begin
           stable := false;
           bb^.live_in^[i] := w;
-          for j := i + 1 to last do
+          j := i + 1;
+          while j <= last do begin
             bb^.live_in^[j] := (bb^.live_out^[j] * bb^.transparent^[j])
                                + bb^.live_gen^[j];
+            j := j + 1;
+          end;
           exit;
         end;
-      end;
+        i := i + 1;
+      until i > last;
       bb := bb^.next114;
     end;
   until stable;
@@ -907,38 +952,60 @@ begin
       e := bb^.preds;
       if e <> nil then begin
         p := e^.source;
-        for i := 0 to last do
+        i := 0;
+        repeat
           tmp[i] := p^.avail_out^[i];
+          i := i + 1;
+        until i > last;
         e := e^.next_pred;
         while e <> nil do begin
           p := e^.source;
-          if any_path then
-            for i := 0 to last do
-              tmp[i] := tmp[i] + p^.avail_out^[i]
-          else
-            for i := 0 to last do
+          if any_path then begin
+            i := 0;
+            repeat
+              tmp[i] := tmp[i] + p^.avail_out^[i];
+              i := i + 1;
+            until i > last;
+          end
+          else begin
+            i := 0;
+            repeat
               tmp[i] := tmp[i] * p^.avail_out^[i];
+              i := i + 1;
+            until i > last;
+          end;
           e := e^.next_pred;
         end;
-        for i := 0 to last do
+        i := 0;
+        repeat
           if bb^.avail_in^[i] <> tmp[i] then begin
             stable := false;
-            for j := i to last do
+            j := i;
+            repeat
               bb^.avail_in^[j] := tmp[j];
+              j := j + 1;
+            until j > last;
             exit;
           end;
+          i := i + 1;
+        until i > last;
       end;
-      for i := 0 to last do begin
+      i := 0;
+      repeat
         w := (bb^.avail_in^[i] * bb^.transparent^[i]) + bb^.avail_gen^[i];
         if w <> bb^.avail_out^[i] then begin
           stable := false;
           bb^.avail_out^[i] := w;
-          for j := i + 1 to last do
+          j := i + 1;
+          while j <= last do begin
             bb^.avail_out^[j] := (bb^.avail_in^[j] * bb^.transparent^[j])
                                  + bb^.avail_gen^[j];
+            j := j + 1;
+          end;
           exit;
         end;
-      end;
+        i := i + 1;
+      until i > last;
       bb := bb^.next;
     end;
   until stable;

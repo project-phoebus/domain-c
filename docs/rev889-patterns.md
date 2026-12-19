@@ -1645,3 +1645,14 @@ cc.m68k unless marked.
     routine itself sets more (31 for no register, 7 for no exception).
     The bit vectors (bv_t, rv_set_t) are 0..1023 by the word indexes
     through their pointers.
+
+218. **A loop that does not test before its first pass is a `repeat'.**
+    bv's loops over a vector's words run the body and then `addq.w #1;
+    clr.l; move.w; cmp.l; bls' back, with no test before the first pass
+    and no `dbf' (cc.a88k 0x224EAC; 22 such loops, none outside bv).
+    The loop of bv_$propagate_lifetimes that goes on from the next word
+    jumps to its test first (0x225ABA), as a `while' does, so the others
+    are not `for' loops whose first test was dropped.  Written as
+    `repeat ... i := i + 1; until i > last' and `while'; 14 routines came
+    nearer, none further.  With no bits at all such a loop still does
+    one word.
