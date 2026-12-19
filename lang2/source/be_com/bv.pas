@@ -383,6 +383,8 @@ function bv_$find_next_val(
     rtn: rtn_ptr_t;
     v: bv_ptr_t;
     k: integer32): integer32;
+label
+  10;
 var
   next: integer32;
   limit: integer32;
@@ -393,19 +395,15 @@ begin
   next := k + 1;
   limit := rshft(rtn^.l192 + 32, 5);
   w := rshft(next, 5);
-  if next > rtn^.l192 then begin
-    bv_$find_next_val := 0;
-    return;
-  end;
+  if next > rtn^.l192 then
+    goto 10;
   b := next & 31;
   bits := masks[b] * v^[w];
   if bits = [] then begin
     repeat
       w := w + 1;
-      if w >= limit then begin
-        bv_$find_next_val := 0;
-        return;
-      end;
+      if w >= limit then
+        goto 10;
       bits := v^[w];
     until bits <> [];
     b := 0;
@@ -417,6 +415,8 @@ begin
     end;
     b := b + 1;
   end;
+10:
+  bv_$find_next_val := 0;
 end;
 
 { bv_$find_next - the live range of v's first bit after lr's (from the

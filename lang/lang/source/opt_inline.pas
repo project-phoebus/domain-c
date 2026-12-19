@@ -3475,27 +3475,23 @@ var
   found: boolean;
 begin
   cal := e^.callee;
-  if not cal^.blk_atts.inlineable then begin
-    call_status := 27;
+  call_status := 27;
+  if not cal^.blk_atts.inlineable then
     return;
-  end;
+  call_status := 43;
   if e^.caller^.xp[47] <> cal^.xp[47] then
-    if not cal^.blk_atts.inline then begin
-      call_status := 43;
+    if not cal^.blk_atts.inline then
       return;
-    end;
+  call_status := 40;
   b := next_contained_block(cal, cal);
   while b <> nil do begin
-    if (b^.kind = procedure_blk) or else (b^.kind = function_blk) then begin
-      call_status := 40;
+    if (b^.kind = procedure_blk) or else (b^.kind = function_blk) then
       return;
-    end;
     b := next_contained_block(e^.callee, b);
   end;
-  if ord(cal^.xc[293]) <> e^.call^.xw[19] - 1 then begin
-    call_status := 35;
+  call_status := 35;
+  if ord(cal^.xc[293]) <> e^.call^.xw[19] - 1 then
     return;
-  end;
   size := 0;
   p := nil;
   if language <> 2 then
@@ -3520,23 +3516,15 @@ begin
         size := size + d.size + 7;
         if language in [3, 4] then begin
           w := e^.call^.xp[10]^.xw[9 + 2 * k];
-          if ((w = 7) or (w = 6)) and then not ((d.rlen = rlen_r8) or (d.rlen = rlen_r4)) then begin
-            call_status := 35;
+          if ((w = 7) or (w = 6)) and then not ((d.rlen = rlen_r8) or (d.rlen = rlen_r4)) then
             return;
-          end;
           if (d.rlen = rlen_r8) or (d.rlen = rlen_r4) then
-            if not ((w = 7) or (w = 6)) then begin
-              call_status := 35;
+            if not ((w = 7) or (w = 6)) then
               return;
-            end;
-          if (w = 11) and (d.rlen <> rlen_agg) then begin
-            call_status := 35;
+          if (w = 11) and (d.rlen <> rlen_agg) then
             return;
-          end;
-          if (d.rlen = rlen_agg) and then (w <> 11) then begin
-            call_status := 35;
+          if (d.rlen = rlen_agg) and then (w <> 11) then
             return;
-          end;
         end;
       end;
       3:
@@ -3552,31 +3540,22 @@ begin
     get_size_rlen(x.result, d);
     size := size + d.size + 7;
   end;
+  call_status := 39;
   b := e^.caller;
   cal := e^.callee;
-  if b^.xw[145] + cal^.xw[145] > 255 then begin
-    call_status := 39;
+  if b^.xw[145] + cal^.xw[145] > 255 then
     return;
-  end;
-  if (b^.xw[136] & 16#FFFF) + (cal^.xw[136] & 16#FFFF) > 65535 then begin
-    call_status := 39;
+  if (b^.xw[136] & 16#FFFF) + (cal^.xw[136] & 16#FFFF) > 65535 then
     return;
-  end;
   if b^.kind = program_blk then begin
-    if size + b^.xp[48]^.xl[5] + cal^.xl[44] - cal^.xl[28] > 24576 then begin
-      call_status := 39;
+    if size + b^.xp[48]^.xl[5] + cal^.xl[44] - cal^.xl[28] > 24576 then
       return;
-    end;
   end
-  else if b^.xl[28] - b^.xl[44] - size - cal^.xl[44] + cal^.xl[28] < -24576 then begin
-    call_status := 39;
+  else if b^.xl[28] - b^.xl[44] - size - cal^.xl[44] + cal^.xl[28] < -24576 then
     return;
-  end;
   if (not cal^.blk_atts.inline) and then not cargs_$options.force_inline then
-    if (cal^.xw[136] & 16#FFFF) > 100 then begin
-      call_status := 39;
+    if (cal^.xw[136] & 16#FFFF) > 100 then
       return;
-    end;
   v := cal^.xp[4];
   found := false;
   while (v <> nil) and then not found do
@@ -3592,15 +3571,14 @@ begin
     else
       v := v^.xp[4];
   if found then begin
+    call_status := 40;
     b := il_184;
     while b <> nil do begin
       if b <> e^.caller then begin
         ed := oi_edge_ptr_t(b^.xp[61]);
         while ed <> nil do begin
-          if ed^.callee = e^.callee then begin
-            call_status := 40;
+          if ed^.callee = e^.callee then
             return;
-          end;
           ed := ed^.caller_next;
         end;
       end;

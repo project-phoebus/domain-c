@@ -1321,6 +1321,8 @@ function find_complex_driving_ltss(
     var serial: integer32;
     arg: univ_ptr;
     var sols: tr_sol_ptr_t): boolean; options(val_param); internal;
+label
+  10, 20;
 var
   m: integer32;
   l: lts_ptr_t;
@@ -1330,19 +1332,15 @@ var
   prev: lts_ptr_t;
   yes: boolean;
 begin
-  if (lr1^.id = 0) or else (lr2^.id = 0) then begin
-    find_complex_driving_ltss := false;
-    return;
-  end;
+  if (lr1^.id = 0) or else (lr2^.id = 0) then
+    goto 20;
   if start <> nil then begin
     if start^.refs = nil then
       return;
     if not start^.f2.exposed then
       if utils_ins_$operands_instruction(start^.refs)^.opc
-         <> ord(opc$join_bp) then begin
-        find_complex_driving_ltss := false;
-        return;
-      end;
+         <> ord(opc$join_bp) then
+        goto 20;
     tr_28 := bb;
     tr_24 := bb_interval(bb);
     tr_rtn^.marks := tr_rtn^.marks + 2;
@@ -1363,30 +1361,22 @@ begin
       return;
     end;
     bb^.mark146 := m;
-    if (bb = tr_28) or else not bb^.f20.b20_3 then begin
-      find_complex_driving_ltss := false;
-      return;
-    end;
+    if (bb = tr_28) or else not bb^.f20.b20_3 then
+      goto 20;
     l := utils_$find_final_lts(lr1, bb);
     if l <> nil then
       if l^.refs <> nil then
         if not just_join_bp(l) then begin
           if lr1 = lr2 then
-            if bb_interval(bb) <> tr_24 then begin
-              find_complex_driving_ltss := false;
-              return;
-            end;
+            if bb_interval(bb) <> tr_24 then
+              goto 20;
           r := valid^(l, bb, arg, pair);
-          if r = 0 then begin
-            find_complex_driving_ltss := false;
-            return;
-          end;
+          if r = 0 then
+            goto 20;
           if r = 1 then begin
             add_solution(sols, pair.a, pair.b, bb);
             tr_32 := true;
-            bb^.mark146 := serial;
-            find_complex_driving_ltss := true;
-            return;
+            goto 10;
           end;
           bug_check('TR_UTILS_$find_complex_driving_ltss:  Huh?!?%$');
         end;
@@ -1394,41 +1384,35 @@ begin
     if start <> nil then
       if (start^.refs = nil) or else (start^.refs^.link <> nil)
          or else (utils_ins_$operands_instruction(start^.refs)^.opc
-             <> ord(opc$join_bp)) then begin
-        find_complex_driving_ltss := false;
-        return;
-      end;
+             <> ord(opc$join_bp)) then
+        goto 20;
   end;
   e := bb^.preds;
-  if e = nil then begin
-    find_complex_driving_ltss := false;
-    return;
-  end;
+  if e = nil then
+    goto 20;
   repeat
     if start <> nil then
       tr_32 := false;
     if not find_complex_driving_ltss(nil, lr1, lr2, e^.source, valid, ok,
                                      serial, arg, sols) then begin
-      if e^.source^.f.depth >= bb^.f.depth then begin
-        find_complex_driving_ltss := false;
-        return;
-      end;
-      if not ((start <> nil) and not tr_32) or not bb^.f20.b20_6 then begin
-        find_complex_driving_ltss := false;
-        return;
-      end;
+      if e^.source^.f.depth >= bb^.f.depth then
+        goto 20;
+      if not ((start <> nil) and not tr_32) or not bb^.f20.b20_6 then
+        goto 20;
       yes := ok^(nil, e^.source, arg, pair) = 1;
-      if not yes then begin
-        find_complex_driving_ltss := false;
-        return;
-      end;
+      if not yes then
+        goto 20;
       add_solution(sols, nil, nil, e^.source);
       e^.source^.mark146 := serial;
     end;
     e := e^.next_pred;
   until e = nil;
+10:
   bb^.mark146 := serial;
   find_complex_driving_ltss := true;
+  return;
+20:
+  find_complex_driving_ltss := false;
 end;
 
 { solutions_dont_interfere - whether lr is not live (validate) from any
@@ -1796,49 +1780,36 @@ function can_preserve_operation(
     old: integer32;
     new: integer32): boolean; options(val_param); internal;
 var
-  result: boolean;
   i: instr_ptr_t;
   last: opnd_ptr_t;
   opc: integer;
   x: opnd_ptr_t;
 begin
-  result := false;
-  if not o^.h.read then begin
-    can_preserve_operation := false;
+  can_preserve_operation := false;
+  if not o^.h.read then
     return;
-  end;
   i := utils_ins_$operands_instruction(o);
   if i^.h.sets_cc then begin
     last := addr(i^.opnds[i^.h.nopnds]);
-    if last^.lts^.f2.final or else (last^.link <> nil) then begin
-      can_preserve_operation := false;
+    if last^.lts^.f2.final or else (last^.link <> nil) then
       return;
-    end;
   end;
   opc := i^.opc;
   if instruction_attributes[opc].class in [class$load, class$store] then begin
-    if not is_base_operand(i, o) then begin
-      can_preserve_operation := false;
+    if not is_base_operand(i, o) then
       return;
-    end;
-    if rshft(i^.h.width & 16#C0, 6) <> 0 then begin
-      can_preserve_operation := false;
+    if rshft(i^.h.width & 16#C0, 6) <> 0 then
       return;
-    end;
     x := index_operand(i);
   end
   else if opc = ord(opc$add) then begin
-    if o^.h.num <> 2 then begin
-      can_preserve_operation := false;
+    if o^.h.num <> 2 then
       return;
-    end;
     x := addr(i^.opnds[1]);
   end
   else if opc = ord(opc$sub) then begin
-    if (o^.h.num <> 2) or else (i^.opnds[1].h.kind <> operand$immediate) then begin
-      can_preserve_operation := false;
+    if (o^.h.num <> 2) or else (i^.opnds[1].h.kind <> operand$immediate) then
       return;
-    end;
     if tm_utils_$can_encode_as_immediate_operand(
            i^.opnds[1].value - new + old, ord(opc$sub), 1) then begin
       can_preserve_operation := true;
@@ -1857,18 +1828,15 @@ begin
       end;
     x := addr(i^.opnds[1]);
   end
-  else begin
-    can_preserve_operation := false;
+  else
     return;
-  end;
   if x^.h.kind = operand$immediate then
     if opc = i^.opc then
-      result := tm_utils_$can_convert_to_immediate_operand(
+      can_preserve_operation := tm_utils_$can_convert_to_immediate_operand(
                     new + x^.value - old, i, x^.h.num)
     else
-      result := tm_utils_$can_encode_as_immediate_operand(
+      can_preserve_operation := tm_utils_$can_encode_as_immediate_operand(
                     new + x^.value - old, opc, x^.h.num);
-  can_preserve_operation := result;
 end;
 
 { preserve_operation - o's instruction made to keep its effect when o's
@@ -1991,7 +1959,6 @@ function tr_utils_$try_twiddling_disp(
     no_add: boolean;
     no_copy_elim: boolean): boolean;
 var
-  result: boolean;
   adjust: boolean;
   simple1: boolean;
   delta: integer32;
@@ -2008,27 +1975,21 @@ var
   last, prev: lts_ptr_t;
   mv: instr_ptr_t;
 begin
-  result := false;
+  tr_utils_$try_twiddling_disp := false;
   adjust := true;
   simple1 := false;
   if (instr^.opc = ord(opc$sub)) or else (instr^.opc = ord(opc$add)) then begin
-    if instr^.h.sets_cc or else (disp <> 0) then begin
-      tr_utils_$try_twiddling_disp := false;
+    if instr^.h.sets_cc or else (disp <> 0) then
       return;
-    end;
     base := addr(instr^.opnds[3]);
     if not (base^.h.kind in [operand$ip_reg..operand$well_behaved_memory])
-    then begin
-      tr_utils_$try_twiddling_disp := false;
+    then
       return;
-    end;
     if instr^.opnds[1].h.kind = operand$immediate then begin
       if instr^.opnds[2].h.kind
          in [operand$ip_reg..operand$well_behaved_memory] then
-        if instr^.opnds[2].lts^.lr = base^.lts^.lr then begin
-          tr_utils_$try_twiddling_disp := false;
+        if instr^.opnds[2].lts^.lr = base^.lts^.lr then
           return;
-        end;
       delta := instr^.opnds[1].value;
       if instr^.opc = ord(opc$sub) then
         delta := -delta;
@@ -2036,10 +1997,8 @@ begin
     else begin
       if (instr^.opc = ord(opc$sub))
          or else not (instr^.opnds[1].h.kind
-                 in [operand$ip_reg..operand$well_behaved_memory]) then begin
-        tr_utils_$try_twiddling_disp := false;
+                 in [operand$ip_reg..operand$well_behaved_memory]) then
         return;
-      end;
       src := instr^.opnds[1].lts;
       simple1 := (src^.lr^.id = 0) and (src^.lr^.ltss^.next = nil);
       count := instr^.opnds[1].h.count;
@@ -2050,21 +2009,15 @@ begin
   end
   else begin
     x := index_operand(instr);
-    if x = nil then begin
-      tr_utils_$try_twiddling_disp := false;
+    if x = nil then
       return;
-    end;
-    if x^.h.kind <> operand$immediate then begin
-      tr_utils_$try_twiddling_disp := false;
+    if x^.h.kind <> operand$immediate then
       return;
-    end;
     delta := disp - x^.value;
     base := base_operand(instr);
     if not (base^.h.kind in [operand$ip_reg..operand$well_behaved_memory])
-    then begin
-      tr_utils_$try_twiddling_disp := false;
+    then
       return;
-    end;
   end;
   lr := base^.lts^.lr;
   l := lr^.ltss;
@@ -2074,61 +2027,43 @@ begin
     if (r <> nil) and then ((opnd_bytes_ptr_t(r)^.rrp & 12) <> 0) then begin
       if adjust then begin
         if not adjustable_creation_point(r, delta, instr, true, no_add,
-                                         false) then begin
-          tr_utils_$try_twiddling_disp := false;
+                                         false) then
           return;
-        end;
       end
-      else if r <> addr(instr^.opnds[3]) then begin
-        tr_utils_$try_twiddling_disp := false;
+      else if r <> addr(instr^.opnds[3]) then
         return;
-      end;
       r := r^.link;
     end
-    else if not adjust then begin
-      tr_utils_$try_twiddling_disp := false;
+    else if not adjust then
       return;
-    end;
     while r <> nil do begin
       if adjust then begin
         if not is_well_understood_intend_input_to_modify(r) then
-          if not can_preserve_operation(r, 0, delta) then begin
-            tr_utils_$try_twiddling_disp := false;
+          if not can_preserve_operation(r, 0, delta) then
             return;
-          end;
       end
       else begin
         i := utils_ins_$operands_instruction(r);
         x := index_operand(i);
-        if x = nil then begin
-          tr_utils_$try_twiddling_disp := false;
+        if x = nil then
           return;
-        end;
-        if x^.h.kind <> operand$immediate then begin
-          tr_utils_$try_twiddling_disp := false;
+        if x^.h.kind <> operand$immediate then
           return;
-        end;
         if not tm_utils_$can_convert_to_ip_reg_operand(i^.opc, x^.h.num,
-                                                       count) then begin
-          tr_utils_$try_twiddling_disp := false;
+                                                       count) then
           return;
-        end;
         v := x^.value + delta;
         if (rshft(i^.h.width & 16#C0, 6) <> 0) or else (base_operand(i) <> r)
-           or else (v <> 0) or else (i^.bb <> instr^.bb) then begin
-          tr_utils_$try_twiddling_disp := false;
+           or else (v <> 0) or else (i^.bb <> instr^.bb) then
           return;
-        end;
         if not simple1 then begin
           last := utils_$find_last_lts_in_bb(src^.lr, i^.bb, prev);
           if last <> src then begin
             while last^.next <> src do
               last := last^.next;
             if tr_utils_$relative_instr_position(i,
-                 utils_ins_$operands_instruction(last^.refs)) < 0 then begin
-              tr_utils_$try_twiddling_disp := false;
+                 utils_ins_$operands_instruction(last^.refs)) < 0 then
               return;
-            end;
           end;
         end;
       end;
@@ -2269,55 +2204,40 @@ var
   mark: integer32;
   target: instr_ptr_t;
 begin
+  mem_ref_positioned_for_postincrement := false;
   result := false;
   base := base_operand(mem);
-  if rshft(mem^.h.width & 16#C0, 6) <> 0 then begin
-    mem_ref_positioned_for_postincrement := false;
+  if rshft(mem^.h.width & 16#C0, 6) <> 0 then
     return;
-  end;
-  if base = nil then begin
-    mem_ref_positioned_for_postincrement := false;
+  if base = nil then
     return;
-  end;
   if not (base^.h.kind in [operand$ip_reg..operand$well_behaved_memory])
-  then begin
-    mem_ref_positioned_for_postincrement := false;
+  then
     return;
-  end;
   x := index_operand(mem);
-  if x = nil then begin
-    mem_ref_positioned_for_postincrement := false;
+  if x = nil then
     return;
-  end;
-  if x^.h.kind <> operand$immediate then begin
-    mem_ref_positioned_for_postincrement := false;
+  if x^.h.kind <> operand$immediate then
     return;
-  end;
   sum := offset + x^.value;
   if try_pre then begin
     if not (tm_utils_$can_postmodify_base_register_by(disp, mem^.opc)
             and then (sum = 0)) then
       if not tm_utils_$can_premodify_base_register_by(disp, mem^.opc)
-         or else (disp <> sum) then begin
-        mem_ref_positioned_for_postincrement := false;
+         or else (disp <> sum) then
         return;
-      end;
   end
   else begin
-    if (sum <> 0) or else (add = nil) then begin
-      mem_ref_positioned_for_postincrement := false;
+    if (sum <> 0) or else (add = nil) then
       return;
-    end;
     if (add^.opnds[1].lts^.rrp * [rrp$modify, rrp$write]) <> [] then begin
       def := utils_ins_$operands_instruction(add^.opnds[1].lts^.refs);
       if tr_utils_$relative_instr_position(mem, def) > 0 then begin
         tr_rtn^.marks := tr_rtn^.marks + 1;
         mark := tr_rtn^.marks;
         tr_utils_$mark_dependents(mem, def, mark);
-        if mem^.l16 = def^.l16 then begin
-          mem_ref_positioned_for_postincrement := false;
+        if mem^.l16 = def^.l16 then
           return;
-        end;
         tr_utils_$separate_partitions(mem, def);
         tr_utils_$guarantee_operand_order(add^.opnds[1].lts);
       end;
@@ -2338,10 +2258,8 @@ begin
     if last = nil then
       ok := true
     else begin
-      if last^.h.intend_to_modify then begin
-        mem_ref_positioned_for_postincrement := false;
+      if last^.h.intend_to_modify then
         return;
-      end;
       tr_rtn^.marks := tr_rtn^.marks + 1;
       mark := tr_rtn^.marks;
       target := utils_ins_$operands_instruction(last);
@@ -2349,14 +2267,10 @@ begin
       r := base^.link;
       repeat
         if utils_ins_$operands_instruction(r)^.l16 = mark then begin
-          if not try_pre then begin
-            mem_ref_positioned_for_postincrement := false;
+          if not try_pre then
             return;
-          end;
-          if not can_preserve_operation(r, disp, offset) then begin
-            mem_ref_positioned_for_postincrement := false;
+          if not can_preserve_operation(r, disp, offset) then
             return;
-          end;
         end;
         if r = last then
           exit;
@@ -2375,10 +2289,8 @@ begin
       mark := tr_rtn^.marks;
       tr_utils_$mark_dependents(mem, add, mark);
       if utils_ins_$operands_instruction(add^.opnds[1].lts^.refs)^.l16
-         = mark then begin
-        mem_ref_positioned_for_postincrement := false;
+         = mark then
         return;
-      end;
     end;
   mem_ref_positioned_for_postincrement := ok;
 end;
@@ -2410,45 +2322,32 @@ var
   mark: integer32;
   i: instr_ptr_t;
 begin
+  mem_ref_positioned_for_preincrement := false;
   base := base_operand(mem);
-  if (rshft(mem^.h.width & 16#C0, 6) <> 0) or else (base = nil) then begin
-    mem_ref_positioned_for_preincrement := false;
+  if (rshft(mem^.h.width & 16#C0, 6) <> 0) or else (base = nil) then
     return;
-  end;
   if not (base^.h.kind in [operand$ip_reg..operand$well_behaved_memory])
-  then begin
-    mem_ref_positioned_for_preincrement := false;
+  then
     return;
-  end;
   written := (base^.lts^.rrp * [rrp$modify, rrp$write]) <> [];
   if written then
-    if base^.lts^.refs <> addr(add^.opnds[3]) then begin
-      mem_ref_positioned_for_preincrement := false;
+    if base^.lts^.refs <> addr(add^.opnds[3]) then
       return;
-    end;
   x := index_operand(mem);
-  if x = nil then begin
-    mem_ref_positioned_for_preincrement := false;
+  if x = nil then
     return;
-  end;
-  if x^.h.kind <> operand$immediate then begin
-    mem_ref_positioned_for_preincrement := false;
+  if x^.h.kind <> operand$immediate then
     return;
-  end;
   sum := offset + x^.value;
   if try_post then begin
     if not (tm_utils_$can_premodify_base_register_by(disp, mem^.opc)
             and then (sum = 0)) then
       if not tm_utils_$can_postmodify_base_register_by(disp, mem^.opc)
-         or else (-disp <> sum) then begin
-        mem_ref_positioned_for_preincrement := false;
+         or else (-disp <> sum) then
         return;
-      end;
   end
-  else if sum <> 0 then begin
-    mem_ref_positioned_for_preincrement := false;
+  else if sum <> 0 then
     return;
-  end;
   repeat
     tr_utils_$guarantee_operand_order(base^.lts);
     if written then
@@ -2466,19 +2365,15 @@ begin
     i := utils_ins_$operands_instruction(r);
     tr_utils_$mark_dependents(i, mem, mark);
     if i^.l16 = mem^.l16 then begin
-      if not try_post then begin
-        mem_ref_positioned_for_preincrement := false;
+      if not try_post then
         return;
-      end;
       if written then
         r := base^.lts^.refs^.link
       else
         r := base^.lts^.refs;
       while r <> base do begin
-        if not can_preserve_operation(r, -disp, offset) then begin
-          mem_ref_positioned_for_preincrement := false;
+        if not can_preserve_operation(r, -disp, offset) then
           return;
-        end;
         r := r^.link;
       end;
       mem_ref_positioned_for_preincrement := true;
@@ -3129,30 +3024,23 @@ var
   lrv: lr_ptr_t;
   serial: integer32;
 begin
+  try_autoincrement := false;
   if autoindex_within_bb(add, try_both, disp) then begin
     try_autoincrement := true;
     return;
   end;
-  if not try_both then begin
-    try_autoincrement := false;
+  if not try_both then
     return;
-  end;
   lts := add^.opnds[2].lts;
-  if lts^.lr^.id = 0 then begin
-    try_autoincrement := false;
+  if lts^.lr^.id = 0 then
     return;
-  end;
   if not lts^.f2.exposed then begin
     r := lts^.refs;
-    if not r^.h.modify then begin
-      try_autoincrement := false;
+    if not r^.h.modify then
       return;
-    end;
     i := utils_ins_$operands_instruction(r);
-    if i^.opc <> ord(opc$join_bp) then begin
-      try_autoincrement := false;
+    if i^.opc <> ord(opc$join_bp) then
       return;
-    end;
   end;
   tr_utils_$guarantee_operand_order(lts);
   r := lts^.refs;
@@ -3164,10 +3052,8 @@ begin
   if first <> op2 then begin
     r := first;
     repeat
-      if not can_preserve_operation(r, disp, 0) then begin
-        try_autoincrement := false;
+      if not can_preserve_operation(r, disp, 0) then
         return;
-      end;
       r := r^.link;
     until r = op2;
     l3 := add^.opnds[3].lts;
@@ -3210,19 +3096,13 @@ begin
   if not find_complex_driving_ltss(lts, lr, lr, lts^.bb,
                                    addr(validate_lts_for_auto),
                                    addr(ok_to_add_auto), serial, addr(lrv),
-                                   sols) then begin
-    try_autoincrement := false;
+                                   sols) then
     return;
-  end;
   print_solutions_for_debugging(lts, sols);
-  if not solutions_dont_interfere(sols, add^.bb, lr, serial, false) then begin
-    try_autoincrement := false;
+  if not solutions_dont_interfere(sols, add^.bb, lr, serial, false) then
     return;
-  end;
-  if not autoincrement_solutions_acceptable(sols, add, disp) then begin
-    try_autoincrement := false;
+  if not autoincrement_solutions_acceptable(sols, add, disp) then
     return;
-  end;
   apply_autoincrement_solutions(sols, lr, disp, add);
   l3 := add^.opnds[3].lts;
   if l3^.next <> lts then
@@ -3268,30 +3148,25 @@ var
   l: lts_ptr_t;
   r: opnd_ptr_t;
 begin
+  could_adjust_hammock_contents := false;
   any := false;
   b := bb;
   while b <> nil do begin
     l := utils_$find_final_lts(lr, b);
     if l <> nil then begin
-      if not l^.f2.exposed then begin
-        could_adjust_hammock_contents := false;
+      if not l^.f2.exposed then
         return;
-      end;
       any := true;
       r := l^.refs;
       while r <> nil do begin
-        if not can_preserve_operation(r, disp, 0) then begin
-          could_adjust_hammock_contents := false;
+        if not can_preserve_operation(r, disp, 0) then
           return;
-        end;
         r := r^.link;
       end;
     end;
     if b^.f.hammock_entry then
-      if not could_adjust_hammock_contents(b^.l102, lr, disp, any) then begin
-        could_adjust_hammock_contents := false;
+      if not could_adjust_hammock_contents(b^.l102, lr, disp, any) then
         return;
-      end;
     b := b^.l106;
   end;
   could_adjust_hammock_contents := true;
@@ -3540,34 +3415,25 @@ var
   any: boolean;
   ok: boolean;
 begin
+  move_add_to_hammock_head := false;
   bb := add^.bb;
-  if not bb^.f.hammock_exit then begin
-    move_add_to_hammock_head := false;
+  if not bb^.f.hammock_exit then
     return;
-  end;
   if not (add^.opnds[2].h.kind
-          in [operand$ip_reg..operand$well_behaved_memory]) then begin
-    move_add_to_hammock_head := false;
+          in [operand$ip_reg..operand$well_behaved_memory]) then
     return;
-  end;
   l := add^.opnds[2].lts;
-  if not l^.f2.exposed or else (l^.refs^.link <> nil) then begin
-    move_add_to_hammock_head := false;
+  if not l^.f2.exposed or else (l^.refs^.link <> nil) then
     return;
-  end;
   head := bb^.preds^.source;
   if not head^.f.hammock_entry then
     head := head^.l82;
-  if head^.f14.kind = 1 then begin
-    move_add_to_hammock_head := false;
+  if head^.f14.kind = 1 then
     return;
-  end;
   any := false;
   ok := could_adjust_hammock_contents(head^.l102, l^.lr, disp, any);
-  if not ok or else not (force or any) then begin
-    move_add_to_hammock_head := false;
+  if not ok or else not (force or any) then
     return;
-  end;
   adjust_hammock_contents(head^.l102, add^.opnds[3].lts, disp);
   move_add_to_new_bb(add, head, nil, true);
   move_add_to_hammock_head := true;
@@ -3596,45 +3462,32 @@ var
   neg: integer32;
   r, t, last, op2, o: opnd_ptr_t;
 begin
+  move_add_to_hammock_tail := false;
   bb := add^.bb;
-  if not bb^.f.hammock_entry then begin
-    move_add_to_hammock_tail := false;
+  if not bb^.f.hammock_entry then
     return;
-  end;
   if not (add^.opnds[3].h.kind
-          in [operand$ip_reg..operand$well_behaved_memory]) then begin
-    move_add_to_hammock_tail := false;
+          in [operand$ip_reg..operand$well_behaved_memory]) then
     return;
-  end;
   l := add^.opnds[3].lts;
-  if not l^.f2.final then begin
-    move_add_to_hammock_tail := false;
+  if not l^.f2.final then
     return;
-  end;
   target := bb^.l98^.target;
-  if target^.f14.kind = 2 then begin
-    move_add_to_hammock_tail := false;
+  if target^.f14.kind = 2 then
     return;
-  end;
   any := false;
   neg := -disp;
   ok := could_adjust_hammock_contents(bb^.l102, l^.lr, neg, any);
-  if not ok then begin
-    move_add_to_hammock_tail := false;
+  if not ok then
     return;
-  end;
   if not any then
-    if utils_$find_exposed_lts(l^.lr, target) = nil then begin
-      move_add_to_hammock_tail := false;
+    if utils_$find_exposed_lts(l^.lr, target) = nil then
       return;
-    end;
   r := add^.opnds[3].link;
   if r <> nil then begin
     repeat
-      if not can_preserve_operation(r, neg, 0) then begin
-        move_add_to_hammock_tail := false;
+      if not can_preserve_operation(r, neg, 0) then
         return;
-      end;
       r := r^.link;
     until r = nil;
     l2 := add^.opnds[2].lts;
@@ -3687,15 +3540,12 @@ var
   try_both: boolean;
   prev: instr_ptr_t;
 begin
+  tr_utils_$attempt_autoincrement := false;
   tr_rtn := rtn;
-  if add^.opnds[2].lts^.lr <> add^.opnds[3].lts^.lr then begin
-    tr_utils_$attempt_autoincrement := false;
+  if add^.opnds[2].lts^.lr <> add^.opnds[3].lts^.lr then
     return;
-  end;
-  if add^.h.sets_cc then begin
-    tr_utils_$attempt_autoincrement := false;
+  if add^.h.sets_cc then
     return;
-  end;
   if add^.opnds[1].h.kind = operand$immediate then begin
     if add^.opc = ord(opc$add) then
       disp := add^.opnds[1].value
@@ -3711,20 +3561,16 @@ begin
     tr_utils_$attempt_autoincrement := true;
     return;
   end;
-  if not try_both then begin
-    tr_utils_$attempt_autoincrement := false;
+  if not try_both then
     return;
-  end;
   prev := add^.prev;
   if move_add_to_hammock_head(add, disp, false) then begin
     if try_autoincrement(add, try_both, disp) then begin
       tr_utils_$attempt_autoincrement := true;
       return;
     end;
-    if not move_add_to_hammock_tail(add, disp, prev) then begin
-      tr_utils_$attempt_autoincrement := false;
+    if not move_add_to_hammock_tail(add, disp, prev) then
       return;
-    end;
   end;
   if move_add_to_hammock_tail(add, disp, nil) then begin
     if try_autoincrement(add, try_both, disp) then begin
@@ -3733,7 +3579,6 @@ begin
     end;
     discard(move_add_to_hammock_head(add, disp, true));
   end;
-  tr_utils_$attempt_autoincrement := false;
 end;
 
 { find_suitable_driving_lts_for_tst - the segment whose definition can

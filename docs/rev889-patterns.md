@@ -1584,3 +1584,14 @@ cc.m68k unless marked.
     0x1095DC, the `st' inside the first call's arguments;
     final_$fp_reg_is_killed 0x1096FE), not a chain of `if's with an arm
     each.
+214. **A result set before the tests.**  tr_utils's boolean functions
+    clear the result once at the top (`clrb D2' after the frame) and
+    each test that fails jumps to the one end (`moveb D2,D0'):
+    `f := false;' first, then a bare `return' (nine of them, among
+    them tr_utils_$try_twiddling_disp, cc.a88k 0x27E506).
+    opt_inline's call_status (cc.m68k 0x093276) sets each status ahead
+    of the tests it answers: 27, 43, 40, 35, 39, 40, 63.
+    find_complex_driving_ltss (0x27D9DC) and bv_$find_next_val
+    (0x225190) have the failing value at the end, behind a label.
+    Elsewhere `f := false; return' at each test stands: most of the 38
+    other functions tried so came out further from the image.
