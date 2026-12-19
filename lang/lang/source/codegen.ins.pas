@@ -103,10 +103,18 @@ type
     codegen_uads_declared). }
 %if not codegen_uads_declared %then
 %enable codegen_uads_declared;
+  { A register's number in an operand: 0..7 the data registers, 8..15
+    the address ones, 16..23 the floating ones, 31 none; and the other
+    small fields of a descriptor.  A subrange of a set's 32 members: the
+    original tests one in a set without a range check (`btst' alone;
+    cg_addr's 44 tests, cc.m68k 0x0EEFF4..0x0F304C).  The name and the
+    upper bound are ours. }
+  cg_regnum_t = 0..31;
+
   codegen_$uads_t = record
-    f1: integer;                        { +0 }
-    f2: integer;                        { +2 }
-    f3: integer;                        { +4 }
+    f1: cg_regnum_t;                    { +0 }
+    f2: cg_regnum_t;                    { +2 }
+    f3: cg_regnum_t;                    { +4 }
     f4: integer;                        { +6 }
     f5: integer;                        { +8 }
     f6: integer;                        { +10 }

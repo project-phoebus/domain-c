@@ -65,7 +65,7 @@ type
     considers). }
   asn_reg_ent_t = record
     obj: il_$node_ptr_t;                { +0 }
-    reg: integer;                       { +4 }
+    reg: cg_regnum_t;                   { +4 }
     size: integer;                      { +6 }
     flags: integer;                     { +8 }
     w10: integer;                       { +10 }
@@ -825,7 +825,7 @@ var
   size: integer;
   bits: integer;
   v: integer32;
-  reg: integer;
+  reg: cg_regnum_t;
 begin
   off := s.desc.w6;
   address(s.left, 0, opb);
@@ -965,7 +965,7 @@ label
 var
   areg: codegen_$uads_t;
   t: codegen_$uads_t;
-  r: integer;
+  r: cg_regnum_t;
   home: integer;
   found: integer;
   size: integer;

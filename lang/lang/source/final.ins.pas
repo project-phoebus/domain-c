@@ -84,7 +84,7 @@ function sameaddr(
   address, reg a word by value, a boolean in D0. }
 function involves(
     in a: codegen_$ads_t;
-    reg: integer): boolean; options(val_param); extern;
+    reg: cg_regnum_t): boolean; options(val_param); extern;
 
 { TESTCC - whether the condition codes cell c sets (of mask) are
   tested before they are set again.  0x10AFD2: a pointer and a word by

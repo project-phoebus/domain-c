@@ -305,7 +305,7 @@ var
   cls: integer;
   size: integer32;
   w: integer;
-  r: integer;
+  r: cg_regnum_t;
   arg: il_$node_ptr_t;
   v: il_$node_ptr_t;
   t: il_$node_ptr_t;

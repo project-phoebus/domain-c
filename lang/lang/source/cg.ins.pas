@@ -32,10 +32,11 @@ type
     codegen_uads_declared). }
 %if not codegen_uads_declared %then
 %enable codegen_uads_declared;
+  cg_regnum_t = 0..31;                  { codegen.ins.pas }
   codegen_$uads_t = record
-    f1: integer;                        { +0 }
-    f2: integer;                        { +2 }
-    f3: integer;                        { +4 }
+    f1: cg_regnum_t;                    { +0 }
+    f2: cg_regnum_t;                    { +2 }
+    f3: cg_regnum_t;                    { +4 }
     f4: integer;                        { +6 }
     f5: integer;                        { +8 }
     f6: integer;                        { +10 }
@@ -44,6 +45,13 @@ type
   end;
 %endif
 
+  { A register class (the rlen_ constants), or another of the numbers a
+    descriptor's words hold (a builtin's function): unsigned, as the
+    original widens it (`clr.l; move.w; cmp.l', cg_tree_$needs_lib_support
+    0x0FF1B0) and compares it with a parameter of the same type word by
+    word (assert_is_f_math_op 0x0FF01E).  The name is ours. }
+  cg_class_t = 0..65535;
+
   { A value's descriptor in an IL tree node (+20; kfold.pas's kf_desc_t,
     c_objtype's c_desc_t): its size, its register class (rlen: 1 byte,
     2 word, 4 long, 5 address, 6 single, 7 double, 8 and 12 the
@@ -51,9 +59,11 @@ type
     on it read), two other classes (fp_rlen) and flags. }
   cg_desc_t = record
     size: integer32;                    { +0 }
-    rlen: integer;                      { +4 }
-    w6: integer;                        { +6 }
-    w8: integer;                        { +8 }
+    rlen: cg_class_t;                   { +4 }
+    w6: cg_class_t;                     { +6 }
+    w8: integer;                        { +8: signed, a bit test's
+                                          condition can be negated
+                                          (cg_tree 0x100C3E) }
     flags: integer;                     { +10 }
     unused_12: integer32;               { +12 }
   end;
@@ -106,7 +116,7 @@ type
     obj: il_$node_ptr_t;                { +0: setresult's node }
     obj2: il_$node_ptr_t;               { +4 }
     w8: integer;                        { +8: obj2's stamp }
-    size: integer;                      { +10: its register class }
+    size: cg_class_t;                   { +10: its register class }
     w12: integer;                       { +12: obj's stamp }
     w14: integer;                       { +14: the state }
   end;
@@ -115,7 +125,7 @@ type
     the home of variable obj (a register variable of class size). }
   cg_cache_t = record
     obj: il_$node_ptr_t;                { +0 }
-    size: integer;                      { +4 }
+    size: cg_class_t;                   { +4 }
     load: boolean;                      { +6: load_live_registers loads
                                           obj into the register (and
                                           clears it) }
@@ -363,7 +373,7 @@ var
   pointer, 12 a word. }
 procedure setobjcache(
     n: il_$node_ptr_t;
-    r: integer); options(val_param); extern;
+    r: cg_regnum_t); options(val_param); extern;
 
 { GETOBJCACHE - the register node n is marked as cached in (setobjcache),
   when that register's cache entry holds n, else the first entry that
@@ -377,9 +387,9 @@ function getobjcache(
   register's class 5): nothing when the register cannot hold that
   class.  cg_addr 0x0EF2BC: 8 a word, 10 a pointer, 14 a word. }
 procedure setresult(
-    r: integer;
+    r: cg_regnum_t;
     n: il_$node_ptr_t;
-    size: integer); options(val_param); extern;
+    size: cg_class_t); options(val_param); extern;
 
 { CHECK_USE - whether a and b are the same object (190 and 189 nodes
   taken through +4 and +20).  cg_addr 0x0EF3BA: two pointers; D0. }
@@ -393,13 +403,13 @@ function check_use(
   larger of the two objects'; 1 for an empty register outside
   cg_addr_2b0.  cg_addr 0x0EF42A: a word; D0 (compared unsigned). }
 function weight(
-    r: integer): integer; options(val_param); extern;
+    r: cg_regnum_t): integer; options(val_param); extern;
 
 { ADDRESS_REG - register r's operand in a (mode 1, or 13 for a floating
   register), marked used.  cg_addr 0x0EF5B0: 8 a word, 10 the
   descriptor's address; 94 call sites. }
 procedure address_reg(
-    r: integer;
+    r: cg_regnum_t;
     out a: codegen_$uads_t); options(val_param); extern;
 
 { UNLOCK - operand a's registers (base and index) unlocked (cgerr 28
@@ -414,7 +424,7 @@ procedure unlock(
   (a longword), 12 a word; callers read D0. }
 function chk_assign(
     n: il_$node_ptr_t;
-    size: integer): integer; options(val_param); extern;
+    size: cg_class_t): cg_regnum_t; options(val_param); extern;
 
 { REGISTER_TICKLE - whether the current statement (past register
   lists) uses n so that it is worth keeping in a register: a 142 whose
@@ -432,7 +442,7 @@ function register_tickle(
   0x0EF9C2: 8 the node, 12 a word; callers read D0. }
 function peek(
     n: il_$node_ptr_t;
-    size: integer): integer; options(val_param); extern;
+    size: cg_class_t): cg_regnum_t; options(val_param); extern;
 
 { CG_ADDR_$OPERAND_IN_REG_ANY_RLEN - the registers holding node n's
   value live (of any class; with a reference's base variable's), a set
@@ -452,13 +462,13 @@ procedure load_live_registers; extern;
   pointer, 12 a word, 14 the descriptor's address. }
 procedure inquire(
     n: il_$node_ptr_t;
-    size: integer;
+    size: cg_class_t;
     out a: codegen_$uads_t); options(val_param); extern;
 
 { KILL_REGISTER - register r's contents forgotten (r up to 23).
   cg_addr 0x0F00B6: 8 a word; 93 call sites. }
 procedure kill_register(
-    r: integer); options(val_param); extern;
+    r: cg_regnum_t); options(val_param); extern;
 
 { INIT_TEMP - no temporaries free and no spare frame word.  cg_addr
   0x0F00F4: no parameters (cg_top's initialize). }
@@ -526,7 +536,7 @@ procedure release(
   pointer, 12 a word, 14 the descriptor's address. }
 procedure get_register(
     n: il_$node_ptr_t;
-    size: integer;
+    size: cg_class_t;
     out a: codegen_$uads_t); options(val_param); extern;
 
 { GET_TEMP_REGISTER - get_register for node n, or a scratch register
@@ -534,7 +544,7 @@ procedure get_register(
   a word, 14 the descriptor's address. }
 procedure get_temp_register(
     n: il_$node_ptr_t;
-    size: integer;
+    size: cg_class_t;
     out a: codegen_$uads_t); options(val_param); extern;
 
 { LOAD_OPERAND - node n's value of class size in a register, its
@@ -542,7 +552,7 @@ procedure get_temp_register(
   descriptor's address. }
 procedure load_operand(
     n: il_$node_ptr_t;
-    size: integer;
+    size: cg_class_t;
     out a: codegen_$uads_t); options(val_param); extern;
 
 { LOAD_ADDRESS - node n's address in an address register, its operand
@@ -557,7 +567,7 @@ procedure load_address(
   16 the descriptor's address. }
 procedure load_modifiable(
     in n: il_$node_ptr_t;
-    in size: integer;
+    in size: cg_class_t;
     out a: codegen_$uads_t); extern;
 
 { CHK_ADDR - the register (A4 down to D0) whose live temporary holds
@@ -572,7 +582,7 @@ function chk_addr(
   descriptor's address; 264 call sites. }
 procedure address(
     n: il_$node_ptr_t;
-    size: integer;
+    size: cg_class_t;
     out a: codegen_$uads_t); options(val_param); extern;
 
 { LOAD_RESULT, LOAD_FP_RESULT - one of tree n's operands (1..k, or
@@ -597,7 +607,7 @@ procedure load_fp_result(
   a word, 14 the descriptor's address; 62 call sites. }
 procedure anyconst(
     value: integer32;
-    size: integer;
+    size: cg_class_t;
     out a: codegen_$uads_t); options(val_param); extern;
 
 { MERGE_STATE - the register state at label lab merged with the
@@ -624,7 +634,7 @@ procedure cg_addr_$init_regs(
   checked against what is still valid.  cg_addr 0x0F2F6C: 8 a word,
   10 the record's address. }
 procedure edit_register(
-    r: integer;
+    r: cg_regnum_t;
     in out reg: cg_reg_t); options(val_param); extern;
 
 { ---- cg_assign ---- }
@@ -637,7 +647,7 @@ procedure edit_register(
   registers_consumed_by_agg_aop, agg_assign_proc). }
 function cg_asn_$inline_move_is_best(
     count: integer32;
-    size: integer): boolean; options(val_param); extern;
+    size: cg_class_t): boolean; options(val_param); extern;
 
 { CG_ASN_$BLOCK_MOVE - a loop moving count units of size from src to
   dst (r1 and r2 the loop's counter register and label, agg_loop_start's).
@@ -645,7 +655,7 @@ function cg_asn_$inline_move_is_best(
   addresses. }
 procedure cg_asn_$block_move(
     count: integer32;
-    size: integer;
+    size: cg_class_t;
     in out src: codegen_$uads_t;
     in out dst: codegen_$uads_t;
     in out r1: codegen_$uads_t;
@@ -655,7 +665,7 @@ procedure cg_asn_$block_move(
   first, as a value parameter is).  cg_assign 0x0F36F4: 8 a word, 10
   and 14 the descriptors' addresses. }
 procedure fault_free_assign(
-    size: integer;
+    size: cg_class_t;
     in out dst: codegen_$uads_t;
     in out src: codegen_$uads_t); options(val_param); extern;
 
@@ -705,7 +715,7 @@ procedure init_peb; extern;
   address, 12 a word; D0. }
 function fp_rlen(
     in d: cg_desc_t;
-    k: integer): integer; options(val_param); extern;
+    k: integer): cg_class_t; options(val_param); extern;
 
 { TEST_PEB_BUSY - code waiting while the PEB is busy.  cg_fp 0x0F8976:
   no parameters (cg_addr's get_temp and address). }
@@ -721,7 +731,7 @@ procedure purge_fp; extern;
   words, 12 a pointer; 34 call sites. }
 procedure stack_fp(
     op: integer;
-    size: integer;
+    size: cg_class_t;
     n: il_$node_ptr_t); options(val_param); extern;
 
 { FP_TEMP - node n's floating value (its temporary t) kept: the stack's
@@ -785,7 +795,7 @@ function genmask(
   12, 14, 16 words (count and how zero-extended, compared unsigned). }
 procedure shift(
     in out a: codegen_$uads_t;
-    size: integer;
+    size: cg_class_t;
     count: cg_count_t;
     how: cg_count_t); options(val_param); extern;
 
@@ -927,7 +937,7 @@ procedure emit_line_eop(
   descriptors' addresses, 20 a longword; 520 call sites. }
 procedure emit(
     op: integer;
-    size: integer;
+    size: cg_class_t;
     in dst: codegen_$uads_t;
     in src: codegen_$uads_t;
     x: integer32); options(val_param); extern;

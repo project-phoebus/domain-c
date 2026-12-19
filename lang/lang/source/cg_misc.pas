@@ -82,7 +82,7 @@ var
   line: prtsub_$line_t;
   region: integer32;
   lno: integer32;
-  r: integer;
+  r: cg_regnum_t;
   k: integer;
   name: array [1..16] of char;
 begin

@@ -112,6 +112,10 @@ module cg_tree;
 %include 'lang2/source/lt_utils/source/bug_check.ins.pas';
 
 type
+  { How div_proc extends a result (extend_div_proc_result's cases).
+    The name is ours. }
+  ct_div_ext_t = 0..5;
+
   { The fast math library's routine for a builtin function (+0): ok, its
     index in std_lib_rtns (the double's routine follows the single's). }
   tree_math_t = record
@@ -224,7 +228,7 @@ end;
 
 function assert_is_f_math_op(
     n: il_$node_ptr_t;
-    fn: integer): boolean; options(val_param); internal;
+    fn: cg_class_t): boolean; options(val_param); internal;
 begin
   if assert_is_a_tree(n) and (cg_tree_ptr_t(n)^.op = f_math_top) then
     assert_is_f_math_op := cg_tree_ptr_t(n)^.desc.w6 = fn
@@ -442,7 +446,7 @@ procedure cg_tree_$spill_fp_reg_contents_before_fpp(
 var
   v: codegen_$uads_t;
   m: codegen_$uads_t;
-  r: integer;
+  r: cg_regnum_t;
 begin
   r := chk_assign(n, size);
   if not (n^.kind in [blogical_ob..complex_ob,
@@ -542,7 +546,7 @@ var
   sz1: integer;
   t: cg_tree_ptr_t;
   two: boolean;
-  reg: integer;
+  reg: cg_regnum_t;
   home: integer;
 begin
   t := cg_tree_ptr_t(n);
@@ -1134,7 +1138,7 @@ var
   dv: tree_dbl_t;
   e: integer32;
   sz: integer;
-  r: integer;
+  r: cg_regnum_t;
   ea: integer;
   eb: integer;
   ec: integer;
@@ -2042,7 +2046,7 @@ var
     b58: boolean;
     b54: boolean;
     sz: integer;
-    r: integer;
+    r: cg_regnum_t;
     pop: integer;
     t: il_$node_ptr_t;
     m020: boolean;
@@ -2058,7 +2062,7 @@ var
 
     procedure extend_div_proc_result(
         n: cg_tree_ptr_t;
-        how: integer;
+        how: ct_div_ext_t;
         in out a: codegen_$uads_t); options(val_param);
     var
       c: codegen_$uads_t;
@@ -2980,7 +2984,7 @@ var
     p: il_$node_ptr_t;
     cse: il_$node_ptr_t;
     w: integer;
-    r: integer;
+    r: cg_regnum_t;
     ok: boolean;
   begin
     ok := false;
@@ -4482,7 +4486,7 @@ var
       in out first: boolean); options(val_param);
   var
     p: il_$node_ptr_t;
-    r: integer;
+    r: cg_regnum_t;
   begin
     p := cg_tree_ptr_t(t)^.opnd[i];
     if p = nil then
@@ -4553,7 +4557,7 @@ var
   p: il_$node_ptr_t;
   t: il_$node_ptr_t;
   m: il_$node_ptr_t;
-  r: integer;
+  r: cg_regnum_t;
   size: integer;
 
   { loadcse - register r loaded with n's value (of tree_walk's size) and
@@ -4562,7 +4566,7 @@ var
     0x108524, 0x90 bytes: tree_walk's frame from the dynamic link. }
 
   procedure loadcse(
-      r: integer;
+      r: cg_regnum_t;
       n: il_$node_ptr_t); options(val_param);
   var
     ra: codegen_$uads_t;

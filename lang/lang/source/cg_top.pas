@@ -109,7 +109,7 @@ type
     it holds it live across, 3 store it back, 5 forget it). }
   top_reg_ent_t = record
     obj: il_$node_ptr_t;                { +0 }
-    reg: integer;                       { +4: 31 ends the list }
+    reg: cg_regnum_t;                   { +4: 31 ends the list }
     size: integer;                      { +6 }
     flags: set of 0..15;                { +8 }
     unused_10: integer;                 { +10 }
@@ -304,7 +304,7 @@ procedure codegen;
 var
   nxt: il_$node_ptr_t;                  { -4 }
   size: integer;                        { -10 }
-  r: integer;                           { -12 }
+  r: cg_regnum_t;                       { -12 }
   movem_min: integer;                   { -14: the fewest registers
                                           saved with movem }
   k: integer;
@@ -632,7 +632,7 @@ var
     size: integer;                      { -62 }
     live: boolean;                      { -68 }
     i: integer;
-    reg: integer;
+    reg: cg_regnum_t;
     x: integer;
     obj: il_$node_ptr_t;
     keep: boolean;
@@ -1033,7 +1033,7 @@ var
     b: top_sect_ptr_t;
     c: codegen_$cell_ptr_t;
     last: codegen_$cell_ptr_t;
-    i: integer;
+    i: cg_regnum_t;
     n: integer;
     m: cg_count_t;
     mask: cg_count_t;
@@ -1292,7 +1292,7 @@ var
     frame: integer32;
     n: integer;
     m: integer;
-    i: integer;
+    i: cg_regnum_t;
   begin
     if at_backend_506 then begin
       if il_180^.xl[20] < il_180^.xl[28] then
@@ -1395,7 +1395,7 @@ var
     mask: cg_count_t;
     bit: cg_count_t;
     n: integer;
-    i: integer;
+    i: cg_regnum_t;
   begin
     if r.value <> nil then begin
       address_reg(0, d0a);

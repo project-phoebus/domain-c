@@ -175,7 +175,7 @@ end;
 
 procedure forceobjcache(
     n: il_$node_ptr_t;
-    r: integer); options(val_param);
+    r: cg_regnum_t); options(val_param);
 var
   m: il_$node_ptr_t;
 begin
@@ -260,7 +260,7 @@ end;
 
 function getobjcache;
 var
-  r: integer;
+  r: cg_regnum_t;
   i: integer;
 begin
   getobjcache := 31;
@@ -468,7 +468,7 @@ end;
 
 function dfree: boolean; internal;
 var
-  r: integer;
+  r: cg_regnum_t;
 begin
   dfree := true;
   for r := 0 to 7 do
@@ -548,8 +548,8 @@ end;
 
 function chk_assign;
 var
-  r: integer;
-  i: integer;
+  r: cg_regnum_t;
+  i: cg_regnum_t;
 begin
   if n = nil then
     chk_assign := 31
@@ -659,9 +659,9 @@ end;
 function peekdisp(
     base: il_$node_ptr_t;
     disp: integer32;
-    size: integer): integer; options(val_param); internal;
+    size: cg_class_t): cg_regnum_t; options(val_param); internal;
 var
-  r: integer;
+  r: cg_regnum_t;
   o: il_$node_ptr_t;
 begin
   peekdisp := 31;
@@ -705,7 +705,7 @@ end;
 
 function peek;
 var
-  r: integer;
+  r: cg_regnum_t;
   t: integer;
 begin
   peek := 31;
@@ -825,7 +825,7 @@ end;
 function cg_addr_$operand_in_reg_any_rlen;
 var
   s: integer32;
-  r: integer;
+  r: cg_regnum_t;
   b: il_$node_ptr_t;
 begin
   s := 0;
@@ -861,7 +861,7 @@ procedure load_live_registers;
 var
   a: codegen_$uads_t;
   ra: codegen_$uads_t;
-  r: integer;
+  r: cg_regnum_t;
 begin
   for r := 0 to 23 do
     with cg_addr_cache[r] do
@@ -910,7 +910,7 @@ var
   b: codegen_$uads_t;
   m: il_$node_ptr_t;
   o: il_$node_ptr_t;
-  r: integer;
+  r: cg_regnum_t;
   ph: add_node_$phase_t;
 begin
   case n^.kind of
@@ -1022,7 +1022,7 @@ var
   ad: alias_$desc_t;
   n: il_$node_ptr_t;
   owner: il_$node_ptr_t;
-  r: integer;
+  r: cg_regnum_t;
   ph: add_node_$phase_t;
 begin
   n := il_$node_ptr_t(a.x);
@@ -1286,7 +1286,7 @@ var
   dst: codegen_$uads_t;
   src: codegen_$uads_t;
   len: integer32;
-  r: integer;
+  r: cg_regnum_t;
   s: integer;
   k: integer;
 begin
@@ -1501,7 +1501,7 @@ label
   found;
 var
   w: integer;
-  r: integer;
+  r: cg_regnum_t;
   best: integer;
   bw: integer;
   start: integer;
@@ -1594,7 +1594,7 @@ end;
 procedure get_temp_register;
 var
   m: il_$node_ptr_t;
-  r: integer;
+  r: cg_regnum_t;
 begin
   m := n;
   if m^.kind = cse_parent_ob then
@@ -1677,7 +1677,7 @@ var
   t: codegen_$uads_t;
   m: il_$node_ptr_t;
   need: boolean;
-  r: integer;
+  r: cg_regnum_t;
   w: integer;
 begin
   need := false;
@@ -1785,7 +1785,7 @@ end;
 
 procedure load_indexreg(
     n: il_$node_ptr_t;
-    size: integer;
+    size: cg_class_t;
     in out a: codegen_$uads_t); options(val_param); internal;
 var
   t: codegen_$uads_t;
@@ -1811,7 +1811,7 @@ procedure load_dereference(
     out a: codegen_$uads_t); options(val_param); internal;
 var
   t: codegen_$uads_t;
-  r: integer;
+  r: cg_regnum_t;
 begin
   inquire(n, 5, a);
   if a.f1 = 1 then begin
@@ -1979,7 +1979,7 @@ end;
 
 function chk_addr;
 var
-  r: integer;
+  r: cg_regnum_t;
   found: boolean;
   o: il_$node_ptr_t;
 begin
@@ -2039,7 +2039,7 @@ label
 var
   b: codegen_$uads_t;
   t: codegen_$uads_t;
-  r: integer;
+  r: cg_regnum_t;
   m: il_$node_ptr_t;
   ph: add_node_$phase_t;
   d: integer32;
@@ -2346,7 +2346,7 @@ var
   lo: integer;
   hi: integer;
   i: integer;
-  r: integer;
+  r: cg_regnum_t;
   w: integer;
   sel: integer;
   rlen: integer;
@@ -2490,7 +2490,7 @@ procedure anyconst;
 var
   c: il_$node_ptr_t;
   mask: integer32;
-  r: integer;
+  r: cg_regnum_t;
 begin
   c := smcontk(integer_ob, value);
   inquire(c, size, a);
@@ -2531,7 +2531,7 @@ var
   lo: integer;
   hi: integer;
   i: integer;
-  r: integer;
+  r: cg_regnum_t;
   w: integer;
   c: integer;
   sel: integer;
@@ -2656,7 +2656,7 @@ end;
 procedure merge_state;
 var
   s: cg_state_ptr_t;
-  r: integer;
+  r: cg_regnum_t;
 
   { merge_register - register r's record of a label's state merged
     with the current one (reached: the label's state was reached; a
@@ -2671,7 +2671,7 @@ var
     bls' (the states unsigned). }
 
   procedure merge_register(
-      r: integer;
+      r: cg_regnum_t;
       in out reg: cg_reg_t;
       reached: boolean); options(val_param);
   begin
@@ -2791,7 +2791,7 @@ end;
 
 procedure cg_addr_$init_regs;
 var
-  r: integer;
+  r: cg_regnum_t;
 begin
   if not keep then begin
     cg_addr_next_dreg := 0;

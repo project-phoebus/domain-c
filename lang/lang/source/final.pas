@@ -187,6 +187,10 @@ module final;
 %include '/sys/ins/error.ins.pas';
 
 type
+  { How a cell uses a register (final_$reg_is_used): 1 its source, 2 its
+    destination, 3 both.  The name is ours. }
+  fn_usage_t = 0..3;
+
   { A routine's name (kind 159: its length at +8, its characters at
     +12) as assert_is_fp040_libname reads it: pas_$ctov of 61
     characters. }
@@ -1067,7 +1071,7 @@ end;
 
 function final_$reg_is_simple_deferred(
     in a: codegen_$ads_t;
-    reg: integer): boolean; options(val_param); internal;
+    reg: cg_regnum_t): boolean; options(val_param); internal;
 begin
   if a.f1 = 2 then
     final_$reg_is_simple_deferred := a.f2 = reg
@@ -1082,7 +1086,7 @@ end;
 
 function final_$reg_is_index(
     in a: codegen_$ads_t;
-    reg: integer): boolean; options(val_param); internal;
+    reg: cg_regnum_t): boolean; options(val_param); internal;
 begin
   if a.f1 in [4, 6, 14] then
     final_$reg_is_index := a.f3 = reg
@@ -1136,7 +1140,7 @@ end;
 
 function final_$reg_is_killed(
     c: codegen_$cell_ptr_t;
-    reg: integer): boolean; options(val_param); internal;
+    reg: cg_regnum_t): boolean; options(val_param); internal;
 var
   r: boolean;
   n: il_$node_ptr_t;
@@ -1173,7 +1177,7 @@ end;
 
 function final_$fp_reg_is_killed(
     c: codegen_$cell_ptr_t;
-    reg: integer): boolean; options(val_param); internal;
+    reg: cg_regnum_t): boolean; options(val_param); internal;
 var
   r: boolean;
   n: il_$node_ptr_t;
@@ -1206,9 +1210,9 @@ end;
 
 function final_$reg_is_used(
     c: codegen_$cell_ptr_t;
-    reg: integer): integer; options(val_param); internal;
+    reg: cg_regnum_t): fn_usage_t; options(val_param); internal;
 var
-  r: integer;
+  r: fn_usage_t;
 begin
   r := 0;
   if (c^.ads1.f1 in [1, 2, 4, 6, 8, 9, 14]) and (c^.ads1.f2 = reg) then
@@ -1233,9 +1237,9 @@ end;
 
 function final_$reg_implicitly_used_by_inst(
     c: codegen_$cell_ptr_t;
-    reg: integer): boolean; options(val_param); internal;
+    reg: cg_regnum_t): boolean; options(val_param); internal;
 var
-  u: integer;
+  u: fn_usage_t;
 begin
   u := final_$reg_is_used(c, reg);
   if (c <> nil) and not (c^.kind in [0, 24, 32..33]) and (u in [2, 3]) then
@@ -1260,7 +1264,7 @@ end;
 
 function final_$reg_is_dead_henceforth(
     c: codegen_$cell_ptr_t;
-    reg: integer): boolean; options(val_param); internal;
+    reg: cg_regnum_t): boolean; options(val_param); internal;
 var
   p: codegen_$cell_ptr_t;
   k: integer;
@@ -2694,7 +2698,7 @@ end;
 
 function reg_mod(
     c: codegen_$cell_ptr_t;
-    reg: integer): boolean; options(val_param); internal;
+    reg: cg_regnum_t): boolean; options(val_param); internal;
 var
   r: boolean;
 begin
@@ -4283,7 +4287,7 @@ var
   r: boolean;
   s1: char;
   s2: char;
-  reg: integer;
+  reg: cg_regnum_t;
   p: codegen_$cell_ptr_t;
   t: codegen_$cell_ptr_t;
   v: integer32;
@@ -4540,10 +4544,10 @@ label
 var
   r: boolean;
   ch: char;
-  reg: integer;
+  reg: cg_regnum_t;
   v: integer32;
   s: integer32;
-  u: integer;
+  u: fn_usage_t;
   p: codegen_$cell_ptr_t;
   t: codegen_$cell_ptr_t;
 begin
@@ -4693,10 +4697,10 @@ label
 var
   r: boolean;
   ch: char;
-  reg: integer;
+  reg: cg_regnum_t;
   v: integer32;
   s: integer32;
-  u: integer;
+  u: fn_usage_t;
   p: codegen_$cell_ptr_t;
   t: codegen_$cell_ptr_t;
 begin
@@ -5385,8 +5389,8 @@ var
   p: codegen_$cell_ptr_t;
   q: codegen_$cell_ptr_t;
   op: integer;
-  m: integer;
-  reg: integer;
+  m: cg_regnum_t;
+  reg: cg_regnum_t;
 
   { backtrack - from each bra (17) to label lab, final_$unlink_opts.
 
