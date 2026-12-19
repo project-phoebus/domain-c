@@ -314,7 +314,7 @@ function lib_dsc_name_cmp(
 var
   k: integer;
 begin
-  if len <> dsc^.xw[4] then begin
+  if len <> dsc^.lib_name_len then begin
     lib_dsc_name_cmp := false;
     return;
   end;
@@ -688,8 +688,8 @@ begin
       rlen := rlen_agg;
       rsize := 32;
     end;
-    n := opr^.xu[5] + ord(has_result);
-    if ord(opr^.xc[10 + 2 * opr^.xu[5]]) >= 128 then
+    n := opr^.lib_nparms + ord(has_result);
+    if opr^.lib_parm[opr^.lib_nparms].repeats then
       n := 20;
     preset := addr(preset_3);
     goto 100;
@@ -1029,12 +1029,12 @@ begin
       if (node^.kind = tree_node) and then (n - node^.xu[13] < k) then
         code := 8
       else begin
-        if opr^.xu[5] < k3 then begin
-          k3 := opr^.xu[5];
-          while ord(opr^.xc[8 + 2 * k3]) >= 128 do
+        if opr^.lib_nparms < k3 then begin
+          k3 := opr^.lib_nparms;
+          while opr^.lib_parm[k3 - 1].repeats do
             k3 := k3 - 1;
         end;
-        code := ord(opr^.xc[11 + 2 * k3]) & 15;
+        code := opr^.lib_parm[k3].class;
       end;
       fill_arg_desc_using_ptt(d^, code, node);
       offs := offs + 4;

@@ -87,7 +87,7 @@ var
                                           call (isc_to_lir) }
   isc_user_routines_1cc: extern lir_request_tab_t; { +0x1CC: by statement
                                           depth, the statement's head }
-  isc_user_routines_30c: extern integer32; { +0x30C: the statements'
+  isc_user_routines_30c: extern [long] 0..16; { +0x30C: the statements'
                                           depth (isc_to_lir indexes by
                                           its low word, +0x30E) }
   isc_user_routines_310: extern integer32; { +0x310: cleared with it for

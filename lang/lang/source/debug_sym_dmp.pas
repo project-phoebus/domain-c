@@ -183,7 +183,7 @@ type
   dsd_$relocs_p_t = ^dsd_$relocs_t;
   dsd_$relocs_t = record
     next: dsd_$relocs_p_t;              { +0 }
-    count: integer32;                   { +4 }
+    count: [long] 0..32;                { +4 }
     e: array [1..32] of il_$node_ptr_t; { +8 }
   end;
 

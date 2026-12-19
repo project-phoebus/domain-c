@@ -1687,7 +1687,7 @@ var
   col: integer32;
   pool: pool_ref_ptr_t;
   memop: boolean;
-  next_opc: integer;
+  next_opc: opc$w_t;
   sn: sym_node_ptr_t;
 begin
   opc := cell^.h.opc;

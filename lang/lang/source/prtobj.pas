@@ -378,7 +378,7 @@ begin
       prtint(line^, n^.xu[24], 4, true);
     end;
     lib_dsc: begin
-      prtcats(line^, n^.xc[12 + 2 * n^.xw[5]], n^.xw[4]);
+      prtcats(line^, n^.xc[12 + 2 * n^.lib_nparms], n^.lib_name_len);
       add_kind_if_full('(lib_dsc)');
     end;
     at_lib_dsc: begin

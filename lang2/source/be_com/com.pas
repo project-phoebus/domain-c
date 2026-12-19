@@ -138,7 +138,7 @@ type
   com_lrs_ptr_t = ^com_lrs_t;
   com_lrs_t = record
     next: com_lrs_ptr_t;                { +0 }
-    count: integer32;                   { +4 }
+    count: [long] 0..126;               { +4 }
     lrs: array [1..126] of lr_ptr_t;    { +8 }
   end;
 

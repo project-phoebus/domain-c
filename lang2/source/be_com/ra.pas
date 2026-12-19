@@ -137,6 +137,9 @@ const
   ra_pair = 3;
 
 type
+  { A register file: indexes ra_ap_heaps as a word. }
+  ra_which_t = 0..2;
+
   { A single real and its bits (the gate's gap 7 rewrites store the
     bits). }
   ra_real_t = record
@@ -1798,7 +1801,7 @@ function ra_$enter_a_p(
     a: ra_lr_ptr_t;
     b: ra_lr_ptr_t;
     depth: integer32;
-    which: integer): ra_ap_ptr_t; options(val_param); internal;
+    which: ra_which_t): ra_ap_ptr_t; options(val_param); internal;
 var
   t: ra_lr_ptr_t;
   r, pa, pb: ra_ap_ptr_t;

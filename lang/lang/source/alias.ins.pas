@@ -128,8 +128,8 @@ function alias_$unrelated_or_exact(
   classes.  0x074D50 (cc.a88k 0x076730): two words by value; no caller
   in either binary. }
 function alias_$classes_may_be_related(
-    c1: integer;
-    c2: integer): integer; options(val_param); extern;
+    c1: alias_$class_t;
+    c2: alias_$class_t): integer; options(val_param); extern;
 
 { ALIAS_$REF_MAY_GENERATE_EXCEPTION - a reference through d may fault.
   0x074E34 (cc.a88k 0x076814); no caller in either binary. }

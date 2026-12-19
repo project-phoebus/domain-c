@@ -428,9 +428,9 @@ function opt_str_$product_of(
     op: il_$top_t;
     a: il_$node_ptr_t;
     b: il_$node_ptr_t;
-    rlen: integer;
-    rlen_a: integer;
-    rlen_b: integer;
+    rlen: g_opt_rlen_t;
+    rlen_a: g_opt_rlen_t;
+    rlen_b: g_opt_rlen_t;
     sgn: boolean;
     reuse: g_opt_tree_ptr_t): il_$node_ptr_t;
 var
@@ -447,8 +447,8 @@ var
 
   function identity_mul(
       t: il_$node_ptr_t;
-      to_rlen: integer;
-      from_rlen: integer;
+      to_rlen: g_opt_rlen_t;
+      from_rlen: g_opt_rlen_t;
       sgn: boolean): il_$node_ptr_t; options(val_param);
   var
     d: add_node_$desc_t;

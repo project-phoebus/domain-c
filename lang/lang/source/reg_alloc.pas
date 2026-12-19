@@ -558,7 +558,7 @@ end;
 
 function test_stmt;
 var
-  p: integer;
+  p: 0..65535;
 begin
   p := k - opt_region - opt_region + 2;
   test_stmt := (p & 31) in r^.live^[rshft(p, 5)];

@@ -23,6 +23,9 @@
   bits still by position, docs/questions.md 133). }
 
 type
+  { A register class as a parameter: indexes class_size as a word. }
+  g_opt_rlen_t = 0..255;
+
   { Block, node and variable numbers: words, zero-extended where read
     (`clr.l; move.w'), compared unsigned. }
   g_opt_num_t = 0..65535;
@@ -766,9 +769,9 @@ function opt_str_$product_of(
     op: il_$top_t;
     a: il_$node_ptr_t;
     b: il_$node_ptr_t;
-    rlen: integer;
-    rlen_a: integer;
-    rlen_b: integer;
+    rlen: g_opt_rlen_t;
+    rlen_a: g_opt_rlen_t;
+    rlen_b: g_opt_rlen_t;
     sgn: boolean;
     reuse: g_opt_tree_ptr_t): il_$node_ptr_t; options(val_param); extern;
 

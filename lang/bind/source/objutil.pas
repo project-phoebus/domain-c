@@ -328,7 +328,7 @@ var
   offset: integer32;
   status: status_$t;
   hdr: coff_$filehdr_ptr_t;
-  target: integer;
+  target: 0..255;
   nsyms: integer32;
   symptr: integer32;
   nscns: integer32;

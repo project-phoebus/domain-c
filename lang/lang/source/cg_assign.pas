@@ -971,7 +971,7 @@ var
   areg: codegen_$uads_t;
   t: codegen_$uads_t;
   r: cg_regnum_t;
-  home: integer;
+  home: cg_regnum_t;
   found: 0..31;
   size: integer;
   sz: integer;

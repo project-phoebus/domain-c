@@ -3717,7 +3717,7 @@ begin
   lir_41a8 := 0;
   if target_properties.p_14[1] >= 0 then begin
     lir_41a8 := integer32(mrh_$alloc_fixed(lir_3c00));
-    lr := lir_4090[target_properties.p_14[1] & 16#FFFF];
+    lr := lir_4090[target_properties.p_14[1]];
     lts_ptr_t(lir_41a8)^.rrp := [rrp$safe_base_address, rrp$ip_reg];
     lr^.rrp := lr^.rrp + [rrp$safe_base_address, rrp$ip_reg];
     lts_ptr_t(lir_41a8)^.lr := lr;
@@ -3726,7 +3726,7 @@ begin
   isc_user_routines_320 := nil;
   lir_4200 := 0;
   if target_properties.p_14[0] >= 0 then begin
-    isc_user_routines_320 := lir_3e60[target_properties.p_14[0] & 16#FFFF];
+    isc_user_routines_320 := lir_3e60[target_properties.p_14[0]];
     isc_user_routines_31c := isc_user_routines_320;
     lir_4200 := integer32(mrh_$alloc_fixed(lir_3c00));
     lts_ptr_t(lir_4200)^.lr := lir_4090[31];

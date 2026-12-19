@@ -189,7 +189,7 @@ var
   ko_reach_walk: integer32;             { +68: the walk an edge was last
                                           followed in }
   ko_level: integer32;                  { +72: the debug level }
-  ko_queue: integer32;                  { +76: the lowest kind queued }
+  ko_queue: [long] 0..5;                { +76: the lowest kind queued }
   ko_reach_tail: integer32;             { +80 }
   ko_q84: integer32;                    { +84 (cleared only) }
   ko_mark_tail: integer32;              { +88: the blocks with marked

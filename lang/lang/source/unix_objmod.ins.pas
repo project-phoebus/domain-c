@@ -182,8 +182,8 @@ var
                                            for direct data output (outbin) }
   uobj_direct_left: extern integer32;    { +0x5D48: what is left of the
                                            section (outbin) }
-  uobj_local_name_count: extern unix_objmod_$count_t;   { +0x5D54 }
-  uobj_global_name_count: extern unix_objmod_$count_t;  { +0x5D58 }
+  uobj_local_name_count: extern [long] 0..256;  { +0x5D54 }
+  uobj_global_name_count: extern [long] 0..256; { +0x5D58 }
   uobj_symptr: extern integer32;         { +0x5D60: the symbol table's
                                            offset (coff_syms) }
   uobj_nlnnos: extern unix_objmod_$count_t;  { +0x5D64: line numbers

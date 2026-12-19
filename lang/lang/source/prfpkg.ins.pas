@@ -21,19 +21,23 @@ var
 { PERFINIT - clear the statistics.  0x0968D4. }
 procedure perfinit; extern;
 
+type
+  { A timed phase's number; 43 is none. }
+  prfpkg_$phase_t = 0..43;
+
 { PERFSTART - start timing phase.  0x096960: a word by value. }
 procedure perfstart(
-    phase: integer); options(val_param); extern;
+    phase: prfpkg_$phase_t); options(val_param); extern;
 
 { PERFSTOP - stop timing phase and add its times and counts.  0x0969FA:
   a word by value. }
 procedure perfstop(
-    phase: integer); options(val_param); extern;
+    phase: prfpkg_$phase_t); options(val_param); extern;
 
 { PRFPKG_$ACTIVATE_PHASE - stop the active phase, if any, and start
   phase.  0x096B00: a word by value (35 call sites). }
 procedure prfpkg_$activate_phase(
-    phase: integer); options(val_param); extern;
+    phase: prfpkg_$phase_t); options(val_param); extern;
 
 { PRFPKG_$STOP_ACTIVE_PHASE - stop the active phase, if any.
   0x096B32. }

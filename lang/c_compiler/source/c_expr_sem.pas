@@ -1154,7 +1154,7 @@ var
   cands: array [0..16] of cand_t;       { -208 }
   sum: integer32;                       { -212 }
   depth: integer;                       { -228 }
-  count: integer;                       { -232 }
+  count: 0..16;                         { -232 }
   res: c_field_ptr_t;
   m: c_field_ptr_t;
   s: c_type_ptr_t;
@@ -2217,7 +2217,7 @@ var
   nm2: c_name_t;                        { -32 }
   sz: integer32;                        { -24 }
   szc: integer;                         { -20 }
-  k: integer;
+  k: cexs_index_t;
 
 { de_ref - entry k, a pointer, becomes what it points to (add_pn with
   the pointer's alignment, its qualifiers 19 and 0); else diagnostic
@@ -2229,7 +2229,7 @@ var
   - the names. }
 
 procedure de_ref(
-    k: integer); options(val_param);
+    k: cexs_index_t); options(val_param);
 begin
   with cexs_stack[k] do
     if typ.base^.kind = ptr_type then begin
@@ -2365,7 +2365,7 @@ end;
   - the names; what flag 22 is for (c_expr_syn sets it too). }
 
 procedure check_for_out_of_bounds(
-    k: integer;
+    k: cexs_index_t;
     v: integer32;
     size: integer32); options(val_param);
 var

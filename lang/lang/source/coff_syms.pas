@@ -294,24 +294,24 @@ var
       fortran_symbol:
         p^.xw[33] := find_extern(true, p);
       lib_dsc: begin
-        id := idntk(id_ob, p^.xc[12 + 2 * p^.xw[5]], p^.xw[4]);
-        uobj_global_name_count.l := uobj_global_name_count.l + 1;
-        if uobj_global_name_count.l > 256 then
+        id := idntk(id_ob, p^.xc[12 + 2 * p^.lib_nparms], p^.lib_name_len);
+        uobj_global_name_count := uobj_global_name_count + 1;
+        if uobj_global_name_count > 256 then
           cgerr_no_source(24, integer32(strtk('LIB_DSC_TBL OVERFLOW', 20)));
-        uobj_global_names[uobj_global_name_count.low].name := p;
-        uobj_global_names[uobj_global_name_count.low].symndx :=
+        uobj_global_names[uobj_global_name_count].name := p;
+        uobj_global_names[uobj_global_name_count].symndx :=
           find_extern(true, id);
-        uobj_global_names[uobj_global_name_count.low].ident := id;
+        uobj_global_names[uobj_global_name_count].ident := id;
       end;
       at_lib_dsc: begin
         id := idntk(id_ob, p^.xc[50], ord(p^.xc[49]));
-        uobj_local_name_count.l := uobj_local_name_count.l + 1;
-        if uobj_local_name_count.l > 256 then
+        uobj_local_name_count := uobj_local_name_count + 1;
+        if uobj_local_name_count > 256 then
           cgerr_no_source(24, integer32(strtk('AT_LIB_DSC_TBL OVERFLOW', 23)));
-        uobj_local_names[uobj_local_name_count.low].name := p;
-        uobj_local_names[uobj_local_name_count.low].symndx :=
+        uobj_local_names[uobj_local_name_count].name := p;
+        uobj_local_names[uobj_local_name_count].symndx :=
           find_extern(true, id);
-        uobj_local_names[uobj_local_name_count.low].ident := id;
+        uobj_local_names[uobj_local_name_count].ident := id;
       end;
       common_block_name:
         p^.xw[16] := find_extern(true, p^.xp[1]);
@@ -776,18 +776,18 @@ var
         common_block_name:
           r := find_extern(false, p^.xp[1]);
         lib_dsc: begin
-          uobj_global_name_count.l := uobj_global_name_count.l + 1;
-          if uobj_global_name_count.l > 256 then
+          uobj_global_name_count := uobj_global_name_count + 1;
+          if uobj_global_name_count > 256 then
             cgerr_no_source(24, integer32(strtk('LIB_DSC_TBL OVERFLOW', 20)));
           r := find_extern(false,
-                           uobj_global_names[uobj_global_name_count.low].ident);
+                           uobj_global_names[uobj_global_name_count].ident);
         end;
         at_lib_dsc: begin
-          uobj_local_name_count.l := uobj_local_name_count.l + 1;
-          if uobj_local_name_count.l > 256 then
+          uobj_local_name_count := uobj_local_name_count + 1;
+          if uobj_local_name_count > 256 then
             cgerr_no_source(24, integer32(strtk('AT_LIB_DSC_TBL OVERFLOW', 23)));
           r := find_extern(false,
-                           uobj_local_names[uobj_local_name_count.low].ident);
+                           uobj_local_names[uobj_local_name_count].ident);
         end;
       end;
       if r = 0 then
@@ -856,12 +856,12 @@ var
           put_name(p^.xp[74]);
       lib_dsc: begin
         if not cargs_$options.u then begin
-          id := idntk(id_ob, p^.xc[12 + 2 * p^.xw[5]], p^.xw[4]);
+          id := idntk(id_ob, p^.xc[12 + 2 * p^.lib_nparms], p^.lib_name_len);
           map_name(id^.idnt_name, id^.idnt_len);
           put_name(id);
         end
         else
-          put_name(idntk(id_ob, p^.xc[12 + 2 * p^.xw[5]], p^.xw[4]));
+          put_name(idntk(id_ob, p^.xc[12 + 2 * p^.lib_nparms], p^.lib_name_len));
         map^.n_scnum := 0;
       end;
       at_lib_dsc: begin
@@ -1085,8 +1085,8 @@ var
 
 begin
   add_underscore := false;
-  uobj_global_name_count.l := 0;
-  uobj_local_name_count.l := 0;
+  uobj_global_name_count := 0;
+  uobj_local_name_count := 0;
   size := 18;
   if odd(size) then
     size := size + 1;

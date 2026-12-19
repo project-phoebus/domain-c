@@ -1093,7 +1093,7 @@ end;
 procedure fill_in_token_id_map; internal;
 var
   id: integer;
-  c: integer;
+  c: 0..16;
   t: mmt_token_ptr_t;
 
   { enter_token - t numbered next.  0x2535C8, 0x24 bytes, no frame. }

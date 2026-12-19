@@ -57,6 +57,10 @@ module reg_action;
 %include 'lang/common/source/mem.ins.pas';
 
 type
+  { An argument's number in mechanism, negative for a result: indexes as
+    a word (`add.w D1,D1; move.w (76,A2,D1.w)', cc.m68k 0x0C29B6) though
+    its absolute value is taken.  The bounds are ours. }
+  reg_arg_num_t = -255..255;
   { A routine block (107, 108, 167) from +392: the parameters'
     passing classes, by number (mechanism). }
   ra_rtn_t = record
@@ -330,7 +334,7 @@ end;
 
 function mechanism(
     t: il_$node_ptr_t;
-    k: integer;
+    k: reg_arg_num_t;
     c: il_$node_ptr_t): integer; options(val_param); internal;
 var
   m: integer;
@@ -347,7 +351,7 @@ begin
       t := t^.xp[7];
     end
     else if t^.kind = lib_dsc then begin
-      m := ord(t^.xc[9 + 2 * k]) & 15;
+      m := t^.lib_parm[k - 1].class;
       exit;
     end
     else if t^.kind = fortran_symbol then

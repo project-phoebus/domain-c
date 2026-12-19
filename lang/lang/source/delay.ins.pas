@@ -14,6 +14,9 @@
   Not known from the original: the parameter names. }
 
 type
+  { A register class as a parameter: indexes class_size as a word. }
+  dl_rlen_t = 0..255;
+
   { How a division's dividend is prepared: 0..8 in div_strategies.  Its
     callers test it in a set with no range check, so the type lies
     within a set's word; the name and the upper bound are ours. }
@@ -82,7 +85,7 @@ function delay_$tailor_operands_to_hardware(
   sites (delay, opt_vector, ...); result in A0. }
 function delay_$splice(
     n: il_$node_ptr_t;
-    size: integer;
+    size: dl_rlen_t;
     sgn: boolean;
     srcsize: integer;
     force: boolean): il_$node_ptr_t; options(val_param); extern;

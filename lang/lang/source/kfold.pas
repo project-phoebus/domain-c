@@ -79,6 +79,9 @@ module kfold;
 %include 'lang2/source/lt_utils/source/bug_check.ins.pas';
 
 type
+  { A length in bytes, or a class of one: indexes masks as a word. }
+  kf_len_t = 0..255;
+
   { A value's descriptor (an IL tree node's +20). }
   kf_desc_t = record
     size: integer32;                    { +0 }
@@ -227,7 +230,7 @@ end;
 
 function dfetch(
     v: integer32;
-    len: integer;
+    len: kf_len_t;
     sgn: boolean): integer32; options(val_param);
 var
   s: integer;

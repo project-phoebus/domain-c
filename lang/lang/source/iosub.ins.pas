@@ -15,6 +15,9 @@
 }
 
 type
+  { A stream's number: source 0, listing 1, library 3. }
+  iosub_$stream_t = 0..3;
+
   { A printed line, as PRTSUB builds it (prtsub_$line_t's layout). }
   iosub_$line_t = varying [256] of char;
 
@@ -118,14 +121,14 @@ procedure io_term_force; extern;
   file not open, are ignored).  0x0B5BDA: a word, a pointer and a word,
   by value (c_error's errorlst, put_es_line). }
 procedure write_ln(
-    stream: integer;
+    stream: iosub_$stream_t;
     buf: univ_ptr;
     len: integer); options(val_param); extern;
 
 { IOSUB_$WRITE - as write_ln, without the newline.  0x0B5C9A: no
   caller in either binary. }
 procedure iosub_$write(
-    stream: integer;
+    stream: iosub_$stream_t;
     buf: univ_ptr;
     len: integer); options(val_param); extern;
 
@@ -134,7 +137,7 @@ procedure iosub_$write(
   (or after an error).  0x0B5D4A: stream a word by value, buf by
   address, maxlen a word by value, len by address (ppio_$get_line). }
 function read_ln(
-    stream: integer;
+    stream: iosub_$stream_t;
     out buf: univ iosub_$name_t;
     maxlen: integer;
     out len: integer): boolean; options(val_param); extern;
@@ -144,10 +147,10 @@ function read_ln(
   or not open).  0x0B5DD6, 0x0B5E4A: a word by value (c_main,
   preprocess, run_backend, unix_obj_gen). }
 procedure io_mark(
-    stream: integer); options(val_param); extern;
+    stream: iosub_$stream_t); options(val_param); extern;
 
 procedure io_release(
-    stream: integer); options(val_param); extern;
+    stream: iosub_$stream_t); options(val_param); extern;
 
 { TYPELN - s to error output, unless error_listing_0c is set.
   0x0B5EBA. }

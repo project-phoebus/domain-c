@@ -181,6 +181,9 @@ procedure kfold_$general(
     addrs: boolean); options(val_param); extern;
 
 type
+  { A type specifier's number. }
+  c_specno_t = 0..12;
+
   { The type specifiers met in a declaration (type_specifier's numbers:
     0 char, 1 int, 2 float, 3 double, 4 short, 5 long, 6 signed, 7
     unsigned, 8 void, 9 struct or union, 10 enum, 11 a typedef name; 12
@@ -1244,8 +1247,8 @@ var
   t: c_specs_t;
   specs: c_specs_t;
   none: boolean;
-  u: integer;
-  k: 0..12;
+  u: 0..1;
+  k: c_specno_t;
 
   { type_specifier - type specifiers to specs and d: the basic type
     names (check_add_spec), a structure or union (struct_union_type), an
@@ -1281,7 +1284,7 @@ var
       - the names. }
 
     procedure check_add_spec(
-        k: integer;
+        k: c_specno_t;
         var specs: c_specs_t); options(val_param);
     begin
       if (specs = []) or else (specs - legal_specs[k] = []) then

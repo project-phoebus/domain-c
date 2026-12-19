@@ -173,6 +173,9 @@ var
 %include 'lang2/source/be_com/utils.ins.pas';
 
 type
+  { A register class: indexes the tables by class as a word. }
+  iv_rclass_t = 1..2;
+
   iv_cost_t = array [1..2] of integer;
 
   { iv's view of a block (a field batch A has not named; backend.ins.pas
@@ -4579,7 +4582,7 @@ end;
 
 procedure ixt_$create_increment_instruction(
     e: iv_expr_ptr_t;
-    rclass: integer;
+    rclass: iv_rclass_t;
     src: lts_ptr_t;
     src_rrp: integer;
     dst: lts_ptr_t;
@@ -4902,7 +4905,7 @@ label
   8;
 var
   v, pv, nv: iv_var_ptr_t;
-  kind: integer;
+  kind: 0..2;
   lr: lr_ptr_t;
   l, q, last, nl, y, c, a1, a0: iv_lts_ptr_t;
   s, ls, t, f: lts_ptr_t;

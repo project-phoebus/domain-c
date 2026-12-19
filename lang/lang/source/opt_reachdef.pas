@@ -103,6 +103,9 @@ procedure kfold(
     var t: il_$node_ptr_t); extern;
 
 type
+  { A variable's number: indexes the tables by variable as a word. }
+  rd_varno_t = 0..255;
+
   { The dump's line: a length word and 256 characters, 258 bytes (the
     image's tables begin 260 bytes on, at +260; a varying [256] of char
     takes 262, language reference 3.11.4.1).  Passed to PRTSUB's
@@ -531,7 +534,7 @@ end;
 procedure initrd;
 var
   size: integer32;
-  v: g_opt_varnum_t;
+  v: integer;
 
   { alloc_rdset - a table of opt_nblocks rd sets of rd_words longwords
     (rd_words set from opt_max_stmts + opt_max_vars).
@@ -699,11 +702,10 @@ begin
         otherwise
       end;
     lib_dsc: begin
-      if k > r^.xw[5] then
-        i := r^.xw[5]
+      if k > r^.lib_nparms then
+        c := r^.lib_parm[r^.lib_nparms].class
       else
-        i := k;
-      c := ord(r^.xc[11 + 2 * i]) & 15;
+        c := r^.lib_parm[k].class;
       if c < 10 then
         c := 2
       else if c = 10 then
@@ -1104,7 +1106,7 @@ var
     link (`move.l (A6),D4'). }
 
   procedure propagate(
-      v: integer); options(val_param);
+      v: rd_varno_t); options(val_param);
   var
     bn: integer;
     c: rd_def_ptr_t;

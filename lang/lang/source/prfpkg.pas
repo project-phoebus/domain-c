@@ -213,7 +213,7 @@ var
   start_mrh_bytes: integer32;           { +0x8E4 }
   start_elapsed: time_$clock_t;         { +0x8E8 }
   start_cpu: time_$clock_t;             { +0x8F0 }
-  active: integer;                      { +0x900 }
+  active: prfpkg_$phase_t;              { +0x900 }
   phase_names: array [0..43] of prf_name_t := [   { +0x908 }
     'Syntax', 'Semantic Analysis', 'IL Decoding', 'IL Unit Analysis',
     'IL Translation', 'In-Line Expansion', 'High-Level Optimizer',

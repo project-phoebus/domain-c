@@ -23,6 +23,9 @@
   Not known from the original: the type's name. }
 
 type
+  { A parameter's class (above 6 an address). }
+  il_$parm_class_t = 0..255;
+
   il_$kind_t = (
     end_ob,                           { 0 }
     if_ob,                            { 1 }
@@ -590,6 +593,15 @@ type
   0x09D5FE).  The type's name and the bound are ours. }
   il_$hw_set_t = set of 0..15;
 
+{ A parameter of a library routine's descriptor (a lib_dsc): its class,
+  and whether this, the last entry, serves for every argument after it
+  (`tst.b' of the first byte).  The field names are ours. }
+  il_$lib_parm_t = packed record
+    repeats: boolean;                 { +0 .15 }
+    b14_4: 0..2047;                   { .14..4 }
+    class: 0..15;                     { .3..0 }
+  end;
+
 { A label's class (a label node's, 144, +72 bits 5..1), as list_tree's
   print_top_node names them: 'ELSE', 'ENDIF', 'WHILE START', ...,
   'PAR_ONE_PROC' (22), 'ord(class)=' and the number for another (so
@@ -908,6 +920,19 @@ type
            blk_atts: il_$blk_atts_t);               { +374 }
       29: (blk_s4: array [4..373] of char;          { +4 }
            blk_set: il_$blk_att_set_t);             { +374 }
+      { The same two nodes' parameter classes, by parameter (opt_inline,
+        outbin: compared unsigned, an element an index as a word).  Not
+        known: the bounds. }
+      32: (blk_p4: array [4..395] of char;          { +4 }
+           blk_parm_class: array [1..64] of il_$parm_class_t);  { +396 }
+      33: (rt_p4: array [1..19] of integer32;       { +4 }
+           rt_parm_class: array [1..64] of il_$parm_class_t);  { +80 }
+      { A library routine's descriptor (lib_dsc): its name's length, the
+        number of its parameters, one entry each and then the name. }
+      31: (lib_x4: integer32;                       { +4 }
+           lib_name_len: integer;                   { +8 }
+           lib_nparms: 0..64;                       { +10 }
+           lib_parm: array [1..64] of il_$lib_parm_t);  { +12 }
       { A routine type (173, 174): its attributes (+76). }
       30: (rt_x4: array [1..18] of integer32;       { +4 }
            rt_set: il_$type_att_set_t);             { +76 }

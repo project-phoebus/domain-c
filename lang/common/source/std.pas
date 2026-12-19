@@ -185,7 +185,7 @@ procedure std_$append_integer(
 var
   v: integer32;
   start: integer32;
-  j: integer;
+  j: 0..255;
 begin
   v := n;
   if v < 0 then begin

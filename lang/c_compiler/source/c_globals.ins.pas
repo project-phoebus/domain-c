@@ -80,6 +80,9 @@ const
   lex_xor_assign = -1;
 
 type
+  { An entry of the expression stack. }
+  cexs_index_t = 1..128;
+
   { A diagnostic's arguments as error_listing's error0..error3 pass
     them to errorlst (a 16-byte frame array, by address). }
   cerr_args_t = array [1..3] of univ_ptr;

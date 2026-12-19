@@ -305,7 +305,8 @@ procedure delay_$divide_attributes;
 label
   10;
 var
-  dd, dr: integer;                      { D5, D3 }
+  dr: 0..5;                      { D5, D3 }
+  dd: 0..5;
   k: integer32;                         { D2 }
   v: integer32;
   sh: integer32;
@@ -717,8 +718,9 @@ var
   r: integer;
   w: integer;
   m: integer;                           { D0 }
-  k, cnt, q: integer;
-  j: integer;
+  cnt, q: integer;
+  k: -1..15;
+  j: 0..255;
   p: dl_ptr_t;
 begin
   sg := true;
@@ -753,8 +755,8 @@ begin
     return;
   end;
   if f^.kind = lib_dsc then begin
-    if c - 1 > f^.xu[5] then
-      m := f^.xu[5]
+    if c - 1 > il_$node_ptr_t(f)^.lib_nparms then
+      m := il_$node_ptr_t(f)^.lib_nparms
     else
       m := c - 1;
   end
@@ -780,9 +782,9 @@ begin
       case f^.kind of
         lib_dsc: begin
           if m < j - 1 then
-            if ord(f^.xc[10 + 2 * m]) < 128 then
-              m := f^.xu[5];
-          k := ord(f^.xc[11 + 2 * m]) & 15;
+            if not il_$node_ptr_t(f)^.lib_parm[m].repeats then
+              m := il_$node_ptr_t(f)^.lib_nparms;
+          k := il_$node_ptr_t(f)^.lib_parm[m].class;
           m := m - 1;
         end;
         entry_blk, function_blk, procedure_blk:

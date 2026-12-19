@@ -206,7 +206,7 @@ var
   unget_kind: integer;                  { +0x2AE8 }
   cur_stream: integer;                  { +0x2AEA: the stream lines are
                                           read from }
-  max_depth: integer;                   { +0x2AEC: the deepest file
+  max_depth: 0..16;                     { +0x2AEC: the deepest file
                                           (saved_texts made) }
   internal_cpp: boolean;                { +0x2AF4: the lines come
                                           through c_cond_read (no
@@ -642,8 +642,8 @@ var
           lex_files[d].path := gspace(1023);
         open_file_to_get_info(name, full_path, dtm);
         lex_depth := d;
-        if d > max_depth then begin
-          saved_texts[d] := gspace(512);
+        if lex_depth > max_depth then begin
+          saved_texts[lex_depth] := gspace(512);
           max_depth := lex_depth;
         end;
         with lex_files[lex_depth] do begin
@@ -1248,8 +1248,8 @@ var
                              lex_files[d].path^, lex_files[d].path_len,
                              in_first) then begin
       lex_depth := d;
-      if d > max_depth then begin
-        saved_texts[d] := gspace(512);
+      if lex_depth > max_depth then begin
+        saved_texts[lex_depth] := gspace(512);
         max_depth := lex_depth;
       end;
       f := addr(lex_files[lex_depth]);

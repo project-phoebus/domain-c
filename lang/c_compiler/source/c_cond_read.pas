@@ -55,7 +55,7 @@ type
 var
   state_stack: array [0..33] of cr_state_t;     { +0x00 }
   cur_line: ^pp_$line_t;                        { +0x44 }
-  depth: integer;                               { +0x48 }
+  depth: 0..33;                                 { +0x48 }
   state: cr_state_t;                            { +0x4A }
   pos: cr_pos_t;                                { +0x4C }
   line_len: cr_pos_t;                           { +0x4E }

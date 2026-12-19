@@ -106,7 +106,7 @@ type
   tr_sol_ptr_t = ^tr_sol_t;
   tr_sol_t = record
     next: tr_sol_ptr_t;                 { +0 }
-    count: integer32;                   { +4 }
+    count: [long] 0..20;                { +4 }
     entries: array [1..20] of record    { +8 }
       a: univ_ptr;
       b: univ_ptr;

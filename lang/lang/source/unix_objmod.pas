@@ -415,7 +415,7 @@ var
   systype_len: integer;                 { +0x5DDA }
   systype_minor: integer;               { +0x5DDC }
   systype_major: integer;               { +0x5DDE }
-  ncommons: integer;                    { +0x5DE0 }
+  ncommons: 0..2049;                    { +0x5DE0 }
   nsri: integer;                        { +0x5DE8 }
   symbols_symndx: integer;              { +0x5DEA }
   block_reloc_made: boolean;            { +0x5E06 }
@@ -546,14 +546,14 @@ begin
     fortran_symbol:
       r := p^.xw[33];
     lib_dsc:
-      for global_index := 1 to uobj_global_name_count.l do begin
+      for global_index := 1 to uobj_global_name_count do begin
         q := uobj_global_names[global_index].name;
         if strl_$eq(p^.xc[12 + 2 * p^.xw[5]], p^.xw[4],
                     q^.xc[12 + 2 * q^.xw[5]], q^.xw[4]) then
           r := uobj_global_names[global_index].symndx;
       end;
     at_lib_dsc:
-      for global_index := 1 to uobj_local_name_count.l do
+      for global_index := 1 to uobj_local_name_count do
         if uobj_local_names[global_index].name = p then
           r := uobj_local_names[global_index].symndx;
     inline_constant:
@@ -4174,8 +4174,8 @@ begin
   uobj_lnno_scnhdr_pos := 0;
   uobj_code_scnhdr_pos := 0;
   strtab_pos := 0;
-  uobj_global_name_count.l := 0;
-  uobj_local_name_count.l := 0;
+  uobj_global_name_count := 0;
+  uobj_local_name_count := 0;
   uobj_nsects := 0;
   data_5c6c := 0;
   patched := false;

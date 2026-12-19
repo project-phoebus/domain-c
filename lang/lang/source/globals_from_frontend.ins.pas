@@ -56,8 +56,12 @@ procedure type_exp(
   c_error.pas 0x049A00 (cc.a88k 0x049C80): 8 and 10 words, 12 a
   pointer; 77 call sites (commit_top_node, debug_sym_dmp, opt_inline,
   cc.a88k's bin, fg_utils, lir_utils, rewrite, ...). }
+type
+  { An index of c_error's cerr_code_map. }
+  cgerr_code_t = 0..85;
+
 procedure cgerr(
-    code: integer;
+    code: cgerr_code_t;
     line: integer;
     arg: univ_ptr); options(val_param); extern;
 

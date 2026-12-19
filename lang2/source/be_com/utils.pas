@@ -141,7 +141,7 @@ type
   ut_use_def_ptr_t = ^ut_use_def_t;
   ut_use_def_t = record
     next: ut_use_def_ptr_t;             { +0 }
-    count: integer32;                   { +4 }
+    count: [long] 0..30;                { +4 }
     e: array [1..30] of ut_pair_t;      { +8 }
   end;
 

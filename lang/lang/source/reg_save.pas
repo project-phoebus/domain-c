@@ -71,6 +71,10 @@ module reg_save;
 { registers_consumed_by_cc_call and registers_consumed_by_tree_operator
   call them before their bodies. }
 
+type
+  { A library routine's number: indexes std_lib_rtns as a word. }
+  rs_lib_rtn_t = 0..182;
+
 function registers_consumed_by_object(
     n: il_$node_ptr_t): reg_save_$regs_t; options(val_param); forward;
 
@@ -1010,7 +1014,7 @@ end;
   `andi.l #-257'. }
 
 function reg_save_$unaffected_by_routine(
-    k: integer): reg_save_$regs_t; options(val_param);
+    k: rs_lib_rtn_t): reg_save_$regs_t; options(val_param);
 var
   res: reg_save_$regs_t;
 begin

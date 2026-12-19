@@ -92,6 +92,12 @@ const
   exception_buffer = 4;
 
 type
+  { A section's number: passed as a longword, an index as a word. }
+  sect_num_t = [long] 0..2;
+
+  { A section buffer's number. }
+  buffer_num_t = 0..7;
+
   page_p_t = ^page_t;
   page_t = record
     data: array [0..499] of char;       { +0 }
@@ -227,13 +233,13 @@ procedure bcopy(
   and an add). }
 
 function current_coff_offset_of_buf(
-    i: integer): integer32; options(val_param); internal;
+    i: buffer_num_t): integer32; options(val_param); internal;
 begin
   current_coff_offset_of_buf := buffers[i].coff_offset + buffers[i].count;
 end;
 
 function current_sect_offset_of_buf(
-    i: integer): integer32; options(val_param); internal;
+    i: buffer_num_t): integer32; options(val_param); internal;
 begin
   current_sect_offset_of_buf := buffers[i].sect_offset + buffers[i].count;
 end;
@@ -468,7 +474,7 @@ end;
   0x079756, 0x44 bytes. }
 
 function sum_sect_buffers(
-    sect: integer32): integer32; options(val_param); internal;
+    sect: sect_num_t): integer32; options(val_param); internal;
 var
   i: 0..15;
   total: integer32;
@@ -492,7 +498,7 @@ procedure gen_debug_$end_pass(
     byte (`pea (11,A6)'). }
 
   procedure even_buffer(
-      i: integer;
+      i: buffer_num_t;
       pad: integer); options(val_param);
   var
     c: char;

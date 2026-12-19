@@ -1599,9 +1599,9 @@ an_kind_t(...), '>')', PAS_$WRITE with the run time's name table).
     (`addq.l #1', cc.a88k 0x209746) and indexes arrays of 16 longwords
     by its low word (`move.w 0x48110E,D0; lsl.w #2', 0x20975E), at every
     index in the unit.  It is `[long] 0..16' (domain-pascal's reading): a
-    longword whose range says the index fits a word.  dpc 116965b accepts
-    the form and gives the image's code; ef936e0 and the stable f084982
-    refuse it.  Kept integer32 until a stable dpc takes it.
+    longword whose range says the index fits a word.  **Accepted
+    since 116965b**, in stable with 1893a20; the other cells of the kind
+    are in rev889-patterns.md 230.
 
 63. **A longword expression passed or assigned to a word is computed in
     words.**  `take(n * 4)' with n an integer32 and the parameter an
@@ -1619,8 +1619,7 @@ an_kind_t(...), '>')', PAS_$WRITE with the run time's name table).
     (excess_register_pressure, build_bookkeeping_structures,
     build_final_lr_in_col_list, add_reduction_partial_sums), dbg_life's
     write_spilled_var and read_spilled_var, c_syntax's init_with_string
-    (cc.m68k 0x064A58).  domain-pascal-1uj8, fixed in 1893a20 (not yet
-    stable).
+    (cc.m68k 0x064A58).  domain-pascal-1uj8.  **Fixed in 1893a20.**
 
 64. **Set operations on sets of different sizes.**  An instruction
     operand's restrictions are a one-byte set (rrp$opnd_set_t, the low
@@ -1660,7 +1659,8 @@ an_kind_t(...), '>')', PAS_$WRITE with the run time's name table).
     0x0EC76C, and eleven more there; def_blk_skeleton 0x0486BE; get_options
     0x0614B2); dpc copies, `move.l D3,D0; ori.l #2,D0; move.l D0,D3',
     for a word set too.  Taking elements away is in place already
-    (`andi.w #-0x201,D3').  Test: scratch repro-narrow/rs21.pas, rsw.pas.
+    (`andi.w #-0x201,D3').  domain-pascal-061i,
+    fixed (not yet stable).  Test: scratch repro-narrow/rs21.pas, rsw.pas.
 
 68. **A set of 21 elements in a packed record, changed and stored back.**
     `s := s - [11] + [10]' of the top 21 bits of a longword
@@ -1670,3 +1670,22 @@ an_kind_t(...), '>')', PAS_$WRITE with the run time's name table).
     #8; clr.l D1; lsl.l #3; or.l D0,D1; andi.l #2047,(374,A3); or.l
     D1,(374,A3)' (dpc adds `andi.l #-0x800,D0'): the shift leaves no bits
     below.  The same for a value made elsewhere (0x04887C, 0x048980).
+    domain-pascal-18um, fixed (not yet stable), but for one
+    `clr.l D1' that two branches share in the image and dpc writes in
+    each.
+
+69. **A constant offset that takes an index past 16 bits.**  In an array
+    of characters the images index `line[i]', i integer, as a word,
+    `(-1,A0,D2.w)', but `line[i - 1]' and `line[i + 1]' as a longword,
+    `move.w D2,D0; ext.l D0; move.b D4,(-2,A0,D0.l)'
+    (get_decommented_line, cc.m68k 0x0570A2): the sum's range no longer
+    fits a word.  dpc folds the offset into the displacement and keeps
+    the word.  Ten places in cc.m68k and none against (extract_params,
+    queue_error, str_locate_c_id, mu_$compress_macro, do_ansi_defs,
+    unix_put_obj_name, put_name in coff_syms, set_name in cargs).  A
+    small range with an offset that fits stays a word: the expression
+    stack's entry below its top, `(-128,A0,D0.w)' (0x0504A8).  An
+    unsigned range from 0 goes below it, less one: std_$append_integer
+    (0x0734C4) has `clr.l D5; move.w D4,D5; move.b
+    (0,A1,D5.l),(1,A1,D4.w)', so its index is 0..n (domain-pascal's
+    reading; 0..255 here).  domain-pascal-1kyph, in work.  Test: scratch for-t21/ixo.pas.

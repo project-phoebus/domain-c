@@ -1749,3 +1749,20 @@ cc.m68k unless marked.
     (57,A2),(2,A0)' (cc.a88k 0x24C27E) is the assignment of the word
     itself.  A source mask `& 255' compiles to a `moveq; and.b' the image
     does not have.
+
+230. **A longword cell with a small range.**  The spos region number is
+    stored, passed and compared as a longword, and indexes the 36-byte
+    regions as one, but the 4-byte captured marks as a word from the
+    cell's low half, `move.w (4,A1),D1; lsl.w #2,D1; move.l (0,A5,D1.w)'
+    (cc.m68k 0x071CF8).  Its type is `[long] 0..3000': 36 times 3000
+    needs a longword, 4 times 3000 does not (217).  So too the counts of
+    the be_com lists (com, tr_utils, utils), debug_sym_dmp's relocation
+    blocks, coff_syms' name tables, konst's queue and gen_debug's section
+    number.
+
+231. **A table indexed through its element.**  ln_end (cc.m68k 0x0BCF2E)
+    compares a block's parameter class in place and unsigned, `cmpi.w
+    #6,(394,A1); bcc', and indexes a table by it, whose word indexes the
+    next: no local variable, and element types that are small ranges.
+    opt_inline compares the same words, and a routine type's at +80,
+    unsigned with 6 (il_$parm_class_t).

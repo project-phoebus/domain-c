@@ -633,7 +633,7 @@ var
     live: boolean;                      { -68 }
     i: integer;
     reg: cg_regnum_t;
-    x: integer;
+    x: cg_regnum_t;
     obj: il_$node_ptr_t;
     keep: boolean;
     l: top_reg_list_ptr_t;
@@ -1606,7 +1606,7 @@ var
     a48: codegen_$uads_t;               { -48 }
     s: cg_state_ptr_t;                  { -60 }
     c: cg_state_ptr_t;
-    i: integer;
+    i: 0..31;
     fp: boolean;
     same: boolean;
   begin

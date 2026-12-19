@@ -35,6 +35,9 @@ type
     0x06A6AA..0x06A6D0). }
   pds_$index_t = 0..65535;
 
+  { A file's number in a file table: indexes it as a word. }
+  pds_$file_index_t = 0..2048;
+
   { The characters of a name, a constant's value, a section's name. }
   pds_$chars_t = array [1..32767] of char;
 
@@ -177,7 +180,7 @@ function pds_$make_file_table(
   0x06AA7C. }
 procedure pds_$add_file_entry(
     file_table_p: univ_ptr;
-    index: pds_$index_t;
+    index: pds_$file_index_t;
     file_entry_p: univ_ptr); options(val_param); extern;
 
 { PDS_$MAKE_LABEL_REC - 0x06ABF4. }

@@ -685,7 +685,8 @@ label
   10;
 var
   n, it, row: integer32;
-  fu, m: integer;
+  m: 0..3;
+  fu: 0..3;
   i: instr_ptr_t;
 begin
   n := 1;
@@ -2940,7 +2941,7 @@ var
   i: instr_ptr_t;
   s, t: lts_ptr_t;
   ds, di, sl, it, bk, fw, c, cyc, m, d: integer32;
-  u: integer;
+  u: 0..3;
   done, ok: boolean;
 begin
   init_sched;

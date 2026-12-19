@@ -28,6 +28,9 @@
   arrays.  Name and type them as their users are translated. }
 
 type
+  { A target's number. }
+  target_properties$target_t = 0..3;
+
   { 42 bytes, copied whole by kernel_mode_code (+0x100 to +0xD0):
     the routine options a routine takes when neither it nor an
     enclosing routine gives them (attributes.pas's
@@ -49,7 +52,7 @@ type
     p_0: array [0..15] of char;         { +0 }
     p_10: integer32;                    { +0x10: 6 units (debug_sym_dmp
                                           reads the word at +0x12) }
-    p_14: array [0..16] of integer32;   { +0x14 (cc.a88k's back end reads
+    p_14: array [0..16] of [long] -1..255;   { +0x14 (cc.a88k's back end reads
                                           words and longwords here) }
     p_58: integer32;                    { +0x58 }
     p_5c: integer32;                    { +0x5C: cpu_rev_specific: 32767 }
@@ -104,7 +107,7 @@ var
 { TARGET_PROPERTIES$BEGIN_COMPILATION - take the description of target
   (0..3).  0x0B6328: target a word by value. }
 procedure target_properties$begin_compilation(
-    target: integer); options(val_param); extern;
+    target: target_properties$target_t); options(val_param); extern;
 
 { TARGET_PROPERTIES$KERNEL_MODE_CODE - describe kernel-mode code.
   0x0B637E. }

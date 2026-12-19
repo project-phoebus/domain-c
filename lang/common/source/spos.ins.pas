@@ -20,7 +20,7 @@ type
   spos_$position_t = integer;
 
   { A region's number: compared unsigned with the last region. }
-  spos_$region_t = 0..2147483647;
+  spos_$region_t = [long] 0..3000;
 
   { A line number: spos.pas compares lines unsigned (`bls', `bhi':
     SPOS_$RESUME_FILE 0x0720C4, SPOS_$ENCODE_SOURCE_POSITION 0x072638),

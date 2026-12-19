@@ -109,7 +109,7 @@ var
   align_messages: boolean := true;      { +0 }
 
 var (attr_al_stk)
-  al_top: integer := -1;                { +0: -1 when empty }
+  al_top: -1..255 := -1;                { +0: -1 when empty }
   al_stack: array [0..255] of attr_al_entry_t;  { +2 }
 
 { find_conflict - the keyword of the lowest attribute in s, taken out

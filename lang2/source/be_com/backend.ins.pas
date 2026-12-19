@@ -49,6 +49,9 @@
   rtn_t, bb_t, lr_t and lts_t are mostly unnamed space. }
 
 type
+  { A phase's number: indexes at_phases as a word. }
+  at_phaseno_t = 0..19;
+
   { An opcode as the records hold it: a word (opc$t's ordinal; the
     enumeration is opened after this insert). }
   opc$w_t = 0..383;
@@ -1266,7 +1269,7 @@ var
                                           record; dmp, lir_utils, ra,
                                           rewrite, utils) }
   at_backend_switches: extern at_switches_t;   { +0x500 (21 units) }
-  at_backend_phase: extern integer;     { +0x502: the phase running,
+  at_backend_phase: extern at_phaseno_t; { +0x502: the phase running,
                                           0..19 (19 none) }
 
   { lir_main.pas's data (A5 0x48B3AC): the cells units other than lir,

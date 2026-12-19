@@ -298,7 +298,7 @@ var
     0x169988, absolute): two tables of words ln_end indexes, a register
     class by an argument's kind and the class's code. }
   delay_378: extern array [0..15] of 0..255;
-  delay_398: extern array [0..15] of integer;
+  delay_398: extern array [0..15] of 0..15;
 
   { The module's data, in the image's order. }
   fp_names: array [16..23] of outbin_fp_name_t := [
@@ -409,17 +409,17 @@ var
   ln_first: outbin_lnbuf_ptr_t;         { +0xCA4 }
   lnbuf: outbin_lnbuf_ptr_t;            { +0xCA8 }
   ln_total: unix_objmod_$count_t;       { +0xCAC }
-  ln_count: integer;                    { +0xCB0 }
+  ln_count: 0..512;                    { +0xCB0 }
   range_depth: integer := 0;            { +0xCB2 }
-  fpa_reg: integer;                     { +0xCB4 }
+  fpa_reg: 0..160;                     { +0xCB4 }
   list_depth: integer := 0;             { +0xCB6 }
   ln_line: integer;                     { +0xCB8 }
   list_line: integer := 0;              { +0xCBA }
   cur_line: integer := 0;               { +0xCBC }
   show_index: integer;                  { +0xCBE }
-  ln_i1: integer;                       { +0xCC0 }
-  ln_i2: integer;                       { +0xCC2 }
-  ln_i3: integer;                       { +0xCC4 }
+  ln_i1: 0..511;                        { +0xCC0 }
+  ln_i2: 0..511;                        { +0xCC2 }
+  ln_i3: 0..511;                        { +0xCC4 }
   ln_last_line: integer;                { +0xCC6 }
   b_cc8: boolean := false;              { +0xCC8: no routine reads it }
   dbcod_on: boolean := false;           { +0xCCA }
@@ -1215,7 +1215,6 @@ procedure ln_end(
 var
   len: unix_objmod_$count_t;
   i: integer;
-  k: integer;
 begin
   if cargs_$options.db <> 0 then begin
     len.l := emit_108.e110.l - blk^.xl[58];
@@ -1227,9 +1226,8 @@ begin
       put_ln_index(3);
       put_ln_index(ord(blk^.xc[293]) * 2);
       for i := 1 to ord(blk^.xc[293]) do begin
-        k := blk^.xw[197 + i];
-        if (k >= 0) and then (k < 6) then
-          put_ln_index(delay_378[delay_398[k]])
+        if blk^.blk_parm_class[i] < 6 then
+          put_ln_index(delay_378[delay_398[blk^.blk_parm_class[i]]])
         else
           put_ln_index(0);
       end;
@@ -2354,7 +2352,7 @@ begin
     fortran_symbol:
       get_reloc_symndx := p^.xw[33];
     lib_dsc:
-      for i := 1 to uobj_global_name_count.low do
+      for i := 1 to uobj_global_name_count do
         if uobj_global_names[i].name = p then begin
           get_reloc_symndx := uobj_global_names[i].symndx;
           return;

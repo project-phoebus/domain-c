@@ -724,7 +724,7 @@ end;
 
 procedure spos_$capture_file_marks;
 var
-  r: spos_$region_t;
+  r: integer32;
 begin
   r := 0;
   repeat

@@ -121,6 +121,9 @@ module opt_inline;
 %include 'lang2/source/lt_utils/source/bug_check.ins.pas';
 
 type
+  { An argument's number. }
+  oi_argno_t = 0..255;
+
   { A value's class, tested with no range check: our name. }
   oi_class_t = 0..15;
   { A call graph edge (runbackend.pas's rb_edge_t, 36 bytes from
@@ -847,21 +850,21 @@ begin
   for j := 1 to n - 1 do begin
     case r^.kind of
       lib_dsc: begin
-        cls := ord(r^.xc[11 + 2 * k]) & 15;
-        if ord(r^.xc[10 + 2 * k]) < 128 then
+        cls := r^.lib_parm[k].class;
+        if not r^.lib_parm[k].repeats then
           k := k + 1;
       end;
       entry_blk, function_blk, procedure_blk:
         if r^.blk_atts.call = call_c_std then
           cls := 9
         else
-          cls := r^.xw[197 + j];
+          cls := r^.blk_parm_class[j];
       func__type, proc__type:
-        cls := r^.xw[39 + j];
+        cls := r^.rt_parm_class[j];
       otherwise
         cls := 9;
     end;
-    if (cls & 16#FFFF) > 6 then begin
+    if cls > 6 then begin
       v := get_referenced_symbol(t^.xp[10 + j]);
       if v <> nil then
         if v^.kind = var_name then begin
@@ -1104,7 +1107,7 @@ procedure coerce(
       e: oi_edge_ptr_t;
       var t: il_$node_ptr_t;
       have: integer;
-      want: integer;
+      want: oi_class_t;
       signed: boolean); options(val_param);
   var
     op: il_$top_t;
@@ -1836,7 +1839,7 @@ procedure process_parameters(
       e: oi_edge_ptr_t;
       lhs: il_$node_ptr_t;
       rhs: il_$node_ptr_t;
-      k: integer): il_$node_ptr_t; options(val_param);
+      k: oi_argno_t): il_$node_ptr_t; options(val_param);
   var
     s: il_$node_ptr_t;
     d: add_node_$desc_t;
@@ -3473,7 +3476,7 @@ var
   v: il_$node_ptr_t;
   ed: oi_edge_ptr_t;
   size: integer32;
-  k: integer;
+  k: oi_argno_t;
   w: integer;
   m: integer;
   d: add_node_$desc_t;

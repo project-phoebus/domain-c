@@ -74,7 +74,7 @@ var
     a class (+0x378) and the size an argument of a class is pushed in
     (+0x398). }
   delay_378: extern array [0..15] of 0..255;
-  delay_398: extern array [0..15] of integer;
+  delay_398: extern array [0..15] of 0..15;
 
 { cg_call_$is_a_nint - n is a conversion (41) of class 11 (a 138 or 137
   tree).
@@ -555,8 +555,8 @@ begin
   else begin
     params := nil;
     if desig^.kind = lib_dsc then begin
-      if last - first + 1 > desig^.xu[5] then
-        nparams := desig^.xu[5]
+      if last - first + 1 > desig^.lib_nparms then
+        nparams := desig^.lib_nparms
       else
         nparams := last - first + 1;
     end
@@ -605,9 +605,9 @@ begin
           lib_dsc: begin
             k := i - first + 1;
             if nparams < k then
-              if ord(desig^.xc[10 + 2 * nparams]) < 128 then
-                nparams := desig^.xu[5];
-            cls := ord(desig^.xc[11 + 2 * nparams]) & 15;
+              if not desig^.lib_parm[nparams].repeats then
+                nparams := desig^.lib_nparms;
+            cls := desig^.lib_parm[nparams].class;
             nparams := nparams - 1;
           end;
           entry_blk, function_blk, procedure_blk: begin

@@ -150,7 +150,7 @@ var
     (0..4; 2 changed). }
   cc_table: extern array [0..22] of array [0..5] of integer;
   { 0x2CF5EC: each instruction's condition-code class. }
-  class_table: extern array [0..506] of integer;
+  class_table: extern array [0..506] of 0..22;
   { 0x2CF9E2: each instruction's operation word (unsigned: outbin's
     wr_instr zero-extends it, `clr.l' then `move.w', before adding). }
   optohex: extern packed array [0..506] of 0..16#FFFF;

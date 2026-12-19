@@ -631,7 +631,7 @@ end;
 procedure run_phase(
     rtn: rtn_ptr_t;
     all: boolean;
-    k: integer); options(val_param); internal;
+    k: at_phaseno_t); options(val_param); internal;
 var
   e: at_phase_ptr_t;
   n: integer32;
@@ -692,7 +692,7 @@ end;
 procedure end_phase(
     rtn: rtn_ptr_t;
     all: boolean;
-    k: integer); options(val_param); internal;
+    k: at_phaseno_t); options(val_param); internal;
 var
   e: at_phase_ptr_t;
   n: integer32;

@@ -541,7 +541,7 @@ var
   z: codegen_$uads_t;
   r2: codegen_$uads_t;
   a: codegen_$uads_t;
-  rtn: integer;
+  rtn: 0..182;
   sz2: integer;
   sz1: integer;
   t: cg_tree_ptr_t;
@@ -2747,7 +2747,7 @@ var
       in out a: codegen_$uads_t;
       in n: il_$node_ptr_t;
       in out t: il_$node_ptr_t;
-      size: integer); options(val_param);
+      size: cg_class_t); options(val_param);
   var
     m: codegen_$uads_t;
   begin

@@ -670,7 +670,7 @@ end;
 
 procedure pds_$add_file_entry(
     file_table_p: univ_ptr;
-    index: pds_$index_t;
+    index: pds_$file_index_t;
     file_entry_p: univ_ptr);
 var
   t: file_table_p_t;
