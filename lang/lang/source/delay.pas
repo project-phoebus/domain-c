@@ -555,11 +555,12 @@ var
   w26: integer;                         { -28 }
   rsize: integer32;                     { -8 }
   w38: delay_$how_t;                    { -36 }
-  w34, w42, w46: integer;               { -26, -24, -34 }
+  w34: 0..65535;                        { -26 }
+  w42, w46: integer;                    { -24, -34 }
   shift: integer32;                     { -12 }
   b54, b58: boolean;                    { -42, -40 }
   w62, w66, w70: integer;               { -30, -20, -18 }
-  w: integer;
+  w: 0..65535;
 begin
   t := dl_ptr_t(n);
   case t^.op of

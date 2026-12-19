@@ -1290,7 +1290,7 @@ end;
 procedure lst_$prasm_address_mode_suffix(
     cell: cell_ptr_t); options(val_param); internal;
 var
-  opc: integer;
+  opc: 0..65535;
   n: integer32;
 begin
   add_char('.');

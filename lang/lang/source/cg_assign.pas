@@ -451,7 +451,7 @@ var
   rem: cg_count_t;
   by_opr: boolean;
   is_const: boolean;
-  unit: integer;
+  unit: 0..65535;
   idx: integer;
   len: integer32;
   cnt: integer32;
@@ -820,10 +820,10 @@ var
   t: codegen_$uads_t;
   mask: integer32;
   zero: il_$node_ptr_t;
-  off: integer;
-  hi: integer;
+  off: 0..65535;
+  hi: 0..65535;
   size: integer;
-  bits: integer;
+  bits: 0..65535;
   v: integer32;
   reg: cg_regnum_t;
 begin
@@ -978,7 +978,7 @@ var
   n: integer;
   bits: integer;
   h: integer;
-  rlen: integer;
+  rlen: 0..65535;
   l: asn_reg_list_ptr_t;
   p: il_$node_ptr_t;
   via_long: boolean;

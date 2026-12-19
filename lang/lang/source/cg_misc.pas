@@ -83,7 +83,7 @@ var
   region: integer32;
   lno: integer32;
   r: cg_regnum_t;
-  k: integer;
+  k: 0..65535;
   name: array [1..16] of char;
 begin
   line.length := 0;

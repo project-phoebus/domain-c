@@ -1459,7 +1459,8 @@ var
   src, res, sig, arg, v: univ_ptr;
   attr: pds_$attrs_p_t;
   nargs: integer;
-  i, j: integer;
+  i: integer;
+  j: 0..65535;
   a: il_$node_ptr_t;
 begin
   src := get_src_loc_rep(r^.xw[150]);
@@ -1650,7 +1651,7 @@ var
   tag, e: il_$node_ptr_t;
   name, src, rec, el: univ_ptr;
   value: integer32;
-  i: integer;
+  i: 0..65535;
 begin
   if t^.kind <> enum_type then
     bug_check('\\DEBUG_SYM_DMP_\GET_ENUM_REP -- object is not an enum.%$');
@@ -1894,7 +1895,8 @@ function get_const_rep(
 var
   te: dsd_$type_exp_t;
   v: il_$node_ptr_t;
-  zeros, i: integer;
+  i: integer;
+  zeros: 0..65535;
   len: integer32;
   value: integer32;
   shifted: integer32;
@@ -2074,7 +2076,7 @@ var
   o, t, v, tg: il_$node_ptr_t;
   second: boolean;
   rec: univ_ptr;
-  i: integer;
+  i: 0..65535;
   cls: integer;
 begin
   npairs := 0;
@@ -2733,7 +2735,7 @@ var
   rec: dsd_$table_p_t;
   b: dsd_$relocs_p_t;
   i: integer32;
-  k: integer;
+  k: 0..65535;
   o: il_$node_ptr_t;
 begin
   start := obj_offset;

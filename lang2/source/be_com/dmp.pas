@@ -581,7 +581,8 @@ end;
 procedure dmp_$reg_set;
 var
   sep: char;
-  i, start: integer;
+  start: 0..65535;
+  i: 0..65535;
   first, last: integer32;
 begin
   sep := '[';

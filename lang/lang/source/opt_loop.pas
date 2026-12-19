@@ -1050,7 +1050,7 @@ var
   n: g_opt_num_t;
   t: g_opt_stmt_ptr_t;
   c: il_$top_t;
-  j: integer;
+  j: 0..65535;
   first: g_opt_num_t;
   last: g_opt_num_t;
   r: g_opt_num_t;

@@ -4975,7 +4975,7 @@ var
   map: ra_lrs_ptr_t;
   start, pass, k, n, cheap, chrom, needed, w, t: integer32;
   flushed, order, lr, victim, ap: ra_lr_ptr_t;
-  r: integer;
+  r: 0..65535;
   b_hi, b_lo: bv_word_t;
   regs: ra_set64_t;
   mode: integer;

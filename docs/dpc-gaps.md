@@ -1582,3 +1582,13 @@ an_kind_t(...), '>')', PAS_$WRITE with the run time's name table).
     in the code with 16#0A79 (9 of 9, each the literal 0 with a width:
     cc.m68k 0x097268, cc.a88k 0x20B438 and seven more).  The output is
     the same.  domain-pascal-v0qn.
+
+61. **Identical case arms merged.**  dpc gives arms (and `if' branches)
+    with the same instructions one copy; Rev 8.89 leaves those without a
+    call apart (opt_strength's fetch_uc, cc.m68k 0x0EA276, four times
+    `move.w (16,A0),D0; bra'; opt_inline's set_address_exposed;
+    isc_user_routines' il_node_has_integer_value, cc.a88k 0x21224E).
+    Groups of identical arms kept, both images against ours: without a
+    call 510 and 33, with one 54 and 46 (dpc 94ea7de).
+    domain-pascal-qlz1.  The code is right; it differs.  Shared tails
+    with a call: rev889-patterns.md 23, 78, 172.

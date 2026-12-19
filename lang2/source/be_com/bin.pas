@@ -646,7 +646,7 @@ procedure map_statement_to_src_loc_and_offset(
     out block: bin_node_ptr_t); options(val_param); internal;
 var
   file_index: integer;
-  line: integer;
+  line: 0..65535;
   map: line_map_ptr_t;
   v: integer32;
 begin

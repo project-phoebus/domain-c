@@ -280,7 +280,7 @@ function pds_$make_name(
     len: integer): univ_ptr;
 var
   n: name_p_t;
-  i: integer;
+  i: 0..65535;
 begin
   if len = 0 then
     bug_check('PDS_$MAKE_NAME -- zero length string.%$');
@@ -732,7 +732,7 @@ function pds_$make_constant_value(
     len: integer): univ_ptr;
 var
   v: value_p_t;
-  i: integer;
+  i: 0..65535;
 begin
   v := mem_$alloc(general_pool, len + 2);
   v^.len := len;
@@ -1671,7 +1671,7 @@ function memcmp(
     in b: univ pds_$chars_t;
     n: integer): integer32; options(val_param); internal;
 var
-  i: integer;
+  i: 0..65535;
 begin
   for i := 1 to n do
     if a[i] <> b[i] then begin
@@ -1837,7 +1837,7 @@ procedure process_symbols_rec(
     bucket_index: integer); options(val_param); internal;
 var
   index: integer;
-  i: integer;
+  i: 0..65535;
   b: bucket_p_t;
 begin
   if r = nil then
@@ -2007,7 +2007,7 @@ function hash_it(
     len: integer): char; options(val_param); internal;
 var
   sum: integer;
-  i: integer;
+  i: 0..65535;
 begin
   sum := 0;
   for i := 1 to len do
@@ -2022,7 +2022,7 @@ procedure downcase_string(
     in out s: univ pds_$chars_t;
     len: integer); options(val_param); internal;
 var
-  i: integer;
+  i: 0..65535;
   c: char;
 begin
   for i := 1 to len do begin
@@ -2100,7 +2100,7 @@ procedure pool_strings(
     b: bucket_p_t;
     r: rec_p_t); options(val_param); internal;
 var
-  i: integer;
+  i: 0..65535;
 begin
   case r^.kind of
     0, 1, 2, 3, 4, 9, 10, 11, 12, 13, 14, 15, 16:
@@ -2325,7 +2325,8 @@ label
   record_full;
 var
   tail, node, p: string_node_p_t;
-  i, j: integer;
+  i: integer;
+  j: 0..65535;
   total, remaining, chunk, start, text_offset, n, limit: integer32;
   r: dst_$rec_p_t;
 begin
@@ -3083,7 +3084,7 @@ end;
 procedure add_references(
     r: rec_p_t); options(val_param); internal;
 var
-  i: integer;
+  i: 0..65535;
   d: dst_$rec_p_t;
 begin
   if not (written_flag in r^.flags) then
@@ -3645,7 +3646,8 @@ var
   addr: integer32;
   blocks: crc_blocks_p_t;
   bytes: crc_bytes_p_t;
-  nblocks, i, k: integer;
+  nblocks, k: integer;
+  i: 0..65535;
 begin
   if not cargs_$options.cd then
     bug_check('\\PDS_\CALCULATE_CRC --- Should never get here.%$');
@@ -3835,7 +3837,7 @@ procedure order_this_rec(
     root: rec_p_t;
     r: rec_p_t); options(val_param); internal;
 var
-  i: integer;
+  i: 0..65535;
 begin
   if r = nil then
     return;

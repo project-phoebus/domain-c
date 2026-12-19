@@ -131,7 +131,7 @@ var
   head: g_opt_block_ptr_t;
   tail: g_opt_block_ptr_t;
   k: g_opt_num_t;
-  j: integer;
+  j: 0..65535;
   starting: boolean;
 begin
   if serial = -1 then
@@ -195,7 +195,7 @@ var
   tail: g_opt_block_ptr_t;
   p: g_opt_block_ptr_t;
   x: g_opt_block_ptr_t;
-  j: integer;
+  j: 0..65535;
 begin
   if serial = -1 then
     resetserial
@@ -253,7 +253,7 @@ procedure dfs(
     b: g_opt_block_ptr_t;
     var n: g_opt_num_t);
 var
-  j: integer;
+  j: 0..65535;
 begin
   if not b^.flags.visited then begin
     b^.flags.visited := true;

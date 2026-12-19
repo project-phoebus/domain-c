@@ -163,7 +163,7 @@ procedure find_paths(
 var
   blk: g_opt_block_ptr_t;
   sb: g_opt_block_ptr_t;
-  i: integer;
+  i: 0..65535;
   k: g_opt_num_t;
 begin
   if assert_block_on_list(r, b) then
@@ -981,7 +981,7 @@ var
   l: rl_cell_ptr_t;
   h: g_opt_block_ptr_t;
   sb: g_opt_block_ptr_t;
-  i: integer;
+  i: 0..65535;
 begin
   blk := g_opt_blocks_ptr_t(il_11c)^[b];
   if il_utils_$is_strength_reduction_temp(t) then begin

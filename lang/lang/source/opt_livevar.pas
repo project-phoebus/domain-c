@@ -970,7 +970,7 @@ var
   i: g_opt_num_t;
   bn: g_opt_num_t;
   b: g_opt_block_ptr_t;
-  j: integer;
+  j: 0..65535;
   sn: g_opt_num_t;
   live: g_opt_varset_t;
 begin
@@ -1021,7 +1021,7 @@ var
   ser: integer;
   nexits: integer;
   nlive: integer;
-  j: integer;
+  j: 0..65535;
   x: g_opt_block_ptr_t;
 begin
   b := g_opt_blocks_ptr_t(il_11c)^[h];

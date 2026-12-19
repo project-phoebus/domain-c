@@ -188,7 +188,7 @@ procedure prttab(
     in out s: univ prtsub_$line_t;
     column: integer);
 var
-  target: integer;
+  target: 0..65535;
 begin
   target := column - 1;
   if target > prtsub_$max_line then

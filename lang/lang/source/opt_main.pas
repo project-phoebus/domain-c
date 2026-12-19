@@ -678,7 +678,7 @@ var
   old: g_opt_num_t;
   n: integer32;
   p: g_opt_nodes_ptr_t;
-  k: integer;
+  k: 0..65535;
 begin
   old := il_126;
   p := il_120;
@@ -964,7 +964,7 @@ function assert_is_predecessor(
     b: g_opt_num_t): boolean; options(val_param); internal;
 var
   p: g_opt_block_ptr_t;
-  k: integer;
+  k: 0..65535;
   r: boolean;
 begin
   r := false;
@@ -1194,7 +1194,7 @@ procedure add_predecessor(
     b: g_opt_block_ptr_t;
     p: g_opt_block_ptr_t); options(val_param); internal;
 var
-  k: integer;
+  k: 0..65535;
 begin
   for k := 1 to b^.npreds do
     if b^.pred[k] = p then
@@ -1214,7 +1214,7 @@ procedure add_successor(
     b: g_opt_block_ptr_t;
     s: g_opt_block_ptr_t); options(val_param); internal;
 var
-  k: integer;
+  k: 0..65535;
 begin
   for k := 1 to b^.nsucc do
     if b^.succ^[k] = s then
@@ -1281,7 +1281,7 @@ end;
 
 procedure compute_label_backward_refs_due_to_assigned_goto; internal;
 var
-  i: integer;
+  i: 0..65535;
   k: integer;
   b: g_opt_block_ptr_t;
   s: g_opt_stmt_ptr_t;
@@ -1359,7 +1359,7 @@ var
   entry: g_opt_num_t;
   i: g_opt_num_t;
   j: g_opt_num_t;
-  k: integer;
+  k: 0..65535;
   b: g_opt_block_ptr_t;
 begin
   if il_11c <> nil then begin
@@ -1457,7 +1457,7 @@ end;
 
 procedure killvisited; internal;
 var
-  k: integer;
+  k: 0..65535;
   n: g_opt_tree_ptr_t;
 begin
   for k := 1 to il_126 do begin
@@ -1636,7 +1636,7 @@ procedure compute_abnormality_due_to_proc_calls(
 var
   i: g_opt_num_t;
   k: integer;
-  m: integer;
+  m: 0..65535;
   lang: 0..7;
   t: il_$node_ptr_t;
   s: g_opt_block_ptr_t;
@@ -1832,7 +1832,7 @@ end;
 procedure compute_preds_and_succs_for_dominance; internal;
 var
   i: g_opt_num_t;
-  k: integer;
+  k: 0..65535;
   b: g_opt_block_ptr_t;
   x: g_opt_block_ptr_t;
   e: g_opt_edge_ptr_t;

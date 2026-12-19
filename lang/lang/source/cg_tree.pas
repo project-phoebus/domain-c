@@ -296,7 +296,7 @@ end;
 function cg_tree_$needs_lib_support;
 var
   n: cg_tree_ptr_t;
-  fn: integer;
+  fn: 0..65535;
   a: integer;
   b: integer;
 begin

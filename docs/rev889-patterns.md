@@ -1550,3 +1550,10 @@ cc.m68k unless marked.
     Not settled this way, the fields never meeting an integer: an
     enumeration's and a record's counts (pds.pvt.pas, given as 0..32767)
     and a signature's (0..65535).
+210. **The guard of a `for' names its index's type.**  `tst.w; beq', then
+    the count less one, is a 0..65535 index (120 loops in the two
+    images); `subq.w #1; bmi' an integer one (263); `subq.w #1; bcs' is
+    not there.  With the index's widening (`clr.l; move.w' against
+    `ext.l') it decides a loop variable.  63 locals were changed so, each
+    in a routine whose widenings and guards came nearer the image's
+    counts; 32 more that only scored better were left.

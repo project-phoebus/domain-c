@@ -948,7 +948,7 @@ procedure show_assign(
 var
   s: prtsub_$line_t;
   rs: outbin_regstate_ptr_t;
-  r: integer;
+  r: 0..65535;
   i: integer;
   p: il_$node_ptr_t;
 begin
@@ -1311,7 +1311,7 @@ procedure prt_bit_field(
     in p: il_$node_ptr_t;
     in size: integer);
 var
-  off: integer;
+  off: 0..65535;
 begin
   prtcatc(s, '{');
   if p^.kind = assign_node then begin
@@ -1353,7 +1353,7 @@ procedure prt_expr_bit_field(
     in reg: integer;
     in mode: integer);
 var
-  off: integer;
+  off: 0..65535;
   k: il_$node_ptr_t;
 begin
   prtcatc(s, '{');
@@ -1454,7 +1454,7 @@ var
   first: boolean;
   in_run: boolean;
   run_end: integer;
-  mask: integer;
+  mask: 0..65535;
   m, bit: integer32;
   r: integer;
 begin
@@ -1558,7 +1558,7 @@ var
   first: boolean;
   in_run: boolean;
   run_end: integer;
-  mask: integer;
+  mask: 0..65535;
   m, bit: integer32;
   r: integer;
 begin

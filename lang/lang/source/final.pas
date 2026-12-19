@@ -3122,7 +3122,7 @@ var
   n: il_$node_ptr_t;
   lo: il_$node_ptr_t;
   hi: il_$node_ptr_t;
-  w: integer;
+  w: 0..65535;
 begin
   r := false;
   if (c^.kind = m020_src2_instyp) and then

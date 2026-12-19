@@ -170,7 +170,7 @@ function bvs_$create_bit_vector(
 var
   last: integer32;
   last_word: integer;
-  words: integer;
+  words: 0..65535;
   last_bit: bvs_$bit_t;
   v: bvs_$t;
 begin
@@ -522,7 +522,7 @@ var
   next: integer32;
   last: integer32;
   w: integer;
-  b: integer;
+  b: 0..65535;
 begin
   if v = nil then
     ass_$precondition_fail('BVS_$FIND_NEXT_VAL -- NIL bit vector%$');

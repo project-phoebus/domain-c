@@ -721,7 +721,7 @@ function is_invariant_srtemp(
     t: il_$node_ptr_t;
     h: integer): boolean; options(val_param); internal;
 var
-  hn: integer;
+  hn: 0..65535;
   b: g_opt_block_ptr_t;
   r: boolean;
 begin
@@ -1197,7 +1197,8 @@ var
   found: boolean;
   b: g_opt_block_ptr_t;
   s: g_opt_stmt_ptr_t;
-  i, k: integer;
+  k: integer;
+  i: 0..65535;
 
   { usewalk - found set when t is an operand of tree n or of a tree
     below it.
@@ -2243,7 +2244,8 @@ var
   x: il_$node_ptr_t;
   blk: g_opt_block_ptr_t;
   q: sr_inc_ptr_t;
-  reg, rr, k: integer;
+  rr, k: integer;
+  reg: 0..65535;
 begin
   if op = scalar_aop then begin
     if temp^.kind = var_name then
@@ -2504,7 +2506,7 @@ var
 
   function not_on_ud_chain(
       k: integer;
-      r: integer;
+      r: g_opt_num_t;
       v: integer): boolean; options(val_param);
   var
     c: g_opt_chain_ptr_t;
@@ -4004,7 +4006,8 @@ end;
 procedure strengthreduce;
 var
   one: g_opt_varset_t;
-  i, v: integer;
+  v: integer;
+  i: 0..65535;
   bn: g_opt_num_t;
   b, ph, blk: g_opt_block_ptr_t;
   n: il_$node_ptr_t;

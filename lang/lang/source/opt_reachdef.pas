@@ -267,7 +267,9 @@ label
   done;
 var
   r: boolean;
-  w, bit, k: integer;
+  bit: integer;
+  k: 0..65535;
+  w: 0..65535;
   s: g_opt_stmt_ptr_t;
 begin
   r := false;

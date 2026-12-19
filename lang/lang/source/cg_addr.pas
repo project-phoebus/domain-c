@@ -1194,7 +1194,7 @@ var
   len: integer32;
   c: il_$node_ptr_t;
   d: il_$node_ptr_t;
-  k: integer;
+  k: 0..65535;
 begin
   c := cg_tree_ptr_t(n)^.opnd[1];
   if c^.kind = alloc_temp then
