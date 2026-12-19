@@ -1434,7 +1434,8 @@ begin
                               in [class$branch, class$call, class$fp_branch,
                                   class$jump, class$seq, class$trap, class$svc,
                                   class$trap_cond]) then
-                        if (instruction_attributes[d^.opc].w18 & 16#300) = 0 then begin
+                        if not instruction_attributes[d^.opc].sets_cc and then
+                           not instruction_attributes[d^.opc].fp_ccs then begin
                           op := addr(d^.opnds[d^.h.nopnds]);
                           if not op^.lts^.f2.final then
                             if op^.h.kind in [operand$ip_condition_codes,

@@ -182,7 +182,7 @@ var
                                           operand forms of the ENTRY's
                                           and RETURN's registers: 0 an
                                           integer, 1 a pair, 2 a single
-                                          (each read 16#C0), 3..5 the same
+                                          (each access 3), 3..5 the same
                                           without, 6 set as needed (num
                                           set before each use) }
   lm_edges: extern fg_edge_ptr_t;       { +0xD84: the entry block's
@@ -229,10 +229,10 @@ define
   lir_main_c7c, lir_main_c80, lir_main_c84, lir_main_c86, lir_main_c88,
   lir_main_c89, lir_main_c8b, lir_main_c8c, lir_main_c8d, lir_main_c8e,
   lm_unused_c94;
-  lm_forms := [[ord(of$ip_reg), 0, 16#C0, 0], [ord(of$fp_reg_pair), 0, 16#C0, 0],
-               [ord(of$fp_reg), 0, 16#C0, 0], [ord(of$ip_reg), 0, 0, 0],
-               [ord(of$fp_reg_pair), 0, 0, 0], [ord(of$fp_reg), 0, 0, 0],
-               [0, 0, 0, 0]];
+  lm_forms := [[ord(of$ip_reg), 0, 3, 0, 0], [ord(of$fp_reg_pair), 0, 3, 0, 0],
+               [ord(of$fp_reg), 0, 3, 0, 0], [ord(of$ip_reg), 0, 0, 0, 0],
+               [ord(of$fp_reg_pair), 0, 0, 0, 0], [ord(of$fp_reg), 0, 0, 0, 0],
+               [0, 0, 0, 0, 0]];
   lm_edges, lm_nconvs, lm_opnd_num, lm_last_ref, lm_mem_lts, lm_ret_bb,
   lm_second_entry, lir_main_da0, lir_main_da4, lm_unused_da6,
   lm_mem_formals, lm_no_return, lm_entry_node, lm_entry_instr, lm_no_xsb,
@@ -741,7 +741,7 @@ begin
                   sym^.xb[12].b3 := true;
                   sym^.xl2[14] := arg^.offset;
                 end;
-                if ((sym^.xw[13] & 16#100) <> 0) or else (sym^.xl2[14] <> arg^.offset) then
+                if (var_$uplevel in sym^.fs_attr) or else (sym^.xl2[14] <> arg^.offset) then
                   sym^.xb[12].b14 := true;
               end;
               3, 4: begin
@@ -1845,7 +1845,7 @@ begin
     if b^.f.entry then begin
       ins := lir_$get_new_instruction_no_exceptions(nil, opc, 0, nil, 0);
       ins^.h.b2_6 := true;
-      ins^.h.width := (ins^.h.width & 16#F1) ! ((disp * 2) & 14);
+      ins^.h.low_bits := disp;
       ins^.h.b2_1 := true;
       ins^.h.b2_0 := true;
       entry := b^.first;
@@ -2013,7 +2013,7 @@ begin
                 instruction_mnemonic[opc], 12);
     ins := lir_$get_new_instruction_no_exceptions(nil, opc, 0, nil, 0);
     ins^.h.b2_6 := true;
-    ins^.h.width := (ins^.h.width & 16#F1) ! ((disp * 2) & 14);
+    ins^.h.low_bits := disp;
     ins^.h.b2_1 := true;
     ins^.h.b2_0 := true;
     lir_main_760.literal_32_bits_value := disp;

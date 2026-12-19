@@ -374,6 +374,7 @@ type
     (bit 0 the value is read, 1 and 5 as an operand, 2 by address
     (varcheck), 3, 4), 16#100 a chain was cut (elim_chains: no report
     of the removal). }
+  g_opt_var_flags_t = set of 0..15;
   g_opt_var_ptr_t = ^g_opt_var_t;
   g_opt_var_t = record
     node: il_$node_ptr_t;               { +0: the variable (109, 110) }
@@ -381,7 +382,7 @@ type
     count: 0..65535;                    { +6 }
     ud: g_opt_chain_ptr_t;              { +8 }
     du: g_opt_chain_ptr_t;              { +12 }
-    flags: integer;                     { +16 }
+    flags: g_opt_var_flags_t;           { +16 }
   end;
   g_opt_vars_t = array [1..255] of g_opt_var_ptr_t;  { a byte index is a
                                           word (`lsl.w #2') }

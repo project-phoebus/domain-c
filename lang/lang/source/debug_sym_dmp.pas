@@ -878,7 +878,7 @@ begin
             (cc.m68k 0x0A8C92), where `in' loads the word at +34
             (codegen-patterns 5.1) }
           if blk^.blk_atts.b378_2 and then
-             (not (var_$is_a_register_candidate in v^.vr_attr)) and then
+             not (var_$is_a_register_candidate in v^.vr_attr) and then
              ((integer32(v^.vr_attr) & 16#400) <> 0) then
             flag := true;
         end
@@ -902,7 +902,7 @@ begin
            (target_properties.p_10 <= 3) then begin
           reg := reg_translate_at(blk^.xw[186], 0);
           if blk^.blk_atts.b378_2 and then
-             (not (var_$is_a_register_candidate in v^.vr_attr)) then
+             not (var_$is_a_register_candidate in v^.vr_attr) then
             flag := true;
         end
         else if not blk^.blk_atts.must_have_own_frame then
@@ -924,7 +924,7 @@ begin
           failed := true;
           return;
         end;
-        if (v^.xl[14] <> 0) and then (not (var_$bss in v^.vr_attr)) then
+        if (v^.xl[14] <> 0) and then not (var_$bss in v^.vr_attr) then
           bug_check('\\DEBUG_SYM_DMP_\GET_MEMORY_LOC -- Compiler failure, bad address constant.%$');
         loc := loc_build__relative_loc(1, blk^.xp[48]^.xw[21], con^.xl[4],
                                        addr(indirect_cell), nil);
@@ -2091,7 +2091,7 @@ begin
   while o <> nil do begin
     if not skip_unreferenced_include_object(o) then begin
       if o^.kind = var_name then begin
-        if (o^.xw[17] & 16#4000) <> 0 then
+        if var_$temporary in o^.vr_attr then
           goto 10;
         t := o^.xp[7];
         if (t^.kind = function_blk) or else (t^.kind = procedure_blk) then
@@ -2126,7 +2126,7 @@ begin
         rec := get_label_rep(o)
       else if o^.kind = fortran_symbol then begin
         cls := o^.xn[22].n0;
-        if ((cls = 3) and then (((o^.xw[13] & 16#4000) = 0) or else
+        if ((cls = 3) and then (not (var_$temporary in o^.fs_attr) or else
                            (o = blk^.xp[24]))) or else
            ((cls = 1) and then (o = blk^.xp[24])) then begin
           v := varn_from_fortran_symbol(o, blk, true);

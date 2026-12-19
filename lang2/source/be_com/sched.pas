@@ -182,6 +182,9 @@ type
       2: (modify: 0..3;                 { .7..6 }
           lsq: 0..3;
           b3_3, b3_2, b3_1, b3_0: boolean);
+      3: (b3_7, b3_6: boolean;
+          b3_5: boolean;                { .5: of a call }
+          b3_4_0: 0..31);
   end;
 
   { instr_t (batch A's) as SCHED uses it: mark (+16) the routine's marks
@@ -1579,7 +1582,7 @@ begin
                     class$return]) then begin
       if cls in [class$branch, class$call, class$fp_branch, class$jump,
                  class$trap, class$svc, class$return] then
-        if ((i^.h.width & 16#08) <> 0) or else ((i^.h.width & 16#20) <> 0) then begin
+        if i^.h.b3_3 or else i^.h.b3_5 then begin
           if sc_final_call <> nil then
             bug_check('SCHED_$PASS1: Too many final calls.%$');
           sc_final_call := i;

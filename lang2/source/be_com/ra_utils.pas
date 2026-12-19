@@ -542,7 +542,7 @@ begin
   instr^.opnds[d].h.kind := operand$displacement_stack_frame;
   instr^.opnds[d].link := home;
   if (rrp$fp_reg_odd_only in lr^.rrp) and then (lr^.mate <> nil) and then
-     ((instruction_attributes[opc].w18 & 7) <> 3) then
+     (instruction_attributes[opc].log2_size <> 3) then
     instr^.opnds[d].value := 4;
   instr^.opnds[b].h.num := b;
   instr^.opnds[b].h.kind := operand$ip_reg_like;
@@ -1370,7 +1370,7 @@ begin
     goto 99;
   i := utils_ins_$operands_instruction(def^.refs);
   if mdef <> nil then
-    if (instruction_attributes[i^.opc].w18 & 7) <> 3 then
+    if instruction_attributes[i^.opc].log2_size <> 3 then
       goto 99;
   if instruction_attributes[i^.opc].b6_0 then
     if i^.opnds[1].h.kind in ru_regs then

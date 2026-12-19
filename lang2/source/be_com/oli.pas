@@ -1918,8 +1918,8 @@ begin
   inc_b := induction_increment_of(base_b, disp_b, b);
   init_a := induction_initial_value_of(base_a, disp_a, a);
   init_b := induction_initial_value_of(base_b, disp_b, b);
-  sa := lshft(1, instruction_attributes[a^.opc].w18 & 7);
-  sb := lshft(1, instruction_attributes[b^.opc].w18 & 7);
+  sa := lshft(1, instruction_attributes[a^.opc].log2_size);
+  sb := lshft(1, instruction_attributes[b^.opc].log2_size);
   if (r <> 1) and then (r <> 3) then
     if (inc_a^.kind = iv_value) and then (inc_b^.kind = iv_value) then begin
       if simple_test(inc_a^.value, inc_b^.value, init_a, init_b, sa,

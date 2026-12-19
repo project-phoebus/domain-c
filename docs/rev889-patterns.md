@@ -1675,3 +1675,20 @@ cc.m68k unless marked.
     every_interval_block_exits, instr_ok_as_trapcc_driver and
     instr_can_be_moved_along_all_edges, which had one assignment before
     the tests or a `goto' to one after them.
+221. **How a flag is tested tells what it is declared as.**  `btst #6,
+    (30,A0)' in memory is a boolean of a packed record (a descriptor's
+    signed, cc.m68k 0x0FF21C).  `move.w (16,A0),D3; btst #10,D3' loads
+    the word first: membership in a set (a variable's flags, 0x0C4624;
+    the attributes and tree flags of a node, +4, +34).  For an element
+    in the low byte of a word set the test is in memory too (`btst #3,
+    (17,A2)', 0x0C46BC), so a word is read by all its tests, not by one.
+    `bset #0,(16,A2)' and `or.w D0,(16,A0)' store either.  So
+    cg_desc_t's flags are the packed record add_node has, g_opt_var_t's
+    a set, and the node has a view in longword sets (xs).  In cc.a88k
+    `moveq #7,D0; and.b (19,A2),D0' (0x280BBC) is a three-bit field:
+    instr_attr_t ends in sets_cc, fp_ccs and log2_size, not in a word.
+    71 routines nearer, 3 further (the largest -.006).
+
+    Splitting a field of an initialized record moves the values after
+    it: the tables give them by position, and dpc accepts a row that is
+    too short.  Only the data check (tools/cc_datacheck.py) shows it.

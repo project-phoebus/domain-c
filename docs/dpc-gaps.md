@@ -1610,9 +1610,26 @@ an_kind_t(...), '>')', PAS_$WRITE with the run time's name table).
     0x25C114; two variables by `muls.w', 0x25C1AC; `addq.w #1; lsl.w
     #2', 0x25CC8C), and so for an assignment (0x22CB1A).  dpc computes
     the longword (`move.l; lsl.l #2', M$MIS$LLL for two variables) and
-    takes its low word.  Neither image has a `lsl.l' or `muls.l' whose
-    result is then stored or pushed as a word.  Sites: oli
+    takes its low word.  Where an image does push the low word of a
+    longword sum, the source has a longword variable for it: a size
+    worked out before the allocation (lir_$opt_new_instruction, 0x243C82;
+    build_fan_in_seq_instr, 0x25C282; copy_instr_template_to_bb,
+    0x285FC0).  A right shift in the expression, or a mask over 127,
+    keeps all of it a longword (domain-pascal's finding).  Sites: oli
     (excess_register_pressure, build_bookkeeping_structures,
     build_final_lr_in_col_list, add_reduction_partial_sums), dbg_life's
     write_spilled_var and read_spilled_var, c_syntax's init_with_string
-    (cc.m68k 0x064A58).  Open.
+    (cc.m68k 0x064A58).  domain-pascal-1uj8, fixed in 1893a20 (not yet
+    stable).
+
+64. **Set operations on sets of different sizes.**  An instruction
+    operand's restrictions are a one-byte set (rrp$opnd_set_t, the low
+    eight elements of rrp$t), a live range's and a lifetime segment's a
+    word set of the same type, and the source adds and intersects one
+    with the other: `clr.w D5; move.b (1,A0),D5; or.w D5,(A2)' (cc.a88k
+    0x27D194), with `andi.w #3' for a part (0x22A5C8), and the other way
+    `moveq #3,D0; and.b (1,A0),D0; or.b D0,(33,A2)', which takes the
+    word set's low byte (0x22A5D4).  dpc refuses: `a set operation on
+    sets of 2 and 1 bytes is not supported yet'.  Until it takes them
+    the mixed places keep their casts (integer(l^.rrp), rrp$set_t(...)
+    and opnd_bytes_ptr_t's byte).  domain-pascal-gme0, open.

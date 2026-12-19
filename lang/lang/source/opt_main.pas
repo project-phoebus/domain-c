@@ -771,7 +771,7 @@ function assert_is_fortran_temp(
     n: il_$node_ptr_t): boolean; options(val_param); internal;
 begin
   if assert_is_fortran_symbol(n) then
-    assert_is_fortran_temp := (n^.xw[13] & 16#4000) <> 0
+    assert_is_fortran_temp := (var_$temporary in n^.fs_attr)
   else
     assert_is_fortran_temp := false;
 end;
@@ -1560,7 +1560,7 @@ function assert_is_pointer_deref_of_volatile_object(
     n: il_$node_ptr_t): boolean; options(val_param); internal;
 begin
   if (n <> nil) and then (n^.kind = ptr_node) then
-    assert_is_pointer_deref_of_volatile_object := (n^.xl[1] & 30) = 0
+    assert_is_pointer_deref_of_volatile_object := n^.xs[1] * [1..4] = []
   else
     assert_is_pointer_deref_of_volatile_object := false;
 end;
@@ -1995,7 +1995,7 @@ begin
                   s^.vars^[n] := mem_$alloc(opt_main_18, 18);
                   s^.vars^[n]^ := opt_4009c[opt_region]^.vars^[n]^;
                   s^.vars^[n]^.count := 1;
-                  s^.vars^[n]^.flags := s^.vars^[n]^.flags ! 16#200;
+                  s^.vars^[n]^.flags := s^.vars^[n]^.flags + [9];
                 end;
               end;
         end;
@@ -2065,7 +2065,7 @@ begin
             quiet := false;
           if t^.kind = assign_node then
             if t^.asg_lhs^.kind = var_name then
-              marked := (t^.asg_lhs^.xw[17] & 16#4000) <> 0;
+              marked := var_$temporary in t^.asg_lhs^.vr_attr;
           if not assert_is_defined_spos(line) then
             if assert_is_defined_spos(t^.line) then
               line := t^.line;
@@ -2160,7 +2160,7 @@ begin
   if il_180^.blk_atts.call <> call_ftn then
     if t <> nil then begin
       n := t;
-      if (n^.kind = ptr_node) and then ((n^.xl[1] & 30) = 0) then begin
+      if (n^.kind = ptr_node) and then (n^.xs[1] * [1..4] = []) then begin
         a := g_opt_tree_ptr_t(n^.xp[6]);
         if (a^.kind = tree_node) and then (a^.op = add_top) and then (a^.rlen = rlen_addr) then begin
           x := a^.opnd[1];
@@ -2214,7 +2214,7 @@ begin
   if t^.kind in [tree_node..gen_tree_node, cmp_tree_node,
                  dindex_node..disp_node, cs_node, cc_call, pf_call, cse_use_ob,
                  sym_disp_node] then
-    if ((t^.xl[1] & 24) <> 0) or else (t^.xw[8] > 1) then
+    if (t^.xs[1] * [3, 4] <> []) or else (t^.xw[8] > 1) then
       return;
   case t^.kind of
     cse_parent_ob:
@@ -2822,7 +2822,7 @@ begin
       cmp_tree_node, tree_node: begin
         for k := 1 to g_opt_tree_ptr_t(t)^.count do
           dwalk(g_opt_tree_ptr_t(t)^.opnd[k]);
-        if (t^.xl[1] & 30) = 0 then
+        if t^.xs[1] * [1..4] = [] then
           t := distrib_mul(t);
         m := g_opt_tree_ptr_t(t);
         if m^.op = index_top then begin
@@ -2832,7 +2832,7 @@ begin
               m^.w26 := x^.rlen;
         end;
         m := g_opt_tree_ptr_t(t);
-        if (t^.xl[1] & 30) = 0 then
+        if t^.xs[1] * [1..4] = [] then
           if m^.op = f_expon_top then
             convert_exponentiation(m, f_mul_top)
           else if m^.op = expon_top then
@@ -2937,14 +2937,14 @@ begin
           if s^.vset <> nil then
             if v in s^.vset^ then begin
               node := opt_4009c[opt_region]^.vars^[v]^.node;
-              if (opt_4009c[i]^.vars^[v]^.flags & 16#200) <> 0 then
+              if 9 in opt_4009c[i]^.vars^[v]^.flags then
                 used := true
               else
                 used := walkuses(opt_4009c[i], node);
               if not used then begin
                 c := opt_4009c[i]^.vars^[v]^.ud;
                 while c <> nil do begin
-                  c^.stmt^.vars^[v]^.flags := c^.stmt^.vars^[v]^.flags ! 16#100;
+                  c^.stmt^.vars^[v]^.flags := c^.stmt^.vars^[v]^.flags + [8];
                   c := c^.next;
                 end;
                 opt_4009c[i]^.vars^[v]^.ud := nil;
@@ -3559,15 +3559,15 @@ begin
         x^.count := 0;
         x^.ud := nil;
         x^.du := nil;
-        x^.flags := 0;
+        x^.flags := [];
         p := om_blk_ptr_t(r)^.vlist;
         while p <> nil do begin
           if p^.xp[1] = v then
-            x^.flags := 4;
+            x^.flags := [2];
           p := p^.xp[2];
         end;
         if assert_defined_on_entry(v, te, il_180, il_180) then
-          x^.flags := x^.flags ! 16#80;
+          x^.flags := x^.flags + [7];
         k := k + 1;
       end;
       v := next;

@@ -1520,13 +1520,13 @@ begin
   end;
 
   { Its kind for the pipeline. }
-  cell_head_ptr_t(i)^.b2 := cell_head_ptr_t(i)^.b2 & 15;
+  cell_head_ptr_t(i)^.b2_7_4 := 0;
   cls := instruction_attributes[i^.opc].class;
   if not (cls in fp_classes) then begin
     scan := i;
     while scan^.h.grouped do begin
       scan := scan^.next;
-      cell_head_ptr_t(scan)^.b2 := cell_head_ptr_t(scan)^.b2 & 15;
+      cell_head_ptr_t(scan)^.b2_7_4 := 0;
       scls := instruction_attributes[scan^.opc].class;
       if (scls in fp_classes) or else (bb^.f.atomic and then (scls = class$load)) then begin
         i^.h.b2_7 := true;
@@ -1629,7 +1629,7 @@ begin
           if i = nil then
             goto 3;
         end;
-    cell_head_ptr_t(i)^.b2 := cell_head_ptr_t(i)^.b2 & 15;
+    cell_head_ptr_t(i)^.b2_7_4 := 0;
   until not prev^.h.grouped;
 3:
   if (flags & 16#20) <> 0 then
@@ -1927,7 +1927,7 @@ begin
                         if v <> 0 then
                           if i^.opc <> ord(opc$add) then
                             if i^.opnds[k + 1].value = asm_658 then begin
-                              v := v + lshft(1, instruction_attributes[opc].w18 & 7);
+                              v := v + lshft(1, instruction_attributes[opc].log2_size);
                               if r^.f226.pushed then begin
                                 if v > lir_main_c6c then
                                   bug_check('ASM_$PROCESS_ROUTINE -- SF relative access beyond register save area%$');

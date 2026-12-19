@@ -902,7 +902,7 @@ begin
   b := ov_tree_ptr_t(b)^.opnd[2];
   if b^.kind <> fortran_symbol then
     return;
-  if (b^.xw[13] & 16#4000) = 0 then
+  if not (var_$temporary in b^.fs_attr) then
     return;
   if ov_tree_ptr_t(c)^.op <> add_top then
     return;
@@ -1051,7 +1051,7 @@ begin
     return;
   if st^.asg_lhs^.kind <> fortran_symbol then
     return;
-  if (st^.asg_lhs^.xw[13] & 16#200) = 0 then
+  if not (var_$loop_trip_count in st^.asg_lhs^.fs_attr) then
     return;
   st := st^.next;
   if st^.kind <> eval_node then
@@ -1498,7 +1498,7 @@ begin
     return;
   if st^.asg_lhs^.kind <> fortran_symbol then
     return;
-  if (st^.asg_lhs^.xw[13] & 16#200) = 0 then
+  if not (var_$loop_trip_count in st^.asg_lhs^.fs_attr) then
     return;
   st := st^.next;
   if x <> st then
@@ -1542,8 +1542,8 @@ begin
               if l^.lab_atts.class = lbl_for_exit then begin
                 c := ov_tree_ptr_t(c)^.opnd[1];
                 if c^.kind = fortran_symbol then
-                  if (c^.xw[13] & 16#4000) <> 0 then
-                    if (c^.xw[13] & 16#200) <> 0 then
+                  if var_$temporary in c^.fs_attr then
+                    if var_$loop_trip_count in c^.fs_attr then
                       process_candidate(ov_stmt_ptr_t(s));
               end;
           end;

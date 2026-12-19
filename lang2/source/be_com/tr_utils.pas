@@ -530,8 +530,8 @@ begin
   while p <> stop do begin
     cls := instruction_attributes[p^.opc].class;
     if (cls in [class$branch, class$fp_branch, class$jump, class$return])
-       or else ((p^.h.width & 16#20) <> 0) or else (p^.l16 = mark)
-       or else ((cls in [class$call, class$svc]) and then ((p^.h.width & 8) <> 0)) then
+       or else p^.h.b3_5 or else (p^.l16 = mark)
+       or else ((cls in [class$call, class$svc]) and then p^.h.b3_3) then
       found := true
     else begin
       found := false;
@@ -1218,7 +1218,7 @@ begin
           in [operand$ip_reg..operand$fp_reg_pair_physical])
      and then (instr^.opnds[2].h.kind
           in [operand$ip_reg..operand$fp_reg_pair_physical]) then begin
-    if (instruction_attributes[instr^.opc].w18 & 7) <> 3 then begin
+    if instruction_attributes[instr^.opc].log2_size <> 3 then begin
       if instr^.opnds[1].lts^.lr^.mate <> nil then
         return;
       if instr^.opnds[2].lts^.lr^.mate <> nil then
@@ -1634,7 +1634,7 @@ begin
   result := false;
   i := utils_ins_$operands_instruction(o);
   if instruction_attributes[i^.opc].class in [class$load, class$store] then
-    if rshft(i^.h.width & 16#C0, 6) = 1 then
+    if i^.h.modify = 1 then
       if base_operand(i)^.lts^.lr = o^.lts^.lr then
         if (opnd_bytes_ptr_t(o)^.rrp & 12) <> 0 then begin
           if simple then
@@ -1798,7 +1798,7 @@ begin
   if instruction_attributes[opc].class in [class$load, class$store] then begin
     if not is_base_operand(i, o) then
       return;
-    if rshft(i^.h.width & 16#C0, 6) <> 0 then
+    if i^.h.modify <> 0 then
       return;
     x := index_operand(i);
   end
@@ -2053,7 +2053,7 @@ begin
                                                        count) then
           return;
         v := x^.value + delta;
-        if (rshft(i^.h.width & 16#C0, 6) <> 0) or else (base_operand(i) <> r)
+        if (i^.h.modify <> 0) or else (base_operand(i) <> r)
            or else (v <> 0) or else (i^.bb <> instr^.bb) then
           return;
         if not simple1 then begin
@@ -2167,7 +2167,7 @@ begin
     n^.lts^.rrp := n^.lts^.rrp - [rrp$write] + [rrp$modify];
     o^.h.intend_to_modify := true;
     o^.lts^.rrp := o^.lts^.rrp + [rrp$intend_to_modify];
-    mem^.h.width := (mem^.h.width & 16#3F) ! lshft(mode, 6);
+    mem^.h.modify := mode;
   end;
   lir_utils_$excise_inst(add);
 end;
@@ -2207,7 +2207,7 @@ begin
   mem_ref_positioned_for_postincrement := false;
   result := false;
   base := base_operand(mem);
-  if rshft(mem^.h.width & 16#C0, 6) <> 0 then
+  if mem^.h.modify <> 0 then
     return;
   if base = nil then
     return;
@@ -2324,7 +2324,7 @@ var
 begin
   mem_ref_positioned_for_preincrement := false;
   base := base_operand(mem);
-  if (rshft(mem^.h.width & 16#C0, 6) <> 0) or else (base = nil) then
+  if (mem^.h.modify <> 0) or else (base = nil) then
     return;
   if not (base^.h.kind in [operand$ip_reg..operand$well_behaved_memory])
   then
@@ -2423,7 +2423,7 @@ begin
   end
   else if instruction_attributes[instr^.opc].class
           in [class$load, class$store] then begin
-    if (rshft(instr^.h.width & 16#C0, 6) = 1)
+    if (instr^.h.modify = 1)
        and then (base_operand(instr)^.lts^.lr = lts^.lr) then begin
       o := lts^.refs;
       result := adjustable_creation_point(o, new - old, creator, false, false,
@@ -2940,10 +2940,10 @@ begin
         x := index_operand(mem);
         if x^.value = 0 then begin
           x^.value := disp;
-          mem^.h.width := (mem^.h.width & 16#3F) ! 16#40;
+          mem^.h.modify := 1;
         end
         else
-          mem^.h.width := (mem^.h.width & 16#3F) ! 16#80;
+          mem^.h.modify := 2;
       end;
       if readers <> nil then begin
         n^.link := readers;
@@ -3824,7 +3824,7 @@ var
   l: lts_ptr_t;
   i, t: instr_ptr_t;
   ok: boolean;
-  form: integer;
+  attr: ^instr_attr_t;
 begin
   op := tst^.opc;
   if op = ord(opc$move) then
@@ -3849,12 +3849,12 @@ begin
     ok := safe_to_move_cc(lr, after, i);
   end
   else begin
-    form := instruction_attributes[i^.opc].w18;
+    attr := addr(instruction_attributes[i^.opc]);
     if (op = ord(opc$tstb)) or else (op = ord(opc$tst)) or else (op = ord(opc$tstw))
     then begin
-      if instruction_attributes[i^.opc].b14_0 and then ((form & 16#80) = 0) then begin
+      if attr^.b14_0 and then not attr^.b19_7 then begin
         if op = ord(opc$tst) then begin
-          if (form & 7) = 2 then
+          if attr^.log2_size = 2 then
             ok := true
           else if (instruction_attributes[i^.opc].class = class$load)
                   and n_bit_unconsumed(tst) then
@@ -3866,11 +3866,11 @@ begin
         end
         else if op = ord(opc$tstw) then begin
           t := i;
-          ok := high_bits_safe(16, t) or ((form & 7) = 1);
+          ok := high_bits_safe(16, t) or (attr^.log2_size = 1);
         end
         else begin
           t := i;
-          ok := high_bits_safe(24, t) or else ((form & 7) = 0);
+          ok := high_bits_safe(24, t) or else (attr^.log2_size = 0);
         end;
       end
       else
@@ -3880,7 +3880,7 @@ begin
     end
     else begin
       ok := false;
-      if (instruction_attributes[i^.opc].b14_0 and then ((form & 16#80) = 0))
+      if (attr^.b14_0 and then not attr^.b19_7)
          or else (i^.opc = ord(opc$copys)) or else (i^.opc = ord(opc$copyd)) then begin
         if l^.refs^.h.kind = operand$fp_reg_pair then begin
           if op = ord(opc$tstd) then
@@ -4037,7 +4037,7 @@ begin
   if bb^.last <> nil then
     if bb^.last^.prev <> nil then begin
       p := bb^.last^.prev;
-      if ((p^.h.width & 8) <> 0) or else ((p^.h.width & 16#20) <> 0) then begin
+      if p^.h.b3_3 or else p^.h.b3_5 then begin
         ok_to_add_tst := 0;
         return;
       end;

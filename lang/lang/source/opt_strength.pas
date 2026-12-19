@@ -260,9 +260,9 @@ begin
   if not f then
     case t^.kind of
       var_name:
-        f := (t^.xw[17] & 16#800) <> 0;
+        f := var_$unique_value in t^.vr_attr;
       fortran_symbol:
-        f := (t^.xw[13] & 16#800) <> 0;
+        f := var_$unique_value in t^.fs_attr;
       tree_node:
         if g_opt_tree_ptr_t(t)^.op in [nop_top..or_top, index_top, unpack_top, value_top, extend_top, lshf_top..abs_top, isc_mul_top,
                                        expon_top..min_top, alshf_top..cc_logand_ptop, cc_lognot_ptop, signed_div_top..unsigned_mod_top, isc_signed_rem_top..isc_unsigned_mod_top,
@@ -2176,12 +2176,12 @@ begin
         e := opt_4009c[r];
         if e^.vset <> nil then
           if n in e^.vset^ then
-            if (e^.vars^[n]^.flags & 16#200) = 0 then
+            if not (9 in e^.vars^[n]^.flags) then
               if not walkuses(s, v) then begin
                 c := e^.vars^[n]^.ud;
                 while c <> nil do begin
                   vr := opt_4009c[c^.stmt^.hdr.region]^.vars^[n];
-                  vr^.flags := vr^.flags ! 16#100;
+                  vr^.flags := vr^.flags + [8];
                   c := c^.next;
                 end;
                 e^.vars^[n]^.ud := nil;
@@ -2700,8 +2700,8 @@ begin
     if e^.vset <> nil then
       if v in e^.vset^ then
         if e^.block^.serial = h^.serial then
-          if (opt_4009c[r]^.vars^[v]^.flags & 16#400) = 0 then
-            if (e^.vars^[v]^.flags & 16#400) = 0 then begin
+          if not (10 in opt_4009c[r]^.vars^[v]^.flags) then
+            if not (10 in e^.vars^[v]^.flags) then begin
               c := e^.vars^[v]^.ud;
               reg := cr;
               f := false;

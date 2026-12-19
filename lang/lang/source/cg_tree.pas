@@ -327,12 +327,12 @@ begin
     end
     else if n^.op = f_extend_top then begin
       if n^.desc.rlen = rlen_long then begin
-        if (n^.desc.flags & 16#4000) <> 0 then
+        if n^.desc.flags.signed then
           rtn := 143
         else
           rtn := 144;
       end
-      else if ((n^.desc.flags & 16#4000) = 0) and then (fn = rlen_long) and then
+      else if (not n^.desc.flags.signed) and then (fn = rlen_long) and then
           ((n^.desc.rlen = rlen_r8) or else (n^.desc.rlen = rlen_r4)) then
         rtn := 18
       else if n^.desc.rlen < rlen_long then
@@ -359,7 +359,7 @@ begin
   end
   else begin
     fn := n^.desc.w6;
-    if ((n^.op = f_extend_top) and then ((n^.desc.flags & 16#4000) = 0) and then (fn = rlen_long)) or else
+    if ((n^.op = f_extend_top) and then (not n^.desc.flags.signed) and then (fn = rlen_long)) or else
         (((fn = 7) or (fn = 6)) and then
          ((n^.desc.rlen = rlen_long) or else (n^.desc.rlen = rlen_word))) then
       rtn := 18
@@ -941,7 +941,7 @@ var
     prev := 0;
     if gen then begin
       if n^.desc.w6 < n^.desc.rlen then begin
-        movewlx(n^.opnd[1], acc, (n^.desc.flags & 16#4000) <> 0, true);
+        movewlx(n^.opnd[1], acc, n^.desc.flags.signed, true);
         setresult(acc.f2, il_$node_ptr_t(n), n^.desc.rlen);
       end
       else begin
@@ -1221,7 +1221,7 @@ var
       end
       else begin
         load_operand(e, n^.desc.w6, opr);
-        if (n^.desc.flags & 16#400) <> 0 then begin
+        if n^.desc.flags.b2 then begin
           anyconst(bits, n^.desc.w6, ops);
           if ops.f1 = 3 then
             load_operand(smcontk(integer_ob, bits), n^.desc.w6, ops);
@@ -1272,7 +1272,7 @@ var
           r := inst;
           address(smcontk(integer_ob, r mod 32), 0, ops);
           s.y := s.y + (r div 32) * 4;
-          if (n^.desc.flags & 16#400) <> 0 then
+          if n^.desc.flags.b2 then
             if (v < 0) or else (bits < v) then begin
               address(templabel, 0, opt);
               emit(21, 5, opt, cg_null_ads, 0);
@@ -1282,7 +1282,7 @@ var
         else begin
           load_operand(e, n^.desc.w6, ops);
           if bits <> 31999 then begin
-            if (n^.desc.flags & 16#400) <> 0 then begin
+            if n^.desc.flags.b2 then begin
               anyconst(~bits, n^.desc.w6, opt);
               emit(18, n^.desc.w6, ops, opt, 0);
               unlock(opt);
@@ -1308,7 +1308,7 @@ var
           load_operand(n^.opnd[1], n^.desc.w6, ops);
           emit(2, n^.desc.w6, opr, ops, 0);
           kill_register(opr.f2);
-          if (n^.desc.flags & 16#400) <> 0 then begin
+          if n^.desc.flags.b2 then begin
             address(templabel, 0, opt);
             emit(20, 5, opt, cg_null_ads, cond_cs);
             cc := cond_gt;
@@ -1498,13 +1498,13 @@ var
         opr.y := opr.y + 1;
       end;
     if cnst and then (off = 0) and then (n^.desc.w8 = 8) then begin
-      if ((n^.desc.flags & 16#4000) = 0) and then (n^.desc.rlen > rlen_byte) then begin
+      if (not n^.desc.flags.signed) and then (n^.desc.rlen > rlen_byte) then begin
         anyconst(0, n^.desc.rlen, c);
         emit(0, n^.desc.rlen, ops, c, 0);
         unlock(c);
       end;
       emit(0, 1, ops, opr, 0);
-      if (n^.desc.flags & 16#4000) <> 0 then
+      if n^.desc.flags.signed then
         s_extend(ops, 1, n^.desc.rlen);
     end
     else if (3 in cargs_$options.cpu) and then
@@ -1522,7 +1522,7 @@ var
         ops.f3 := t.f2;
         ops.f1 := 14;
       end;
-      if (n^.desc.flags & 16#4000) <> 0 then
+      if n^.desc.flags.signed then
         emit(64, bsz, ops, opr, 0)
       else
         emit(65, bsz, ops, opr, 0);
@@ -1546,7 +1546,7 @@ var
       rs := sz;
       if n^.desc.rlen > sz then
         rs := n^.desc.rlen;
-      if cnst and then ((n^.desc.flags & 16#4000) = 0) then begin
+      if cnst and then (not n^.desc.flags.signed) then begin
         if (off <> 0) or else (rs <> sz) then begin
           anyconst(genmask(off, hi, bits), rs, opt);
           emit(0, rs, ops, opt, 0);
@@ -1558,7 +1558,7 @@ var
         shift(ops, rs, bits - hi, 2);
       end
       else begin
-        if (n^.desc.flags & 16#4000) = 0 then begin
+        if not n^.desc.flags.signed then begin
           anyconst(0, n^.desc.rlen, c);
           emit(0, n^.desc.rlen, ops, c, 0);
           unlock(c);
@@ -1571,7 +1571,7 @@ var
           emit(13, sz, ops, t, 3);
           release(t);
         end;
-        if (n^.desc.flags & 16#4000) <> 0 then begin
+        if n^.desc.flags.signed then begin
           shift(ops, sz, bits - n^.desc.w8, 0);
           s_extend(ops, sz, n^.desc.rlen);
         end
@@ -1646,7 +1646,7 @@ var
     unit := 2;
     if odd(cnt) then
       unit := 1
-    else if (n^.op = agg_compare_top) and then ((n^.desc.flags & 16#400) <> 0) then
+    else if (n^.op = agg_compare_top) and then n^.desc.flags.b2 then
       if unaligned(n^.opnd[1]) or else unaligned(n^.opnd[2]) then
         unit := 1;
     if unit = 2 then begin
@@ -1857,15 +1857,15 @@ var
       n^.opnd[2] := t;
     end;
     op := 6;
-    if (n^.desc.flags & 16#4000) = 0 then
+    if not n^.desc.flags.signed then
       op := 7;
     case m of
       3, 5:
-        if (n^.desc.flags & 16#4000) = 0 then
+        if not n^.desc.flags.signed then
           k := 2;
       7: begin
         k := 1;
-        if (n^.desc.flags & 16#4000) = 0 then
+        if not n^.desc.flags.signed then
           k := 3;
       end;
       0, 1: begin
@@ -1916,7 +1916,7 @@ var
       otherwise ;
     end;
     if 1 in cargs_$options.cpu then begin
-      if ((n^.desc.flags & 16#4000) = 0) or else (k = 1) then
+      if (not n^.desc.flags.signed) or else (k = 1) then
         gen_call(il_$node_ptr_t(n), std_lib_rtns[k])
       else begin
         p := peb_ads;
@@ -1941,7 +1941,7 @@ var
         if (k = 3) or else (k = 1) then
           address(n^.opnd[2], 4, ops)
         else
-          movewlx(n^.opnd[2], ops, (n^.desc.flags & 16#4000) <> 0, false);
+          movewlx(n^.opnd[2], ops, n^.desc.flags.signed, false);
         p.y := 150;
         if not (cg_fp_last_op in [63, 83, 104, 149, 157, 159]) then
           test_peb_busy;
@@ -1976,9 +1976,9 @@ var
         emit(op, 4, opr, ops, 0);
       end
       else if (k = 0) or else (k = 2) then begin
-        movewlx(n^.opnd[2], opr, (n^.desc.flags & 16#4000) <> 0, true);
+        movewlx(n^.opnd[2], opr, n^.desc.flags.signed, true);
         setresult(opr.f2, il_$node_ptr_t(n), 4);
-        if (2 in cargs_$options.cpu) and then ((n^.desc.flags & 16#4000) = 0) then
+        if (2 in cargs_$options.cpu) and then (not n^.desc.flags.signed) then
           load_operand(n^.opnd[1], 4, ops)
         else
           address(n^.opnd[1], 4, ops);
@@ -2105,7 +2105,7 @@ var
       load_result(il_$node_ptr_t(n), -1, opr);
       n^.desc.rlen := sz;
       cg_addr_regs[opr.f2].size := n^.desc.rlen;
-      if (n^.desc.flags & 16#4000) <> 0 then begin
+      if n^.desc.flags.signed then begin
         if n^.desc.w6 < n^.desc.rlen then
           emit(30, n^.desc.rlen, opr, cg_null_ads, 0)
         else
@@ -2393,7 +2393,7 @@ var
       release(c);
       get_register(nil, w, bit);
       emit(0, w, bit, cnt, 0);
-      if (n^.desc.flags & 16#400) <> 0 then begin
+      if n^.desc.flags.b2 then begin
         anyconst(bits, w, k);
         emit(18, w, bit, k, 0);
         address(templabel, 0, lab);
@@ -2409,7 +2409,7 @@ var
       address(n^.opnd[2], w, v);
       emit(2, w, cnt, v, 0);
       release(v);
-      if (n^.desc.flags & 16#400) <> 0 then begin
+      if n^.desc.flags.b2 then begin
         range := true;
         address(templabel, 0, lab);
         emit(20, 5, lab, cg_null_ads, cond_cs);
@@ -2487,7 +2487,7 @@ var
     if n^.opnd[2]^.kind in [blogical_ob..char_ob, char16_ob,
                             binteger_ob] then begin
       bits := bits - n^.opnd[2]^.xl[2];
-      if ((n^.desc.flags & 16#400) = 0) or else (bits >= 0) then begin
+      if (not n^.desc.flags.b2) or else (bits >= 0) then begin
         bits := rshft(bits, 3);
         anyconst(n^.opnd[2]^.xl[2], w, v);
         address(n^.opnd[1], 5, s);
@@ -2507,7 +2507,7 @@ var
       emit(2, w, r, v, 0);
       kill_register(r.f2);
       release(v);
-      if (n^.desc.flags & 16#400) <> 0 then begin
+      if n^.desc.flags.b2 then begin
         address(templabel, 0, lab);
         emit(20, 5, lab, cg_null_ads, cond_cs);
         range := true;
@@ -3241,7 +3241,7 @@ begin
       if cg_fp_count <> 0 then
         purge_fp;
       inst := tree_op_inst[2];
-      if ((il_$node_ptr_t(n)^.xw[3] & 16#2000) <> 0) and
+      if (13 in il_$node_ptr_t(n)^.xs[1]) and
           (n^.desc.rlen <> rlen_addr) then begin
         load_result(il_$node_ptr_t(n), -2, opr);
         n^.opnd[1] := t2;
@@ -3316,8 +3316,8 @@ begin
       s_extend; narrower the operand as it is in the narrower class. }
     extend_top:
       if delay_378[n^.desc.rlen] > delay_378[n^.desc.w6] then begin
-        if (n^.desc.flags & 16#4000) = 0 then begin
-          if (il_$node_ptr_t(n)^.xw[3] & 16#4000) <> 0 then begin
+        if not n^.desc.flags.signed then begin
+          if (14 in il_$node_ptr_t(n)^.xs[1]) then begin
             tree_rlen := n^.desc.rlen;
             n^.desc.rlen := n^.desc.w6;
             load_result(il_$node_ptr_t(n), 1, opr);
@@ -3462,7 +3462,7 @@ begin
         tree_rlen := fp_rlen(n^.desc, 2);
         ops.f2 := peek(n^.opnd[2], tree_rlen);
         inst := 44;
-        if (il_$node_ptr_t(n)^.xw[3] & 16#2000) <> 0 then begin
+        if (13 in il_$node_ptr_t(n)^.xs[1]) then begin
           load_fp_result(il_$node_ptr_t(n), -2, opr);
           n^.opnd[1] := t2;
           n^.opnd[2] := t1;
@@ -3632,7 +3632,7 @@ begin
         if cg_fp_count <> 0 then
           purge_fp;
         tree_rlen := fp_rlen(n^.desc, 1);
-        if ((il_$node_ptr_t(n)^.xw[3] & 16#4000) <> 0) and then
+        if (14 in il_$node_ptr_t(n)^.xs[1]) and then
             (peek(n^.opnd[1], n^.desc.rlen) in [16..23]) then begin
           load_fp_result(il_$node_ptr_t(n), -1, ops);
           opr := ops;
@@ -3717,7 +3717,7 @@ begin
           if cargs_$options.cpu * [2, 4, 8, 9, 10] <> [] then begin
             if cg_fp_count <> 0 then
               purge_fp;
-            if ((il_$node_ptr_t(n)^.xw[3] & 16#4000) <> 0) and then
+            if (14 in il_$node_ptr_t(n)^.xs[1]) and then
                 (peek(n^.opnd[1], n^.desc.rlen) in [16..23]) then begin
               load_fp_result(il_$node_ptr_t(n), -1, ops);
               opr := ops;
@@ -3842,7 +3842,7 @@ begin
               cg_tree_$call_fast_math_lib(il_$node_ptr_t(n))
             else begin
               inreg := false;
-              if ((il_$node_ptr_t(n)^.xw[3] & 16#4000) <> 0) and then
+              if (14 in il_$node_ptr_t(n)^.xs[1]) and then
                   (peek(n^.opnd[1], n^.desc.rlen) in [16..23]) then begin
                 r := chk_assign(il_$node_ptr_t(n), n^.desc.rlen);
                 inreg := (r = 31) or else cg_addr_cache[r].live;
@@ -4002,7 +4002,7 @@ begin
       else if (9 in cargs_$options.cpu) and then (n^.desc.rlen = rlen_long) and then
           ((n^.desc.w6 = rlen_r8) or else (n^.desc.w6 = rlen_r4)) then
         cg_tree_$call_fast_math_lib(il_$node_ptr_t(n))
-      else if ((n^.desc.flags & 16#4000) = 0) and then (n^.desc.w6 = rlen_long) and then
+      else if (not n^.desc.flags.signed) and then (n^.desc.w6 = rlen_long) and then
           ((n^.desc.rlen = rlen_r8) or else (n^.desc.rlen = rlen_r4)) then begin
         if 8 in cargs_$options.cpu then begin
           push_fpa_opr(n^.opnd[1], 1, n^.desc.w6, 0);
@@ -4021,7 +4021,7 @@ begin
           fp_temp(il_$node_ptr_t(n), t1);
         end;
       end
-      else if ((n^.desc.flags & 16#4000) = 0) and then
+      else if (not n^.desc.flags.signed) and then
           ((n^.desc.w6 = rlen_r8) or else (n^.desc.w6 = rlen_r4)) and then
           (n^.desc.rlen = rlen_long) then begin
         if 8 in cargs_$options.cpu then begin
@@ -4338,7 +4338,7 @@ begin
         inst := cond_le;
       m := il_180^.blk_atts.call;
       { 6: a convention the dump does not name (il.ins.pas) }
-      if ((m = call_pas) or else (m = 6)) and then ((n^.desc.flags & 16#4000) = 0) then
+      if ((m = call_pas) or else (m = 6)) and then (not n^.desc.flags.signed) then
         if inst = cond_ge then
           inst := cond_hi
         else
@@ -4499,11 +4499,11 @@ var
       r := getobjcache(p);
     end;
     if cg_pass = 1 then begin
-      if (t^.xw[3] & 16#2000) <> 0 then begin
+      if 13 in t^.xs[1] then begin
         if i = 2 then
           setobjcache(p, r);
       end
-      else if (t^.xw[3] & 16#4000) <> 0 then begin
+      else if 14 in t^.xs[1] then begin
         if i = 1 then
           setobjcache(p, r);
       end

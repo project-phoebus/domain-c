@@ -825,7 +825,7 @@ begin
   end;
   x := index_a;
   if not disp_known(base_a, base_b, d) then begin
-    if ((a^.h.width & 16#C0) <> 0) or else ((b^.h.width & 16#C0) <> 0) then begin
+    if (a^.h.modify <> 0) or else (b^.h.modify <> 0) then begin
       mmt_utils_$addr_compare := 0;
       return;
     end;
@@ -835,8 +835,8 @@ begin
       return;
     end;
   end;
-  if (a^.h.width & 16#C0) = 16#40 then begin
-    if (b^.h.width & 16#C0) = 16#40 then
+  if a^.h.modify = 1 then begin
+    if b^.h.modify = 1 then
       e := 0
     else if index_b^.h.kind <> operand$immediate then begin
       mmt_utils_$addr_compare := 0;
@@ -845,7 +845,7 @@ begin
     else
       e := index_b^.value;
   end
-  else if (b^.h.width & 16#C0) = 16#40 then begin
+  else if b^.h.modify = 1 then begin
     if x^.h.kind <> operand$immediate then begin
       mmt_utils_$addr_compare := 0;
       return;
@@ -858,8 +858,8 @@ begin
   end;
   d := d + e;
   disp := d;
-  sa := instruction_attributes[a^.opc].w18 & 7;
-  sb := instruction_attributes[b^.opc].w18 & 7;
+  sa := instruction_attributes[a^.opc].log2_size;
+  sb := instruction_attributes[b^.opc].log2_size;
   if d = 0 then begin
     if sa = sb then
       mmt_utils_$addr_compare := 1

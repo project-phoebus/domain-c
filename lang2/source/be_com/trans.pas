@@ -345,7 +345,7 @@ begin
     else begin
       if cls in [class$branch, class$fp_branch, class$jump, class$return] then
         return;
-      if (i^.h.width & 8) <> 0 then
+      if i^.h.b3_3 then
         if cls in [1, 2, 5, 6, 8, 14, 20, 24] then
           return;
       i := i^.next;

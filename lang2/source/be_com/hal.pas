@@ -212,7 +212,7 @@ begin
       i := i^.prev;
     if i <> nil then
       if i^.opc = ord(opc$call) then
-        if ((i^.h.width & 8) <> 0) or else ((i^.h.width & 16#20) <> 0) then
+        if i^.h.b3_3 or else i^.h.b3_5 then
           result := true;
   end;
   bb_contains_final_call := result;

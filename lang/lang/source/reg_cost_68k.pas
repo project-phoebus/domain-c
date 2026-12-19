@@ -96,8 +96,8 @@ begin
       if r^.node <> nil then begin
         t := r^.node;
         if (t^.kind = fortran_symbol) or (t^.kind = var_name) then
-          if (t^.kind <> var_name) or else ((t^.xw[17] & 16#400) <> 0) then
-            if (t^.kind <> fortran_symbol) or else ((t^.xw[13] & 16#400) <> 0) then
+          if (t^.kind <> var_name) or else (var_$is_formal_parameter in t^.vr_attr) then
+            if (t^.kind <> fortran_symbol) or else (var_$is_formal_parameter in t^.fs_attr) then
               if r^.uses <= 1 then
                 reg_cost_$wasteful_param_load := true
               else if r^.uses <= 4 then
@@ -318,7 +318,7 @@ begin
                   lang := il_180^.blk_atts.call;
                   if lang = 3 then begin
                     x := opt_4009c[opt_region];
-                    x^.vars^[v]^.flags := x^.vars^[v]^.flags & ~1;
+                    x^.vars^[v]^.flags := x^.vars^[v]^.flags - [0];
                     rr^.flags := rr^.flags + [3];
                     rr^.prefer := rr^.prefer + [0];
                   end
@@ -329,14 +329,14 @@ begin
                     end
                     else begin
                       x := opt_4009c[opt_region];
-                      x^.vars^[v]^.flags := x^.vars^[v]^.flags & ~1;
+                      x^.vars^[v]^.flags := x^.vars^[v]^.flags - [0];
                       rr^.flags := rr^.flags + [3];
                       rr^.prefer := rr^.prefer + [0];
                     end;
                   end;
                 end;
-              if ((st^.vars^[v]^.flags & 1) <> 0) or else
-                 ((opt_4009c[opt_region]^.vars^[v]^.flags & 1) <> 0) then
+              if (0 in st^.vars^[v]^.flags) or else
+                 (0 in opt_4009c[opt_region]^.vars^[v]^.flags) then
                 rr^.flags := rr^.flags + [2]
               else if rr^.node^.kind = var_name then begin
                 if (v <> 0) and then (opt_var_types^[v].base <> nil) then begin
@@ -362,7 +362,7 @@ begin
                 else
                   rr^.flags := rr^.flags + [3];
               end;
-              if (st^.vars^[v]^.flags & 8) <> 0 then
+              if 3 in st^.vars^[v]^.flags then
                 rr^.flags := rr^.flags + [0]
               else if 2 in rr^.flags then
                 if rr^.flags * [3, 4] <> [] then

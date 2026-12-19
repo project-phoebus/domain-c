@@ -58,15 +58,15 @@ module lir_utils;
   first of them). }
 
 define spill_instr_forms := [
-    [[0, 0, 0, 0], [ord(of$ip_reg), 0, 0, 0], [0, 0, 192, 0],
-     [ord(of$ip_reg_scaled_or_s_immed16), 0, 0, 0]],
-    [[[ord(of$fp_reg), 3, 196, 0], [0, 0, 0, 0], 8, ord(opc$loads), 16#4408, 16#0000],
-     [[ord(of$fp_reg), 3, 196, 0], [0, 0, 0, 0], 2, ord(opc$loads), 16#4409, 16#0000],
-     [[ord(of$fp_reg), 3, 196, 0], [0, 0, 0, 0], 3, ord(opc$loads), 16#440A, 16#0000],
-     [[ord(of$fp_reg_pair), 3, 196, 0], [ord(of$fp_reg_pair), 4, 196, 0], 9, ord(opc$loadd), 16#4409, 16#440A],
-     [[ord(of$ip_reg), 3, 196, 0], [0, 0, 0, 0], 11, ord(opc$loadbu), 16#8408, 16#0000],
-     [[ord(of$ip_reg), 3, 196, 0], [0, 0, 0, 0], 11, ord(opc$loadwu), 16#8408, 16#0000],
-     [[ord(of$ip_reg), 3, 196, 0], [0, 0, 0, 0], 11, ord(opc$loadl), 16#8408, 16#0000]],
+    [[0, 0, 0, 0, 0], [ord(of$ip_reg), 0, 0, 0, 0], [0, 0, 3, 0, 0],
+     [ord(of$ip_reg_scaled_or_s_immed16), 0, 0, 0, 0]],
+    [[[ord(of$fp_reg), 3, 3, 4, 0], [0, 0, 0, 0, 0], 8, ord(opc$loads), 16#4408, 16#0000],
+     [[ord(of$fp_reg), 3, 3, 4, 0], [0, 0, 0, 0, 0], 2, ord(opc$loads), 16#4409, 16#0000],
+     [[ord(of$fp_reg), 3, 3, 4, 0], [0, 0, 0, 0, 0], 3, ord(opc$loads), 16#440A, 16#0000],
+     [[ord(of$fp_reg_pair), 3, 3, 4, 0], [ord(of$fp_reg_pair), 4, 3, 4, 0], 9, ord(opc$loadd), 16#4409, 16#440A],
+     [[ord(of$ip_reg), 3, 3, 4, 0], [0, 0, 0, 0, 0], 11, ord(opc$loadbu), 16#8408, 16#0000],
+     [[ord(of$ip_reg), 3, 3, 4, 0], [0, 0, 0, 0, 0], 11, ord(opc$loadwu), 16#8408, 16#0000],
+     [[ord(of$ip_reg), 3, 3, 4, 0], [0, 0, 0, 0, 0], 11, ord(opc$loadl), 16#8408, 16#0000]],
     [addr(spill_instr_forms.loads[3]),
      addr(spill_instr_forms.loads[1]),
      addr(spill_instr_forms.loads[2]),
@@ -74,11 +74,11 @@ define spill_instr_forms := [
      addr(spill_instr_forms.loads[6]),
      addr(spill_instr_forms.loads[5]),
      addr(spill_instr_forms.loads[4])],
-    [[[ord(of$fp_reg), 1, 4, 0], [0, 0, 0, 0], 8, ord(opc$stores), 16#4010, 16#0000],
-     [[ord(of$fp_reg), 1, 4, 0], [0, 0, 0, 0], 2, ord(opc$stores), 16#4011, 16#0000],
-     [[ord(of$fp_reg), 1, 4, 0], [0, 0, 0, 0], 3, ord(opc$stores), 16#4012, 16#0000],
-     [[ord(of$fp_reg_pair), 1, 4, 0], [ord(of$fp_reg_pair), 4, 4, 0], 9, ord(opc$stored), 16#4011, 16#4012],
-     [[ord(of$ip_reg), 1, 4, 0], [0, 0, 0, 0], 11, ord(opc$storel), 16#8010, 16#0000]],
+    [[[ord(of$fp_reg), 1, 0, 4, 0], [0, 0, 0, 0, 0], 8, ord(opc$stores), 16#4010, 16#0000],
+     [[ord(of$fp_reg), 1, 0, 4, 0], [0, 0, 0, 0, 0], 2, ord(opc$stores), 16#4011, 16#0000],
+     [[ord(of$fp_reg), 1, 0, 4, 0], [0, 0, 0, 0, 0], 3, ord(opc$stores), 16#4012, 16#0000],
+     [[ord(of$fp_reg_pair), 1, 0, 4, 0], [ord(of$fp_reg_pair), 4, 0, 4, 0], 9, ord(opc$stored), 16#4011, 16#4012],
+     [[ord(of$ip_reg), 1, 0, 4, 0], [0, 0, 0, 0, 0], 11, ord(opc$storel), 16#8010, 16#0000]],
     [addr(spill_instr_forms.stores[3]),
      addr(spill_instr_forms.stores[1]),
      addr(spill_instr_forms.stores[2]),
@@ -1087,7 +1087,7 @@ begin
             next;
           if node = il_180^.xp[24] then
             next;
-          if (node^.xw[13] & 16#4000) <> 0 then
+          if var_$temporary in node^.fs_attr then
             next;
           if rrp$store_through in lr^.rrp then
             next;

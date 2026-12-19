@@ -667,7 +667,7 @@ begin
     while instr <> nil do begin
       if special_p(instr, bb) then begin
         if instruction_attributes[instr^.opc].class = class$label then
-          instr^.h.width := instr^.h.width ! 16#40;
+          instr^.h.b3_6 := true;
         enqueue_instruction(instr);
       end;
       instr := instr^.next;

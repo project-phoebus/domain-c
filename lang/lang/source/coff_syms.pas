@@ -508,7 +508,7 @@ begin
         (v^.kind = function_blk)) and then (v^.blk_atts.bat = extern_bat) then
       count_global_sym(v)
     else if (v^.kind = var_name) and then (v^.vr_vat = extern_vat) and then
-            (not (var_$bss in v^.vr_attr)) then
+            not (var_$bss in v^.vr_attr) then
       count_global_sym(v)
     else if v^.kind = fortran_symbol then
       count_global_sym(v);
@@ -521,7 +521,7 @@ begin
         count_global_sym(r);
     end
     else if r^.kind = var_name then
-      if (r^.vr_vat = extern_vat) and then (not (var_$bss in r^.vr_attr)) then
+      if (r^.vr_vat = extern_vat) and then not (var_$bss in r^.vr_attr) then
         count_global_sym(r);
     r := r^.xp[1];
   end;
@@ -887,7 +887,7 @@ var
           if not found then
             if (p^.xc[71 + p^.xw[35]] <> '_') and then (p^.xc[72] <> '_') then
               add_underscore := true;
-          if (p^.xw[13] & 16#4000) <> 0 then
+          if var_$temporary in p^.fs_attr then
             add_underscore := false;
           if add_underscore then begin
             id := idntk(id_ob, p^.xc[72], p^.xw[35] + 1);
@@ -1226,7 +1226,7 @@ begin
         (v^.kind = function_blk)) and then (v^.blk_atts.bat = extern_bat) then
       put_global_sym(v, false)
     else if (v^.kind = var_name) and then (v^.vr_vat = extern_vat) and then
-            (not (var_$bss in v^.vr_attr)) then
+            not (var_$bss in v^.vr_attr) then
       put_global_sym(v, false)
     else if v^.kind = fortran_symbol then
       put_global_sym(v, false);
@@ -1243,7 +1243,7 @@ begin
             put_global_sym(v, false);
         end
         else if v^.kind = var_name then
-          if (v^.vr_vat = extern_vat) and then (not (var_$bss in v^.vr_attr)) then
+          if (v^.vr_vat = extern_vat) and then not (var_$bss in v^.vr_attr) then
             put_global_sym(v, false);
       end;
       refs := refs^.next;

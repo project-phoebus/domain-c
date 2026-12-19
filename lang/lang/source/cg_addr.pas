@@ -184,7 +184,7 @@ begin
                    dindex_node..disp_node, cs_node, cc_call, pf_call,
                    cse_use_ob, sym_disp_node] then begin
       n^.xw[5] := r;
-      n^.xw[3] := n^.xw[3] ! 16#400;
+      n^.xs[1] := n^.xs[1] + [10];
     end
     else if n^.kind = var_name then begin
       n^.xw[37] := r;
@@ -198,7 +198,7 @@ begin
       forceobjcache(n^.xp[1], r);
       m := n^.xp[5];
       repeat
-        m^.xw[3] := m^.xw[3] ! 16#400;
+        m^.xs[1] := m^.xs[1] + [10];
         m^.xw[5] := r;
         m := m^.xp[7];
       until m = nil;
@@ -222,9 +222,9 @@ begin
     if (n^.kind in [tree_node, gen_tree_node, cmp_tree_node,
                     dindex_node..disp_node, cs_node, cc_call, pf_call,
                     cse_use_ob, sym_disp_node]) and then
-        ((n^.xw[3] & 16#400) = 0) then begin
+        not (10 in n^.xs[1]) then begin
       n^.xw[5] := r;
-      n^.xw[3] := n^.xw[3] ! 16#400;
+      n^.xs[1] := n^.xs[1] + [10];
     end
     else if (n^.kind = var_name)
         and then not (var_$wasbound in n^.vr_attr) then begin
@@ -232,17 +232,17 @@ begin
       n^.vr_attr := n^.vr_attr + [var_$wasbound];
     end
     else if (n^.kind = fortran_symbol)
-        and then (not (var_$wasbound in n^.fs_attr)) then begin
+        and then not (var_$wasbound in n^.fs_attr) then begin
       n^.xw[8] := r;
       n^.fs_attr := n^.fs_attr + [var_$wasbound];
     end
     else if (n^.kind = cse_parent_ob)
-        and then ((n^.xp[1]^.xw[3] & 16#400) = 0) then begin
+        and then not (10 in n^.xp[1]^.xs[1]) then begin
       setobjcache(n^.xp[1], r);
       m := n^.xp[5];
       repeat
-        if (m^.xw[3] & 16#400) = 0 then begin
-          m^.xw[3] := m^.xw[3] ! 16#400;
+        if not (10 in m^.xs[1]) then begin
+          m^.xs[1] := m^.xs[1] + [10];
           m^.xw[5] := r;
         end;
         m := m^.xp[7];
@@ -273,7 +273,7 @@ begin
       if (n^.kind in [tree_node, gen_tree_node, cmp_tree_node,
                       dindex_node..disp_node, cs_node, cc_call, pf_call,
                       cse_use_ob, sym_disp_node]) and then
-          ((n^.xw[3] & 16#400) <> 0) then
+          (10 in n^.xs[1]) then
         r := n^.xw[5]
       else if (n^.kind = var_name) and then (var_$wasbound in n^.vr_attr) then
         r := n^.xw[37]
@@ -2358,14 +2358,14 @@ begin
   wreg := 0;
   wbest := 32767;
   rlen := cg_tree_ptr_t(n)^.desc.rlen;
-  if ((n^.xw[3] & 16#4000) <> 0) and then ((k = -1) or else (k > 0)) and then
-      ((n^.xw[3] & 16#400) <> 0) and then (n^.xw[5] <> 31) then
+  if (14 in n^.xs[1]) and then ((k = -1) or else (k > 0)) and then
+      (10 in n^.xs[1]) and then (n^.xw[5] <> 31) then
     if peek(cg_tree_ptr_t(n)^.opnd[1], rlen) = n^.xw[5] then begin
       best := 1;
       goto chosen;
     end;
-  if ((n^.xw[3] & 16#2000) <> 0) and then ((k > 1) or else (k = -2)) and then
-      ((n^.xw[3] & 16#400) <> 0) and then (n^.xw[5] <> 31) then
+  if (13 in n^.xs[1]) and then ((k > 1) or else (k = -2)) and then
+      (10 in n^.xs[1]) and then (n^.xw[5] <> 31) then
     if peek(cg_tree_ptr_t(n)^.opnd[2], rlen) = n^.xw[5] then begin
       best := 2;
       goto chosen;
@@ -2416,7 +2416,7 @@ chosen:
     if best <> 0 then begin
       if (rlen <= rlen_word) or else (rlen = rlen_addr) then
         sel := best
-      else if ((n^.xw[3] & 16#400) <> 0) and then
+      else if (10 in n^.xs[1]) and then
           (peek(cg_tree_ptr_t(n)^.opnd[best], rlen) = n^.xw[5]) then
         sel := best
       else
@@ -2540,14 +2540,14 @@ begin
   wreg := 0;
   wbest := 32767;
   rlen := cg_tree_ptr_t(n)^.desc.rlen;
-  if ((n^.xw[3] & 16#4000) <> 0) and then ((k > 0) or else (k = -1)) and then
-      ((n^.xw[3] & 16#400) <> 0) and then (n^.xw[5] <> 31) then
+  if (14 in n^.xs[1]) and then ((k > 0) or else (k = -1)) and then
+      (10 in n^.xs[1]) and then (n^.xw[5] <> 31) then
     if peek(cg_tree_ptr_t(n)^.opnd[1], rlen) = n^.xw[5] then begin
       best := 1;
       goto chosen;
     end;
-  if ((n^.xw[3] & 16#2000) <> 0) and then ((k > 0) or else (k = -2)) and then
-      ((n^.xw[3] & 16#400) <> 0) and then (n^.xw[5] <> 31) then
+  if (13 in n^.xs[1]) and then ((k > 0) or else (k = -2)) and then
+      (10 in n^.xs[1]) and then (n^.xw[5] <> 31) then
     if peek(cg_tree_ptr_t(n)^.opnd[2], rlen) = n^.xw[5] then begin
       best := 2;
       goto chosen;

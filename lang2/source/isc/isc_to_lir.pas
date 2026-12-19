@@ -360,7 +360,7 @@ begin
        and then ((q^.requests & request$preference_move) <> 0)
        and then (p <> isc_user_routines_1cc[isc_user_routines_30c])
        and then (p^.kind in [1, 5, 8, 10, 11, 12, 15, 16])
-       and (rshft(attr^.opnds[nres].b2 & 16#C0, 6) = 3)
+       and (attr^.opnds[nres].access = 3)
        and then (res <> nil) then begin
       dst := q^.op1;
       lr := isc_lr_ptr_t(res^.live_range);

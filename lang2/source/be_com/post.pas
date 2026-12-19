@@ -2381,7 +2381,7 @@ begin
               kind := prevb^.opnds[2].h.kind;
               if kind = operand$displacement_stack_frame then begin
                 if alias_$get_alias_desc(univ_ptr(prevb^.opnds[1].link),
-                       lshft(1, instruction_attributes[prevb^.opc].w18 & 7),
+                       lshft(1, instruction_attributes[prevb^.opc].log2_size),
                        desc2) then
                   desc.inexact := true
                 else
@@ -2389,7 +2389,7 @@ begin
               end
               else if kind = operand$immediate then begin
                 if alias_$get_alias_desc(univ_ptr(prevb^.opnds[1].link),
-                       lshft(1, instruction_attributes[prevb^.opc].w18 & 7),
+                       lshft(1, instruction_attributes[prevb^.opc].log2_size),
                        desc2) then
                   desc.inexact := true
                 else
@@ -3736,11 +3736,11 @@ begin
                 if size <> 4 then
                   nop := true;
               end
-              else if (instruction_attributes[i^.opc].w18 & 7) <> size then
+              else if instruction_attributes[i^.opc].log2_size <> size then
                 if prev_mem <> nil then
                   if instruction_attributes[prev_mem^.opc].class
                      = class$synch then
-                    case instruction_attributes[i^.opc].w18 & 7 of
+                    case instruction_attributes[i^.opc].log2_size of
                       0: prev_mem^.opc := ord(opc$synchb);
                       1: prev_mem^.opc := ord(opc$synchw);
                       2: prev_mem^.opc := ord(opc$synch);
@@ -3763,7 +3763,7 @@ begin
           if cls = class$load_pair then
             size := 4
           else
-            size := instruction_attributes[i^.opc].w18 & 7;
+            size := instruction_attributes[i^.opc].log2_size;
           prev_mem := i;
         end;
         if after_call then begin

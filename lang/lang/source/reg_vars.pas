@@ -788,7 +788,7 @@ var
   begin
     t := rr.node;
     if t^.kind = var_name then begin
-      if (t^.xw[37] <= 0) or else ((t^.xw[17] & 16#4000) <> 0) then begin
+      if (t^.xw[37] <= 0) or else (var_$temporary in t^.vr_attr) then begin
         res := false;
         goto 10;
       end;
@@ -797,7 +797,7 @@ var
     end
     else begin
       if (t^.xw[8] <= 0) or else
-         (((t^.xw[13] & 16#4000) <> 0) and then (t <> il_180^.xp[24])) then begin
+         ((var_$temporary in t^.fs_attr) and then (t <> il_180^.xp[24])) then begin
         res := false;
         goto 10;
       end;

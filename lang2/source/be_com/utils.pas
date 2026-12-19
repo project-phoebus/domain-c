@@ -1244,7 +1244,7 @@ begin
        and then ((follow & 2) <> 0)
        and then (instruction_attributes[i^.opc].class = class$store) then begin
       if (rrp$fp_reg_odd_only in lts^.rrp)
-         and then ((instruction_attributes[i^.opc].w18 & 7) = 3) then
+         and then (instruction_attributes[i^.opc].log2_size = 3) then
         cur := opnd_ptr_t(lir_utils_$find_mate_operand(addr(i^.opnds[1])))^.lts
       else
         cur := i^.opnds[2].lts;
@@ -2494,7 +2494,7 @@ begin
     return;
   end;
   size := sym_$allocation_size_in_bytes(s);
-  case instruction_attributes[instr^.opc].w18 & 7 of
+  case instruction_attributes[instr^.opc].log2_size of
     0:
       utils_$instr_is_ref_to_memory_home := (size = 4)
         and then ((cls = class$store) and then (disp = 3));

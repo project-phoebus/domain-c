@@ -1173,7 +1173,7 @@ begin
       otherwise
     end;
     if (instruction_attributes[opc].nresults >= k)
-       and then ((attr^.opnds[k].b2 & 16#C0) div 64 = 1) then begin
+       and then (attr^.opnds[k].access = 1) then begin
       mode := h.modify;
       if mode = 1 then
         vfmt_$write('  postmodify%$');

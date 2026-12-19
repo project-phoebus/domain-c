@@ -436,6 +436,7 @@ type
     b15, b14, b13, b12, b11, b10, b9, b8,
     b7, b6, b5, b4, b3, b2, b1, b0: boolean;
   end;
+  il_$bit_set_t = set of 0..31;
   il_$vat_t = (
     local_vat,                        { 0 }
     static_vat,                       { 1 }
@@ -880,6 +881,7 @@ type
       14: (xc: array [4..379] of char);             { +4 }
       22: (xn: array [2..189] of il_$nibs_t);       { +4 }
       23: (xb: array [2..189] of il_$bits_t);       { +4 }
+      24: (xs: array [1..94] of il_$bit_set_t);     { +4 }
   end;
 
 var

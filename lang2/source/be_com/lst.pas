@@ -1721,10 +1721,10 @@ begin
   add_char(marker);
   if not continued then begin
     add_char(' ');
-    if (cell^.h.b2 & 15) >= 10 then
-      add_2_digits(cell^.h.b2 & 15)
+    if cell^.h.column >= 10 then
+      add_2_digits(cell^.h.column)
     else
-      add_2_chars(' ', chr((cell^.h.b2 & 15) + ord('0')));
+      add_2_chars(' ', chr(cell^.h.column + ord('0')));
     add_char(' ');
     add_formatted_hex(cell^.l8, 5);
     add_2_chars(':', ' ');
@@ -1741,7 +1741,7 @@ begin
     add_char(' ');
     sym := nil;
     lit := nil;
-    continued := (((cell^.h.b2 & 64) <> 0) and
+    continued := (cell^.h.continued and
                   not (attr^.class in [class$fp_double, class$immediate,
                                        class$fp_single])) or
                  cell^.h.b0_2;
@@ -1761,8 +1761,8 @@ begin
           if ((cell^.opnds[k].value = 0) and
               (cell^.opnds[k].link = nil)) or else
              ((cell_head_ptr_t(cell)^.modify <> 0) and then
-              ((cell^.opnds[k].value = lshft(1, attr^.w18 & 7)) or else
-               (cell^.opnds[k].value = -lshft(1, attr^.w18 & 7)))) then
+              ((cell^.opnds[k].value = lshft(1, attr^.log2_size)) or else
+               (cell^.opnds[k].value = -lshft(1, attr^.log2_size)))) then
             implied_disp := true;
         if (cell^.opnds[k].h.kind = operand$immediate) and then
            (cell^.opnds[k].value < 0) then
@@ -1788,7 +1788,7 @@ begin
             add_char(' ')
           else
             add_char(',');
-          if odd(attr^.b14_7_1) and then ((attrv^.opnds[k].b2 & 16#C0) <> 0) then
+          if odd(attr^.b14_7_1) and then (attrv^.opnds[k].access <> 0) then
           begin
             dots := true;
             add_string('..,', 3);
@@ -1904,7 +1904,7 @@ begin
         end;
         if k > 1 then
           add_char(',');
-        if odd(attr^.b14_7_1) and then ((attrv^.opnds[k].b2 & 16#C0) <> 0) then begin
+        if odd(attr^.b14_7_1) and then (attrv^.opnds[k].access <> 0) then begin
           add_char('#');
           add_small_integer(cell_head_ptr_t(cell)^.width);
           add_char(',');

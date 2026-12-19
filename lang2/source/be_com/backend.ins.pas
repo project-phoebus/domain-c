@@ -252,7 +252,13 @@ type
     b15: 0..255;                        { +15 }
     b16: 0..255;                        { +16 }
     num4: 0..255;                       { +17: 4 }
-    w18: 0..65535;                      { +18 }
+    b18_7_2: 0..63;                     { +18 }
+    sets_cc: boolean;                   { .1 }
+    fp_ccs: boolean;                    { .0 }
+    b19_7, b19_6: boolean;              { +19 }
+    b19_5_3: 0..7;
+    log2_size: 0..7;                    { .2..0: the operand's size in
+                                          bytes is 2 to this }
   end;
   instr_attrs_t = array [0..211] of instr_attr_t;
 
@@ -363,6 +369,11 @@ type
                                           lir_$store_instruction; batch A,
                                           PA7) }
           b3_lo: boolean);              { .0 }
+      4: (b3_7, b3_6: boolean;          { modify's two bits }
+          b3_5: boolean;                { .5: of a call }
+          b3_4: boolean;
+          b3_3_2: 0..3;
+          b3_1_0: 0..3);                { .1..0 }
   end;
   instr_t = record
     h: instr_hdr_t;                     { +0 }
@@ -922,7 +933,10 @@ type
                                           +0 bit 1) }
     b0_0: boolean;
     opc: [byte] 0..255;                 { +1 }
-    b2: 0..255;                         { +2 }
+    b2_7: boolean;                      { +2 }
+    continued: boolean;                 { .6: by the next cell }
+    b2_5_4: 0..3;
+    column: 0..15;                      { .3..0: lst's cycle column }
     b3_7, b3_6: boolean;                { +3 }
     is_label: boolean;                  { .5 }
     b3_4_0: 0..31;
@@ -1047,7 +1061,8 @@ type
   instr_attr_opnd_t = packed record
     form: [byte] 0..255;                { +4k }
     num: 0..255;                        { +4k+1 }
-    b2: 0..255;                         { +4k+2 }
+    access: 0..3;                       { +4k+2 .7..6 }
+    b2_5_0: 0..63;
     b3: 0..255;                         { +4k+3 }
   end;
   instr_attr_view_ptr_t = ^instr_attr_view_t;
@@ -1068,9 +1083,8 @@ type
   cell_head_t = packed record
     flags: 0..255;                      { +0 }
     opc: [byte] 0..255;                 { +1 }
-    b2: 0..255;                         { +2: bits 3..0 lst's cycle
-                                          column, bit 6 the next cell
-                                          continues this one }
+    b2_7_4: 0..15;                      { +2 }
+    column: 0..15;                      { .3..0: lst's cycle column }
     case integer of
       1: (modify: 0..3;                 { +3 .7..6 }
           lsq: 0..3;                    { .5..4 }

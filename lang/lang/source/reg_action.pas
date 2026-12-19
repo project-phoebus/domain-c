@@ -640,7 +640,7 @@ var
             if (st^.hdr.vnum = v) and then (v > 0) then
               if test_stmt(r, 2 * s + 1) then
                 if test_stmt(r, 2 * s) then
-                  if (opt_4009c[s]^.vars^[v]^.flags & 16#200) <> 0 then
+                  if 9 in opt_4009c[s]^.vars^[v]^.flags then
                     if not test_stmt(r, 2 * s - 1) then
                       if opt_4009c[s]^.block^.flags.latch then
                         if opt_4009c[s]^.next <> nil then

@@ -1113,7 +1113,7 @@ begin
   if (d > 32767) or else (d < -32768) then
     bug_check('BIN: RESOLVE_AP_OR_SF_RELATIVE_DISP -- displacement exceeds 16 bits%$');
   if opnd^.h.num >= 128 then
-    if lshft(1, instruction_attributes[cell^.h.opc].w18 & 7) + d >
+    if lshft(1, instruction_attributes[cell^.h.opc].log2_size) + d >
        frame_limit then begin
       sym := univ_ptr(opnd^.link);
       report := true;
@@ -1500,7 +1500,7 @@ begin
         if at_backend_switches.sw9 then begin
           n := ord(instruction_assembly[opc].no_hex) & 1;
           n2 := ord(cell^.h.b0_2) & 1;
-          n3 := ord((cell^.h.b2 & 64) <> 0) & 1;
+          n3 := ord(cell^.h.continued) & 1;
           vfmt_$write('obj     LC: %4zlh  stmt=%3jwd  NOP=%1ld  continued=%1ld  5op=%1ld  %8zlh  %8M8ZA%.',
                       cell^.l8, cell^.l16, n3, n2, n, cell^.l12,
                       instruction_mnemonic[opc]);
@@ -1551,13 +1551,13 @@ begin
           if emitting then
             if not (cls in [class$fp_double, class$immediate,
                             class$fp_single]) or else
-               ((cell^.h.b2 & 64) <> 0) then
+               cell^.h.continued then
               bin_$advance_to_location(cell^.l8);
-          if ((cell^.h.b2 & 64) <> 0) and then
+          if cell^.h.continued and then
              (cls in [class$fp_double, class$immediate,
                       class$fp_single]) then begin
             if listing then begin
-              cell_nop.h.b2 := (cell_nop.h.b2 & 16#F0) ! (cell^.h.b2 & 15);
+              cell_nop.h.column := cell^.h.column;
               cell_nop.h.b0_1 := cell^.h.b0_1;
               cell_nop.l16 := cell^.l16;
               cell_nop.l8 := cell^.l8;
@@ -1639,11 +1639,11 @@ begin
               bin_$put_cc_long_to_pure_text(cell);
             cell^.h.opc := saved;
           end
-          else if ((cell^.h.b2 & 64) <> 0) and then
+          else if cell^.h.continued and then
                   not (cls in [class$fp_double, class$immediate,
                                class$fp_single]) then begin
             if listing then begin
-              cell_fnop.h.b2 := (cell_fnop.h.b2 & 16#F0) ! (cell^.h.b2 & 15);
+              cell_fnop.h.column := cell^.h.column;
               cell_fnop.h.b0_1 := cell^.h.b0_1;
               cell_fnop.l16 := cell^.l16;
               cell_fnop.l8 := cell^.l8 + 4;
@@ -1656,7 +1656,7 @@ begin
         if debug and then (lst_13c <> nil) then
           if not (cls in [class$fp_double, class$immediate,
                           class$fp_single]) or else
-             ((cell^.h.b2 & 64) <> 0) then
+             cell^.h.continued then
             emit_dot_lines_for_cc(cell);
       skip:
         cell := cell^.next;

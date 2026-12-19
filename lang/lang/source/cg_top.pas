@@ -1776,7 +1776,7 @@ begin
                                              cmp_tree_node, dindex_node,
                                              ptr_node, disp_node,
                 cs_node, cc_call, pf_call, cse_use_ob, sym_disp_node] then
-              if (cg_addr_regs[r].obj^.xl[1] & 14) <> 0 then
+              if cg_addr_regs[r].obj^.xs[1] * [1..3] <> [] then
                 if not (((cg_addr_regs[r].obj^.kind = gen_tree_node) or
                     (cg_addr_regs[r].obj^.kind = tree_node)) and then
                     (cg_tree_ptr_t(cg_addr_regs[r].obj)^.op = value_top)) then
@@ -1786,7 +1786,7 @@ begin
                                               cmp_tree_node, dindex_node,
                                               ptr_node, disp_node,
                 cs_node, cc_call, pf_call, cse_use_ob, sym_disp_node] then
-              if (cg_addr_regs[r].obj2^.xl[1] & 22) <> 0 then
+              if cg_addr_regs[r].obj2^.xs[1] * [1, 2, 4] <> [] then
                 if not (((cg_addr_regs[r].obj2^.kind = gen_tree_node) or
                     (cg_addr_regs[r].obj2^.kind = tree_node)) and then
                     (cg_tree_ptr_t(cg_addr_regs[r].obj2)^.op = value_top)) then

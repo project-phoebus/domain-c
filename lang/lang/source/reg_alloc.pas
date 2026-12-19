@@ -357,7 +357,7 @@ var
 begin
   for k := 1 to n do begin
     v := r^[k].node;
-    if (v^.kind = var_name) and then (not (var_$allocated in v^.vr_attr)) then begin
+    if (v^.kind = var_name) and then not (var_$allocated in v^.vr_attr) then begin
       if (2 in r^[k].flags) or else (r^[k].avail * [8..11] <> []) then
         short := false
       else if v^.xp[7] = runbackend_10 then
@@ -385,7 +385,7 @@ begin
     k := 1;
     repeat
       v := r^[k].node;
-      if (v^.kind = var_name) and then (not (var_$allocated in v^.vr_attr)) and then
+      if (v^.kind = var_name) and then not (var_$allocated in v^.vr_attr) and then
          (v^.vr_vat <> extern_vat) and then (v^.xl[14] = 0) and then
          (v^.vr_vat <> sect_vat) and then
          not ((v^.xp[7]^.kind = function_blk)
@@ -737,7 +737,7 @@ var
     e := s^.vars^[v];
     if e = nil then
       return;
-    if (e^.flags & 16#400) <> 0 then
+    if 10 in e^.flags then
       return;
     t := e^.node;
     if t^.kind = var_name then begin
@@ -754,7 +754,7 @@ var
         if not il_180^.blk_atts.need_fp_fcw then
           return;
       end;
-      if (opt_4009c[opt_region]^.vars^[v]^.flags & 8) <> 0 then
+      if 3 in opt_4009c[opt_region]^.vars^[v]^.flags then
         return;
       if not opt_var_types^[v].flags.ranged then
         if (opt_var_types^[v].base^.kind <> set_type) and then
@@ -768,7 +768,7 @@ var
     else if t^.kind = fortran_symbol then begin
       if t^.xn[22].n0 <> 3 then
         return;
-      if (t^.xw[13] & 16#100) <> 0 then
+      if var_$uplevel in t^.fs_attr then
         return;
       if t^.fs_attr * [var_$volatile, var_$address_exposed,
                        var_$nooptimize] <> [] then
@@ -791,7 +791,7 @@ var
       if cls = 7 then
         if il_180^.kind <> program_blk then
           return;
-      if (opt_4009c[opt_region]^.vars^[v]^.flags & 8) <> 0 then
+      if 3 in opt_4009c[opt_region]^.vars^[v]^.flags then
         return;
       t := e^.node;
       if t^.xn[22].n0 = 3 then

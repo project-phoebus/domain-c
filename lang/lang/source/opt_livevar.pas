@@ -141,9 +141,9 @@ var
 begin
   v := s^.asg_lhs;
   opt_livevar_$store_to_stack_temp := false;
-  if (v^.kind = var_name) and then ((v^.xw[17] & 16#4000) <> 0) then
+  if (v^.kind = var_name) and then (var_$temporary in v^.vr_attr) then
     opt_livevar_$store_to_stack_temp := true
-  else if (v^.kind = fortran_symbol) and then ((v^.xw[13] & 16#4000) <> 0) then
+  else if (v^.kind = fortran_symbol) and then (var_$temporary in v^.fs_attr) then
     opt_livevar_$store_to_stack_temp := true;
 end;
 
@@ -426,7 +426,7 @@ begin
                   d^.vars^[k]^.du := d^.vars^[k]^.du^.next
                 else
                   q^.next := p^.next;
-                d^.vars^[k]^.flags := d^.vars^[k]^.flags ! 16#100;
+                d^.vars^[k]^.flags := d^.vars^[k]^.flags + [8];
                 exit;
               end;
               q := p;
@@ -632,7 +632,7 @@ begin
           next;
 
         { The store goes. }
-        if (vi^.flags & 16#100) = 0 then
+        if not (8 in vi^.flags) then
           opt_livevar_$report_removal(s, opt_4009c[r]);
         s^.hdr.vnum := 0;
         adjust_uc(s^.asg_lhs, -1);
@@ -769,15 +769,15 @@ end;
 
 procedure addvaruse(
     v: integer;
-    f: integer); options(val_param); internal;
+    f: g_opt_var_flags_t); options(val_param); internal;
 begin
   if v > 0 then begin
     opt_4009c[opt_region]^.vars^[v]^.flags :=
-      opt_4009c[opt_region]^.vars^[v]^.flags ! f;
+      opt_4009c[opt_region]^.vars^[v]^.flags + f;
     if opt_4009c[lv_cur]^.vars <> nil then
       if opt_4009c[lv_cur]^.vars^[v] <> nil then
         with opt_4009c[lv_cur]^.vars^[v]^ do begin
-          flags := flags ! f;
+          flags := flags + f;
           count := count + 1;
         end;
   end;
@@ -801,11 +801,11 @@ end;
 procedure varcheck(
     in t: il_$node_ptr_t;
     in b: g_opt_block_ptr_t;
-    in f: integer);
+    in f: g_opt_var_flags_t);
 var
   n: il_$node_ptr_t;
   bb: g_opt_block_ptr_t;
-  ff: integer;
+  ff: g_opt_var_flags_t;
   rs: g_opt_regs_t;
   k: integer;
   v: integer;
@@ -842,31 +842,31 @@ begin
     tree_node, cmp_tree_node:
       case g_opt_tree_ptr_t(n)^.op of
         addr_top:
-          varcheck(g_opt_tree_ptr_t(n)^.opnd[1], bb, 8);
+          varcheck(g_opt_tree_ptr_t(n)^.opnd[1], bb, [3]);
         index_top: begin
-          varcheck(g_opt_tree_ptr_t(n)^.opnd[1], bb, 33);
-          varcheck(g_opt_tree_ptr_t(n)^.opnd[2], bb, 34);
+          varcheck(g_opt_tree_ptr_t(n)^.opnd[1], bb, [0, 5]);
+          varcheck(g_opt_tree_ptr_t(n)^.opnd[2], bb, [1, 5]);
         end;
         otherwise
           for k := 1 to g_opt_tree_ptr_t(n)^.count do
-            varcheck(g_opt_tree_ptr_t(n)^.opnd[k], bb, 34);
+            varcheck(g_opt_tree_ptr_t(n)^.opnd[k], bb, [1, 5]);
       end;
     disp_node, sym_disp_node: begin
-      ff := ff ! 34;
+      ff := ff + [1, 5];
       varcheck(n^.xp[6], bb, ff);
     end;
     cs_node: begin
-      varcheck(n^.xp[5], bb, 10);
-      varcheck(n^.xp[6], bb, 34);
+      varcheck(n^.xp[5], bb, [1, 3]);
+      varcheck(n^.xp[6], bb, [1, 5]);
     end;
     ptr_node: begin
-      ff := (ff & ~8) ! 33;
+      ff := ff - [3] + [0, 5];
       varcheck(n^.xp[6], bb, ff);
     end;
     dindex_node: begin
-      ff := ff & ~12;
-      varcheck(n^.xp[6], bb, ff ! 33);
-      varcheck(n^.xp[9], bb, ff ! 34);
+      ff := ff - [2, 3];
+      varcheck(n^.xp[6], bb, ff + [0, 5]);
+      varcheck(n^.xp[9], bb, ff + [1, 5]);
     end;
     fortran_symbol: begin
       v := find_var(n);
@@ -888,12 +888,12 @@ begin
       if v <> 0 then begin
         if n^.vr_attr * [var_$volatile, var_$address_exposed,
                          var_$nooptimize] <> [] then
-          if not odd(ff) then
+          if not (0 in ff) then
             return;
-        if (opt_4009c[opt_region]^.vars^[v]^.flags & 4) <> 0 then
-          ff := ff ! 4;
+        if 2 in opt_4009c[opt_region]^.vars^[v]^.flags then
+          ff := ff + [2];
         if n^.vr_vat = param_vat then
-          ff := ff ! 1;
+          ff := ff + [0];
         addvaruse(v, ff);
       end;
     end;
@@ -1088,7 +1088,7 @@ var
   s: g_opt_stmt_ptr_t;
   p: g_opt_stmt_ptr_t;
   bb: g_opt_block_ptr_t;
-  f: integer;
+  f: g_opt_var_flags_t;
   rs: g_opt_regs_t;
   e: g_opt_stmt_ptr_t;
   j: integer;
@@ -1133,14 +1133,14 @@ begin
       case s^.kind of
         assign_node: begin
           if s^.asg_x <> nil then begin
-            f := 34;
+            f := [1, 5];
             varcheck(s^.asg_x, bb, f);
           end;
-          f := 34;
+          f := [1, 5];
           varcheck(s^.asg_rhs, bb, f);
-          f := 18;
+          f := [1, 4];
           if s^.asg_op in [add_to_aop..eor_to_aop, set_and_to_aop..set_diff_from_aop, not_to_aop..div_by_aop] then
-            f := 50;
+            f := [1, 4, 5];
           varcheck(s^.asg_lhs, bb, f);
           if s^.asg_op in [add_to_aop..eor_to_aop, set_and_to_aop..set_diff_from_aop, not_to_aop..div_by_aop] then begin
             if (s^.asg_lhs^.kind = fortran_symbol)
@@ -1152,25 +1152,25 @@ begin
         end;
         use_def_ob: begin
           if (s^.x48^.kind = var_name) and then (s^.x48^.vr_vat = param_vat) then
-            f := 1
+            f := [0]
           else
-            f := 34;
+            f := [1, 5];
           varcheck(s^.x48, bb, f);
         end;
         eval_node: begin
-          f := 34;
+          f := [1, 5];
           for j := 1 to s^.eval_count do
             varcheck(s^.eval_opnd[j], bb, f);
         end;
         cbranch_node: begin
-          f := 34;
+          f := [1, 5];
           varcheck(s^.br_cond, bb, f);
         end;
         block_entry_node: begin
           n := s^.x48;
           if (n^.kind <> entry_blk) and then (n^.kind <> inner_blk) then begin
             il_180 := n;
-            f := 34;
+            f := [1, 5];
             if n^.kind = function_blk then
               varcheck(n^.xp[24], bb, f);
           end;
@@ -1178,7 +1178,7 @@ begin
         branch_node, nlbranch_node, label_node:
           ;
         return_node: begin
-          f := 34;
+          f := [1, 5];
           varcheck(s^.x48, bb, f);
         end;
         otherwise

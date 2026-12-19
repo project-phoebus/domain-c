@@ -2006,7 +2006,7 @@ begin
             if not (instruction_attributes[i^.opc].class in
                     [class$load, class$store])
                 or else not i^.h.b2_7 or else i^.h.volatile_location
-                or else ((i^.h.width & 16#C0) <> 0) then
+                or else (i^.h.modify <> 0) then
               goto 10;
             a := alias_$desc_ptr_t(integer32(i) - 24);
             if d <> nil then begin
@@ -2014,7 +2014,7 @@ begin
                 goto 10;
             end
             else begin
-              if (lshft(1, instruction_attributes[i^.opc].w18 & 7) <> a^.size)
+              if (lshft(1, instruction_attributes[i^.opc].log2_size) <> a^.size)
                   or else (a^.class = 13) or else a^.inexact then
                 goto 10;
               d := a;

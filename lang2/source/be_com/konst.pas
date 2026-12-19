@@ -820,7 +820,7 @@ begin
       return;
       end;
   end;
-  if off + lshft(1, instruction_attributes[i^.opc].w18 & 7) > size then begin
+  if off + lshft(1, instruction_attributes[i^.opc].log2_size) > size then begin
     dd_literal_pool_reference := ko_bottom;
     return;
   end;

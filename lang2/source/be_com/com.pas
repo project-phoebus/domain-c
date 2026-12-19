@@ -688,7 +688,7 @@ begin
       find_calls_snuggle_move := i;
       return;
     end;
-    if (instruction_attributes[i^.opc].w18 & 7) = 3 then begin
+    if instruction_attributes[i^.opc].log2_size = 3 then begin
       find_calls_snuggle_move := i;
       return;
     end;
@@ -2770,12 +2770,12 @@ begin
   end
   else
     t := nil;
-  if (mode = 1) and then ((instruction_attributes[ld^.opc].w18 & 7) >= 2) then
+  if (mode = 1) and then (instruction_attributes[ld^.opc].log2_size >= 2) then
     x := nil
   else begin
-    w := lshft(8, instruction_attributes[ld^.opc].w18 & 7);
+    w := lshft(8, instruction_attributes[ld^.opc].log2_size);
     x := cvt_short_load_to_32_bits(ld, w,
-        lshft(8, instruction_attributes[st^.opc].w18 & 7) - w - offset * 8);
+        lshft(8, instruction_attributes[st^.opc].log2_size) - w - offset * 8);
   end;
   com_$replace_oprs_value(addr(st^.opnds[1]), addr(ld^.opnds[3]), ld);
   utils_$excise_instruction_cleanly(ld, true);
@@ -2832,7 +2832,7 @@ begin
       phys := st^.opnds[1].lts^.lr^.f2.physical_register
     else
       phys := false;
-    if ld^.h.sets_cc and ((instruction_attributes[ld^.opc].w18 & 7) < 2) then
+    if ld^.h.sets_cc and (instruction_attributes[ld^.opc].log2_size < 2) then
       goto 9;
     if cell_head_ptr_t(ld)^.modify <> 0 then
       goto 9;
@@ -3697,7 +3697,7 @@ begin
   pair := a^.opnds[3].h.kind in [operand$fp_reg_pair,
                                  operand$fp_reg_pair_physical,
                                  operand$fp_reg_pair_like];
-  if (a^.h.width & 3) <> 3 then begin
+  if a^.h.b3_1_0 <> 3 then begin
     flags := com_int_ptr_t(integer32(a) + 48 + 12 * a^.h.nopnds);
     if pair then begin
       lir_utils_$add_lts_to_lr(24, lr_ptr_t(lir_3f98), a^.bb, l);
@@ -3736,9 +3736,9 @@ begin
     s1 := addr(a^.opnds[5]);
     s2 := nil;
   end;
-  m := a^.h.width & 3;
+  m := a^.h.b3_1_0;
   if m = 3 then begin
-    if (b^.h.width & 3) = 1 then
+    if b^.h.b3_1_0 = 1 then
       x := r2
     else begin
       r1 := s1;
@@ -3773,7 +3773,7 @@ begin
         r2^.link := nil;
       end;
   end;
-  if (b^.h.width & 3) = 1 then begin
+  if b^.h.b3_1_0 = 1 then begin
     connect_physical(r1, addr(b^.opnds[4]));
     if r2 <> nil then
       connect_physical(r2, addr(b^.opnds[6]));
@@ -3783,7 +3783,7 @@ begin
     if s2 <> nil then
       connect_physical(s2, addr(b^.opnds[6]));
   end;
-  a^.h.width := a^.h.width ! 3;
+  a^.h.b3_1_0 := 3;
   if pair then
     ac := com_node_v_ptr_t(make_new_addr_con(2, addr(at_lib_dsc_bytes[16#B7C]), 0,
                            com_node_v_ptr_t(com_rtn^.node)^.sect, false))
@@ -3952,8 +3952,8 @@ var
   lr: lr_ptr_t;
 begin
   if c^.opc = ord(opc$call) then begin
-    wc := c^.h.width & 3;
-    wi := i^.h.width & 3;
+    wc := c^.h.b3_1_0;
+    wi := i^.h.b3_1_0;
     if wc <> wi then
       if wc <> 0 then
         if wi in [1, 2] then begin
@@ -4179,7 +4179,7 @@ begin
                   end;
             end;
   if phys then
-    if (i^.opc <> ord(opc$call)) or else ((i^.h.width & 8) <> 0) then
+    if (i^.opc <> ord(opc$call)) or else i^.h.b3_3 then
       return;
   if com_level >= 4 then
     vfmt_$write('Really examining instruction %3ZWD%.', i^.num);
@@ -4267,11 +4267,11 @@ begin
                     goto 20;
                   if i^.opc <> ord(opc$call) then
                     goto 20;
-                  if (i^.h.width & 3) = (c^.h.width & 3) then
+                  if i^.h.b3_1_0 = c^.h.b3_1_0 then
                     goto 20;
-                  if not ((i^.h.width & 3) in [1, 2]) then
+                  if not (i^.h.b3_1_0 in [1, 2]) then
                     goto 20;
-                  if (c^.h.width & 3) = 0 then
+                  if c^.h.b3_1_0 = 0 then
                     goto 20;
                 end;
               end

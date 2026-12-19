@@ -411,9 +411,9 @@ procedure check_uplevel_and_moved_check(
     var up: boolean); internal;
 begin
   moved_check(t);
-  if (t^.kind = var_name) and then ((t^.xw[17] & 16#100) <> 0) then
+  if (t^.kind = var_name) and then (var_$uplevel in t^.vr_attr) then
     up := true
-  else if (t^.kind = fortran_symbol) and then ((t^.xw[13] & 16#100) <> 0) then
+  else if (t^.kind = fortran_symbol) and then (var_$uplevel in t^.fs_attr) then
     up := true;
 end;
 
@@ -633,8 +633,8 @@ begin
           up := true;
         if tr^.op = addr_top then begin
           x := tr^.opnd[1];
-          if ((x^.kind = var_name) and then ((x^.xw[17] & 16#1000) = 0)) or else
-             ((x^.kind = fortran_symbol) and then ((x^.xw[13] & 16#1000) = 0)) then
+          if ((x^.kind = var_name) and then not (var_$address_exposed in x^.vr_attr)) or else
+             ((x^.kind = fortran_symbol) and then not (var_$address_exposed in x^.fs_attr)) then
             up := true;
         end;
         if not up then

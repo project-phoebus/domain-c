@@ -817,7 +817,7 @@ begin
   if d = nil then
     assert_is_useless_disp := false
   else if (d^.kind = disp_node) and then (d^.xl[8] = 0) then begin
-    if (d^.xl[1] & 16#19001F) <> 0 then
+    if d^.xs[1] * [0, 1, 2, 3, 4, 16, 19, 20] <> [] then
       assert_is_useless_disp := d^.xp[6]^.kind in [blogical_ob..complex_ob,
           char_string_ob, char32_string_ob, char16_ob, set_con_ob,
                                                    rec_const_ob, dpcomplex_ob,

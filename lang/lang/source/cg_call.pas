@@ -1034,7 +1034,7 @@ begin
           while (v^.kind = ptr_node) or else (v^.kind = disp_node) do
             v := v^.xp[6];
           if v^.kind = cc_func_returning_type then begin
-            if (v^.xw[3] & 16#200) = 0 then begin
+            if not (9 in v^.xs[1]) then begin
               setresult(0, n, n^.tr_rlen);
               cg_addr_regs[0].size := n^.tr_rlen;
             end

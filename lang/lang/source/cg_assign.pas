@@ -202,7 +202,7 @@ begin
     if (n^.kind in [tree_node..gen_tree_node, cmp_tree_node,
                     dindex_node..disp_node, cs_node, cc_call, pf_call,
                     cse_use_ob, sym_disp_node]) and then
-        ((n^.xl[1] & 16#6000) <> 0) then
+        (n^.xs[1] * [13, 14] <> []) then
       r := true
     else
       case n^.kind of
@@ -210,25 +210,25 @@ begin
           r := target(n^.xp[1]);
         pf_call:
           if target(n^.xp[4]) then
-            n^.xw[3] := n^.xw[3] ! 16#4000
+            n^.xs[1] := n^.xs[1] + [14]
           else
             r := false;
         cc_call:
           if target(n^.xp[4]) then
-            n^.xw[3] := n^.xw[3] ! 16#4000
+            n^.xs[1] := n^.xs[1] + [14]
           else
             r := false;
         cs_node: begin
           if target(n^.xp[5]) then
-            n^.xw[3] := n^.xw[3] ! 16#4000;
+            n^.xs[1] := n^.xs[1] + [14];
           if target(n^.xp[6]) then
-            n^.xw[3] := n^.xw[3] ! 16#2000;
-          r := (n^.xl[1] & 16#6000) <> 0;
+            n^.xs[1] := n^.xs[1] + [13];
+          r := n^.xs[1] * [13, 14] <> [];
         end;
         disp_node, ptr_node:
           if target(n^.xp[6]) then begin
             if n^.xw[8] = 1 then
-              n^.xw[3] := n^.xw[3] ! 16#4000;
+              n^.xs[1] := n^.xs[1] + [14];
           end
           else
             r := false;
@@ -236,36 +236,36 @@ begin
           r := false;
           if target(n^.xp[6]) then begin
             if n^.xw[8] = 1 then
-              n^.xw[3] := n^.xw[3] ! 16#4000;
+              n^.xs[1] := n^.xs[1] + [14];
             r := true;
           end;
           if target(n^.xp[9]) then begin
             if n^.xw[8] = 1 then
-              n^.xw[3] := n^.xw[3] ! 16#2000;
+              n^.xs[1] := n^.xs[1] + [13];
             r := true;
           end;
         end;
         cse_use_ob:
           if asn_target = n^.xp[5] then
-            n^.xw[3] := n^.xw[3] ! 16#4000
+            n^.xs[1] := n^.xs[1] + [14]
           else
             r := false;
         cmp_tree_node, tree_node:
           case cg_tree_ptr_t(n)^.count of
             1:
               if target(cg_tree_ptr_t(n)^.opnd[1]) then
-                n^.xw[3] := n^.xw[3] ! 16#4000
+                n^.xs[1] := n^.xs[1] + [14]
               else
                 r := false;
             2: begin
               if target(cg_tree_ptr_t(n)^.opnd[1]) then
-                n^.xw[3] := n^.xw[3] ! 16#4000;
+                n^.xs[1] := n^.xs[1] + [14];
               if target(cg_tree_ptr_t(n)^.opnd[2]) then
-                n^.xw[3] := n^.xw[3] ! 16#2000;
-              if (n^.xl[1] & 16#6000) = 0 then
+                n^.xs[1] := n^.xs[1] + [13];
+              if n^.xs[1] * [13, 14] = [] then
                 r := false
-              else if ((n^.xw[3] & 16#2000) <> 0) and then
-                  ((n^.xw[3] & 16#4000) = 0) then begin
+              else if (13 in n^.xs[1]) and then
+                  not (14 in n^.xs[1]) then begin
                 m := cg_tree_ptr_t(n)^.opnd[1];
                 if m^.kind = tree_node then
                   if (((cg_tree_ptr_t(n)^.op = sub_top) or
@@ -285,7 +285,7 @@ begin
                     cg_tree_ptr_t(m)^.desc := d;
                     cg_tree_ptr_t(m)^.op := op;
                     cg_tree_ptr_t(m)^.opnd[2] := p;
-                    n^.xw[3] := n^.xw[3] & ~16#2000;
+                    n^.xs[1] := n^.xs[1] - [13];
                     r := target(n);
                   end;
               end;
@@ -297,7 +297,7 @@ begin
                   k := k + 1;
               r := k > 0;
               if k > 1 then
-                n^.xl[1] := n^.xl[1] ! 16#6000;
+                n^.xs[1] := n^.xs[1] + [13, 14];
             end;
           end;
         otherwise
@@ -331,19 +331,19 @@ begin
                       dindex_node..disp_node, cs_node, cc_call, pf_call,
                       cse_use_ob, sym_disp_node] then
   begin
-    if not keep or else ((n^.xl[1] & 16#6000) <> 16#6000) then
-      n^.xl[1] := n^.xl[1] & ~16#6000;
+    if not keep or else (n^.xs[1] * [13, 14] <> [13, 14]) then
+      n^.xs[1] := n^.xs[1] - [13, 14];
     case n^.kind of
       cmp_tree_node, tree_node:
         case cg_tree_ptr_t(n)^.count of
           1:
-            tleftright(cg_tree_ptr_t(n)^.opnd[1], (n^.xw[3] & 16#4000) <> 0);
+            tleftright(cg_tree_ptr_t(n)^.opnd[1], (14 in n^.xs[1]));
           2: begin
-            tleftright(cg_tree_ptr_t(n)^.opnd[1], (n^.xw[3] & 16#4000) <> 0);
-            tleftright(cg_tree_ptr_t(n)^.opnd[2], (n^.xw[3] & 16#2000) <> 0);
+            tleftright(cg_tree_ptr_t(n)^.opnd[1], (14 in n^.xs[1]));
+            tleftright(cg_tree_ptr_t(n)^.opnd[2], (13 in n^.xs[1]));
             if (cg_tree_ptr_t(n)^.op in [add_top, mul_top, and_top, or_top, f_add_top, f_mul_top, eor_top]) and then
-                ((n^.xw[3] & 16#2000) <> 0) then begin
-              n^.xw[3] := (n^.xw[3] & ~16#2000) ! 16#4000;
+                (13 in n^.xs[1]) then begin
+              n^.xs[1] := n^.xs[1] - [13] + [14];
               w := cg_tree_ptr_t(n)^.desc.w6;
               cg_tree_ptr_t(n)^.desc.w6 := cg_tree_ptr_t(n)^.desc.w8;
               cg_tree_ptr_t(n)^.desc.w8 := w;
@@ -357,18 +357,18 @@ begin
               tleftright(cg_tree_ptr_t(n)^.opnd[i], false);
         end;
       cc_call:
-        tleftright(n^.xp[4], (n^.xw[3] & 16#4000) <> 0);
+        tleftright(n^.xp[4], (14 in n^.xs[1]));
       pf_call:
-        tleftright(n^.xp[4], (n^.xw[3] & 16#4000) <> 0);
+        tleftright(n^.xp[4], (14 in n^.xs[1]));
       disp_node, ptr_node:
-        tleftright(n^.xp[6], (n^.xw[3] & 16#4000) <> 0);
+        tleftright(n^.xp[6], (14 in n^.xs[1]));
       dindex_node: begin
-        tleftright(n^.xp[6], (n^.xw[3] & 16#4000) <> 0);
-        tleftright(n^.xp[9], (n^.xw[3] & 16#2000) <> 0);
+        tleftright(n^.xp[6], (14 in n^.xs[1]));
+        tleftright(n^.xp[9], (13 in n^.xs[1]));
       end;
       cs_node: begin
-        tleftright(n^.xp[5], (n^.xw[3] & 16#4000) <> 0);
-        tleftright(n^.xp[6], (n^.xw[3] & 16#2000) <> 0);
+        tleftright(n^.xp[5], (14 in n^.xs[1]));
+        tleftright(n^.xp[6], (13 in n^.xs[1]));
       end;
       otherwise ;
     end;
@@ -485,7 +485,7 @@ begin
   by_opr := true;
   idx := 0;
   unit := 4;
-  if (s.desc.flags & 16#400) <> 0 then
+  if s.desc.flags.b2 then
     if unaligned(s.right) or else unaligned(s.left) then
       unit := 1;
   if s.desc.rlen = rlen_cs then
@@ -895,7 +895,7 @@ begin
       end;
       if lshft(1, bits) - 1 <> mask then
         if (s.asnop = 12) or else
-            (((s.desc.flags & 16#4000) <> 0) and then (off <> 0)) then begin
+            (s.desc.flags.signed and then (off <> 0)) then begin
           anyconst(mask, size, t);
           emit(3, size, opa, t, 0);
           kill_register(opa.f2);

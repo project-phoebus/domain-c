@@ -1699,7 +1699,7 @@ begin
   end;
   if language = 2 then begin
     if e^.caller^.kind = program_blk then
-      if (v^.xw[13] & 16#4000) = 0 then
+      if not (var_$temporary in v^.fs_attr) then
         static := true;
     size := sz_fsym(v);
     low := v^.xl[3];
@@ -1716,7 +1716,7 @@ begin
   end
   else begin
     if e^.caller^.kind = program_blk then
-      if (v^.xw[17] & 16#4000) = 0 then
+      if not (var_$temporary in v^.vr_attr) then
         static := true;
     size := d.size;
   end;
@@ -3565,12 +3565,12 @@ begin
   found := false;
   while (v <> nil) and then not found do
     if e^.callee^.blk_atts.call = call_ftn then begin
-      found := (v^.xw[13] & 16#100) <> 0;
+      found := var_$uplevel in v^.fs_attr;
       v := v^.xp[1];
     end
     else if (v^.kind = var_name)
         and then (v^.xp[7]^.kind <> procedure_blk) then begin
-      found := (v^.xw[17] & 16#100) <> 0;
+      found := var_$uplevel in v^.vr_attr;
       v := v^.xp[4];
     end
     else

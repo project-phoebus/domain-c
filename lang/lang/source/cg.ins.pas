@@ -64,7 +64,14 @@ type
     w8: integer;                        { +8: signed, a bit test's
                                           condition can be negated
                                           (cg_tree 0x100C3E) }
-    flags: integer;                     { +10 }
+    flags: packed record                { +10 }
+      b7: boolean;
+      signed: boolean;                  { .6 }
+      b5, b4, b3: boolean;
+      b2: boolean;                      { .2 }
+      b1, b0: boolean;
+      b11: 0..255;                      { +11 }
+    end;
     unused_12: integer32;               { +12 }
   end;
 

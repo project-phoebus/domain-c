@@ -1139,7 +1139,7 @@ var
       while c <> nil do begin
         if c^.stmt <> 0 then
           opt_4009c[c^.stmt]^.vars^[v]^.flags :=
-            opt_4009c[c^.stmt]^.vars^[v]^.flags ! 16#100;
+            opt_4009c[c^.stmt]^.vars^[v]^.flags + [8];
         c := c^.next;
       end;
     end;
@@ -1683,7 +1683,7 @@ var
                     a := s^.x48;
                     if a^.kind = fortran_symbol then
                       if a^.xb[22].b11 then
-                        if (opt_4009c[opt_region]^.vars^[vv]^.flags & 16) = 0 then begin
+                        if not (4 in opt_4009c[opt_region]^.vars^[vv]^.flags) then begin
                           case s^.x48^.kind of
                             fortran_symbol:
                               if s^.x48^.xb[22].b11 then
@@ -1778,13 +1778,13 @@ begin
                         if opt_4009c[opt_region]^.vars^[v]^.node^.xp[1] =
                            s^.asg_lhs^.xp[7] then
                           opt_4009c[opt_region]^.vars^[v]^.flags :=
-                            opt_4009c[opt_region]^.vars^[v]^.flags ! 16;
+                            opt_4009c[opt_region]^.vars^[v]^.flags + [4];
                     end
                     else begin
                       v := find_var(s^.asg_lhs^.xp[7]);
                       if v <> 0 then
                         opt_4009c[opt_region]^.vars^[v]^.flags :=
-                          opt_4009c[opt_region]^.vars^[v]^.flags ! 16;
+                          opt_4009c[opt_region]^.vars^[v]^.flags + [4];
                     end;
                   end
                   else begin
@@ -1793,7 +1793,7 @@ begin
                       genkill(b, r, v);
                       assigned^[v] := true;
                       opt_4009c[opt_region]^.vars^[v]^.flags :=
-                        opt_4009c[opt_region]^.vars^[v]^.flags ! 16;
+                        opt_4009c[opt_region]^.vars^[v]^.flags + [4];
                     end;
                   end;
                 label_node, block_entry_node:
@@ -1819,7 +1819,7 @@ begin
                     if mark then begin
                       assigned^[v] := true;
                       opt_4009c[opt_region]^.vars^[v]^.flags :=
-                        opt_4009c[opt_region]^.vars^[v]^.flags ! 16;
+                        opt_4009c[opt_region]^.vars^[v]^.flags + [4];
                     end;
                   end;
                 end;
@@ -1884,7 +1884,7 @@ begin
           mark := true;
           if d^.kind = use_def_ob then
             if d^.arg_call = nil then
-              if (d^.vars^[v]^.flags & 16) = 0 then begin
+              if not (4 in d^.vars^[v]^.flags) then begin
                 n := d^.x48;
                 if n^.kind = fortran_symbol then begin
                   if n^.xb[22].b11 then
@@ -1962,7 +1962,7 @@ begin
                 if (integer32(d^.vars^[v]^.node^.vr_attr) & 16#4000) <> 0 then
                   next;
               if (d^.vars^[v]^.ud = nil) and then
-                 ((s0^.vars^[v]^.flags & 16#80) = 0) and then
+                 (not (7 in s0^.vars^[v]^.flags)) and then
                  not seen^[v] then begin
                 n := s0^.vars^[v]^.node;
                 if (conv = 2) and then
@@ -1970,7 +1970,7 @@ begin
                    ((n^.xn[5].n2 = 5) or else
                     n^.xb[22].b10) then begin
                   seen^[v] := true;
-                  s0^.vars^[v]^.flags := s0^.vars^[v]^.flags ! 16#80;
+                  s0^.vars^[v]^.flags := s0^.vars^[v]^.flags + [7];
                   next;
                 end;
                 if n^.kind = var_name then begin
@@ -1990,10 +1990,10 @@ begin
                 else
                   next;
                 seen^[v] := true;
-                d^.vars^[v]^.flags := d^.vars^[v]^.flags ! 16#400;
+                d^.vars^[v]^.flags := d^.vars^[v]^.flags + [10];
                 next;
               end;
-              if (s0^.vars^[v]^.flags & 16#80) <> 0 then
+              if 7 in s0^.vars^[v]^.flags then
                 next;
               if d^.vars^[v]^.ud = nil then
                 next;
@@ -2018,7 +2018,7 @@ begin
                   next;
                 if n^.xb[22].b10 then
                   next;
-                if (n^.xw[13] & 16#100) <> 0 then
+                if var_$uplevel in n^.fs_attr then
                   next;
               end;
               c := d^.vars^[v]^.ud;
@@ -2060,7 +2060,7 @@ begin
               if ok then begin
                 if not statement_contained_by_unreachable_basic_block(d) then
                   cgerr(21, il_d0, d^.vars^[v]^.node);
-                d^.vars^[v]^.flags := d^.vars^[v]^.flags ! 16#400;
+                d^.vars^[v]^.flags := d^.vars^[v]^.flags + [10];
               end;
             end
             else if d^.hdr.vnum = v then

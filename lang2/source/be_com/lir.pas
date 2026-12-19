@@ -449,10 +449,10 @@ define
 
 { +0x4190 .. +0x419F: the operand forms the image initializes (an
   access of 3; of$ip_reg_or_s_immed8 (7); of$ip_reg (18); none). }
-define lir_4190 := [0, 0, 16#C0, 0];
-define lir_4194 := [7, 0, 0, 0];
-define lir_4198 := [18, 0, 0, 0];
-define lir_419c := [0, 0, 0, 0];
+define lir_4190 := [0, 0, 3, 0, 0];
+define lir_4194 := [7, 0, 0, 0, 0];
+define lir_4198 := [18, 0, 0, 0, 0];
+define lir_419c := [0, 0, 0, 0, 0];
 
 %include 'idccclx/be_prism_68k_pool/dseemgrs/apollo/dervobjs/be_com/lir.pas/h10ed710e.001/lir.dir/build_action.init';
 %include 'idccclx/be_prism_68k_pool/dseemgrs/apollo/dervobjs/be_com/backend.ins.pas/hbe6404cd.000/backend.ins/build_access.init';
@@ -815,7 +815,7 @@ begin
         hw.h.volatile_location := true;
         hw.h.do_not_delete := true;
       end;
-      if not alias_$get_alias_desc(home, lshft(1, a^.w18 & 7), lir_2f40) then
+      if not alias_$get_alias_desc(home, lshft(1, a^.log2_size), lir_2f40) then
         flags := flags & (~16#2000)
       else begin
         if (flags & 16#1000000) <> 0 then
@@ -1837,7 +1837,7 @@ begin
     action := build_physical[action].v;
   opnd_bytes_ptr_t(op)^.b3 := (opnd_bytes_ptr_t(op)^.b3 & 16#E0) ! build_kind[action].v;
   rrp := build_properties[action];
-  access := rshft(form.b2 & 16#C0, 6);
+  access := form.access;
   rrp := rrp + build_access[access];
   disp := sol^.literal_32_bits_value + sol^.advancing_displacement;
   readmod := false;
@@ -2400,14 +2400,14 @@ begin
   end
   else begin
     props := nil;
-    hw.h.fp_ccs := (a^.w18 & 16#100) <> 0;
-    hw.h.sets_cc := (a^.w18 & 16#200) <> 0;
+    hw.h.fp_ccs := a^.fp_ccs;
+    hw.h.sets_cc := a^.sets_cc;
   end;
   if (flags & 15) <> 0 then begin
     if not a^.b14_0 then
       bug_check('LIR_$COMPLETE_INSTRUCTION -- set CCs request on %a%$',
                 instruction_mnemonic[lir_2f58.opc], 12);
-    if (a^.w18 & 16#80) <> 0 then
+    if a^.b19_7 then
       hw.h.fp_ccs := true
     else
       hw.h.sets_cc := true;
@@ -2417,11 +2417,11 @@ begin
     if i^.opnds[1].lts^.lr^.f2.physical_register then
       if i^.opnds[2].lts^.lr^.f2.physical_register then
         hw.h.preference := false;
-  if (a^.w18 & 16#40) <> 0 then begin
+  if a^.b19_6 then begin
     d2 := hw.h.nopnds;
     if a^.b14_0 or else hw.h.sets_cc then
       d2 := d2 - 1;
-    if (a^.w18 & 16#80) <> 0 then
+    if a^.b19_7 then
       build_non_register_reference(addr(i^.opnds[d2]), 8, d2, [rrp$read],
                                    addr(lir_de0))
     else
@@ -2441,7 +2441,7 @@ begin
     build_non_register_reference(addr(i^.opnds[d2]), 7, d2, [rrp$write],
                                  addr(lir_d88));
   end;
-  if ((a^.w18 & 16#100) <> 0) and then ((a^.w18 & 16#200) <> 0) then begin
+  if a^.fp_ccs and then a^.sets_cc then begin
     hw.h.fp_ccs := false;
     hw.h.sets_cc := false;
   end;
@@ -3042,7 +3042,7 @@ begin
     if sol_b <> nil then
       bug_check('LIR_$LOAD_INSTRUCTION -- advancing_address_mode but B operand is not NIL%$');
     sol_b := sol_a;
-    sz := lshft(1, instruction_attributes[opc].w18 & 7);
+    sz := lshft(1, instruction_attributes[opc].log2_size);
     adv := sol_a^.advancing_displacement;
     save := adv;
     bits := bits + adv;
@@ -3229,7 +3229,7 @@ begin
     if sol_c <> nil then
       bug_check('LIR_$STORE_INSTRUCTION -- advancing_address_mode but B operand is not NIL%$');
     sol_c := sol_b;
-    sz := lshft(1, instruction_attributes[opc].w18 & 7);
+    sz := lshft(1, instruction_attributes[opc].log2_size);
     adv := sol_b^.advancing_displacement;
     save := adv;
     bits := bits + adv;
