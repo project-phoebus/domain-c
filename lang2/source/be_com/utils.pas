@@ -1780,17 +1780,20 @@ function jbi_input_exists(
 var
   j: ut_jbi_ptr_t;
 begin
-  jbi_input_exists := true;
-  if lts = nil then
+  if lts = nil then begin
+    jbi_input_exists := true;
     return;
+  end;
   if not lts^.f2.exposed then begin
     jbi_input_exists := false;
     return;
   end;
   j := lts^.l44;
   while j <> nil do begin
-    if j^.instr = instr then
+    if j^.instr = instr then begin
+      jbi_input_exists := true;
       return;
+    end;
     j := j^.next;
   end;
   jbi_input_exists := false;
@@ -2500,44 +2503,54 @@ var
   o1: opnd_ptr_t;
   o2: opnd_ptr_t;
 begin
-  utils_$instrs_consume_identical_symbols := false;
   if (a^.opc <> b^.opc) or else (a^.h.nopnds <> b^.h.nopnds)
-     or else (a^.h.width <> b^.h.width) then
+     or else (a^.h.width <> b^.h.width) then begin
+    utils_$instrs_consume_identical_symbols := false;
     return;
+  end;
   for k := 1 to a^.h.nopnds do begin
     o1 := addr(a^.opnds[k]);
     o2 := addr(b^.opnds[k]);
     if (o1^.h.kind <> o2^.h.kind) or else (o1^.h.count <> o2^.h.count)
-       or else (ut_opnd_bytes_ptr_t(o1)^.rrp <> ut_opnd_bytes_ptr_t(o2)^.rrp) then
+       or else (ut_opnd_bytes_ptr_t(o1)^.rrp <> ut_opnd_bytes_ptr_t(o2)^.rrp) then begin
+      utils_$instrs_consume_identical_symbols := false;
       return;
+    end;
     case o1^.h.kind of
       operand$ip_reg, operand$fp_reg, operand$fp_reg_pair,
       operand$inscrutable_memory, operand$well_behaved_memory,
       operand$ip_reg_like, operand$fp_reg_like, operand$fp_reg_pair_like:
         if o1^.h.read then
-          if o1^.lts^.lr <> o2^.lts^.lr then
+          if o1^.lts^.lr <> o2^.lts^.lr then begin
+            utils_$instrs_consume_identical_symbols := false;
             return;
+          end;
       operand$immediate: begin
-        if o1^.link <> o2^.link then
+        if (o1^.link <> o2^.link) or else (o1^.value <> o2^.value) then begin
+          utils_$instrs_consume_identical_symbols := false;
           return;
-        if o1^.value <> o2^.value then
-          return;
+        end;
       end;
       operand$displacement_routine, operand$displacement_arg_block,
       operand$displacement_stack_frame, operand$displacement_XSB_base:
-        if o1^.value <> o2^.value then
+        if o1^.value <> o2^.value then begin
+          utils_$instrs_consume_identical_symbols := false;
           return;
+        end;
       operand$displacement_literal_pool: begin
-        if sym_ptr_t(o1^.link)^ <> sym_ptr_t(o2^.link)^ then
+        if (sym_ptr_t(o1^.link)^ <> sym_ptr_t(o2^.link)^)
+           or else (o1^.value <> o2^.value) then begin
+          utils_$instrs_consume_identical_symbols := false;
           return;
-        if o1^.value <> o2^.value then
-          return;
+        end;
       end;
       operand$none:
         ;
       otherwise
-        if o1^.h.read then
+        if o1^.h.read then begin
+          utils_$instrs_consume_identical_symbols := false;
           return;
+        end;
     end;
   end;
   utils_$instrs_consume_identical_symbols := true;

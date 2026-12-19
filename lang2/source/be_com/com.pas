@@ -2066,20 +2066,20 @@ var
   j, q: com_jbi_ptr_t;
   ji: instr_ptr_t;
 begin
-  lr_unconsumed_in_loop := false;
-  if l^.lr^.id = 0 then
+  if (l^.lr^.id = 0) or else (l^.refs^.link <> nil) or else
+     not l^.f2.final then begin
+    lr_unconsumed_in_loop := false;
     return;
-  if l^.refs^.link <> nil then
-    return;
-  if not l^.f2.final then
-    return;
+  end;
   m := l^.bb^.mark146;
   x := l^.l28;
   if x <> nil then begin
     found := true;
     repeat
-      if x^.bb^.mark146 = m then
+      if x^.bb^.mark146 = m then begin
+        lr_unconsumed_in_loop := false;
         return;
+      end;
       x := x^.l28;
     until x = nil;
   end;
@@ -2088,13 +2088,17 @@ begin
     found := true;
     repeat
       ji := j^.instr;
-      if (ji^.bb^.mark146 = m) or else (ji^.bb = exit_bb) then
+      if (ji^.bb^.mark146 = m) or else (ji^.bb = exit_bb) then begin
+        lr_unconsumed_in_loop := false;
         return;
+      end;
       q := com_jbi_ptr_t(ji^.opnds[3].link);
       while q <> nil do begin
         if q <> j then
-          if q^.lts^.bb^.mark146 = m then
+          if q^.lts^.bb^.mark146 = m then begin
+            lr_unconsumed_in_loop := false;
             return;
+          end;
         q := q^.next_op;
       end;
       j := j^.next;
@@ -2425,7 +2429,6 @@ var
   c, p, s: bb_ptr_t;
   e: fg_edge_ptr_t;
 begin
-  collect_loop_contents := false;
   b^.mark146 := mark;
   c := bb_ptr_t(b^.l74);
   while c <> nil do begin
@@ -2456,24 +2459,32 @@ begin
     end;
     if c^.f.distinguished_entry then
       if not collect_loop_contents(c, head, mark, contents, last, entries,
-                                   exits) then
+                                   exits) then begin
+        collect_loop_contents := false;
         return;
+      end;
     if c^.f.loop_exit then
-      if not collect_exit_blocks(c, head, mark, exits) then
+      if not collect_exit_blocks(c, head, mark, exits) then begin
+        collect_loop_contents := false;
         return;
+      end;
     c := c^.l78;
   end;
   if b = head then begin
     com_bb_v_ptr_t(b)^.next142 := contents;
     contents := b;
-    if not collect_exit_blocks(b, head, mark, exits) then
+    if not collect_exit_blocks(b, head, mark, exits) then begin
+      collect_loop_contents := false;
       return;
+    end;
     e := b^.preds;
     while e <> nil do begin
       s := e^.source;
       if (s^.mark146 <> mark) and then (s^.mark146 <> mark - 2) then begin
-        if s^.mark146 = mark - 1 then
+        if s^.mark146 = mark - 1 then begin
+          collect_loop_contents := false;
           return;
+        end;
         s^.mark146 := mark - 2;
         com_bb_v_ptr_t(e^.source)^.next142 := entries;
         entries := e^.source;
@@ -3125,15 +3136,18 @@ function convert_store_to_seq(
 var
   k: integer32;
 begin
-  convert_store_to_seq := false;
-  if instruction_attributes[st^.opc].class <> class$store then
+  if instruction_attributes[st^.opc].class <> class$store then begin
+    convert_store_to_seq := false;
     return;
+  end;
   for k := 1 to st^.h.nopnds do
     if st^.opnds[k].h.kind in [operand$ip_reg..operand$well_behaved_memory] then
       if (opnd_bytes_ptr_t(addr(st^.opnds[k]))^.rrp & 12) <> 0 then
         if not (st^.opnds[k].h.kind in [operand$argument_block_memory..
-                                        operand$well_behaved_memory]) then
+                                        operand$well_behaved_memory]) then begin
+          convert_store_to_seq := false;
           return;
+        end;
   st^.opc := ord(opc$seq);
   st^.h.do_not_delete := false;
   if st^.opnds[2].h.kind in [operand$ip_reg..operand$well_behaved_memory] then

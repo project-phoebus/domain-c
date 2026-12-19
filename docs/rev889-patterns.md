@@ -1594,6 +1594,13 @@ cc.m68k unless marked.
     (0x225190) have the failing value at the end, behind a label.
     Elsewhere `f := false; return' at each test stands: most of the 38
     other functions tried so came out further from the image.
+    The other way round is as common: `clrb D0; bra end' at every test
+    and nothing set at the top is `begin f := false; return; end' each
+    time (can_make_into_rmw_and_combine_lts, cc.a88k 0x27704E;
+    il_utils_$trees_equivalent, cc.m68k 0x07E578, a `moveq #4' for each
+    kind).  Where the constant stands, at the top or at the tests,
+    decides it.  Not tried yet: functions that set it at the top and
+    whose last statement does not set the result.
 215. **An arm of two or more instructions may be merged by the compiler.**
     Tails without a call or a push that reach the same join: the two
     images keep 2744 of one instruction repeated and 53 of two or more.

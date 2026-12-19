@@ -1036,17 +1036,20 @@ var
   last: instr_ptr_t;
   p: instr_ptr_t;
 begin
-  an_exit_has_multiple_successors := true;
   while list <> nil do begin
     src := list^.source;
     last := src^.last;
     if (last^.opc <> ord(opc$jump)) or else (src^.succs^.next_succ <> nil)
-       or else src^.f.hidden_successor_edges then
+       or else src^.f.hidden_successor_edges then begin
+      an_exit_has_multiple_successors := true;
       return;
+    end;
     p := last^.prev;
     if p <> nil then
-      if instruction_attributes[p^.opc].class in [class$branch, class$fp_branch, class$jump] then
+      if instruction_attributes[p^.opc].class in [class$branch, class$fp_branch, class$jump] then begin
+        an_exit_has_multiple_successors := true;
         return;
+      end;
     list := list^.next_pred;
   end;
   an_exit_has_multiple_successors := false;

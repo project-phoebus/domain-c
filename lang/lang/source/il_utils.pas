@@ -679,30 +679,33 @@ end;
 function il_utils_$trees_equivalent(
     a: il_$node_ptr_t;
     b: il_$node_ptr_t): integer;
+label
+  10;
 var
   i: integer;
   op: il_$top_t;
 begin
-  il_utils_$trees_equivalent := 4;
   if a = b then begin
     il_utils_$trees_equivalent := 0;
     return;
   end;
-  if a^.kind <> b^.kind then
+  if a^.kind <> b^.kind then begin
+    il_utils_$trees_equivalent := 4;
     return;
+  end;
   case a^.kind of
     tree_node, gen_tree_node, cmp_tree_node: begin
       op := a^.tr_op;
       if op <> b^.tr_op then
-        return;
+        goto 10;
       for i := 5 to 8 do
         if a^.xl[i] <> b^.xl[i] then
-          return;
+          goto 10;
       if iu_node_ptr_t(a)^.phase * iu_equiv_phase <>
          iu_node_ptr_t(b)^.phase * iu_equiv_phase then
-        return;
+        goto 10;
       if iu_node_ptr_t(a)^.phase * iu_unique_phase <> [] then
-        return;
+        goto 10;
       if op in [nop_top..or_top, index_top, unpack_top, value_top, extend_top,
                 lshf_top..abs_top, isc_mul_top..f_extend_top,
                 f_math_top..min_top, alshf_top..cc_logand_ptop,
@@ -712,37 +715,58 @@ begin
         for i := 1 to a^.xw[19] do
           if il_utils_$trees_equivalent(a^.xp[9 + i], b^.xp[9 + i]) <> 0
           then
-            return;
+            goto 10;
         il_utils_$trees_equivalent := 0;
-      end
-      else if (op = chk_top) or else (op = addr_top) then
+        return;
+      end;
+      if (op = chk_top) or else (op = addr_top) then begin
         il_utils_$trees_equivalent :=
           il_utils_$trees_equivalent(a^.xp[10], b^.xp[10]);
+        return;
+      end;
     end;
-    dindex_node:
+    dindex_node: begin
       if (a^.xw[21] = b^.xw[21]) and then (a^.xw[20] = b^.xw[20]) and then
          (a^.xl[8] = b^.xl[8]) and then (a^.xc[22] = b^.xc[22]) and then
          (a^.xc[23] = b^.xc[23]) and then
          (iu_node_ptr_t(a)^.phase * iu_equiv_phase =
-          iu_node_ptr_t(b)^.phase * iu_equiv_phase) then
-        if il_utils_$trees_equivalent(a^.xp[6], b^.xp[6]) = 0 then
-          if il_utils_$trees_equivalent(a^.xp[9], b^.xp[9]) = 0 then
-            il_utils_$trees_equivalent := 0;
-    disp_node:
+          iu_node_ptr_t(b)^.phase * iu_equiv_phase) and then
+         (il_utils_$trees_equivalent(a^.xp[6], b^.xp[6]) = 0) and then
+         (il_utils_$trees_equivalent(a^.xp[9], b^.xp[9]) = 0) then
+        il_utils_$trees_equivalent := 0
+      else
+        il_utils_$trees_equivalent := 4;
+      return;
+    end;
+    disp_node: begin
       if (a^.xl[8] = b^.xl[8]) and then
          (iu_node_ptr_t(a)^.phase * iu_equiv_phase =
-          iu_node_ptr_t(b)^.phase * iu_equiv_phase) then
-        if il_utils_$trees_equivalent(a^.xp[6], b^.xp[6]) = 0 then
-          il_utils_$trees_equivalent := 0;
-    sym_disp_node:
-      if il_utils_$trees_equivalent(a^.xp[6], b^.xp[6]) = 0 then
-        if il_utils_$trees_equivalent(a^.xp[8], b^.xp[8]) = 0 then
-          il_utils_$trees_equivalent := 0;
-    ptr_node:
-      if a^.xp[7] = b^.xp[7] then
-        if il_utils_$trees_equivalent(a^.xp[6], b^.xp[6]) = 0 then
-          if il_utils_$trees_equivalent(a^.xp[7], b^.xp[7]) = 0 then
-            il_utils_$trees_equivalent := 0;
+          iu_node_ptr_t(b)^.phase * iu_equiv_phase) and then
+         (il_utils_$trees_equivalent(a^.xp[6], b^.xp[6]) = 0) then
+        il_utils_$trees_equivalent := 0
+      else
+        il_utils_$trees_equivalent := 4;
+      return;
+    end;
+    sym_disp_node: begin
+      if (il_utils_$trees_equivalent(a^.xp[6], b^.xp[6]) = 0) and then
+         (il_utils_$trees_equivalent(a^.xp[8], b^.xp[8]) = 0) then
+        il_utils_$trees_equivalent := 0
+      else
+        il_utils_$trees_equivalent := 4;
+      return;
+    end;
+    ptr_node: begin
+      if (a^.xp[7] = b^.xp[7]) and then
+         (il_utils_$trees_equivalent(a^.xp[6], b^.xp[6]) = 0) and then
+         (il_utils_$trees_equivalent(a^.xp[7], b^.xp[7]) = 0) then
+        il_utils_$trees_equivalent := 0
+      else
+        il_utils_$trees_equivalent := 4;
+      return;
+    end;
     otherwise
   end;
+10:
+  il_utils_$trees_equivalent := 4;
 end;

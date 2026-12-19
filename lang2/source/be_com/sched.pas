@@ -2350,36 +2350,45 @@ var
 begin
   lra := a^.lr;
   lrb := b^.lr;
-  can_make_into_rmw_and_combine_lts := false;
-  if (lra^.mate = nil) <> (lrb^.mate = nil) then
+  if (lra^.mate = nil) <> (lrb^.mate = nil) then begin
+    can_make_into_rmw_and_combine_lts := false;
     return;
+  end;
   if ((lra^.rrp + lrb^.rrp) * [rrp$fp_reg_even_only, rrp$fp_reg_odd_only]) =
-     [rrp$fp_reg_even_only, rrp$fp_reg_odd_only] then
+     [rrp$fp_reg_even_only, rrp$fp_reg_odd_only] then begin
+    can_make_into_rmw_and_combine_lts := false;
     return;
+  end;
   if lra^.mate <> nil then
     if ((lra^.mate^.rrp + lrb^.mate^.rrp) *
         [rrp$fp_reg_even_only, rrp$fp_reg_odd_only]) =
-       [rrp$fp_reg_even_only, rrp$fp_reg_odd_only] then
+       [rrp$fp_reg_even_only, rrp$fp_reg_odd_only] then begin
+      can_make_into_rmw_and_combine_lts := false;
       return;
+    end;
   if lrb^.id <> 0 then begin
-    if lra^.id <> 0 then
+    if lra^.id <> 0 then begin
+      can_make_into_rmw_and_combine_lts := false;
       return;
-    if b^.next <> nil then
-      if b^.bb = b^.next^.bb then
-        return;
-    kind := 1;
+    end;
+    if (b^.next = nil) or else (b^.bb <> b^.next^.bb) then begin
+      kind := 1;
+      can_make_into_rmw_and_combine_lts := true;
+    end
+    else
+      can_make_into_rmw_and_combine_lts := false;
   end
   else begin
-    if lra^.id <> 0 then begin
+    if lra^.id <> 0 then
       if a^.f2.final or else (lrb^.id <> 0) or else
-         (rrp$intend_to_modify in a^.rrp) then
+         (rrp$intend_to_modify in a^.rrp) or else
+         (utils_$find_final_lts(lr_ptr_t(lra), a^.bb) <> nil) then begin
+        can_make_into_rmw_and_combine_lts := false;
         return;
-      if utils_$find_final_lts(lr_ptr_t(lra), a^.bb) <> nil then
-        return;
-    end;
+      end;
     kind := 0;
+    can_make_into_rmw_and_combine_lts := true;
   end;
-  can_make_into_rmw_and_combine_lts := true;
 end;
 
 { get_operand_p_p - the link (a pointer to the pointer) that leads to
