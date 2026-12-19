@@ -168,7 +168,7 @@ var
   c: g_opt_const_ptr_t;
   u: g_opt_cse_ptr_t;
   nb: g_opt_block_ptr_t;
-  j: integer;
+  j: reg_num_t;
   t: il_$node_ptr_t;
   t2: il_$node_ptr_t;
   t3: il_$node_ptr_t;

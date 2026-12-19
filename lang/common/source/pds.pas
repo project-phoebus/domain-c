@@ -2279,7 +2279,7 @@ procedure pool_crc_entries(
     b: bucket_p_t;
     r: rec_p_t); options(val_param); internal;
 var
-  i: integer;
+  i: 0..65535;
   other: bucket_p_t;
   offset: split_t;
 begin
@@ -3692,7 +3692,8 @@ var
   addr: integer32;
   blocks: crc_blocks_p_t;
   bytes: crc_bytes_p_t;
-  nblocks, k: integer;
+  nblocks: 0..65535;
+  k: integer;
   i: 0..65535;
 begin
   if not cargs_$options.cd then

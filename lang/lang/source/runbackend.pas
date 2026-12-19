@@ -569,7 +569,7 @@ begin
     return_node:
       build_call_graph_walk_il(n^.xp[12]);
     eval_node:
-      for i := n^.xw[25] downto 1 do
+      for i := n^.xu[25] downto 1 do
         build_call_graph_walk_il(n^.xp[i + 12]);
     assign_node: begin
       build_call_graph_walk_il(n^.xp[16]);
@@ -882,7 +882,7 @@ begin
     return_node:
       normalize_il(t^.xp[12], fold);
     eval_node:
-      for i := t^.xw[25] downto 1 do
+      for i := t^.xu[25] downto 1 do
         normalize_il(t^.xp[i + 12], fold);
     assign_node: begin
       if not (8 in cargs_$options.opt_on) then

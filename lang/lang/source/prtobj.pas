@@ -375,7 +375,7 @@ begin
     label_node: begin
       prtcatc(line^, chr((ord(n^.xc[72]) div 2) mod 32 + ord('A')));
       prtcatc(line^, '$');
-      prtint(line^, n^.xw[24], 4, true);
+      prtint(line^, n^.xu[24], 4, true);
     end;
     lib_dsc: begin
       prtcats(line^, n^.xc[12 + 2 * n^.xw[5]], n^.xw[4]);
@@ -425,30 +425,30 @@ begin
       prtcatc(line^, '<');
       if not n^.xb[3].b15 then
         prtcats(line^, 'unsigned ', 9);
-      if n^.xw[2] = 1 then
+      if n^.xu[2] = 1 then
         prtcats(line^, 'char', 4)
-      else if n^.xw[2] = 2 then
+      else if n^.xu[2] = 2 then
         prtcats(line^, 'short int', 9)
-      else if n^.xw[2] = 4 then
+      else if n^.xu[2] = 4 then
         prtcats(line^, 'long int', 8)
-      else if n^.xw[2] = 5 then
+      else if n^.xu[2] = 5 then
         prtcats(line^, 'address', 7)
       else begin
         prtcats(line^, 'rlen=', 5);
-        prtint(line^, n^.xw[2], 10, false);
+        prtint(line^, n^.xu[2], 10, false);
       end;
       prtcatc(line^, '>');
     end;
     real_type:
-      if n^.xw[2] = 6 then
+      if n^.xu[2] = 6 then
         prtcats(line^, '<float>', 7)
       else
         prtcats(line^, '<double>', 8);
     enum_type: begin
       p := n^.xp[5];
-      if p^.xw[2] = 4 then
+      if p^.xu[2] = 4 then
         prtcats(line^, '<enum>', 6)
-      else if p^.xw[2] = 2 then
+      else if p^.xu[2] = 2 then
         prtcats(line^, '<short enum>', 12)
       else if p^.xw[2] = 1 then
         prtcats(line^, '<char enum>', 11);
@@ -512,7 +512,7 @@ begin
           prtcats(line^, ',reg=', 5);
         end;
       end;
-      prtint(line^, n^.xw[3], 10, false);
+      prtint(line^, n^.xu[3], 10, false);
       if full then
         add_kind_if_full('(PHYSICAL_REGISTER)');
     end;

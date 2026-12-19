@@ -1757,7 +1757,7 @@ var
         end
         else begin
           if (r^.xw[185] & 16#2000) <> 0 then begin
-            v := r^.xw[186] & 16#FFFF;
+            v := r^.xu[186];
             v := v ! 16#103F0000;
             emit_32(v);
           end
@@ -1769,7 +1769,7 @@ var
           emit_32(16#24300000);
           if size <= 128 then begin
             if (r^.xw[185] & 16#2000) <> 0 then
-              v := (lshft(r^.xw[186] & 16#FFFF, 16) ! 16#38200000) +
+              v := (lshft(r^.xu[186], 16) ! 16#38200000) +
                    (128 - size)
             else if (r^.blk_atts.call = call_c) and then
                     (15 in cargs_$options.flags_286) then

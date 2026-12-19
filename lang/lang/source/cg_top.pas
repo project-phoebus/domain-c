@@ -110,7 +110,7 @@ type
   top_reg_ent_t = record
     obj: il_$node_ptr_t;                { +0 }
     reg: cg_regnum_t;                   { +4: 31 ends the list }
-    size: integer;                      { +6 }
+    size: 0..65535;                     { +6 }
     flags: set of 0..15;                { +8 }
     unused_10: integer;                 { +10 }
   end;

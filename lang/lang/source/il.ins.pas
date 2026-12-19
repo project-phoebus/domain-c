@@ -892,6 +892,7 @@ type
            st40: il_$stmt_no_t);                    { +40 }
       26: (x4_42: array [2..20] of integer;         { +4 }
            st42: il_$stmt_no_t);                    { +42 }
+      27: (xu: array [2..189] of 0..65535);         { +4 }
   end;
 
 var
@@ -933,8 +934,8 @@ var
   il_118: extern il_$node_ptr_t;                       { +0x118 }
   il_11c: extern univ_ptr;                             { +0x11C }
   il_120: extern univ_ptr;                             { +0x120 }
-  il_124: extern integer;                              { +0x124 }
-  il_126: extern integer;                              { +0x126 }
+  il_124: extern 0..65535;                           { +0x124 }
+  il_126: extern 0..65535;                           { +0x126 }
   il_128: extern univ_ptr;                             { +0x128 }
   il_12c: extern univ_ptr;                             { +0x12C }
   il_130: extern univ_ptr;                             { +0x130 }

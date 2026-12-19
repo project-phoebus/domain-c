@@ -581,7 +581,7 @@ var
     if (found = nil) and then (t <> nil) then
       case t^.kind of
         eval_node:
-          for i := t^.xw[25] downto 1 do
+          for i := t^.xu[25] downto 1 do
             search_point(t, t^.xp[12 + i]);
         cbranch_node:
           search_point(t, t^.xp[14]);

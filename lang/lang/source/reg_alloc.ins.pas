@@ -71,7 +71,7 @@ type
   reg_conflict_ptr_t = ^reg_conflict_t;
   reg_conflict_t = record
     next: reg_conflict_ptr_t;           { +0 }
-    num: integer;                       { +4 }
+    num: 0..32767;                     { +4 }
   end;
 
   { A live range (64 bytes; reg_alloc allocates reg_nest of them
@@ -103,7 +103,7 @@ type
     w24: integer;                       { +24 }
     w26: integer;                       { +26 }
     prefer: reg_regset_t;               { +28 }
-    rlen: integer;                      { +32 }
+    rlen: 0..255;                       { +32 }
     uses: integer;                      { +34 }
     defs: integer;                      { +36 }
     flags: reg_flags_t;                 { +38 }

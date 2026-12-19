@@ -153,7 +153,7 @@ var
 
   { delay.pas's +888 (cc.a88k 0x2E99D8): the bytes of each register
     class (opt_main.pas and opt_strength.pas declare it the same way). }
-  class_size: extern array [0..12] of integer;
+  class_size: extern array [0..12] of 0..255;
 
 { PASS_CHAR_LEN_DIFF - frontend_cc_dummies 0x067688 (false); cg.ins.pas
   has the heading, which call_conv does not open. }
@@ -260,7 +260,7 @@ begin
     end;
     varying_ob, char_string_ob, set_con_ob: begin
       rlen := rlen_agg;
-      size := t^.xw[8] & 16#FFFF;
+      size := t^.xu[8];
     end;
     cs_node: begin
       rlen := rlen_cs;
@@ -688,8 +688,8 @@ begin
       rlen := rlen_agg;
       rsize := 32;
     end;
-    n := opr^.xw[5] + ord(has_result);
-    if ord(opr^.xc[10 + 2 * opr^.xw[5]]) >= 128 then
+    n := opr^.xu[5] + ord(has_result);
+    if ord(opr^.xc[10 + 2 * opr^.xu[5]]) >= 128 then
       n := 20;
     preset := addr(preset_3);
     goto 100;
@@ -785,7 +785,7 @@ begin
       if conv = 2 then begin
         if lvl = 0 then begin
           opr := il_$node_ptr_t(blk);
-          nfixed := node^.xw[13] & 16#FFFF;
+          nfixed := node^.xu[13];
         end;
         if blk^.blk_atts.pass_display then begin
           cur := cc_blk_ptr_t(il_180);
@@ -831,7 +831,7 @@ begin
         blk := entry_blk_check(callee^.xp[10])
       else
         blk := cc_blk_ptr_t(link);
-      nfixed := node^.xw[13] & 16#FFFF;
+      nfixed := node^.xu[13];
       goto 100;
     end
     else if callee^.kind = cc_call then begin
@@ -1026,11 +1026,11 @@ begin
       d^.w6 := 0;
       d^.offset := offs;
       d^.sym := nil;
-      if (node^.kind = tree_node) and then (n - (node^.xw[13] & 16#FFFF) < k) then
+      if (node^.kind = tree_node) and then (n - node^.xu[13] < k) then
         code := 8
       else begin
-        if (opr^.xw[5] & 16#FFFF) < k3 then begin
-          k3 := opr^.xw[5] & 16#FFFF;
+        if opr^.xu[5] < k3 then begin
+          k3 := opr^.xu[5];
           while ord(opr^.xc[8 + 2 * k3]) >= 128 do
             k3 := k3 - 1;
         end;

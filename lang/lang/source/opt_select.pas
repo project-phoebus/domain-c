@@ -53,7 +53,7 @@ define
 
 procedure resetserial; internal;
 var
-  k: integer;
+  k: 0..65535;
 begin
   for k := 1 to il_124 do
     g_opt_blocks_ptr_t(il_11c)^[k]^.serial := 0;

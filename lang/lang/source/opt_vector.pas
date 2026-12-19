@@ -93,7 +93,7 @@ type
     unused_44: array [22..23] of integer;  { +44 }
     case integer of
       1: (eval_unused_48: integer;      { +48 }
-          eval_count: integer;          { +50 }
+          eval_count: 0..65535;         { +50 }
           eval_opnd: array [1..64] of il_$node_ptr_t);  { +52 }
       2: (asg_desc: add_node_$desc_t;   { +48: rlen at +52 }
           asg_lhs: il_$node_ptr_t;      { +64 }
@@ -145,7 +145,7 @@ var
   unused_0: array [0..4] of integer32 := [4, 16#40000, 16#4000, 0, 0];
                                         { +0 (.rwdi: as an add_node_$desc_t,
                                           size 4, rlen 4, signed) }
-  width: integer;                       { +20 }
+  width: 0..65535;                      { +20 }
   unused_22: integer;                   { +22 }
   strided: boolean;                     { +24 }
 
@@ -196,9 +196,9 @@ begin
       if t^.xp[7] <> nil then
         if t^.xp[7]^.kind = fortran_symbol then begin
           d := t^.xp[7]^.xp[8];
-          if d^.xw[3] = 1 then
+          if d^.xu[3] = 1 then
             r := smcontk(linteger_ob, 1)
-          else if (d^.xw[3] & 16#FFFF) > 1 then
+          else if d^.xu[3] > 1 then
             if d^.xb[16].b15 then
               r := smcontk(linteger_ob, d^.xl[6] - d^.xl[3] + 1)
             else

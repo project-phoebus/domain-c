@@ -1110,7 +1110,7 @@ begin
           end;
           cgerr(48, 0, node);
           if trace then begin
-            n := node^.xw[35] & 16#FFFF;
+            n := node^.xu[35];
             vfmt_$write('  STORE_THROUGH (STATIC):  LR %3ZWD  "%A"%.',
                         lr^.num, node^.xc[72], n);
           end;

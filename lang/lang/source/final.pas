@@ -811,7 +811,7 @@ end;
 function assert_is_fp040_libname(
     n: il_$node_ptr_t): boolean; options(val_param); internal;
 begin
-  if (n <> nil) and then ((n^.kind = lib_dsc) and then (n^.xw[4] > 7)) then
+  if (n <> nil) and then ((n^.kind = lib_dsc) and then (n^.xu[4] > 7)) then
     assert_is_fp040_libname :=
         substr(fn_chars_ptr_t(addr(n^.xc[12]))^, 1, 7) = 'fp040_$'
   else

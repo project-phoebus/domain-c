@@ -266,7 +266,7 @@ var
   { delay.pas's +888 (cc.m68k 0x169968, cc.a88k 0x2E99D8): the bytes of
     each register class (delay.pas's class_size; opt_strength.pas
     declares it the same way). }
-  class_size: extern array [0..12] of integer;
+  class_size: extern array [0..12] of 0..255;
 
 { REG_SAVE_$REGISTERS_PRESERVED_BY_STATEMENT - reg_save.pas 0x0ED458
   (cc.a88k target_at_dummies): the registers top-level statement s
@@ -434,7 +434,7 @@ end;
 
 procedure alloc_block_list; internal;
 begin
-  il_11c := mem_$alloc(om_blocks_pool, (il_124 & 16#FFFF) * 4 + 4);
+  il_11c := mem_$alloc(om_blocks_pool, il_124 * 4 + 4);
 end;
 
 { alloc_hoist - opt_loop's hoist table, n bytes from the hoist pool.
@@ -464,7 +464,7 @@ end;
 
 procedure alloc_postorder_node_list; internal;
 begin
-  il_120 := mem_$alloc(om_nodes_pool, (il_126 & 16#FFFF) * 4 + 4);
+  il_120 := mem_$alloc(om_nodes_pool, il_126 * 4 + 4);
 end;
 
 { dispose_postorder_node_list - the nindxp pool emptied.
@@ -1796,11 +1796,11 @@ var
   d: g_opt_block_ptr_t;
   row: g_opt_dom_row_ptr_t;
 begin
-  size := ((il_124 & 16#FFFF) + 1) * (opt_last_block + 1);
+  size := (il_124 + 1) * (opt_last_block + 1);
   m := mem_$alloc(opt_main_8, size);
   for i := 0 to opt_last_block do begin
     opt_dom[i] := m;
-    m := univ_ptr(integer32(m) + (il_124 & 16#FFFF) + 1);
+    m := univ_ptr(integer32(m) + il_124 + 1);
   end;
   for i := opt_last_block downto 1 do begin
     d := g_opt_blocks_ptr_t(il_11c)^[i]^.dom;
@@ -2530,7 +2530,7 @@ var
     t^.rlen := rlen;
     t^.w26 := a;
     t^.w28 := b;
-    t^.size := class_size[rlen] & 16#FFFF;
+    t^.size := class_size[rlen];
   end;
 
 begin
@@ -2607,7 +2607,7 @@ begin
                   a^.opnd[2] := t;
                   m^.w26 := class_size[a^.rlen];
                   a^.rlen := m^.rlen;
-                  a^.size := class_size[m^.rlen] & 16#FFFF;
+                  a^.size := class_size[m^.rlen];
                   fixup_rlen_of_mul(p, m^.rlen);
                   fixup_rlen_of_mul(m, m^.rlen);
                   r := il_$node_ptr_t(a);
@@ -2919,7 +2919,7 @@ end;
 procedure reviseuses;
 var
   i: g_opt_num_t;
-  v: g_opt_num_t;
+  v: integer;
   s: g_opt_stmt_ptr_t;
   node: il_$node_ptr_t;
   used: boolean;
@@ -4708,7 +4708,7 @@ begin
       if assert_common_subexpression_phase_is_enabled or else
          (16 in cargs_$options.opt_on) then begin
         prfpkg_$activate_phase(12);
-        alloc_hoist((il_126 & 16#FFFF) * 2);
+        alloc_hoist(il_126 * 2);
         if cargs_$options.tree = 31 then
           goto dump;
         cse;

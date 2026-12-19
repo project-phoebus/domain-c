@@ -48,7 +48,7 @@ module opt_assign;
 var
   { delay.pas's data (cc.m68k 0x169968, absolute): a word for each
     register class, the bytes. }
-  delay_378: extern array [0..15] of integer;
+  delay_378: extern array [0..15] of 0..255;
 
 { DBL_TO_REAL - kfold.pas 0x0ACDC2 (cc.a88k 0x0AE7A2): the real
   constant n as a single (line for a diagnostic). }

@@ -1901,7 +1901,7 @@ function get_const_rep(
 var
   te: dsd_$type_exp_t;
   v: il_$node_ptr_t;
-  i: integer;
+  i: 0..65535;
   zeros: 0..65535;
   len: integer32;
   value: integer32;

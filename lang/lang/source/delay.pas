@@ -110,6 +110,7 @@ type
           blk_atts: il_$blk_atts_t);    { +374 }
       { By offset. }
       9: (xp: array [1..120] of il_$node_ptr_t);    { +4 }
+      27: (xu: array [2..240] of 0..65535);         { +4 }
       13: (xw: array [2..240] of integer);          { +4 }
       14: (xc: array [4..479] of char);             { +4 }
   end;
@@ -165,7 +166,7 @@ var
     [[9, 62, 4, 2, 4, 3, 0, 4, 2, 4, 0, 0, 4, 2, 4, 0, 4, 2, 4, 3, 7, 4,
       2, 4, 0, 8, 4, 2, 4, 0, 7, 11, 11], true, false]];
   { +888: the bytes of a register class. }
-  class_size: array [0..12] of integer := [0, 1, 2, 0, 4, 4, 4, 8, 8, 0,
+  class_size: array [0..12] of 0..255 := [0, 1, 2, 0, 4, 4, 4, 8, 8, 0,
                                            0, 0, 16];
   { +920: the register class of a parameter's type class (paramrlen). }
   type_class: array [0..11] of integer := [1, 2, 4, 5, 6, 7, 11, 1, 2, 4,
@@ -752,8 +753,8 @@ begin
     return;
   end;
   if f^.kind = lib_dsc then begin
-    if c - 1 > f^.xw[5] then
-      m := f^.xw[5]
+    if c - 1 > f^.xu[5] then
+      m := f^.xu[5]
     else
       m := c - 1;
   end
@@ -780,7 +781,7 @@ begin
         lib_dsc: begin
           if m < j - 1 then
             if ord(f^.xc[10 + 2 * m]) < 128 then
-              m := f^.xw[5];
+              m := f^.xu[5];
           k := ord(f^.xc[11 + 2 * m]) & 15;
           m := m - 1;
         end;
@@ -1517,7 +1518,7 @@ begin
     end;
     bit_test_top: begin
       discard(delay(n^.opnd[1], n^.desc.w6, n^.desc.w6, doit));
-      if n^.xw[11] > 4 then
+      if n^.xu[11] > 4 then
         discard(delay(n^.opnd[2], 5, 5, doit))
       else if n^.opnd[1]^.kind in [blogical_ob..char_ob, char16_ob,
                                    binteger_ob] then begin
@@ -1528,15 +1529,15 @@ begin
           w := 2
         else
           w := 4;
-        x := delay(n^.opnd[2], n^.xw[11], w, doit);
+        x := delay(n^.opnd[2], n^.xu[11], w, doit);
         if doit then
           n^.desc.size := x;
       end
       else begin
-        x := delay(n^.opnd[2], n^.xw[11], n^.xw[11], false);
+        x := delay(n^.opnd[2], n^.xu[11], n^.xu[11], false);
         if x = n^.desc.size then
           if doit then
-            discard(delay(n^.opnd[2], n^.xw[11], n^.xw[11], true));
+            discard(delay(n^.opnd[2], n^.xu[11], n^.xu[11], true));
       end;
     end;
     unpack_top: begin

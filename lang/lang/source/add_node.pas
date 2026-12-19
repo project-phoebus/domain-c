@@ -1710,14 +1710,14 @@ begin { add_tn }
       goto 40;
     end;
     if (x^.op = bit_test_top) and then (op = not_top) then begin
-      if x^.desc.w8 < 0 then
+      if x^.desc.cond < 0 then
         c := -1
       else
         c := 1;
-      if abs(x^.desc.w8) = 6 then
-        x^.desc.w8 := c * 7
+      if abs(x^.desc.cond) = 6 then
+        x^.desc.cond := c * 7
       else
-        x^.desc.w8 := c * 6;
+        x^.desc.cond := c * 6;
       goto 40;
     end;
     if (op = neg_top) and then (x^.op = add_top) and then
@@ -1791,7 +1791,7 @@ begin { add_tn }
   end
   else if op = compare_top then begin
     if cexs_stack[l].node = cexs_stack[r].node then begin
-      if (d.w8 >= 0) and then (d.w8 <= 31) and then (d.w8 in [cond_ls, cond_cc, cond_eq, cond_ge, cond_le]) then
+      if (d.w8 in [cond_ls, cond_cc, cond_eq, cond_ge, cond_le]) then
         v1 := 255
       else
         v1 := 0;
@@ -2054,8 +2054,7 @@ begin { add_tn }
         b := x^.real_value;
     end;
     if op = f_math_top then
-      if not ((d.w6 >= 0) and then (d.w6 <= 31) and then
-              (d.w6 in [math_abs..math_cos, math_log..math_atan, math_sqrt..math_nint])) then
+      if not (d.w6 in [math_abs..math_cos, math_log..math_atan, math_sqrt..math_nint]) then
         goto 70;
     status := pfm_$cleanup(crec);
     if status.all <> pfm_$cleanup_set then
@@ -2165,7 +2164,7 @@ begin { add_tn }
     res := cexs_stack[r].node;
     y := an_ptr_t(res);
     if (op = f_compare_top) and then (cexs_stack[l].node = cexs_stack[r].node) then begin
-      if (d.w8 >= 0) and then (d.w8 <= 31) and then (d.w8 in [cond_hi, cond_cs, cond_eq, cond_ge, cond_le]) then
+      if (d.w8 in [cond_hi, cond_cs, cond_eq, cond_ge, cond_le]) then
         v1 := 255
       else
         v1 := 0;
@@ -2261,7 +2260,7 @@ begin { add_tn }
     goto 40;
   end
   else if (op = agg_compare_top) and then (cexs_stack[l].node = cexs_stack[r].node) then begin
-    if (d.w8 >= 0) and then (d.w8 <= 31) and then (d.w8 in [3, 4, 7, 12, 15]) then
+    if (d.w8 in [3, 4, 7, 12, 15]) then
       v1 := 255
     else
       v1 := 0;

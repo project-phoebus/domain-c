@@ -78,18 +78,21 @@ type
     condition code (+8), the flags (+10: bit 6 signed). }
   add_node_$desc_t = record
     size: integer32;                    { +0 }
-    rlen: 0..65535;                     { +4 }
-    w6: 0..65535;                       { +6 }
-    w8: 0..65535;                       { +8 }
-    flags: packed record                { +10 }
-      b7: boolean;
-      signed: boolean;                  { .6 }
-      b5, b4, b3: boolean;
-      b2: boolean;                      { .2 }
-      b1, b0: boolean;
-      b11: 0..255;                      { +11 }
-    end;
-    unused_12: integer32;               { +12 }
+    rlen: 0..255;                       { +4 }
+    w6: 0..255;                         { +6 }
+    case integer of
+      0: (w8: 0..65535;                 { +8 }
+          flags: packed record          { +10 }
+            b7: boolean;
+            signed: boolean;            { .6 }
+            b5, b4, b3: boolean;
+            b2: boolean;                { .2 }
+            b1, b0: boolean;
+            b11: 0..255;                { +11 }
+          end;
+          unused_12: integer32);        { +12 }
+      1: (cond: integer);               { +8: a bit test's condition,
+                                          negated for the sense }
   end;
 
   { buildtreenode's operands, by address. }

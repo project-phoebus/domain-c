@@ -73,7 +73,7 @@ var
     declares them the same way): words by register class, the bytes of
     a class (+0x378) and the size an argument of a class is pushed in
     (+0x398). }
-  delay_378: extern array [0..15] of integer;
+  delay_378: extern array [0..15] of 0..255;
   delay_398: extern array [0..15] of integer;
 
 { cg_call_$is_a_nint - n is a conversion (41) of class 11 (a 138 or 137
@@ -489,9 +489,9 @@ var
       if not lib then
         if callee^.kind <> lib_dsc then begin
           if result_temp then
-            anyconst(-(cg_tree_ptr_t(n)^.count - n^.xw[13] - 1), 2, c)
+            anyconst(-(cg_tree_ptr_t(n)^.count - n^.xu[13] - 1), 2, c)
           else
-            anyconst(cg_tree_ptr_t(n)^.count - n^.xw[13] - 1, 2, c);
+            anyconst(cg_tree_ptr_t(n)^.count - n^.xu[13] - 1, 2, c);
           address_reg(0, r);
           emit(0, 2, r, c, 0);
           unlock(c);
@@ -555,8 +555,8 @@ begin
   else begin
     params := nil;
     if desig^.kind = lib_dsc then begin
-      if last - first + 1 > desig^.xw[5] then
-        nparams := desig^.xw[5]
+      if last - first + 1 > desig^.xu[5] then
+        nparams := desig^.xu[5]
       else
         nparams := last - first + 1;
     end
@@ -567,15 +567,15 @@ begin
     pass_len := false;
     if il_180^.blk_atts.call = call_ftn then
       if pass_char_len_diff(desig) and then not lib then
-        if (n^.xw[13] <> 0) and then (n^.tr_rlen = rlen_cs) then
+        if (n^.xu[13] <> 0) and then (n^.tr_rlen = rlen_cs) then
           pass_len := true;
 
     for i := last downto first do begin
       if pass_len then begin
-        if (last - n^.xw[13] + 1 < i) or else (i = first) then
+        if (last - n^.xu[13] + 1 < i) or else (i = first) then
           arg := cg_tree_ptr_t(n)^.opnd[i]
         else if i = first + 1 then
-          arg := cg_tree_ptr_t(n)^.opnd[last - n^.xw[13] + 1]
+          arg := cg_tree_ptr_t(n)^.opnd[last - n^.xu[13] + 1]
         else
           arg := cg_tree_ptr_t(n)^.opnd[i - 1];
       end
@@ -594,7 +594,7 @@ begin
       if (i = first + 1) and then pass_len then
         cls := 2
       else if (il_180^.blk_atts.call = call_ftn) and then not lib and then
-          (last - n^.xw[13] + ord(pass_len) < i) then begin
+          (last - n^.xu[13] + ord(pass_len) < i) then begin
         if pass_char_len_diff(desig) then
           cls := 2
         else
@@ -606,7 +606,7 @@ begin
             k := i - first + 1;
             if nparams < k then
               if ord(desig^.xc[10 + 2 * nparams]) < 128 then
-                nparams := desig^.xw[5];
+                nparams := desig^.xu[5];
             cls := ord(desig^.xc[11 + 2 * nparams]) & 15;
             nparams := nparams - 1;
           end;

@@ -1632,4 +1632,24 @@ an_kind_t(...), '>')', PAS_$WRITE with the run time's name table).
     word set's low byte (0x22A5D4).  dpc refuses: `a set operation on
     sets of 2 and 1 bytes is not supported yet'.  Until it takes them
     the mixed places keep their casts (integer(l^.rrp), rrp$set_t(...)
-    and opnd_bytes_ptr_t's byte).  domain-pascal-gme0, open.
+    and opnd_bytes_ptr_t's byte).  domain-pascal-gme0, fixed in 52648af
+    (not yet stable).  A word set's part into a byte set is two
+    statements, `b := b - [0, 1]; b := b + w * [0, 1]'.
+
+65. **A sum of a small range compared with a constant.**  The listing's
+    line (list_tree, A5+24) is a length word, 0..256, and 256
+    characters.  The images compare `length + 1 >= 256' unsigned,
+    `clr.l D0; move.w (24,A5),D0; addq.l #1,D0; cmpi.l #256,D0; bcs'
+    (print_char, cc.m68k 0x07E906, cc.a88k 0x0802E6; print_2_chars,
+    print_3_chars), and index the characters as a word; dpc compared it
+    signed, `blt'.  (First reported as an index width for a length of
+    0..65535: the range is what explains both.)  domain-pascal-4cqm,
+    fixed in 52648af (not yet stable); print_char is then identical.
+
+66. **A signed loop to an unsigned limit, from a computed start.**  `for i
+    := last_node + 2 to il_126', i and last_node integer and il_126
+    0..65535: the image subtracts words, `move.w il_126,D0; sub.w D3,D0;
+    bmi' (print_tree_ref, cc.m68k 0x07F9C4); dpc extended both and
+    subtracted longwords, `sub.l D2,D3; blt'.  The guard goes by the
+    index's type alone.  domain-pascal-741l, fixed in 52648af (not yet
+    stable).

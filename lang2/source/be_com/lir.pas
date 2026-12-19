@@ -1674,7 +1674,7 @@ type
     w0: integer;                        { +0 }
     kind: il_$kind_t;                   { +2 }
     w4: integer;                        { +4 }
-    w6: 0..65535;                       { +6 }
+    w6: 0..255;                         { +6 }
     space8: array [8..10] of char;      { +8 }
     b11: char;                          { +11: bits 7..4 a FORTRAN
                                           symbol's storage class }

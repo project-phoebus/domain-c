@@ -135,7 +135,7 @@ type
 var
   { delay.pas's data (cc.m68k 0x169968, absolute): a word for each
     register class, its width in bytes. }
-  delay_378: extern array [0..15] of integer;
+  delay_378: extern array [0..15] of 0..255;
 
   { add_node.pas's swap_cc (cc.m68k 0x2C2080, absolute): a comparison's
     condition with its operands swapped. }
@@ -1317,7 +1317,7 @@ var
           shift(opr, n^.desc.w6, 3, 2);
         end;
         load_address(n^.opnd[2], s);
-        if n^.desc.w8 < 0 then begin
+        if n^.desc.cond < 0 then begin
           emit(18, n^.desc.w6, ops, cg_zero_ads, 0);
           cc := cond_hi;
         end;
@@ -1349,12 +1349,12 @@ var
       emit(32, 5, opt, cg_null_ads, 0);
       release(opt);
     end;
-    if abs(n^.desc.w8) = cond_eq then
+    if abs(n^.desc.cond) = cond_eq then
       cc := reverse_cc(cc);
-    if n^.desc.w8 < 0 then
-      n^.desc.w8 := -cc
+    if n^.desc.cond < 0 then
+      n^.desc.cond := -cc
     else
-      n^.desc.w8 := cc;
+      n^.desc.cond := cc;
     if n^.kind <> cmp_tree_node then begin
       emit(19, 1, res, cg_null_ads, cc);
       unlock(res);

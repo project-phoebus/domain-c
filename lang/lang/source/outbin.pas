@@ -297,7 +297,7 @@ var
   { delay.pas's data (A5 0x1695F0) +0x378 and +0x398 (0x169968,
     0x169988, absolute): two tables of words ln_end indexes, a register
     class by an argument's kind and the class's code. }
-  delay_378: extern array [0..15] of integer;
+  delay_378: extern array [0..15] of 0..255;
   delay_398: extern array [0..15] of integer;
 
   { The module's data, in the image's order. }
@@ -1493,7 +1493,7 @@ begin
   end
   else begin
     bit := 16#8000;
-    m := il_$node_ptr_t(c^.ads1.x)^.xw[5] & 16#FFFF;
+    m := il_$node_ptr_t(c^.ads1.x)^.xu[5];
     for r := 0 to 15 do begin
       if (m & bit) <> 0 then begin
         if in_run then
@@ -1601,7 +1601,7 @@ begin
   end
   else begin
     bit := 128;
-    m := il_$node_ptr_t(c^.ads2.x)^.xw[5] & 16#FFFF;
+    m := il_$node_ptr_t(c^.ads2.x)^.xu[5];
     for r := 16 to 23 do begin
       if (m & bit) <> 0 then begin
         if in_run then
@@ -2595,7 +2595,7 @@ var
           7: begin
             prttab(line, 50);
             for i := 1 to 8 do begin
-              prthex(line, c^.xw[8 + i], 4);
+              prthex(line, c^.xu[8 + i], 4);
               if 2 * i >= c^.str_len then
                 goto 1;
             end;
@@ -3394,13 +3394,13 @@ var
           write_proc(lshft(c^.ads2.f2, 12));
       end;
       m020_dest2_instyp: begin
-        if (saved^.xw[27] >= 8) and then (saved^.xw[27] + saved^.xw[28] <= 16)
+        if (saved^.xu[27] >= 8) and then (saved^.xu[27] + saved^.xu[28] <= 16)
             and then (c^.ads2.f1 <> 1) then
-          off := saved^.xw[27] - 8
+          off := saved^.xu[27] - 8
         else
-          off := saved^.xw[27];
-        if saved^.xw[28] <> 32 then
-          write_proc(lshft(c^.ads1.f2, 12) + lshft(off, 6) + saved^.xw[28])
+          off := saved^.xu[27];
+        if saved^.xu[28] <> 32 then
+          write_proc(lshft(c^.ads1.f2, 12) + lshft(off, 6) + saved^.xu[28])
         else
           write_proc(lshft(c^.ads1.f2, 12) + lshft(off, 6));
         wr_addr_ext(c^.ads2);

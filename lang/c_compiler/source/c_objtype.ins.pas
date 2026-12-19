@@ -699,7 +699,7 @@ type
     next: il_$node_ptr_t;               { +4 }
     unused_8: integer32;                { +8 }
     unused_12: integer32;               { +12 }
-    len: integer;                       { +16 }
+    len: 0..65535;                      { +16 }
     name: array [1..4096] of char;      { +18 }
   end;
   c_kw_node_ptr_t = ^c_kw_node_t;
@@ -718,8 +718,8 @@ type
     Not known from the original: the names; +8, +11..+15. }
   c_desc_t = record
     size: integer32;                    { +0 }
-    rlen: 0..65535;                     { +4 }
-    w6: 0..65535;                       { +6 }
+    rlen: 0..255;                       { +4 }
+    w6: 0..255;                         { +6 }
     w8: 0..65535;                       { +8 }
     flags: packed record                { +10 }
       b7: boolean;                      { .7: cleared by call_s }
@@ -810,7 +810,7 @@ type
     case integer of
       { 139: the operands evaluated. }
       1: (eval_unused_48: integer;      { +48 }
-          eval_count: integer;          { +50 }
+          eval_count: 0..65535;         { +50 }
           eval_opnd: array [1..64] of il_$node_ptr_t);  { +52 }
       { 140. }
       2: (asg_desc: c_desc_t;           { +48 }
@@ -959,7 +959,7 @@ type
                                           greatest }
     size: integer32;                    { +28: bytes so far (a union's:
                                           the largest) }
-    bitoff: integer;                    { +32: bits past size }
+    bitoff: 0..65535;                   { +32: bits past size }
     has_bf: boolean;                    { +34: a bit field was laid out }
     has_arr: boolean;                   { +35: a field is an array }
   end;

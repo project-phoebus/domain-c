@@ -99,7 +99,7 @@ type
     kind: il_$kind_t;                   { +2 }
     unused_4: integer32;                { +4 }
     unused_8: integer;                  { +8 }
-    count: integer;                     { +10 }
+    count: 0..65535;                    { +10 }
     args: array [1..1000] of packed record   { +12 }
       flag: boolean;
       unused: 0..127;
@@ -1227,7 +1227,7 @@ begin
           return;
       end;
       p := f^.xp[3];
-      for i := 0 to n^.xw[19] - n^.xw[13] - 2 do begin
+      for i := 0 to n^.xw[19] - n^.xu[13] - 2 do begin
         if (p = nil) or else (p^.kind <> param_name) then begin
           all_args := true;
           exit;
@@ -1245,7 +1245,7 @@ begin
       if 5 in alias_bits_t(f^.xl[19]) then
         return;
       p := f^.xp[1];
-      for i := 0 to n^.xw[19] - n^.xw[13] - 2 do begin
+      for i := 0 to n^.xw[19] - n^.xu[13] - 2 do begin
         if (p = nil) or else (p^.kind <> param_name) then begin
           all_args := true;
           exit;
@@ -1261,7 +1261,7 @@ begin
     end;
     lib_dsc: begin
       j := 0;
-      for i := 0 to n^.xw[19] - n^.xw[13] - 2 do begin
+      for i := 0 to n^.xw[19] - n^.xu[13] - 2 do begin
         j := j + 1;
         if alias_sig_ptr_t(f)^.count < j then begin
           j := alias_sig_ptr_t(f)^.count;
@@ -1284,7 +1284,7 @@ begin
       if ((r^.kind = function_blk) or else (r^.kind = procedure_blk)) and then
           alias_blk_ptr_t(r)^.b376_5 then
         return;
-      for i := 0 to n^.xw[19] - n^.xw[13] - 2 do begin
+      for i := 0 to n^.xw[19] - n^.xu[13] - 2 do begin
         a := n^.xp[11 + i];
         while (a^.kind = cse_parent_ob) or else (a^.kind = cse_use_ob) do
           if a^.kind = cse_parent_ob then
@@ -1304,7 +1304,7 @@ begin
       all_args := true;
   end;
   if all_args then
-    for i := 0 to n^.xw[19] - n^.xw[13] - 2 do begin
+    for i := 0 to n^.xw[19] - n^.xu[13] - 2 do begin
       alias_$basic_alias_desc(n^.xp[11 + i], t);
       if t.class <> alias_never_invalidated then begin
         t.inexact := true;

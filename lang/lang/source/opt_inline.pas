@@ -264,7 +264,7 @@ var
   language: 0..7;                       { +0x5ED4: the callee's (its
                                           block's +377 bits 6..4) }
   status: integer;                      { +0x5ED6 }
-  class_bytes: array [0..12] of integer := [0, 1, 2, 0, 4, 4, 4, 8, 8,
+  class_bytes: array [0..12] of 0..65535 := [0, 1, 2, 0, 4, 4, 4, 8, 8,
                                             0, 0, 0, 16];  { +0x5ED8 }
   unused_5ef2: integer;                 { +0x5EF2 }
   name_serial: integer32 := 0;          { +0x5EF4 }
@@ -1403,7 +1403,7 @@ var
   done: boolean;
 begin
   if (p = nil) or else (p^.xw[22] = 0) then begin
-    if (language = 1) and then ((e^.callee^.xw[197 + k] & 16#FFFF) >= 7) then
+    if (language = 1) and then (e^.callee^.xu[197 + k] >= 7) then
       pass_method := 1
     else
       pass_method := 0;
@@ -1411,7 +1411,7 @@ begin
   end;
   if (language = 1) and then (p <> nil) then
     if p^.xw[22] = 2 then
-      if (e^.callee^.xw[197 + k] & 16#FFFF) < 7 then
+      if e^.callee^.xu[197 + k] < 7 then
         if not p^.xb[23].b15 then begin
           pass_method := 0;
           return;
@@ -1529,9 +1529,9 @@ var
 begin
   if language = 2 then begin
     if cargs_$options.map then
-      size := lshft(rshft((v^.xw[35] & 16#FFFF) + 9, 2), 2) + 72
+      size := lshft(rshft(v^.xu[35] + 9, 2), 2) + 72
     else
-      size := 72 + v^.xw[35];
+      size := 72 + v^.xu[35];
   end
   else begin
     size := 84;
@@ -3550,7 +3550,7 @@ begin
   cal := e^.callee;
   if b^.xw[145] + cal^.xw[145] > 255 then
     return;
-  if (b^.xw[136] & 16#FFFF) + (cal^.xw[136] & 16#FFFF) > 65535 then
+  if b^.xu[136] + cal^.xu[136] > 65535 then
     return;
   if b^.kind = program_blk then begin
     if size + b^.xp[48]^.xl[5] + cal^.xl[44] - cal^.xl[28] > 24576 then
@@ -3559,7 +3559,7 @@ begin
   else if b^.xl[28] - b^.xl[44] - size - cal^.xl[44] + cal^.xl[28] < -24576 then
     return;
   if (not cal^.blk_atts.inline) and then not cargs_$options.force_inline then
-    if (cal^.xw[136] & 16#FFFF) > 100 then
+    if cal^.xu[136] > 100 then
       return;
   v := cal^.xp[4];
   found := false;
@@ -3963,7 +3963,7 @@ begin
         return;
   end;
   callee_status := 39;
-  if (b^.xw[136] & 16#FFFF) > 65535 then
+  if b^.xu[136] > 65535 then
     return;
   if b^.xw[145] > 255 then
     return;
@@ -3977,7 +3977,7 @@ begin
     if not (3 in cargs_$options.cpu) then
       return;
   if (not b^.blk_atts.inline) and then not cargs_$options.force_inline then
-    if (b^.xw[136] & 16#FFFF) > 100 then
+    if b^.xu[136] > 100 then
       return;
   n := b^.xp[1];
   while n <> nil do

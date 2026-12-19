@@ -182,7 +182,7 @@ type
 var
   { delay.pas's +888 (cc.m68k 0x169968, cc.a88k 0x2E99D8): the bytes of
     each register class (delay.pas's class_size). }
-  class_size: extern array [0..12] of integer;
+  class_size: extern array [0..12] of 0..255;
 
 %if cc_a88k %then
 %else

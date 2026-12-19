@@ -91,7 +91,7 @@ var
 
   { delay.pas's class_size (its +888, cc.m68k 0x169968): the bytes of
     each register class (docs/questions.md 115). }
-  class_size: extern array [0..12] of integer;
+  class_size: extern array [0..12] of 0..255;
 
 define
   emit_108;

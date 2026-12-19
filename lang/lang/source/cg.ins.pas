@@ -50,7 +50,7 @@ type
     original widens it (`clr.l; move.w; cmp.l', cg_tree_$needs_lib_support
     0x0FF1B0) and compares it with a parameter of the same type word by
     word (assert_is_f_math_op 0x0FF01E).  The name is ours. }
-  cg_class_t = 0..65535;
+  cg_class_t = 0..255;
 
   { A value's descriptor in an IL tree node (+20; kfold.pas's kf_desc_t,
     c_objtype's c_desc_t): its size, its register class (rlen: 1 byte,
@@ -61,18 +61,20 @@ type
     size: integer32;                    { +0 }
     rlen: cg_class_t;                   { +4 }
     w6: cg_class_t;                     { +6 }
-    w8: integer;                        { +8: signed, a bit test's
-                                          condition can be negated
-                                          (cg_tree 0x100C3E) }
-    flags: packed record                { +10 }
-      b7: boolean;
-      signed: boolean;                  { .6 }
-      b5, b4, b3: boolean;
-      b2: boolean;                      { .2 }
-      b1, b0: boolean;
-      b11: 0..255;                      { +11 }
-    end;
-    unused_12: integer32;               { +12 }
+    case integer of
+      0: (w8: 0..65535;                { +8 }
+          flags: packed record          { +10 }
+            b7: boolean;
+            signed: boolean;            { .6 }
+            b5, b4, b3: boolean;
+            b2: boolean;                { .2 }
+            b1, b0: boolean;
+            b11: 0..255;                { +11 }
+          end;
+          unused_12: integer32);        { +12 }
+      1: (cond: integer);               { +8: a bit test's condition,
+                                          negated for the sense
+                                          (bit_test_proc 0x100C3E) }
   end;
 
   { An IL tree node as the code generator reads it (137 an operator,

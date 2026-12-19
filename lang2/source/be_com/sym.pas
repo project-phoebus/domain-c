@@ -242,7 +242,7 @@ begin
                   copy := node
                 else begin
                   lir_main_c8c := true;
-                  n := ((node^.xw[35] & 16#FFFF) + 75) & 16#FFFFFFFC;
+                  n := (node^.xu[35] + 75) & 16#FFFFFFFC;
                   copy := gspace(n);
                   lr^.memory_home := copy;
                   k := 1;
@@ -838,10 +838,10 @@ var
   l: lit_ptr_t;
   i: integer32;
 begin
-  pas_$new(l, (node^.xw[8] & 16#FFFF) + 12);
-  for i := 1 to ((node^.xw[8] & 16#FFFF) + 1) div 2 do
+  pas_$new(l, node^.xu[8] + 12);
+  for i := 1 to (node^.xu[8] + 1) div 2 do
     sym_words_ptr_t(l)^[5 + i] := sym_words_ptr_t(node)^[8 + i];
-  l^.len := node^.xw[8];
+  l^.len := node^.xu[8];
   l^.value := node^.xl[3];
   make_properly_sized_copy := l;
 end;

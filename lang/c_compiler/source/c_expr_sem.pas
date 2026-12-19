@@ -986,12 +986,12 @@ begin
         node := n^.xp[6];
         cexs_23bc := cexs_23bc + 1;
         cexs_stack[cexs_23bc].node := sub;
-        if n^.xw[20] <> 0 then begin
+        if n^.xu[20] <> 0 then begin
           if n^.xw[21] = 2 then
             type_exp(short_type, addr(cexs_stack[cexs_23bc].typ))
           else
             type_exp(int_type, addr(cexs_stack[cexs_23bc].typ));
-          push_con(n^.xw[20]);
+          push_con(n^.xu[20]);
           init_aux(desc2, cexs_stack[cexs_23bc - 1].typ);
           add_tn(lshf_top, desc2, cexs_23bc - 1, cexs_23bc);
         end;

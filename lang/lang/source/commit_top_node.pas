@@ -121,10 +121,10 @@ begin
   if not (inner^.xp[11]^.kind in [blogical_ob..char_ob, char16_ob,
                                   binteger_ob]) then
     return;
-  width := n^.xw[27];
+  width := n^.xu[27];
   if inner^.xp[11]^.xl[2] <> width then
     return;
-  if inner^.xw[14] <> n^.xw[28] then
+  if inner^.xw[14] <> n^.xu[28] then
     return;
   bits := n^.xw[26] * 8;
   mask := rshft(-1, 32 - bits);
@@ -133,11 +133,11 @@ begin
     shift := bits - width;
     if shift <= 31 then
       val := lshft(mask, shift) & mask;
-    shift := n^.xw[28] + width;
+    shift := n^.xu[28] + width;
     if shift < bits then
       val := val ! rshft(mask, shift);
   end;
-  val := val ! lshft(r^.xp[11]^.xl[2], bits - (n^.xw[28] + width));
+  val := val ! lshft(r^.xp[11]^.xl[2], bits - (n^.xu[28] + width));
   case r^.tr_op of
     add_top: n^.asg_op := add_to_aop;
     sub_top: n^.asg_op := sub_from_aop;

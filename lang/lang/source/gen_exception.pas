@@ -328,7 +328,7 @@ begin
     h := f^.xp[7];
     for i := 1 to f^.xl[6] do begin
       if h^.xl[13] <> 0 then
-        for j := 1 to h^.xw[35] do begin
+        for j := 1 to h^.xu[35] do begin
           v := h^.xp[18 + j];
           disp := sym_$displacement(h);
           if disp > 32767 then begin

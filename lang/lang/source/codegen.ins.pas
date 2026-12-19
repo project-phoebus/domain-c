@@ -159,7 +159,7 @@ type
         its address, which outbin's br_distance reads through the
         reference cell's owner). }
       5: (c5_8: integer;                { +8 }
-          size: integer;                { +10 }
+          size: 0..65535;               { +10 }
           addr: integer32;              { +12 }
           c5_16: array [1..4] of integer;   { +16 }
           c5_ads1: codegen_$ads_t;      { +24 }

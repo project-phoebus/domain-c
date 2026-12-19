@@ -235,12 +235,12 @@ begin
             buf1[i] := sym^.xp[1]^.idnt_name[i];
         end
         else if sk = fortran_symbol then begin
-          len1 := sym^.xw[35];
+          len1 := sym^.xu[35];
           for i := 1 to len1 do
             buf1[i] := sym^.xc[71 + i];
         end
         else if sk = lib_dsc then begin
-          len1 := sym^.xw[4];
+          len1 := sym^.xu[4];
           for i := 0 to len1 - 1 do
             buf1[i + 1] := sym^.xc[12 + 2 * sym^.xw[5] + i];
         end;
@@ -251,12 +251,12 @@ begin
             buf2[i] := q^.xp[1]^.idnt_name[i];
         end
         else if q^.kind = fortran_symbol then begin
-          len2 := q^.xw[35];
+          len2 := q^.xu[35];
           for i := 1 to len2 do
             buf2[i] := q^.xc[71 + i];
         end
         else if q^.kind = lib_dsc then begin
-          len2 := q^.xw[4];
+          len2 := q^.xu[4];
           for i := 0 to len2 - 1 do
             buf2[i + 1] := q^.xc[12 + 2 * q^.xw[5] + i];
         end;

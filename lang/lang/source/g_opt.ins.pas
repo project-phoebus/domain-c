@@ -129,7 +129,7 @@ type
     case integer of
       { 139: the operands evaluated. }
       1: (eval_unused_48: integer;      { +48 }
-          eval_count: integer;          { +50 }
+          eval_count: 0..65535;         { +50 }
           eval_opnd: array [1..64] of il_$node_ptr_t);  { +52 }
       { 140: lhs := lhs op rhs, op 0 a plain store (1, 2, 15, 16
         additions, 3 and, 4 or, 5 exclusive or, as general_opts folds
@@ -203,7 +203,7 @@ type
     uses: integer;                      { +16 }
     unused_18: integer;                 { +18 }
     size: integer32;                    { +20 }
-    rlen: integer;                      { +24 }
+    rlen: 0..15;                        { +24 }
     w26: g_opt_num_t;                   { +26 }
     w28: g_opt_num_t;                   { +28 }
     dflags: packed record               { +30 }

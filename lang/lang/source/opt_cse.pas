@@ -80,7 +80,7 @@ var
 
   { delay.pas's data (cc.m68k 0x169968, absolute): a word for each
     register class, the bytes. }
-  delay_378: extern array [0..15] of integer;
+  delay_378: extern array [0..15] of 0..255;
 
 define
   cse_limit, csecleanup, moved_check, cse;
@@ -603,7 +603,7 @@ begin
       opnds[1] := t^.xp[6];
       alias_$alias_desc_with_size(opnds[1], 4, descs[1].d);
       opnds[2] := t^.xp[9];
-      alias_$alias_desc_with_size(opnds[2], t^.xw[21] & 16#FFFF, descs[2].d);
+      alias_$alias_desc_with_size(opnds[2], t^.xu[21], descs[2].d);
       ok := true;
       cse_$set_hoistability(t^.xp[6], hoist[1]);
       cse_$set_hoistability(t^.xp[9], hoist[2]);

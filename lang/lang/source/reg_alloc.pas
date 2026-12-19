@@ -174,7 +174,7 @@ begin
         vfmt_$write('%13ZA%$', t^.xp[1]^.idnt_name, v);
       end
       else if t^.kind = fortran_symbol then begin
-        v := t^.xw[35];
+        v := t^.xu[35];
         if v > 12 then
           v := 12;
         vfmt_$write('%13ZA%$', t^.xc[72], v);

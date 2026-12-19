@@ -441,7 +441,7 @@ var
     st: g_opt_stmt_ptr_t;
     x: g_opt_stmt_ptr_t;
     nb: g_opt_block_ptr_t;
-    j: integer;
+    j: reg_num_t;
 
     { killonpath - the store of r's register on the edge from the
       block of s (its last statement) into block b when r does not

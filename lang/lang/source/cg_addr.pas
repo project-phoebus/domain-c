@@ -106,7 +106,7 @@ type
 var
   { delay.pas's data (cc.m68k 0x169968, absolute): a word for each
     register class, its width in bytes. }
-  delay_378: extern array [0..15] of integer;
+  delay_378: extern array [0..15] of 0..255;
 
 define
   cg_addr_cache, cg_addr_used, cg_addr_locks, cg_addr_regs,

@@ -198,7 +198,7 @@ var
                                           definitions in the block }
   rd_words: integer;                    { +316: longwords allocated to
                                           an rd set }
-  nvars2: integer;                      { +318 }
+  nvars2: g_opt_num_t;                  { +318 }
   rd_used: integer;                     { +320: longwords used }
   cur: g_opt_num_t;                     { +322: the statement at hand,
                                           its region number }

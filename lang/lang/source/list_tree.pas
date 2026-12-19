@@ -119,7 +119,7 @@ type
     it: +6 and +8 are zero-extended. }
   lt_aux_t = record
     size: integer32;                    { +0 }
-    rlen: 0..65535;                     { +4 }
+    rlen: 0..255;                       { +4 }
     opmod1: 0..65535;                   { +6 }
     opmod2: 0..65535;                   { +8 }
     flags: packed record                { +10 }
@@ -136,7 +136,7 @@ type
     takes 262, language reference 3.11.4.1, as outbin's line does).
     Passed to listln and emit as an iosub_$line_t. }
   lt_line_t = record
-    length: integer;
+    length: 0..256;
     body: array [1..256] of char;
   end;
 
@@ -328,7 +328,7 @@ type
           fs_lbl_root: lt_ptr_t;        { +48 }
           fs_x52: array [13..16] of integer32;      { +52 }
           fs_w68: integer;              { +68 }
-          fs_len: integer;              { +70 }
+          fs_len: 0..65535;             { +70 }
           fs_name: array [1..4096] of char);        { +72 }
       { An exception frame (222). }
       6: (ef_x4: array [1..9] of integer32;         { +4 }
@@ -415,6 +415,7 @@ type
            st40: il_$stmt_no_t);                    { +40 }
       26: (x4_42: array [2..20] of integer;         { +4 }
            st42: il_$stmt_no_t);                    { +42 }
+      27: (xu: array [2..189] of 0..65535);         { +4 }
       13: (xw: array [2..189] of integer);          { +4 }
       14: (xc: array [4..379] of char);             { +4 }
       15: (xb: array [4..379] of -128..127);        { +4 }
@@ -450,7 +451,7 @@ var
   emit: lt_emit_t := nil;               { +0x120: where lines go (nil:
                                           diag_$writeln) }
   inline_depth: integer := 0;           { +0x124 }
-  w126: integer := 0;                   { +0x126 }
+  w126: 0..65535 := 0;                 { +0x126 }
   last_node: integer := 0;              { +0x128: the node last numbered }
   indent: integer := 0;                 { +0x12A: the line's indent }
   size_letters: array [0..11] of lt_size_t := [
@@ -2542,13 +2543,13 @@ begin
         il_180 := nil;
     end;
     exception_handler_entry: begin
-      if t^.xw[35] = 0 then
+      if t^.xu[35] = 0 then
         print_string('OTHERS ', 7)
       else
         print_string('EXPLICIT ', 9);
       print_string('HANDLER_ENTRY exc_frm=', 22);
       print_tree_ref(t^.xp[12], true);
-      if t^.xw[35] <> 0 then begin
+      if t^.xu[35] <> 0 then begin
         print_string(' exc=(', 6);
         for i := 1 to t^.hd_count do begin
           print_tree_ref(t^.xp[18 + i], true);

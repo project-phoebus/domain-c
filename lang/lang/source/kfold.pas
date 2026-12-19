@@ -82,8 +82,8 @@ type
   { A value's descriptor (an IL tree node's +20). }
   kf_desc_t = record
     size: integer32;                    { +0 }
-    rlen: 0..65535;                     { +4: the register class }
-    w6: 0..65535;                       { +6: the source's class, or the
+    rlen: 0..255;                       { +4: the register class }
+    w6: 0..255;                         { +6: the source's class, or the
                                           builtin's function }
     w8: 0..65535;                       { +8: the condition code of a
                                           comparison }
@@ -821,8 +821,7 @@ begin { kfold_$general }
         goto 80;
       end;
       compare_top: begin
-        sgn := (t^.desc.w8 >= 0) and then (t^.desc.w8 <= 31) and then
-               (t^.desc.w8 in [cond_ne, cond_eq, cond_ge..cond_le]);
+        sgn := t^.desc.w8 in [cond_ne, cond_eq, cond_ge..cond_le];
         v1 := dfetch(v1, t^.desc.w6, sgn);
         v2 := dfetch(v2, t^.desc.w6, sgn);
         uv1 := v1;
@@ -1008,8 +1007,7 @@ begin { kfold_$general }
         b := o^.real_value;
     end;
     if t^.op = f_math_top then
-      if not ((t^.desc.w6 >= 0) and then (t^.desc.w6 <= 31) and then
-              (t^.desc.w6 in [0..7, 9..13])) then
+      if not (t^.desc.w6 in [0..7, 9..13]) then
         goto 60;
     status := pfm_$cleanup(crec);
     if status.all <> pfm_$cleanup_set then

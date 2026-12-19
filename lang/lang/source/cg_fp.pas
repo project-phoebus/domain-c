@@ -57,7 +57,7 @@ var
   { delay.pas's data (cc.m68k 0x169968, absolute; outbin.pas declares
     it the same way): a word for each register class, the bytes
     invalidate is given. }
-  delay_378: extern array [0..15] of integer;
+  delay_378: extern array [0..15] of 0..255;
 
 { The cells other units read (cg.ins.pas), laid out after the stack in
   this order: +0x1000, +0x1004, +0x1008, +0x100C, +0x1010, +0x1012,

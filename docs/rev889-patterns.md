@@ -1709,3 +1709,24 @@ cc.m68k unless marked.
     has a longword variable for it** (gap 63): the size of an
     instruction worked out before mrh_$alloc (cc.a88k 0x243C82, 0x25C282,
     0x285FC0), and psect_rec_dump's padding (cc.m68k 0x07C038).
+225. **A word cell is one of three kinds, and its uses tell which.**
+    Signed (integer): `ext.l', `blt/bgt' against a constant, `bmi' after
+    the count.  A small range within 0..32767: zero-extended (`clr.l;
+    move.w') and compared with constants unsigned (`bcs/bhi'), but
+    compared with a signed word as a word, and indexing as a word
+    (`add.w D0,D0; ...(0,A0,D0.w)') where its bound lets the offset fit.
+    Full unsigned (0..65535): zero-extended too, but compared with a
+    signed word as longwords, and a longword sum of it compared `bhi/bls';
+    an `in' test checks it against 31 first, as it does any range beyond
+    31.  Examples: the register classes (cg_class_t, a descriptor's rlen
+    and w6, the class size table's elements) are small ranges (chk_assign,
+    inquire, the shift analysis of delay); a descriptor's w8, a bit width
+    or a condition, is full unsigned (unpack_proc 0x101246) but for the
+    bit test's condition, negated for the sense, which is signed
+    (bit_test_proc 0x100C3E, add_tn 0x0A2BE0): two readings of one field.
+    il_124, il_126 and the operand and statement counts are full unsigned
+    (il_126 is compared with 65000, 0x0DFCBE).
+226. **A loop's entry test follows its index's type**, not its limit's:
+    `subq.w #1; bmi' for an integer index, `tst.w; beq' (or `bcs' from a
+    computed start) for a full unsigned one (resetserial 0x0E56DA,
+    against runbackend's 0x085B66 on the same counter).

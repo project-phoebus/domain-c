@@ -66,14 +66,14 @@ type
   asn_reg_ent_t = record
     obj: il_$node_ptr_t;                { +0 }
     reg: cg_regnum_t;                   { +4 }
-    size: integer;                      { +6 }
+    size: 0..65535;                     { +6 }
     flags: integer;                     { +8 }
     w10: integer;                       { +10 }
   end;
   asn_reg_list_ptr_t = ^asn_reg_list_t;
   asn_reg_list_t = record
     unused_0: array [0..24] of integer; { +0 }
-    count: integer;                     { +50 }
+    count: 0..65535;                    { +50 }
     ents: array [1..64] of asn_reg_ent_t;  { +52 }
   end;
 
@@ -89,7 +89,7 @@ type
 var
   { delay.pas's data (cc.m68k 0x169968, absolute): a word for each
     register class, its width in bytes. }
-  delay_378: extern array [0..15] of integer;
+  delay_378: extern array [0..15] of 0..255;
 
   opa: codegen_$uads_t;                 { +0 }
   opb: codegen_$uads_t;                 { +24 }
