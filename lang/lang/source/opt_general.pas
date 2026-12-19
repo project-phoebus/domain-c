@@ -382,11 +382,6 @@ begin
                       case p^.asg_op of
                         add_to_aop, sub_from_aop, lshft_to_aop, rshft_to_aop:
                           v := v + w;
-                        and_to_aop: begin
-                          v := v & w;
-                          if v = 0 then
-                            p^.asg_op := scalar_aop;
-                        end;
                         or_to_aop: begin
                           v := v ! w;
                           if v = -1 then
@@ -399,6 +394,11 @@ begin
                           end
                           else
                             v := (v & ~w) ! (~v & w);
+                        and_to_aop: begin
+                          v := v & w;
+                          if v = 0 then
+                            p^.asg_op := scalar_aop;
+                        end;
                         otherwise ;
                       end;
                       p^.asg_rhs := smcontk(integer_ob, v);

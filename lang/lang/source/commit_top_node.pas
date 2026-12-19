@@ -271,7 +271,14 @@ begin
     end;
   case e^.tr_op of
     add_top: n^.asg_op := add_to_aop;
+    eor_top: n^.asg_op := eor_to_aop;
     sub_top: n^.asg_op := sub_from_aop;
+    f_add_top: n^.asg_op := f_add_to_aop;
+    f_sub_top: n^.asg_op := f_sub_from_aop;
+    f_mul_top: n^.asg_op := f_mul_to_aop;
+    f_div_top: n^.asg_op := f_div_by_aop;
+    and_top: n^.asg_op := and_to_aop;
+    or_top: n^.asg_op := or_to_aop;
     neg_top: begin
       x := smcontk(integer_ob, 0);
       n^.asg_op := neg_to_aop;
@@ -280,8 +287,26 @@ begin
       x := smcontk(integer_ob, 0);
       n^.asg_op := not_to_aop;
     end;
-    and_top: n^.asg_op := and_to_aop;
-    or_top: n^.asg_op := or_to_aop;
+    lshf_top: begin
+      n^.asg_op := lshft_to_aop;
+      n^.xw[27] := y^^.xw[13];
+      n^.xw[28] := y^^.xw[14];
+    end;
+    rshf_top: begin
+      n^.asg_op := rshft_to_aop;
+      n^.xw[27] := y^^.xw[13];
+      n^.xw[28] := y^^.xw[14];
+    end;
+    set_diff_top:
+      if n^.xl[12] > 4 then
+        n^.asg_op := set_diff_from_aop
+      else begin
+        n^.asg_op := and_to_aop;
+        n^.xw[26] := n^.xw[25];
+        tmp := x;
+        x := buildtreenode(not_top, n^.xl[12], tmp, 1);
+        x^.xw[8] := 0;
+      end;
     set_and_top:
       if n^.xl[12] > 4 then
         n^.asg_op := set_and_to_aop
@@ -296,31 +321,6 @@ begin
         n^.xw[26] := n^.xw[25];
         n^.asg_op := or_to_aop;
       end;
-    set_diff_top:
-      if n^.xl[12] > 4 then
-        n^.asg_op := set_diff_from_aop
-      else begin
-        n^.asg_op := and_to_aop;
-        n^.xw[26] := n^.xw[25];
-        tmp := x;
-        x := buildtreenode(not_top, n^.xl[12], tmp, 1);
-        x^.xw[8] := 0;
-      end;
-    lshf_top: begin
-      n^.asg_op := lshft_to_aop;
-      n^.xw[27] := y^^.xw[13];
-      n^.xw[28] := y^^.xw[14];
-    end;
-    rshf_top: begin
-      n^.asg_op := rshft_to_aop;
-      n^.xw[27] := y^^.xw[13];
-      n^.xw[28] := y^^.xw[14];
-    end;
-    f_add_top: n^.asg_op := f_add_to_aop;
-    f_sub_top: n^.asg_op := f_sub_from_aop;
-    f_mul_top: n^.asg_op := f_mul_to_aop;
-    f_div_top: n^.asg_op := f_div_by_aop;
-    eor_top: n^.asg_op := eor_to_aop;
     otherwise
       return;
   end;

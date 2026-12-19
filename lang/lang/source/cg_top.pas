@@ -471,14 +471,6 @@ var
         if t^.xp[12]^.kind <> inner_blk then
           exit;
       case t^.kind of
-        eval_node:
-          for i := 1 to t^.xw[25] do
-            if t^.xp[12 + i]^.kind in [var_name, fortran_symbol, tree_node,
-                                       gen_tree_node, cmp_tree_node,
-                                       label_node, dindex_node,
-                ptr_node, disp_node, alloc_temp, cs_node, cc_call, pf_call,
-                    cse_parent_ob] then
-              initialize_node(t^.xp[12 + i]);
         assign_node: begin
           if t^.xp[17]^.kind in [var_name, fortran_symbol, tree_node,
                                  gen_tree_node, cmp_tree_node, label_node,
@@ -500,6 +492,14 @@ var
                     cse_parent_ob] then
               initialize_node(t^.xp[18]);
         end;
+        eval_node:
+          for i := 1 to t^.xw[25] do
+            if t^.xp[12 + i]^.kind in [var_name, fortran_symbol, tree_node,
+                                       gen_tree_node, cmp_tree_node,
+                                       label_node, dindex_node,
+                ptr_node, disp_node, alloc_temp, cs_node, cc_call, pf_call,
+                    cse_parent_ob] then
+              initialize_node(t^.xp[12 + i]);
         cbranch_node:
           if t^.xp[14]^.kind in [var_name, fortran_symbol, tree_node,
                                  gen_tree_node, cmp_tree_node, label_node,
@@ -507,6 +507,12 @@ var
               disp_node, alloc_temp, cs_node, cc_call, pf_call,
                   cse_parent_ob] then
             initialize_node(t^.xp[14]);
+        nlbranch_node:
+          if t^.xp[12]^.kind in [var_name, fortran_symbol, tree_node,
+                                 gen_tree_node, cmp_tree_node, dindex_node,
+                                 ptr_node, disp_node,
+              alloc_temp, cs_node, cc_call, pf_call, cse_parent_ob] then
+            initialize_node(t^.xp[12]);
         label_node: begin
           if t^.xp[16] <> nil then
             cg_state_ptr_t(t^.xp[16])^.b7 := false;
@@ -549,12 +555,6 @@ var
             end;
           end;
         end;
-        nlbranch_node:
-          if t^.xp[12]^.kind in [var_name, fortran_symbol, tree_node,
-                                 gen_tree_node, cmp_tree_node, dindex_node,
-                                 ptr_node, disp_node,
-              alloc_temp, cs_node, cc_call, pf_call, cse_parent_ob] then
-            initialize_node(t^.xp[12]);
         otherwise ;
       end;
       t := t^.xp[2];

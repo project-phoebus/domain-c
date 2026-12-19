@@ -749,7 +749,12 @@ begin
                 c^.op := e^[i].op + xlow - 2
               else
                 goto 1;
-            19, 23:
+            19:
+              if em_cond_t(xlow) in [cond_t..cond_le] then
+                c^.op := e^[i].op + xlow
+              else
+                goto 1;
+            23:
               if em_cond_t(xlow) in [cond_t..cond_le] then
                 c^.op := e^[i].op + xlow
               else
@@ -758,7 +763,7 @@ begin
               xlow := x;
               c^.op := xlow;
             end;
-            37, 40, 50, 42: begin
+            37, 40, 50: begin
               if x = 0 then
                 t := size
               else
@@ -769,6 +774,13 @@ begin
               c^.ads1.f6 := 0;
             52:
               c^.ads2.f6 := 0;
+            42: begin
+              if x = 0 then
+                t := size
+              else
+                t := xlow;
+              c^.op := sz_case(t) + e^[i].op;
+            end;
             39, 43: begin
               k := xlow;
               if (k = cond_eq) or else (k = cond_ne) then

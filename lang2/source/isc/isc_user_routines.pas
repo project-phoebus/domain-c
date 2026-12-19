@@ -4087,9 +4087,7 @@ begin
         write('"');
         write('>');
       end;
-      binteger_ob, blogical_ob, char_ob, integer_ob, linteger_ob, llogical_ob,
-          sinteger_ob, slogical_ob, ubinteger_ob, uinteger_ob, ulinteger_ob,
-          usinteger_ob:
+      binteger_ob:
         write(n^.int_value:1);
       blk_end_node: write('<blk_end_node>');
       block_entry_node: write('<block_entry_node>');
@@ -4098,11 +4096,15 @@ begin
         write(il_node_to_string(n^.xp[74]));
         write('>');
       end;
+      blogical_ob:
+        write(n^.int_value:1);
       branch_node: write('<branch_node>');
       case_node_range_check: write('<case_node_range_check>');
       case_node_no_range_check: write('<case_node_no_range_check>');
       cbranch_node: write('<cbranch_node>');
       cc_call: write('<cc_call>');
+      char_ob:
+        write(n^.int_value:1);
       char_string_ob: begin
         write('<char_string_ob = ');
         write('"');
@@ -4140,7 +4142,7 @@ begin
       end;
       display_register: write('<display_register>');
       dpcomplex_ob: write('<dpcomplex_ob>');
-      dpreal_ob, real_ob: write(n^.real_value:1);
+      dpreal_ob: write(n^.real_value:1);
       entry_blk: write('<entry_blk>');
       eval_node: write('<eval_node>');
       fortran_symbol:
@@ -4175,6 +4177,8 @@ begin
         write(il_node_to_string(n^.xp[74]));
         write('>');
       end;
+      integer_ob:
+        write(n^.int_value:1);
       label_node: write('<label_node>');
       lb_register: write('<lb_register>');
       lib_dsc: begin
@@ -4185,6 +4189,10 @@ begin
         write('"');
         write('>');
       end;
+      linteger_ob:
+        write(n^.int_value:1);
+      llogical_ob:
+        write(n^.int_value:1);
       module_blk: begin
         write('<module_blk = ');
         write(il_node_to_string(n^.xp[74]));
@@ -4213,9 +4221,14 @@ begin
         write('>');
       end;
       ptr_node: write('<ptr_node>');
+      real_ob: write(n^.real_value:1);
       return_node: write('<return_node>');
       sb_register: write('<sb_register>');
       set_con_ob: write('<set_con_ob>');
+      sinteger_ob:
+        write(n^.int_value:1);
+      slogical_ob:
+        write(n^.int_value:1);
       sym_disp_node: begin
         write('<sym_disp = ');
         write(il_node_to_string(n^.xp[8]));
@@ -4226,6 +4239,14 @@ begin
         write('(');
         write(')');
       end;
+      ubinteger_ob:
+        write(n^.int_value:1);
+      uinteger_ob:
+        write(n^.int_value:1);
+      ulinteger_ob:
+        write(n^.int_value:1);
+      usinteger_ob:
+        write(n^.int_value:1);
       use_def_ob: write('<use_def_ob>');
       var_name:
         if n^.xp[1] = nil then begin

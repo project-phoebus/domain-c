@@ -333,18 +333,18 @@ begin
   with cexs_stack[k] do begin
     size := typ.size;
     case typ.base^.kind of
-      real_type: get_oc := 5;
-      char_array_type: get_oc := 4;
-      array_type, record_type:
-        if size <= 4 then
-          get_oc := 3
-        else
-          get_oc := 4;
       set_type, null_set_type:
         if size <= 4 then
           get_oc := 1
         else
           get_oc := 2;
+      array_type, record_type:
+        if size <= 4 then
+          get_oc := 3
+        else
+          get_oc := 4;
+      char_array_type: get_oc := 4;
+      real_type: get_oc := 5;
       otherwise
         get_oc := 0;
     end;

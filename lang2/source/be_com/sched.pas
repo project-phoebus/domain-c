@@ -3020,20 +3020,6 @@ begin
   sc_fp_reads := sc_fp_reads + fp_registers_busy[i^.opc * 2];
 
   case ord(instruction_attributes[i^.opc].class) of
-    class$call: begin
-      sc_fp_writes := sc_fp_writes + ord(i^.b41);
-      goto 20;
-    end;
-    class$entry, class$limit, class$fp_control, class$svc:
-      goto 20;
-    class$seq, class$join_bp: begin
-      sc_seq_slot := i;
-      goto 99;
-    end;
-    class$ipccnop: begin
-      sc_ipccnop_slot := i;
-      goto 99;
-    end;
     class$fp_double, class$immediate, class$fp_single: begin
       if instruction_attributes[i^.opc].class in [class$fp_double,
                                                   class$fp_single] then
@@ -3122,6 +3108,20 @@ begin
       make_into_rmw_and_combine_lts(sc_fp_add, 2, f.rmw_kind);
       if mpp <> nil then
         make_into_rmw_and_combine_lts(sc_fp_add, 5, f.rmw_kind);
+      goto 99;
+    end;
+    class$call: begin
+      sc_fp_writes := sc_fp_writes + ord(i^.b41);
+      goto 20;
+    end;
+    class$entry, class$limit, class$fp_control, class$svc:
+      goto 20;
+    class$seq, class$join_bp: begin
+      sc_seq_slot := i;
+      goto 99;
+    end;
+    class$ipccnop: begin
+      sc_ipccnop_slot := i;
       goto 99;
     end;
     otherwise

@@ -1520,18 +1520,18 @@ begin
   next := g_opt_blocks_ptr_t(il_11c)^[b^.num + 1];
   s := b^.last_tree_ptr;
   case s^.kind of
-    branch_node:
-      add_successor(b, g_opt_block_ptr_t(s^.br_target^.xp[13]));
     cbranch_node: begin
       add_successor(b, next);
       add_successor(b, g_opt_block_ptr_t(s^.br_target^.xp[13]));
     end;
-    blk_end_node:
-      if s^.x48^.kind = inner_blk then
-        add_successor(b, next);
+    branch_node:
+      add_successor(b, g_opt_block_ptr_t(s^.br_target^.xp[13]));
     nlbranch_node:
       if il_180^.blk_atts.call = call_ftn then
         resolve_nlbranch_targets(b);
+    blk_end_node:
+      if s^.x48^.kind = inner_blk then
+        add_successor(b, next);
     otherwise
       add_successor(b, next);
   end;
@@ -2880,6 +2880,9 @@ begin
   s := g_opt_stmt_ptr_t(il_d4);
   while s <> nil do begin
     case s^.kind of
+      block_entry_node:
+        if (s^.x48^.kind <> entry_blk) and then (s^.x48^.kind <> inner_blk) then
+          il_180 := s^.x48;
       eval_node:
         for k := 1 to s^.eval_count do
           dwalk(s^.eval_opnd[k]);
@@ -2890,9 +2893,6 @@ begin
       end;
       cbranch_node:
         dwalk(s^.br_cond);
-      block_entry_node:
-        if (s^.x48^.kind <> entry_blk) and then (s^.x48^.kind <> inner_blk) then
-          il_180 := s^.x48;
       return_node:
         if s^.x48 <> nil then
           dwalk(s^.x48);

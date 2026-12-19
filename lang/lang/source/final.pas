@@ -1610,10 +1610,10 @@ begin
     ok := true;
     if il_$node_ptr_t(c^.ads1.x)^.int_value = 1 then
       case n^.op of
-        142: n^.op := 144;
-        143: n^.op := 145;
         150: n^.op := 152;
         151: n^.op := 153;
+        142: n^.op := 144;
+        143: n^.op := 145;
         otherwise
           ok := false;
       end
@@ -2540,9 +2540,9 @@ function change_br_value(
     op: integer): integer; options(val_param); internal;
 begin
   case op of
+    150: change_br_value := 148;
     140: change_br_value := 144;
     141: change_br_value := 145;
-    150: change_br_value := 148;
     151: change_br_value := 149;
     otherwise
       change_br_value := op;
@@ -5610,10 +5610,10 @@ var
             v := il_$node_ptr_t(p^.ads1.x)^.int_value;
             if v = 1 then
               case q^.op of
-                142: q^.op := 144;
-                143: q^.op := 145;
                 150: q^.op := 152;
                 151: q^.op := 153;
+                142: q^.op := 144;
+                143: q^.op := 145;
                 otherwise
                   goto 1;
               end

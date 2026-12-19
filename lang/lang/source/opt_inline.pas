@@ -1149,28 +1149,15 @@ begin
       if not (((have = 5) or (have = 4)) and ((want = 5) or (want = 4))) then
         cgerr_no_source(28, integer32(strtk('unexpected IL encountered', 25)));
   case want of
-    1, 2:
-      if (have = 6) or else (have = 7) or else (have = 12) or else (have = 8) then begin
-        coerce(e, t, have, 4, signed);
-        have := 4;
+    12:
+      if (have = 1) or else (have = 2) or else (have = 6) or else (have = 4) then begin
+        coerce(e, t, have, 7, signed);
+        have := 7;
       end;
-    4:
-      if have = 8 then begin
+    8:
+      if (have = 1) or (have = 2) or else (have = 7) or else (have = 4) then begin
         coerce(e, t, have, 6, signed);
         have := 6;
-      end
-      else if have = 12 then begin
-        coerce(e, t, have, 7, signed);
-        have := 7;
-      end;
-    6:
-      if (have = 2) or else (have = 1) then begin
-        coerce(e, t, have, 4, signed);
-        have := 4;
-      end
-      else if have = 12 then begin
-        coerce(e, t, have, 7, signed);
-        have := 7;
       end;
     7:
       if have = 8 then begin
@@ -1181,15 +1168,28 @@ begin
         coerce(e, t, have, 4, signed);
         have := 4;
       end;
-    8:
-      if (have = 1) or (have = 2) or else (have = 7) or else (have = 4) then begin
-        coerce(e, t, have, 6, signed);
-        have := 6;
-      end;
-    12:
-      if (have = 1) or else (have = 2) or else (have = 6) or else (have = 4) then begin
+    6:
+      if (have = 2) or else (have = 1) then begin
+        coerce(e, t, have, 4, signed);
+        have := 4;
+      end
+      else if have = 12 then begin
         coerce(e, t, have, 7, signed);
         have := 7;
+      end;
+    4:
+      if have = 8 then begin
+        coerce(e, t, have, 6, signed);
+        have := 6;
+      end
+      else if have = 12 then begin
+        coerce(e, t, have, 7, signed);
+        have := 7;
+      end;
+    1, 2:
+      if (have = 6) or else (have = 7) or else (have = 12) or else (have = 8) then begin
+        coerce(e, t, have, 4, signed);
+        have := 4;
       end;
     otherwise
       ;
@@ -3865,12 +3865,6 @@ var
 begin
   r := false;
   case s^.kind of
-    eval_node:
-      for k := 1 to s^.xw[25] do
-        if assert_contains_symbolically_opaque_addressing(s^.xp[12 + k], false) then begin
-          assert_statement_contains_symbolically_opaque_addressing := true;
-          return;
-        end;
     assign_node: begin
       r := assert_contains_symbolically_opaque_addressing(s^.xp[17], r);
       if not r then
@@ -3878,6 +3872,12 @@ begin
       if not r then
         r := assert_contains_symbolically_opaque_addressing(s^.xp[18], r);
     end;
+    eval_node:
+      for k := 1 to s^.xw[25] do
+        if assert_contains_symbolically_opaque_addressing(s^.xp[12 + k], false) then begin
+          assert_statement_contains_symbolically_opaque_addressing := true;
+          return;
+        end;
     cbranch_node: begin
       r := assert_contains_symbolically_opaque_addressing(s^.xp[12], r);
       if not r then

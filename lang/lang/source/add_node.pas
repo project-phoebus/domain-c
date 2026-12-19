@@ -1918,8 +1918,10 @@ begin { add_tn }
         otherwise ;
       end;
       case c of
-        2, 1: op := sub_top;
-        6, 5: op := add_top;
+        2: op := sub_top;
+        1: op := sub_top;
+        6: op := add_top;
+        5: op := add_top;
         otherwise ;
       end;
       if (c = 2) or else (c = 7) then begin

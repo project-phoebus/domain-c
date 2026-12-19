@@ -2116,24 +2116,6 @@ begin
           if (cg_addr_cache[r].obj = n) and then cg_addr_cache[r].live then
             cgerr(23, cg_line, n);
   case n^.kind of
-    blogical_ob, slogical_ob, llogical_ob, sinteger_ob, integer_ob,
-        linteger_ob, usinteger_ob, uinteger_ob, ulinteger_ob, ubinteger_ob,
-        char_ob, real_ob, dpreal_ob, complex_ob, char_string_ob, set_con_ob,
-        dpcomplex_ob,
-    binteger_ob, namelist_constant_ob:
-      a.f1 := 3;
-    program_blk, module_blk:
-      a.f1 := 7;
-    procedure_blk, function_blk, entry_blk, inner_blk:
-      if n^.blk_atts.bat = param_bat then begin
-        a.f1 := 2;
-        a.f2 := 14;
-        a.y := n^.xl[27];
-      end
-      else if 7 in cargs_$options.flags_286 then
-        a.f1 := 15
-      else
-        a.f1 := 7;
     var_name: begin
       a.f1 := 2;
       a.y := n^.xl[14];
@@ -2292,6 +2274,23 @@ begin
         a.f5 := a.f5 ! 1;
       a.f1 := 7;
     end;
+    program_blk, module_blk:
+      a.f1 := 7;
+    procedure_blk, function_blk, entry_blk, inner_blk:
+      if n^.blk_atts.bat = param_bat then begin
+        a.f1 := 2;
+        a.f2 := 14;
+        a.y := n^.xl[27];
+      end
+      else if 7 in cargs_$options.flags_286 then
+        a.f1 := 15
+      else
+        a.f1 := 7;
+    blogical_ob, slogical_ob, llogical_ob, sinteger_ob, integer_ob,
+        linteger_ob, usinteger_ob, uinteger_ob, ulinteger_ob, ubinteger_ob,
+        char_ob, real_ob, dpreal_ob, complex_ob, char_string_ob, set_con_ob,
+        dpcomplex_ob, binteger_ob, namelist_constant_ob:
+      a.f1 := 3;
     otherwise
       cgerr(3, cg_line, n);
   end;

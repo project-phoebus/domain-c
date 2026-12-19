@@ -389,31 +389,6 @@ begin
     v := -v;
   ccop := addr(d^.opnds[d^.h.nopnds]);
   case i^.opc of
-    8: begin                            { bgt }
-      if v <> -1 then
-        return;
-      utils_$set_instruction_opcode(i, ord(opc$bge));
-    end;
-    9: begin                            { ble }
-      if v <> -1 then
-        return;
-      utils_$set_instruction_opcode(i, ord(opc$blt));
-    end;
-    10: begin                           { bge }
-      if v <> 1 then
-        return;
-      utils_$set_instruction_opcode(i, ord(opc$bgt));
-    end;
-    11: begin                           { blt }
-      if v <> 1 then
-        return;
-      utils_$set_instruction_opcode(i, ord(opc$ble));
-    end;
-    15: begin                           { bhs }
-      if v <> 1 then
-        return;
-      utils_$set_instruction_opcode(i, ord(opc$bne));
-    end;
     18, 19: begin                       { bne, beq }
       if v <> -1 then
         return;
@@ -438,6 +413,31 @@ begin
       else
         utils_$set_instruction_opcode(i, ord(opc$blo));
       return;
+    end;
+    8: begin                            { bgt }
+      if v <> -1 then
+        return;
+      utils_$set_instruction_opcode(i, ord(opc$bge));
+    end;
+    9: begin                            { ble }
+      if v <> -1 then
+        return;
+      utils_$set_instruction_opcode(i, ord(opc$blt));
+    end;
+    10: begin                           { bge }
+      if v <> 1 then
+        return;
+      utils_$set_instruction_opcode(i, ord(opc$bgt));
+    end;
+    11: begin                           { blt }
+      if v <> 1 then
+        return;
+      utils_$set_instruction_opcode(i, ord(opc$ble));
+    end;
+    15: begin                           { bhs }
+      if v <> 1 then
+        return;
+      utils_$set_instruction_opcode(i, ord(opc$bne));
     end;
     otherwise
       return;

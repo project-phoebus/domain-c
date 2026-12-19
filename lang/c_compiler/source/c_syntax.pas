@@ -1491,15 +1491,6 @@ begin
   x := nil;
 again:
   case token_kind of
-    ctk_lbracket:
-      if ctx = 1 then
-        array_decl(d, d, true)
-      else begin
-        error1(14, lex_line, lex_token);
-        if token_kind <> ctk_semicolon then
-          get;
-        name.id := il_178;
-      end;
     ctk_lparen: begin
       get;
       if (ctx = 1) and then (token_kind = ctk_rparen) then begin
@@ -1590,13 +1581,6 @@ again:
           error(29, [ctk_rparen, ctk_semicolon]);
       end;
     end;
-    ctk_rparen, ctk_comma:
-      if ctx <> 1 then begin
-        error1(14, lex_line, lex_token);
-        if token_kind <> ctk_semicolon then
-          get;
-        name.id := il_178;
-      end;
     ctk_star, ctk_amp: begin
       f := def_drop_tnames(d.dtype);
       if (d.dtype = il_178) and (d.tag <> nil) then
@@ -1708,6 +1692,22 @@ again:
               end;
             end;
     end;
+    ctk_lbracket:
+      if ctx = 1 then
+        array_decl(d, d, true)
+      else begin
+        error1(14, lex_line, lex_token);
+        if token_kind <> ctk_semicolon then
+          get;
+        name.id := il_178;
+      end;
+    ctk_rparen, ctk_comma:
+      if ctx <> 1 then begin
+        error1(14, lex_line, lex_token);
+        if token_kind <> ctk_semicolon then
+          get;
+        name.id := il_178;
+      end;
     otherwise begin
       error1(14, lex_line, lex_token);
       if token_kind <> ctk_semicolon then
@@ -4542,8 +4542,6 @@ begin
   d := md;
 again:
   case token_kind of
-    ctk_lbracket:
-      array_decl(d, d, true);
     ctk_lparen: begin
       get;
       if token_kind = ctk_rparen then begin
@@ -4650,6 +4648,8 @@ again:
       type_qualifiers(d.flags);
       goto again;
     end;
+    ctk_lbracket:
+      array_decl(d, d, true);
     otherwise
       error(14, follow);
   end;

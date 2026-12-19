@@ -723,6 +723,12 @@ begin
             print_attr(sym^.var_flags, sym^.var_attr);
             print_type(sym^.var_type, 2);
           end;
+          type_name: begin
+            print_10('typedef= ', 9);
+            tattr_to_vattr(vattr, sym^.td_attr);
+            print_attr(sym^.td_flags, vattr);
+            print_type(sym^.td_type, 6);
+          end;
           const_name: begin
             print_10('const=', 6);
             print_con(sym^.con_type, sym^.con_value);
@@ -737,12 +743,6 @@ begin
               prtcatc(line, 'P');
             end;
             prtcatc(line, ')');
-          end;
-          type_name: begin
-            print_10('typedef= ', 9);
-            tattr_to_vattr(vattr, sym^.td_attr);
-            print_attr(sym^.td_flags, vattr);
-            print_type(sym^.td_type, 6);
           end;
           otherwise
             prtobj(line, sym);
