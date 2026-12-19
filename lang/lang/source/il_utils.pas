@@ -123,21 +123,23 @@ begin
       else
         wanted := (info.tp^.kind = set_type) or (info.tp^.kind = ptr_type) or
                   (info.tp^.kind = real_type);
-      if not wanted then
-        res := 1
-      else if (blk^.kind <> program_blk) and then
-              not blk^.blk_atts.never_entered_recursively and then
-              (v^.vr_vat in [static_vat, extern_vat, externdef_vat,
-                             xstatic_vat, xextrndef_vat, sect_vat,
-                             absolute_vat]) then
-        res := 1
-      else if v^.vr_vat in [static_vat, extern_vat, externdef_vat, xstatic_vat,
-                            xextrndef_vat, sect_vat, absolute_vat] then
-        res := 4
-      else if is5 then
-        res := 6
+      if wanted then begin
+        if (blk^.kind <> program_blk) and then
+           not blk^.blk_atts.never_entered_recursively and then
+           (v^.vr_vat in [static_vat, extern_vat, externdef_vat,
+                          xstatic_vat, xextrndef_vat, sect_vat,
+                          absolute_vat]) then
+          res := 1
+        else if v^.vr_vat in [static_vat, extern_vat, externdef_vat, xstatic_vat,
+                              xextrndef_vat, sect_vat, absolute_vat] then
+          res := 4
+        else if is5 then
+          res := 6
+        else
+          res := 5;
+      end
       else
-        res := 5;
+        res := 1;
     end;
     next := v^.xp[4];
   end
@@ -158,20 +160,18 @@ begin
       else
         res := 7;
     end
-    else if (k <> 3) and then
-            not (((ord(v^.xc[44]) & 8) <> 0) and then (k = 1) and then
-                 (rshft(ord(v^.xc[45]) & 16#38, 3) = 1)) then
-      res := 7
-    else begin
+    else if ((k = 3) or else
+             (((ord(v^.xc[44]) & 8) <> 0) and then (k = 1) and then
+              (rshft(ord(v^.xc[45]) & 16#38, 3) = 1))) and then
+            ((v^.xp[8] = nil) or else
+             ((v^.xp[8] <> nil) and then
+              (rshft(ord(v^.xc[11]) & 16#F0, 4) = 5))) and then
+            (v^.xl[7] = 0) and then (v^.xl2[14] = 0) then begin
       n := rshft(ord(v^.xc[11]) & 16#F0, 4);
-      if (v^.xp[8] <> nil) and then (n <> 5) then
-        res := 7
-      else if (v^.xl[7] <> 0) or else (v^.xl2[14] <> 0)
-          or else (v^.fs_attr * [var_$volatile, var_$address_exposed,
-            var_$nooptimize] <> []) then
-        res := 7
-      else if (n in [1, 3, 4, 7, 8, 10, 11]) and then
-              (not blk^.blk_atts.never_entered_recursively) then
+      if (v^.fs_attr * [var_$volatile, var_$address_exposed,
+                        var_$nooptimize] <> []) or else
+         ((n in [1, 3, 4, 7, 8, 10, 11]) and then
+          not blk^.blk_atts.never_entered_recursively) then
         res := 7
       else if n in [1, 3, 4, 7, 8, 10, 11] then
         res := 13
@@ -179,7 +179,9 @@ begin
         res := 15
       else
         res := 14;
-    end;
+    end
+    else
+      res := 7;
     next := v^.xp[1];
   end
   else begin

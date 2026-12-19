@@ -1074,19 +1074,13 @@ begin
       if (x^.op <> y^.op) or else
          (sr_tree_view_ptr_t(x)^.desc <> sr_tree_view_ptr_t(y)^.desc) or else
          (x^.flags <> y^.flags) or else (x^.uses <> y^.uses) or else
-         (x^.count <> y^.count) then begin
+         (x^.count <> y^.count) or else
+         ((x^.op = func_call_top) or (x^.op = call_top)) or else
+         ((x^.op <> addr_top) and then
+          (x^.flags * [phase_atm..phase_devwt, phase_sd_eff, phase_voldecl, phase_phys] <> [])) then begin
         opt_str_$trees_equivalent := false;
         return;
       end;
-      if (x^.op = func_call_top) or (x^.op = call_top) then begin
-        opt_str_$trees_equivalent := false;
-        return;
-      end;
-      if x^.op <> addr_top then
-        if x^.flags * [phase_atm..phase_devwt, phase_sd_eff, phase_voldecl, phase_phys] <> [] then begin
-          opt_str_$trees_equivalent := false;
-          return;
-        end;
       for k := 1 to x^.count do
         if not opt_str_$trees_equivalent(x^.opnd[k], y^.opnd[k],
                                          x^.op = addr_top) then begin
@@ -1100,7 +1094,7 @@ begin
         opt_str_$trees_equivalent(a^.xp[9], b^.xp[9], false) and
         (a^.xp[6] = b^.xp[6]) and in_index and (a^.xl[8] = b^.xl[8]) and
         (a^.xl[1] = b^.xl[1]) and (a^.xw[21] = b^.xw[21]) and
-        (a^.xw[20] = b^.xw[20]) and then
+        (a^.xw[20] = b^.xw[20]) and
         ((a^.xp[6]^.kind = reloc_absolute_addr_con)
          or (a^.xp[6]^.kind = addr_con) or
          (a^.xp[6]^.kind = db_register) or (a^.xp[6]^.kind = sb_register) or

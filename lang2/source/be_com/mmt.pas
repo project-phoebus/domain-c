@@ -1983,6 +1983,8 @@ end;
   word is 0 (docs/rev889-patterns.md 105). }
 
 procedure mmt_$points_for_good_behavior; internal;
+label
+  10;
 var
   k: integer32;
   d, a: alias_$desc_ptr_t;
@@ -1990,55 +1992,48 @@ var
   l: lts_ptr_t;
   o: opnd_ptr_t;
   i: instr_ptr_t;
-  good: boolean;
 begin
   if not at_backend_switches.sw13 then
     for k := 1 to mmt_count do begin
       d := nil;
       lr := mmt_token_map^[k]^.lr;
-      good := true;
       l := lr^.ltss;
-      while good and then (l <> nil) do begin
+      while l <> nil do begin
         o := l^.refs;
-        while good and (o <> nil) do begin
+        while o <> nil do begin
           i := utils_ins_$operands_instruction(o);
           if i^.opc <> ord(opc$mmt_seq) then begin
             if not (instruction_attributes[i^.opc].class in
                     [class$load, class$store])
                 or else not i^.h.b2_7 or else i^.h.volatile_location
                 or else ((i^.h.width & 16#C0) <> 0) then
-              good := false
+              goto 10;
+            a := alias_$desc_ptr_t(integer32(i) - 24);
+            if d <> nil then begin
+              if not alias_$descriptors_are_identical(d^, a^) then
+                goto 10;
+            end
             else begin
-              a := alias_$desc_ptr_t(integer32(i) - 24);
-              if d <> nil then begin
-                if not alias_$descriptors_are_identical(d^, a^) then
-                  good := false;
-              end
-              else if (lshft(1, instruction_attributes[i^.opc].w18 & 7)
-                       <> a^.size)
+              if (lshft(1, instruction_attributes[i^.opc].w18 & 7) <> a^.size)
                   or else (a^.class = 13) or else a^.inexact then
-                good := false
-              else
-                d := a;
+                goto 10;
+              d := a;
             end;
           end;
-          if good then
-            o := o^.link;
+          o := o^.link;
         end;
-        if good then
-          l := l^.next;
+        l := l^.next;
       end;
-      if good then begin
-        l := lr^.ltss;
-        while l <> nil do begin
-          o := l^.refs;
-          while o <> nil do begin
-            o^.h.kind := operand$well_behaved_memory;
-            o := o^.link;
-          end;
-          l := l^.next;
+      l := lr^.ltss;
+      while l <> nil do begin
+        o := l^.refs;
+        while o <> nil do begin
+          o^.h.kind := operand$well_behaved_memory;
+          o := o^.link;
         end;
+        l := l^.next;
       end;
+10:
     end;
 end;
 

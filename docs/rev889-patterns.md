@@ -1573,10 +1573,10 @@ cc.m68k unless marked.
     for two tests, il_node_has_float_value and sym_$has_displacement
     keep theirs apart.  This holds for arms of ONE instruction; longer
     ones Rev 8.89 merges itself (item 215).
-    Two sources test the same thing again after `or else': `(p = nil)
+    Three sources test the same thing again after `or else': `(p = nil)
     or else ((p <> nil) and then ...)' has the second `cmpa.w #0' in
-    int_const_in_fp_reg (cc.a88k 0x25BA72) and def_blk_skeleton
-    (cc.m68k 0x04858A).
+    int_const_in_fp_reg (cc.a88k 0x25BA72), def_blk_skeleton (cc.m68k
+    0x04858A) and il_utl_$classify_variable (cc.m68k 0x07DB20).
 213. **A condition kept as a value.**  `st D2' before the first test,
     every test that holds jumping to the end, `clr.b D2' last, is one
     boolean expression assigned (final_$reg_is_killed, cc.m68k

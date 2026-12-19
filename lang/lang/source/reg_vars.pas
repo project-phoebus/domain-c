@@ -772,6 +772,8 @@ var
   function is_reg_candidate(
       var rr: reg_range_t;
       first: boolean): boolean; options(val_param);
+  label
+    10;
   var
     t: il_$node_ptr_t;
     vnum: integer;
@@ -787,22 +789,18 @@ var
     t := rr.node;
     if t^.kind = var_name then begin
       if (t^.xw[37] <= 0) or else ((t^.xw[17] & 16#4000) <> 0) then begin
-        is_reg_candidate := false;
-        return;
+        res := false;
+        goto 10;
       end;
       vnum := t^.xw[37];
       cls := ord(t^.vr_vat);
     end
     else begin
-      if t^.xw[8] <= 0 then begin
-        is_reg_candidate := false;
-        return;
+      if (t^.xw[8] <= 0) or else
+         (((t^.xw[13] & 16#4000) <> 0) and then (t <> il_180^.xp[24])) then begin
+        res := false;
+        goto 10;
       end;
-      if (t^.xw[13] & 16#4000) <> 0 then
-        if t <> il_180^.xp[24] then begin
-          is_reg_candidate := false;
-          return;
-        end;
       vnum := t^.xw[8];
       cls := rshft(ord(t^.xc[11]) & 16#F0, 4);
     end;
@@ -825,10 +823,8 @@ var
               s := s^.prev;
           end;
           if found <> 0 then begin
-            if (s^.acts[found].action & 2) = 0 then begin
-              is_reg_candidate := true;
-              return;
-            end;
+            if (s^.acts[found].action & 2) = 0 then
+              goto 10;
             if cls <> 5 then
               also := true
             else
@@ -851,6 +847,7 @@ var
     end
     else if also then
       x := fill_avail_heap(rv_words_ptr_t(rr.live), vnum, reg);
+10:
     is_reg_candidate := res;
   end;
 

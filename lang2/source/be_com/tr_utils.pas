@@ -2397,42 +2397,42 @@ function can_adjust_creation_point(
     creator: instr_ptr_t;
     old: integer32;
     new: integer32): boolean; options(val_param); internal;
+label
+  10;
 var
   result: boolean;
   o: opnd_ptr_t;
 begin
-  if (lts^.rrp * [rrp$modify, rrp$write]) = [] then begin
-    can_adjust_creation_point := false;
+  can_adjust_creation_point := false;
+  if (lts^.rrp * [rrp$modify, rrp$write]) = [] then
     return;
-  end;
   if (instr^.opc = ord(opc$move)) or else (instr^.opc = ord(opc$sub))
      or else (instr^.opc = ord(opc$add)) then begin
     if instr^.opc = ord(opc$move) then
       o := addr(instr^.opnds[2])
     else
       o := addr(instr^.opnds[3]);
-    if o^.lts <> lts then begin
-      can_adjust_creation_point := false;
-      return;
-    end;
-    if adjustable_creation_point(o, new - old, creator, false, false,
-                                 false) then
+    if (o^.lts = lts)
+       and then adjustable_creation_point(o, new - old, creator, false, false,
+                                          false) then
       result := true
     else begin
-      can_adjust_creation_point := false;
-      return;
+      result := false;
+      goto 10;
     end;
   end
   else if instruction_attributes[instr^.opc].class
           in [class$load, class$store] then begin
-    if (rshft(instr^.h.width & 16#C0, 6) <> 1)
-       or else (base_operand(instr)^.lts^.lr <> lts^.lr) then begin
-      can_adjust_creation_point := false;
-      return;
+    if (rshft(instr^.h.width & 16#C0, 6) = 1)
+       and then (base_operand(instr)^.lts^.lr = lts^.lr) then begin
+      o := lts^.refs;
+      result := adjustable_creation_point(o, new - old, creator, false, false,
+                                          false);
+    end
+    else begin
+      result := false;
+      goto 10;
     end;
-    o := lts^.refs;
-    result := adjustable_creation_point(o, new - old, creator, false, false,
-                                        false);
   end
   else
     result := false;
@@ -2440,12 +2440,13 @@ begin
     o := o^.link;
     while o <> nil do begin
       if not can_preserve_operation(o, old, new) then begin
-        can_adjust_creation_point := false;
-        return;
+        result := false;
+        goto 10;
       end;
       o := o^.link;
     end;
   end;
+10:
   can_adjust_creation_point := result;
 end;
 
