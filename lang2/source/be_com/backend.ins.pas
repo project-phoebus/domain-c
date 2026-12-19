@@ -1015,7 +1015,7 @@ type
     inherited_attributes: univ_ptr;     { +104: the statement whose
                                           line (+32) lir_$build_operand's
                                           dump prints (batch A, PA7) }
-    kind: integer;                      { +108 }
+    kind: 0..31;                        { +108 }
     memory_references: integer;         { +110 }
     space112: array [112..431] of char; { +112 }
   end;

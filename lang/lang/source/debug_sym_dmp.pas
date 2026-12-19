@@ -154,7 +154,7 @@ type
   dsd_$string_table_t = record
     size: integer32;                    { +0 }
     list: dsd_$str_entry_p_t;           { +4 }
-    mark: integer;                      { +8 }
+    mark: 0..1;                         { +8 }
     is_local: boolean;                  { +10 }
   end;
 

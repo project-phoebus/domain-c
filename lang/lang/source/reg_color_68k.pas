@@ -66,6 +66,8 @@ module reg_color_68k;
 %include 'lang/common/source/std.ins.pas';
 
 type
+  { A register, tested in a set with no range check: our name. }
+  rc_reg_t = 0..31;
   { walkconflicts' routine as a routine pointer (the gate's form,
     docs/dpc-gaps.md 21: tools/cc_gap_rewrites.txt). }
   rc_walk_t = ^procedure(
@@ -279,7 +281,7 @@ var
       s: reg_regset_t): integer; options(val_param);
   var
     n: integer;
-    j: integer;
+    j: rc_reg_t;
   begin
     n := 0;
     if s <> [] then
@@ -307,7 +309,7 @@ var
   procedure reduce_temp_regs;
   var
     regs: reg_regset_t;
-    j: integer;
+    j: rc_reg_t;
 
     { reduce - for each register lo..hi not in regs, the highest marker
       of s taken from s and set in regs, until s's markers are used.
@@ -322,7 +324,7 @@ var
         s: reg_regset_t); options(val_param);
     var
       n: integer;
-      k: integer;
+      k: rc_reg_t;
     begin
       if s = [] then
         return;
@@ -448,7 +450,7 @@ var
 
   procedure paint(
       q: reg_range_ptr_t;
-      c: integer); options(val_param);
+      c: rc_reg_t); options(val_param);
   var
     s: g_opt_num_t;
     i: integer;
@@ -513,7 +515,7 @@ var
   var
     lo: integer;
     hi: integer;
-    k: integer;
+    k: rc_reg_t;
   begin
     pickcolor := 31;
     if 3 in r^.flags then begin
