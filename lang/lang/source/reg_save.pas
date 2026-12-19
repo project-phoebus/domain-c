@@ -432,7 +432,7 @@ var
   w62: integer;
   w18: integer;
   drtn: integer;
-  how: integer;
+  how: delay_$how_t;
   b58: boolean;
   b54: boolean;
   t: cg_tree_ptr_t;

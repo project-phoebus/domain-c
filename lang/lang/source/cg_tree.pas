@@ -2037,7 +2037,7 @@ var
     w70: integer;
     w66: integer;
     res: integer;
-    how: integer;
+    how: delay_$how_t;
     ext: integer;
     w34: integer;
     w26: integer;

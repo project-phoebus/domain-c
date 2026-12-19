@@ -13,6 +13,12 @@
 
   Not known from the original: the parameter names. }
 
+type
+  { How a division's dividend is prepared: 0..8 in div_strategies.  Its
+    callers test it in a set with no range check, so the type lies
+    within a set's word; the name and the upper bound are ours. }
+  delay_$how_t = 0..15;
+
 { DELAY_$VALUE_GUARANTEED_BETWEEN - whether n is an integer constant
   between lo and hi (compared signed or unsigned).  0x076658, cc.a88k
   0x078038; result in D0. }
@@ -49,7 +55,7 @@ procedure delay_$divide_attributes(
     var w26: integer;
     var rsize: integer32;
     var w34: integer;
-    var w38: integer;
+    var w38: delay_$how_t;
     var w42: integer;
     var w46: integer;
     var shift: integer32;

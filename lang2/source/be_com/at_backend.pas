@@ -60,7 +60,8 @@ module at_backend;
 %include 'lang2/source/be_com/utils.ins.pas';
 
 type
-  at_targets_t = set of 0..15;
+  at_target_t = 0..15;
+  at_targets_t = set of at_target_t;
   at_compilation_proc_t = ^procedure;
   at_routine_proc_t = ^procedure(
       rtn: rtn_ptr_t); options(val_param);
@@ -636,7 +637,7 @@ var
   n: integer32;
 begin
   e := addr(at_phases[k]);
-  if (target_properties.p_10 & 16#FFFF) in at_targets_t(e^.targets) then
+  if at_target_t(target_properties.p_10) in at_targets_t(e^.targets) then
     return;
   at_backend_phase := k;
   lir_main_c8d := false;
@@ -697,7 +698,7 @@ var
   n: integer32;
 begin
   e := addr(at_phases[k]);
-  if (target_properties.p_10 & 16#FFFF) in at_targets_t(e^.targets) then
+  if at_target_t(target_properties.p_10) in at_targets_t(e^.targets) then
     return;
   at_backend_switches := at_switches_t(cargs_$debug_switches[e^.letter]);
   if at_backend_switches.sw15 then

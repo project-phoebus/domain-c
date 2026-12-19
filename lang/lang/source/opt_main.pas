@@ -2759,7 +2759,7 @@ begin
   bits := hi;
   ns := om_bits_t(n);
   for k := 0 to 31 do
-    if k in ns then begin
+    if (k & 31) in ns then begin
         bits := bits + 1;
         hi := k;
       end;
@@ -2786,7 +2786,7 @@ begin
       p := buildtreenode(op, t^.size, ops, 2);
     end;
     ops[1] := p;
-    if k in ns then
+    if (k & 31) in ns then
       if acc = nil then
         acc := p
       else begin

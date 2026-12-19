@@ -554,7 +554,8 @@ var
   lsize: integer32;                     { -16 }
   w26: integer;                         { -28 }
   rsize: integer32;                     { -8 }
-  w34, w38, w42, w46: integer;          { -26, -36, -24, -34 }
+  w38: delay_$how_t;                    { -36 }
+  w34, w42, w46: integer;               { -26, -24, -34 }
   shift: integer32;                     { -12 }
   b54, b58: boolean;                    { -42, -40 }
   w62, w66, w70: integer;               { -30, -20, -18 }
@@ -1116,7 +1117,8 @@ var
   lsize: integer32;                     { -20 }
   w26: integer;                         { -44 }
   rsize: integer32;                     { -12 }
-  w34, w38, w42, w46: integer;          { -42, -50, -40, -48 }
+  w38: delay_$how_t;                    { -50 }
+  w34, w42, w46: integer;               { -42, -40, -48 }
   shift: integer32;                     { -16 }
   b54, b58: boolean;                    { -66, -64 }
   w62, w66, w70: integer;               { -38, -36, -34 }
