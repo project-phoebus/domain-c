@@ -1041,14 +1041,14 @@ begin
       lts := op^.lts;
       lr := lts^.lr;
       if (lr <> lr_a) and then (lr <> lr_b) then begin
-        if (opnd_bytes_ptr_t(op)^.rrp & 16#30) = 16#10 then begin
+        if op^.h.rrp * [rrp$read, rrp$intend_to_modify] = [rrp$read] then begin
           if not lts^.f2.locked then
             if lr^.f2.locked or else (rrp$intend_to_modify in lts^.rrp) then begin
               instr_ok_as_trapcc_driver := false;
               return;
             end;
         end
-        else if (opnd_bytes_ptr_t(op)^.rrp & 16#0C) <> 0 then begin
+        else if op^.h.rrp * [rrp$modify, rrp$write] <> [] then begin
           if not lts^.f2.locked and then
               (lr^.f2.locked or else (rrp$intend_to_modify in lts^.rrp)) then begin
             instr_ok_as_trapcc_driver := false;
@@ -1131,7 +1131,7 @@ begin
   for k := i^.h.nopnds downto 1 do begin
     op := addr(i^.opnds[k]);
     if op^.h.kind in sc_regs_and_memory then
-      if (opnd_bytes_ptr_t(op)^.rrp & 16#50) = 0 then begin
+      if op^.h.rrp * [rrp$read, rrp$unconsumed] = [] then begin
         lts := op^.lts;
         lts^.f2.locked := true;
         lts^.lr^.f2.locked := true;
@@ -1221,7 +1221,7 @@ begin
   for k := i^.h.nopnds downto 1 do begin
     o := addr(i^.opnds[k]);
     if o^.h.kind in sc_regs_and_memory then
-      if (opnd_bytes_ptr_t(o)^.rrp & 16#50) = 0 then begin
+      if o^.h.rrp * [rrp$read, rrp$unconsumed] = [] then begin
         lr := o^.lts^.lr;
         if get_phys_lr_num(lr, n) then
           regs := regs + [n];
@@ -1249,7 +1249,7 @@ begin
   for k := i^.h.nopnds downto 1 do begin
     o := addr(i^.opnds[k]);
     if o^.h.kind in sc_regs_and_memory then
-      if (opnd_bytes_ptr_t(o)^.rrp & 16#50) <> 0 then begin
+      if o^.h.rrp * [rrp$read, rrp$unconsumed] <> [] then begin
         lts := o^.lts;
         lr := lts^.lr;
         if lr^.f2.locked and then (o^.h.unconsumed or else not lts^.f2.locked) then begin
@@ -1261,7 +1261,7 @@ begin
           for j := k + 1 to i^.h.nopnds do begin
             r := addr(i^.opnds[j]);
             if r^.h.kind in sc_regs_and_memory then
-              if (opnd_bytes_ptr_t(r)^.rrp & 16#50) = 0 then
+              if r^.h.rrp * [rrp$read, rrp$unconsumed] = [] then
                 if r^.lts^.lr = lr then
                   goto 30;
           end;
@@ -1357,7 +1357,7 @@ begin
   for k := i^.h.nopnds downto 1 do begin
     op := addr(i^.opnds[k]);
     if op^.h.kind in sc_regs_and_memory then
-      if (opnd_bytes_ptr_t(op)^.rrp & 16#50) = 0 then begin
+      if op^.h.rrp * [rrp$read, rrp$unconsumed] = [] then begin
         lts := op^.lts;
         lr := lts^.lr;
         if op^.h.kind = operand$ip_condition_codes then begin
@@ -2994,7 +2994,7 @@ begin
   for k := 1 to i^.h.nopnds do begin
     op := addr(i^.opnds[k]);
     if op^.h.kind in sc_regs_and_memory then
-      if (opnd_bytes_ptr_t(op)^.rrp & 16#50) = 0 then begin
+      if op^.h.rrp * [rrp$read, rrp$unconsumed] = [] then begin
         lts := op^.lts;
         lr := lts^.lr;
         if lts^.f2.locked then begin
@@ -3229,7 +3229,7 @@ begin
   for k := 1 to i^.h.nopnds do begin
     op := addr(i^.opnds[k]);
     if op^.h.kind in sc_regs_and_memory then
-      if (opnd_bytes_ptr_t(op)^.rrp & 16#50) = 0 then begin
+      if op^.h.rrp * [rrp$read, rrp$unconsumed] = [] then begin
         op^.lts^.f2.locked := true;
         op^.lts^.lr^.f2.locked := true;
       end;

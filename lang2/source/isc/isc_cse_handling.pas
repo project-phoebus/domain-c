@@ -236,7 +236,7 @@ begin
     inh2^.fetch_precision := precision_from_il_node(tree);
     inh2^.exception_frame := tree^.tr_top^.st_top;
     inh2^.pos.source_line_number := tree^.tr_top^.st_line;
-    inh2^.pos.stmt_number := rshft(tree^.tr_top^.st_l42 & 16#FFFF00, 8);
+    inh2^.pos.stmt_number := tree^.tr_top^.st42.stmt;
     inh2^.f38.immediate_parent_wants_lvalue := false;
     inh2^.f38.inside_a_cse := true;
     sols := pass_1(tree, inh2, 0,
@@ -642,7 +642,7 @@ begin
     inh2^.fetch_precision := precision_from_il_node(tree);
     inh2^.exception_frame := tree^.tr_top^.st_top;
     inh2^.pos.source_line_number := tree^.tr_top^.st_line;
-    inh2^.pos.stmt_number := rshft(tree^.tr_top^.st_l42 & 16#FFFF00, 8);
+    inh2^.pos.stmt_number := tree^.tr_top^.st42.stmt;
     inh2^.f38.immediate_parent_wants_lvalue := false;
     inh2^.f38.inside_a_cse := true;
     sols := pass_1(tree, inh2, 0,
@@ -1201,7 +1201,7 @@ var
   opc: integer;
 begin
   home := parent^.cp_chosen_solution;
-  if rshft(parent^.cp_tree^.tr_top^.st_l42 & 16#FFFF00, 8) = stmt then begin
+  if parent^.cp_tree^.tr_top^.st42.stmt = stmt then begin
     if not home^.f114.already_through_pass_2 then begin
       old := home^.live_range;
       if old <> nil then begin
@@ -1398,7 +1398,7 @@ var
   opc: integer;
 begin
   home := map_cse_use_ob_to_cse_parent_ob(use)^.cp_chosen_solution;
-  if rshft(use^.cu_tree^.tr_top^.st_l42 & 16#FFFF00, 8) = stmt then begin
+  if use^.cu_tree^.tr_top^.st42.stmt = stmt then begin
     if not home^.f114.already_through_pass_2 then begin
       old := home^.live_range;
       if old <> nil then begin

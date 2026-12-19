@@ -804,7 +804,7 @@ var
     for i := 1 to cg_tree_ptr_t(s)^.uses do begin
       if nx^.kind <> cbranch_node then
         return;
-      if ord(nx^.xc[60]) < 128 then     { the sense false }
+      if not nx^.xb[30].b15 then     { the sense false }
         return;
       c := nx^.xp[14];
       if c^.kind <> cmp_tree_node then
@@ -934,7 +934,7 @@ var
       if b.cond^.kind in [blogical_ob..char_ob, char16_ob,
                           binteger_ob] then begin
         address(b.target, 0, t);
-        if (ord(b.cond^.xc[11]) >= 128) = b.sense then begin
+        if b.cond^.xb[5].b7 = b.sense then begin
           emit(21, 5, t, cg_null_ads, 0);
           merge_state(b.target);
         end;

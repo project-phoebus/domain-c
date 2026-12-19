@@ -455,7 +455,7 @@ label
   1;
 var
   k: integer;
-  w: integer32;
+  w: 0..65535;
   i, j: integer;
   rg: g_opt_block_ptr_t;
 begin
@@ -463,10 +463,10 @@ begin
   w := 0;
   if s^.kind in [sinteger_ob..ubinteger_ob, binteger_ob] then begin
     if s^.xp[3] <> nil then
-      w := rshft(s^.xp[3]^.xl2[10] & 16#FFFF00, 8);
+      w := s^.xp[3]^.st42.stmt;
   end
   else
-    w := rshft(s^.xl2[10] & 16#FFFF00, 8);
+    w := s^.st42.stmt;
   if w <> 0 then begin
     rg := opt_4009c[w]^.block;
     if rg^.last >= rg^.first then begin

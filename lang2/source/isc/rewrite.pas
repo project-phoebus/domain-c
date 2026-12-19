@@ -109,7 +109,7 @@ type
           st_l16: integer32;            { +16 }
           line: integer;                { +20 }
           st_x22: array [22..41] of char;           { +22 }
-          l42: integer32;               { +42: +43..+44 the statement's
+          l42: il_$stmt_no_t;               { +42: +43..+44 the statement's
                                           index }
           st_w46: integer;              { +46 }
           size: integer32;              { +48 }
@@ -487,7 +487,7 @@ begin
                         insert_bit_field..bit_field_assign, spine_mark,
                         pa_mmu_bip] then begin
     top := node^.top;
-    stmt := rshft(node^.l42 & 16#FFFF00, 8);
+    stmt := node^.l42.stmt;
     line := node^.line;
   end
   else begin
@@ -816,7 +816,7 @@ begin
       a^.size := size;
       a^.rlen := rlen;
       a^.top := top;
-      a^.l42 := (a^.l42 & 16#FF0000FF) ! lshft(stmt, 8);
+      a^.l42.stmt := stmt;
       a^.line := line;
       a^.next := c^.opnd[2];
       if (a^.rlen = rlen_r4) or else (a^.rlen = rlen_r8) or else (a^.rlen = rlen_c16)
@@ -837,7 +837,7 @@ begin
         b^.kind := assign_node;
         b^.rewritten := true;
         b^.top := top;
-        b^.l42 := (b^.l42 & 16#FF0000FF) ! lshft(stmt, 8);
+        b^.l42.stmt := stmt;
         b^.line := line;
         b^.next := c^.opnd[3];
         b^.size := size;
@@ -877,7 +877,7 @@ begin
         an^.aop := 0;
     end;
     an^.top := top;
-    an^.l42 := (an^.l42 & 16#FF0000FF) ! lshft(stmt, 8);
+    an^.l42.stmt := stmt;
     an^.line := line;
     an^.next := inputs;
     inputs := an;
@@ -962,7 +962,7 @@ begin
     an^.size := 4;
     an^.rlen := rlen_addr;
     an^.top := top;
-    an^.l42 := (an^.l42 & 16#FF0000FF) ! lshft(stmt, 8);
+    an^.l42.stmt := stmt;
     an^.line := line;
     an^.next := inputs;
     an^.aop := 0;
@@ -988,7 +988,7 @@ begin
       an^.size := 4;
       an^.rlen := rlen_addr;
       an^.top := top;
-      an^.l42 := (an^.l42 & 16#FF0000FF) ! lshft(stmt, 8);
+      an^.l42.stmt := stmt;
       an^.line := line;
       an^.next := inputs;
       an^.aop := 0;
@@ -1701,7 +1701,7 @@ begin
   s := gspace(68);
   s^.top := stmt^.top;
   s^.line := stmt^.line;
-  s^.l42 := (s^.l42 & 16#FF0000FF) ! (stmt^.l42 & 16#FFFF00);
+  s^.l42.stmt := stmt^.l42.stmt;
   if low <> 0 then begin
     high := high - low;
     t := make_tree_node;
@@ -1875,7 +1875,7 @@ var
   nxt: rw_ptr_t;
   top: univ_ptr;
   line: integer;
-  stmt: integer32;
+  stmt: 0..65535;
   w56: integer32;
   rlen: integer;
   len: integer32;
@@ -1893,7 +1893,7 @@ begin
   rw_rewritten := true;
   nxt := node^.next;
   top := node^.top;
-  stmt := rshft(node^.l42 & 16#FFFF00, 8);
+  stmt := node^.l42.stmt;
   line := node^.line;
   w56 := node^.w56 & 16#FFFF;
   rlen := node^.rlen;
@@ -1943,7 +1943,7 @@ begin
   a^.next := nxt;
   a^.top := top;
   a^.line := line;
-  a^.l42 := (a^.l42 & 16#FF0000FF) ! lshft(stmt, 8);
+  a^.l42.stmt := stmt;
   a^.dst := d;
   a^.src := k32;
   a^.x72 := kw;
@@ -1955,7 +1955,7 @@ begin
   b^.next := a;
   b^.top := top;
   b^.line := line;
-  b^.l42 := (b^.l42 & 16#FF0000FF) ! lshft(stmt, 8);
+  b^.l42.stmt := stmt;
   b^.dst := p;
   b^.src := src;
   b^.aop := 6;

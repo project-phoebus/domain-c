@@ -1051,10 +1051,10 @@ var
       list: gen_unwind_node_ptr_t;
       form: integer): integer32; options(val_param);
   var
-    hdr: gen_unwind_rec_ptr_t;
-    save: integer32;
     ps: gen_unwind_node_ptr_t;
-    e: gen_unwind_rec_ptr_t;
+    hdr: gen_unwind_rec_ptr_t;
+    len: integer32;
+    save: integer32;
 
     { write_unwind_header_recs - in SR10.3, ps's header (a kind 5
       record of 16 bytes: the start plus +44, the length halved but for
@@ -1073,6 +1073,8 @@ var
     procedure write_unwind_header_recs(
         ps: gen_unwind_node_ptr_t;
         form: integer); options(val_param);
+    var
+      e: gen_unwind_rec_ptr_t;
     begin
       if form = 1 then begin
         save := offset;
@@ -1118,8 +1120,10 @@ var
         scope_rec_dump(ps^.first^.members, form)
       else
         scope_rec_dump(ps^.first, form);
-      if ps^.next = nil then
-        write_padding(offset - pos);
+      if ps^.next = nil then begin
+        len := offset - pos;
+        write_padding(len);
+      end;
       if form = 1 then
         hdr^.o4_size := offset - save;
       ps := ps^.next;

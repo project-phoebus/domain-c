@@ -3435,7 +3435,7 @@ begin
         instr := ur_instr_view_ptr_t(zzzzz_$preallocate_label);
         lab^.instr := instr;
         n^.xp[15] := isc_node_ptr_t(instr);
-        instr^.w32 := rshft(n^.st_l42 & 16#FFFF00, 8);
+        instr^.w32 := n^.st42.stmt;
         if lab^.f10.in_block then begin
           bb := lab^.bb;
           first := ur_instr_view_ptr_t(bb^.first);
@@ -3890,7 +3890,7 @@ begin
       inh^.f38.required_arithmetic := ord(arithmetic_from_il_node(c));
       inh^.required_precision := p;
       inh^.pos.source_line_number := eval^.xw[10];
-      inh^.pos.stmt_number := rshft(eval^.st_l42 & 16#FFFF00, 8);
+      inh^.pos.stmt_number := eval^.st42.stmt;
       isc_$process_statement(c, inh);
     end
     else if isc_user_routines_356 or else isc_user_routines_354 then begin

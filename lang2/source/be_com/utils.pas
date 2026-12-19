@@ -1336,7 +1336,7 @@ type
   heap_ptr_t = ^mrh_$heap_t;
 var
   n: integer32;
-  size: integer;
+  size: integer32;
   new: instr_ptr_t;
   p: integer32;
   k: integer32;

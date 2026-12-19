@@ -1944,7 +1944,7 @@ begin
   end
   else if (rrp & 16#10) <> 0 then
     if p^ <> nil then
-      if (opnd_bytes_ptr_t(p^)^.rrp & 12) <> 0 then
+      if p^^.h.rrp * [rrp$modify, rrp$write] <> [] then
         p := addr(p^^.link);
   o^.link := p^;
   p^ := o;
@@ -2016,7 +2016,7 @@ begin
       o^.h.kind := operand$immediate;
       o^.value := e^.value;
       o^.link := nil;
-      opnd_bytes_ptr_t(o)^.rrp := 16;
+      o^.h.rrp := [rrp$read];
       o^.h.bytes := 4;
       o^.h.count := 0;
     end;
@@ -2091,19 +2091,19 @@ begin
         discard(sym_$reformat_literal_operand(smcontk(linteger_ob, e^.value),
                                               4, 0,
                                               addr(i^.opnds[1])));
-        opnd_bytes_ptr_t(addr(i^.opnds[1]))^.rrp := 16;
+        i^.opnds[1].h.rrp := [rrp$read];
         i^.opnds[1].h.kind := operand$displacement_literal_pool;
         i^.opnds[1].h.bytes := 4;
-        opnd_bytes_ptr_t(addr(i^.opnds[2]))^.rrp := 16;
+        i^.opnds[2].h.rrp := [rrp$read];
         i^.opnds[2].h.kind := operand$ip_reg_like;
         i^.opnds[2].lts := lir_main_c48;     { a segment (lir_main +0xC48) }
         i^.h.may_generate_an_exception := false;
         n := 2;
       end;
       r := addr(i^.opnds[n + 1]);
-      opnd_bytes_ptr_t(r)^.rrp := 8;
+      r^.h.rrp := [rrp$write];
       opnd_bytes_ptr_t(r)^.b3 := (opnd_bytes_ptr_t(r)^.b3 & 16#E0) ! e^.rclass;
-      opnd_bytes_ptr_t(o)^.rrp := 16;
+      o^.h.rrp := [rrp$read];
       opnd_bytes_ptr_t(o)^.b3 := (opnd_bytes_ptr_t(o)^.b3 & 16#E0) ! e^.rclass;
       lr := lir_$new_live_range_for_kind(e^.rclass);
       lr^.rrp := rrp$set_t(integer(lr^.rrp) ! 24);
@@ -2193,7 +2193,7 @@ begin
       for k := 1 to n do begin
         pos := iv_opnd_pos[e^.kind, k];
         p := addr(i^.opnds[pos]);
-        opnd_bytes_ptr_t(p)^.rrp := 16;
+        p^.h.rrp := [rrp$read];
         iv_utils_$live_range_from_elaborated_expression(e^.child[k], bb, clr,
                                                         cvalue, cop, ckind);
         case ckind of
@@ -2221,16 +2221,16 @@ begin
         discard(sym_$reformat_literal_operand(smcontk(linteger_ob, e^.value),
                                               4, 0,
                                               addr(i^.opnds[1])));
-        opnd_bytes_ptr_t(addr(i^.opnds[1]))^.rrp := 16;
+        i^.opnds[1].h.rrp := [rrp$read];
         i^.opnds[1].h.kind := operand$displacement_literal_pool;
         i^.opnds[1].h.bytes := 4;
-        opnd_bytes_ptr_t(addr(i^.opnds[2]))^.rrp := 16;
+        i^.opnds[2].h.rrp := [rrp$read];
         i^.opnds[2].h.kind := operand$ip_reg_like;
         i^.opnds[2].lts := lir_main_c48;     { a segment (lir_main +0xC48) }
         i^.h.may_generate_an_exception := false;
         n := 2;
       end;
-      opnd_bytes_ptr_t(addr(i^.opnds[n + 1]))^.rrp := 8;
+      i^.opnds[n + 1].h.rrp := [rrp$write];
       opnd_bytes_ptr_t(addr(i^.opnds[n + 1]))^.b3 :=
           (opnd_bytes_ptr_t(addr(i^.opnds[n + 1]))^.b3 & 16#E0) ! e^.rclass;
       clr := lir_$new_live_range_for_kind(e^.rclass);
@@ -2852,7 +2852,7 @@ begin
       s := s^.l44;
   r := nil;
   i := utils_ins_$operands_instruction(s^.refs);
-  if (opnd_bytes_ptr_t(s^.refs)^.rrp & 12) <> 0 then
+  if s^.refs^.h.rrp * [rrp$modify, rrp$write] <> [] then
     if i^.opc in iv_opc_set then begin
       k := iv_opc_kind[i^.opc];
       n := iv_nchildren[k];
@@ -3371,7 +3371,7 @@ begin
       l^.h.known := l^.ivar^.f48.known;
       d := t^.refs;
       if d <> nil then
-        if (opnd_bytes_ptr_t(d)^.rrp & 12) <> 0 then begin
+        if d^.h.rrp * [rrp$modify, rrp$write] <> [] then begin
           i := utils_ins_$operands_instruction(d);
           if i^.opc in [79, 81, 83, 137, 138] then
             l^.ivar^.w44 := l^.ivar^.w44 + 1;
@@ -4422,7 +4422,7 @@ begin
   else begin
     d := s^.refs;
     if d <> nil then
-      if (opnd_bytes_ptr_t(d)^.rrp & 12) <> 0 then
+      if d^.h.rrp * [rrp$modify, rrp$write] <> [] then
         if d^.link = nil then
           if not utils_ins_$operands_instruction(d)^.h.b2_6 then
             r := false;
@@ -4537,7 +4537,7 @@ begin
   p := addr(s^.refs);
   while o <> nil do begin
     nxt := o^.link;
-    if ((opnd_bytes_ptr_t(o)^.rrp & 16#2C) <> 0) or else (l = nil) then
+    if (o^.h.rrp * [rrp$modify, rrp$write, rrp$intend_to_modify] <> []) or else (l = nil) then
       p := addr(o^.link)
     else if ixr_$find_current_lts_for_iv(l^.ivar, o) <> l then
       p := addr(o^.link)
@@ -4557,7 +4557,7 @@ begin
       q := addr(u^.refs);
       x := u^.refs;
       if x <> nil then
-        if (opnd_bytes_ptr_t(x)^.rrp & 12) <> 0 then begin
+        if x^.h.rrp * [rrp$modify, rrp$write] <> [] then begin
           q := addr(x^.link);
           x := x^.link;
         end;
@@ -4670,7 +4670,7 @@ begin
     else begin
       d := s^.refs;
       if d^.link = nil then
-        if (opnd_bytes_ptr_t(d)^.rrp & 12) <> 0 then
+        if d^.h.rrp * [rrp$modify, rrp$write] <> [] then
           discard(utils_$excise_instruction_if_unconsumed(
                       utils_ins_$operands_instruction(d), true));
     end;
@@ -4733,7 +4733,7 @@ begin
           q := pl^.sec;
           s := q^.lts;
           d := s^.refs;
-          if (opnd_bytes_ptr_t(d)^.rrp & 12) <> 0 then begin
+          if d^.h.rrp * [rrp$modify, rrp$write] <> [] then begin
             at := utils_ins_$operands_instruction(d);
             after := true;
           end
@@ -4839,7 +4839,7 @@ begin
   end
   else if s^.l28 = nil then
     if not s^.f2.exposed then
-      if (opnd_bytes_ptr_t(d)^.rrp & 12) <> 0 then
+      if d^.h.rrp * [rrp$modify, rrp$write] <> [] then
         if d^.link = nil then
           if utils_$excise_instruction_if_unconsumed(
                  utils_ins_$operands_instruction(d), true) then

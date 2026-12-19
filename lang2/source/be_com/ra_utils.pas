@@ -421,7 +421,7 @@ begin
       seq^.opnds[2].lts := utils_$get_new_lts(tok, bb, false);
       seq^.opnds[2].lts^.refs := addr(seq^.opnds[2]);
       seq^.opnds[2].lts^.rrp := seq^.opnds[2].lts^.rrp + [rrp$write];
-      opnd_bytes_ptr_t(addr(seq^.opnds[2]))^.rrp := 8;
+      seq^.opnds[2].h.rrp := [rrp$write];
       for k := i^.h.nopnds downto 1 do
         if i^.opnds[k].h.kind = operand$inscrutable_memory then begin
           seq^.opnds[1].h.num := 1;
@@ -430,7 +430,7 @@ begin
           seq^.opnds[1].link := i^.opnds[k].link;
           i^.opnds[k].link := addr(seq^.opnds[1]);
           seq^.opnds[1].lts^.rrp := seq^.opnds[1].lts^.rrp + [rrp$read];
-          opnd_bytes_ptr_t(addr(seq^.opnds[1]))^.rrp := 16;
+          seq^.opnds[1].h.rrp := [rrp$read];
           exit;
         end;
     end;
@@ -547,7 +547,7 @@ begin
   instr^.opnds[b].h.num := b;
   instr^.opnds[b].h.kind := operand$ip_reg_like;
   instr^.opnds[b].value := asm_658;
-  opnd_bytes_ptr_t(addr(instr^.opnds[b]))^.rrp := 16;
+  instr^.opnds[b].h.rrp := [rrp$read];
   if instruction_attributes[instr^.opc].b14_0 then
     d := instr^.h.nopnds - 1
   else
@@ -556,17 +556,17 @@ begin
     instr^.opnds[d].h.num := d;
     instr^.opnds[d].h.kind := operand$inscrutable_memory;
     instr^.opnds[d].ptr := tok;
-    opnd_bytes_ptr_t(addr(instr^.opnds[d]))^.rrp := 16;
+    instr^.opnds[d].h.rrp := [rrp$read];
   end
   else begin
     instr^.opnds[d - 1].h.num := d - 1;
     instr^.opnds[d - 1].h.kind := operand$inscrutable_memory;
     instr^.opnds[d - 1].ptr := tok;
-    opnd_bytes_ptr_t(addr(instr^.opnds[d - 1]))^.rrp := 48;
+    instr^.opnds[d - 1].h.rrp := [rrp$read, rrp$intend_to_modify];
     instr^.opnds[d].h.num := d;
     instr^.opnds[d].h.kind := operand$inscrutable_memory;
     instr^.opnds[d].ptr := tok;
-    opnd_bytes_ptr_t(addr(instr^.opnds[d]))^.rrp := 4;
+    instr^.opnds[d].h.rrp := [rrp$modify];
   end;
   get_instr_and_build_address_mode := instr;
 end;
@@ -1615,7 +1615,7 @@ begin
         else begin
           o^.h.kind := operand$fp_reg;
           if rrp$fp_reg_odd_only in lts^.rrp then begin
-            opnd_bytes_ptr_t(o)^.rrp := (opnd_bytes_ptr_t(o)^.rrp & 16#FE) ! 2;
+            o^.h.rrp := o^.h.rrp - [rrp$fp_reg_even_only] + [rrp$fp_reg_odd_only];
             if x^.opc = ord(opc$loads) then
               x^.opnds[1].value := x^.opnds[1].value + 4
             else if x^.opc = ord(opc$copys) then
@@ -2907,7 +2907,7 @@ begin
           end;
 
           { The writes and modifies. }
-          if (opnd_bytes_ptr_t(op)^.rrp & 12) = 0 then
+          if op^.h.rrp * [rrp$modify, rrp$write] = [] then
             goto 60;
           if op^.h.modify then begin
             if remat <> nil then

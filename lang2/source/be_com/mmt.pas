@@ -438,7 +438,7 @@ begin
       if o^.h.kind in [operand$inscrutable_memory,
                        operand$well_behaved_memory] then begin
         t := mmt_lr_v_ptr_t(o^.ptr)^.token;
-        if (opnd_bytes_ptr_t(o)^.rrp & 12) <> 0 then begin
+        if o^.h.rrp * [rrp$modify, rrp$write] <> [] then begin
           if (prev <> nil) and then (chain <> nil) then
             if bv_$set1_subsumes_set2(mmt_bits, t^.related,
                                       prev^.related) then
@@ -1520,10 +1520,10 @@ begin
               zero(mmt_380, mmt_bytes);
             end;
             bv_$set(mmt_384, o^.ptr);
-            if (opnd_bytes_ptr_t(o)^.rrp & 12) <> 0 then
+            if o^.h.rrp * [rrp$modify, rrp$write] <> [] then
               bv_$set(mmt_380, o^.ptr);
           end
-          else if (opnd_bytes_ptr_t(o)^.rrp & 12) <> 0 then
+          else if o^.h.rrp * [rrp$modify, rrp$write] <> [] then
             seq := nil
           else
             bv_$set(mmt_384, o^.ptr);
@@ -1597,7 +1597,7 @@ begin
       q := addr(p^.opnds[j]);
       if q^.h.kind in [operand$inscrutable_memory,
                        operand$well_behaved_memory] then
-        if (opnd_bytes_ptr_t(q)^.rrp & 12) <> 0 then
+        if q^.h.rrp * [rrp$modify, rrp$write] <> [] then
           if q^.ptr = i^.opnds[1].ptr then
             remove_existing_relationship(p, bv, live);
     end;
@@ -1723,7 +1723,7 @@ begin
         o := addr(i^.opnds[j]);
         if o^.h.kind in [operand$inscrutable_memory,
                          operand$well_behaved_memory] then
-          if (opnd_bytes_ptr_t(o)^.rrp & 12) <> 0 then begin
+          if o^.h.rrp * [rrp$modify, rrp$write] <> [] then begin
             t := mmt_lr_v_ptr_t(o^.ptr)^.token;
             bv_$subtract(mmt_bits, t^.compared, bb^.transparent);
             bv_$subtract(mmt_bits, t^.compared, bb^.avail_gen);
@@ -1750,7 +1750,7 @@ begin
       nxt := i^.next;
       for j := 1 to i^.h.nopnds do begin
         o := addr(i^.opnds[j]);
-        if (opnd_bytes_ptr_t(o)^.rrp & 12) <> 0 then
+        if o^.h.rrp * [rrp$modify, rrp$write] <> [] then
           if o^.h.kind in [operand$inscrutable_memory,
                            operand$well_behaved_memory] then begin
             mmt_active := nil;
@@ -1869,8 +1869,8 @@ begin
   n^.num := 0;
   for j := 1 to n^.h.nopnds do begin
     n^.opnds[j].h.num := j;
-    opnd_bytes_ptr_t(addr(n^.opnds[j]))^.rrp :=
-        opnd_bytes_ptr_t(addr(old^.opnds[j]))^.rrp;
+    n^.opnds[j].h.rrp :=
+        old^.opnds[j].h.rrp;
     n^.opnds[j].value := old^.opnds[j].value;
     n^.opnds[j].h.kind := old^.opnds[j].h.kind;
   end;

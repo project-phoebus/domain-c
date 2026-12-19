@@ -534,7 +534,7 @@ begin
     callee := callee^.xp[4];
   end;
   if at_backend_506 and then (n <> nil) then
-    if (n^.kind = tree_node) and then (ord(n^.xc[7]) >= 128) then begin
+    if (n^.kind = tree_node) and then n^.xb[3].b7 then begin
       address_reg(15, op1);
       address(smcontk(integer_ob, 2), 0, op2);
       emit(2, 4, op1, op2, 0);

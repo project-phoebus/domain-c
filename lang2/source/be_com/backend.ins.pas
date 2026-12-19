@@ -114,6 +114,8 @@ type
     rrp$life_mark, rrp$ra_marked, rrp$true_write, rrp$store_through,
     rrp$unique_value, rrp$safe_base_address, rrp$fp_reg, rrp$ip_reg);
   rrp$set_t = set of rrp$t;
+  { an operand's: the low eight }
+  rrp$opnd_set_t = [byte] set of rrp$fp_reg_even_only..rrp$spare_1;
 
   { Where an argument is passed (the ISC's arg_loc_t_to_string writes
     one: its identifier table at cc.a88k 0x216F3A; lir's
@@ -300,6 +302,9 @@ type
                                           batch A (PA3): were b3_7,
                                           b3_6, b3_5) }
       kind: operand$t);                 { .4..0 }
+      3: (num_3: [byte] 0..255;
+      rrp: rrp$opnd_set_t;              { +1: the eight together }
+      w2: 0..65535);
   end;
   opnd_t = record
     h: opnd_hdr_t;                      { +0 }

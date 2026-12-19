@@ -602,7 +602,7 @@ begin
                                   operand$well_behaved_memory] then begin
       t := mmt_lr_v_ptr_t(instr^.opnds[j].ptr)^.token;
       mmt_utils_$mmt_seq_add_token(t, instr^.opnds[j].h.read,
-          (opnd_bytes_ptr_t(addr(instr^.opnds[j]))^.rrp & 12) <> 0);
+          instr^.opnds[j].h.rrp * [rrp$modify, rrp$write] <> []);
     end;
 end;
 
@@ -1107,7 +1107,7 @@ begin
       for j := 1 to i^.h.nopnds do
         if (i^.opnds[j].h.kind in [operand$inscrutable_memory,
                                    operand$well_behaved_memory])
-            and then ((opnd_bytes_ptr_t(addr(i^.opnds[j]))^.rrp & 12) <> 0) then begin
+            and then (i^.opnds[j].h.rrp * [rrp$modify, rrp$write] <> []) then begin
           if (i^.opnds[j].lts^.lr^.l40 <> 0) and then i^.opnds[j].lts^.f2.final then
             ids_related(d, i^.opnds[j].lts^.mark);
           mark_related_references(cmp, d, i^.opnds[j].link);
@@ -1160,7 +1160,7 @@ begin
                          operand$well_behaved_memory] then begin
           o^.h.kind := operand$inscrutable_memory;
           l := o^.lts;
-          if (opnd_bytes_ptr_t(o)^.rrp & 12) <> 0 then begin
+          if o^.h.rrp * [rrp$modify, rrp$write] <> [] then begin
             e := allocate_descriptor(o, nil);
             if (l^.mark <> 0) and then o^.lts^.f2.final then
               ids_related(e, l^.mark);

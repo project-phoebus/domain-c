@@ -595,7 +595,7 @@ begin
         case n^.xn[5].n1 of
           7: begin
             d.rlen := rlen_byte;
-            if ord(n^.xc[10]) >= 128 then
+            if n^.xb[5].b15 then
               d.size := 0
             else if n^.xw[4] = -1 then
               d.size := 2
@@ -1214,7 +1214,7 @@ begin
   stream_head^.xw[25] := 1;
   stream_head^.xp[13] := gspace(12);
   stream_head^.xp[13]^.kind := integer_ob;
-  stream_head^.xl[10] := (stream_head^.xl[10] & 16#FF0000FF) ! 16#800000;
+  stream_head^.st40.stmt := 16#8000;
   stream_head^.xw[10] := x.line;
   stream_tail := stream_head;
 end;
@@ -1412,7 +1412,7 @@ begin
   if (language = 1) and then (p <> nil) then
     if p^.xw[22] = 2 then
       if (e^.callee^.xw[197 + k] & 16#FFFF) < 7 then
-        if ord(p^.xc[46]) < 128 then begin
+        if not p^.xb[23].b15 then begin
           pass_method := 0;
           return;
         end;
@@ -1437,7 +1437,7 @@ begin
       end;
   end;
   if (language = 1) and then (p <> nil) then
-    if ord(p^.xc[46]) >= 128 then begin
+    if p^.xb[23].b15 then begin
       pass_method := 3;
       return;
     end;
@@ -3513,7 +3513,7 @@ begin
         if language = 2 then
           if f^.kind = fortran_symbol then
             if f^.xn[5].n1 = 7 then
-              if ord(f^.xc[10]) >= 128 then begin
+              if f^.xb[5].b15 then begin
                 call_status := 35;
                 return;
               end;
@@ -4012,7 +4012,7 @@ begin
       if v^.kind = var_name then
         if v^.xp[7]^.kind = type_name then
           if v^.xp[7]^.xp[7]^.kind = record_type then
-            if ord(v^.xp[7]^.xp[7]^.xc[34]) >= 128 then begin
+            if v^.xp[7]^.xp[7]^.xb[17].b15 then begin
               callee_status := 45;
               return;
             end;
@@ -4043,7 +4043,7 @@ begin
       end;
       if cargs_$options.db = 2 then
         if f^.xn[5].n1 = 7 then
-          if ord(f^.xc[10]) >= 128 then begin
+          if f^.xb[5].b15 then begin
             callee_status := 41;
             return;
           end;
@@ -4069,7 +4069,7 @@ begin
   if v <> nil then
     if v^.kind = fortran_symbol then
       if v^.xn[5].n1 = 7 then
-        if ord(v^.xc[10]) >= 128 then
+        if v^.xb[5].b15 then
           return;
   if assert_routine_contains_symbolically_opaque_addressing(b) then
     return;

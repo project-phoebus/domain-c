@@ -665,7 +665,7 @@ begin
           for m := j + 1 to instr^.h.nopnds do begin
             q := addr(instr^.opnds[m]);
             if q^.h.kind in [operand$ip_reg..operand$well_behaved_memory] then
-              if (opnd_bytes_ptr_t(q)^.rrp & 12) <> 0 then
+              if q^.h.rrp * [rrp$modify, rrp$write] <> [] then
                 if q^.lts^.lr = lr then begin
                   found := true;
                   exit;
@@ -692,7 +692,7 @@ begin
           if not o^.lts^.f2.exposed then
             return;
         end;
-      if (opnd_bytes_ptr_t(o)^.rrp & 12) <> 0 then begin
+      if o^.h.rrp * [rrp$modify, rrp$write] <> [] then begin
         if lr^.mate <> nil then
           if not (k in [operand$fp_reg_pair, operand$fp_reg_pair_physical,
                         operand$fp_reg_pair_like]) then
@@ -888,7 +888,7 @@ begin
                     or else bv_$test(bb^.live_out, lr2) then
                   return;
             end
-            else if (opnd_bytes_ptr_t(o2)^.rrp & 16#30) = 16#10 then
+            else if o2^.h.rrp * [rrp$read, rrp$intend_to_modify] = [rrp$read] then
               if bv_$test(i2^.bb^.live_out, lr2)
                   or else bv_$test(bb^.live_in, lr2) then
                 return;
@@ -985,7 +985,7 @@ begin
       split_lts_for_merge(m^.lts, rest);
       tr_utils_$merge_lrs(lr, m^.lts^.lr, nil, false, true);
       reattach_split_lts(rest);
-      if (opnd_bytes_ptr_t(m)^.rrp & 12) <> 0 then
+      if m^.h.rrp * [rrp$modify, rrp$write] <> [] then
         bv_$set(l^.bb^.transparent, lr);
       return;
     end;
@@ -1107,7 +1107,7 @@ begin
           l^.refs^.link := o;
         end;
       end
-      else if (opnd_bytes_ptr_t(o)^.rrp & 12) <> 0 then begin
+      else if o^.h.rrp * [rrp$modify, rrp$write] <> [] then begin
         if lr^.id = 0 then
           bug_check('TRANS_$move_base_instr_to_head_of_new_bb: written LR not complex%$');
         utils_$excise_lts_cleanly(o^.lts, false);
@@ -1215,7 +1215,7 @@ begin
         if blr^.node20 = nil then
           blr^.node20 := lr^.node20;
       end
-      else if (opnd_bytes_ptr_t(o)^.rrp & 12) <> 0 then begin
+      else if o^.h.rrp * [rrp$modify, rrp$write] <> [] then begin
         utils_$excise_lts_cleanly(o^.lts, false);
         bv_$clear(bb^.transparent, lr);
         bv_$clear(bb^.live_out, lr);
@@ -1296,7 +1296,7 @@ var
 begin
   l := utils_$find_final_lts(lr, from_bb);
   if (l = nil) or else (l^.refs = nil)
-      or else ((opnd_bytes_ptr_t(l^.refs)^.rrp & 12) = 0)
+      or else (l^.refs^.h.rrp * [rrp$modify, rrp$write] = [])
       or else (trans_bb_v_ptr_t(to_bb)^.l42 <> trans_bb_v_ptr_t(from_bb)^.l42)
       or else from_bb^.f.atomic
       or else (to_bb^.f.depth > from_bb^.f.depth) then
@@ -1500,7 +1500,7 @@ begin
           p^.link := o;
         end;
       end
-      else if (opnd_bytes_ptr_t(o)^.rrp & 12) <> 0 then begin
+      else if o^.h.rrp * [rrp$modify, rrp$write] <> [] then begin
         if lr^.id = 0 then
           make_lr_complex(rtn, lr);
         l := o^.lts;
@@ -1569,12 +1569,12 @@ begin
               bv_$clear(bb^.live_in, lr);
             utils_$excise_lts_cleanly(o^.lts, false);
             opnd_bytes_ptr_t(o)^.num := 0;
-            opnd_bytes_ptr_t(o)^.rrp := 0;
+            o^.h.rrp := [];
             o^.lts := nil;
             o^.h.kind := operand$none;
           end;
       end
-      else if (opnd_bytes_ptr_t(o)^.rrp & 12) <> 0 then begin
+      else if o^.h.rrp * [rrp$modify, rrp$write] <> [] then begin
         if o^.lts^.refs <> o then
           bug_check('TRANS_$combine_instr_with_alpha_base:  write operand not first%$');
         o^.lts^.refs := o^.link;
@@ -1696,7 +1696,7 @@ begin
   if cur = nil then begin
     l := utils_$find_exposed_lts(lr, from_bb);
     if (l = nil) or else (l^.refs = nil)
-        or else ((opnd_bytes_ptr_t(l^.refs)^.rrp & 12) <> 0)
+        or else (l^.refs^.h.rrp * [rrp$modify, rrp$write] <> [])
         or else from_bb^.f.atomic then
       ok := false
     else
@@ -2196,7 +2196,7 @@ begin
         again := false;
         o := l^.refs;
         if o <> nil then
-          if (opnd_bytes_ptr_t(o)^.rrp & 12) <> 0 then begin
+          if o^.h.rrp * [rrp$modify, rrp$write] <> [] then begin
             i := utils_ins_$operands_instruction(o);
             if not i^.bb^.f.atomic then
               if i^.h.b2_6 then
@@ -2246,7 +2246,7 @@ begin
         while l <> nil do begin
           o := l^.refs;
           if o <> nil then
-            if (opnd_bytes_ptr_t(o)^.rrp & 12) <> 0 then begin
+            if o^.h.rrp * [rrp$modify, rrp$write] <> [] then begin
               o := o^.link;
               while o <> nil do begin
                 i := utils_ins_$operands_instruction(o);

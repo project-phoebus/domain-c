@@ -715,7 +715,7 @@ begin
     if (b^.kind = program_blk) or else (b^.kind = function_blk)
         or else (b^.kind = procedure_blk) then
       if rb_level_ptr_t(b)^.level = 0 then
-        if ord(b^.xc[371]) < 128 then
+        if not b^.xb[185].b7 then
           b^.blk_atts.visible := true;
     b := b^.xp[1];
   end;

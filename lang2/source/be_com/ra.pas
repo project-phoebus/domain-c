@@ -4865,7 +4865,7 @@ begin
           goto 10;
       if i^.opc <> ord(opc$entry) then
         for k := 1 to i^.h.nopnds do
-          if (opnd_bytes_ptr_t(addr(i^.opnds[k]))^.rrp & 12) <> 0 then
+          if i^.opnds[k].h.rrp * [rrp$modify, rrp$write] <> [] then
             if i^.opnds[k].h.kind in [operand$ip_reg ..
                 operand$fp_reg_pair_physical] then begin
               r := ra_lts_ptr_t(i^.opnds[k].lts)^.lr^.f2.physical_register_number;

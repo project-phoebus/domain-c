@@ -704,7 +704,7 @@ type
     space16: array [16..19] of char;    { +16 }
     w20: integer;                       { +20 }
     space22: array [22..41] of char;    { +22 }
-    l42: integer32;                     { +42 }
+    l42: il_$stmt_no_t;                 { +42 }
   end;
 var
   p: ^lir_inherited_t;
@@ -720,7 +720,7 @@ begin
                      release_dynamic_space, insert_bit_field, bit_field_assign,
                      spine_mark, pa_mmu_bip] then begin
     p^.exception_frame := s^.l12;
-    p^.stmt_number := rshft(s^.l42 & 16#FFFF00, 8);
+    p^.stmt_number := s^.l42.stmt;
     p^.source_line_number := s^.w20;
   end;
 end;
@@ -1623,7 +1623,7 @@ end;
 procedure convert_to_intend_to_modify(
     op: lir_pre_opnd_ptr_t); options(val_param, internal);
 begin
-  opnd_bytes_ptr_t(op)^.rrp := (opnd_bytes_ptr_t(op)^.rrp & 16#F3) ! 16#30;
+  op^.h.rrp := op^.h.rrp - [rrp$modify, rrp$write] + [rrp$read, rrp$intend_to_modify];
   op^.rrp := (op^.rrp - [rrp$write, rrp$modify]) +
              [rrp$read, rrp$intend_to_modify];
 end;
@@ -2158,7 +2158,7 @@ begin
   q := addr(instr^.opnds[k]);
   q^.h := op^.h;
   q^.h.num := k;
-  opnd_bytes_ptr_t(q)^.rrp := (opnd_bytes_ptr_t(q)^.rrp & 16#CF) ! 4;
+  q^.h.rrp := q^.h.rrp - [rrp$read, rrp$intend_to_modify] + [rrp$modify];
   q^.rrp := (op^.rrp - [rrp$read, rrp$intend_to_modify]) + [rrp$modify];
   q^.lr := op^.lr;
 end;

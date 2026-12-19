@@ -2208,7 +2208,7 @@ begin
     a2 := insert_instruction(ord(opc$mfnextcc), head, b, false);
     a2^.opnds[1] := mv^.opnds[2];
     a2^.opnds[a2^.h.nopnds].h.kind := operand$ip_condition_codes;
-    opnd_bytes_ptr_t(addr(a2^.opnds[a2^.h.nopnds]))^.rrp := 16;
+    a2^.opnds[a2^.h.nopnds].h.rrp := [rrp$read];
     a2^.opnds[a2^.h.nopnds].h.num := post_ip_cc;
     b := a2;
     discard(pass_bundle(b, x, 0, addr(conf2)));
@@ -2232,7 +2232,7 @@ begin
     a3^.opnds[3] := mv^.opnds[2];
     a3^.h.width := 1;
     a3^.opnds[2].h.kind := operand$immediate;
-    opnd_bytes_ptr_t(addr(a3^.opnds[2]))^.rrp := 16;
+    a3^.opnds[2].h.rrp := [rrp$read];
     a3^.opnds[2].value :=
         post_cc_bits[instruction_attributes[bropc].b15 & 7];
     b := a3;
@@ -2256,7 +2256,7 @@ begin
       a2^.opnds[2] := mv^.opnds[2];
       a2^.opnds[3] := mv^.opnds[2];
       a2^.opnds[1].h.kind := operand$immediate;
-      opnd_bytes_ptr_t(addr(a2^.opnds[1]))^.rrp := 16;
+      a2^.opnds[1].h.rrp := [rrp$read];
       a2^.opnds[1].value := 1;
     end;
     delete_instruction(mv, bb);
@@ -3550,10 +3550,10 @@ begin
   i := insert_instruction(opc, bb, anchor, after);
   if reg >= 0 then begin
     i^.opnds[1].h.kind := operand$ip_reg;
-    opnd_bytes_ptr_t(addr(i^.opnds[1]))^.rrp := 16;
+    i^.opnds[1].h.rrp := [rrp$read];
     i^.opnds[1].h.num := reg;
     i^.opnds[2].h.kind := operand$ip_reg;
-    opnd_bytes_ptr_t(addr(i^.opnds[2]))^.rrp := 8;
+    i^.opnds[2].h.rrp := [rrp$write];
     i^.opnds[2].h.num := reg;
   end;
 end;

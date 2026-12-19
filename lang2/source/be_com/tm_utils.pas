@@ -447,7 +447,7 @@ begin
       if at_backend_phase < phase$ra then begin
         for j := 1 to b^.h.nopnds do begin
           op := addr(b^.opnds[j]);
-          if (opnd_bytes_ptr_t(op)^.rrp & 44) <> 0 then
+          if op^.h.rrp * [rrp$modify, rrp$write, rrp$intend_to_modify] <> [] then
             if op^.h.kind in [operand$ip_reg, operand$ip_reg_physical,
                               operand$ip_reg_like,
                               operand$case_jump_base] then
@@ -461,7 +461,7 @@ begin
         reg := lr^.f2.physical_register_number;
         for j := 1 to b^.h.nopnds do begin
           op := addr(b^.opnds[j]);
-          if (opnd_bytes_ptr_t(op)^.rrp & 44) <> 0 then
+          if op^.h.rrp * [rrp$modify, rrp$write, rrp$intend_to_modify] <> [] then
             if op^.h.kind in [operand$ip_reg, operand$ip_reg_physical,
                               operand$ip_reg_like,
                               operand$case_jump_base] then

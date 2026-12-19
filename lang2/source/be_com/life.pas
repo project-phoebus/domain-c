@@ -107,8 +107,8 @@ begin
                 lr^.rrp := lr^.rrp + [rrp$modify, rrp$intend_to_modify];
                 prev^.h.intend_to_modify := true;
                 prev^.lts^.rrp := prev^.lts^.rrp + [rrp$intend_to_modify];
-                opnd_bytes_ptr_t(op)^.rrp :=
-                  (opnd_bytes_ptr_t(op)^.rrp & 16#F7) ! 4;
+                op^.h.rrp :=
+                  op^.h.rrp - [rrp$write] + [rrp$modify];
                 op^.lts^.rrp := op^.lts^.rrp - [rrp$write] + [rrp$modify];
               end;
           end;
@@ -153,7 +153,7 @@ begin
   for k := instr^.h.nopnds downto 1 do begin
     op := addr(instr^.opnds[k]);
     if op^.h.kind in [operand$ip_reg..operand$well_behaved_memory] then
-      if (opnd_bytes_ptr_t(op)^.rrp & 16#30) = 16#10 then
+      if op^.h.rrp * [rrp$read, rrp$intend_to_modify] = [rrp$read] then
         if op^.lts^.lr^.f2.b3_2 then begin
           if op^.link <> nil then begin
             last := op^.link;
@@ -190,8 +190,8 @@ begin
     if op^.h.kind in [operand$ip_reg..operand$well_behaved_memory] then
       if op^.h.write then begin
         if not op^.lts^.lr^.f2.b3_2 then begin
-          opnd_bytes_ptr_t(op)^.rrp :=
-            (opnd_bytes_ptr_t(op)^.rrp & 16#F7) ! 4;
+          op^.h.rrp :=
+            op^.h.rrp - [rrp$write] + [rrp$modify];
           op^.lts^.rrp := op^.lts^.rrp + [rrp$modify];
           op^.lts^.lr^.rrp := op^.lts^.lr^.rrp + [rrp$modify];
         end;
@@ -576,7 +576,7 @@ begin
     if (mate <> nil) and then (nlr^.mate = nil) then begin
       op := lts^.refs;
       while op <> nil do begin
-        opnd_bytes_ptr_t(op)^.rrp := opnd_bytes_ptr_t(op)^.rrp & 16#FC;
+        op^.h.rrp := op^.h.rrp - [rrp$fp_reg_even_only, rrp$fp_reg_odd_only];
         op := op^.link;
       end;
       lts^.rrp := lts^.rrp - [rrp$fp_reg_even_only, rrp$fp_reg_odd_only];

@@ -437,6 +437,12 @@ type
     b7, b6, b5, b4, b3, b2, b1, b0: boolean;
   end;
   il_$bit_set_t = set of 0..31;
+  { a statement's number, inside a longword }
+  il_$stmt_no_t = packed record
+    b0: 0..255;
+    stmt: 0..65535;                     { +1 }
+    b3: 0..255;
+  end;
   il_$vat_t = (
     local_vat,                        { 0 }
     static_vat,                       { 1 }
@@ -882,6 +888,10 @@ type
       22: (xn: array [2..189] of il_$nibs_t);       { +4 }
       23: (xb: array [2..189] of il_$bits_t);       { +4 }
       24: (xs: array [1..94] of il_$bit_set_t);     { +4 }
+      25: (x4_40: array [1..9] of integer32;        { +4 }
+           st40: il_$stmt_no_t);                    { +40 }
+      26: (x4_42: array [2..20] of integer;         { +4 }
+           st42: il_$stmt_no_t);                    { +42 }
   end;
 
 var

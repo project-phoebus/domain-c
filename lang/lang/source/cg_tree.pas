@@ -4629,7 +4629,7 @@ begin
           cgerr(3, cg_line, p);
       end
       else if (t^.xp[3] = cg_stmt) or else
-          ((rshft(cg_stmt^.xl2[10] & 16#FFFF00, 8) = 0) and then
+          ((cg_stmt^.st42.stmt = 0) and then
            (t^.xp[3] <> nil)) then begin
         tree_walk(t);
         if r <> 31 then begin

@@ -123,6 +123,12 @@ type
   end;
 
   { A label (lir_$new_label's; sym.pas's sym_label_t). }
+  { an instruction's +32 as a line number }
+  lm_line_ptr_t = ^lm_line_t;
+  lm_line_t = record
+    space0: array [0..31] of char;
+    line: 0..65535;                     { +32 }
+  end;
   lm_label_ptr_t = ^lm_label_t;
   lm_label_t = record
     next: lm_label_ptr_t;               { +0 }
@@ -1214,11 +1220,11 @@ begin
   nd := node;
   lab := lir_$new_label;
   nd^.xp[15] := il_$node_ptr_t(lab);
-  lab^.f10.b6 := ord(nd^.xc[68]) >= 128;
+  lab^.f10.b6 := nd^.xb[34].b15;
   li := zzzzz_$preallocate_label;
   lab^.instr := li;
   nd^.xp[13] := il_$node_ptr_t(li);
-  li^.l32 := (li^.l32 & 16#FFFF) ! lshft(rshft(nd^.xl2[10] & 16#FFFF00, 8), 16);
+  lm_line_ptr_t(li)^.line := nd^.st42.stmt;
   lir_$label(nd^.xp[15]);
   lir_$simple_instruction(top_level_inherited_attributes(nd), ord(opc$move), 0,
                           lir_3e60[0], isc_user_routines_328, nil, nil);
@@ -1358,7 +1364,7 @@ begin
                 instr^.opnds[k].h.kind := operand$none;
                 instr^.opnds[k].h.num := 0;
                 t := opnd_bytes_ptr_t(addr(instr^.opnds[k]))^.rrp;
-                opnd_bytes_ptr_t(addr(instr^.opnds[k]))^.rrp := 0;
+                instr^.opnds[k].h.rrp := [];
                 if (t & 16) <> 0 then
                   exit;
               end;
@@ -1455,7 +1461,7 @@ var
 begin
   dst^.h := src^.h;
   dst^.h.num := src^.h.num + 1;
-  opnd_bytes_ptr_t(dst)^.rrp := (opnd_bytes_ptr_t(dst)^.rrp & 16#FE) ! 2;
+  dst^.h.rrp := dst^.h.rrp - [rrp$fp_reg_even_only] + [rrp$fp_reg_odd_only];
   dst^.rrp := (src^.rrp & 16#FFFE) ! 2;
   m := src^.lr^.mate;
   dst^.lr := m;
@@ -1753,13 +1759,13 @@ var
 begin
   n := instr^.h.nopnds - 2;
   instr^.opnds[n].h.kind := operand$inscrutable_memory;
-  opnd_bytes_ptr_t(addr(instr^.opnds[n]))^.rrp := 16;
+  instr^.opnds[n].h.rrp := [rrp$read];
   instr^.opnds[n].h.num := n;
   instr^.opnds[n].lts := bb^.mem;
   bb^.last^.link := addr(instr^.opnds[n]);
   bb^.last := addr(instr^.opnds[n]);
   instr^.opnds[n + 1].h.kind := operand$inscrutable_memory;
-  opnd_bytes_ptr_t(addr(instr^.opnds[n + 1]))^.rrp := 8;
+  instr^.opnds[n + 1].h.rrp := [rrp$write];
   instr^.opnds[n + 1].h.num := n + 1;
   lts := mrh_$alloc_fixed(lir_3c18);
   lir_3ba8.w56 := lir_3ba8.w56 + 1;
@@ -1890,7 +1896,7 @@ begin
   if instruction_attributes[instr^.opc].b14_0 then
     n := n - 1;
   instr^.opnds[n].h.kind := operand$inscrutable_memory;
-  opnd_bytes_ptr_t(addr(instr^.opnds[n]))^.rrp := 16;
+  instr^.opnds[n].h.rrp := [rrp$read];
   instr^.opnds[n].h.num := n;
   instr^.opnds[n].lts := lm_mem_lts;
   instr^.opnds[n].link := nil;
@@ -1930,7 +1936,7 @@ begin
   if rrp$ip_reg in lts^.rrp then begin
     if lr^.f2.physical_register_is_no_modify then begin
       opnd_bytes_ptr_t(use)^.num := 0;
-      opnd_bytes_ptr_t(use)^.rrp := 0;
+      use^.h.rrp := [];
       opnd_bytes_ptr_t(use)^.b2 := 0;
       opnd_bytes_ptr_t(use)^.b3 := 0;
       lir_$build_operand(use, lir_3e60[lr^.f2.physical_register_number], lm_forms[3]);
@@ -1942,7 +1948,7 @@ begin
   else begin
     if lr^.f2.physical_register_is_no_modify then begin
       opnd_bytes_ptr_t(use)^.num := 0;
-      opnd_bytes_ptr_t(use)^.rrp := 0;
+      use^.h.rrp := [];
       opnd_bytes_ptr_t(use)^.b2 := 0;
       opnd_bytes_ptr_t(use)^.b3 := 0;
       lir_$build_operand(use, lir_3d60[lr^.f2.physical_register_number], lm_forms[3]);
@@ -1955,7 +1961,7 @@ begin
   opnd_bytes_ptr_t(op)^.rrp := (opnd_bytes_ptr_t(use)^.rrp & 16#EF) ! 8;
   op^.lts := lts;
   op^.link := use;
-  opnd_bytes_ptr_t(use)^.rrp := (opnd_bytes_ptr_t(use)^.rrp & 16#F7) ! 16;
+  use^.h.rrp := use^.h.rrp - [rrp$write] + [rrp$read];
   lts^.rrp := lts^.rrp + [rrp$write];
   lr^.rrp := lr^.rrp + [rrp$write];
   lts^.refs := op;
@@ -2198,7 +2204,7 @@ begin
       bv^.last := nil;
       for k := ins^.h.nopnds downto 1 do
         if ins^.opnds[k].h.kind = operand$inscrutable_memory then
-          if (opnd_bytes_ptr_t(addr(ins^.opnds[k]))^.rrp & 12) <> 0 then begin
+          if ins^.opnds[k].h.rrp * [rrp$modify, rrp$write] <> [] then begin
             bv^.last := addr(ins^.opnds[k]);
             bv^.mem := ins^.opnds[k].lts;
             bv^.rd := ins^.opnds[k].link;

@@ -286,11 +286,11 @@ begin
     lir_utils_$add_lts_to_lr(24, lir_$new_live_range_ip_reg, mv^.bb, lts);
     lts^.refs := addr(mv^.opnds[2]);
     mv^.opnds[2].h.num := 2;
-    opnd_bytes_ptr_t(addr(mv^.opnds[2]))^.rrp := 8;
+    mv^.opnds[2].h.rrp := [rrp$write];
     mv^.opnds[2].h.kind := operand$ip_reg;
     mv^.opnds[2].lts := lts;
     mv^.opnds[2].link := dst;
-    opnd_bytes_ptr_t(dst)^.rrp := 16;
+    dst^.h.rrp := [rrp$read];
     dst^.h.kind := operand$ip_reg;
     dst^.lts := lts;
     dst^.link := nil;
@@ -435,7 +435,7 @@ begin
   if lts^.refs = nil then
     return;
   o := lts^.refs;
-  if (opnd_bytes_ptr_t(o)^.rrp & 12) = 0 then begin
+  if o^.h.rrp * [rrp$modify, rrp$write] = [] then begin
     first := o;
     before := nil;
   end
@@ -542,7 +542,7 @@ begin
             found := true;
             exit;
           end;
-          if ((opnd_bytes_ptr_t(o)^.rrp & 12) <> 0)
+          if (o^.h.rrp * [rrp$modify, rrp$write] <> [])
              and then (o^.lts^.lr^.l40 = serial) then begin
             found := true;
             exit;
@@ -558,7 +558,7 @@ begin
           if not (o^.h.kind in [operand$ip_condition_codes,
                                 operand$fp_condition_codes]) then
             o^.lts^.lr^.l40 := serial;
-          if (opnd_bytes_ptr_t(o)^.rrp & 12) <> 0 then begin
+          if o^.h.rrp * [rrp$modify, rrp$write] <> [] then begin
             if o^.h.kind in [operand$ip_condition_codes,
                              operand$fp_condition_codes] then begin
               r := o^.link;
@@ -643,7 +643,7 @@ begin
       for k := 1 to p^.h.nopnds do begin
         o := addr(p^.opnds[k]);
         if (o^.h.kind in [operand$ip_reg..operand$well_behaved_memory])
-           and then ((opnd_bytes_ptr_t(o)^.rrp & 12) <> 0)
+           and then (o^.h.rrp * [rrp$modify, rrp$write] <> [])
            and then o^.lts^.lr^.f2.b3_2 then begin
           if o^.lts^.f2.final then
             bug_check('TR_UTILS_$separate_partitions: LTS was active on exit%$');
@@ -673,7 +673,7 @@ begin
       for k := 1 to p^.h.nopnds do begin
         o := addr(p^.opnds[k]);
         if (o^.h.kind in [operand$ip_reg..operand$well_behaved_memory])
-           and then ((opnd_bytes_ptr_t(o)^.rrp & 12) <> 0) then begin
+           and then (o^.h.rrp * [rrp$modify, rrp$write] <> []) then begin
           o^.lts^.f2.b3_2 := true;
           lr := o^.lts^.lr;
           if not lr^.f2.b3_2 then begin
@@ -1034,7 +1034,7 @@ begin
       for j := r^.h.num + 1 to i^.h.nopnds do begin
         o3 := addr(i^.opnds[j]);
         if (o3^.h.kind in [operand$ip_reg..operand$fp_reg_pair_physical])
-           and then ((opnd_bytes_ptr_t(o3)^.rrp & 12) <> 0)
+           and then (o3^.h.rrp * [rrp$modify, rrp$write] <> [])
            and then (o3^.lts^.lr = lr) then begin
           r^.h.intend_to_modify := true;
           r^.lts^.rrp := r^.lts^.rrp + [rrp$intend_to_modify];
@@ -1100,7 +1100,7 @@ begin
             while r^.link <> nil do
               r := r^.link;
             tr_utils_$guarantee_operand_order(o^.lts);
-            if (opnd_bytes_ptr_t(r)^.rrp & 12) <> 0 then
+            if r^.h.rrp * [rrp$modify, rrp$write] <> [] then
               return;
             if tr_utils_$relative_instr_position(
                    utils_ins_$operands_instruction(r),
@@ -1578,7 +1578,7 @@ begin
   move_operand(addr(instr^.opnds[1]), addr(add^.opnds[2]));
   move_operand(addr(instr^.opnds[2]), addr(add^.opnds[3]));
   add^.opnds[1].h.kind := operand$immediate;
-  opnd_bytes_ptr_t(addr(add^.opnds[1]))^.rrp := 16;
+  add^.opnds[1].h.rrp := [rrp$read];
   if instr^.h.sets_cc then begin
     o := addr(add^.opnds[add^.h.nopnds]);
     o^.h.num := add^.h.nopnds;
@@ -1636,7 +1636,7 @@ begin
   if instruction_attributes[i^.opc].class in [class$load, class$store] then
     if i^.h.modify = 1 then
       if base_operand(i)^.lts^.lr = o^.lts^.lr then
-        if (opnd_bytes_ptr_t(o)^.rrp & 12) <> 0 then begin
+        if o^.h.rrp * [rrp$modify, rrp$write] <> [] then begin
           if simple then
             result := true
           else begin
@@ -1718,19 +1718,19 @@ begin
               move_operand(res, addr(add^.opnds[3]));
               add^.opnds[1].h.kind := operand$immediate;
               add^.opnds[1].value := neg;
-              opnd_bytes_ptr_t(addr(add^.opnds[1]))^.rrp := 16;
+              add^.opnds[1].h.rrp := [rrp$read];
               lr := lir_$new_live_range_ip_reg;
               lir_utils_$add_lts_to_lr(24, lr, i^.bb, lts);
               lts^.refs := res;
               i^.opnds[3].h.kind := operand$ip_reg;
               i^.opnds[3].lts := lts;
               i^.opnds[3].link := addr(add^.opnds[2]);
-              opnd_bytes_ptr_t(addr(i^.opnds[3]))^.rrp := 8;
+              i^.opnds[3].h.rrp := [rrp$write];
               i^.opnds[2].h.intend_to_modify := false;
               i^.opnds[1].h.intend_to_modify := false;
               add^.opnds[2].h.kind := operand$ip_reg;
               add^.opnds[2].lts := lts;
-              opnd_bytes_ptr_t(addr(add^.opnds[2]))^.rrp := 16;
+              add^.opnds[2].h.rrp := [rrp$read];
             end;
           end;
         end;
@@ -1917,7 +1917,7 @@ begin
     for k := o^.h.num + 1 to i^.h.nopnds do
       if (i^.opnds[k].h.kind
           in [operand$ip_reg..operand$well_behaved_memory])
-         and then ((opnd_bytes_ptr_t(addr(i^.opnds[k]))^.rrp & 12) <> 0)
+         and then (i^.opnds[k].h.rrp * [rrp$modify, rrp$write] <> [])
          and then (i^.opnds[k].lts^.lr = o^.lts^.lr) then begin
         is_well_understood_intend_input_to_modify := true;
         return;
@@ -2024,7 +2024,7 @@ begin
   found := false;
   while l <> nil do begin
     r := l^.refs;
-    if (r <> nil) and then ((opnd_bytes_ptr_t(r)^.rrp & 12) <> 0) then begin
+    if (r <> nil) and then (r^.h.rrp * [rrp$modify, rrp$write] <> []) then begin
       if adjust then begin
         if not adjustable_creation_point(r, delta, instr, true, no_add,
                                          false) then
@@ -2077,7 +2077,7 @@ begin
     l := lr^.ltss;
     while l <> nil do begin
       r := l^.refs;
-      if (r <> nil) and then ((opnd_bytes_ptr_t(r)^.rrp & 12) <> 0) then begin
+      if (r <> nil) and then (r^.h.rrp * [rrp$modify, rrp$write] <> []) then begin
         nr := r^.link;
         if adjust then
           discard(adjustable_creation_point(r, delta, instr, true, no_add,
@@ -2105,7 +2105,7 @@ begin
           x^.lts := src;
           x^.h.count := count;
           if (src^.refs <> nil)
-             and then ((opnd_bytes_ptr_t(src^.refs)^.rrp & 12) <> 0) then begin
+             and then (src^.refs^.h.rrp * [rrp$modify, rrp$write] <> []) then begin
             x^.link := src^.refs^.link;
             src^.refs^.link := x;
           end
@@ -2683,7 +2683,7 @@ begin
         else
           b^.link := op2;
         lts := add^.opnds[2].lts;
-        if (opnd_bytes_ptr_t(b)^.rrp & 12) <> 0 then begin
+        if b^.h.rrp * [rrp$modify, rrp$write] <> [] then begin
           if not adjustable_creation_point(lts^.refs, -disp, add, false, false,
                                            true) then
             bug_check('TR_UTILS_$autoindex_within_bb: adjustable_creation_point failed%$');
@@ -2929,7 +2929,7 @@ begin
         n := find_operand_of_kind(mem, 0, 0);
         n^.h.kind := operand$ip_reg;
         n^.link := nil;
-        opnd_bytes_ptr_t(n)^.rrp := 4;
+        n^.h.rrp := [rrp$modify];
         n^.lts := nl;
         nl^.rrp := nl^.rrp + [rrp$modify];
         nl^.refs := n;
@@ -3618,14 +3618,14 @@ begin
   last := nil;
   repeat
     i := utils_ins_$operands_instruction(lts^.refs);
-    if ((opnd_bytes_ptr_t(lts^.refs)^.rrp & 12) = 0)
+    if (lts^.refs^.h.rrp * [rrp$modify, rrp$write] = [])
        or else not instruction_attributes[i^.opc].b14_0 then begin
       find_suitable_driving_lts_for_tst := last;
       return;
     end;
     if pair then begin
       m := lir_utils_$find_mate_operand(lts^.refs);
-      if (opnd_bytes_ptr_t(m)^.rrp & 12) = 0 then begin
+      if m^.h.rrp * [rrp$modify, rrp$write] = [] then begin
         find_suitable_driving_lts_for_tst := last;
         return;
       end;
@@ -3920,7 +3920,7 @@ begin
   only_test := true;
   for k := 1 to instr^.h.nopnds - 1 do
     if (instr^.opnds[k].h.kind <> operand$none)
-       and then ((opnd_bytes_ptr_t(addr(instr^.opnds[k]))^.rrp & 12) <> 0) then begin
+       and then (instr^.opnds[k].h.rrp * [rrp$modify, rrp$write] <> []) then begin
       only_test := false;
       exit;
     end;
@@ -4267,7 +4267,7 @@ begin
         l := utils_$get_new_lts(lr, i^.bb, false);
         o^.h.kind := operand$t(kind);
         o^.h.num := i^.h.nopnds;
-        opnd_bytes_ptr_t(o)^.rrp := 8;
+        o^.h.rrp := [rrp$write];
         o^.lts := l;
         l^.refs := o;
         l^.rrp := l^.rrp + [rrp$write];

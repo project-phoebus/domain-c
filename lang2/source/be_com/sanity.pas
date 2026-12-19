@@ -426,7 +426,7 @@ begin
               phase_bug_check('[%M12A]_$CHECK_ENTIRE_ROUTINE: operand %LD, inst %3ZWD:%3ZWD cannot be IP_REG specifier%$',
                               n, bb^.num, instr^.num);
             end;
-            if (opnd_bytes_ptr_t(op)^.rrp & 3) = 3 then begin
+            if op^.h.rrp * [rrp$fp_reg_even_only, rrp$fp_reg_odd_only] = [rrp$fp_reg_even_only, rrp$fp_reg_odd_only] then begin
               n := op^.h.num;
               phase_bug_check('[%M12A]_$CHECK_ENTIRE_ROUTINE: Both even and odd parity set in operand %LD, inst %3ZWD:%3ZWD%$',
                               n, bb^.num, instr^.num);

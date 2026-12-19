@@ -283,7 +283,7 @@ var
       l: integer32); options(val_param);
   begin
     cpword(rshft(l, 16));
-    cpword(l & 16#FFFF);
+    cpword(l);
   end;
 
   { var_is_ok - variable v (or any other node) may be merged: a 109

@@ -536,7 +536,7 @@ begin
               op^.h.fp_reg_odd_only) then begin
         if (op^.link <> nil) and then
            (op^.h.kind in [operand$ip_reg..operand$fp_reg_pair_physical]) and then
-           ((opnd_bytes_ptr_t(op)^.rrp & 16#50) = 0) and
+           (op^.h.rrp * [rrp$read, rrp$unconsumed] = []) and
            test_phys_lr(op^.lts^.lr) then begin
           lr := op^.lts^.lr;
           if op^.h.modify then
@@ -591,7 +591,7 @@ begin
   for j := 1 to instr^.h.nopnds do begin
     op := addr(instr^.opnds[j]);
     if op^.h.kind in [operand$ip_reg..operand$fp_reg_pair_physical] then
-      if (opnd_bytes_ptr_t(op)^.rrp & 16#50) = 0 then
+      if op^.h.rrp * [rrp$read, rrp$unconsumed] = [] then
         if test_phys_lr(op^.lts^.lr) then
           if op^.link <> nil then
             if not ((op^.h.kind in [operand$fp_reg_pair, operand$fp_reg_pair_physical,

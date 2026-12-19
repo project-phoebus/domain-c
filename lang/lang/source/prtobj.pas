@@ -423,7 +423,7 @@ begin
       prtcats(line^, '<void>', 6);
     integer_type: begin
       prtcatc(line^, '<');
-      if ord(n^.xc[6]) < 128 then
+      if not n^.xb[3].b15 then
         prtcats(line^, 'unsigned ', 9);
       if n^.xw[2] = 1 then
         prtcats(line^, 'char', 4)

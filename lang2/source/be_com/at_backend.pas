@@ -107,7 +107,7 @@ type
       b5: boolean;
       b4_0: 0..31;
       end;
-    l42: integer32;                     { +42 }
+    l42: il_$stmt_no_t;                 { +42 }
     space46: array [46..47] of char;
     blk: at_stmt_ptr_t;                 { +48 }
   end;
@@ -496,7 +496,7 @@ begin
         p^.next^.prev := p^.prev;
     end
     else begin
-      p^.l42 := (p^.l42 & (~16#FFFF00)) ! (lshft(stmt, 8) & 16#FFFF00);
+      p^.l42.stmt := stmt;
       if p^.line <> 0 then
         line := p^.line;
       bit := rshft(128, stmt & 7);

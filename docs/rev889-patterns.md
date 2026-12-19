@@ -1692,3 +1692,20 @@ cc.m68k unless marked.
     Splitting a field of an initialized record moves the values after
     it: the tables give them by position, and dpc accepts a row that is
     too short.  Only the data check (tools/cc_datacheck.py) shows it.
+222. **An operand's restrictions are a one-byte set.**  Byte +1 of an
+    operand is tested, set and cleared by single bits in memory
+    (`bclr #3,(1,A0)', cc.a88k 0x22A660) and by masks of several (`andi.w
+    #12'), and it is added to and intersected with the live range's word
+    set of the same elements (gap 64): rrp$opnd_set_t, the low eight of
+    rrp$t.  Same-size uses give the same code either way, so only the
+    types changed, at some 270 places.
+223. **A packed field may lie across two words.**  `and.l #$FFFF00;
+    lsr.l #8' of the longword at +42 (cc.m68k 0x0AD10E and some twenty
+    more) reads a statement's number from a packed record of a byte, a
+    word and a byte, and `andi.l #~$FFFF00,(42,A0)' clears it (0x05BF86):
+    il_$stmt_no_t.  The number is unsigned: `cmp.w' against it, and
+    `clr.l D3; move.w D1,D3' where it indexes (0x0AD12C).
+224. **Where the images push the low word of a longword sum, the source
+    has a longword variable for it** (gap 63): the size of an
+    instruction worked out before mrh_$alloc (cc.a88k 0x243C82, 0x25C282,
+    0x285FC0), and psect_rec_dump's padding (cc.m68k 0x07C038).

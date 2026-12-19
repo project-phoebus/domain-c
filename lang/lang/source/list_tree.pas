@@ -411,6 +411,10 @@ type
       11: (xl: array [1..94] of integer32);         { +4 }
       12: (xl2_pad: integer;                        { +4 }
            xl2: array [1..93] of integer32);        { +6 }
+      25: (x4_40: array [1..9] of integer32;        { +4 }
+           st40: il_$stmt_no_t);                    { +40 }
+      26: (x4_42: array [2..20] of integer;         { +4 }
+           st42: il_$stmt_no_t);                    { +42 }
       13: (xw: array [2..189] of integer);          { +4 }
       14: (xc: array [4..379] of char);             { +4 }
       15: (xb: array [4..379] of -128..127);        { +4 }
@@ -2189,10 +2193,10 @@ var
 begin
   fresh_ln(n);
   printed := false;
-  if (t^.kind <> reg_list_ob) and then (rshft(t^.xl2[10] & 16#FFFF00, 8) <> 0) then
-    w126 := rshft(t^.xl2[10] & 16#FFFF00, 8);
+  if (t^.kind <> reg_list_ob) and then (t^.st42.stmt <> 0) then
+    w126 := t^.st42.stmt;
   if (il_180 <> nil) and then (il_180^.kind <> entry_blk) and then (il_11c <> nil) and then
-      (t^.st_vars <> nil) and then (rshft(t^.xl2[10] & 16#FFFF00, 8) <> 0) then begin
+      (t^.st_vars <> nil) and then (t^.st42.stmt <> 0) then begin
     print_string('STMT_INDEX ', 11);
     print_integer(w126, 5, true);
     print_char(' ');
@@ -2236,7 +2240,7 @@ begin
   if t^.st_flags.compiler_generated_stmt then print_string('compiler_generated_stmt ', 24);
   if t^.st_flags.inliner_generated_stmt then print_string('inliner_generated_stmt ', 23);
   if t^.st_flags.pascal_for_loop then print_string('pascal_for_loop ', 16);
-  if rshft(t^.xl[10] & 16#FFFF00, 8) <> 0 then
+  if t^.st40.stmt <> 0 then
     fresh_ln(n);
   print_tree_ref(t, true);
   print_string(': ', 2);
@@ -2247,11 +2251,11 @@ begin
     print_string('ln=', 3);
     print_integer(t^.st_ln, 5, false);
   end;
-  if rshft(t^.xl2[10] & 16#FFFF00, 8) <> 0 then begin
+  if t^.st42.stmt <> 0 then begin
     print_char(sep);
     sep := ',';
     print_string('stmt=', 5);
-    print_integer(rshft(t^.xl2[10] & 16#FFFF00, 8), 5, false);
+    print_integer(t^.st42.stmt, 5, false);
   end;
   if ord(t^.st_lvl) <> 0 then begin
     print_char(sep);

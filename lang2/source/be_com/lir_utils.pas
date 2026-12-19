@@ -141,21 +141,21 @@ begin
     end;
   end;
   instr^.opnds[1].h.kind := kind;
-  opnd_bytes_ptr_t(addr(instr^.opnds[1]))^.rrp := 16;
+  instr^.opnds[1].h.rrp := [rrp$read];
   instr^.opnds[1].h.num := 1;
   instr^.opnds[2].h.kind := kind2;
-  opnd_bytes_ptr_t(addr(instr^.opnds[2]))^.rrp := 8;
+  instr^.opnds[2].h.rrp := [rrp$write];
   instr^.opnds[2].h.num := 2;
   if kind in [operand$fp_reg_pair, operand$fp_reg_pair_physical,
               operand$fp_reg_pair_like] then begin
     instr^.opnds[3].h.kind := kind;
-    opnd_bytes_ptr_t(addr(instr^.opnds[3]))^.rrp := 18;
+    instr^.opnds[3].h.rrp := [rrp$fp_reg_odd_only, rrp$read];
     instr^.opnds[3].h.num := 3;
     instr^.opnds[4].h.kind := kind2;
-    opnd_bytes_ptr_t(addr(instr^.opnds[4]))^.rrp := 10;
+    instr^.opnds[4].h.rrp := [rrp$fp_reg_odd_only, rrp$write];
     instr^.opnds[4].h.num := 4;
-    opnd_bytes_ptr_t(addr(instr^.opnds[1]))^.rrp := 17;
-    opnd_bytes_ptr_t(addr(instr^.opnds[2]))^.rrp := 9;
+    instr^.opnds[1].h.rrp := [rrp$fp_reg_even_only, rrp$read];
+    instr^.opnds[2].h.rrp := [rrp$fp_reg_even_only, rrp$write];
   end;
   lir_utils_$create_preference_move := instr;
 end;
@@ -399,7 +399,7 @@ begin
           opnd_bytes_ptr_t(addr(pm^.opnds[2]))^.rrp
           ! (opnd_bytes_ptr_t(def)^.rrp & 3)
       else
-        opnd_bytes_ptr_t(op)^.rrp := opnd_bytes_ptr_t(op)^.rrp & 16#FC;
+        op^.h.rrp := op^.h.rrp - [rrp$fp_reg_even_only, rrp$fp_reg_odd_only];
       pm^.opnds[2].lts := new_lts;
       pm^.opnds[2].link := op;
       new_lts^.refs := addr(pm^.opnds[2]);
@@ -471,13 +471,13 @@ begin
       d^.lts := op^.lts;
       d^.link := op^.link;
       d^.lts^.refs := d;
-      opnd_bytes_ptr_t(d)^.rrp := (opnd_bytes_ptr_t(d)^.rrp & 123) ! 8;
+      d^.h.rrp := d^.h.rrp - [rrp$modify, rrp$spare_1] + [rrp$write];
       d^.h.num := k + 1;
       d^.h.b2_3_0 := 0;
       s := addr(mi^.opnds[k]);
       s^.h := rd^.h;
       s^.h.kind := op^.h.kind;
-      opnd_bytes_ptr_t(s)^.rrp := (opnd_bytes_ptr_t(s)^.rrp & 3) ! 16;
+      s^.h.rrp := s^.h.rrp - [rrp$modify, rrp$write, rrp$intend_to_modify, rrp$unconsumed, rrp$spare_1] + [rrp$read];
       s^.h.count := 0;
       s^.h.num := k;
       s^.lts := new_lts;
@@ -513,13 +513,13 @@ begin
         d^.lts := mdef^.lts;
         d^.link := mdef^.link;
         d^.lts^.refs := d;
-        opnd_bytes_ptr_t(d)^.rrp := (opnd_bytes_ptr_t(d)^.rrp & 123) ! 8;
+        d^.h.rrp := d^.h.rrp - [rrp$modify, rrp$spare_1] + [rrp$write];
         d^.h.num := 5 - k;
         d^.h.b2_3_0 := 0;
         s := addr(mi^.opnds[4 - k]);
         s^.h := mop^.h;
         s^.h.kind := mdef^.h.kind;
-        opnd_bytes_ptr_t(s)^.rrp := (opnd_bytes_ptr_t(s)^.rrp & 3) ! 16;
+        s^.h.rrp := s^.h.rrp - [rrp$modify, rrp$write, rrp$intend_to_modify, rrp$unconsumed, rrp$spare_1] + [rrp$read];
         s^.h.count := 0;
         s^.h.num := 4 - k;
         s^.lts := other_lts;
@@ -546,7 +546,7 @@ begin
       op^.link := addr(pm^.opnds[1]);
       new_lts^.refs := op;
       op^.lts := new_lts;
-      opnd_bytes_ptr_t(op)^.rrp := opnd_bytes_ptr_t(op)^.rrp & 16#FC;
+      op^.h.rrp := op^.h.rrp - [rrp$fp_reg_even_only, rrp$fp_reg_odd_only];
     end;
   end;
 end;
@@ -718,7 +718,7 @@ var
 begin
   op := addr(instr^.opnds[k]);
   opnd_bytes_ptr_t(op)^.num := 0;
-  opnd_bytes_ptr_t(op)^.rrp := 0;
+  op^.h.rrp := [];
   opnd_bytes_ptr_t(op)^.b2 := 0;
   opnd_bytes_ptr_t(op)^.b3 := 0;
   op^.link := nil;
@@ -1303,7 +1303,7 @@ begin
           l := op^.lts;
           if (op^.h.kind = operand$inscrutable_memory)
              and then (l^.lr = addr(lir_3ba8)) then begin
-            if (opnd_bytes_ptr_t(op)^.rrp & 12) <> 0 then
+            if op^.h.rrp * [rrp$modify, rrp$write] <> [] then
               xlts := l
             else begin
               op^.lts := xlts;
@@ -1317,7 +1317,7 @@ begin
             xlts^.rrp := rrp$set_t(integer(xlts^.rrp) ! opnd_bytes_ptr_t(op)^.rrp);
           end;
           if (op^.h.kind = operand$ip_reg) and then (op^.lts^.lr = db_lr) then begin
-            if (opnd_bytes_ptr_t(op)^.rrp & 12) <> 0 then
+            if op^.h.rrp * [rrp$modify, rrp$write] <> [] then
               db_lts := l
             else begin
               op^.lts := db_lts;
@@ -1345,7 +1345,7 @@ begin
         for j := 1 to instr^.h.nopnds do begin
           op := addr(instr^.opnds[j]);
           kind := op^.h.kind;
-          if (opnd_bytes_ptr_t(op)^.rrp & 12) = 0 then
+          if op^.h.rrp * [rrp$modify, rrp$write] = [] then
             next;
           if not (kind in [operand$ip_reg..operand$fp_reg_pair_physical]) then
             next;

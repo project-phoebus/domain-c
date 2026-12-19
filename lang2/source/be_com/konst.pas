@@ -1061,7 +1061,7 @@ begin
         ko_lts_ptr_t(i^.opnds[n].lts));
   end;
   for k := 1 to i^.h.nopnds do
-    if (opnd_bytes_ptr_t(addr(i^.opnds[k]))^.rrp & 12) <> 0 then
+    if i^.opnds[k].h.rrp * [rrp$modify, rrp$write] <> [] then
       if not ((k <= 31) and then (k in done)) then
         apply_output_value(ko_bottom, ko_lts_ptr_t(i^.opnds[k].lts));
 end;
@@ -1082,7 +1082,7 @@ begin
   op := lts^.refs;
   if op = nil then
     return;
-  if (opnd_bytes_ptr_t(op)^.rrp & 12) <> 0 then
+  if op^.h.rrp * [rrp$modify, rrp$write] <> [] then
     op := op^.link;
   if op = nil then
     return;

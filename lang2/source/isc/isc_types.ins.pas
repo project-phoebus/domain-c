@@ -202,6 +202,8 @@ type
       13: (xp: array [1..94] of isc_node_ptr_t);    { +4 }
       14: (xl: array [1..94] of integer32);         { +4 }
       15: (xw: array [2..189] of integer);          { +4 }
+      16: (x4_42: array [2..20] of integer;         { +4 }
+           st42: il_$stmt_no_t);                    { +42 }
   end;
 
   { A variable's strength-reduction information (a VAR_NAME's +52, a

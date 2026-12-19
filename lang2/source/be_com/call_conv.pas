@@ -199,7 +199,7 @@ begin
       rlen := runbackend_18[t^.xn[5].n1];
       if t^.xn[5].n1 <> 7 then
         size := class_size[rlen] & 16#FFFF
-      else if ord(t^.xc[10]) >= 128 then
+      else if t^.xb[5].b15 then
         size := 0
       else
         size := t^.xw[4];
@@ -879,7 +879,7 @@ begin
     if props^.w24 > 127 then
       props^.w24 := props^.w24 - 256;
     props^.w14 := ord(node^.xc[46]);
-    if ord(node^.xc[48]) < 128 then begin
+    if not node^.xb[24].b15 then begin
       props^.needs_db := false;
       props^.no_memory_read := true;
       props^.no_arg_block_read := true;
@@ -1109,7 +1109,7 @@ begin
         d^.sym := nil;
       if (opr^.kind = param_name)
          and then (opr^.xb[13].b6
-              or else (ord(opr^.xc[27]) >= 128)) then begin
+              or else opr^.xb[13].b7) then begin
         { A parameter declared in a register. }
         d^.f22.reg := ord(opr^.xc[43]);
         case opr^.xw[20] of
@@ -1158,7 +1158,7 @@ begin
           if ((node^.kind = gen_tree_node) or else (node^.kind = tree_node))
              and ((node^.tr_op = func_call_top) or else
                   (node^.tr_op = call_top)) then
-            if ord(opr^.xc[46]) >= 128 then begin
+            if opr^.xb[23].b15 then begin
               a := node^.xp[10 + d^.num];
               if a^.kind = integer_ob then begin
                 if (d^.f16.rlen <> rlen_word) and then (d^.f16.rlen <> rlen_byte) then begin
