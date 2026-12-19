@@ -1014,7 +1014,7 @@ begin
         end;
       end
       else if (cell^.opnds[k].h.kind = operand$ip_reg_like) and
-              (cell^.opnds[k].h.num = 30) then begin
+              (cell^.opnds[k].h.reg = 30) then begin
         if 16 in cargs_$options.flags_286 then
           add_char('.');
         add_2_chars('P', 'C');
@@ -1461,7 +1461,7 @@ begin
           lst_$add_register_name(cell, 3);
           lst_$prasm_add_condition_codes(cell);
           if (cell^.opnds[3].h.num = cell^.opnds[2].h.num) and
-             (ord(text[10]) <> 24) and (prasm_len <= 2) then begin
+             (text[10] <> chr(24)) and (prasm_len <= 2) then begin
             tab_to_column(45 - prasm_len);
             add_string(text[11], prasm_len);
             add_2_chars('=', ' ');
@@ -1471,7 +1471,7 @@ begin
         end;
         tab_to_column(45);
         add_2_chars('=', ' ');
-        if ord(text[10]) = 24 then
+        if text[10] = chr(24) then
           add_string('C + ', 4);
         lst_$add_register_name(cell, 2);
         add_char(' ');
@@ -1541,10 +1541,10 @@ begin
       12, 21: begin
         lst_$prasm_lhs(cell, 2);
         add_string(text[11], prasm_len);
-        if ord(text[10]) = 12 then
+        if text[10] = chr(12) then
           add_char('(');
         lst_$add_register_name(cell, 1);
-        if ord(text[10]) = 12 then
+        if text[10] = chr(12) then
           add_char(')');
         end;
       13: begin

@@ -981,7 +981,7 @@ begin
           op^.h.num := post_memory;
         if op^.h.kind in [operand$ip_reg..operand$fp_reg_pair_like,
                           operand$case_jump_base] then
-          if not ((op^.h.num = 31) or (op^.h.num = 30)) then
+          if not ((op^.h.reg = 31) or (op^.h.reg = 30)) then
             if op^.h.read or op^.h.intend_to_modify then begin
               if bit_vector_test(bb^.transparent, op^.h.num) then
                 bit_vector_set(bb^.live_gen, op^.h.num);

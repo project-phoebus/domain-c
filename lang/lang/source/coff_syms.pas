@@ -472,9 +472,9 @@ begin
       if a^.kind <> addr_con then
         a := a^.xp[29]
       else begin
-        if ord(a^.xc[20]) = 2 then
+        if a^.xc[20] = chr(2) then
           count_global_sym(a^.xp[2])
-        else if (ord(a^.xc[20]) = 4)
+        else if (a^.xc[20] = chr(4))
             and (a^.xp[2]^.kind = fortran_symbol) then begin
           v := a^.xp[2];
           if ((ord(v^.xc[44]) & 16#F0) div 16 = 1) and (v^.xp[10] <> nil) then
@@ -482,7 +482,7 @@ begin
           else
             count_global_sym(v);
         end
-        else if (ord(a^.xc[20]) = 4) and
+        else if (a^.xc[20] = chr(4)) and
                 (a^.xp[2]^.blk_atts.bat = extern_bat) then
           count_global_sym(a^.xp[2]);
         a := a^.xp[1];

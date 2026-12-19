@@ -4599,7 +4599,7 @@ begin
               p^.xp[3] := m^.xp[10];
       end;
     addr_con:
-      if ord(p^.xc[20]) = 4 then begin
+      if p^.xc[20] = chr(4) then begin
         m := p^.xp[2];
         if m^.kind = fortran_symbol then
           if rshft(ord(m^.xc[44]) & 16#F0, 4) = 1 then

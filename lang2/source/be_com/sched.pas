@@ -251,7 +251,7 @@ type
   sc_lr_t = record
     rrp: rrp$set_t;                     { +0 }
     f2: packed record                   { +2 }
-      physical_register_number: 0..255;
+      physical_register_number: [byte] 0..255;
       physical_register: boolean;       { +3 .7 }
       physical_register_is_no_modify: boolean;  { .6 }
       physical_register_user_declared: boolean; { .5 }

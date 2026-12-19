@@ -179,7 +179,7 @@ type
           ac_sym: rw_ptr_t;             { +8 }
           ac_x12: array [3..4] of integer32;        { +12 }
           ac_f20: packed record         { +20 }
-            b20: 0..255;
+            b20: [byte] 0..255;
             b21: 0..255;
             end);
       8: (cs_x4: array [1..4] of integer32;         { +4 }
@@ -867,10 +867,11 @@ begin
     else begin
       an^.size := conv^.args[j].size;
       an^.rlen := conv^.args[j].f16.rlen;
-      x := conv^.args[j].f16.rlen;
-      if (x = 6) or (x = 7) or (x = 12) or (x = 8) then
+      if (conv^.args[j].f16.rlen = 6) or (conv^.args[j].f16.rlen = 7)
+         or (conv^.args[j].f16.rlen = 12)
+         or (conv^.args[j].f16.rlen = 8) then
         an^.aop := 11
-      else if x = 11 then
+      else if conv^.args[j].f16.rlen = 11 then
         an^.aop := 6
       else
         an^.aop := 0;

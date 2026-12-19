@@ -266,7 +266,6 @@ var
   result: boolean;
   instr: instr_ptr_t;
   br: instr_ptr_t;
-  cls: instr_class_t;
   lts: lts_ptr_t;
   cmp: instr_ptr_t;
   src1: opnd_ptr_t;
@@ -292,16 +291,15 @@ begin
   instr := bb^.first;
   br := nil;
   while instr <> nil do begin
-    cls := ord(instruction_attributes[instr^.opc].class);
-    if cls = class$label then
+    with instruction_attributes[instr^.opc] do if class = class$label then
       instr^.h.b2_6 := true
-    else if cls = class$branch then begin
+    else if class = class$branch then begin
       if br <> nil then
         goto 99;
       br := instr;
       instr^.h.b2_6 := true;
     end
-    else if cls = class$jump then
+    else if class = class$jump then
       instr^.h.b2_6 := true
     else
       instr^.h.b2_6 := false;
@@ -354,7 +352,7 @@ begin
   pred := nil;
   e := bb^.preds;
   while e <> nil do begin
-    if ord(e^.source^.f14.kind) <> 1 then begin
+    if e^.source^.f14.kind <> 1 then begin
       if pred <> nil then
         goto 99;
       pred := e^.source;
@@ -563,7 +561,7 @@ begin
     bb := rtn^.bbs;
     while bb <> nil do begin
       nx := bb_ptr_t(bb^.l134);
-      if ord(bb^.f14.kind) <> 1 then begin
+      if bb^.f14.kind <> 1 then begin
         first := bb^.first;
         if (first = bb^.last) and (first <> nil) then
           if instruction_attributes[first^.opc].class = class$jump then

@@ -54,7 +54,7 @@ type
     (4 or 6), 6 the end, 0 padding. }
   gen_exception_rec_ptr_t = ^gen_exception_rec_t;
   gen_exception_rec_t = packed record
-    tag: 0..255;                        { +0 }
+    tag: [byte] 0..255;                 { +0 }
     f7: boolean;                        { +1.7: the cleanup is used }
     f6: boolean;                        { +1.6: there are handlers }
     f5: boolean;                        { +1.5 }

@@ -1741,7 +1741,7 @@ begin
             else
               vfmt_$write(' %M4ZA        %$', tag);
           end
-          else if ord(k^.kind) = 5 then begin
+          else if k^.kind = chr(5) then begin
             vfmt_$write(' %M4ZA  TOP   %$', tag);
             k := nil;
           end

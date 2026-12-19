@@ -1493,7 +1493,7 @@ var
     t := p^.xp[2];
     if (t^.kind = label_node) or (t^.kind = case_node_range_check)
         or (t^.kind = case_node_no_range_check) or
-       (ord(p^.xc[20]) = 12) then
+       (p^.xc[20] = chr(12)) then
       sym := p^.xp[6]^.xw[32]
     else if (ord(p^.xc[20]) = 8) or (ord(p^.xc[20]) = 11) then
       sym := 0
@@ -4233,7 +4233,7 @@ begin
       if ecb_cursor^.kind <> addr_con then
         ecb_cursor := ecb_cursor^.xp[29]
       else begin
-        if (ord(ecb_cursor^.xc[20]) = 2) or (ord(ecb_cursor^.xc[20]) = 4) then
+        if (ecb_cursor^.xc[20] = chr(2)) or (ecb_cursor^.xc[20] = chr(4)) then
           ecb_cursor^.xw[11] := create_global_reference(ecb_cursor^.xp[2]);
         ecb_cursor := ecb_cursor^.xp[1];
       end;

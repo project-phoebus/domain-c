@@ -280,7 +280,7 @@ type
   oli_ivadj_ptr_t = ^oli_ivadj_t;
   oli_ivadj_t = record
     h: packed record                    { +0 }
-      kind: 0..255;
+      kind: [byte] 0..255;
       b1: 0..255;
       end;
     w2: integer;                        { +2 }
@@ -324,7 +324,7 @@ type
   oli_red_ptr_t = ^oli_red_t;
   oli_red_t = record
     h: packed record                    { +0 }
-      kind: 0..255;
+      kind: [byte] 0..255;
       b1: 0..255;
       end;
     cls: integer;                       { +2 }
@@ -1121,7 +1121,6 @@ var
   e, e2: fg_edge_ptr_t;
   i: instr_ptr_t;
   n, k: integer32;
-  cls: instr_class_t;
 begin
   size_and_shape_ok := false;
   if bb^.f.irreducible then
@@ -1145,11 +1144,12 @@ begin
   i := bb^.first;
   n := 0;
   while i <> nil do begin
-    cls := ord(instruction_attributes[i^.opc].class);
-    if cls = class$call then
-      goto 99;
-    if not (cls in [4..7, 18, 19, 26]) then
-      n := n + 1;
+    with instruction_attributes[i^.opc] do begin
+      if class = class$call then
+        goto 99;
+      if not (class in [4..7, 18, 19, 26]) then
+        n := n + 1;
+    end;
     for k := 1 to i^.h.nopnds do
       if i^.opnds[k].h.kind in [operand$ip_reg_physical..
           operand$fp_reg_pair_physical] then
@@ -1888,7 +1888,6 @@ label
   99;
 var
   r: integer;
-  ca, cb: integer;
   va: boolean;
   base_a, disp_a, base_b, disp_b: opnd_ptr_t;
   inc_a, inc_b, init_a, init_b: iv_expr_ptr_t;
@@ -1899,14 +1898,15 @@ begin
     goto 99;
   end;
   r := mmt_utils_$addr_compare(a, b, report, disp);
-  ca := instruction_attributes[a^.opc].class;
-  cb := instruction_attributes[b^.opc].class;
-  if (ca <> class$store) and (cb <> class$store) then
+  if (instruction_attributes[a^.opc].class <> class$store) and
+     (instruction_attributes[b^.opc].class <> class$store) then
     goto 99;
   if oli_mem_dep = 2 then
     goto 99;
-  if not ((ca in [class$load, class$store]) and
-      (cb in [class$load, class$store])) then
+  if not ((instruction_attributes[a^.opc].class in
+           [class$load, class$store]) and
+          (instruction_attributes[b^.opc].class in
+           [class$load, class$store])) then
     goto 99;
   va := mem_ref_via_non_const_induction_variable(a, base_a, disp_a);
   if not (mem_ref_via_non_const_induction_variable(b, base_b, disp_b)

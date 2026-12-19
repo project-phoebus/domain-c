@@ -369,21 +369,21 @@ begin
         if instr^.h.sets_cc then begin
           case opc of
             75:                         { move }
-              if instr^.opnds[2].h.num = 31 then
+              if instr^.opnds[2].h.reg = 31 then
                 opc := 73;              { tst }
             88:                         { extend7 }
-              if instr^.opnds[2].h.num = 31 then
+              if instr^.opnds[2].h.reg = 31 then
                 opc := 71;              { tstb }
             89:                         { extend15 }
-              if instr^.opnds[2].h.num = 31 then
+              if instr^.opnds[2].h.reg = 31 then
                 opc := 72;              { tstw }
             81:                         { sub }
               if (instr^.opnds[1].h.kind = operand$ip_reg)
-                 and (instr^.opnds[3].h.num = 31) then
+                 and (instr^.opnds[3].h.reg = 31) then
                 opc := 74;              { cmp }
             79:                         { add }
               if (instr^.opnds[1].h.kind = operand$immediate)
-                 and (instr^.opnds[3].h.num = 31) then begin
+                 and (instr^.opnds[3].h.reg = 31) then begin
                 opc := 74;
                 instr^.opnds[1].value := -instr^.opnds[1].value;
               end;

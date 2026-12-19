@@ -1497,12 +1497,13 @@ an_kind_t(...), '>')', PAS_$WRITE with the run time's name table).
     1425 first given here took in 1088 outside any named routine.)
     The declaration decides (domain-pascal): a field of a [byte] type is
     compared in place, one of a word's type that a packed record makes a
-    byte (0..255 without [byte]) is widened; the layout is the same.
-    So the image tells which to write: the instruction class (+7) is in
-    place 153 times and widened 10, an operand's num (beside it in
-    0x27C284) and the bytes at +33 and +3 are widened.  In domain-pascal
-    it is domain-pascal-j1uy; dpc fe5e254 with --compiler-revision=8.89
-    compares both in place, the next build by the declaration.
+    byte (0..255 without [byte]) is widened; the layout is the same.  So
+    the image tells which to write.  An operand's first byte is both: as
+    its number (num, against 1..3) it is widened, as a register's (reg,
+    against 30 and 31) compared in place, hence two names in opnd_hdr_t.
+    `ord(f) = 3' widens f: the source compares the field, or a char with
+    chr(3).  In domain-pascal it is domain-pascal-j1uy, fixed in dpc
+    e2b9b3d (not stable yet) under --compiler-revision=8.89.
 
 54. **Adjacent booleans of a packed record cleared one by one.**
     Consecutive assignments of false (and of 0 to the byte beside them)

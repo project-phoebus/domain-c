@@ -1193,7 +1193,7 @@ begin
     tbl^.h.opc := ord(opc$tableb);
     l^.opc := ord(opc$loadbu);
     if (kind = operand$ip_reg)
-       or ((kind = operand$ip_reg_like) and (l^.opnds[1].h.num = 31)) then begin
+       or ((kind = operand$ip_reg_like) and (l^.opnds[1].h.reg = 31)) then begin
       l^.opnds[1].h.count := 0;
       old.all := instruction_assembly[ord(opc$loadl)].w0;
       old.scale := 2;
@@ -1215,7 +1215,7 @@ begin
     tbl^.h.opc := ord(opc$tablew);
     l^.opc := ord(opc$loadwu);
     if (kind = operand$ip_reg)
-       or ((kind = operand$ip_reg_like) and (l^.opnds[1].h.num = 31)) then begin
+       or ((kind = operand$ip_reg_like) and (l^.opnds[1].h.reg = 31)) then begin
       l^.opnds[1].h.count := 1;
       old.all := instruction_assembly[ord(opc$loadl)].w0;
       old.scale := 2;
@@ -1510,7 +1510,7 @@ begin
   else if (i^.opc = ord(opc$loadl)) and (i^.opnds[1].h.kind = operand$immediate)
           and (i^.opnds[1].link <> nil) then begin
     sym := univ_ptr(i^.opnds[1].link);
-    if (sym^.kind = addr_con) and (ord(sym^.b20) = 12) then begin
+    if (sym^.kind = addr_con) and (sym^.b20 = chr(12)) then begin
       lit := sym_$reformat_literal(sym^.l8);
       size := asm_$size_of_indirect_literal(lit);
       discard(add_literal_to_literal_pool(lit, size, addr(pool2), unique));

@@ -234,7 +234,7 @@ type
     amse: 0..7;                         { +1 .6..4 }
     b1_3_0: 0..15;
     w2: 0..65535;                       { +2 }
-    b4: 0..255;                         { +4 (asm: compared with 10) }
+    b4: [byte] 0..255;                  { +4 (asm: compared with 10) }
     num1: 0..255;                       { +5: 1 in every entry }
     b6_7_1: 0..127;                     { +6 }
     b6_0: boolean;
@@ -271,24 +271,29 @@ type
     displacement's +4 (link) points to its node (a constant or symbol);
     a flow graph edge operand's +8 is the edge. }
   opnd_hdr_t = packed record
-    num: 0..255;                        { +0 }
-    spare_1: boolean;                   { +1 .7 (rrp$'s elements 7..0) }
-    unconsumed: boolean;
-    intend_to_modify: boolean;
-    read: boolean;                      { .4 }
-    write: boolean;
-    modify: boolean;
-    fp_reg_odd_only: boolean;
-    fp_reg_even_only: boolean;
-    b2_7, b2_6: boolean;                { +2 }
-    count: 0..3;                        { .5..4 }
-    b2_3_0: 0..15;
-    bytes: 0..7;                        { +3 .7..5: the size of what it
+    case integer of
+      2: (reg: [byte] 0..255);          { +0: num when it is a register's
+                                          number: the image compares
+                                          it in place with 30 and 31,
+                                          but widens num against 1..3 }
+      1: (num: 0..255;                  { +0 }
+      spare_1: boolean;                 { +1 .7 (rrp$'s elements 7..0) }
+      unconsumed: boolean;
+      intend_to_modify: boolean;
+      read: boolean;                    { .4 }
+      write: boolean;
+      modify: boolean;
+      fp_reg_odd_only: boolean;
+      fp_reg_even_only: boolean;
+      b2_7, b2_6: boolean;              { +2 }
+      count: 0..3;                      { .5..4 }
+      b2_3_0: 0..15;
+      bytes: 0..7;                      { +3 .7..5: the size of what it
                                           addresses in bytes (sanity's
                                           ".bytes", asm's literal size;
                                           batch A (PA3): were b3_7,
                                           b3_6, b3_5) }
-    kind: operand$t;                    { .4..0 }
+      kind: operand$t);                 { .4..0 }
   end;
   opnd_t = record
     h: opnd_hdr_t;                      { +0 }
@@ -389,7 +394,7 @@ type
   { batch A (PA4): named as dmp_$basic_block_header prints them (PB3's
     reading; were b16, b17_7 .. b19_0 by position). }
   bb_flags_t = packed record
-    depth: 0..255;                      { +16: the loop depth (was b16) }
+    depth: [byte] 0..255;               { +16: the loop depth (was b16) }
     entry: boolean;                     { +17 .7 }
     atomic: boolean;                    { .6 }
     b17_5: boolean;                     { .5 (xtp) }
@@ -1040,7 +1045,7 @@ type
     insert/extract width before an operand whose b2 has them, when the
     opcode's b14_7_1 is odd), b3 (operand 1's is the class, +7). }
   instr_attr_opnd_t = packed record
-    form: 0..255;                       { +4k }
+    form: [byte] 0..255;                { +4k }
     num: 0..255;                        { +4k+1 }
     b2: 0..255;                         { +4k+2 }
     b3: 0..255;                         { +4k+3 }
@@ -1062,7 +1067,7 @@ type
   cell_head_ptr_t = ^cell_head_t;
   cell_head_t = packed record
     flags: 0..255;                      { +0 }
-    opc: 0..255;                        { +1 }
+    opc: [byte] 0..255;                 { +1 }
     b2: 0..255;                         { +2: bits 3..0 lst's cycle
                                           column, bit 6 the next cell
                                           continues this one }

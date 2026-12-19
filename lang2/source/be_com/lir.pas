@@ -3563,7 +3563,7 @@ begin
     sol := call_or_svc_argument_register(ord(call^.xc[11]), ord(call^.xc[10]),
                                          false, n, regs^);
     lir_$build_operand(addr(instr^.opnds[n.l]), sol, lir_4190);
-    if ord(call^.xc[10]) = 3 then begin
+    if call^.xc[10] = chr(3) then begin
       sol := call_or_svc_argument_register(ord(call^.xc[11]) + 2,
                                            ord(call^.xc[10]), false, n, regs^);
       lir_$build_operand(addr(instr^.opnds[n.l]), sol, lir_4190);
