@@ -7,6 +7,8 @@
 # A unit file is a .pas that is not an insert (*.ins.pas, *.pvt.pas) under
 # the tree's source roots.  A unit missing from a binary is skipped for it.
 # dpc errors fail the check; best-effort warnings do not.
+# dpc compiles as Pascal Rev 8.89 does (--compiler-revision), which built
+# both binaries.
 #
 # Then the data check (tools/cc_datacheck.py --objects, on the objects
 # just compiled): each unit's initialized data (its module data block and
@@ -73,7 +75,7 @@ for f in "$@"; do
     # every unit was built by Pascal Rev 8.89: its PAS_$WRITE format
     # words' size field for chars and char arrays (dpc's default is
     # SR10.2's 0; docs/rev889-patterns.md 170)
-    out=$(cd "$inc" && python3 "$here/tools/coff_compare.py" --keep "$keep" --binary "$here/$bin" --unit "${f%.pas}" "$src" -- --rev889-format-words -I "$here" $config 2>&1)
+    out=$(cd "$inc" && python3 "$here/tools/coff_compare.py" --keep "$keep" --binary "$here/$bin" --unit "${f%.pas}" "$src" -- --rev889-format-words --compiler-revision=8.89 -I "$here" $config 2>&1)
     rc=$?
     case "$out" in
       *"no single unit"*) continue ;;

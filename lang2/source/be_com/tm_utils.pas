@@ -98,7 +98,7 @@ var
   ok: boolean;
 begin
   tm_utils_$can_encode_as_immediate_operand := false;
-  if instruction_attributes[opc].f11.nresults < k then
+  if instruction_attributes[opc].nresults < k then
     return;
   form := instr_attr_view_ptr_t(addr(instruction_attributes[opc]))^.opnds[k].form;
   case form of
@@ -166,7 +166,7 @@ begin
       tm_utils_$can_encode_as_immediate_operand(value, opc, k);
     return;
   end;
-  a := instruction_attributes[opc].f0.amse;
+  a := instruction_attributes[opc].amse;
   if (a in [3, 6]) and (instr^.h.lsq <> 0) then
     a := 1;
   if m = 1 then
@@ -203,7 +203,7 @@ var
 begin
   tm_utils_$can_convert_to_ip_reg_operand := false;
   form := of$t(integer(instr_attr_view_ptr_t(addr(instruction_attributes[opc]))^.opnds[k].form));
-  if instruction_attributes[opc].f11.nresults < k then
+  if instruction_attributes[opc].nresults < k then
     return;
   case count of
     0:
@@ -267,7 +267,7 @@ begin
   if by = 0 then
     return;
   tm_utils_$can_increase_scale_by := false;
-  if instruction_attributes[instr^.opc].f11.nresults < k then
+  if instruction_attributes[instr^.opc].nresults < k then
     return;
   if (by < 0) or (by > 3) then
     return;
@@ -299,7 +299,7 @@ var
   a: 0..7;
 begin
   tm_utils_$can_postmodify_base_register_by := false;
-  a := instruction_attributes[opc].f0.amse;
+  a := instruction_attributes[opc].amse;
   if not (a in [1, 3, 4, 5, 6]) then
     return;
   if instruction_attributes[opc].class in [class$load, class$mfpr] then
@@ -331,7 +331,7 @@ var
   a: 0..7;
 begin
   tm_utils_$can_premodify_base_register_by := false;
-  a := instruction_attributes[opc].f0.amse;
+  a := instruction_attributes[opc].amse;
   if not (a in [1, 2, 3, 4, 5, 6]) then
     return;
   if instruction_attributes[opc].class in [class$load, class$mfpr] then
@@ -363,15 +363,15 @@ function tm_utils_$interaction_distance_backward(
     instr: instr_ptr_t): integer32;
 begin
   tm_utils_$interaction_distance_backward := 0;
-  if instruction_attributes[instr^.opc].f0.interaction = 15 then
+  if instruction_attributes[instr^.opc].interaction = 15 then
     tm_utils_$interaction_distance_backward := 1
-  else if instruction_attributes[instr^.opc].f0.interaction in [5, 13] then
+  else if instruction_attributes[instr^.opc].interaction in [5, 13] then
     tm_utils_$interaction_distance_backward := 3
-  else if instruction_attributes[instr^.opc].f0.interaction in [11, 12] then
+  else if instruction_attributes[instr^.opc].interaction in [11, 12] then
     tm_utils_$interaction_distance_backward := 1
-  else if instruction_attributes[instr^.opc].f0.interaction in [1, 15] then
+  else if instruction_attributes[instr^.opc].interaction in [1, 15] then
     tm_utils_$interaction_distance_backward := 1
-  else if instruction_attributes[instr^.opc].f0.interaction in [4, 5, 7, 8] then
+  else if instruction_attributes[instr^.opc].interaction in [4, 5, 7, 8] then
     if instr^.h.modify <> 0 then
       tm_utils_$interaction_distance_backward := 1;
 end;
@@ -385,9 +385,9 @@ function tm_utils_$interaction_distance_forward(
     instr: instr_ptr_t): integer32;
 begin
   tm_utils_$interaction_distance_forward := 0;
-  if instruction_attributes[instr^.opc].f0.interaction in [7, 13, 14] then
+  if instruction_attributes[instr^.opc].interaction in [7, 13, 14] then
     tm_utils_$interaction_distance_forward := 1
-  else if instruction_attributes[instr^.opc].f0.interaction in [2, 3] then
+  else if instruction_attributes[instr^.opc].interaction in [2, 3] then
     tm_utils_$interaction_distance_forward := 3;
 end;
 
@@ -420,8 +420,8 @@ var
   d: integer32;
 begin
   d := 0;
-  ca := instruction_attributes[a^.opc].f0.interaction;
-  cb := instruction_attributes[b^.opc].f0.interaction;
+  ca := instruction_attributes[a^.opc].interaction;
+  cb := instruction_attributes[b^.opc].interaction;
   if ca in [7, 13, 14] then begin
     if cb = 15 then
       d := 1

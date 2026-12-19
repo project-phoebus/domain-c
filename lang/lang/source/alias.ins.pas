@@ -33,6 +33,11 @@ const
   alias_argument_block = 16;
 
 type
+  { A descriptor's class, 0..16.  The original tests one in a set with
+    no range check, so its type lies within a longword set's members;
+    the name and the upper bound are ours. }
+  alias_$class_t = 0..31;
+
   { An alias descriptor: 20 bytes (the callers' frame temporaries;
     alias.pas copies them as five longwords).  The class and flags
     share a word (build_alias_desc clears five flags with one `andi.w
@@ -51,7 +56,7 @@ type
     size: integer32;                    { +12 }
     levels: integer;                    { +16: indirections (negative:
                                           an address) }
-    class: 0..255;                      { +18: alias_ constants }
+    class: [byte] alias_$class_t;       { +18: alias_ constants }
     inexact: boolean;                   { +19.7: the displacement or
                                           extent is not known }
     valid: boolean;                     { +19.6: build_alias_desc

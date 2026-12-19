@@ -1472,11 +1472,9 @@ an_kind_t(...), '>')', PAS_$WRITE with the run time's name table).
     - its type lies within 0..31: `clr.w D0; move.b (18,A2),D0; btst
       D0,D1' (cc.a88k 0x2534E6 and on, the set 16#FFFE) has no range
       check.
-    alias_$desc_t keeps class: 0..255, whose tests dpc checks.
-    instr_attr_t (backend.ins.pas) has the same kind of field, class at
-    +7; there the bits are packed records of their own (f0, f6, f11,
-    f14) to get round this, with no evidence that the original did so:
-    make it one packed record again when this is fixed.  Reproducer:
+    The instruction class in instr_attr_t (backend.ins.pas, +7) is such
+    a field too.  Fixed in dpc fe5e254 (stable f966c1d, 2026-12-18);
+    both records are written so.  Reproducer:
 
        module g52;
        type
@@ -1497,13 +1495,14 @@ an_kind_t(...), '>')', PAS_$WRITE with the run time's name table).
     routines the originals compare in place and widen: cc.a88k (from
     0x1D0000) 270 and 66, cc.m68k (0x060000..0x137FFF) 58 and 3.  (The
     1425 first given here took in 1088 outside any named routine.)
-    The field seems to decide: the instruction class (+7) is in place
-    153 times and widened 10; fields declared 0..255 here are widened
-    (an operand's num, 0x27C284, beside the class in place in one
-    routine; +33 and +3 each time, 4 and 4).  So a subrange within
-    0..127 may be compared in place and one up to 255 widened; not
-    shown.  domain-pascal has it as domain-pascal-j1uy; dpc fe5e254 with
-    --compiler-revision=8.89 compares both in place.
+    The declaration decides (domain-pascal): a field of a [byte] type is
+    compared in place, one of a word's type that a packed record makes a
+    byte (0..255 without [byte]) is widened; the layout is the same.
+    So the image tells which to write: the instruction class (+7) is in
+    place 153 times and widened 10, an operand's num (beside it in
+    0x27C284) and the bytes at +33 and +3 are widened.  In domain-pascal
+    it is domain-pascal-j1uy; dpc fe5e254 with --compiler-revision=8.89
+    compares both in place, the next build by the declaration.
 
 54. **Adjacent booleans of a packed record cleared one by one.**
     Consecutive assignments of false (and of 0 to the byte beside them)
@@ -1528,20 +1527,18 @@ an_kind_t(...), '>')', PAS_$WRITE with the run time's name table).
     dpc's form (dpc 7926d9c).  Compiles, and the code is right; it
     differs.  Reproducer: `if s^.op in [a27..a30]' with op of an
     enumeration a0..a37, against the same with op: 0..37 and [27..30].
+    Fixed in dpc fe5e254 (stable f966c1d, 2026-12-18).
 
-56. **An opcode tested for a range: a subtraction and one compare.**  An
-    open question: the source form is not known.  Where final.pas tests
-    a cell's op (+48, up to 505) with `in [lo..hi]', the image has no
-    set: `clr.l D0; move.w (48,A2),D0; subi.l #9,D0; cmpi.l #2,D0;
-    bhi.s' (final_$is_int_load, cc.m68k 0x109236: [9..11]).  34 such
-    compares in 0x0F0000..0x137FFF, of 16 ranges, 102..104 (6),
-    113..115 (5), 9..11 and 107..109 (3 each) the most frequent.  Where
-    several ranges are tested (reversecond, up to 0x10B8FA) the opcode is
-    loaded once and each range has its own `move.l D0,D1; subi.l; cmpi.l;
-    bls'.  dpc (7926d9c) gives `btst' in a longword or in a table after
-    the code for `in', and two compares for `(op >= lo) and (op <= hi)',
-    whether op is an integer, 0..511 or an enumeration of 506 members.
-    The zero extension says that op is not signed; codegen_$cell_t has
-    an integer.  A type of more than 256 members cannot be a set's base,
-    which may be why no set is built, but that is not shown.  Compiles;
-    the code differs.
+56. **Not a gap: an opcode tested for a range is `in_range'.**  Where
+    final.pas tested a cell's op (+48, up to 505) with `in [lo..hi]',
+    the image has no set: `clr.l D0; move.w (48,A2),D0; subi.l #9,D0;
+    cmpi.l #2,D0; bhi.s' (final_$is_int_load, cc.m68k 0x109236).  That is
+    `in_range(t(c^.op))' with t = 9..11 (ref p. 4-104; found by
+    domain-pascal), and for a range from 0 `cmpi.w #2; bhi'.  The
+    image's ranges are those of our sources, routine by routine, in 16
+    routines of final and in outbin's genfpinst, which now use it
+    (reversecond 0.143 to 0.537).  Where the image branches after each
+    range (`bls' to the common target, the last `bhi') the source has
+    `or else' or `and then'.  Still different: the image loads an opcode
+    tested for several ranges once (reversecond, 0x10B89A), dpc for
+    each; domain-pascal has that as domain-pascal-yyh0.

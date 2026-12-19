@@ -1732,7 +1732,7 @@ begin
     while i <> nil do begin
       i^.bb := bb;
       attr := addr(instruction_attributes[i^.opc]);
-      for k := 1 to instruction_attributes[i^.opc].f11.nresults do begin
+      for k := 1 to instruction_attributes[i^.opc].nresults do begin
         op := addr(i^.opnds[k]);
         if (op^.h.kind in [operand$ip_reg..operand$fp_reg_pair_physical])
            and op^.h.intend_to_modify
@@ -1745,7 +1745,7 @@ begin
           end;
           op^.lts^.rrp := op^.lts^.rrp - [rrp$intend_to_modify];
           op^.h.intend_to_modify := false;
-          nr := instruction_attributes[i^.opc].f11.nresults;
+          nr := instruction_attributes[i^.opc].nresults;
           dst := addr(i^.opnds[nr]);
           if not dst^.h.modify then
             bug_check('UTILS_$STRIP_EXTRANEOUS_MODIFIES -- destination is not a modify access%$');

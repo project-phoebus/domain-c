@@ -182,7 +182,7 @@ begin
     end;
   end;
   with instruction_attributes[opc] do
-    if (f11.nresults >= k) and (k >= 1) and (k <= 4) then begin
+    if (nresults >= k) and (k >= 1) and (k <= 4) then begin
       case k of
         1: if b4 = 16 then n := 5;
         2: if form2 = 16 then n := 5;

@@ -3477,7 +3477,7 @@ begin
       if sc_fp_slot <> nil then begin
         if sc_fp_add <> nil then
           goto 20;
-        if not odd(instruction_attributes[sc_fp_slot^.opc].f6.b6_7_1) then
+        if not odd(instruction_attributes[sc_fp_slot^.opc].b6_7_1) then
           goto 20;
       end;
       if (instruction_attributes[sc_ready.cur^.opc].class in

@@ -648,11 +648,11 @@ end;
 function fu_of(
     opc: integer): integer; options(val_param); internal;
 begin
-  if instruction_attributes[opc].f0.interaction in [1, 4..16] then
+  if instruction_attributes[opc].interaction in [1, 4..16] then
     fu_of := 0
-  else if instruction_attributes[opc].f0.interaction in [2, 11, 13] then
+  else if instruction_attributes[opc].interaction in [2, 11, 13] then
     fu_of := 2
-  else if instruction_attributes[opc].f0.interaction in [3, 11, 13] then
+  else if instruction_attributes[opc].interaction in [3, 11, 13] then
     fu_of := 1
   else
     fu_of := 3;
@@ -2675,13 +2675,13 @@ var
   t: lts_ptr_t;
 begin
   two := false;
-  if instruction_attributes[i^.opc].f0.interaction in [1, 4..16] then
+  if instruction_attributes[i^.opc].interaction in [1, 4..16] then
     oli_sched[slot, 0] := i;
-  if instruction_attributes[i^.opc].f0.interaction in [2, 11, 13] then begin
+  if instruction_attributes[i^.opc].interaction in [2, 11, 13] then begin
     oli_sched[slot, 2] := i;
     two := true;
   end;
-  if instruction_attributes[i^.opc].f0.interaction in [3, 11, 13] then begin
+  if instruction_attributes[i^.opc].interaction in [3, 11, 13] then begin
     oli_sched[slot, 1] := i;
     two := true;
   end;
@@ -3530,8 +3530,8 @@ begin
   i^.opc := 202;                        { mmt_seq }
   integer32_ptr_t(i)^ := 16#4000;
   i^.h.nopnds := n;
-  i^.h.preference := instruction_attributes[202].f6.b6_0;
-  i^.h.may_generate_an_exception := instruction_attributes[202].f11.b11_7;
+  i^.h.preference := instruction_attributes[202].b6_0;
+  i^.h.may_generate_an_exception := instruction_attributes[202].b11_7;
   i^.h.b0_1 := oli_bb^.first^.h.b0_1;
   i^.l32 := oli_bb^.first^.l32;
   i^.bb := oli_prolog_bb;
@@ -3595,8 +3595,8 @@ begin
     i^.num := -32768;
     integer32_ptr_t(i)^ := 16#4000;
     i^.h.nopnds := n;
-    i^.h.preference := instruction_attributes[202].f6.b6_0;
-    i^.h.may_generate_an_exception := instruction_attributes[202].f11.b11_7;
+    i^.h.preference := instruction_attributes[202].b6_0;
+    i^.h.may_generate_an_exception := instruction_attributes[202].b11_7;
     i^.h.b0_1 := oli_bb^.last^.h.b0_1;
     i^.l32 := oli_bb^.last^.l32;
     i^.bb := oli_tails^[k - 1];

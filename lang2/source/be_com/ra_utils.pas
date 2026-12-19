@@ -548,7 +548,7 @@ begin
   instr^.opnds[b].h.kind := operand$ip_reg_like;
   instr^.opnds[b].value := asm_658;
   opnd_bytes_ptr_t(addr(instr^.opnds[b]))^.rrp := 16;
-  if instruction_attributes[instr^.opc].f14.b14_0 then
+  if instruction_attributes[instr^.opc].b14_0 then
     d := instr^.h.nopnds - 1
   else
     d := instr^.h.nopnds;
@@ -1372,7 +1372,7 @@ begin
   if mdef <> nil then
     if (instruction_attributes[i^.opc].w18 & 7) <> 3 then
       goto 99;
-  if instruction_attributes[i^.opc].f6.b6_0 then
+  if instruction_attributes[i^.opc].b6_0 then
     if i^.opnds[1].h.kind in ru_regs then
       if ru_lts_ptr_t(def)^.next_def = nil then
         if not i^.h.sets_cc then
@@ -1418,7 +1418,7 @@ begin
           otherwise
             o := ord(opc$loadd);
         end;
-        if instruction_attributes[i^.opc].f11.nresults >= n then begin
+        if instruction_attributes[i^.opc].nresults >= n then begin
           ao := addr(instruction_attributes[o]);
           if av^.opnds[n].delay > ao^.opnds[3].delay then
             goto 99;
@@ -2379,7 +2379,7 @@ begin
   d := d - gap;
   if d < 0 then
     d := 0;
-  if instruction_attributes[def_i^.opc].f6.b6_0 or (pass = 2) then
+  if instruction_attributes[def_i^.opc].b6_0 or (pass = 2) then
     d := 0;
   while pos^.h.grouped or
         (pos^.h.atomic_update and (pos^.next <> nil) and pos^.next^.h.atomic_update) do
@@ -2706,7 +2706,7 @@ begin
             if complex and (op^.h.intend_to_modify or (op^.link <> nil)) then
               goto 10;
             { Reads that need no new live range or a narrower load. }
-            if instruction_attributes[i^.opc].f6.b6_0 then begin
+            if instruction_attributes[i^.opc].b6_0 then begin
               if i^.opnds[1].h.count <> 0 then
                 goto 10;
               if i^.h.fp_ccs then
@@ -2921,7 +2921,7 @@ begin
             i^.h.b2_6 := false;
             goto 60;
           end;
-          if instruction_attributes[i^.opc].f6.b6_0 then begin
+          if instruction_attributes[i^.opc].b6_0 then begin
             if i^.opnds[1].h.kind in ru_movable then begin
               d7 := i^.opnds[1].lts;
               if not complex or (i^.opnds[2].link = nil) then begin

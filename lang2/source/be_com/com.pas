@@ -2721,7 +2721,7 @@ var
   m: opnd_ptr_t;
   w: integer32;
 begin
-  if instruction_attributes[ld^.opc].f14.b14_0
+  if instruction_attributes[ld^.opc].b14_0
       and (ld^.h.sets_cc or ld^.h.fp_ccs) then begin
     if ld^.h.sets_cc then
       op := ord(opc$tst)

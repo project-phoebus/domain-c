@@ -455,7 +455,7 @@ var
   a: instr_attr_t;
 begin
   a := instruction_attributes[instr^.opc];
-  instr_is_pmove := a.f6.b6_0 or (a.class = class$pmove);
+  instr_is_pmove := a.b6_0 or (a.class = class$pmove);
 end;
 
 { interesting_variable - whether lr holds a variable the debugger is
@@ -804,7 +804,7 @@ begin
           spilled := true;
         end;
       pm := instr_is_pmove(instr);
-      for k := 1 to instruction_attributes[instr^.opc].f11.nresults do
+      for k := 1 to instruction_attributes[instr^.opc].nresults do
         with instr^.opnds[k] do
           if h.kind in [operand$ip_reg..operand$fp_reg_pair_physical] then
             if h.read then begin
@@ -1078,7 +1078,7 @@ begin
     kind := 2;
   i := instr;
   while i <> nil do begin
-    n := instruction_attributes[i^.opc].f11.nresults;
+    n := instruction_attributes[i^.opc].nresults;
     for k := 1 to n do
       if i^.opnds[k].h.kind in [operand$ip_reg..operand$fp_reg_pair_physical] then
         if i^.opnds[k].h.read or i^.opnds[k].h.intend_to_modify then
@@ -1234,7 +1234,7 @@ begin
         end;
 
       pm := instr_is_pmove(instr);
-      for k := 1 to instruction_attributes[instr^.opc].f11.nresults do begin
+      for k := 1 to instruction_attributes[instr^.opc].nresults do begin
         with instr^.opnds[k] do
           if h.kind in [operand$ip_reg..operand$fp_reg_pair_physical] then begin
             lr := ptr;

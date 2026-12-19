@@ -1022,10 +1022,10 @@ begin
       case op^.h.kind of
         operand$ip_reg, operand$fp_reg, operand$fp_reg_pair:
           if ra_$process_operand_on_this_pass(op, [ra_class]) then begin
-            if (k < attr^.f11.nresults) and op^.h.intend_to_modify and
+            if (k < attr^.nresults) and op^.h.intend_to_modify and
                (ra_attr_view_ptr_t(attr)^.opnds[k].kind2 = 0) then begin
               op^.h.intend_to_modify := false;
-              res := addr(i^.opnds[attr^.f11.nresults]);
+              res := addr(i^.opnds[attr^.nresults]);
               if not res^.h.modify then
                 bug_check('RA_$INITIALIZE_BASIC_BLOCK -- destination is not a modify access%$');
               res^.h.modify := false;
@@ -1042,7 +1042,7 @@ begin
               reload.r := lr^.x44.r;
               cost := lr^.cost;
               free := false;
-              if attr^.f6.b6_0 and
+              if attr^.b6_0 and
                  (i^.opnds[1].h.kind = i^.opnds[2].h.kind) and
                  (i^.opnds[1].h.count = 0) then
                 free := not (i^.h.sets_cc or i^.h.fp_ccs);
@@ -3478,7 +3478,7 @@ begin
         if lr^.defs^.next_def = nil then begin
           op := lr^.defs^.refs;
           i := instr_ptr_t(integer32(op) - 32 - 12 * op^.h.num);
-          if instruction_attributes[i^.opc].f6.b6_0 and
+          if instruction_attributes[i^.opc].b6_0 and
              (i^.opnds[1].h.count = 0) then begin
             p := ra_lts_ptr_t(i^.opnds[1].lts)^.lr;
             if p^.f2.physical_register and p^.f2.physical_register_is_no_modify then
@@ -4857,7 +4857,7 @@ begin
         rtn^.written_fp[0] := rtn^.written_fp[0] ! integer32(clob^.fp_hi);
         rtn^.written_fp[1] := rtn^.written_fp[1] ! integer32(clob^.fp_lo);
       end;
-      if attr^.f6.b6_0 and
+      if attr^.b6_0 and
          (i^.opnds[1].h.kind in [operand$ip_reg ..
               operand$fp_reg_pair_physical]) and
          (i^.opnds[1].h.count = 0) and not i^.h.sets_cc and

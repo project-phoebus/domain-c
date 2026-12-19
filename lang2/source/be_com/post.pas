@@ -900,7 +900,7 @@ begin
       if not instr^.h.b2_6 then
         bug_check('POST_$INITIALIZE -- deleted instruction found%$');
       instr^.prev := prev;
-      if instruction_attributes[instr^.opc].f6.b6_0 then
+      if instruction_attributes[instr^.opc].b6_0 then
         if instr^.opnds[1].h.kind in [operand$ip_reg..
                                       operand$fp_reg_pair_physical] then
           if instr^.opnds[1].h.count = 0 then
@@ -2900,7 +2900,7 @@ begin
     jump := mrh_$alloc(post_heap, 56);
     jump^.opc := ord(opc$jump);
     hdr.l := 16#40C0;
-    hdr.h.nopnds := instruction_attributes[ord(opc$jump)].f11.nopnds;
+    hdr.h.nopnds := instruction_attributes[ord(opc$jump)].nopnds;
     jump^.h := hdr.h;
     jump^.opnds[1].h.kind := operand$flow_graph_edge;
     jump^.opnds[1].ptr := lir_$add_flow_graph_edge(target, nb);
@@ -3648,7 +3648,7 @@ begin
               emergency_nop(bb, i, i^.opnds[2].h.num, false);
             end;
       loaded := saved;
-      n := instruction_attributes[i^.opc].f11.nresults;
+      n := instruction_attributes[i^.opc].nresults;
       for k := 1 to n do
         if i^.opnds[k].h.kind in [operand$ip_reg, operand$ip_reg_physical,
                                   operand$ip_reg_like,

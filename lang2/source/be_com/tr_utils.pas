@@ -1212,7 +1212,7 @@ procedure tr_utils_$attempt_copy_elimination(
     instr: instr_ptr_t);
 begin
   tr_rtn := rtn;
-  if instruction_attributes[instr^.opc].f6.b6_0 and not instr^.h.sets_cc
+  if instruction_attributes[instr^.opc].b6_0 and not instr^.h.sets_cc
      and not instr^.h.fp_ccs
      and (instr^.opnds[1].h.kind
           in [operand$ip_reg..operand$fp_reg_pair_physical])
@@ -3773,7 +3773,7 @@ begin
   repeat
     i := utils_ins_$operands_instruction(lts^.refs);
     if ((opnd_bytes_ptr_t(lts^.refs)^.rrp & 12) = 0)
-       or not instruction_attributes[i^.opc].f14.b14_0 then begin
+       or not instruction_attributes[i^.opc].b14_0 then begin
       find_suitable_driving_lts_for_tst := last;
       return;
     end;
@@ -4006,7 +4006,7 @@ begin
     form := instruction_attributes[i^.opc].w18;
     if (op = ord(opc$tstb)) or (op = ord(opc$tst)) or (op = ord(opc$tstw))
     then begin
-      if instruction_attributes[i^.opc].f14.b14_0 and ((form & 16#80) = 0) then begin
+      if instruction_attributes[i^.opc].b14_0 and ((form & 16#80) = 0) then begin
         if op = ord(opc$tst) then begin
           if (form & 7) = 2 then
             ok := true
@@ -4034,7 +4034,7 @@ begin
     end
     else begin
       ok := false;
-      if (instruction_attributes[i^.opc].f14.b14_0 and ((form & 16#80) = 0))
+      if (instruction_attributes[i^.opc].b14_0 and ((form & 16#80) = 0))
          or (i^.opc = ord(opc$copys)) or (i^.opc = ord(opc$copyd)) then begin
         if l^.refs^.h.kind = operand$fp_reg_pair then begin
           if op = ord(opc$tstd) then
