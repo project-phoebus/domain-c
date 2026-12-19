@@ -47,13 +47,17 @@ procedure emit_div_sub(
     in a: codegen_$uads_t;
     in b: codegen_$uads_t); options(val_param); extern;
 
+type
+  { An operand's size, read unsigned. }
+  fpa_size_t = 0..65535;
+
 { PUSH_FPA_OPR - node n's value of size size given to the FPA as
   operand k (x: cg_assign passes 16).  fpa 0x0B9472: 8 a pointer, 12,
   14, 16 words. }
 procedure push_fpa_opr(
     n: il_$node_ptr_t;
     k: integer;
-    size: integer;
+    size: fpa_size_t;
     x: integer); options(val_param); extern;
 
 { EMIT_NEG - the FPA's negation of size size of operand b into a

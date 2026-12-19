@@ -45,6 +45,9 @@ module gen_exception;
 %include 'lang/common/source/diag.ins.pas';
 
 type
+  { A record's size, read unsigned. }
+  alloc_size_t = 0..65535;
+
   { A record of the table (2 to 12 bytes; the first byte its tag):
     1 an outermost frame (start, len, size: 8 bytes), 7 the same with a
     long start (10), 2 a nested frame (start, len, size, the parent's
@@ -105,7 +108,7 @@ end;
 
 function allocate(
     var offset: integer32;
-    size: integer): gen_exception_rec_ptr_t; options(val_param); internal;
+    size: alloc_size_t): gen_exception_rec_ptr_t; options(val_param); internal;
 var
   p: gen_exception_rec_ptr_t;
 begin

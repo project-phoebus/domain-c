@@ -83,6 +83,9 @@ module gen_unwind;
 %include 'us/us/ins/objmod.ins.pas';
 
 type
+  { A record's size, read unsigned. }
+  alloc_size_t = 0..65535;
+
   { The prelude's (il.ins.pas, globals_from_backend.ins.pas), which
     unix_objmod.ins.pas names: gen_unwind passes only the section's
     record and nil. }
@@ -507,7 +510,7 @@ var
 
   function allocate(
       var offset: integer32;
-      size: integer): gen_unwind_rec_ptr_t; options(val_param);
+      size: alloc_size_t): gen_unwind_rec_ptr_t; options(val_param);
   var
     p: gen_unwind_rec_ptr_t;
   begin

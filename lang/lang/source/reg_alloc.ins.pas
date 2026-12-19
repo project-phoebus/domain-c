@@ -179,13 +179,13 @@ procedure add_range(
 { ADD_CSE_RANGES - the live ranges of the cse parents made at
   statement s.  0x0C7688 (reg_alloc: a word). }
 procedure add_cse_ranges(
-    s: integer); options(val_param); extern;
+    s: reg_num_t); options(val_param); extern;
 
 { ADD_CON_RANGE - a live range for the constant (or strength
   reduction temporary) t a loop uses, from statement s.  0x0C8628
   (reg_alloc: s a word, t a pointer). }
 procedure add_con_range(
-    s: integer;
+    s: reg_num_t;
     t: il_$node_ptr_t); options(val_param); extern;
 
 { RANGES_INTERSECT - whether a's and b's bit vectors share a point.

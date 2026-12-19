@@ -1691,9 +1691,9 @@ end;
 
 function compare_bytes_case(
     in a: univ pds_$chars_t;
-    alen: integer;
+    alen: name_len_t;
     in b: univ pds_$chars_t;
-    blen: integer;
+    blen: name_len_t;
     fold: boolean): integer; options(val_param); internal;
 var
   i: integer;

@@ -245,7 +245,7 @@ end;
   yielded.body[i]; then prefix.length := old_length. }
 
 procedure diag_$drop_and_yield_prefix(
-    old_length: integer;
+    old_length: diag_$length_t;
     out yielded: univ diag_$vstring_t);
 var
   n: integer32;

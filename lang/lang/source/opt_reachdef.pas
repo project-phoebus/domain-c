@@ -241,7 +241,7 @@ end;
 
 function assert_def_dominates_use(
     v: integer;
-    b: integer): boolean; options(val_param); internal;
+    b: g_opt_num_t): boolean; options(val_param); internal;
 begin
   if v = 0 then
     assert_def_dominates_use := false
@@ -262,7 +262,7 @@ end;
 
 function assert_uninitialized_value_can_reach(
     v: integer;
-    b: integer): boolean; options(val_param); internal;
+    b: g_opt_num_t): boolean; options(val_param); internal;
 label
   done;
 var

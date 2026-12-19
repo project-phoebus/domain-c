@@ -33,6 +33,9 @@ const
   iv_shift = 12;                        { a multiply by a power of 2 }
 
 type
+  { An operand's position, read unsigned. }
+  iv_pos_t = 0..65535;
+
   { An expression (24 bytes from iv's expression heap): kind (+8); a
     constant's value, a segment, an operand copied whole, or the
     children (+12, +16); canonical (+6) once canonicalized (the leaves
@@ -246,7 +249,7 @@ function iv_utils_$elaborate_expression(
     e: iv_expr_ptr_t;
     rclass: integer;
     opc: integer;
-    pos: integer): iv_expr_ptr_t; options(val_param); extern;
+    pos: iv_pos_t): iv_expr_ptr_t; options(val_param); extern;
 
 { IV_UTILS_$CREATE_OPERAND_FROM_EXPRESSION - operand o made the value of
   e in register file rclass, the instructions after at in code_bb.

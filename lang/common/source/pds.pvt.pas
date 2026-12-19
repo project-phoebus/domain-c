@@ -72,6 +72,9 @@ const
   max_dst_rec_size = 163808;
 
 type
+  { A name's length as compare_bytes_case takes it, read unsigned. }
+  name_len_t = 0..65535;
+
   flags_t = set of 0..15;
 
   name_p_t = ^name_t;

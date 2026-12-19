@@ -15,6 +15,9 @@
 }
 
 type
+  { A prefix's length, read unsigned. }
+  diag_$length_t = 0..65535;
+
   { A control string or an argument, as VFMT_ takes them (VFMT_'s string
     type is array [1..200] of char). }
   diag_$string_t = array [1..200] of char;
@@ -72,7 +75,7 @@ procedure diag_$drop_prefix(
 { DIAG_$DROP_AND_YIELD_PREFIX - cut the prefix back to old_length and
   give what is cut.  0x0686F8. }
 procedure diag_$drop_and_yield_prefix(
-    old_length: integer;
+    old_length: diag_$length_t;
     out yielded: univ diag_$vstring_t); options(val_param); extern;
 
 { DIAG_$INDENT - append n blanks to the prefix (to at most 200

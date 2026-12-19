@@ -66,6 +66,9 @@ module delay;
 %include 'lang2/source/lt_utils/source/bug_check.ins.pas';
 
 type
+  { An argument's number, read unsigned. }
+  dl_arg_num_t = 0..65535;
+
   { A node as this unit reads it. }
   dl_ptr_t = ^dl_node_t;
   dl_node_t = record
@@ -705,7 +708,7 @@ end;
 
 function paramrlen(
     n: il_$node_ptr_t;
-    i: integer;
+    i: dl_arg_num_t;
     var sg: boolean): integer; options(val_param); internal;
 var
   f: dl_ptr_t;                          { A1 }
@@ -954,7 +957,7 @@ end;
 
 function delay(
     var t: il_$node_ptr_t;
-    want: integer;
+    want: delay_$rlen_t;
     maxw: integer;
     doit: boolean): integer; options(val_param); internal; forward;
 
@@ -975,7 +978,7 @@ procedure shrink_divide_operand(
     n: il_$node_ptr_t;
     var o: il_$node_ptr_t;
     var w: integer;
-    size: integer;
+    size: delay_$rlen_t;
     doit: boolean); options(val_param); internal;
 var
   leaf: il_$node_ptr_t;                 { -12 }

@@ -322,7 +322,7 @@ end;
 
 function opt_str_$opmod_of_operand(
     t: il_$node_ptr_t;
-    size: integer;
+    size: g_opt_size_t;
     sgn: boolean): integer32;
 var
   te: g_opt_vtype_t;
@@ -2479,7 +2479,7 @@ end;
   search leaves k past the predecessors when none is in the loop. }
 
 procedure findvalues(
-    r: integer;
+    r: g_opt_num_t;
     v: integer;
     h: g_opt_block_ptr_t;
     temp: il_$node_ptr_t;
@@ -2530,7 +2530,7 @@ var
     0x0E9062, 0x94 bytes: nested, the parent's frame not used. }
 
   function noincfound(
-      k: integer;
+      k: g_opt_num_t;
       temp: il_$node_ptr_t): boolean; options(val_param);
   var
     p: g_opt_stmt_ptr_t;
@@ -2816,7 +2816,7 @@ end;
 
 procedure opt_str_$make_name(
     out s: prtsub_$line_t;
-    n: integer); options(val_param); internal;
+    n: g_opt_num_t); options(val_param); internal;
 begin
   s.length := 0;
   prtcatc(s, '<');
@@ -3561,7 +3561,7 @@ end;
   the first again (the image's). }
 
 procedure reduce(
-    h: integer); options(val_param); internal;
+    h: g_opt_num_t); options(val_param); internal;
 label
   50, 60, 90;
 var

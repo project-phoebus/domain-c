@@ -27,6 +27,9 @@ type
     (`clr.l; move.w'), compared unsigned. }
   g_opt_num_t = 0..65535;
 
+  { An operand's size, read unsigned. }
+  g_opt_size_t = 0..65535;
+
   { il_120^: the IL's nodes by number (kfold's kf_nodes_t). }
   g_opt_nodes_t = array [1..16383] of il_$node_ptr_t;
   g_opt_nodes_ptr_t = ^g_opt_nodes_t;
@@ -750,7 +753,7 @@ procedure make_motioned_ud_chain(
   `cmpi.l'). }
 function opt_str_$opmod_of_operand(
     t: il_$node_ptr_t;
-    size: integer;
+    size: g_opt_size_t;
     sgn: boolean): integer32; options(val_param); extern;
 
 { OPT_STR_$PRODUCT_OF - the tree a op b (3 a product, 27 a left shift)
