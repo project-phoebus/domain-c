@@ -156,6 +156,13 @@ function dbl_to_real(
     line: integer): real; options(val_param); extern;
 
 type
+  { Opcode ranges tested with in_range (`subi.l #304,D0; cmpi.l #5,D0;
+    bhi').  The names are ours. }
+  ops_224_229_t = 224..229;
+  ops_298_303_t = 298..303;
+  ops_304_309_t = 304..309;
+  ops_322_327_t = 322..327;
+
   { The current block's line table (cg_top's +0x130, set from a block's
     +120): a basic block and its first line, 8 bytes apart, the first at the
     pointer's target; its count is IL's +0x124. }
@@ -2049,11 +2056,11 @@ begin
       else
         w := w + fpreg(c^.ads2.f2);
       if not (2 in cargs_$options.cpu) then
-        if (c^.op >= 304) and (c^.op <= 309) then
+        if in_range(ops_304_309_t(c^.op)) then
           w := w + 8
-        else if (c^.op >= 322) and (c^.op <= 327) then
+        else if in_range(ops_322_327_t(c^.op)) then
           w := w + 1
-        else if (c^.op >= 224) and (c^.op <= 229) then
+        else if in_range(ops_224_229_t(c^.op)) then
           w := w - 1;
     end;
     tern_reg_reg_instyp, m68881_reg_reg_instyp: begin
@@ -2069,16 +2076,16 @@ begin
       else
         w := w + fpreg(c^.ads2.f2);
       if not (2 in cargs_$options.cpu) then
-        if (c^.op >= 304) and (c^.op <= 309) then
+        if in_range(ops_304_309_t(c^.op)) then
           w := w + 8
-        else if (c^.op >= 322) and (c^.op <= 327) then
+        else if in_range(ops_322_327_t(c^.op)) then
           w := w + 1
-        else if (c^.op >= 224) and (c^.op <= 229) then
+        else if in_range(ops_224_229_t(c^.op)) then
           w := w - 1;
     end;
     m68881_tst_reg_instyp: begin
       w := w + lshft(fpreg(c^.ads2.f2), 3);
-      if (c^.op >= 298) and (c^.op <= 303) then
+      if in_range(ops_298_303_t(c^.op)) then
         if 4 in cargs_$options.cpu then
           w := w + 8;
     end;
