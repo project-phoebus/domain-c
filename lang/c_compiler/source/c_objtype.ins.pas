@@ -718,9 +718,9 @@ type
     Not known from the original: the names; +8, +11..+15. }
   c_desc_t = record
     size: integer32;                    { +0 }
-    rlen: integer;                      { +4 }
-    w6: integer;                        { +6 }
-    w8: integer;                        { +8 }
+    rlen: 0..65535;                     { +4 }
+    w6: 0..65535;                       { +6 }
+    w8: 0..65535;                       { +8 }
     flags: packed record                { +10 }
       b7: boolean;                      { .7: cleared by call_s }
       b6: boolean;                      { .6: call_s copies it from the

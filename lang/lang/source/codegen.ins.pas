@@ -115,7 +115,7 @@ type
     f1: cg_regnum_t;                    { +0 }
     f2: cg_regnum_t;                    { +2 }
     f3: cg_regnum_t;                    { +4 }
-    f4: integer;                        { +6 }
+    f4: 0..65535;                       { +6 }
     f5: integer;                        { +8 }
     f6: 0..65535;                       { +10 }
     x: integer32;                       { +12 }

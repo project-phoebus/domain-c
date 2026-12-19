@@ -78,9 +78,9 @@ type
     condition code (+8), the flags (+10: bit 6 signed). }
   add_node_$desc_t = record
     size: integer32;                    { +0 }
-    rlen: integer;                      { +4 }
-    w6: integer;                        { +6 }
-    w8: integer;                        { +8 }
+    rlen: 0..65535;                     { +4 }
+    w6: 0..65535;                       { +6 }
+    w8: 0..65535;                       { +8 }
     flags: packed record                { +10 }
       b7: boolean;
       signed: boolean;                  { .6 }

@@ -981,7 +981,7 @@ type
     space32: array [32..47] of char;    { +32 }
     literal_32_bits_value: integer32;   { +48 }
     pass_1_size: integer32;             { +52 }
-    bytes: integer;                     { +56 }
+    bytes: 0..65535;                    { +56 }
     space58: array [58..77] of char;    { +58 }
     f78: packed record                  { +78 }
       physical_register_number: [byte] 0..255;  { +78 }
@@ -1143,7 +1143,7 @@ type
       3: (r: real;                      { +8 }
           r12: real);                   { +12 }
       4: (w8: integer;                  { +8 }
-          w10: integer;                 { +10 }
+          w10: 0..65535;                { +10 }
           w12: integer;                 { +12 }
           chars14: array [1..256] of char);    { +14 }
       5: (b8, b9, b10, b11: char;       { +8 }

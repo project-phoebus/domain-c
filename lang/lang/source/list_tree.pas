@@ -119,7 +119,7 @@ type
     it: +6 and +8 are zero-extended. }
   lt_aux_t = record
     size: integer32;                    { +0 }
-    rlen: integer;                      { +4 }
+    rlen: 0..65535;                     { +4 }
     opmod1: 0..65535;                   { +6 }
     opmod2: 0..65535;                   { +8 }
     flags: packed record                { +10 }

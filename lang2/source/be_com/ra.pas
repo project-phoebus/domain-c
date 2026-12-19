@@ -290,7 +290,7 @@ type
       spilled: boolean;                 { .0 }
       end;
     id: 0..65535;                       { +4 }
-    num: integer;                       { +6 }
+    num: 0..65535;                      { +6 }
     f8: packed record                   { +8 }
       kind: 0..255;
       b9: 0..255;                       { +9 }

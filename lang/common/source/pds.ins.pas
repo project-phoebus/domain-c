@@ -30,6 +30,11 @@
 }
 
 type
+  { The number of an argument, a field, an enumeration's element or a
+    file, from 1: a word read unsigned (bls, then clr.l; move.w,
+    0x06A6AA..0x06A6D0). }
+  pds_$index_t = 0..65535;
+
   { The characters of a name, a constant's value, a section's name. }
   pds_$chars_t = array [1..32767] of char;
 
@@ -145,7 +150,7 @@ function pds_$make_arg(
   0x06A66C. }
 procedure pds_$add_arg_to_signature(
     sig_p: univ_ptr;
-    arg_num: integer;
+    arg_num: pds_$index_t;
     arg_p: univ_ptr); options(val_param); extern;
 
 { PDS_$MAKE_ALIAS_REC - 0x06A7D4. }
@@ -172,7 +177,7 @@ function pds_$make_file_table(
   0x06AA7C. }
 procedure pds_$add_file_entry(
     file_table_p: univ_ptr;
-    index: integer;
+    index: pds_$index_t;
     file_entry_p: univ_ptr); options(val_param); extern;
 
 { PDS_$MAKE_LABEL_REC - 0x06ABF4. }
@@ -244,7 +249,7 @@ function pds_$make_implicit_enum_rec(
 { PDS_$ADD_IMPLICIT_ENUM_ELEMENT - element enum_pos's name.  0x06B390. }
 procedure pds_$add_implicit_enum_element(
     enum_rec_p: univ_ptr;
-    enum_pos: integer;
+    enum_pos: pds_$index_t;
     name_p: univ_ptr); options(val_param); extern;
 
 { PDS_$MAKE_EXPLICIT_ENUM_REC - 0x06B510. }
@@ -262,7 +267,7 @@ function pds_$make_explicit_enum_element(
 { PDS_$ADD_EXPLICIT_ENUM_ELEMENT - element enum_pos.  0x06B600. }
 procedure pds_$add_explicit_enum_element(
     enum_rec_p: univ_ptr;
-    enum_pos: integer;
+    enum_pos: pds_$index_t;
     enum_p: univ_ptr); options(val_param); extern;
 
 { PDS_$MAKE_SHORT_RECORD_REC - a record whose fields lie at byte
@@ -284,7 +289,7 @@ function pds_$make_short_field(
   0x06B8CA. }
 procedure pds_$add_short_field(
     rec_p: univ_ptr;
-    field_num: integer;
+    field_num: pds_$index_t;
     short_field_p: univ_ptr); options(val_param); extern;
 
 { PDS_$MAKE_RECORD_REC - 0x06BA4C. }
@@ -308,7 +313,7 @@ function pds_$make_field(
 { PDS_$ADD_FIELD - field field_num of the record.  0x06BC7C. }
 procedure pds_$add_field(
     rec_p: univ_ptr;
-    field_num: integer;
+    field_num: pds_$index_t;
     field_p: univ_ptr); options(val_param); extern;
 
 { PDS_$MAKE_ARRAY_REC - 0x06BE00. }

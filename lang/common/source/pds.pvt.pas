@@ -123,7 +123,7 @@ type
 
   file_table_p_t = ^file_table_t;
   file_table_t = record
-    nfiles: integer;                    { +0 }
+    nfiles: 0..65535;                   { +0 }
     main_index: integer;                { +2 }
     entries: array [1..2047] of file_entry_p_t;     { +4 }
   end;
@@ -295,7 +295,7 @@ type
     header: dst_$rec_p_t;               { +1062 }
     header_offset: integer32;           { +1066 }
     crcs: array [0..255] of crc_node_p_t;           { +1070 }
-    crc_count: integer;                 { +2094 }
+    crc_count: 0..65535;                { +2094 }
     local_files: array [0..255] of lf_node_p_t;     { +2096 }
     local_file_count: integer;          { +3120 }
     first_offset: integer32;            { +3122 }

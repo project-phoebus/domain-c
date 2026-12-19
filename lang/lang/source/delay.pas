@@ -97,7 +97,7 @@ type
           int_value: integer32);        { +8 }
       { A set constant (156). }
       4: (sc_unused: array [1..3] of integer32;  { +4 }
-          set_len: 0..65535;            { +16 }
+          set_len: 0..32767;            { +16 }
           set_words: array [1..2048] of integer);  { +18 }
       { A variable (109): its attributes at +32. }
       5: (va_unused: array [1..7] of integer32;  { +4 }
@@ -327,7 +327,7 @@ var
       sgn: boolean): integer; options(val_param);
   var
     leaf: il_$node_ptr_t;               { -8 }
-    sz: integer;                        { -10 }
+    sz: delay_$rlen_t;                  { -10 }
     sg: boolean;                        { -14 }
   begin
     leaf := n;

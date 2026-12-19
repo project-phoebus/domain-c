@@ -571,7 +571,7 @@ end;
 
 procedure pds_$add_arg_to_signature(
     sig_p: univ_ptr;
-    arg_num: integer;
+    arg_num: pds_$index_t;
     arg_p: univ_ptr);
 var
   r: rec_p_t;
@@ -666,7 +666,7 @@ end;
 
 procedure pds_$add_file_entry(
     file_table_p: univ_ptr;
-    index: integer;
+    index: pds_$index_t;
     file_entry_p: univ_ptr);
 var
   t: file_table_p_t;
@@ -928,7 +928,7 @@ end;
 
 procedure pds_$add_implicit_enum_element(
     enum_rec_p: univ_ptr;
-    enum_pos: integer;
+    enum_pos: pds_$index_t;
     name_p: univ_ptr);
 var
   r: rec_p_t;
@@ -994,7 +994,7 @@ end;
 
 procedure pds_$add_explicit_enum_element(
     enum_rec_p: univ_ptr;
-    enum_pos: integer;
+    enum_pos: pds_$index_t;
     enum_p: univ_ptr);
 var
   r: rec_p_t;
@@ -1072,7 +1072,7 @@ end;
 
 procedure pds_$add_short_field(
     rec_p: univ_ptr;
-    field_num: integer;
+    field_num: pds_$index_t;
     short_field_p: univ_ptr);
 var
   r: rec_p_t;
@@ -1175,7 +1175,7 @@ end;
 
 procedure pds_$add_field(
     rec_p: univ_ptr;
-    field_num: integer;
+    field_num: pds_$index_t;
     field_p: univ_ptr);
 var
   r: rec_p_t;
@@ -3286,7 +3286,8 @@ procedure dump_incl_table(
 var
   size, start: integer32;
   r: dst_$rec_p_t;
-  n, i: integer;
+  n: 0..65535;
+  i: integer;
   node: crc_node_p_t;
 begin
   if cargs_$options.cd then begin

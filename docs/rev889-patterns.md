@@ -1545,6 +1545,8 @@ cc.m68k unless marked.
     in a longword, each side widened its own way (`clr.l D1; ext.l D0;
     move.w,D1; cmp.l D1,D0', 0x0D706C, 0x0C0864).  A `for' guard
     (`subq.w #1; bmi') is no evidence: it follows the index variable.
+    Both divide without a bias: (set length + 1) div 2 is `clr.l; move.w;
+    addq.l #1; lsr.l #1' (is_all_zeroes, cc.a88k 0x210B52).
     Not settled this way, the fields never meeting an integer: an
     enumeration's and a record's counts (pds.pvt.pas, given as 0..32767)
     and a signature's (0..65535).

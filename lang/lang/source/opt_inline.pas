@@ -1837,7 +1837,7 @@ procedure process_parameters(
   var
     s: il_$node_ptr_t;
     d: add_node_$desc_t;
-    w: integer;
+    w: 0..65535;
     done: boolean;
   begin
     e^.caller^.xw[136] := e^.caller^.xw[136] + 1;

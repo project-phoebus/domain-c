@@ -167,7 +167,7 @@ type
   pos_ptr_t = ^pos_t;
   pos_t = record
     l0: integer32;                      { +0 }
-    line: integer;                      { +4 }
+    line: 0..65535;                     { +4 }
   end;
   cell_pos_ptr_t = ^cell_pos_t;
   cell_pos_t = record

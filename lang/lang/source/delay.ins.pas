@@ -28,6 +28,10 @@ function delay_$value_guaranteed_between(
     hi: integer32;
     sgn: boolean): boolean; options(val_param); extern;
 
+type
+  { A register class, read unsigned (`bls', 0x076788). }
+  delay_$rlen_t = 0..65535;
+
 { DELAY_$FIND_SIZE_AND_SIGNED - the tree n (by address) followed down
   its conversions: leaf the tree reached, size its register class (the
   least of size and the conversions' when narrow), sgn its signedness.
@@ -36,7 +40,7 @@ procedure delay_$find_size_and_signed(
     var n: il_$node_ptr_t;
     in narrow: boolean;
     var leaf: il_$node_ptr_t;
-    var size: integer;
+    var size: delay_$rlen_t;
     var sgn: boolean); extern;
 
 { DELAY_$DIVIDE_ATTRIBUTES - how the division or remainder n is done:

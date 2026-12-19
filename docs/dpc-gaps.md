@@ -1566,3 +1566,19 @@ an_kind_t(...), '>')', PAS_$WRITE with the run time's name table).
     sanity_check_countdown, cc.m68k 0x085E70, cc.a88k the same; one
     site, a -32768..32767 at bit 8 of the longword).  Compiles, and the
     code is right; it differs.
+
+59. **A byte field written as two bytes (wrong output).**  `write(r.n:1)'
+    of a field `n: [byte] 0..255' passes the byte's own address with
+    16#0A60, an integer of two bytes: n and the byte after it are printed
+    as one number.  Rev 8.89 widens it, `clr.l D0; move.b (78,A2),D0;
+    move.l D0,(-16,A6); pea (-16,A6)', 16#0A79 (solution_to_string,
+    cc.a88k 0x21A2F4).  In every mode of dpc up to 15a2e7c;
+    domain-pascal-cbm2.  Not rewritten: solution_to_string's numbers are
+    wrong until the fix.  lir_$build_operand goes round it with two
+    integer32 locals (v1, v2), to be dropped then.
+
+60. **An integer literal written.**  `write(0:5)' stores a word in the
+    frame and passes 16#0A60; Rev 8.89 passes the address of a longword
+    in the code with 16#0A79 (9 of 9, each the literal 0 with a width:
+    cc.m68k 0x097268, cc.a88k 0x20B438 and seven more).  The output is
+    the same.  domain-pascal-v0qn.

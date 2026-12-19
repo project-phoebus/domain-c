@@ -104,10 +104,10 @@ type
     link: univ_ptr;                     { +4 }
     data_sect: univ_ptr;                { +8 }
     w12: integer;                       { +12: 3 }
-    w14: integer;                       { +14 }
-    w16: integer;                       { +16: 2 or 21 }
+    w14: 0..65535;                      { +14 }
+    w16: 0..65535;                      { +16: 2 or 21 }
     w18: integer;                       { +18: 21 }
-    w20: integer;                       { +20 }
+    w20: 0..65535;                      { +20 }
     nargs: integer;                     { +22 }
     w24: integer;                       { +24: -1, or the 208 node's }
     nested: boolean;                    { +26 }

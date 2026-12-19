@@ -82,10 +82,10 @@ type
   { A value's descriptor (an IL tree node's +20). }
   kf_desc_t = record
     size: integer32;                    { +0 }
-    rlen: integer;                      { +4: the register class }
-    w6: integer;                        { +6: the source's class, or the
+    rlen: 0..65535;                     { +4: the register class }
+    w6: 0..65535;                       { +6: the source's class, or the
                                           builtin's function }
-    w8: integer;                        { +8: the condition code of a
+    w8: 0..65535;                       { +8: the condition code of a
                                           comparison }
     flags: packed record                { +10 }
       b7: boolean;

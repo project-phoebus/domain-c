@@ -374,7 +374,7 @@ type
   g_opt_var_t = record
     node: il_$node_ptr_t;               { +0: the variable (109, 110) }
     unused_4: integer;                  { +4 }
-    count: integer;                     { +6 }
+    count: 0..65535;                    { +6 }
     ud: g_opt_chain_ptr_t;              { +8 }
     du: g_opt_chain_ptr_t;              { +12 }
     flags: integer;                     { +16 }
