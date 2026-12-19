@@ -646,7 +646,7 @@ end;
   classes tested as sets of 0..31 in registers (`btst Dn,Dn'). }
 
 function fu_of(
-    opc: integer): integer; options(val_param); internal;
+    opc: opc$w_t): integer; options(val_param); internal;
 begin
   if instruction_attributes[opc].interaction in [1, 4..16] then
     fu_of := 0
@@ -665,7 +665,7 @@ end;
 function new_seq_num(
     it: integer32;
     num: integer32;
-    opc: integer): integer32; options(val_param); internal;
+    opc: opc$w_t): integer32; options(val_param); internal;
 var
   fu: integer;
 begin
@@ -749,7 +749,7 @@ end;
   none); numbered 0.  0x2580BA, 0xCA bytes. }
 
 function add_instr_end_of_prolog_inits(
-    opc: integer): instr_ptr_t; options(val_param); internal;
+    opc: opc$w_t): instr_ptr_t; options(val_param); internal;
 var
   i: instr_ptr_t;
 begin
@@ -3251,7 +3251,7 @@ procedure operand_gets_materialized_value(
     o: opnd_ptr_t;
     v: oli_mval_ptr_t;
     rclass: integer;
-    opc: integer;
+    opc: opc$w_t;
     pos: integer32;
     bb: bb_ptr_t); options(val_param); internal;
 var
@@ -3958,7 +3958,7 @@ procedure link_lrs(
     kind: integer); options(val_param); internal;
 var
   p, i: instr_ptr_t;
-  opc: integer;
+  opc: opc$w_t;
   tmp: opnd_t;
 begin
   if after then begin
@@ -4093,7 +4093,7 @@ var
   m: oli_mod_ptr_t;
   r: oli_mval_t;
   tmp: opnd_t;
-  opc: integer;
+  opc: opc$w_t;
   pos: integer32;
   kind, ekind: integer;
   i, t: instr_ptr_t;

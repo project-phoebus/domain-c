@@ -26,7 +26,7 @@ type
     form: instr_attr_opnd_t;            { +0 }
     form2: instr_attr_opnd_t;           { +4 }
     kind: integer;                      { +8 }
-    opc: integer;                       { +10 }
+    opc: opc$w_t;                       { +10 }
     rrp: 0..65535;                      { +12 }
     rrp2: 0..65535;                     { +14 }
   end;

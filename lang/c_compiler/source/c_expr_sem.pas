@@ -1608,7 +1608,7 @@ procedure scl_cmp(
     b: integer;
     op: integer); options(val_param); internal;
 var
-  i: integer;                           { -40 }
+  i: 0..11;                           { -40 }
   both4: boolean;                       { -12 }
   ta: c_type_ptr_t;
   tb: c_type_ptr_t;
@@ -1769,9 +1769,9 @@ var
   conv: integer;                        { -254 }
   x260: integer;                        { -260 }
   tnop: il_$top_t;                      { -278 }
-  ib: integer;                          { -284 }
-  ia: integer;                          { -286 }
-  bas: integer;                         { -288: the result's entry }
+  ib: 0..128;                          { -284 }
+  ia: 0..128;                          { -286 }
+  bas: 0..128;                         { -288: the result's entry }
   isfn: boolean;                        { -296 }
   diff: boolean;                        { -298 }
   res_bool: boolean;                    { -308 }

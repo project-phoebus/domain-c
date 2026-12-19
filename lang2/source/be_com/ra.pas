@@ -581,7 +581,7 @@ var
                                           +76, a FORTRAN symbol's +66) }
   ra_lrs: ra_lr_ptr_t;                  { +0x64C: the live ranges met this
                                           pass (chained at +12) }
-  ra_class: integer;                    { +0x660: 1, 2, 3 }
+  ra_class: 0..3;                      { +0x660: 1, 2, 3 }
   ra_no_clobbers: boolean;              { +0x662 }
   ra_check_db: boolean;                 { +0x664: decide whether the DB
                                           register is needed }
@@ -1895,7 +1895,7 @@ procedure ra_$new_conflict(
     a: ra_lr_ptr_t;
     b: ra_lr_ptr_t); options(val_param); internal;
 var
-  which: integer;
+  which: 0..2;
   c: ra_conf_ptr_t;
 begin
   if not ra_$lrs_already_conflict(a, b, true, which) then begin

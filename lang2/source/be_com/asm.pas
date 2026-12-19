@@ -835,7 +835,7 @@ end;
   #-32; or.b' of 1 into +47, +59, +71; `move.b' into +44, +56, +68). }
 
 function new_instruction(
-    opc: integer;
+    opc: opc$w_t;
     bb: bb_ptr_t;
     r1: integer32;
     r2: integer32;
@@ -1312,9 +1312,11 @@ var
   bb, nb, tb: bb_ptr_t;
   i, prev, scan, pend, entry, n, first: instr_ptr_t;
   pend_bb: bb_ptr_t;
-  scope_base, state, size, t, k, j, v, lim: integer32;
+  scope_base, state, size, t, j, v, lim: integer32;
+  k: integer32;
   cls, scls: instr_class_t;
-  kind, depth, field, form, mask: integer32;
+  kind, depth, field, mask: integer32;
+  form: 0..43;
   flags: integer;
   shadow, next_shadow, dump, unique: boolean;
   lit: lit_ptr_t;
@@ -1322,7 +1324,7 @@ var
   op: opnd_ptr_t;
   lr: lr_ptr_t;
   reg: integer32;
-  opc: integer;
+  opc: opc$w_t;
   word, template: asm_word_t;
   n1, n2, n3: integer32;
   e: lpe_ptr_t;

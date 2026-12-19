@@ -895,7 +895,7 @@ end;
 function exs_$map_to_predefined_exception(
     e: univ_ptr): integer;
 var
-  k: integer;
+  k: 0..7;
 begin
   if (e = nil) or else (exs_node_ptr_t(e)^.kind <> var_name) then
     ass_$precondition_fail(

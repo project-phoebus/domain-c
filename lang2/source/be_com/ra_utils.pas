@@ -458,7 +458,7 @@ end;
 function get_instr_and_build_address_mode(
     lr: lr_ptr_t;
     bb: bb_ptr_t;
-    opc: integer;
+    opc: opc$w_t;
     at_head: boolean;
     tok: lr_ptr_t): instr_ptr_t; options(val_param); internal;
 label
@@ -591,7 +591,7 @@ var
   lr: lr_ptr_t;
   r: instr_ptr_t;
   instr: instr_ptr_t;
-  opc: integer;
+  opc: opc$w_t;
   kind: operand$t;
   st: status_$t;
 begin

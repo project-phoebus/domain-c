@@ -60,7 +60,7 @@ module reg_vars;
 type
   { A bit vector of the availability analysis (a block's): by debugger
     index. }
-  rv_set_t = array [0..16383] of set of 0..31;
+  rv_set_t = array [0..1023] of set of 0..31;
   rv_set_ptr_t = ^rv_set_t;
 
   { The memory and register points' bits, as longwords. }
@@ -151,8 +151,8 @@ var
   b: g_opt_block_ptr_t;
   e: g_opt_edge_ptr_t;
   n: integer32;
-  k: integer32;
-  j: integer32;
+  k: 0..1023;
+  j: 0..1023;
   done: boolean;
   w: set of 0..31;
   vb: rv_vecs_t;
@@ -327,8 +327,8 @@ function find_next(
 var
   j: integer;
   n: integer;
-  i: integer;
-  b: integer;
+  i: 0..1023;
+  b: 0..31;
   x: integer32;
 begin
   find_next := 0;

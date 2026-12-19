@@ -1194,7 +1194,7 @@ var
   len: integer32;
   c: il_$node_ptr_t;
   d: il_$node_ptr_t;
-  k: 0..65535;
+  k: 0..15;
 begin
   c := cg_tree_ptr_t(n)^.opnd[1];
   if c^.kind = alloc_temp then
@@ -1288,7 +1288,7 @@ var
   len: integer32;
   r: cg_regnum_t;
   s: integer;
-  k: integer;
+  k: 0..15;
 begin
   k := cg_tree_ptr_t(n)^.desc.rlen;
   if (k = 11) or else (k = 9) then

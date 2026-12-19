@@ -805,7 +805,7 @@ end;
 
 procedure emit_jsr;
 var
-  k: integer;
+  k: 0..182;
   c: codegen_$uads_t;
   sp: codegen_$uads_t;
 begin

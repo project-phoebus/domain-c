@@ -487,7 +487,7 @@ procedure apply_output_value(
     dd: ko_dd_ptr_t;
     lts: ko_lts_ptr_t); options(val_param); internal;
 var
-  k: integer32;
+  k: 0..5;
 begin
   if lts^.definition_descriptor <> dd then begin
     lts^.definition_descriptor := dd;
@@ -993,7 +993,8 @@ var
   op: opnd_ptr_t;
   dd: ko_dd_ptr_t;
   e: ko_edge_ptr_t;
-  n, k: integer32;
+  k: integer32;
+  n: 0..255;
 begin
   res := 0;
   done := [];

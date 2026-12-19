@@ -716,7 +716,8 @@ var
   r: integer;
   w: integer;
   m: integer;                           { D0 }
-  j, k, cnt, q: integer;
+  k, cnt, q: integer;
+  j: integer;
   p: dl_ptr_t;
 begin
   sg := true;
@@ -1645,7 +1646,7 @@ label
   99;
 var
   n: dl_ptr_t;
-  res: integer;                         { D5 }
+  res: 0..12;                         { D5 }
   w: integer;
   ph: add_node_$phase_t;
   sg: boolean;                          { -48 }

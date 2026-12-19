@@ -265,7 +265,7 @@ function htm_$hash_byte(
     b: char): integer32;
 var
   crc: crc_t;                           { (-4,A6) }
-  index: integer;
+  index: 0..255;
   t: integer;
 begin
   crc.all := -1;
@@ -292,7 +292,7 @@ var
       1: (w: integer);
       2: (b: array [0..1] of char);
   end;
-  index: integer;
+  index: 0..255;
   t: integer;
 begin
   v.w := w;
@@ -319,7 +319,7 @@ function htm_$hash_long(
 var
   crc: crc_t;                           { (-4,A6) }
   v: crc_t;                             { (-8,A6) }
-  index: integer;
+  index: 0..255;
   t: integer;
 begin
   v.all := l;
@@ -359,7 +359,7 @@ var
           low: integer32);
       2: (b: array [0..7] of char);
   end;
-  index: integer;
+  index: 0..255;
   t: integer;
 begin
   v.high := high;
@@ -406,7 +406,7 @@ function htm_$hash_string(
 var
   crc: crc_t;                           { (-4,A6) }
   i: integer;
-  index: integer;
+  index: 0..255;
   t: integer;
 begin
   crc.all := -1;
@@ -436,7 +436,7 @@ var
   crc: crc_t;                           { (-4,A6) }
   i: integer;
   c: char;
-  index: integer;
+  index: 0..255;
   t: integer;
 begin
   crc.all := -1;
@@ -475,7 +475,7 @@ var
           low: integer32);
       2: (b: array [0..7] of char);
   end;
-  index: integer;
+  index: 0..255;
   t: integer;
 begin
   v.high := high;
@@ -521,7 +521,7 @@ function htm_$hash_running_byte_multiple(
     b: char): integer32;
 var
   c: crc_t;                             { (-4,A6) }
-  index: integer;
+  index: 0..255;
   t: integer;
 begin
   c.all := crc;

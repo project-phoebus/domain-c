@@ -26,6 +26,7 @@ type
   { Block, node and variable numbers: words, zero-extended where read
     (`clr.l; move.w'), compared unsigned. }
   g_opt_num_t = 0..65535;
+  g_opt_varnum_t  = 0..255;             { a variable's number in a block's sets }
 
   { An operand's size, read unsigned. }
   g_opt_size_t = 0..65535;
@@ -740,7 +741,7 @@ procedure reachingdefinitions; extern;
   statement s, region r (make_ud_chain of r's block number, s and v;
   opt_loop's fixupchildren: all three by address, v and r words). }
 procedure make_motioned_ud_chain(
-    in v: integer;
+    in v: g_opt_varnum_t;
     in r: integer;
     in s: g_opt_stmt_ptr_t); extern;
 

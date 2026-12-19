@@ -90,7 +90,7 @@ type
   lm_xfer_ptr_t = ^lm_xfer_t;
   lm_xfer_t = record
     sol: solution_ptr_t;                { +0 }
-    opc: integer;                       { +4 }
+    opc: opc$w_t;                       { +4 }
     ldst: integer;                      { +6 }
     prolog: boolean;                    { +8 }
     split: boolean;                     { +9 }
@@ -355,7 +355,7 @@ var
   sym: il_$node_ptr_t;
   sol: solution_ptr_t;
   home: solution_ptr_t;
-  r: integer;
+  r: 0..63;
   vat: integer;
   n: integer32;
   flags: integer32;
@@ -1821,7 +1821,7 @@ end;
   (pattern 116). }
 
 procedure prolog_store_instruction(
-    opc: integer;
+    opc: opc$w_t;
     disp: integer32;
     k: integer32;
     k2: integer32); options(val_param, internal);
@@ -1998,7 +1998,7 @@ end;
   use (14), use2 (18). }
 
 procedure epilog_load_instruction(
-    opc: integer;
+    opc: opc$w_t;
     disp: integer32;
     use: opnd_ptr_t;
     use2: opnd_ptr_t); options(val_param, internal);

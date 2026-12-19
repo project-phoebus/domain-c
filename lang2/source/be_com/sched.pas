@@ -3350,7 +3350,7 @@ var
     hq: integer32;
     tried: boolean;
     locked: boolean;
-    opc: integer;
+    opc: opc$w_t;
   begin
     walker_initialize(addr(sc_ready));
     best.cur := nil;

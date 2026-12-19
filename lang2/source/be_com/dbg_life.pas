@@ -300,7 +300,9 @@ function spill_find_next(
 label
   99;
 var
-  i, w, b: integer;
+  i: integer;
+  w: 0..1023;
+  b: 0..31;
   bits: bv_word_t;
 begin
   i := k + 1;
@@ -654,7 +656,7 @@ var
       slot: integer); options(val_param);
   var
     bit: integer;
-    w: integer;
+    w: 0..1023;
     t: bv_word_t;
   begin
     bit := slot + dl_lr_words * 32;
@@ -673,7 +675,7 @@ var
       slot: integer); options(val_param);
   var
     bit: integer;
-    w: integer;
+    w: 0..1023;
     b: integer;
   begin
     bit := slot + dl_lr_words * 32;
@@ -694,7 +696,7 @@ var
       slot: integer); options(val_param);
   var
     bit: integer32;
-    w: integer32;
+    w: 0..1023;
     t: bv_word_t;
   begin
     bit := slot + dl_lr_words * 32;

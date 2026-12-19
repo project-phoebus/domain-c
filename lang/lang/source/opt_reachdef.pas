@@ -229,7 +229,7 @@ end;
   0x0E1908, 0x36 bytes: the result in A0. }
 
 function basic_block_of_def(
-    v: integer): g_opt_block_ptr_t; options(val_param); internal;
+    v: g_opt_varnum_t): g_opt_block_ptr_t; options(val_param); internal;
 begin
   basic_block_of_def := opt_4009c[defs^[v]^.stmt]^.block;
 end;
@@ -240,7 +240,7 @@ end;
   0x0E193E, 0x42 bytes: dom's D0 left as the result. }
 
 function assert_def_dominates_use(
-    v: integer;
+    v: g_opt_varnum_t;
     b: g_opt_num_t): boolean; options(val_param); internal;
 begin
   if v = 0 then
@@ -261,7 +261,7 @@ end;
   cmp.w; bcs'). }
 
 function assert_uninitialized_value_can_reach(
-    v: integer;
+    v: g_opt_varnum_t;
     b: g_opt_num_t): boolean; options(val_param); internal;
 label
   done;
@@ -407,7 +407,7 @@ end;
 
 procedure dumprd; internal;
 var
-  v: integer;
+  v: g_opt_varnum_t;
 begin
   line.length := 0;
   pt('RD Dump', 7);
@@ -531,7 +531,7 @@ end;
 procedure initrd;
 var
   size: integer32;
-  v: integer;
+  v: g_opt_varnum_t;
 
   { alloc_rdset - a table of opt_nblocks rd sets of rd_words longwords
     (rd_words set from opt_max_stmts + opt_max_vars).
@@ -588,7 +588,7 @@ end;
   0x0E21E0, 0xC4 bytes: the cells from opt_main's +0x14 pool. }
 
 procedure add_def_stmt(
-    v: integer); options(val_param); internal;
+    v: g_opt_varnum_t); options(val_param); internal;
 var
   p: rd_def_ptr_t;
 begin
@@ -621,7 +621,7 @@ end;
 procedure genkill(
     b: g_opt_num_t;
     s: g_opt_num_t;
-    v: integer); options(val_param); internal;
+    v: g_opt_varnum_t); options(val_param); internal;
 var
   w: integer;
 begin
@@ -779,7 +779,7 @@ end;
 procedure make_ud_chain(
     b: g_opt_num_t;
     s: g_opt_stmt_ptr_t;
-    v: integer); options(val_param); internal;
+    v: g_opt_varnum_t); options(val_param); internal;
 var
   w, bit: integer;
   e: g_opt_var_ptr_t;
@@ -817,7 +817,7 @@ end;
   0x0E2868, 0x48 bytes. }
 
 procedure make_motioned_ud_chain(
-    in v: integer;
+    in v: g_opt_varnum_t;
     in r: integer;
     in s: g_opt_stmt_ptr_t);
 begin
@@ -835,7 +835,7 @@ end;
 procedure build_ud_chains; internal;
 var
   r, bn, lastbn: g_opt_num_t;
-  v: integer;
+  v: g_opt_varnum_t;
   s: g_opt_stmt_ptr_t;
   e: g_opt_var_ptr_t;
 begin
@@ -891,7 +891,7 @@ end;
 procedure markuses;
 var
   s: g_opt_stmt_ptr_t;
-  v: integer;
+  v: g_opt_varnum_t;
   n: il_$node_ptr_t;
 
   { walk_tree - the variables of tree t into statement s's vset (a
@@ -912,7 +912,7 @@ var
   var
     k, first: integer;
     o: il_$node_ptr_t;
-    v: integer;
+    v: g_opt_varnum_t;
   begin
     if t = nil then
       return;
@@ -1086,7 +1086,8 @@ label
 var
   d: alias_$desc_t;
   s, a, o: il_$node_ptr_t;
-  v, i, j: integer;
+  v: g_opt_varnum_t;
+  i, j: integer;
   k: integer32;
   sv: rd_signed_t;                      { -48 }
   uv: rd_unsigned_t;                    { -44 }
@@ -1581,7 +1582,7 @@ var
   st: g_opt_stmt_ptr_t;                 { -4 in the image }
   s: g_opt_stmt_ptr_t;                  { -24: init_block's statement }
   blk: g_opt_block_ptr_t;               { -28 }
-  v: integer;                           { -32: ftn_data_init's variable }
+  v: g_opt_varnum_t;                           { -32: ftn_data_init's variable }
   bn: g_opt_num_t;                      { -44: init_block's block }
   ok: boolean;                          { -46 }
   i, b, r, r2, last: g_opt_num_t;
@@ -1657,7 +1658,8 @@ var
 
   procedure init_block;
   var
-    w, bit, vv: integer;
+    w, bit: integer;
+    vv: g_opt_varnum_t;
     a: il_$node_ptr_t;
   begin
     for w := 1 to rd_used do

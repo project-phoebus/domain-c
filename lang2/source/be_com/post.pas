@@ -283,7 +283,7 @@ procedure bit_vector_set(
     v: bv_ptr_t;
     n: integer32); options(val_param, internal);
 var
-  w: integer32;
+  w: 0..1023;
 begin
   w := rshft(n, 5);
   v^[w] := v^[w] + [n & 31];
@@ -297,7 +297,7 @@ procedure bit_vector_clear(
     v: bv_ptr_t;
     n: integer32); options(val_param, internal);
 var
-  w: integer32;
+  w: 0..1023;
 begin
   w := rshft(n, 5);
   v^[w] := v^[w] - [n & 31];
@@ -741,7 +741,7 @@ end;
   0x261ADE, 0x8C bytes: the result in A0. }
 
 function insert_instruction(
-    opc: integer;
+    opc: opc$w_t;
     bb: bb_ptr_t;
     anchor: instr_ptr_t;
     after: boolean): instr_ptr_t; options(val_param, internal);
@@ -2024,7 +2024,7 @@ end;
   0x263994, 0xE6 bytes. }
 
 function find_ip_slot_and_insert_instr(
-    opc: integer;
+    opc: opc$w_t;
     bb: bb_ptr_t;
     first: instr_ptr_t;
     from_bb: bb_ptr_t;
@@ -3542,7 +3542,7 @@ procedure emergency_nop(
     reg: integer32;
     after: boolean); options(val_param, internal);
 var
-  opc: integer;
+  opc: opc$w_t;
   i: instr_ptr_t;
 begin
   if reg < 0 then

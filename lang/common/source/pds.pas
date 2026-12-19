@@ -189,6 +189,10 @@ module pds;
 %include 'us/us/ins/objio.ins.pas';
 %include 'lang/common/source/htm.ins.pas';
 
+{ Cleared with clr.l, as only exported cells are. }
+define
+  merge_tail, merge_head;
+
 var
   dag_tail: bucket_list_p_t;            { +0 }
   dag_head: bucket_list_p_t;            { +4 }

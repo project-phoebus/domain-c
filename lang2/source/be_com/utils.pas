@@ -1302,7 +1302,7 @@ end;
 
 procedure utils_$set_instruction_opcode(
     instr: instr_ptr_t;
-    opc: integer);
+    opc: opc$w_t);
 begin
   instr^.opc := opc;
   instr^.class := chr(instruction_attributes[opc].class);

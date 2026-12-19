@@ -1261,7 +1261,7 @@ end;
 function bits_trusted_of_fortran_symbol;
 var
   s: isc_node_ptr_t;
-  a: integer;
+  a: 0..32;
 begin
   s := sym;
   if (s^.fs_attr & 16#20000) <> 0 then
@@ -1285,7 +1285,7 @@ end;
 function bits_trusted_of_var_name;
 var
   s: isc_node_ptr_t;
-  a: integer;
+  a: 0..32;
 begin
   s := sym;
   if (s^.vn_attr & 16#20000) <> 0 then
@@ -2724,7 +2724,7 @@ var
   h: isc_solution_ptr_t;
   lr: lr_ptr_t;
   cls: integer;
-  num: integer;
+  num: 0..255;
 begin
   n := node;
   case n^.kind of

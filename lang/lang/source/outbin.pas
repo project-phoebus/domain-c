@@ -1453,7 +1453,7 @@ var
       'A0', 'A1', 'A2', 'A3', 'A4', 'DB', 'SB', 'SP'];
   first: boolean;
   in_run: boolean;
-  run_end: integer;
+  run_end: 0..23;
   mask: 0..65535;
   m, bit: integer32;
   r: integer;
@@ -1557,7 +1557,7 @@ procedure prt_fp_regs(
 var
   first: boolean;
   in_run: boolean;
-  run_end: integer;
+  run_end: 0..23;
   mask: 0..65535;
   m, bit: integer32;
   r: integer;

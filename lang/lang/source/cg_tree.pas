@@ -1797,7 +1797,7 @@ var
     d: cg_desc_t;
     p: codegen_$uads_t;
     op: integer;
-    k: integer;
+    k: 0..182;
     m: integer;
     t: il_$node_ptr_t;
 
@@ -2033,7 +2033,7 @@ var
     rsize: integer32;
     sh: integer32;
     lsize: integer32;
-    rtn: integer;
+    rtn: 0..182;
     w70: integer;
     w66: integer;
     res: integer;
@@ -4558,7 +4558,7 @@ var
   t: il_$node_ptr_t;
   m: il_$node_ptr_t;
   r: cg_regnum_t;
-  size: integer;
+  size: 0..15;
 
   { loadcse - register r loaded with n's value (of tree_walk's size) and
     made to hold it.

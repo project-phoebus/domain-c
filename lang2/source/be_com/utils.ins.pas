@@ -199,7 +199,7 @@ procedure utils_$get_canonical_birthpoint(
   ra_utils tr_utils trans. }
 procedure utils_$set_instruction_opcode(
     instr: instr_ptr_t;
-    opc: integer); options(val_param); extern;
+    opc: opc$w_t); options(val_param); extern;
 
 { UTILS_$COPY_INSTR_TEMPLATE_TO_BB_END - 0x286128, 0x62 bytes; called from
   com fg_utils oli. }

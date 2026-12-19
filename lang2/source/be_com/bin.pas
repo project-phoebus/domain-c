@@ -1428,7 +1428,7 @@ var
   n3: integer32;
   cell: cell_ptr_t;
   cls: instr_class_t;
-  opc: integer;
+  opc: opc$w_t;
   d: integer32;
   mask: integer32;
   loc: src_loc_t;

@@ -972,7 +972,7 @@ var
   t: codegen_$uads_t;
   r: cg_regnum_t;
   home: integer;
-  found: integer;
+  found: 0..31;
   size: integer;
   sz: integer;
   i: integer;
@@ -982,8 +982,8 @@ var
   lo: integer;
   n: integer;
   bits: integer;
-  h: integer;
-  rlen: 0..65535;
+  h: 0..31;
+  rlen: 0..15;
   l: asn_reg_list_ptr_t;
   p: il_$node_ptr_t;
   via_long: boolean;

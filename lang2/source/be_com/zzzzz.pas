@@ -342,7 +342,7 @@ var
   prev: cell_ptr_t;
   pending: cell_ptr_t;
   labels: integer32;
-  opc: integer;
+  opc: opc$w_t;
   nres: integer32;
   size: integer32;
   k: integer32;

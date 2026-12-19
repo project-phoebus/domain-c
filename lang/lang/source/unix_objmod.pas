@@ -409,7 +409,7 @@ var
   rel_ptr: integer32;                   { +0x5DAC }
   data_count: linteger;                 { +0x5DB0: bytes in the buffer }
   temp_string_count: integer32;         { +0x5DCC }
-  target_index: integer;                { +0x5DD4 }
+  target_index: 0..3;                   { +0x5DD4 }
   data_sect: integer;                   { +0x5DD6 }
   hp_bits: integer;                     { +0x5DD8 }
   systype_len: integer;                 { +0x5DDA }

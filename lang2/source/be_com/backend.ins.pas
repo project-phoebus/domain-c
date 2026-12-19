@@ -198,7 +198,7 @@ type
     range's complex id (its +4 word) numbers its bit.  The routine's
     map from complex ids to live ranges (+60) is an array of them. }
   bv_word_t = set of 0..31;
-  bv_t = array [0..65535] of bv_word_t;
+  bv_t = array [0..1023] of bv_word_t;
   bv_ptr_t = ^bv_t;
   lr_map_t = array [0..65535] of lr_ptr_t;
   lr_map_ptr_t = ^lr_map_t;
@@ -2053,7 +2053,7 @@ procedure lir_$complete_top_level_node_inherited_attrs(
   count).  Result: A0. }
 function lir_$get_new_instruction_no_exceptions(
     node: univ_ptr;
-    opc: integer;
+    opc: opc$w_t;
     flags: integer32;
     home: univ_ptr;
     nopnds: integer32): instr_ptr_t; options(val_param); extern;
@@ -2118,7 +2118,7 @@ function lir_$new_live_range_for_kind(
 { LIR_$NEW_INSTRUCTION - 0x243B8E, 0x5A bytes; called from asm fg_utils
   hal oli post.  Frame 8:w.  Result: D0 (callers: A011). }
 function lir_$new_instruction(
-    opc: integer): univ_ptr; options(val_param); extern;
+    opc: opc$w_t): univ_ptr; options(val_param); extern;
 
 { LIR_$BREAK_BASIC_BLOCK - 0x243BE8, 0x26 bytes; called from isc_to_lir. }
 procedure lir_$break_basic_block; extern;
@@ -2129,7 +2129,7 @@ procedure lir_$break_basic_block; extern;
   (mmt_utils' reading of its call: opc a word, n a longword). }
 function lir_$optimizer_new_n_opr_instr(
     anchor: instr_ptr_t;
-    opc: integer;
+    opc: opc$w_t;
     after: boolean;
     n: integer32): instr_ptr_t; options(val_param); extern;
 
@@ -2140,7 +2140,7 @@ function lir_$optimizer_new_n_opr_instr(
   anchor a pointer, opc a word, after a byte; A0. }
 function lir_$optimizer_new_instruction(
     anchor: instr_ptr_t;
-    opc: integer;
+    opc: opc$w_t;
     after: boolean): instr_ptr_t; options(val_param); extern;
 
 { LIR_$BUILD_OPERAND - op made from the solution sol as an operand of
@@ -2163,7 +2163,7 @@ procedure lir_$complete_instruction(
 procedure lir_$dispatch_instruction(
     attrs: univ_ptr;
     sol: solution_ptr_t;
-    opc: integer;
+    opc: opc$w_t;
     flags: integer32); options(val_param); extern;
 
 { LIR_$BRANCH_INSTRUCTION - 0x24691E, 0xA6 bytes; called from isc_to_lir
@@ -2171,14 +2171,14 @@ procedure lir_$dispatch_instruction(
 procedure lir_$branch_instruction(
     attrs: univ_ptr;
     label_p: univ_ptr;
-    opc: integer;
+    opc: opc$w_t;
     flags: integer32); options(val_param); extern;
 
 { LIR_$OPERATE_AND_BRANCH_INSTRUCTION - 0x2469F4, 0xCE bytes; called from
   isc_to_lir.  Frame 8:l; 12:w; 14:l; 18:l; 22:l; 26:l. }
 procedure lir_$operate_and_branch_instruction(
     attrs: univ_ptr;
-    opc: integer;
+    opc: opc$w_t;
     flags: integer32;
     sol1: solution_ptr_t;
     sol2: solution_ptr_t;
@@ -2194,7 +2194,7 @@ function lir_$use_trap_for_exception_raise(
   lir_main.  Frame 8:al; 12:w; 14:l; 18:al; 22:al; 26:al; 30:l. }
 procedure lir_$simple_instruction(
     attrs: univ_ptr;
-    opc: integer;
+    opc: opc$w_t;
     flags: integer32;
     sol1: solution_ptr_t;
     sol2: solution_ptr_t;
@@ -2205,7 +2205,7 @@ procedure lir_$simple_instruction(
   Frame 8:l; 12:w; 14:l; 18:lp; 22:l; 26:l; 30:l. }
 procedure lir_$field_instruction(
     attrs: univ_ptr;
-    opc: integer;
+    opc: opc$w_t;
     flags: integer32;
     width: integer32;
     sol1: solution_ptr_t;
@@ -2217,7 +2217,7 @@ procedure lir_$field_instruction(
   38:l; 42:al. }
 procedure lir_$load_instruction(
     attrs: univ_ptr;
-    opc: integer;
+    opc: opc$w_t;
     flags: integer32;
     sol_a: solution_ptr_t;
     sol_b: solution_ptr_t;
@@ -2231,7 +2231,7 @@ procedure lir_$load_instruction(
   Frame 8:l; 12:w; 14:l; 18:l; 22:l; 26:l; 30:l. }
 procedure lir_$mfpr_instruction(
     attrs: univ_ptr;
-    opc: integer;
+    opc: opc$w_t;
     flags: integer32;
     sol1: solution_ptr_t;
     sol2: solution_ptr_t;
@@ -2255,7 +2255,7 @@ procedure lir_$disjoint_lhs_and_rhs_tokens(
   42:al. }
 procedure lir_$store_instruction(
     attrs: univ_ptr;
-    opc: integer;
+    opc: opc$w_t;
     flags: integer32;
     sol_a: solution_ptr_t;
     sol_b: solution_ptr_t;
@@ -2269,7 +2269,7 @@ procedure lir_$store_instruction(
   Frame 8:l; 12:w; 14:l; 18:l; 22:l; 26:l; 30:l. }
 procedure lir_$mtpr_instruction(
     attrs: univ_ptr;
-    opc: integer;
+    opc: opc$w_t;
     flags: integer32;
     sol1: solution_ptr_t;
     sol2: solution_ptr_t;
@@ -2284,7 +2284,7 @@ procedure lir_$begin_fortran_io_sequence(
 { LIR_$BEGIN_CALL_OR_SVC - 0x247B80, 0x5C bytes; called from isc_to_lir.
   Frame 8:w; 10:l; 14:l.  Result: D0 (callers: A01). }
 function lir_$begin_call_or_svc(
-    opc: integer;
+    opc: opc$w_t;
     p2: integer32;
     nargs: integer32): univ_ptr; options(val_param); extern;
 
@@ -2867,7 +2867,7 @@ function tm_utils_$can_convert_to_immediate_operand(
   from iv tr_utils.  Frame 8:w; 10:al; 14:l.  Result: D0 (callers: D0b4).
   }
 function tm_utils_$can_convert_to_ip_reg_operand(
-    opc: integer;
+    opc: opc$w_t;
     k: integer32;
     count: integer32): boolean; options(val_param); extern;
 
@@ -2878,20 +2878,20 @@ function tm_utils_$can_convert_to_ip_reg_operand(
   opcode opc (its operand forms from instruction_attributes). }
 function tm_utils_$can_encode_as_immediate_operand(
     value: integer32;
-    opc: integer;
+    opc: opc$w_t;
     k: integer32): boolean; options(val_param); extern;
 
 { TM_UTILS_$CAN_POSTMODIFY_BASE_REGISTER_BY - 0x27BBA2, 0xC2 bytes; called
   from oli tr_utils.  Frame 8:l; 12:w.  Result: D0 (callers: D0b4). }
 function tm_utils_$can_postmodify_base_register_by(
     disp: integer32;
-    opc: integer): boolean; options(val_param); extern;
+    opc: opc$w_t): boolean; options(val_param); extern;
 
 { TM_UTILS_$CAN_PREMODIFY_BASE_REGISTER_BY - 0x27BCB6, 0xC2 bytes; called
   from oli tr_utils.  Frame 8:l; 12:w.  Result: D0 (callers: D0b2). }
 function tm_utils_$can_premodify_base_register_by(
     disp: integer32;
-    opc: integer): boolean; options(val_param); extern;
+    opc: opc$w_t): boolean; options(val_param); extern;
 
 { TM_UTILS_$INTERACTION_DISTANCE_BACKWARD - 0x27BDC8, 0xAA bytes; called
   from oli.  Frame 8:a.  Result: D0 (callers: D0l1). }

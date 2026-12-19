@@ -302,7 +302,7 @@ function defer_constant(
     n: il_$node_ptr_t;
     size: integer): il_$node_ptr_t; options(val_param); internal;
 var
-  h: integer;
+  h: 0..15;
   p: il_$node_ptr_t;
   q: il_$node_ptr_t;
 begin

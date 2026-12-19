@@ -560,11 +560,8 @@ var
       parent: il_$node_ptr_t;
       t: il_$node_ptr_t);
   begin
-    if t = node then
-      found := parent
-    else if same_only then
-      search_walk(t)
-    else if il_utils_$trees_equivalent(t, node) = 0 then
+    if (t = node) or else
+        ((not same_only) and then (il_utils_$trees_equivalent(t, node) = 0)) then
       found := parent
     else
       search_walk(t);

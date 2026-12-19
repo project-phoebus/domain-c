@@ -521,8 +521,8 @@ function bvs_$find_next(
 var
   next: integer32;
   last: integer32;
-  w: integer;
-  b: 0..65535;
+  w: 0..2047;
+  b: 0..31;
 begin
   if v = nil then
     ass_$precondition_fail('BVS_$FIND_NEXT_VAL -- NIL bit vector%$');

@@ -1599,7 +1599,7 @@ var
   found: boolean;
   done: boolean;
   v: fn_lit_t;
-  old: integer;
+  old: 0..506;
 begin
   if final_$collapsed_index_calc(c) then
     goto 9;
@@ -1815,7 +1815,7 @@ label
   1;
 var
   r: boolean;
-  op: integer;
+  op: 0..506;
 begin
   r := true;
   op := c^.op;
@@ -3176,8 +3176,8 @@ var
   ok: boolean;
   passed: boolean;
   p: codegen_$cell_ptr_t;
-  cls: integer;
-  tcls: integer;
+  cls: 0..22;
+  tcls: 0..22;
   e: integer;
   i: 0..15;
   ch: char;

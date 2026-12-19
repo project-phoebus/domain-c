@@ -1971,7 +1971,7 @@ var
   prev: lts_ptr_t;
   created: boolean;
   n, k, pos, a, b: integer32;
-  opc: integer;
+  opc: opc$w_t;
   shift: integer32;
   c, x: iv_expr_ptr_t;
   i: instr_ptr_t;
@@ -2155,8 +2155,9 @@ end;
 
 procedure iv_utils_$live_range_from_elaborated_expression;
 var
-  n, k, pos: integer32;
-  opc: integer;
+  n, k: integer32;
+  pos: 0..255;
+  opc: opc$w_t;
   i: instr_ptr_t;
   p: opnd_ptr_t;
   clr: lr_ptr_t;
@@ -2837,7 +2838,8 @@ function iv_utils_$create_expression_from_lts;
 var
   r, x: iv_expr_ptr_t;
   i: instr_ptr_t;
-  k, n, j: integer32;
+  n, j: integer32;
+  k: 0..12;
   ch: array [1..2] of iv_expr_ptr_t;
 begin
   if s^.f2.exposed then
@@ -2995,7 +2997,8 @@ label
 var
   o: opnd_ptr_t;
   i: instr_ptr_t;
-  num, k: integer;
+  num: integer;
+  k: 0..255;
   res, inc: opnd_ptr_t;
   neg: boolean;
   zop: opnd_t;

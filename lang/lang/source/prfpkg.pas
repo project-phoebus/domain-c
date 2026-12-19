@@ -175,6 +175,7 @@ type
     dynamic: integer32;                 { +28: the peak GSPACE space }
     mrh_bytes: integer32;               { +32 }
     never: boolean;                     { +36: not run }
+    w38: integer;                       { +38: nothing here reads it }
   end;
 
   prf_name_t = array [1..32] of char;

@@ -151,7 +151,7 @@ end;
   D0.  A jump table of 7 from 179 (`subi.w #179; cmpi.w #7; bcc'). }
 
 function sched_utils_$kodiak_delay(
-    opc: integer;
+    opc: opc$w_t;
     d: integer32): integer32; options(val_param); internal;
 begin
   if instruction_attributes[opc].class in su_fp_ops then
@@ -198,7 +198,7 @@ var
   av: su_attr_ptr_t;
   n: integer32;
   d: integer32;
-  k: integer32;
+  k: 0..4;
   j: integer32;
   i: instr_ptr_t;
   o: opnd_ptr_t;

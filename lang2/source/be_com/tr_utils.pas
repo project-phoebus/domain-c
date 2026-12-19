@@ -1782,7 +1782,7 @@ function can_preserve_operation(
 var
   i: instr_ptr_t;
   last: opnd_ptr_t;
-  opc: integer;
+  opc: opc$w_t;
   x: opnd_ptr_t;
 begin
   can_preserve_operation := false;
@@ -1899,7 +1899,7 @@ function is_well_understood_intend_input_to_modify(
 var
   i: instr_ptr_t;
   k: integer32;
-  opc: integer;
+  opc: opc$w_t;
 begin
   i := utils_ins_$operands_instruction(o);
   if not o^.h.read
@@ -3990,7 +3990,7 @@ procedure tst_elim_within_bb(
     tst: instr_ptr_t); options(val_param); internal;
 var
   d: instr_ptr_t;
-  n: integer32;
+  n: 0..255;
 begin
   if not (tst^.opnds[1].h.kind
           in [operand$ip_reg..operand$well_behaved_memory]) then

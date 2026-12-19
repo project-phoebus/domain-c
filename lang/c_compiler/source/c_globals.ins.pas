@@ -210,7 +210,7 @@ var
   cexs_23b4: extern c_type_ptr_t;       { +0x23B4: uint_type's node
                                           again (c_expr_syn, c_main) }
   cexs_23b8: extern c_type_ptr_t;       { +0x23B8: kind 136 (c_main) }
-  cexs_23bc: extern integer;            { +0x23BC: the expression
+  cexs_23bc: extern 0..128;            { +0x23BC: the expression
                                           stack's top (cexs_stack's
                                           index; c_expr_syn's swap_top
                                           exchanges the two top
@@ -317,7 +317,7 @@ var
   cst_40c: extern integer;              { +0x40C: c_main }
   cst_stack_size: extern integer32;     { +0x5F4: as_info_$stack_size
                                           (c_main) }
-  cst_5fa: extern integer;              { +0x5FA: c_main }
+  cst_5fa: extern 0..40;                { +0x5FA: c_main }
 
   { c_syntax.pas's data, A5 0x14AC94 (cc.m68k), 0x2CAC94 (cc.a88k;
     c_sym_map has none, its A5 is the same address). }
@@ -403,7 +403,7 @@ var
                                           integer constant, 92 and 93
                                           strings); c_expr_sem,
                                           c_expr_syn, c_main }
-  csyn_202: extern integer;             { +0x202: csyn_60's top (cc
+  csyn_202: extern 0..128;             { +0x202: csyn_60's top (cc
                                           sets 1); c_expr_sem,
                                           c_expr_syn, c_main }
   csyn_204: extern boolean;             { +0x204: an assignment or an

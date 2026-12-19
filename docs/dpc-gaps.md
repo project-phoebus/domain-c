@@ -1593,3 +1593,12 @@ an_kind_t(...), '>')', PAS_$WRITE with the run time's name table).
     f084982**, which shows the arms our sources repeat where the image
     has one (rev889-patterns.md 212).  Shared tails
     with a call: rev889-patterns.md 23, 78, 172.
+
+62. **A longword variable that indexes by its low word.**
+    isc_user_routines_30c (isc_to_lir; +0x30C) is counted as a longword
+    (`addq.l #1', cc.a88k 0x209746) and indexes arrays of 16 longwords
+    by its low word (`move.w 0x48110E,D0; lsl.w #2', 0x20975E), at every
+    index in the unit.  Either it is `[long] 0..16', which dpc ef936e0
+    refuses (a size attribute larger than the type's storage), or an
+    integer32 whose index goes by the array's bounds; dpc gives that a
+    longword index.  Open; kept integer32.

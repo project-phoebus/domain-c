@@ -231,7 +231,7 @@ var
   cg_fp_in_peb: extern il_$node_ptr_t;  { +0x100C: the variable last
                                           loaded into the PEB's register
                                           (stack_fp) }
-  cg_fp_count: extern integer;          { +0x1010: the entries on the
+  cg_fp_count: extern 0..512;          { +0x1010: the entries on the
                                           floating stack (cg_assign,
                                           cg_call, cg_top, cg_tree test
                                           it) }

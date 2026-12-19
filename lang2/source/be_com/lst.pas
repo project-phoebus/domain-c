@@ -1328,7 +1328,7 @@ end;
 procedure lst_$prasm_address_mode(
     cell: cell_ptr_t); options(val_param); internal;
 var
-  opc: integer;
+  opc: opc$w_t;
   d: integer32;
   base: integer32;
   sign: char;
@@ -1430,7 +1430,7 @@ end;
 procedure lst_$prasm_display_code_cell(
     cell: cell_ptr_t); options(val_param); internal;
 var
-  opc: integer;
+  opc: opc$w_t;
 begin
   opc := cell^.h.opc;
   tab_to_column(31);
@@ -1673,7 +1673,7 @@ var
   sym: univ_ptr;
   lit: lit_ptr_t;
   nops: integer32;
-  opc: integer;
+  opc: opc$w_t;
   marker: char;
   attr: ^instr_attr_t;
   attrv: instr_attr_view_ptr_t;

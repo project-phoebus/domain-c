@@ -253,16 +253,16 @@ function opt_str_$is_loop_constant_integer(
     t: il_$node_ptr_t;
     l: univ_ptr): boolean; options(val_param); internal;
 var
+  f: boolean;
   k: integer32;
 begin
-  if t^.kind in [blogical_ob..char_ob, char16_ob, binteger_ob] then
-    opt_str_$is_loop_constant_integer := true
-  else
+  f := t^.kind in [blogical_ob..char_ob, char16_ob, binteger_ob];
+  if not f then
     case t^.kind of
       var_name:
-        opt_str_$is_loop_constant_integer := (t^.xw[17] & 16#800) <> 0;
+        f := (t^.xw[17] & 16#800) <> 0;
       fortran_symbol:
-        opt_str_$is_loop_constant_integer := (t^.xw[13] & 16#800) <> 0;
+        f := (t^.xw[13] & 16#800) <> 0;
       tree_node:
         if g_opt_tree_ptr_t(t)^.op in [nop_top..or_top, index_top, unpack_top, value_top, extend_top, lshf_top..abs_top, isc_mul_top,
                                        expon_top..min_top, alshf_top..cc_logand_ptop, cc_lognot_ptop, signed_div_top..unsigned_mod_top, isc_signed_rem_top..isc_unsigned_mod_top,
@@ -273,15 +273,16 @@ begin
               opt_str_$is_loop_constant_integer := false;
               return;
             end;
-          opt_str_$is_loop_constant_integer := true;
+          f := true;
         end
         else if g_opt_tree_ptr_t(t)^.op = value_top then
-          opt_str_$is_loop_constant_integer := true
+          f := true
         else
-          opt_str_$is_loop_constant_integer := false;
+          f := false;
       otherwise
-        opt_str_$is_loop_constant_integer := false;
+        f := false;
     end;
+  opt_str_$is_loop_constant_integer := f;
 end;
 %endif
 

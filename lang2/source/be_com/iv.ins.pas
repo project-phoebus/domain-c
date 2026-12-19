@@ -248,7 +248,7 @@ function iv_utils_$duplicate_expression(
 function iv_utils_$elaborate_expression(
     e: iv_expr_ptr_t;
     rclass: integer;
-    opc: integer;
+    opc: opc$w_t;
     pos: iv_pos_t): iv_expr_ptr_t; options(val_param); extern;
 
 { IV_UTILS_$CREATE_OPERAND_FROM_EXPRESSION - operand o made the value of

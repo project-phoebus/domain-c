@@ -74,7 +74,7 @@ var
                                           expands a macro (-EXP lists
                                           the line again expanded) }
   lex_files: extern array [0..16] of lex_file_t;  { +0x250 }
-  lex_depth: extern integer;            { +0x2AEE: the current entry of
+  lex_depth: extern 0..16;            { +0x2AEE: the current entry of
                                           lex_files (0 the main file) }
 
 { PPIO_$ERROR - report text (len characters) at the current line: kind

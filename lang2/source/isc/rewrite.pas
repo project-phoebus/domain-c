@@ -1174,7 +1174,8 @@ function construct_instruction(
     var ops: rw_ptrs_t): boolean; options(val_param, internal);
 var
   op: 0..15;
-  a, b: integer;
+  a: 0..7;
+  b: 0..7;
   rest: integer32;
   sh: rw_ptr_t;
   n: rw_ptr_t;

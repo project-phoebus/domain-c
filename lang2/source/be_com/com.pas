@@ -3682,7 +3682,8 @@ var
   pair, ok: boolean;
   l, db: lts_ptr_t;
   r1, r2, s1, s2, x, r, p, o1: opnd_ptr_t;
-  m, k: integer32;
+  m: integer32;
+  k: integer32;
   xi, d, di, n: instr_ptr_t;
   ac: com_node_v_ptr_t;
   bp: utils_$birthpoint_t;
@@ -4089,7 +4090,7 @@ procedure process_instruction(
 label
   20, 30, 40;
 var
-  hash: integer;
+  hash: 0..63;
   phys, same, ok, exposed, trap, r: boolean;
   k, m, n, offset, lnum: integer32;
   seen: set of 0..31;

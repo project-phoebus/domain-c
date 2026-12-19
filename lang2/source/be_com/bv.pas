@@ -66,7 +66,7 @@ module bv;
 %include 'idccclx/be_prism_68k_pool/dseemgrs/apollo/dervobjs/be_com/opcodes.def/h7ecfdfe8.000/opcodes/opcode_enumeration.ins.pas';
 
 type
-  word_index_t = 0..65535;
+  word_index_t = 0..1023;
 
 var
   fill_words: integer32;                { +0: the longwords fill_vector
@@ -433,7 +433,7 @@ function bv_$find_next(
     v: bv_ptr_t;
     lr: lr_ptr_t): lr_ptr_t;
 var
-  id: word_index_t;
+  id: 0..65535;
   r: lr_ptr_t;
 begin
   if rtn^.lr_map = nil then

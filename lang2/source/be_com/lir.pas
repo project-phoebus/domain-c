@@ -750,7 +750,7 @@ end;
 
 procedure begin_instruction(
     attrs: lir_inherited_ptr_t;
-    opc: integer;
+    opc: opc$w_t;
     flags: integer32;
     home: univ_ptr;
     nopnds: integer32); options(val_param, internal);
@@ -923,7 +923,7 @@ end;
 
 function lir_$get_new_instruction(
     attrs: lir_inherited_ptr_t;
-    opc: integer;
+    opc: opc$w_t;
     flags: integer32;
     home: univ_ptr;
     nopnds: integer32): instr_ptr_t; options(val_param, internal);
@@ -939,7 +939,7 @@ end;
 
 function lir_$get_new_instruction_no_exceptions(
     node: univ_ptr;
-    opc: integer;
+    opc: opc$w_t;
     flags: integer32;
     home: univ_ptr;
     nopnds: integer32): instr_ptr_t;
@@ -1388,7 +1388,7 @@ end;
   0x243B8E, 0x5A bytes. }
 
 function lir_$new_instruction(
-    opc: integer): univ_ptr;
+    opc: opc$w_t): univ_ptr;
 var
   i: instr_ptr_t;
 begin
@@ -1424,7 +1424,7 @@ end;
 
 function lir_$opt_new_instruction(
     anchor: instr_ptr_t;
-    opc: integer;
+    opc: opc$w_t;
     after: boolean;
     n: integer32;
     default_size: boolean): instr_ptr_t; options(val_param, internal);
@@ -1486,7 +1486,7 @@ end;
 
 function lir_$optimizer_new_n_opr_instr(
     anchor: instr_ptr_t;
-    opc: integer;
+    opc: opc$w_t;
     after: boolean;
     n: integer32): instr_ptr_t;
 begin
@@ -1500,7 +1500,7 @@ end;
 
 function lir_$optimizer_new_instruction(
     anchor: instr_ptr_t;
-    opc: integer;
+    opc: opc$w_t;
     after: boolean): instr_ptr_t;
 begin
   lir_$optimizer_new_instruction :=
@@ -1699,7 +1699,7 @@ var
   n: integer32;
   rrp: rrp$set_t;
   sb: lir_set_bytes_t;
-  access: integer;
+  access: 0..3;
   disp: integer32;
   mask: integer32;
   al: integer;
@@ -2219,8 +2219,8 @@ var
   op: lir_pre_opnd_ptr_t;
   q: lir_pre_opnd_ptr_t;
   s: lts_ptr_t;
-  d2: integer;
-  d4: integer;
+  d2: 0..255;
+  d4: 0..255;
   memw: boolean;
   flag: boolean;
   mkind: integer;
@@ -2655,7 +2655,7 @@ end;
 procedure lir_$dispatch_instruction(
     attrs: univ_ptr;
     sol: solution_ptr_t;
-    opc: integer;
+    opc: opc$w_t;
     flags: integer32);
 type
   table_v_ptr_t = ^table_v_t;
@@ -2714,7 +2714,7 @@ end;
 procedure lir_$branch_instruction(
     attrs: univ_ptr;
     label_p: univ_ptr;
-    opc: integer;
+    opc: opc$w_t;
     flags: integer32);
 var
   a: instr_attr_ptr_t;
@@ -2738,7 +2738,7 @@ end;
 
 procedure lir_$operate_and_branch_instruction(
     attrs: univ_ptr;
-    opc: integer;
+    opc: opc$w_t;
     flags: integer32;
     sol1: solution_ptr_t;
     sol2: solution_ptr_t;
@@ -2835,7 +2835,7 @@ end;
 
 procedure lir_$trap_instruction(
     attrs: lir_inherited_ptr_t;
-    opc: integer;
+    opc: opc$w_t;
     flags: integer32;
     sol: solution_ptr_t);
 var
@@ -2887,7 +2887,7 @@ end;
 
 procedure lir_$simple_instruction(
     attrs: univ_ptr;
-    opc: integer;
+    opc: opc$w_t;
     flags: integer32;
     sol1: solution_ptr_t;
     sol2: solution_ptr_t;
@@ -2953,7 +2953,7 @@ end;
 
 procedure lir_$field_instruction(
     attrs: univ_ptr;
-    opc: integer;
+    opc: opc$w_t;
     flags: integer32;
     width: integer32;
     sol1: solution_ptr_t;
@@ -2992,7 +2992,7 @@ end;
 
 procedure lir_$load_instruction(
     attrs: univ_ptr;
-    opc: integer;
+    opc: opc$w_t;
     flags: integer32;
     sol_a: solution_ptr_t;
     sol_b: solution_ptr_t;
@@ -3087,7 +3087,7 @@ end;
 
 procedure lir_$mfpr_instruction(
     attrs: univ_ptr;
-    opc: integer;
+    opc: opc$w_t;
     flags: integer32;
     sol1: solution_ptr_t;
     sol2: solution_ptr_t;
@@ -3193,7 +3193,7 @@ end;
 
 procedure lir_$store_instruction(
     attrs: univ_ptr;
-    opc: integer;
+    opc: opc$w_t;
     flags: integer32;
     sol_a: solution_ptr_t;
     sol_b: solution_ptr_t;
@@ -3275,7 +3275,7 @@ end;
 
 procedure lir_$mtpr_instruction(
     attrs: univ_ptr;
-    opc: integer;
+    opc: opc$w_t;
     flags: integer32;
     sol1: solution_ptr_t;
     sol2: solution_ptr_t;
@@ -3343,7 +3343,7 @@ end;
   0x247B80, 0x5C bytes: p2 not read. }
 
 function lir_$begin_call_or_svc(
-    opc: integer;
+    opc: opc$w_t;
     p2: integer32;
     nargs: integer32): univ_ptr;
 var

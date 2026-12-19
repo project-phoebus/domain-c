@@ -150,7 +150,7 @@ var
   has_skip: boolean;
   k: integer;
   rr: reg_range_ptr_t;
-  v: integer;
+  v: 0..255;
   b: reg_blk_ptr_t;
   len: reg_num_t;
   only_calls: boolean;

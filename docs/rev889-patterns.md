@@ -1624,3 +1624,24 @@ cc.m68k unless marked.
     joined what the image splits, 91 differed only in order; 54 changed.
     Not where the compiler merged the arms (item 215): the survivor's
     address is not the place of the others (exitwalk, cc.m68k 0x0EA292).
+
+217. **The form of an index gives the declared range of its variable.**
+    When the highest value times the element's size fits in 32767, the
+    scaling is `lsl.w' (`mulu.w') and the index register a word,
+    `(0,A0,D0.w)'; an `integer' is sign-extended and scaled as a long
+    (`ext.l; lsl.l', `.l'), an unsigned word zero-extended (`clr.l;
+    move.w; lsl.l', `.l').  (Found by domain-pascal.)  An index read
+    through a pointer or from an enclosing frame goes by the array's
+    bounds instead.  So push_lbl (cc.m68k 0x05C86E) says that its stack's
+    top is a small range, 0..40 by lbl_stack.  First batch, the range
+    taken from the array's bounds: the tops of the expression, operator,
+    label, include-file and fp stacks, be_com's opcode parameters
+    (opc$w_t), htm's table indexes, bv's word numbers and opt_reachdef's
+    variable numbers.  bv_$find_next (cc.a88k 0x22519C) indexes lr_map
+    by an unsigned word, a live range's number, not a word number.
+    Second batch, 56 integer locals tried one at a time with the bounds
+    of the array they index: kept where the routine came nearer and its
+    word indexes did not move away from the image's, widened where the
+    routine itself sets more (31 for no register, 7 for no exception).
+    The bit vectors (bv_t, rv_set_t) are 0..1023 by the word indexes
+    through their pointers.

@@ -285,7 +285,7 @@ var
   sc: integer32;
   v: integer32;
   m: integer;
-  ix: integer;
+  ix: 0..7;
   kind: operand$t;
   form: integer;
   zero: boolean;

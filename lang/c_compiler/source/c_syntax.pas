@@ -1244,7 +1244,8 @@ var
   t: c_specs_t;
   specs: c_specs_t;
   none: boolean;
-  u, k: integer;
+  u: integer;
+  k: 0..12;
 
   { type_specifier - type specifiers to specs and d: the basic type
     names (check_add_spec), a structure or union (struct_union_type), an

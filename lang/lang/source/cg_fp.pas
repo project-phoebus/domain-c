@@ -206,7 +206,7 @@ end;
 
 procedure purge_fp;
 var
-  i: integer;
+  i: 0..512;
   by_value: boolean;
   push: codegen_$uads_t;
   a: codegen_$uads_t;

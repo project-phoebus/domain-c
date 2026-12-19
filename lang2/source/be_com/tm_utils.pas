@@ -91,7 +91,7 @@ end;
 
 function tm_utils_$can_encode_as_immediate_operand(
     value: integer32;
-    opc: integer;
+    opc: opc$w_t;
     k: integer32): boolean;
 label
   10;
@@ -166,7 +166,7 @@ function tm_utils_$can_convert_to_immediate_operand(
     instr: instr_ptr_t;
     k: integer32): boolean;
 var
-  opc: integer;
+  opc: opc$w_t;
   n: integer32;
   m: integer;
   a: 0..7;
@@ -212,7 +212,7 @@ end;
   `moveq #47; sub.w; lsr.w #3; btst', docs/rev889-patterns.md 102). }
 
 function tm_utils_$can_convert_to_ip_reg_operand(
-    opc: integer;
+    opc: opc$w_t;
     k: integer32;
     count: integer32): boolean;
 var
@@ -310,7 +310,7 @@ end;
 
 function tm_utils_$can_postmodify_base_register_by(
     disp: integer32;
-    opc: integer): boolean;
+    opc: opc$w_t): boolean;
 var
   k: integer32;
   a: 0..7;
@@ -342,7 +342,7 @@ end;
 
 function tm_utils_$can_premodify_base_register_by(
     disp: integer32;
-    opc: integer): boolean;
+    opc: opc$w_t): boolean;
 var
   k: integer32;
   a: 0..7;

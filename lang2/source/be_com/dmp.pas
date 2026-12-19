@@ -1000,7 +1000,7 @@ end;
   output with `write' (dpc gap 4). }
 procedure dmp_$instruction;
 var
-  opc: integer;
+  opc: opc$w_t;
   h: dmp_ihdr_t;
   attr: instr_attr_view_ptr_t;
   k: integer;
@@ -1011,7 +1011,7 @@ var
   lr: lr_ptr_t;
   sym: univ_ptr;
   mode: integer;
-  kind: integer;
+  kind: 0..31;
 begin
   opc := instr^.opc;
   vfmt_$write('%/%4ld) %za%$', dmp_$get_line_number(instr),
