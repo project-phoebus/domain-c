@@ -1455,3 +1455,56 @@ an_kind_t(...), '>')', PAS_$WRITE with the run time's name table).
     evaluation_order_function's call gets the image's `clr.l; move.w'
     (0x2124CC) and its three tests stay `btst' on the word; the seven
     generated callers compile the same.
+
+52. **A `[byte]' field narrower than its byte in a packed record.**
+    `class: [byte] 0..31' in a packed record is refused ("a packed
+    record field whose size attribute gives other bits than ref 3.10.7
+    Table 3-3 does").  Ref 3.15.5, p. 3-61: a size attribute can specify
+    more bits than the minimum, and all of them then hold the value.
+    The image has such a field, the class (0..16) of an alias descriptor
+    (alias.ins.pas's alias_$desc_t, +18):
+    - it shares a packed word with the flags at +19: build_alias_desc
+      clears the class and a flag with one `andi.w #0x00F7,(18,A3)'
+      (cc.m68k 0x07452E) and five flags with `andi.w #0xFF43,(18,A3)'
+      (0x0744F6);
+    - it fills its byte: that mask clears all eight bits, and it is read
+      with no mask;
+    - its type lies within 0..31: `clr.w D0; move.b (18,A2),D0; btst
+      D0,D1' (cc.a88k 0x2534E6 and on, the set 16#FFFE) has no range
+      check.
+    alias_$desc_t keeps class: 0..255, whose tests dpc checks.
+    instr_attr_t (backend.ins.pas) has the same kind of field, class at
+    +7; there the bits are packed records of their own (f0, f6, f11,
+    f14) to get round this, with no evidence that the original did so:
+    make it one packed record again when this is fixed.  Reproducer:
+
+       module g52;
+       type
+         d_t = packed record
+           class: [byte] 0..31;
+           f7, f6, f5, f4, f3, f2, f1, f0: boolean;
+         end;
+       procedure p(var d: d_t);
+       begin
+         if d.class in [1..15] then d.f7 := true;
+       end;
+
+53. **A byte in memory compared with a constant: widened first.**  Rev
+    8.89 compares in place, `cmpi.b #19,(7,A2,D0.w)'; dpc does for a
+    char, but loads a subrange's byte into a cleared register and
+    compares a word (`clr.w D0; move.b (A0),D0; cmpi.w #11,D0'), for
+    [byte] 0..31 as for 0..255.  Counted with dpc be77f29, in place and
+    widened: cc.a88k 1425 and 48, ours 185 and 342; cc.m68k 103 and 0,
+    ours 182 and 41 (the originals' by a linear disassembly, which takes
+    in some data: 63 and 50 of the in-place ones are followed by no
+    instruction).  Of the 48, 30 use the register again within six
+    instructions and one compares with 255 (0x243290).  Compiles; the
+    code differs.  domain-pascal has it as domain-pascal-j1uy.
+
+54. **Adjacent booleans of a packed record cleared one by one.**
+    Consecutive assignments of false (and of 0 to the byte beside them)
+    are one `andi.w' on the word in Rev 8.89: the two sites of entry 52.
+    dpc has five `bclr', and `clr.b; bclr'.  A true beside a false is
+    not merged: `bset #7; bclr #6' at 0x074516.  Seen in
+    build_alias_desc only, not searched for elsewhere.  Compiles; the
+    code differs.

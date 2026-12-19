@@ -209,6 +209,7 @@ type
     btst D1,D2', post 0x261B6A and on), so its type lies within a
     longword set's members; the name and the upper bound are ours. }
   instr_class_t = 0..31;
+  instr_interaction_t = 0..31;          { instr_attr_t's interaction }
 
   { An opcode's attributes (the section instruction_attributes, 20
     bytes by opcode, for opc$undefined..opc$adj_move).  Fields by
@@ -228,7 +229,7 @@ type
   instr_attr_t = record
     f0: packed record                   { +0 }
       b0_7_4: 0..15;
-      interaction: 0..31;               { +0 .3..0, +1 .7: how the
+      interaction: instr_interaction_t; { +0 .3..0, +1 .7: how the
                                           instruction interacts with
                                           its neighbours in the pipeline
                                           (tm_utils' distances: `andi.w

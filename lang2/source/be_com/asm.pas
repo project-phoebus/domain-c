@@ -1313,7 +1313,8 @@ var
   i, prev, scan, pend, entry, n, first: instr_ptr_t;
   pend_bb: bb_ptr_t;
   scope_base, state, size, t, k, j, v, lim: integer32;
-  cls, scls, kind, depth, field, form, mask: integer32;
+  cls, scls: instr_class_t;
+  kind, depth, field, form, mask: integer32;
   flags: integer;
   shadow, next_shadow, dump, unique: boolean;
   lit: lit_ptr_t;

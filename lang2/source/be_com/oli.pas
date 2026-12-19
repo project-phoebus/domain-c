@@ -647,15 +647,12 @@ end;
 
 function fu_of(
     opc: integer): integer; options(val_param); internal;
-var
-  k: integer;
 begin
-  k := instruction_attributes[opc].f0.interaction;
-  if k in [1, 4..16] then
+  if instruction_attributes[opc].f0.interaction in [1, 4..16] then
     fu_of := 0
-  else if k in [2, 11, 13] then
+  else if instruction_attributes[opc].f0.interaction in [2, 11, 13] then
     fu_of := 2
-  else if k in [3, 11, 13] then
+  else if instruction_attributes[opc].f0.interaction in [3, 11, 13] then
     fu_of := 1
   else
     fu_of := 3;
@@ -2672,21 +2669,19 @@ procedure schedule_instr(
     iter: integer32); options(val_param); internal;
 var
   two: boolean;
-  k: integer;
   n: integer32;
   j: instr_ptr_t;
   o, r: opnd_ptr_t;
   t: lts_ptr_t;
 begin
   two := false;
-  k := instruction_attributes[i^.opc].f0.interaction;
-  if k in [1, 4..16] then
+  if instruction_attributes[i^.opc].f0.interaction in [1, 4..16] then
     oli_sched[slot, 0] := i;
-  if k in [2, 11, 13] then begin
+  if instruction_attributes[i^.opc].f0.interaction in [2, 11, 13] then begin
     oli_sched[slot, 2] := i;
     two := true;
   end;
-  if k in [3, 11, 13] then begin
+  if instruction_attributes[i^.opc].f0.interaction in [3, 11, 13] then begin
     oli_sched[slot, 1] := i;
     two := true;
   end;

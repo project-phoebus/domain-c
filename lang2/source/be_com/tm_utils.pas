@@ -152,7 +152,7 @@ var
   opc: integer;
   n: integer32;
   m: integer;
-  a: integer;
+  a: 0..7;
 begin
   opc := instr^.opc;
   if instruction_attributes[opc].class in [class$load, class$mfpr] then
@@ -296,7 +296,7 @@ function tm_utils_$can_postmodify_base_register_by(
     opc: integer): boolean;
 var
   k: integer32;
-  a: integer;
+  a: 0..7;
 begin
   tm_utils_$can_postmodify_base_register_by := false;
   a := instruction_attributes[opc].f0.amse;
@@ -328,7 +328,7 @@ function tm_utils_$can_premodify_base_register_by(
     opc: integer): boolean;
 var
   k: integer32;
-  a: integer;
+  a: 0..7;
 begin
   tm_utils_$can_premodify_base_register_by := false;
   a := instruction_attributes[opc].f0.amse;
@@ -361,20 +361,17 @@ end;
 
 function tm_utils_$interaction_distance_backward(
     instr: instr_ptr_t): integer32;
-var
-  c: integer;
 begin
   tm_utils_$interaction_distance_backward := 0;
-  c := instruction_attributes[instr^.opc].f0.interaction;
-  if c = 15 then
+  if instruction_attributes[instr^.opc].f0.interaction = 15 then
     tm_utils_$interaction_distance_backward := 1
-  else if c in [5, 13] then
+  else if instruction_attributes[instr^.opc].f0.interaction in [5, 13] then
     tm_utils_$interaction_distance_backward := 3
-  else if c in [11, 12] then
+  else if instruction_attributes[instr^.opc].f0.interaction in [11, 12] then
     tm_utils_$interaction_distance_backward := 1
-  else if c in [1, 15] then
+  else if instruction_attributes[instr^.opc].f0.interaction in [1, 15] then
     tm_utils_$interaction_distance_backward := 1
-  else if c in [4, 5, 7, 8] then
+  else if instruction_attributes[instr^.opc].f0.interaction in [4, 5, 7, 8] then
     if instr^.h.modify <> 0 then
       tm_utils_$interaction_distance_backward := 1;
 end;
@@ -386,14 +383,11 @@ end;
 
 function tm_utils_$interaction_distance_forward(
     instr: instr_ptr_t): integer32;
-var
-  c: integer;
 begin
   tm_utils_$interaction_distance_forward := 0;
-  c := instruction_attributes[instr^.opc].f0.interaction;
-  if c in [7, 13, 14] then
+  if instruction_attributes[instr^.opc].f0.interaction in [7, 13, 14] then
     tm_utils_$interaction_distance_forward := 1
-  else if c in [2, 3] then
+  else if instruction_attributes[instr^.opc].f0.interaction in [2, 3] then
     tm_utils_$interaction_distance_forward := 3;
 end;
 
@@ -415,8 +409,8 @@ function tm_utils_$minimum_distance(
     a: instr_ptr_t;
     b: instr_ptr_t): integer32;
 var
-  ca: integer;
-  cb: integer;
+  ca: instr_interaction_t;
+  cb: instr_interaction_t;
   j: integer32;
   op: opnd_ptr_t;
   lr: lr_ptr_t;
