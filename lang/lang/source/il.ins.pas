@@ -479,9 +479,8 @@ type
   record.  The dump prints 'D0_Ptr_Ret', 'NoSave_Regs', 'NoReturn',
   'NLGoTo', 'Need_FP_FCW': the identifiers are those in lower case.
   Six bits the dump does not print are named by position (b376_2,
-  b376_1, b378_2, b379_3; +377's are all named).  cg_top and cg_call
-  test the longword at +374 (use_db and save_db together, a0_ptr_ret
-  and d0_ptr_ret), which a field access cannot: they keep masks.
+  b376_1, b378_2, b379_3; +377's are all named).  The first 21 are also
+  one set, il_$att_set_t below.
 
   Not known from the original: the type's name, the field names of
   bat and call. }
@@ -532,6 +531,64 @@ type
     visited_depth_first: boolean;     { .1 }
     visited_set_local_call_bits: boolean;   { .0 }
   end;
+
+{ The routine attributes as a set: the top 21 bits of a block's longword
+  at +374 (il_$blk_atts_t's first 21 booleans, from the last,
+  local_name_only, as element 0 up to assigned_goto) and bits 23..3 of a
+  routine type's at +76.  The compiler loads the longword, shifts it
+  (`lsr.l #8; lsr.l #3') and masks or compares the whole set (block_
+  entry_proc 0x0FD07C, return_proc 0x0FDA74), tests an element by its
+  number (cg_call_$att_in_any_entry 0x0F6A02) and returns the set from
+  either node (get_atts 0x0F69AC).  A routine type's byte before them
+  has the calling convention and val_param_flag, as a block's +377
+  (paramclass 0x0E23DC, 0x0E2410).
+
+  Not known from the original: the names of the types; the elements'
+  are the dump's names with att_ (from att_in_any_entry's). }
+  il_$att_t = (
+    att_local_name_only,              { 0 }
+    att_save_db,                      { 1 }
+    att_abnorm,                       { 2 }
+    att_nlgoto,                       { 3 }
+    att_need_fp_fcw,                  { 4 }
+    att_nosave_regs,                  { 5 }
+    att_noreturn,                     { 6 }
+    att_d0_ptr_ret,                   { 7 }
+    att_use_db,                       { 8 }
+    att_a0_ptr_ret,                   { 9 }
+    att_inline,                       { 10 }
+    att_noinline,                     { 11 }
+    att_inlineable,                   { 12 }
+    att_expanded,                     { 13 }
+    att_inlined,                      { 14 }
+    att_inline_block,                 { 15 }
+    att_visible,                      { 16 }
+    att_no_fp,                        { 17 }
+    att_resident_proc,                { 18 }
+    att_addr_fparam,                  { 19 }
+    att_assigned_goto);               { 20 }
+  il_$att_set_t = set of il_$att_t;
+  il_$blk_att_set_t = packed record
+    atts: il_$att_set_t;              { +374 .31..11 }
+    rest: 0..2047;                    { .10..0 }
+  end;
+  il_$type_att_set_t = packed record
+    b76_7: boolean;                   { +76 .7 }
+    b76_6: boolean;                   { .6 }
+    call: 0..7;                       { .5..3 }
+    b76_2: boolean;                   { .2 }
+    val_param_flag: boolean;          { .1 }
+    b76_0: boolean;                   { .0 }
+    atts: il_$att_set_t;              { +77 .23..3 }
+    rest: 0..7;                       { +79 .2..0 }
+  end;
+
+{ The hardware the generated code needs, gathered in il_c4 as the code is
+  written (element 0 alone until then; outbin, emit, banshee) and turned
+  into the .sri section's bits by unix_objmod's output_misc_sections,
+  which tests and clears each element in memory (`btst #1; bclr #1',
+  0x09D5FE).  The type's name and the bound are ours. }
+  il_$hw_set_t = set of 0..15;
 
 { A label's class (a label node's, 144, +72 bits 5..1), as list_tree's
   print_top_node names them: 'ELSE', 'ENDIF', 'WHILE START', ...,
@@ -849,6 +906,11 @@ type
       { A block (105..108, 167, 172, 209): its attributes (+374). }
       18: (blk_x4: array [4..373] of char;          { +4 }
            blk_atts: il_$blk_atts_t);               { +374 }
+      29: (blk_s4: array [4..373] of char;          { +4 }
+           blk_set: il_$blk_att_set_t);             { +374 }
+      { A routine type (173, 174): its attributes (+76). }
+      30: (rt_x4: array [1..18] of integer32;       { +4 }
+           rt_set: il_$type_att_set_t);             { +76 }
       { A label (144 label_node): its class's byte (+72) and its
         booleans, as list_tree's print_top_node names them (',abnormal',
         ',abnormal(well_behaved)', ',NLGoTo', ',assigned_goto_target';
@@ -907,7 +969,7 @@ var
   il_c1: extern boolean;                               { +0xC1 }
   il_c2: extern boolean;                               { +0xC2 }
   il_c3: extern boolean;                               { +0xC3 }
-  il_c4: extern integer;                               { +0xC4 }
+  il_c4: extern il_$hw_set_t;                          { +0xC4 }
   il_c6: extern il_$label_class_t;                     { +0xC6: c_stmt_sem's
                                                          pending label's class }
   il_c8: extern il_$node_ptr_t;                        { +0xC8: c_stmt_sem's

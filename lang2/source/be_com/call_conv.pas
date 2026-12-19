@@ -807,7 +807,7 @@ begin
       t := callee^.xp[5];
       opr := t^.xp[1];
       preset := addr(t^.xp[8]);
-      nested := t^.xb[38].b8;
+      nested := t^.rt_set.b76_0;
       vats := addr(t^.xp[20]);
       goto 100;
     end
@@ -977,7 +977,7 @@ begin
     goto 80;
   if has_result then begin
     d := addr(props^.args[1]);
-    d^.f16.rlen := rlen & 16#FF;
+    d^.f16.rlen := rlen;
     d^.size := rsize;
     d^.num := 0;
     d^.w6 := 0;

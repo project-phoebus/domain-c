@@ -106,8 +106,8 @@ var
     r := false;
     if (c^.kind in [0, 17, 18, 20..27, 30..34, 39, 51, 52]) or else
        (c^.op = 123) or else (c^.op = 119) or else (c^.op = 13) or else (c^.op = 116) or else
-       (c^.op = 117) or else ((c^.ads1.f5 & 5) <> 0) or else
-       ((c^.ads2.f5 & 5) <> 0) or else
+       (c^.op = 117) or else (c^.ads1.f5 * [0, 2] <> []) or else
+       (c^.ads2.f5 * [0, 2] <> []) or else
        ((c^.ads2.f1 = 1) and then (c^.ads2.f2 = 13)) or else
        final_$is_unmoveable_fp_inst(c) then
       r := true

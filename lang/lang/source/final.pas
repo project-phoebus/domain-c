@@ -448,7 +448,7 @@ var
     0x2CE68C): celpkg does not export it, so a copy here (as
     jmp_br_resolve.pas has). }
   fn_null_ads: codegen_$ads_t := [f1 := 0, f2 := 0, f3 := 0, f4 := 0,
-      f5 := 0, f6 := 0, pad := 0, x := 0, y := 0];
+      f5 := [], f6 := 0, pad := 0, x := 0, y := 0];
 
 
 { DFETCH - v's low len bytes, sign-extended when sgn (kfold.pas; as
@@ -944,7 +944,7 @@ begin
   if a.f1 in [0, 1, 13] then
     has_untouchable_mem_attrs := false
   else
-    has_untouchable_mem_attrs := (a.f5 & 5) <> 0;
+    has_untouchable_mem_attrs := a.f5 * [0, 2] <> [];
 end;
 
 { has_xcrement_addressing - a is a postincrement or predecrement (modes
@@ -1506,13 +1506,13 @@ begin
       n^.ads1.f1 := 4;
       n^.ads1.f2 := m^.ads1.f2;
       n^.ads1.f3 := c^.ads1.f2;
-      n^.ads1.f5 := n^.ads1.f5 ! 2;
+      n^.ads1.f5 := n^.ads1.f5 + [1];
     end;
     if final_$reg_is_simple_deferred(n^.ads2, c^.ads2.f2) then begin
       n^.ads2.f1 := 4;
       n^.ads2.f2 := m^.ads1.f2;
       n^.ads2.f3 := c^.ads1.f2;
-      n^.ads2.f5 := n^.ads2.f5 ! 2;
+      n^.ads2.f5 := n^.ads2.f5 + [1];
     end;
     n^.size := ilength(n);
     detach(m);
@@ -2014,7 +2014,7 @@ begin
   while l^.kind = align_instyp do
     l := nxtlcc(l);
   while l^.kind = def_lbl_instyp do begin
-    lab^.ads2.f5 := lab^.ads2.f5 ! l^.ads2.f5;
+    lab^.ads2.f5 := lab^.ads2.f5 + l^.ads2.f5;
     r := l^.refs;
     if r <> nil then begin
       first := r;

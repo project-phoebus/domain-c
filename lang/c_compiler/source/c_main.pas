@@ -190,14 +190,14 @@ begin
   decl.name := name1.id;
   decl.line := name1.line;
   decl.flags := [];
-  def_blk_skeleton(function_blk, name1, 2, decl, nil, nil, false, 3, 0, nil);
+  def_blk_skeleton(function_blk, name1, 2, decl, nil, nil, false, 3, [], nil);
   name2.id := idntk(id_ob, '<apollo_c_startup>', 18);
   name2.line := 31999;
   decl.dtype := il_178;
   decl.name := name2.id;
   decl.line := name2.line;
   decl.flags := [];
-  def_blk_skeleton(program_blk, name2, 0, decl, nil, nil, false, 3, 0, nil);
+  def_blk_skeleton(program_blk, name2, 0, decl, nil, nil, false, 3, [], nil);
   cdef_50 := c_blk_ptr_t(il_180);
   def_blk_params(false);
   il_d0 := 31999;
@@ -827,7 +827,7 @@ begin
   outer_decl.line := 0;
   outer_decl.flags := [];
   def_blk_skeleton(module_blk, outer_name, 0, outer_decl, nil, nil,
-                   false, 3, 0, nil);
+                   false, 3, [], nil);
   il_184 := il_180;
   cdef_outer_block := il_180;
   initdate;

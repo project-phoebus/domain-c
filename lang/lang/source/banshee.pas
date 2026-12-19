@@ -38,21 +38,21 @@ module banshee;
 var
   { The module's data (A5 0x354F44). }
   bans_areg: codegen_$uads_t := [f1 := 1, f2 := 31, f3 := 31, f4 := 0,
-      f5 := 0, f6 := 1, x := 0, y := 0];       { +0x0 }
+      f5 := [], f6 := 1, x := 0, y := 0];       { +0x0 }
   bans_14: integer32 := 0;                    { +0x14 }
   bans_imm8: codegen_$uads_t := [f1 := 3, f2 := 31, f3 := 31, f4 := 0,
-      f5 := 0, f6 := 1, x := 0, y := 0];       { +0x18 }
+      f5 := [], f6 := 1, x := 0, y := 0];       { +0x18 }
   bans_2c: integer32 := 0;                    { +0x2C }
   bans_opnd: codegen_$ads_t;                  { +0x30 }
   bans_3c: integer32 := 0;                    { +0x3C }
   bans_cmd: codegen_$ads_t := [f1 := 3, f2 := 31, f3 := 0, f4 := 0,
-      f5 := 0, f6 := 1, pad := 0, x := 0, y := 0];   { +0x40 }
+      f5 := [], f6 := 1, pad := 0, x := 0, y := 0];   { +0x40 }
   bans_4c: integer32 := 0;                    { +0x4C }
   bans_operand_cir: codegen_$uads_t := [f1 := 12, f2 := 31, f3 := 31,
-      f4 := 0, f5 := 5, f6 := 1, x := 0, y := -1008];   { +0x50 }
+      f4 := 0, f5 := [0, 2], f6 := 1, x := 0, y := -1008];   { +0x50 }
   bans_64: integer32 := 0;                    { +0x64 }
   bans_command_cir: codegen_$ads_t := [f1 := 12, f2 := 31, f3 := 0,
-      f4 := 0, f5 := 5, f6 := 1, pad := 0, x := 0, y := -1014];   { +0x68 }
+      f4 := 0, f5 := [0, 2], f6 := 1, pad := 0, x := 0, y := -1014];   { +0x68 }
 
   { celpkg.pas's empty descriptor (its +24, cc.m68k 0x2CE68C,
     absolute). }
@@ -255,7 +255,7 @@ begin
             otherwise
               ;
           end;
-          il_c4 := il_c4 ! 32;
+          il_c4 := il_c4 + [5];
         end;
       end;
       if ((c^.kind = 39) or else (c^.kind = 43)) and then

@@ -411,7 +411,7 @@ var
   temp_string_count: integer32;         { +0x5DCC }
   target_index: 0..3;                   { +0x5DD4 }
   data_sect: integer;                   { +0x5DD6 }
-  hp_bits: integer;                     { +0x5DD8 }
+  hp_bits: il_$hw_set_t;                { +0x5DD8 }
   systype_len: integer;                 { +0x5DDA }
   systype_minor: integer;               { +0x5DDC }
   systype_major: integer;               { +0x5DDE }
@@ -3193,36 +3193,36 @@ var
     cnt := putobj(uobj_obj_pos, 4);
     uobj_obj_pos := uobj_obj_pos + 4;
     hp_bits := il_c4;
-    if odd(hp_bits) then
-      hp_bits := hp_bits & ~1;
-    while hp_bits <> 0 do begin
+    if 0 in hp_bits then
+      hp_bits := hp_bits - [0];
+    while hp_bits <> [] do begin
       nsri := nsri + 1;
       e := putobj(uobj_obj_pos, 8);
       uobj_obj_pos := uobj_obj_pos + 8;
       e^.kind_rule := 16#00010004;
-      if (hp_bits & 2) <> 0 then begin
+      if 1 in hp_bits then begin
         e^.value := 1;
-        hp_bits := hp_bits & ~2;
+        hp_bits := hp_bits - [1];
       end
-      else if (hp_bits & 4) <> 0 then begin
+      else if 2 in hp_bits then begin
         e^.value := 2;
-        hp_bits := hp_bits & ~4;
+        hp_bits := hp_bits - [2];
       end
-      else if (hp_bits & 8) <> 0 then begin
+      else if 3 in hp_bits then begin
         e^.value := 4;
-        hp_bits := hp_bits & ~8;
+        hp_bits := hp_bits - [3];
       end
-      else if (hp_bits & 16) <> 0 then begin
+      else if 4 in hp_bits then begin
         e^.value := 16#20000;
-        hp_bits := hp_bits & ~16;
+        hp_bits := hp_bits - [4];
       end
-      else if (hp_bits & 32) <> 0 then begin
+      else if 5 in hp_bits then begin
         e^.value := 16#10000;
-        hp_bits := hp_bits & ~32;
+        hp_bits := hp_bits - [5];
       end
-      else if (hp_bits & 16#100) <> 0 then begin
+      else if 8 in hp_bits then begin
         e^.value := 16#8000;
-        hp_bits := hp_bits & ~16#100;
+        hp_bits := hp_bits - [8];
       end;
       freeobj(e);
     end;

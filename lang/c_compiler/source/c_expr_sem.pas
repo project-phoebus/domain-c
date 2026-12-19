@@ -130,12 +130,10 @@ type
   { A length compared zero-extended (adjust_length). }
   ulen_t = 0..65535;
 
-  { Views for expr_op's address of a function: the 20 bytes of
-    attributes copied from a block's +312 to a declaration's +12, a
-    block's flags at +374 read as a longword. }
+  { A view for expr_op's address of a function: the 20 bytes of
+    attributes copied from a block's +312 to a declaration's +12. }
   attr20_t = array [1..5] of integer32;
   attr20_ptr_t = ^attr20_t;
-  int32_ptr_t = ^integer32;
 
   { An operator's entry in op_tab (8 bytes). }
   op_t = record
@@ -3341,7 +3339,7 @@ begin { expr_op }
           fd.dtype := blk^.result;
           attr20_ptr_t(addr(fd.flags))^ := attr20_ptr_t(addr(blk^.attr))^;
           ft := def_func(fd, nil, blk^.bits.call,
-                         rshft(int32_ptr_t(addr(blk^.bits))^, 11),
+                         blk^.bits.opts,
                          blk^.params, integer32(blk^.old_parms), 0);
         end
         else

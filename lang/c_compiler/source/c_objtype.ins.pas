@@ -222,7 +222,7 @@ type
         when there is no prototype) and a word alloc_builtins sets to 3
         and func_call_stat pushes on c_syntax's context stack (csyn_60)
         for the call (a block's calling context, c_blk_t's conv). }
-      9: (fn_unused_4: integer32;       { +4: cleared }
+      9: (fn_opts: il_$att_set_t;       { +4: its #options }
           fn_result: c_type_ptr_t;      { +8 }
           fn_params: c_parlist_ptr_t;   { +12 }
           fn_unused_16: integer32;      { +16 }
@@ -670,11 +670,12 @@ type
                                           func_call_stat pushes on
                                           csyn_60 }
       b377_3_0: 0..15);                 { .3..0 }
-    { The routine's options (def_blk_skeleton: 1, 2 by the block's
-      kind, 4 for setjmp and the like, the caller's; 1024 inside
-      #pragma begin_inline, 2048 begin_noinline). }
+    { The routine's options (def_blk_skeleton: local_name_only or
+      save_db by the block's kind, abnorm for setjmp and the like, the
+      caller's; inline inside #pragma begin_inline, noinline inside
+      begin_noinline). }
     2: (
-      opts: 0..2097151;                 { +374.7 to +376.3 }
+      opts: il_$att_set_t;              { +374.7 to +376.3 }
       opts_rest: 0..2047);
     end;
     b378: packed record                 { +378 }

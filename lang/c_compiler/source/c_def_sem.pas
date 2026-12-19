@@ -2171,7 +2171,7 @@ begin
   f^.kind := cc_func_returning_type;
   f^.fn_result := d.dtype;
   f^.fn_conv := conv;
-  f^.fn_unused_4 := x4;
+  f^.fn_opts := opts;
   f^.fn_params := params;
   f^.fn_unused_16 := x16;
   f^.fn_unused_20 := x20;
@@ -2630,7 +2630,7 @@ end;
   +376.3) by `lsr.l #11' and `andi.l #0x7FF'.
 
   Not known from the original:
-  - the names; what p28 and opts mean. }
+  - the names; what p28 means. }
 
 procedure def_blk_skeleton;
 label
@@ -2643,12 +2643,12 @@ var
   t1, t2: type_exp_t;
   a: c_dattr_t;
   n, lev: integer;
-  fl: integer32;
+  fl: il_$att_set_t;
   p: c_parm_ptr_t;
   b, blk, enc: c_blk_ptr_t;
   ok: boolean;
   v: c_sym_ptr_t;
-  o: integer32;
+  o: il_$att_set_t;
 begin
   nm := name;
   s := c_sym_ptr_t(il_178);
@@ -2696,27 +2696,27 @@ begin
   end;
   if kind = module_blk then begin
     lev := -1;
-    fl := 0;
+    fl := [];
   end
   else if kind = inner_blk then begin
     lev := c_blk_ptr_t(il_180)^.lev.level + 1;
-    fl := 1;
+    fl := [att_local_name_only];
   end
   else if cls = 2 then begin
     lev := -2;
-    fl := 0;
+    fl := [];
   end
   else if p28 then begin
     lev := 1;
-    fl := 1;
+    fl := [att_local_name_only];
   end
   else begin
     lev := 0;
-    fl := 2;
+    fl := [att_save_db];
   end;
   if (nm.id = cdef_id_setjmp) or else (nm.id = cdef_id_usetjmp) or else
      (nm.id = cdef_id_sigsetjmp) or else (nm.id = cdef_id_pfm_cleanup) then
-    fl := fl ! 4;
+    fl := fl + [att_abnorm];
   if s <> c_sym_ptr_t(il_178) then begin
     b := c_blk_ptr_t(s^.var_type);
     if b^.kind <> function_blk then
@@ -2755,7 +2755,7 @@ begin
         b^.lev.level := lev;
         b^.name.line := nm.line;
         o := b^.bits.opts;
-        b^.bits.opts := o ! fl ! opts;
+        b^.bits.opts := o + fl + opts;
         goto 7;
       end;
     end;
@@ -2794,13 +2794,13 @@ begin
   blk^.b378.sb_display := true;
   blk^.bits.call := conv;
   blk^.x84 := -16777216;
-  blk^.bits.opts := fl ! opts;
+  blk^.bits.opts := fl + opts;
   blk^.params := protos;
   attr_compute_routine_options(blk^.ropts, il_180);
   if lex_inline_state = 1 then
-    blk^.bits.opts := (blk^.bits.opts & ~2048) ! 1024
+    blk^.bits.opts := blk^.bits.opts - [att_noinline] + [att_inline]
   else if lex_inline_state = 2 then
-    blk^.bits.opts := (blk^.bits.opts & ~1024) ! 2048;
+    blk^.bits.opts := blk^.bits.opts - [att_inline] + [att_noinline];
   blk^.code_sect := cdef_code_sect;
   blk^.data_sect := cdef_data_sect;
   if kind = function_blk then begin

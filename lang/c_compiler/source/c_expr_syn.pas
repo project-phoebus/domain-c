@@ -154,7 +154,7 @@ var
     end;
     ft^.fn_conv := 3;
     ft^.fn_params := params;
-    ft^.fn_unused_4 := 0;
+    ft^.fn_opts := [];
     fname.line := 0;
     fname.id := name;
     decl.dtype := ft^.fn_result;
@@ -162,7 +162,7 @@ var
     decl.line := 0;
     decl.flags := [];
     def_blk_skeleton(function_blk, fname, 2, decl, nil, params, false,
-                     3, 0, nil);
+                     3, [], nil);
     b.sym := blk_fnd_name(fname, false, false, c_blk_ptr_t(il_180));
     b.ftype := ft;
     b.code := code;
@@ -803,7 +803,7 @@ begin
         decl.name := nm.id;
         decl.line := nm.line;
         def_blk_skeleton(function_blk, nm, 2, decl, nil, nil, false,
-                         3, 0, nil);
+                         3, [], nil);
       end
       else begin
         cb := c_blk_ptr_t(c_sym_ptr_t(fsym)^.var_type);

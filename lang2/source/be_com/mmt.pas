@@ -1842,7 +1842,7 @@ begin
     l^.next := lr^.ltss;
     lr^.ltss := l;
     lr^.w56 := lr^.w56 + 1;
-    l^.f2.num := lr^.w56 & 255;
+    l^.f2.num := lr^.w56;
     l^.lr := lr;
     l^.bb := bb;
   end

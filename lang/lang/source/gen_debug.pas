@@ -700,7 +700,7 @@ begin
   if (b <> 0) or else (w <> 0) then begin
     pkt.hi := 8;
     pkt.lo := 13;
-    pkt.b := b & 16#FF;
+    pkt.b := b;
     pkt.w := w;
     pkt.offset := pc - cur_range^.start_pc;
     gen_debug_$emit_bytes(cur_range^.exc, pkt, 8);

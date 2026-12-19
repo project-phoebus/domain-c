@@ -1653,3 +1653,20 @@ an_kind_t(...), '>')', PAS_$WRITE with the run time's name table).
     subtracted longwords, `sub.l D2,D3; blt'.  The guard goes by the
     index's type alone.  domain-pascal-741l, fixed in 52648af (not yet
     stable).
+
+67. **A set in a register gets elements added in a copy.**  `r := r +
+    [24]', r a local set held in a register: the image does it in place,
+    `ori.l #16777216,D2' (registers_consumed_by_tree_operator, cc.m68k
+    0x0EC76C, and eleven more there; def_blk_skeleton 0x0486BE; get_options
+    0x0614B2); dpc copies, `move.l D3,D0; ori.l #2,D0; move.l D0,D3',
+    for a word set too.  Taking elements away is in place already
+    (`andi.w #-0x201,D3').  Test: scratch repro-narrow/rs21.pas, rsw.pas.
+
+68. **A set of 21 elements in a packed record, changed and stored back.**
+    `s := s - [11] + [10]' of the top 21 bits of a longword
+    (def_blk_skeleton, cc.m68k 0x0489BC): the image adds within the word
+    it has just masked, `andi.w #-2049,D0; ori.w #1024,D0' (dpc `ori.l
+    #0x400'), and shifts the set into place without masking it, `lsl.l
+    #8; clr.l D1; lsl.l #3; or.l D0,D1; andi.l #2047,(374,A3); or.l
+    D1,(374,A3)' (dpc adds `andi.l #-0x800,D0'): the shift leaves no bits
+    below.  The same for a value made elsewhere (0x04887C, 0x048980).

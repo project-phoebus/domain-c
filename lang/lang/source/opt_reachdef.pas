@@ -669,7 +669,7 @@ begin
     cc_call:
       c := 2;
     func__type, proc__type:
-      case rshft(ord(r^.xc[76]) & 16#38, 3) of
+      case r^.rt_set.call of
         1, 6:
           if k <= r^.xw[37] then begin
             p := r^.xp[1];
@@ -677,7 +677,7 @@ begin
               p := p^.xp[1];
             c := p^.xw[22];
           end
-          else if r^.xb[38].b9 then
+          else if r^.rt_set.val_param_flag then
             c := 2;
         3:
           c := 2;

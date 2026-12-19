@@ -4261,7 +4261,7 @@ begin
   i^.opnds[1].h.kind := operand$fp_reg;
   i^.opnds[1].h.num := 1;
   i^.opnds[1].ptr := a;
-  opnd_bytes_ptr_t(addr(i^.opnds[2]))^.rrp := (rrp ! 8) & 255;
+  opnd_bytes_ptr_t(addr(i^.opnds[2]))^.rrp := rrp ! 8;
   i^.opnds[2].h.kind := operand$fp_reg;
   i^.opnds[2].h.num := 2;
   i^.opnds[2].ptr := b;

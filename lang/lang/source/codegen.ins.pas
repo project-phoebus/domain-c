@@ -91,7 +91,7 @@ type
     f2: 0..31;                          { +0.2 to +1.6 }
     f3: 0..31;                          { +1.5..1 }
     f4: 0..3;                           { +1.0 to +2.7 }
-    f5: 0..7;                           { +2.6..4 }
+    f5: set of 0..2;                    { +2.6..4 }
     f6: 0..7;                           { +2.3..1 }
     pad: 0..511;                        { +2.0 to +3.0: not used }
     x: integer32;                       { +4 (a label's node) }
@@ -111,12 +111,20 @@ type
     upper bound are ours. }
   cg_regnum_t = 0..31;
 
+  { An operand's memory attributes (final's has_untouchable_mem_attrs
+    tests 0 and 2: a reference in phase 1 or 2, or 3; 1 is a long
+    index).  A set: the original puts one in and takes it out by `bset'
+    and `bclr' of the word's low byte (cg_addr 0x0F0096, 0x0F13D4), and
+    pack_ads warns of any above the packed form's three.  The name is
+    from that routine's; the bound is ours. }
+  cg_mem_attrs_t = set of 0..15;
+
   codegen_$uads_t = record
     f1: cg_regnum_t;                    { +0 }
     f2: cg_regnum_t;                    { +2 }
     f3: cg_regnum_t;                    { +4 }
     f4: 0..65535;                       { +6 }
-    f5: integer;                        { +8 }
+    f5: cg_mem_attrs_t;                 { +8 }
     f6: 0..65535;                       { +10 }
     x: integer32;                       { +12 }
     y: integer32;                       { +16 }

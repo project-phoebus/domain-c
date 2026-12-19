@@ -165,7 +165,7 @@ type
 
 var
   cg_push_ads: codegen_$uads_t := [f1 := 9, f2 := 15, f3 := 31, f4 := 0,
-      f5 := 0, f6 := 0, x := 0, y := 0];        { +0: -(SP) }
+      f5 := [], f6 := 0, x := 0, y := 0];        { +0: -(SP) }
   cg_top_save: array [0..23] of cg_cache_t;     { +0x18 }
   cg_top_fpsave: top_fpsave_t;                  { +0xD8 }
   cg_top_e0: codegen_$uads_t;                   { +0xE0 }
@@ -1090,10 +1090,12 @@ var
         cg_blk_regs_ptr_t(il_180)^.unused :=
             cg_blk_regs_ptr_t(il_180)^.unused - [i];
     il_180^.blk_atts.use_db := true;
-    if (rshft(il_180^.xl2[93], 11) & 258) <> 258 then
+    if il_180^.blk_set.atts * [att_save_db, att_use_db] <>
+       [att_save_db, att_use_db] then
       cg_blk_regs_ptr_t(il_180)^.unused :=
           cg_blk_regs_ptr_t(il_180)^.unused + [13]
-    else if ((rshft(il_180^.xl2[93], 11) & 258) = 258) and then
+    else if (il_180^.blk_set.atts * [att_save_db, att_use_db] =
+          [att_save_db, att_use_db]) and then
         at_backend_506 and then not cg_addr_used[8] and then
         (cargs_$options.db <= 1) then
       cg_blk_regs_ptr_t(il_180)^.unused :=
@@ -1204,7 +1206,8 @@ var
           emit(35, 4, cg_push_ads, kc, 0);
         end;
     end;
-    if ((rshft(il_180^.xl2[93], 11) & 258) = 258) and then at_backend_506 then begin
+    if (il_180^.blk_set.atts * [att_save_db, att_use_db] =
+          [att_save_db, att_use_db]) and then at_backend_506 then begin
       if not cg_addr_used[8] and then (cargs_$options.db <= 1) then
         cg_data_reg := 8;
       if 7 in cargs_$options.flags_286 then begin
@@ -1302,7 +1305,8 @@ var
       frame := il_180^.xl[28] - il_180^.xl[44];
       cg_blk_regs_ptr_t(il_180)^.saved :=
           [2..7, 10..13, 18..23] - cg_blk_regs_ptr_t(il_180)^.unused;
-      if (rshft(il_180^.xl2[93], 11) & 258) = 258 then
+      if il_180^.blk_set.atts * [att_save_db, att_use_db] =
+          [att_save_db, att_use_db] then
         cg_blk_regs_ptr_t(il_180)^.saved :=
             cg_blk_regs_ptr_t(il_180)^.saved + [13]
       else
@@ -1409,7 +1413,8 @@ var
       else begin
         size := r.size;
         both := false;
-        if (size < 5) and then ((rshft(il_180^.xl2[93], 11) & 640) = 512) then
+        if (size < 5) and then (il_180^.blk_set.atts * [att_d0_ptr_ret, att_a0_ptr_ret] =
+           [att_a0_ptr_ret]) then
           if size = 4 then
             size := 5
           else

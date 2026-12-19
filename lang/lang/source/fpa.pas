@@ -72,16 +72,16 @@ var
       16#802C, 16#8014, 16#8018, 16#802C, 16#8016, 16#8012];  { +0x0 }
   fpa_a4: integer32 := 0;               { +0xA4: not addressed }
   fpa_dreg: codegen_$uads_t := [f1 := 1, f2 := 31, f3 := 31, f4 := 0,
-      f5 := 5, f6 := 0, x := 0, y := 0];        { +0xA8: a data register
+      f5 := [0, 2], f6 := 0, x := 0, y := 0];        { +0xA8: a data register
                                                   (emit_compare's
                                                   condition) }
   fpa_bc: integer32 := 0;               { +0xBC: not addressed }
   fpa_reg: codegen_$uads_t := [f1 := 16, f2 := 31, f3 := 31, f4 := 0,
-      f5 := 5, f6 := 0, x := 0, y := 0];        { +0xC0: the FPA register
+      f5 := [0, 2], f6 := 0, x := 0, y := 0];        { +0xC0: the FPA register
                                                   operand }
   fpa_d4: integer32 := 0;               { +0xD4: not addressed }
   fpa_none: codegen_$uads_t := [f1 := 0, f2 := 31, f3 := 31, f4 := 0,
-      f5 := 5, f6 := 0, x := 0, y := 0];        { +0xD8: the other operand
+      f5 := [0, 2], f6 := 0, x := 0, y := 0];        { +0xD8: the other operand
                                                   of a register-to-register
                                                   operation }
   fpa_ec: integer32 := 0;               { +0xEC: not addressed }
@@ -139,7 +139,7 @@ begin
     t.f2 := a.f2;
     t.x := 0;
     t.f4 := 0;
-    t.f5 := 0;
+    t.f5 := [];
     anyconst(8, 1, c);
     emit(2, 2, t, c, 0);
     a.f1 := 2;

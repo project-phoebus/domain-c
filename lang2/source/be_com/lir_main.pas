@@ -1769,7 +1769,7 @@ begin
   instr^.opnds[n + 1].h.num := n + 1;
   lts := mrh_$alloc_fixed(lir_3c18);
   lir_3ba8.w56 := lir_3ba8.w56 + 1;
-  lts^.f2.num := lir_3ba8.w56 & 255;
+  lts^.f2.num := lir_3ba8.w56;
   lts^.lr := addr(lir_3ba8);
   lts^.bb := bb_ptr_t(bb);
   lts^.rrp := lts^.rrp + [rrp$write, rrp$read];
@@ -1984,7 +1984,7 @@ begin
   if not lm_no_return then begin
     ins := lir_$get_new_instruction_no_exceptions(nil, ord(opc$load_pair), 0, nil, 0);
     ins^.h.b2_6 := true;
-    ins^.h.width := disp & 255;
+    ins^.h.width := disp;
     lir_$build_operand(addr(ins^.opnds[1]), isc_user_routines_340,
         instr_attr_view_ptr_t(addr(instruction_attributes[ord(opc$load_pair)]))^.opnds[1]);
     add_epilog_register_write(use, addr(ins^.opnds[2]));

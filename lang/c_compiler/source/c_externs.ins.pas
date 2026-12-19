@@ -278,7 +278,7 @@ function def_func(
     in d: c_decl_t;
     into: c_type_ptr_t;
     conv: integer;
-    x4: integer32;
+    opts: il_$att_set_t;
     params: c_parlist_ptr_t;
     x16: integer32;
     x20: integer32): c_type_ptr_t; options(val_param); extern;
@@ -325,7 +325,7 @@ procedure def_blk_skeleton(
     protos: c_parlist_ptr_t;
     p28: boolean;
     conv: integer;
-    opts: integer32;
+    opts: il_$att_set_t;
     into: c_blk_ptr_t); options(val_param); extern;
 
 { DEF_BLK_PARAMS - il_180's parameters and result as variables.

@@ -3352,7 +3352,7 @@ begin
   caller_blk^.kind := inner_blk;
   caller_blk^.xp[74] := cal^.xp[74];
   caller_blk^.xp[23] := cal^.xp[23];
-  caller_blk^.xl2[93] := (caller_blk^.xl2[93] & 16#7FF) ! 16#04000800;
+  caller_blk^.blk_set.atts := [att_local_name_only, att_inline_block];
   caller_blk^.xw[188] := caller_blk^.xw[188] & 16#FE7F;
   caller_blk^.xc[377] := chr((ord(caller_blk^.xc[377]) & 16#8F) !
                              (ord(cal^.xc[377]) & 16#70));

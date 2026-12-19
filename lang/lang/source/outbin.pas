@@ -467,7 +467,7 @@ var
 begin
   if (5 in cargs_$options.cpu) and then (c^.kind = move_instyp) and then
       (c^.ads1.f1 = 3) and then (c^.ads1.f6 = 1) and then (c^.ads2.f1 = 12) and then
-      ((c^.ads2.f5 & 5) <> 0) and then (c^.ads2.x <> 0) then begin
+      (c^.ads2.f5 * [0, 2] <> []) and then (c^.ads2.x <> 0) then begin
     s := il_$node_ptr_t(c^.ads2.x);
     if s^.kind = char_string_ob then begin
       assert_is_an_fpx_command_instr := substr(fpx_chars_ptr_t(addr(s^.str_chars))^, 1, s^.str_len) = 'CommandCIR';
@@ -1713,7 +1713,7 @@ begin
         prtcatc(s, ',');
       end;
       prtcats(s, regs[u.f3], 2);
-      if (u.f5 & 2) <> 0 then
+      if 1 in u.f5 then
         prtcats(s, '.L', 2)
       else
         prtcats(s, '.W', 2);
@@ -2006,7 +2006,7 @@ begin
     9: gen_ea_bits := a.f2 + 24;
     10: gen_ea_bits := 60;
     11: begin
-      il_c4 := il_c4 ! 2;
+      il_c4 := il_c4 + [1];
       gen_ea_bits := 56;
     end;
     15: gen_ea_bits := 57;
@@ -2737,7 +2737,7 @@ var
             else
               check_addressing_mode(a.y, a.f4);
           l := 0;
-          if (a.f5 & 2) <> 0 then
+          if 1 in a.f5 then
             l := 1;
           if not (3 in cargs_$options.cpu) or else ((a.y <= 127) and then
               (3 in cargs_$options.cpu) and then (a.y >= -128)) then
@@ -3034,9 +3034,9 @@ var
         c^.ads1.x := saved^.xl[10];
       end;
     if 3 in cargs_$options.cpu then
-      il_c4 := il_c4 ! 8;
+      il_c4 := il_c4 + [3];
     if c^.kind in [54..58] then
-      il_c4 := il_c4 ! 16#100;
+      il_c4 := il_c4 + [8];
     if (c^.kind = line_no_instyp) or (c^.kind = block_end_instyp) or else
         (c^.kind = block_start_instyp) then begin
       if not lines_pending then
@@ -3290,72 +3290,72 @@ var
         scope_closed := true;
       end;
       tern_32u_instyp:
-        il_c4 := 4;
+        il_c4 := [2];
       src2_instyp: begin
         if (c^.op = 220) or else (c^.op = 222) then
-          il_c4 := 4;
+          il_c4 := [2];
         wr_addr_ext(c^.ads1);
       end;
       tern_src_ext_instyp, m68881_src_ext_instyp: begin
         write_proc(genfpinst(c));
         wr_addr_ext(c^.ads1);
         if 2 in cargs_$options.cpu then
-          il_c4 := 4
+          il_c4 := [2]
         else
-          il_c4 := il_c4 ! 16;
+          il_c4 := il_c4 + [4];
       end;
       m68881_dst_ext_instyp: begin
         write_proc(genfpinst(c));
         wr_addr_ext(c^.ads2);
         if 2 in cargs_$options.cpu then
-          il_c4 := 4
+          il_c4 := [2]
         else
-          il_c4 := il_c4 ! 16;
+          il_c4 := il_c4 + [4];
       end;
       tern_reg_reg_instyp, m68881_reg_reg_instyp: begin
         write_proc(genfpinst(c));
         if 2 in cargs_$options.cpu then
-          il_c4 := 4
+          il_c4 := [2]
         else
-          il_c4 := il_c4 ! 16;
+          il_c4 := il_c4 + [4];
       end;
       m68881_tst_reg_instyp: begin
         write_proc(genfpinst(c));
         if 2 in cargs_$options.cpu then
-          il_c4 := 4
+          il_c4 := [2]
         else
-          il_c4 := il_c4 ! 16;
+          il_c4 := il_c4 + [4];
       end;
       m68881_dest1_instyp: begin
         write_proc(genfpinst(c));
         wr_addr_ext(c^.ads2);
         if 2 in cargs_$options.cpu then
-          il_c4 := 4
+          il_c4 := [2]
         else
-          il_c4 := il_c4 ! 16;
+          il_c4 := il_c4 + [4];
       end;
       m68881_i_instyp: begin
         write_proc(genfpinst(c));
-        il_c4 := il_c4 ! 16;
+        il_c4 := il_c4 + [4];
       end;
       m881_nop_instyp: begin
         wr_addr_ext(c^.ads2);
-        il_c4 := il_c4 ! 16;
+        il_c4 := il_c4 + [4];
       end;
       fbr_instyp: begin
         wr_addr_ext(c^.ads2);
         if 2 in cargs_$options.cpu then
-          il_c4 := 4
+          il_c4 := [2]
         else
-          il_c4 := il_c4 ! 16;
+          il_c4 := il_c4 + [4];
       end;
       m68881_set_byte_instyp: begin
         write_proc(optohex[c^.op]);
         wr_addr_ext(c^.ads2);
         if 2 in cargs_$options.cpu then
-          il_c4 := 4
+          il_c4 := [2]
         else
-          il_c4 := il_c4 ! 16;
+          il_c4 := il_c4 + [4];
       end;
       m020_src2_instyp: begin
         have_w := true;
@@ -3418,13 +3418,13 @@ var
         write_proc(optohex[c^.op] +
             il_$node_ptr_t(c^.ads2.x)^.int_value);
         wr_addr_ext(c^.ads1);
-        il_c4 := il_c4 ! 16;
+        il_c4 := il_c4 + [4];
       end;
       m881_moverm_instyp: begin
         write_proc(optohex[c^.op] +
             il_$node_ptr_t(c^.ads1.x)^.int_value);
         wr_addr_ext(c^.ads2);
-        il_c4 := il_c4 ! 16;
+        il_c4 := il_c4 + [4];
       end;
       moveq_instyp, shft_d_instyp, shft_cnt_instyp, rts_instyp,
           fop_instyp, align_instyp:

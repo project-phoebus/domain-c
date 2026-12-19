@@ -149,7 +149,7 @@ var
     [true, 139], [false, 115]];         { +0 }
 
   { The PEB's operand (+0x58: mode 11, size 5). }
-  peb_ads: codegen_$uads_t := [11, 31, 31, 0, 5, 0, 0, 0];  { +0x58 }
+  peb_ads: codegen_$uads_t := [11, 31, 31, 0, [0, 2], 0, 0, 0];  { +0x58 }
 
   { The 68881's instruction of a builtin math function (+0x70, by
     desc.w6, the function: il.ins.pas's math_; 33 none). }
@@ -174,7 +174,7 @@ var
     operand; opv (+0x1D0) a branch's condition operand (.rwdi: mode 10,
     size 4). }
   opw: codegen_$uads_t;                 { +0x1B8 }
-  opv: codegen_$uads_t := [10, 31, 31, 0, 4, 0, 0, 0];  { +0x1D0 }
+  opv: codegen_$uads_t := [10, 31, 31, 0, [2], 0, 0, 0];  { +0x1D0 }
   opu: codegen_$uads_t;                 { +0x1E8 }
   opt: codegen_$uads_t;                 { +0x200 }
   ops: codegen_$uads_t;                 { +0x218 }
@@ -188,7 +188,7 @@ var
 
 define
   cg_zero_ads;                          { +0x188 }
-  cg_null_ads := [0, 31, 31, 0, 0, 0, 0, 0];  { +0x1A0 }
+  cg_null_ads := [0, 31, 31, 0, [], 0, 0, 0];  { +0x1A0 }
   cg_tree_1b4;                          { +0x1B4 }
   cg_tree_$needs_lib_support, cg_tree_$is_decomposable_const_mul, walker,
   tree_walk;
@@ -1330,9 +1330,9 @@ var
           s.f1 := 4;
           s.f3 := opr.f2;
           if n^.desc.w6 = rlen_long then
-            s.f5 := s.f5 ! 2
+            s.f5 := s.f5 + [1]
           else
-            s.f5 := s.f5 & ~2;
+            s.f5 := s.f5 - [1];
           release(opr);
         end;
         emit(17, 1, s, ops, 0);
@@ -2426,9 +2426,9 @@ var
     s.f1 := 4;
     s.f3 := idx.f2;
     if w = 4 then
-      s.f5 := s.f5 ! 2
+      s.f5 := s.f5 + [1]
     else
-      s.f5 := s.f5 & ~2;
+      s.f5 := s.f5 - [1];
     emit(14, 1, s, bit, 0);
     s.f3 := 31;
     unlock(idx);
@@ -2518,9 +2518,9 @@ var
       s.f1 := 4;
       s.f3 := r.f2;
       if w = 4 then
-        s.f5 := s.f5 ! 2
+        s.f5 := s.f5 + [1]
       else
-        s.f5 := s.f5 & ~2;
+        s.f5 := s.f5 - [1];
       emit(14, 1, s, v, 0);
       s.f3 := 31;
       release(r);
@@ -3291,9 +3291,9 @@ begin
         ops.f1 := 4;
         ops.f3 := opr.f2;
         if n^.desc.w6 = rlen_long then
-          ops.f5 := ops.f5 ! 2
+          ops.f5 := ops.f5 + [1]
         else
-          ops.f5 := ops.f5 & ~2;
+          ops.f5 := ops.f5 - [1];
         emit(22, 5, opt, ops, 0);
         unlock(opt);
         release(opr);

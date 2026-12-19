@@ -1090,7 +1090,7 @@ var
       d2.dtype := int_type;
       d2.name := mc.id;
       d2.line := mc.line;
-      def_blk_skeleton(function_blk, mc, 2, d2, nil, nil, false, 3, 0,
+      def_blk_skeleton(function_blk, mc, 2, d2, nil, nil, false, 3, [],
                        nil);
     end;
     body_opr(1, addr(mc));
@@ -1143,7 +1143,7 @@ var
       d2.dtype := int_type;
       d2.name := ms.id;
       d2.line := ms.line;
-      def_blk_skeleton(function_blk, ms, 2, d2, nil, nil, false, 3, 0,
+      def_blk_skeleton(function_blk, ms, 2, d2, nil, nil, false, 3, [],
                        nil);
     end;
     body_opr(1, addr(ms));
@@ -1229,7 +1229,7 @@ var
       decl.dtype := int_type;
       decl.name := mx.id;
       decl.line := mx.line;
-      def_blk_skeleton(function_blk, mx, 2, decl, nil, nil, false, 3, 0,
+      def_blk_skeleton(function_blk, mx, 2, decl, nil, nil, false, 3, [],
                        nil);
     end;
     body_opr(1, addr(mx));

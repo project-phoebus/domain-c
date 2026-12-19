@@ -381,8 +381,8 @@ begin
   count := count + 1;
   if instr^.h.nopnds < count then
     bug_check('MMT_$add_operand: too many operands%$');
-  instr^.opnds[count].h.num := count & 255;
-  opnd_bytes_ptr_t(addr(instr^.opnds[count]))^.rrp := rrp & 255;
+  instr^.opnds[count].h.num := count;
+  opnd_bytes_ptr_t(addr(instr^.opnds[count]))^.rrp := rrp;
   instr^.opnds[count].ptr := lr;
   instr^.opnds[count].h.kind := operand$inscrutable_memory;
 end;

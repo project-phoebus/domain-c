@@ -1162,10 +1162,12 @@ begin
                 (target_properties.p_10 <= 3)) then begin
           r := f^.blk;
           if not (7 in cargs_$options.flags_286) or else
-             ((r^.xl2[93] & 16#81000) <> 16#81000) then begin
+             (r^.blk_set.atts * [att_save_db, att_use_db] <>
+              [att_save_db, att_use_db]) then begin
             s := r^.xp[48];
             if s^.xl[6] + s^.xl[5] - s^.xl[4] > 0 then begin
-              if (r^.xl2[93] & 16#81000) = 16#81000 then
+              if r^.blk_set.atts * [att_save_db, att_use_db] =
+                 [att_save_db, att_use_db] then
                 regval := 8
               else
                 regval := 13;

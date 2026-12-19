@@ -572,7 +572,7 @@ begin
     nlr^.l52 := lr_ptr_t(lts);
     lts^.next := nil;
     nlr^.w56 := nlr^.w56 + 1;
-    lts^.f2.num := nlr^.w56 & 255;
+    lts^.f2.num := nlr^.w56;
     if (mate <> nil) and then (nlr^.mate = nil) then begin
       op := lts^.refs;
       while op <> nil do begin

@@ -113,7 +113,7 @@ begin
   il_118 := nil;
   t := add_psect(idntk(id_ob, '.text', 5));
   t := add_dsect(idntk(id_ob, '.data', 5));
-  il_c4 := 1;
+  il_c4 := [0];
   il_11c := nil;
   il_120 := nil;
   il_124 := 0;

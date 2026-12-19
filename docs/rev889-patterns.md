@@ -1730,3 +1730,22 @@ cc.m68k unless marked.
     `subq.w #1; bmi' for an integer index, `tst.w; beq' (or `bcs' from a
     computed start) for a full unsigned one (resetserial 0x0E56DA,
     against runbackend's 0x085B66 on the same counter).
+227. **A set may be a packed field.**  `move.l (374,A0),D0; lsr.l #8,D0;
+    lsr.l #3,D0; andi.l #258,D0; cmpi.l #258,D0' (cc.m68k 0x0FD07C) is a
+    set of 21 elements at the top of a longword, compared with two of
+    them; `btst D1,D2' after the same shifts tests an element by its
+    number (cg_call_$att_in_any_entry 0x0F6A02); a constant stored into it
+    is `andi.l #2047; or.l D0' (0x092F3C).  The routine attributes of a
+    block and, at +77, those of a routine type are one type,
+    il_$att_set_t, which get_atts (0x0F69AC) returns from either.  Tests
+    of single attributes are elsewhere `btst' of the byte: the block has
+    booleans there (il_$blk_atts_t), the same bits.
+228. **`bset #n' and `bclr #n' of a word's low byte in memory update a
+    set**; an integer's `! 2' is `ori.w #2', `& ~2' is `andi.w #-3', and
+    its test loads the word first.  So an operand's memory attributes
+    (f5 of codegen_$uads_t: `bset #0,(9,A3)' 0x0F0096, `btst #2,(9,A2)'
+    0x0B6B16) are a set, though `ori.w #5' (0x0F2258) would serve either.
+229. **A word stored into a byte field needs no mask**: `move.b
+    (57,A2),(2,A0)' (cc.a88k 0x24C27E) is the assignment of the word
+    itself.  A source mask `& 255' compiles to a `moveq; and.b' the image
+    does not have.

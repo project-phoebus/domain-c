@@ -180,7 +180,7 @@ begin
   l^.next := lr^.ltss;
   lr^.ltss := l;
   lr^.w56 := lr^.w56 + 1;
-  l^.f2.num := lr^.w56 & 255;
+  l^.f2.num := lr^.w56;
   l^.lr := lr;
   l^.bb := bb;
   rrp := rrp ! (integer(lr^.rrp) & 16#C003);
@@ -206,7 +206,7 @@ begin
   l^.next := lts^.next;
   lts^.next := l;
   lts^.lr^.w56 := lts^.lr^.w56 + 1;
-  l^.f2.num := lts^.lr^.w56 & 255;
+  l^.f2.num := lts^.lr^.w56;
   l^.lr := lts^.lr;
   l^.bb := bb;
   rrp := rrp ! (integer(lts^.lr^.rrp) & 16#C003);
@@ -724,7 +724,7 @@ begin
   op^.link := nil;
   op^.value := 0;
   op^.h.num := k;
-  opnd_bytes_ptr_t(op)^.rrp := rrp & 255;
+  opnd_bytes_ptr_t(op)^.rrp := rrp;
   op^.h.b2_3_0 := 0;
   op^.h.kind := kind;
   op^.link := nil;
@@ -1278,7 +1278,7 @@ begin
             xlts^.next := head;
             lir_3ba8.ltss := xlts;
             lir_3ba8.w56 := lir_3ba8.w56 + 1;
-            xlts^.f2.num := lir_3ba8.w56 & 255;
+            xlts^.f2.num := lir_3ba8.w56;
             xlts^.refs := nil;
           end;
         end;
@@ -1294,7 +1294,7 @@ begin
             db_lts^.next := head;
             db_lr^.ltss := db_lts;
             db_lr^.w56 := db_lr^.w56 + 1;
-            db_lts^.f2.num := db_lr^.w56 & 255;
+            db_lts^.f2.num := db_lr^.w56;
             db_lts^.refs := nil;
           end;
         end;
@@ -1337,7 +1337,7 @@ begin
               l^.next := head;
               lr^.ltss := l;
               lr^.w56 := lr^.w56 + 1;
-              l^.f2.num := lr^.w56 & 255;
+              l^.f2.num := lr^.w56;
             end;
           end;
         end;
@@ -1399,7 +1399,7 @@ begin
             xlts^.next := lir_3ba8.ltss;
             lir_3ba8.ltss := xlts;
             lir_3ba8.w56 := lir_3ba8.w56 + 1;
-            xlts^.f2.num := lir_3ba8.w56 & 255;
+            xlts^.f2.num := lir_3ba8.w56;
           end;
           lir_utils_$add_lts_to_lr(0, addr(lir_3ba8), bb, xlts);
           xlts^.rrp := [];

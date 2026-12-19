@@ -817,12 +817,12 @@ var
   m: bb_ptr_t;
   e: fg_edge_ptr_t;
 begin
-  h^.f.depth := depth & 255;
+  h^.f.depth := depth;
   if loop_entry_is_conditional(h) then
     h^.f.conditional_entry := true;
   m := h^.l74;
   while m <> nil do begin
-    m^.f.depth := depth & 255;
+    m^.f.depth := depth;
     if m^.f.distinguished_entry then
       visit_interval_contents(m, depth + 1);
     e := m^.succs;

@@ -1598,7 +1598,7 @@ begin
         else
           r := p^.xp[4]^.blk_atts.abnorm;
       pf_call:
-        r := p^.xp[5]^.xb[39].b5;
+        r := (att_abnorm in p^.xp[5]^.rt_set.atts);
       fortran_symbol:
         r := p = opt_abnormal_routine;
       otherwise
@@ -3832,7 +3832,7 @@ var
                   abn := x^.blk_atts.abnorm;
               end;
               pf_call:
-                abn := f^.xp[5]^.xb[39].b5;
+                abn := (att_abnorm in f^.xp[5]^.rt_set.atts);
               fortran_symbol:
                 abn := f = opt_abnormal_routine;
               otherwise

@@ -3399,11 +3399,11 @@ begin
   cnt.l := cnt.l + 1;
   if is_read then begin
     lir_419c.form := f;
-    lir_419c.num := cnt.l & 255;
+    lir_419c.num := cnt.l;
   end
   else begin
     lir_4190.form := f;
-    lir_4190.num := cnt.l & 255;
+    lir_4190.num := cnt.l;
     if kind = 0 then
       regs.s8 := regs.s8 - [reg & 31]
     else begin

@@ -4016,7 +4016,7 @@ var
   ok: boolean;
 begin
   lr^.f2.physical_register := true;
-  lr^.f2.physical_register_number := conv^.w20 & 255;
+  lr^.f2.physical_register_number := conv^.w20;
   s := lr^.defs;
   while s <> nil do begin
     op := s^.refs;
@@ -4124,7 +4124,7 @@ begin
       rtn^.f226.needs_frame := true;
     end
     else
-      sf^.f2.physical_register_number := conv^.w14 & 255;
+      sf^.f2.physical_register_number := conv^.w14;
     sf^.f2.physical_register := true;
     bit := [conv^.w14 & 31];
     avail.lo := avail.lo + bit;
@@ -5128,7 +5128,7 @@ begin
   lr := ra_lr_ptr_t(rtn^.l112);
   if lr^.f2.physical_register_number = ra_ip_zero then
     rtn^.f226.save_rpc := true;
-  lr^.f2.physical_register_number := conv^.w14 & 255;
+  lr^.f2.physical_register_number := conv^.w14;
   conv^.needs_db := rtn^.f226.needs_db;
   w := ra_longs_ptr_t(univ_ptr(integer32(rtn^.node) + 374))^[1];
   t := rshft(w, 11) & (~16#100);

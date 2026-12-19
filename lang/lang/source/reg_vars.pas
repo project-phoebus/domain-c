@@ -889,9 +889,11 @@ var
             else
               reg := 0;
           end
-          else if (cls = 5) and then ((rshft(il_180^.xl2[93], 11) & 640) <> 128) then
+          else if (cls = 5) and then (il_180^.blk_set.atts * [att_d0_ptr_ret, att_a0_ptr_ret] <>
+                   [att_d0_ptr_ret]) then
             reg := 8
-          else if (rshft(il_180^.xl2[93], 11) & 640) = 512 then
+          else if il_180^.blk_set.atts * [att_d0_ptr_ret, att_a0_ptr_ret] =
+                  [att_a0_ptr_ret] then
             reg := 8
           else
             reg := 0;

@@ -3160,7 +3160,7 @@ begin
       d^.obj_src_loc.file_index := r^.obj_src_loc^.file_index;
       d^.obj_src_loc.line := r^.obj_src_loc^.line;
       d^.entry_signature := make_rec_ref(r, r^.signature);
-      d^.entry_b18 := r^.entry_w48 & 16#FF;
+      d^.entry_b18 := r^.entry_w48;
       d^.entry_b19 := 0;
     end;
     signature_kind: begin
@@ -3270,7 +3270,7 @@ begin
       end;
       d^.array_b2 := r^.b70;
       d^.array_zero := 0;
-      d^.array_b35 := r^.w72 & 16#FF;
+      d^.array_b35 := r^.w72;
     end;
     string_kind: begin
       d^.name := make_name_ref(r, r^.name);

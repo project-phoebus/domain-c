@@ -207,7 +207,7 @@ begin
     19: begin
       b := (a.f1 = 1) and (a.f2 < 8);
       chk_op_restr := (b or (a.f1 in [2, 4, 8, 9, 12])) and
-                      ((a.f5 & 4) = 0);
+                      not (2 in a.f5);
     end;
     3: begin
       b := (a.f1 = 1) and (a.f2 < 8);
@@ -453,7 +453,7 @@ begin
       else
         adrlen := 6;
     11: begin
-      il_c4 := il_c4 ! 2;
+      il_c4 := il_c4 + [1];
       adrlen := 2;
     end;
     otherwise

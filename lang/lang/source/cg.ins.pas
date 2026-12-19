@@ -33,13 +33,14 @@ type
 %if not codegen_uads_declared %then
 %enable codegen_uads_declared;
   cg_regnum_t = 0..31;                  { codegen.ins.pas }
+  cg_mem_attrs_t = set of 0..15;        { codegen.ins.pas }
   codegen_$uads_t = record
     f1: cg_regnum_t;                    { +0 }
     f2: cg_regnum_t;                    { +2 }
     f3: cg_regnum_t;                    { +4 }
-    f4: integer;                        { +6 }
-    f5: integer;                        { +8 }
-    f6: integer;                        { +10 }
+    f4: 0..65535;                       { +6 }
+    f5: cg_mem_attrs_t;                 { +8 }
+    f6: 0..65535;                       { +10 }
     x: integer32;                       { +12 }
     y: integer32;                       { +16 }
   end;

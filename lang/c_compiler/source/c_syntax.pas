@@ -494,7 +494,7 @@ begin
   d.name := nm.id;
   d.line := spos_$null_position;
   d.flags := [];
-  def_blk_skeleton(module_blk, nm, 0, d, nil, nil, false, 3, 0, nil);
+  def_blk_skeleton(module_blk, nm, 0, d, nil, nil, false, 3, [], nil);
   cdef_outer_block := il_180;
   get;
   while token_kind <> ctk_eof do begin
@@ -705,10 +705,10 @@ begin
 end;
 
 { get_options - a routine's options, `#options(...)' or
-  `__options((...))' (diagnostic 165 for the parentheses): save_db 2,
-  abnormal 4, nosave 32, noreturn 64, a0_return 512 (each also with two
-  leading underscores; another name diagnostic 217); 0 after diagnostic
-  184 (no `,' or `)') or 4 (not an identifier).
+  `__options((...))' (diagnostic 165 for the parentheses): save_db,
+  abnormal, nosave, noreturn, a0_return (each but the first also with
+  two leading underscores; another name diagnostic 217); none after
+  diagnostic 184 (no `,' or `)') or 4 (not an identifier).
 
   0x061394, 0x1BE bytes, link #-40: the keywords compared through
   opt_kw (+0x20 of c_syntax's data) in a loop of 10 (the tenth
@@ -718,16 +718,16 @@ end;
   Not known from the original:
   - the names. }
 
-function get_options: integer32; internal;
+function get_options: il_$att_set_t; internal;
 var
   s: c_tokset_t;
-  opts: integer32;
+  opts: il_$att_set_t;
   gnu: boolean;
   i: integer;
 begin
   s := [ctk_lparen, ctk_rparen, ctk_comma, ctk_identifier];
-  get_options := 0;
-  opts := 0;
+  get_options := [];
+  opts := [];
   gnu := token_kind <> ctk_options;
   get;
   if token_kind <> ctk_lparen then begin
@@ -760,15 +760,15 @@ begin
         end;
         if lex_token = opt_kw[i] then begin
           case i of
-            0: opts := opts ! 2;
-            1: opts := opts ! 4;
-            2: opts := opts ! 4;
-            3: opts := opts ! 32;
-            4: opts := opts ! 32;
-            5: opts := opts ! 64;
-            6: opts := opts ! 64;
-            7: opts := opts ! 512;
-            8: opts := opts ! 512;
+            0: opts := opts + [att_save_db];
+            1: opts := opts + [att_abnorm];
+            2: opts := opts + [att_abnorm];
+            3: opts := opts + [att_nosave_regs];
+            4: opts := opts + [att_nosave_regs];
+            5: opts := opts + [att_noreturn];
+            6: opts := opts + [att_noreturn];
+            7: opts := opts + [att_a0_ptr_ret];
+            8: opts := opts + [att_a0_ptr_ret];
           end;
           get;
           exit;
@@ -914,7 +914,7 @@ begin
     sd.name := il_178;
     sd.line := lex_line;
     sd.flags := [];
-    def_blk_skeleton(inner_blk, nm, 0, sd, nil, nil, false, 3, 0, nil);
+    def_blk_skeleton(inner_blk, nm, 0, sd, nil, nil, false, 3, [], nil);
     n := add_top_node(block_entry_node, 52);
     c_top_ptr_t(n)^.blk := il_180;
     c_blk_ptr_t(il_180)^.entry_lab := n;
@@ -1008,7 +1008,7 @@ next:
       end;
     def_blk_skeleton(function_blk, nm, cls, fd,
                      c_parm_ptr_t(te.base^.fn_unused_16),
-                     te.base^.fn_params, is_static, conv, te.base^.fn_unused_4,
+                     te.base^.fn_params, is_static, conv, te.base^.fn_opts,
                      b);
     if (token_kind = ctk_semicolon) or else (token_kind = ctk_comma) then
       goto done;
@@ -1474,7 +1474,7 @@ var
   pn: c_name_t;
   x: c_blk_ptr_t;
   parms: c_parm_ptr_t;
-  opts: integer32;
+  opts: il_$att_set_t;
   protos: c_parlist_ptr_t;
   hole: ^c_type_ptr_t;
   old: c_type_ptr_t;
@@ -1495,7 +1495,7 @@ again:
     ctk_lparen: begin
       get;
       if (ctx = 1) and then (token_kind = ctk_rparen) then begin
-        d.dtype := def_func(d, nil, conv, 0, nil, 0, 0);
+        d.dtype := def_func(d, nil, conv, [], nil, 0, 0);
         get;
         return;
       end;
@@ -1564,7 +1564,7 @@ again:
           end
         else
           protos := nil;
-        f := def_func(inner, nil, conv, 0, protos, integer32(plist),
+        f := def_func(inner, nil, conv, [], protos, integer32(plist),
                       integer32(x));
         r := addr(f^.fn_result);
         while r^^.kind = type_name do
@@ -1675,7 +1675,7 @@ again:
       if (token_kind = ctk_options) or else (lex_token = idu_options) then
         opts := get_options
       else
-        opts := 0;
+        opts := [];
       d.dtype := def_func(d, nil, conv, opts, protos, integer32(plist),
                           integer32(x));
       f := d.dtype;
@@ -4546,7 +4546,7 @@ again:
     ctk_lparen: begin
       get;
       if token_kind = ctk_rparen then begin
-        d.dtype := def_func(d, nil, conv, 0, nil, 0, 0);
+        d.dtype := def_func(d, nil, conv, [], nil, 0, 0);
         get;
         return;
       end;
@@ -4614,7 +4614,7 @@ again:
             function_prototype(protos, parms, scope)
         else
           protos := nil;
-        f := def_func(inner, nil, conv, 0, protos, integer32(parms),
+        f := def_func(inner, nil, conv, [], protos, integer32(parms),
                       integer32(scope));
         hole^ := f;
         if last <> nil then

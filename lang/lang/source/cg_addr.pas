@@ -493,7 +493,7 @@ begin
   a.f3 := 31;
   a.f4 := 0;
   a.y := 0;
-  a.f5 := 0;
+  a.f5 := [];
   a.f6 := 0;
   a.x := 0;
   cg_addr_used[r] := true;
@@ -964,13 +964,13 @@ begin
   else
     a.f1 := 0;
   a.y := 0;
-  a.f5 := 0;
+  a.f5 := [];
   if m^.kind <> gen_tree_node then begin
     ph := getphase(m);
     if ph * [phase_vol, phase_volexpr] <> [] then
-      a.f5 := a.f5 ! 1;
+      a.f5 := a.f5 + [0];
     if ph * [phase_devrd, phase_devwt] <> [] then
-      a.f5 := a.f5 ! 4;
+      a.f5 := a.f5 + [2];
   end;
   a.x := integer32(m);
 end;
@@ -1317,7 +1317,7 @@ begin
         test_peb_busy;
       src.f1 := 11;
       src.x := 0;
-      src.f5 := 5;
+      src.f5 := [0, 2];
       src.y := 149;
       cg_fp_last_op := 149;
     end
@@ -1790,7 +1790,7 @@ var
   t: codegen_$uads_t;
 begin
   if (size = 4) or else (size = 5) then
-    a.f5 := a.f5 ! 2;
+    a.f5 := a.f5 + [1];
   load_operand(n, size, t);
   a.f3 := t.f2;
 end;
@@ -2046,7 +2046,7 @@ var
 begin
   a.f2 := 31;
   a.f3 := 31;
-  a.f5 := 0;
+  a.f5 := [];
   a.y := 0;
   a.f1 := 0;
   a.f4 := 0;
@@ -2060,7 +2060,7 @@ begin
         cg_fp_last_op := 149;
         a.y := 149;
         a.f1 := 11;
-        a.f5 := 5;
+        a.f5 := [0, 2];
       end
       else if check_use(cg_fp_last_store, n) and then (size = 6) then begin
         if not (cg_fp_last_op in [1, 63, 83, 104, 149, 157, 159]) then
@@ -2068,7 +2068,7 @@ begin
         cg_fp_last_op := 63;
         a.y := 63;
         a.f1 := 11;
-        a.f5 := 5;
+        a.f5 := [0, 2];
       end;
   end;
   if (a.f1 = 1) and then (a.x <> 0) then begin
@@ -2270,7 +2270,7 @@ begin
       a.f1 := 15;
     label_node: begin
       if n^.abnormal then
-        a.f5 := a.f5 ! 1;
+        a.f5 := a.f5 + [0];
       a.f1 := 7;
     end;
     program_blk, module_blk:
@@ -2298,11 +2298,11 @@ tail:
     if not (a.f1 in [3, 7]) and then (n^.kind <> gen_tree_node) then begin
       ph := getphase(n);
       if phase_vol in ph then
-        a.f5 := a.f5 ! 1
+        a.f5 := a.f5 + [0]
       else if phase_volexpr in ph then
-        a.f5 := a.f5 ! 1;
+        a.f5 := a.f5 + [0];
       if (phase_devrd in ph) or else (phase_devwt in ph) then
-        a.f5 := a.f5 ! 5;
+        a.f5 := a.f5 + [0, 2];
     end;
   a.x := integer32(n);
 end;

@@ -167,7 +167,7 @@ var
 begin
   status.f1 := 11;
   status.x := 0;
-  status.f5 := 5;
+  status.f5 := [0, 2];
   status.y := 147;
   address(templabel, 0, lab);
   emit(32, 5, lab, cg_null_ads, 0);
@@ -493,7 +493,7 @@ begin
       address(m, size, t);
   end;
   r.f1 := 11;
-  r.f5 := 5;
+  r.f5 := [0, 2];
   r.x := 0;
   if not (cg_fp_last_op in [1, 63, 83, 104, 149, 157, 159]) then
     test_peb_busy;

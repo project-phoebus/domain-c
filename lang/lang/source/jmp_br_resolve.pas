@@ -156,7 +156,7 @@ var
   { celpkg.pas's empty descriptor (its +24, which the image copies from
     0x2CE68C): celpkg does not export it, so a copy here. }
   null_ads: codegen_$ads_t := [f1 := 0, f2 := 0, f3 := 0, f4 := 0,
-      f5 := 0, f6 := 0, pad := 0, x := 0, y := 0];
+      f5 := [], f6 := 0, pad := 0, x := 0, y := 0];
 
   { emit.pas's data (A5 0x2CE6A8) +0x108..+0x11B, as outbin.pas and
     unix_objmod.pas declare them: +0x108 the code's size so far. }

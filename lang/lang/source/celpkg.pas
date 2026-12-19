@@ -49,10 +49,10 @@ type
 var
   pools: array [1..3] of celpkg_pool_t;         { +0 }
   null_ads: codegen_$ads_t := [f1 := 0, f2 := 0, f3 := 0, f4 := 0,
-      f5 := 0, f6 := 0, pad := 0, x := 0, y := 0];      { +24 }
+      f5 := [], f6 := 0, pad := 0, x := 0, y := 0];      { +24 }
   label_count: integer := 0;                    { +36 }
   label_ads: codegen_$ads_t := [f1 := 7, f2 := 0, f3 := 0, f4 := 0,
-      f5 := 0, f6 := 0, pad := 0, x := 0, y := 0];      { +40 }
+      f5 := [], f6 := 0, pad := 0, x := 0, y := 0];      { +40 }
 
 define
   null_ads;                             { banshee copies it absolutely }
@@ -100,7 +100,7 @@ begin
     lab^.xp[20] := il_$node_ptr_t(cell);
     lab^.lab_atts.def := true;
     if lab^.abnormal then
-      cell^.ads2.f5 := cell^.ads2.f5 ! 1;
+      cell^.ads2.f5 := cell^.ads2.f5 + [0];
   end;
   getlabcell := cell;
 end;
@@ -268,9 +268,9 @@ begin
     p.f3 := u.f3
   else
     p.f3 := 0;
-  if (u.f5 & 16#FFF8) <> 0 then
+  if u.f5 - [0..2] <> [] then
     writeln(' WARNING: Bad ADS record.');
-  p.f5 := u.f5 & 7;
+  p.f5 := u.f5 * [0..2];
   if u.f6 <= 5 then
     p.f6 := u.f6
   else

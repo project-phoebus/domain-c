@@ -2901,7 +2901,7 @@ begin
     while s <> nil do begin
       s^.lr := lra;
       lra^.w56 := lra^.w56 + 1;
-      s^.f2.num := lra^.w56 & 16#FF;
+      s^.f2.num := lra^.w56;
       last := s;
       s := s^.next;
     end;
@@ -2926,7 +2926,7 @@ begin
     while s <> nil do begin
       s^.lr := lrb;
       lrb^.w56 := lrb^.w56 + 1;
-      s^.f2.num := lrb^.w56 & 16#FF;
+      s^.f2.num := lrb^.w56;
       last := s;
       s := s^.next;
     end;

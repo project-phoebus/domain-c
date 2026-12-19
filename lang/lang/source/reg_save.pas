@@ -324,9 +324,9 @@ begin
     ok := (n^.kind = func__type) or (n^.kind = proc__type);
   if not ok then
     bug_check('reg_save\registers_consumed_by_routine_type -- not a proc__type or func__type%$');
-  if not cargs_$options.xrs or else n^.xb[39].b8 then
+  if not cargs_$options.xrs or else (att_nosave_regs in n^.rt_set.atts) then
     registers_consumed_by_routine_type := [0..23]
-  else if n^.xb[39].b5 then
+  else if (att_abnorm in n^.rt_set.atts) then
     registers_consumed_by_routine_type := [0..17]
   else
     registers_consumed_by_routine_type := [0, 1, 8, 9, 16, 17];
@@ -351,9 +351,9 @@ begin
     return;
   end;
   t := n^.xp[5];
-  if t^.xb[39].b8 then
+  if (att_nosave_regs in t^.rt_set.atts) then
     registers_consumed_by_pf_call := [0..23]
-  else if t^.xb[39].b5 then
+  else if (att_abnorm in t^.rt_set.atts) then
     registers_consumed_by_pf_call := [0..17]
   else
     registers_consumed_by_pf_call := [0, 1, 8, 9, 16, 17];

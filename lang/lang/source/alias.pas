@@ -1242,7 +1242,7 @@ begin
       end;
     end;
     func__type, proc__type: begin
-      if 5 in alias_bits_t(f^.xl[19]) then
+      if att_abnorm in f^.rt_set.atts then
         return;
       p := f^.xp[1];
       for i := 0 to n^.xw[19] - n^.xu[13] - 2 do begin

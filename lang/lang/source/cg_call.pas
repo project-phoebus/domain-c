@@ -125,16 +125,16 @@ end;
   0x0F69AC, 0x56 bytes, no A5: recursive (`bsr.s'). }
 
 function get_atts(
-    n: il_$node_ptr_t): integer32; options(val_param); internal;
+    n: il_$node_ptr_t): il_$att_set_t; options(val_param); internal;
 begin
   if (n^.kind = function_blk) or else (n^.kind = procedure_blk) then
-    get_atts := rshft(n^.xl2[93], 11)
+    get_atts := n^.blk_set.atts
   else if (n^.kind = func__type) or else (n^.kind = proc__type) then
-    get_atts := rshft(n^.xl[19] & 16#FFFFF8, 3)
+    get_atts := n^.rt_set.atts
   else if n^.kind = pf_call then
     get_atts := get_atts(n^.xp[5])
   else
-    get_atts := 0;
+    get_atts := [];
 end;
 
 { cg_call_$att_in_any_entry - attribute k of block n, or of its entry's
@@ -144,16 +144,16 @@ end;
   right 11. }
 
 function cg_call_$att_in_any_entry(
-    k: integer;
+    k: il_$att_t;
     n: il_$node_ptr_t): boolean; options(val_param); internal;
 var
   r: boolean;
 begin
-  r := (rshft(n^.xl2[93], 11) & lshft(1, k)) <> 0;
+  r := k in n^.blk_set.atts;
   if not r then
     if n^.kind = entry_blk then
       if n^.xp[37] <> nil then
-        r := (rshft(n^.xp[37]^.xl2[93], 11) & lshft(1, k)) <> 0;
+        r := k in n^.xp[37]^.blk_set.atts;
   cg_call_$att_in_any_entry := r;
 end;
 
@@ -311,7 +311,7 @@ var
   t: il_$node_ptr_t;
   saved: il_$node_ptr_t;
   regs: integer32;
-  atts: integer32;
+  atts: il_$att_set_t;
   offset: integer32;
   done: boolean;
   in_reg: boolean;
@@ -840,9 +840,9 @@ begin
   else if (callee^.kind = procedure_blk) or else (callee^.kind = entry_blk) or else
       (callee^.kind = function_blk) then begin
     if callee^.blk_atts.bat = local_bat then
-      if not cg_call_$att_in_any_entry(1, callee) then begin
+      if not cg_call_$att_in_any_entry(att_save_db, callee) then begin
         if callee^.blk_atts.coded then begin
-          if cg_call_$att_in_any_entry(8, callee) then
+          if cg_call_$att_in_any_entry(att_use_db, callee) then
             il_180^.blk_atts.use_db := true;
         end
         else if callee <> il_180 then begin
@@ -854,7 +854,7 @@ begin
             il_180^.blk_atts.use_db := true;
         end;
       end;
-    if not cg_call_$att_in_any_entry(1, callee) and
+    if not cg_call_$att_in_any_entry(att_save_db, callee) and
         (cg_level_ptr_t(callee)^.level > 0) then
       if callee^.xp[48] <> il_180^.xp[48] then
         cgerr(27, cg_line, callee);
@@ -883,10 +883,10 @@ begin
       end
       else if il_180^.xp[47] = callee^.xp[47] then begin
         if il_180^.xp[48] = callee^.xp[48] then begin
-          if cg_call_$att_in_any_entry(1, callee) then begin
+          if cg_call_$att_in_any_entry(att_save_db, callee) then begin
             go := true;
             if (il_180 = callee) or else callee^.blk_atts.coded then
-              go := cg_call_$att_in_any_entry(8, callee);
+              go := cg_call_$att_in_any_entry(att_use_db, callee);
             if go then begin
               address_reg(13, op1);
               address_reg(8, areg);
@@ -898,8 +898,8 @@ begin
         else begin
           go := true;
           if (callee = il_180) or else callee^.blk_atts.coded then begin
-            b := cg_call_$att_in_any_entry(8, callee);
-            go := cg_call_$att_in_any_entry(1, callee) and b;
+            b := cg_call_$att_in_any_entry(att_use_db, callee);
+            go := cg_call_$att_in_any_entry(att_save_db, callee) and b;
           end;
           if go then begin
             address(make_new_addr_con(10, callee^.xp[48], callee^.xl[27],
@@ -1059,12 +1059,12 @@ begin
       else begin
         atts := get_atts(cg_tree_ptr_t(n)^.opnd[1]);
         if n^.tr_rlen = rlen_addr then begin
-          if ((atts & 16#200) <> 0) or else ((atts & 16#80) = 0) then
+          if (att_a0_ptr_ret in atts) or else not (att_d0_ptr_ret in atts) then
             setresult(8, n, 5)
           else
             setresult(0, n, 4);
         end
-        else if (atts & 16#280) = 16#200 then begin
+        else if atts * [att_d0_ptr_ret, att_a0_ptr_ret] = [att_a0_ptr_ret] then begin
           address_reg(8, op2);
           address_reg(0, op4);
           emit(0, 4, op4, op2, 0);
