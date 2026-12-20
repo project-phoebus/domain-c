@@ -2411,3 +2411,4 @@ an_kind_t(...), '>')', PAS_$WRITE with the run time's name table).
     did as the image (identical, now 0.897).  domain-pascal-8l3v6: from
     its rule that an else part keeps what its test loaded, which holds
     for a plain load but not for this copy.
+    **Fixed in 1d79f9ca** (identical again).
