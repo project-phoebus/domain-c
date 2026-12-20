@@ -530,35 +530,44 @@ begin
     d := 2;
     b := 3;
   end;
-  instr^.opnds[d].h.num := d;
-  instr^.opnds[d].h.kind := operand$displacement_stack_frame;
-  instr^.opnds[d].link := home;
-  if (rrp$fp_reg_odd_only in lr^.rrp) and then (lr^.mate <> nil) and then
-     (instruction_attributes[opc].log2_size <> 3) then
-    instr^.opnds[d].value := 4;
-  instr^.opnds[b].h.num := b;
-  instr^.opnds[b].h.kind := operand$ip_reg_like;
-  instr^.opnds[b].value := asm_658;
-  instr^.opnds[b].h.rrp := [rrp$read];
+  with instr^.opnds[d]: op do begin
+    op.h.num := d;
+    op.h.kind := operand$displacement_stack_frame;
+    op.link := home;
+    if (rrp$fp_reg_odd_only in lr^.rrp) and then (lr^.mate <> nil) and then
+       (instruction_attributes[opc].log2_size <> 3) then
+      op.value := 4;
+  end;
+  with instr^.opnds[b]: q do begin
+    q.h.num := b;
+    q.h.kind := operand$ip_reg_like;
+    q.value := asm_658;
+    q.h.rrp := [rrp$read];
+  end;
   if instruction_attributes[instr^.opc].b14_0 then
     d := instr^.h.nopnds - 1
   else
     d := instr^.h.nopnds;
-  if instruction_attributes[opc].class = class$load then begin
-    instr^.opnds[d].h.num := d;
-    instr^.opnds[d].h.kind := operand$inscrutable_memory;
-    instr^.opnds[d].ptr := tok;
-    instr^.opnds[d].h.rrp := [rrp$read];
-  end
+  if instruction_attributes[opc].class = class$load then
+    with instr^.opnds[d]: o do begin
+      o.h.num := d;
+      o.h.kind := operand$inscrutable_memory;
+      o.ptr := tok;
+      o.h.rrp := [rrp$read];
+    end
   else begin
-    instr^.opnds[d - 1].h.num := d - 1;
-    instr^.opnds[d - 1].h.kind := operand$inscrutable_memory;
-    instr^.opnds[d - 1].ptr := tok;
-    instr^.opnds[d - 1].h.rrp := [rrp$read, rrp$intend_to_modify];
-    instr^.opnds[d].h.num := d;
-    instr^.opnds[d].h.kind := operand$inscrutable_memory;
-    instr^.opnds[d].ptr := tok;
-    instr^.opnds[d].h.rrp := [rrp$modify];
+    with instr^.opnds[d - 1]: o do begin
+      o.h.num := d - 1;
+      o.h.kind := operand$inscrutable_memory;
+      o.ptr := tok;
+      o.h.rrp := [rrp$read, rrp$intend_to_modify];
+    end;
+    with instr^.opnds[d]: o do begin
+      o.h.num := d;
+      o.h.kind := operand$inscrutable_memory;
+      o.ptr := tok;
+      o.h.rrp := [rrp$modify];
+    end;
   end;
   get_instr_and_build_address_mode := instr;
 end;
@@ -1558,9 +1567,11 @@ begin
     n := n + 1;
     k := k + 1;
     with x^.opnds[k]: o do begin
-      o.link := tmpl^.opnds[n].link;
-      o.value := tmpl^.opnds[n].value;
-      o.h := tmpl^.opnds[n].h;
+      with tmpl^.opnds[n]: op do begin
+        o.link := op.link;
+        o.value := op.value;
+        o.h := op.h;
+      end;
       o.h.num := k;
       if o.h.read and then not (o.h.kind in ru_not_reg) then begin
         if not (o.h.kind in ru_regs) then
@@ -1638,11 +1649,12 @@ var
 begin
   m := lts^.lr^.mate;
   for k := 1 to instr^.h.nopnds do
-    if instr^.opnds[k].h.kind = operand$fp_reg_pair then
-      if instr^.opnds[k].lts^.lr = m then begin
-        find_mate_lts := instr^.opnds[k].lts;
-        return;
-      end;
+    with instr^.opnds[k]: op do
+      if op.h.kind = operand$fp_reg_pair then
+        if op.lts^.lr = m then begin
+          find_mate_lts := op.lts;
+          return;
+        end;
   bug_check('RA_UTILS: FIND_MATE_LTS -- lts not found%$');
 end;
 
@@ -2195,12 +2207,13 @@ begin
     bug_check('RA_UTILS_$find_modify_opr: expected modify%$');
   i := utils_ins_$operands_instruction(op);
   for k := 1 to i^.h.nopnds do
-    if i^.opnds[k].h.intend_to_modify then
-      if (i^.opnds[k].h.rrp * [rrp$fp_reg_even_only, rrp$fp_reg_odd_only]) =
-          (op^.h.rrp * [rrp$fp_reg_even_only, rrp$fp_reg_odd_only]) then begin
-        find_modify_opr := addr(i^.opnds[k]);
-        return;
-      end;
+    with i^.opnds[k]: o do
+      if o.h.intend_to_modify then
+        if (o.h.rrp * [rrp$fp_reg_even_only, rrp$fp_reg_odd_only]) =
+            (op^.h.rrp * [rrp$fp_reg_even_only, rrp$fp_reg_odd_only]) then begin
+          find_modify_opr := addr(o);
+          return;
+        end;
   bug_check('RA_UTILS_$find_modify_opr: failed%$');
 end;
 
@@ -2406,7 +2419,7 @@ begin
     m2 := nil
   else
     m2 := src_lr^.mate^.memory_home;
-  while d >= 0 do begin
+  for d := d downto 0 do begin
     x := pos^.next;
     first := true;
     while x <> nil do begin
@@ -2475,7 +2488,6 @@ begin
         goto 99;
       pos := x;
     end;
-    d := d - 1;
   end;
 99:
   choose_store_position := pos;

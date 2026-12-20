@@ -385,8 +385,9 @@ begin
   i := bb^.first;
   while i <> nil do begin
     for k := 1 to i^.h.nopnds do
-      i^.opnds[k].h.b2_3_0 :=
-          sched_utils_$operand_delay(i, addr(i^.opnds[k]), flags) & 15;
+      with i^.opnds[k]: op do
+        op.h.b2_3_0 :=
+            sched_utils_$operand_delay(i, addr(op), flags) & 15;
     i := i^.next;
   end;
 end;
@@ -424,12 +425,13 @@ begin
     su_instr_ptr_t(i)^.height := -1;
     best := 1;
     for k := 1 to i^.h.nopnds do
-      if i^.opnds[k].h.kind in [operand$ip_reg..operand$well_behaved_memory] then
-        if i^.opnds[k].h.read then begin
-          h := calculate_precedence(i^.opnds[k].lts) + i^.opnds[k].h.b2_3_0;
-          if h > best then
-            best := h;
-        end;
+      with i^.opnds[k]: op do
+        if op.h.kind in [operand$ip_reg..operand$well_behaved_memory] then
+          if op.h.read then begin
+            h := calculate_precedence(op.lts) + op.h.b2_3_0;
+            if h > best then
+              best := h;
+          end;
     su_instr_ptr_t(i)^.height := best;
   end;
   calculate_precedence := lts^.refs^.h.b2_3_0 + su_instr_ptr_t(i)^.height;
@@ -467,9 +469,10 @@ begin
     if not (instruction_attributes[i^.opc].class in su_branches) then
       exit;
     for k := 1 to i^.h.nopnds do
-      if i^.opnds[k].h.kind in [operand$ip_reg..operand$well_behaved_memory] then
-        if i^.opnds[k].h.read then
-          discard(calculate_precedence(i^.opnds[k].lts));
+      with i^.opnds[k]: op do
+        if op.h.kind in [operand$ip_reg..operand$well_behaved_memory] then
+          if op.h.read then
+            discard(calculate_precedence(op.lts));
     i := i^.prev;
   end;
   i := bb^.first;

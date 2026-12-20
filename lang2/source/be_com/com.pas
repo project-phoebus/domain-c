@@ -3070,13 +3070,14 @@ var
   k: integer32;
 begin
   for k := i^.h.nopnds downto 1 do
-    if i^.opnds[k].h.kind in [operand$argument_block_memory..
-                              operand$well_behaved_memory] then
-      if i^.opnds[k].h.read then begin
-        utils_$get_canonical_birthpoint(i^.opnds[k].lts, 7, bp);
-        get_mem_birthpoint := true;
-        return;
-      end;
+    with i^.opnds[k]: op do
+      if op.h.kind in [operand$argument_block_memory..
+                       operand$well_behaved_memory] then
+        if op.h.read then begin
+          utils_$get_canonical_birthpoint(op.lts, 7, bp);
+          get_mem_birthpoint := true;
+          return;
+        end;
   get_mem_birthpoint := false;
 end;
 
@@ -3107,18 +3108,19 @@ begin
       goto 9;
   end;
   for k := st^.h.nopnds downto 1 do
-    if st^.opnds[k].h.kind in [operand$argument_block_memory..
-                               operand$well_behaved_memory] then
-      if st^.opnds[k].h.read then begin
-        p := st^.opnds[k].lts^.refs;
-        while p <> nil do begin
-          if p^.h.rrp * [rrp$read, rrp$intend_to_modify] = [rrp$read] then
-            if utils_ins_$operands_instruction(p) <> ld then
-              goto 9;
-          p := p^.link;
+    with st^.opnds[k]: op do
+      if op.h.kind in [operand$argument_block_memory..
+                       operand$well_behaved_memory] then
+        if op.h.read then begin
+          p := op.lts^.refs;
+          while p <> nil do begin
+            if p^.h.rrp * [rrp$read, rrp$intend_to_modify] = [rrp$read] then
+              if utils_ins_$operands_instruction(p) <> ld then
+                goto 9;
+            p := p^.link;
+          end;
+          exit;
         end;
-        exit;
-      end;
   r := true;
 9:
   safe_to_ignore_do_not_delete := r;
@@ -3139,13 +3141,14 @@ begin
     return;
   end;
   for k := 1 to st^.h.nopnds do
-    if st^.opnds[k].h.kind in [operand$ip_reg..operand$well_behaved_memory] then
-      if st^.opnds[k].h.rrp * [rrp$modify, rrp$write] <> [] then
-        if not (st^.opnds[k].h.kind in [operand$argument_block_memory..
-                                        operand$well_behaved_memory]) then begin
-          convert_store_to_seq := false;
-          return;
-        end;
+    with st^.opnds[k]: op do
+      if op.h.kind in [operand$ip_reg..operand$well_behaved_memory] then
+        if op.h.rrp * [rrp$modify, rrp$write] <> [] then
+          if not (op.h.kind in [operand$argument_block_memory..
+                                operand$well_behaved_memory]) then begin
+            convert_store_to_seq := false;
+            return;
+          end;
   st^.opc := ord(opc$seq);
   st^.h.do_not_delete := false;
   if st^.opnds[2].h.kind in [operand$ip_reg..operand$well_behaved_memory] then
@@ -3187,12 +3190,13 @@ begin
   r := false;
   mo := nil;
   for k := st^.h.nopnds downto 1 do
-    if st^.opnds[k].h.kind in [operand$argument_block_memory..
-                               operand$well_behaved_memory] then
-      if st^.opnds[k].h.read then begin
-        mo := addr(st^.opnds[k]);
-        exit;
-      end;
+    with st^.opnds[k]: op do
+      if op.h.kind in [operand$argument_block_memory..
+                       operand$well_behaved_memory] then
+        if op.h.read then begin
+          mo := addr(op);
+          exit;
+        end;
   while mo <> nil do begin
     i := utils_ins_$operands_instruction(mo^.lts^.refs);
     if mo^.lts^.f2.exposed or else (i^.opc = ord(opc$join_bp)) then begin
@@ -3828,12 +3832,13 @@ begin
     di := utils_ins_$operands_instruction(p);
     ok := true;
     for k := 1 to di^.h.nopnds do
-      if di^.opnds[k].h.kind in [operand$ip_reg..operand$well_behaved_memory] then
-        if not di^.opnds[k].h.read then
-          if (di^.opnds[k].link <> nil) or else di^.opnds[k].lts^.f2.final then begin
-            ok := false;
-            exit;
-          end;
+      with di^.opnds[k]: op do
+        if op.h.kind in [operand$ip_reg..operand$well_behaved_memory] then
+          if not op.h.read then
+            if (op.link <> nil) or else op.lts^.f2.final then begin
+              ok := false;
+              exit;
+            end;
     if ok then
       utils_$excise_instruction_cleanly(di, true);
   end;
@@ -3865,12 +3870,13 @@ begin
   a^.opnds[1].lts := l;
 8:
   for k := 1 to b^.h.nopnds do
-    if b^.opnds[k].h.kind in [operand$ip_reg..operand$well_behaved_memory] then
-      if b^.opnds[k].h.write then begin
-        if b^.opnds[k].link <> nil then
-          bug_check('COM_$call_cossin -- consumed operand remains on dying instruction%$');
-        utils_$excise_lts_cleanly(b^.opnds[k].lts, false);
-      end;
+    with b^.opnds[k]: o do
+      if o.h.kind in [operand$ip_reg..operand$well_behaved_memory] then
+        if o.h.write then begin
+          if o.link <> nil then
+            bug_check('COM_$call_cossin -- consumed operand remains on dying instruction%$');
+          utils_$excise_lts_cleanly(o.lts, false);
+        end;
   utils_$excise_instruction_cleanly(b, true);
 end;
 

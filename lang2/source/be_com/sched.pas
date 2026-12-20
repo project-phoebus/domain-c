@@ -150,11 +150,18 @@ type
 
   { opnd_t (batch A's) with the links typed as SCHED follows them. }
   sc_opnd_t = record
-    h: opnd_hdr_t;                      { +0 }
-    link: sc_opnd_ptr_t;                { +4 }
-    case integer of                     { +8 }
-      1: (value: integer32);
-      2: (lts: sc_lts_ptr_t);
+    case integer of
+      1: (h: opnd_hdr_t;                { +0 }
+          link: sc_opnd_ptr_t;          { +4 }
+          case integer of               { +8 }
+            1: (value: integer32);
+            2: (lts: sc_lts_ptr_t));
+      2: (fp_hi: bv_word_t;             { a call's or SVC's slot after its }
+          fp_lo: bv_word_t;             {   operands: F32..F63, F0..F31 }
+          ip: bv_word_t);               {   and the integer registers, bit }
+                                        {   30 the integer condition codes, }
+                                        {   31 the floating ones }
+      3: (conv: call_conv_$ptr_t);      { and the slot after that }
   end;
 
   { instr_hdr_t (batch A's) with +2 bits 3..0 as SCHED writes them: the
@@ -299,17 +306,6 @@ type
     space0: array [0..131] of char;
     fp_cc: sc_lr_ptr_t;                 { +132 }
     ip_cc: sc_lr_ptr_t;                 { +136 }
-  end;
-
-  { What a call or SVC carries after its n operands: the registers it
-    clobbers (bit 30 of ip: the integer condition codes, bit 31 the
-    floating ones) and its conventions (a call's). }
-  sc_clob_ptr_t = ^sc_clob_t;
-  sc_clob_t = record
-    fp_hi: bv_word_t;                   { +44 + 12n: F32..F63 }
-    fp_lo: bv_word_t;                   { +48 + 12n: F0..F31 }
-    ip: bv_word_t;                      { +52 + 12n }
-    conv: call_conv_$ptr_t;             { +56 + 12n }
   end;
 
   { lir's physical live ranges by register (lir_3f90 the floating,
@@ -578,7 +574,7 @@ begin
               rtn^.f226.no_memory_write := false;
           end;
           if instruction_attributes[i^.opc].class = class$call then begin
-            cv := sc_clob_ptr_t(integer32(i) + 44 + 12 * i^.h.nopnds)^.conv;
+            cv := i^.opnds[i^.h.nopnds + 2].conv;
             if (cv = nil) or else
                (il_180^.blk_atts.call = call_ada) or else
                not cv^.uplevel_dynamic_storage_untouched then begin
@@ -784,30 +780,30 @@ function check_clobbered_registers(
 label
   99;
 var
-  clob: sc_clob_ptr_t;
   r: integer32;
   ip_phys: sc_phys_ptr_t;
   fp_phys: sc_phys_ptr_t;
 begin
   check_clobbered_registers := true;
   if instruction_attributes[instr^.opc].class in sc_calls then begin
-    clob := sc_clob_ptr_t(integer32(instr) + 44 + 12 * instr^.h.nopnds);
-    if 30 in clob^.ip then
-      sc_ip_cc_live := true;
-    if 31 in clob^.ip then
-      sc_fp_cc_live := true;
-    fp_phys := sc_phys_ptr_t(addr(lir_3f90));
-    ip_phys := sc_phys_ptr_t(addr(lir_4090));
-    for r := 0 to 31 do begin
-      if (r in clob^.ip) and then (r < 30) then
-        if ip_phys^[r]^.f2.locked then
-          goto 99;
-      if r in clob^.fp_lo then
-        if fp_phys^[r]^.f2.locked then
-          goto 99;
-      if r in clob^.fp_hi then
-        if fp_phys^[r + 32]^.f2.locked then
-          goto 99;
+    with instr^.opnds[instr^.h.nopnds + 1]: clob do begin
+      if 30 in clob.ip then
+        sc_ip_cc_live := true;
+      if 31 in clob.ip then
+        sc_fp_cc_live := true;
+      fp_phys := sc_phys_ptr_t(addr(lir_3f90));
+      ip_phys := sc_phys_ptr_t(addr(lir_4090));
+      for r := 0 to 31 do begin
+        if (r in clob.ip) and then (r < 30) then
+          if ip_phys^[r]^.f2.locked then
+            goto 99;
+        if r in clob.fp_lo then
+          if fp_phys^[r]^.f2.locked then
+            goto 99;
+        if r in clob.fp_hi then
+          if fp_phys^[r + 32]^.f2.locked then
+            goto 99;
+      end;
     end;
   end;
   check_clobbered_registers := false;
@@ -1171,7 +1167,6 @@ var
   regs: sc_regs_t;
   k: integer32;
   j: integer32;
-  clob: sc_clob_ptr_t;
   ip_phys: sc_phys_ptr_t;
   fp_phys: sc_phys_ptr_t;
 begin
@@ -1281,22 +1276,23 @@ begin
 
   { The registers it clobbers. }
   if instruction_attributes[i^.opc].class in sc_calls then begin
-    clob := sc_clob_ptr_t(integer32(i) + 44 + 12 * i^.h.nopnds);
-    fp_phys := sc_phys_ptr_t(addr(lir_3f90));
-    ip_phys := sc_phys_ptr_t(addr(lir_4090));
-    for k := 0 to 31 do begin
-      if (k in clob^.ip) and then (k < 30) then
-        if ip_phys^[k]^.f2.locked then
-          if not (k in regs) then
-            goto 99;
-      if k in clob^.fp_lo then
-        if fp_phys^[k]^.f2.locked then
-          if not (k + 32 in regs) then
-            goto 99;
-      if k in clob^.fp_hi then
-        if fp_phys^[k + 32]^.f2.locked then
-          if not (k + 64 in regs) then
-            goto 99;
+    with i^.opnds[i^.h.nopnds + 1]: clob do begin
+      fp_phys := sc_phys_ptr_t(addr(lir_3f90));
+      ip_phys := sc_phys_ptr_t(addr(lir_4090));
+      for k := 0 to 31 do begin
+        if (k in clob.ip) and then (k < 30) then
+          if ip_phys^[k]^.f2.locked then
+            if not (k in regs) then
+              goto 99;
+        if k in clob.fp_lo then
+          if fp_phys^[k]^.f2.locked then
+            if not (k + 32 in regs) then
+              goto 99;
+        if k in clob.fp_hi then
+          if fp_phys^[k + 32]^.f2.locked then
+            if not (k + 64 in regs) then
+              goto 99;
+      end;
     end;
   end;
   locked := false;
@@ -1464,12 +1460,13 @@ begin
     class$alu, class$call, class$fp_double, class$immediate,
     class$fp_control, class$fp_single, class$svc:
       for k := 1 to i^.h.nopnds do
-        if i^.opnds[k].h.kind in [operand$ip_reg ..
-                                  operand$fp_reg_pair_physical] then
-          if i^.opnds[k].h.read then
-            p := p + 1
-          else
-            p := p - 1;
+        with i^.opnds[k]: op do
+          if op.h.kind in [operand$ip_reg ..
+                           operand$fp_reg_pair_physical] then
+            if op.h.read then
+              p := p + 1
+            else
+              p := p - 1;
     class$load, class$mfpr:
       p := -1;
     class$store, class$mtpr:
@@ -1592,42 +1589,44 @@ begin
     if cls in [class$jump, class$trap, class$return] then
       if nxt <> nil then
         bug_check('SCHED_$PASS1: Unconditional branch is not last%$');
-    if branch <> nil then begin
-      if cls = class$return then
-        bug_check('SCHED_$PASS1: RETURN instruction after a conditional branch%$');
-    end
-    else begin
-      if cls in [class$branch, class$fp_branch] then
-        with i^.opnds[i^.h.nopnds]: op do begin
-          sc_branch_cc := op.lts;
-          if op.h.kind = operand$ip_condition_codes then
-            sc_ip_cc_start := sc_branch_cc
-          else
-            sc_fp_cc_start := sc_branch_cc;
-          lts := sc_branch_cc;
-          if lts^.refs^.h.write or else lts^.refs^.h.modify then begin
-            if lts^.refs^.link <> addr(op) then
-              bug_check('SCHED_$PASS1: Improperly formed CC chain%$');
-            sc_branch_cc^.refs^.link := nil;
-          end
-          else begin
-            if not lts^.f2.exposed or else (lts^.refs <> addr(op)) then
-              bug_check('SCHED_$PASS1: Improperly formed CC chain%$');
-            sc_branch_cc^.refs := nil;
-          end;
-          lts := sc_branch_cc;
-          if lts^.f2.final then
-            if sc_bb^.finals = lts then
-              sc_bb^.finals := lts^.next_final
+    with i^.opnds[i^.h.nopnds]: o do begin
+      if branch <> nil then begin
+        if cls = class$return then
+          bug_check('SCHED_$PASS1: RETURN instruction after a conditional branch%$');
+      end
+      else begin
+        if cls in [class$branch, class$fp_branch] then
+          with o: op do begin
+            sc_branch_cc := op.lts;
+            if op.h.kind = operand$ip_condition_codes then
+              sc_ip_cc_start := sc_branch_cc
             else
-              remove_lts_from_final_list(lts);
-          op.link := nil;
-        end;
-      branch := i;
+              sc_fp_cc_start := sc_branch_cc;
+            lts := sc_branch_cc;
+            if lts^.refs^.h.write or else lts^.refs^.h.modify then begin
+              if lts^.refs^.link <> addr(op) then
+                bug_check('SCHED_$PASS1: Improperly formed CC chain%$');
+              sc_branch_cc^.refs^.link := nil;
+            end
+            else begin
+              if not lts^.f2.exposed or else (lts^.refs <> addr(op)) then
+                bug_check('SCHED_$PASS1: Improperly formed CC chain%$');
+              sc_branch_cc^.refs := nil;
+            end;
+            lts := sc_branch_cc;
+            if lts^.f2.final then
+              if sc_bb^.finals = lts then
+                sc_bb^.finals := lts^.next_final
+              else
+                remove_lts_from_final_list(lts);
+            op.link := nil;
+          end;
+        branch := i;
+      end;
+      i^.h.modify := 2;
+      if cls in [class$branch, class$fp_branch] then
+        o.h.kind := operand$none;
     end;
-    i^.h.modify := 2;
-    if cls in [class$branch, class$fp_branch] then
-      i^.opnds[i^.h.nopnds].h.kind := operand$none;
     if cls <> class$return then begin
       for k := 1 to i^.h.nopnds do
         with i^.opnds[k]: op do begin
@@ -2021,7 +2020,6 @@ var
   d: sc_instr_ptr_t;
   lr: sc_lr_ptr_t;
   n: integer32;
-  clob: sc_clob_ptr_t;
   ip_phys: sc_phys_ptr_t;
   fp_phys: sc_phys_ptr_t;
 begin
@@ -2068,9 +2066,10 @@ begin
               locked := true
             else if d <> instr then
               for j := 1 to d^.h.nopnds do
-                if (d^.opnds[j].h.kind in sc_regs_and_memory) and then
-                   d^.opnds[j].h.read then
-                  d^.opnds[j].lts^.ec := d^.opnds[j].lts^.ec - 1;
+                with d^.opnds[j]: q do
+                  if (q.h.kind in sc_regs_and_memory) and then
+                     q.h.read then
+                    q.lts^.ec := q.lts^.ec - 1;
           end;
         end;
       end;
@@ -2125,31 +2124,33 @@ begin
             if d^.next <> nil then
               if d <> instr then
                 for j := 1 to d^.h.nopnds do
-                  if (d^.opnds[j].h.kind in sc_regs_and_memory) and then
-                     d^.opnds[j].h.read then
-                    d^.opnds[j].lts^.ec := d^.opnds[j].lts^.ec + 1;
+                  with d^.opnds[j]: p do
+                    if (p.h.kind in sc_regs_and_memory) and then
+                       p.h.read then
+                      p.lts^.ec := p.lts^.ec + 1;
           end;
       end;
     end;
 
   { The registers it clobbers. }
   if instruction_attributes[c^.opc].class in sc_calls then begin
-    clob := sc_clob_ptr_t(integer32(c) + 44 + 12 * c^.h.nopnds);
-    fp_phys := sc_phys_ptr_t(addr(lir_3f90));
-    ip_phys := sc_phys_ptr_t(addr(lir_4090));
-    for k := 0 to 31 do begin
-      if (k in clob^.ip) and then (k < 30) then
-        if ip_phys^[k]^.f2.locked then
-          if not (k in regs) then
-            goto 99;
-      if k in clob^.fp_lo then
-        if fp_phys^[k]^.f2.locked then
-          if not (k + 32 in regs) then
-            goto 99;
-      if k in clob^.fp_hi then
-        if fp_phys^[k + 32]^.f2.locked then
-          if not (k + 64 in regs) then
-            goto 99;
+    with c^.opnds[c^.h.nopnds + 1]: clob do begin
+      fp_phys := sc_phys_ptr_t(addr(lir_3f90));
+      ip_phys := sc_phys_ptr_t(addr(lir_4090));
+      for k := 0 to 31 do begin
+        if (k in clob.ip) and then (k < 30) then
+          if ip_phys^[k]^.f2.locked then
+            if not (k in regs) then
+              goto 99;
+        if k in clob.fp_lo then
+          if fp_phys^[k]^.f2.locked then
+            if not (k + 32 in regs) then
+              goto 99;
+        if k in clob.fp_hi then
+          if fp_phys^[k + 32]^.f2.locked then
+            if not (k + 64 in regs) then
+              goto 99;
+      end;
     end;
   end;
   test_p2_call_lock := locked;

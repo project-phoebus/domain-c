@@ -383,10 +383,12 @@ begin
   count := count + 1;
   if instr^.h.nopnds < count then
     bug_check('MMT_$add_operand: too many operands%$');
-  instr^.opnds[count].h.num := count;
-  instr^.opnds[count].h.rrp := rrp;
-  instr^.opnds[count].ptr := lr;
-  instr^.opnds[count].h.kind := operand$inscrutable_memory;
+  with instr^.opnds[count]: op do begin
+    op.h.num := count;
+    op.h.rrp := rrp;
+    op.ptr := lr;
+    op.h.kind := operand$inscrutable_memory;
+  end;
 end;
 
 { build_mmt_seq_instr - an MMT_SEQ (202) of n operands next to anchor,
@@ -600,12 +602,13 @@ var
   t: mmt_token_ptr_t;
 begin
   for j := instr^.h.nopnds downto 1 do
-    if instr^.opnds[j].h.kind in [operand$inscrutable_memory,
-                                  operand$well_behaved_memory] then begin
-      t := mmt_lr_v_ptr_t(instr^.opnds[j].ptr)^.token;
-      mmt_utils_$mmt_seq_add_token(t, instr^.opnds[j].h.read,
-          instr^.opnds[j].h.rrp * [rrp$modify, rrp$write] <> []);
-    end;
+    with instr^.opnds[j]: op do
+      if op.h.kind in [operand$inscrutable_memory,
+                       operand$well_behaved_memory] then begin
+        t := mmt_lr_v_ptr_t(op.ptr)^.token;
+        mmt_utils_$mmt_seq_add_token(t, op.h.read,
+            op.h.rrp * [rrp$modify, rrp$write] <> []);
+      end;
 end;
 
 { mmt_utils_$mmt_seq_add_tokens_from_bv - the tokens whose numbers bv
@@ -662,20 +665,21 @@ begin
     end;
   end;
   c := 0;
-  for j := 1 to seq^.h.nopnds do begin
-    t := mmt_lr_v_ptr_t(seq^.opnds[j].ptr)^.token;
-    if seq^.opnds[j].h.read then begin
-      c := c + 1;
-      if not t^.f.read then begin
+  for j := 1 to seq^.h.nopnds do
+    with seq^.opnds[j]: op do begin
+      t := mmt_lr_v_ptr_t(op.ptr)^.token;
+      if op.h.read then begin
+        c := c + 1;
+        if not t^.f.read then begin
+          mmt_utils_$can_combine_mmt_seqs := false;
+          return;
+        end;
+      end
+      else if t^.f.written then begin
         mmt_utils_$can_combine_mmt_seqs := false;
         return;
       end;
-    end
-    else if t^.f.written then begin
-      mmt_utils_$can_combine_mmt_seqs := false;
-      return;
     end;
-  end;
   m := 0;
   t := mmt_active;
   while t <> nil do begin
@@ -1107,13 +1111,14 @@ begin
     end;
     if walk then
       for j := 1 to i^.h.nopnds do
-        if (i^.opnds[j].h.kind in [operand$inscrutable_memory,
-                                   operand$well_behaved_memory])
-            and then (i^.opnds[j].h.rrp * [rrp$modify, rrp$write] <> []) then begin
-          if (i^.opnds[j].lts^.lr^.l40 <> 0) and then i^.opnds[j].lts^.f2.final then
-            ids_related(d, i^.opnds[j].lts^.mark);
-          mark_related_references(cmp, d, i^.opnds[j].link);
-        end;
+        with i^.opnds[j]: op do
+          if (op.h.kind in [operand$inscrutable_memory,
+                            operand$well_behaved_memory])
+              and then (op.h.rrp * [rrp$modify, rrp$write] <> []) then begin
+            if (op.lts^.lr^.l40 <> 0) and then op.lts^.f2.final then
+              ids_related(d, op.lts^.mark);
+            mark_related_references(cmp, d, op.link);
+          end;
     p := p^.link;
   end;
 end;
@@ -1498,11 +1503,12 @@ begin
   i := bb^.first;
   while i <> nil do begin
     for j := 1 to i^.h.nopnds do
-      if i^.opnds[j].h.kind in [operand$inscrutable_memory,
-                                operand$well_behaved_memory] then begin
-        lr := i^.opnds[j].ptr;
-        i^.opnds[j].ptr := mu_descs^[lr^.id].lr;
-      end;
+      with i^.opnds[j]: op do
+        if op.h.kind in [operand$inscrutable_memory,
+                         operand$well_behaved_memory] then begin
+          lr := op.ptr;
+          op.ptr := mu_descs^[lr^.id].lr;
+        end;
     i := i^.next;
   end;
   for d := 1 to mmt_count do begin

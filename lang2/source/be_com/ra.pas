@@ -828,7 +828,6 @@ var
   n: integer;
   prev, i: instr_ptr_t;
   k: integer;
-  op: opnd_ptr_t;
   lts, l: ra_lts_ptr_t;
   lr: ra_lr_ptr_t;
   s: rrp$set_t;
@@ -850,71 +849,71 @@ begin
     else begin
       i^.num := n;
       i^.b41 := chr(bb^.f.depth);
-      for k := 1 to i^.h.nopnds do begin
-        op := addr(i^.opnds[k]);
-        if ra_$process_operand_on_this_pass(op, classes) then begin
-          lts := ra_lts_ptr_t(op^.lts);
-          lr := lts^.lr;
-          if not lr_safely_unconsumed(op) then begin
-            if not (rrp$ra_marked in lr^.rrp) then begin
-              ra_$initialize_lr(lr, bb^.f.atomic, first);
-              lr^.rrp := lr^.rrp + [rrp$ra_marked];
-              lr^.x52.lts := lts;
-              if first then begin
-                if lr^.id <> 0 then begin
-                  ra_serial := ra_serial + 1;
-                  lr^.serial := ra_serial;
+      for k := 1 to i^.h.nopnds do
+        with i^.opnds[k]: op do begin
+          if ra_$process_operand_on_this_pass(addr(op), classes) then begin
+            lts := ra_lts_ptr_t(op.lts);
+            lr := lts^.lr;
+            if not lr_safely_unconsumed(addr(op)) then begin
+              if not (rrp$ra_marked in lr^.rrp) then begin
+                ra_$initialize_lr(lr, bb^.f.atomic, first);
+                lr^.rrp := lr^.rrp + [rrp$ra_marked];
+                lr^.x52.lts := lts;
+                if first then begin
+                  if lr^.id <> 0 then begin
+                    ra_serial := ra_serial + 1;
+                    lr^.serial := ra_serial;
+                  end;
+                  lr^.next := ra_lrs;
+                  ra_lrs := lr;
                 end;
-                lr^.next := ra_lrs;
-                ra_lrs := lr;
               end;
-            end;
-            if rrp$ra_marked in lts^.rrp then
-              lts^.last_ref^.link := op
-            else begin
-              lts^.rrp := lts^.rrp - [rrp$modify .. rrp$life_mark,
-                  rrp$true_write] + [rrp$ra_marked];
-              lts^.f2.first_in_bb := true;
-              lts^.f2.b3_2 := false;
-              lts^.bb := bb;
-              lts^.refs := op;
-              lts^.next := lr^.ltss;
-              lr^.ltss := lts;
-              lts^.next_def := nil;
-              lts^.num := 0;
-              lts^.w34 := 0;
-            end;
-            lts^.num := i^.num;
-            s := op^.h.rrp;
-            if s * [rrp$modify, rrp$write] <> [] then begin
-              if not i^.h.preference and then (i^.opc <> ord(opc$entry)) then
-                s := s + [rrp$true_write];
-              if rrp$write in s then begin
-                lts^.next_def := lr^.defs;
-                lr^.defs := lts;
+              if rrp$ra_marked in lts^.rrp then
+                lts^.last_ref^.link := addr(op)
+              else begin
+                lts^.rrp := lts^.rrp - [rrp$modify .. rrp$life_mark,
+                    rrp$true_write] + [rrp$ra_marked];
+                lts^.f2.first_in_bb := true;
+                lts^.f2.b3_2 := false;
+                lts^.bb := bb;
+                lts^.refs := addr(op);
+                lts^.next := lr^.ltss;
+                lr^.ltss := lts;
+                lts^.next_def := nil;
+                lts^.num := 0;
+                lts^.w34 := 0;
               end;
-            end;
-            lr^.rrp := lr^.rrp + s;
-            lts^.rrp := lts^.rrp + s;
-            lts^.last_ref := op;
-            op^.link := nil;
-            l := lr^.x52.lts;
-            if l <> lts then begin
-              if (l <> nil) and then (l^.bb = bb) then
-                l^.f2.first_in_bb := false;
-              lr^.x52.lts := lts;
-            end;
-            if lr^.id <> 0 then
-              if op^.h.read then
-                bv_$set_if_not_killed(bb^.transparent, lr_ptr_t(lr),
-                    bb^.live_gen)
-              else if s * [rrp$modify, rrp$write] <> [] then begin
-                bv_$clear(bb^.transparent, lr_ptr_t(lr));
-                bv_$set(bb^.avail_gen, lr_ptr_t(lr));
+              lts^.num := i^.num;
+              s := op.h.rrp;
+              if s * [rrp$modify, rrp$write] <> [] then begin
+                if not i^.h.preference and then (i^.opc <> ord(opc$entry)) then
+                  s := s + [rrp$true_write];
+                if rrp$write in s then begin
+                  lts^.next_def := lr^.defs;
+                  lr^.defs := lts;
+                end;
               end;
+              lr^.rrp := lr^.rrp + s;
+              lts^.rrp := lts^.rrp + s;
+              lts^.last_ref := addr(op);
+              op.link := nil;
+              l := lr^.x52.lts;
+              if l <> lts then begin
+                if (l <> nil) and then (l^.bb = bb) then
+                  l^.f2.first_in_bb := false;
+                lr^.x52.lts := lts;
+              end;
+              if lr^.id <> 0 then
+                if op.h.read then
+                  bv_$set_if_not_killed(bb^.transparent, lr_ptr_t(lr),
+                      bb^.live_gen)
+                else if s * [rrp$modify, rrp$write] <> [] then begin
+                  bv_$clear(bb^.transparent, lr_ptr_t(lr));
+                  bv_$set(bb^.avail_gen, lr_ptr_t(lr));
+                end;
+            end;
           end;
         end;
-      end;
       if i^.h.b2_6 then begin
         prev := i;
         if not i^.h.grouped then
@@ -1523,9 +1522,10 @@ begin
         if i^.opc = ord(opc$return) then
           exit;
         for k := i^.h.nopnds downto 1 do
-          if i^.opnds[k].h.kind = operand$ip_reg then
-            if ra_lts_ptr_t(i^.opnds[k].lts)^.lr = ap then
-              goto 20;
+          with i^.opnds[k]: op do
+            if op.h.kind = operand$ip_reg then
+              if ra_lts_ptr_t(op.lts)^.lr = ap then
+                goto 20;
         i := i^.next;
       end;
       bv_$clear(ra_return_bb^.live_gen, lr_ptr_t(ap));
@@ -2306,8 +2306,7 @@ label
 var
   ticks: integer32;
   i: instr_ptr_t;
-  k: integer;
-  op: opnd_ptr_t;
+  k: integer32;
   lr: ra_lr_ptr_t;
 begin
   if bb^.first <> nil then begin
@@ -2317,22 +2316,22 @@ begin
       ticks := 3;
     i := bb^.last;
     while i <> nil do begin
-      for k := 1 to i^.h.nopnds do begin
-        op := addr(i^.opnds[k]);
-        if op^.h.read then
-          if ra_$process_operand_on_this_pass(op, classes) then begin
-            lr := ra_lts_ptr_t(op^.lts)^.lr;
-            if lr^.id = 0 then begin
-              if count = 0 then
+      for k := 1 to i^.h.nopnds do
+        with i^.opnds[k]: op do begin
+          if op.h.read then
+            if ra_$process_operand_on_this_pass(addr(op), classes) then begin
+              lr := ra_lts_ptr_t(op.lts)^.lr;
+              if lr^.id = 0 then begin
+                if count = 0 then
+                  goto 10;
+                count := count - 1;
+              end
+              else if bv_$test(vec, lr_ptr_t(lr)) then
                 goto 10;
-              count := count - 1;
-            end
-            else if bv_$test(vec, lr_ptr_t(lr)) then
-              goto 10;
-            ra_$protect_lr_for_n_ticks(lr, ticks);
-          end;
-10:
-      end;
+              ra_$protect_lr_for_n_ticks(lr, ticks);
+            end;
+  10:
+        end;
       i := i^.prev;
       if i = nil then
         exit;
@@ -4635,19 +4634,20 @@ begin
       op := s^.refs;
       i := instr_ptr_t(integer32(op) - 32 - 12 * op^.h.num);
       for n := i^.h.nopnds downto 1 do
-        if ord(i^.opnds[n].h.kind) = ra_class then
-          if i^.opnds[n].h.write then begin
-            other := ra_lts_ptr_t(i^.opnds[n].lts)^.lr;
-            if other^.f2.physical_register then begin
-              r := other^.f2.physical_register_number;
-              if r <= 31 then begin
-                if (r & 31) in c_lo then
+        with i^.opnds[n]: o do
+          if ord(o.h.kind) = ra_class then
+            if o.h.write then begin
+              other := ra_lts_ptr_t(o.lts)^.lr;
+              if other^.f2.physical_register then begin
+                r := other^.f2.physical_register_number;
+                if r <= 31 then begin
+                  if (r & 31) in c_lo then
+                    goto 20;
+                end
+                else if (r & 31) in c_hi then
                   goto 20;
-              end
-              else if (r & 31) in c_hi then
-                goto 20;
+              end;
             end;
-          end;
       s := ra_lts_ptr_t(s^.last_ref);
     end;
     s := lr^.defs;
@@ -4655,19 +4655,20 @@ begin
       op := s^.refs;
       i := instr_ptr_t(integer32(op) - 32 - 12 * op^.h.num);
       for n := i^.h.nopnds downto 1 do
-        if ord(i^.opnds[n].h.kind) = ra_class then
-          if i^.opnds[n].h.read then begin
-            other := ra_lts_ptr_t(i^.opnds[n].lts)^.lr;
-            if other^.f2.physical_register then begin
-              r := other^.f2.physical_register_number;
-              if r <= 31 then begin
-                if (r & 31) in c_lo then
+        with i^.opnds[n]: q do
+          if ord(q.h.kind) = ra_class then
+            if q.h.read then begin
+              other := ra_lts_ptr_t(q.lts)^.lr;
+              if other^.f2.physical_register then begin
+                r := other^.f2.physical_register_number;
+                if r <= 31 then begin
+                  if (r & 31) in c_lo then
+                    goto 20;
+                end
+                else if (r & 31) in c_hi then
                   goto 20;
-              end
-              else if (r & 31) in c_hi then
-                goto 20;
+              end;
             end;
-          end;
       s := s^.next_def;
     end;
     t_hi := c_hi * ra_pref_ptr_t(lr)^.hi;
@@ -4859,20 +4860,21 @@ begin
           goto 10;
       if i^.opc <> ord(opc$entry) then
         for k := 1 to i^.h.nopnds do
-          if i^.opnds[k].h.rrp * [rrp$modify, rrp$write] <> [] then
-            if i^.opnds[k].h.kind in [operand$ip_reg ..
-                operand$fp_reg_pair_physical] then begin
-              r := ra_lts_ptr_t(i^.opnds[k].lts)^.lr^.f2.physical_register_number;
-              bits := [r & 31];
-              if i^.opnds[k].h.kind = operand$fp_reg_pair then
-                bits := bits + [(xor(r, 1)) mod 32];
-              if i^.opnds[k].h.kind = operand$ip_reg then
-                rtn^.written_ip := rtn^.written_ip ! integer32(bits)
-              else if r <= 31 then
-                rtn^.written_fp[1] := rtn^.written_fp[1] ! integer32(bits)
-              else
-                rtn^.written_fp[0] := rtn^.written_fp[0] ! integer32(bits);
-            end;
+          with i^.opnds[k]: op do
+            if op.h.rrp * [rrp$modify, rrp$write] <> [] then
+              if op.h.kind in [operand$ip_reg ..
+                  operand$fp_reg_pair_physical] then begin
+                r := ra_lts_ptr_t(op.lts)^.lr^.f2.physical_register_number;
+                bits := [r & 31];
+                if op.h.kind = operand$fp_reg_pair then
+                  bits := bits + [(xor(r, 1)) mod 32];
+                if op.h.kind = operand$ip_reg then
+                  rtn^.written_ip := rtn^.written_ip ! integer32(bits)
+                else if r <= 31 then
+                  rtn^.written_fp[1] := rtn^.written_fp[1] ! integer32(bits)
+                else
+                  rtn^.written_fp[0] := rtn^.written_fp[0] ! integer32(bits);
+              end;
 10:
       i := i^.next;
     end;

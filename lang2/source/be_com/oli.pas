@@ -3548,20 +3548,24 @@ begin
     if not s^.f2.first_in_bb then
       if s^.refs^.h.kind in [operand$argument_block_memory..
           operand$well_behaved_memory] then begin
-        i^.opnds[k].ptr := s^.lr;
-        i^.opnds[k].h.rrp := [rrp$read];
-        i^.opnds[k].h.kind := operand$inscrutable_memory;
-        i^.opnds[k].h.num := k;
+        with i^.opnds[k]: op do begin
+          op.ptr := s^.lr;
+          op.h.rrp := [rrp$read];
+          op.h.kind := operand$inscrutable_memory;
+          op.h.num := k;
+        end;
         k := k + 1;
       end;
     s := s^.next_exposed;
   end;
   oli_mem_lr := lir_$new_live_range;
   bv_$make_live_range_complex(oli_rtn, oli_mem_lr);
-  i^.opnds[k].ptr := oli_mem_lr;
-  i^.opnds[k].h.rrp := [rrp$write];
-  i^.opnds[k].h.kind := operand$inscrutable_memory;
-  i^.opnds[k].h.num := k;
+  with i^.opnds[k]: o do begin
+    o.ptr := oli_mem_lr;
+    o.h.rrp := [rrp$write];
+    o.h.kind := operand$inscrutable_memory;
+    o.h.num := k;
+  end;
   oli_mem_lr^.rrp := oli_mem_lr^.rrp + [rrp$write];
   oli_prolog_bb^.first := i;
   oli_prolog_bb^.last := i;
@@ -3617,10 +3621,12 @@ begin
       if not s^.f2.exposed then
         if s^.refs^.h.kind in [operand$argument_block_memory..
             operand$well_behaved_memory] then begin
-          i^.opnds[m].ptr := s^.lr;
-          i^.opnds[m].h.rrp := [rrp$write];
-          i^.opnds[m].h.kind := operand$inscrutable_memory;
-          i^.opnds[m].h.num := m;
+          with i^.opnds[m]: op do begin
+            op.ptr := s^.lr;
+            op.h.rrp := [rrp$write];
+            op.h.kind := operand$inscrutable_memory;
+            op.h.num := m;
+          end;
           m := m + 1;
         end;
       s := s^.next_final;
@@ -4320,21 +4326,22 @@ begin
   if l = nil then begin
     if o^.h.kind = operand$fp_reg_pair then
       for n := 1 to i^.h.nopnds do
-        if i^.opnds[n].h.kind in [operand$ip_reg..operand$well_behaved_memory]
-            then
-          if i^.opnds[n].h.kind = operand$fp_reg_pair then
-            if i^.opnds[n].lts^.lr^.mate = o^.lts^.lr then begin
-              if is_exposed_or_produced_by_jbi(i^.opnds[n].lts) then
-                exit;
-              s := i^.opnds[n].lts;
-              j := utils_ins_$operands_instruction(s^.refs);
-              c := oli_copies^[oli_instr_v_ptr_t(j)^.unum - 1];
-              r.kind := 1;
-              r.ptr := lr_ptr_t(c^.opnds[s^.refs^.h.num].ptr)^.mate;
-              copys_in_prolog(o^.lts^.lr, r.ptr,
-                  o^.h.rrp * [rrp$fp_reg_even_only, rrp$fp_reg_odd_only]);
-              goto 99;
-            end;
+        with i^.opnds[n]: op do
+          if op.h.kind in [operand$ip_reg..operand$well_behaved_memory]
+              then
+            if op.h.kind = operand$fp_reg_pair then
+              if op.lts^.lr^.mate = o^.lts^.lr then begin
+                if is_exposed_or_produced_by_jbi(op.lts) then
+                  exit;
+                s := op.lts;
+                j := utils_ins_$operands_instruction(s^.refs);
+                c := oli_copies^[oli_instr_v_ptr_t(j)^.unum - 1];
+                r.kind := 1;
+                r.ptr := lr_ptr_t(c^.opnds[s^.refs^.h.num].ptr)^.mate;
+                copys_in_prolog(o^.lts^.lr, r.ptr,
+                    o^.h.rrp * [rrp$fp_reg_even_only, rrp$fp_reg_odd_only]);
+                goto 99;
+              end;
     r.kind := 1;
     r.ptr := o^.lts^.lr;
     goto 99;

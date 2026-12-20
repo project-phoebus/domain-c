@@ -1220,7 +1220,7 @@ var
       repeat_count: integer32;
       line: integer); options(val_param);
   var
-    r: integer32;
+    r: integer;
     pos: integer32;
     c: unix_objmod_$rec_addr_ptr_t;
     t: il_$node_ptr_t;
@@ -1290,12 +1290,16 @@ var
             if pos < p^.xl[2] then
               emit_data(p^.xc[12 + pos], p^.xl[2] - pos, 1);
           end;
-      reloc_absolute_addr_con:
-        for r := 1 to repeat_count do
+      reloc_absolute_addr_con: begin
+        emit_abs_addr_con(p, 0); { forward }
+        for r := 2 to repeat_count do
           emit_abs_addr_con(p, 0); { forward }
-      addr_con:
-        for r := 1 to repeat_count do
+      end;
+      addr_con: begin
+        emit_addr_con(p, 0); { forward }
+        for r := 2 to repeat_count do
           emit_addr_con(p, 0); { forward }
+      end;
       otherwise
         cgerr(20, line, idntk(id_ob, 'emit_constant', 13));
     end;

@@ -329,9 +329,10 @@ type
           low: integer);
   end;
 
-  { The object file's bytes a CRC is taken over. }
+  { A byte of the object file. }
+  crc_byte_p_t = ^char;
+
+  { Four longwords of the object file, two for each CRC. }
   crc_block_t = record
     q0, q1, q2, q3: integer32;
   end;
-  crc_blocks_p_t = ^array [1..10238] of crc_block_t;
-  crc_bytes_p_t = ^array [1..163808] of char;

@@ -528,7 +528,7 @@ var
   size: integer32;                      { -64 }
   cls: 0..15;
   len: integer;
-  i: integer32;
+  i: integer;
 begin
   if n = nil then begin
     copy_tree := n;

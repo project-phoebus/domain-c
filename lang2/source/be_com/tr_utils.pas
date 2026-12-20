@@ -3912,11 +3912,12 @@ var
 begin
   only_test := true;
   for k := 1 to instr^.h.nopnds - 1 do
-    if (instr^.opnds[k].h.kind <> operand$none)
-       and then (instr^.opnds[k].h.rrp * [rrp$modify, rrp$write] <> []) then begin
-      only_test := false;
-      exit;
-    end;
+    with instr^.opnds[k]: op do
+      if (op.h.kind <> operand$none)
+         and then (op.h.rrp * [rrp$modify, rrp$write] <> []) then begin
+        only_test := false;
+        exit;
+      end;
   if not only_test then begin
     instr^.opnds[instr^.h.nopnds].h.kind := operand$none;
     instr^.opnds[instr^.h.nopnds].h.num := 0;
@@ -4184,18 +4185,20 @@ begin
       k := 3
     else
       k := 2;
-    n^.opnds[k].h.num := k;
-    n^.opnds[k].h.rrp := f^.rrp *
-        [rrp$fp_reg_even_only, rrp$fp_reg_odd_only] + [rrp$read];
-    n^.opnds[k].lts := f;
-    n^.opnds[k].h.kind := n^.opnds[1].h.kind;
-    if f^.refs = nil then
-      f^.refs := addr(n^.opnds[k])
-    else begin
-      r := f^.refs;
-      while r^.link <> nil do
-        r := r^.link;
-      r^.link := addr(n^.opnds[k]);
+    with n^.opnds[k]: op do begin
+      op.h.num := k;
+      op.h.rrp := f^.rrp *
+          [rrp$fp_reg_even_only, rrp$fp_reg_odd_only] + [rrp$read];
+      op.lts := f;
+      op.h.kind := n^.opnds[1].h.kind;
+      if f^.refs = nil then
+        f^.refs := addr(op)
+      else begin
+        r := f^.refs;
+        while r^.link <> nil do
+          r := r^.link;
+        r^.link := addr(op);
+      end;
     end;
   end;
   if copy then begin

@@ -2092,3 +2092,35 @@ an_kind_t(...), '>')', PAS_$WRITE with the run time's name table).
       cmp.w last,D0; bhi; move.w last,D6; sub.w D0,D6' (check_dominators,
       cc.a88k 0x2A90E6).  dpc does it in longwords.
     Test: scratch for-t21/looplim.pas.
+
+101. **A shared tail that starts after the pushes.**  Arms that end in the
+    same call with the same pushes before it often share only the call in
+    the images, where dpc shares all that is equal.
+    - print_opmod_use, cc.m68k 0x07F4D0 .. 0x07F622: six case arms each
+      keep `pea (A2); jsr prtcats; lea (10,SP),SP; move.w D3,-(SP); pea
+      (A2)' and share the `bsr print_rlen'.  In the same routine the arms
+      that end in `jsr prtint' (0x07F5B0, 0x07F5BE and others to
+      0x07F64C) share all of that from the first `pea (A2)' on.
+    - search_walk, 0x07E31A .. 0x07E3C4: eight arms `move.l (x,A2),
+      -(SP); pea (A2)', sharing from `movea.l A3,A1; bsr' on.
+    Counted: a `bra' whose instruction before it is the same `pea' as the
+    one before its target: 210 in cc.m68k and 179 in cc.a88k; in dpc's
+    code for our sources 71 and 52.  Other instructions come out about
+    alike.  Of `pea (An)' in cc.m68k, before a `bsr' 68 stay apart and 50
+    are shared, before a `jsr' 36 and 107; nearly every routine has only
+    one of the two.  What decides is not known.
+    Scripts: scratch tailm.py (images), tailo.py (dpc), peaj.py.
+
+102. **A module variable that passes 32K of the data area.**  The images
+    reach it by its absolute address, all of it, even its first words:
+    `move.w 0x2CE7E8,(12030,A5)', `addq.l #1,0x2CE7EA', and an element
+    from the address in a register, `movea.l #0x2CE7E8,A0; ... lea
+    (0,A0,D0.l),A0; move.l A2,(8,A0)' (spos_$start_include_file, cc.a88k
+    0x0738E8 .. 0x073960).  dpc keeps to A5, `addq.l #1,(0x2F04,A5)',
+    `lea (0,A5,D0.l),A0; move.l D2,(0x2F08,A0)'.  Patterns 20 and 37.
+    - Absolute: spos +12036 (108048 bytes), opt_main +156, mrh +18472,
+      objio +1504 (32768), cargs +11240, unix_objmod's tables.
+    - From A5: every variable that ends below 32K, mrh's 16384 bytes at
+      +0 among them; but c_lex_pp's 16384 at +11092, which end at 27476,
+      are absolute.  That one is not explained.
+    Test: scratch for-t21/bigvar.pas.

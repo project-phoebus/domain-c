@@ -845,7 +845,7 @@ procedure substitute(
 var
   p, q, last: sr_point_ptr_t;
   n: il_$node_ptr_t;
-  k: integer;
+  k: integer32;
 begin
   if old^.kind = fortran_symbol then
     p := sr_temp_ptr_t(old^.xp2[11])^.points
@@ -1058,7 +1058,7 @@ function opt_str_$trees_equivalent(
     in_index: boolean): boolean; options(val_param); internal;
 var
   x, y: g_opt_tree_ptr_t;
-  k: integer;
+  k: integer32;
 begin
   if a = b then begin
     opt_str_$trees_equivalent := true;
@@ -1956,10 +1956,10 @@ end;
 
 procedure autoinc; internal;
 var
-  i: integer;
+  i: g_opt_num_t;
   bn: g_opt_num_t;
   b, l: g_opt_block_ptr_t;
-  n: integer32;
+  n: g_opt_num_t;
   t: il_$node_ptr_t;
   x: g_opt_tree_ptr_t;
   k: integer;
@@ -3259,7 +3259,7 @@ procedure cand_exprs(
 label
   10;
 var
-  n: integer32;
+  n: g_opt_num_t;
   t: g_opt_tree_ptr_t;
   x: g_opt_tree_ptr_t;
   k: integer;

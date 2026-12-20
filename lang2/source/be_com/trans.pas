@@ -463,8 +463,8 @@ function oprs_high_bits_known(
 var
   bp: utils_$birthpoint_t;
   d: instr_ptr_t;
-  n1, n2, lo, hi: integer32;
-  b1, b2, hb, mask: integer32;
+  n1, n2, lo, k: integer32;
+  b1, b2, mask: integer32;
 begin
   if o^.h.kind = operand$immediate then begin
     bits := o^.value;
@@ -481,72 +481,74 @@ begin
     return;
   end;
   d := utils_ins_$operands_instruction(bp.lts^.refs);
-  if d^.opc = ord(opc$loadbu) then begin
-    bits := 0;
-    oprs_high_bits_known := 24;
-  end
-  else if d^.opc = ord(opc$loadwu) then begin
-    bits := 0;
-    oprs_high_bits_known := 16;
-  end
-  else if d^.opc = ord(opc$move) then
-    oprs_high_bits_known := oprs_high_bits_known(addr(d^.opnds[1]), bits)
-  else if d^.opc = ord(opc$or) then begin
-    n1 := oprs_high_bits_known(addr(d^.opnds[1]), b1);
-    n2 := oprs_high_bits_known(addr(d^.opnds[2]), b2);
-    bits := b1 ! b2;
-    lo := n1;
-    if lo > n2 then
-      lo := n2;
-    hi := n1;
-    hb := b1;
-    if n2 > n1 then begin
-      hi := n2;
-      hb := b2;
+  case d^.opc of
+    ord(opc$loadbu): begin
+      bits := 0;
+      oprs_high_bits_known := 24;
     end;
-    mask := lshft(1, 31 - lo);
-    while (lo < hi) and ((mask & hb) <> 0) do begin
-      bits := bits ! mask;
-      lo := lo + 1;
-      mask := rshft(mask, 1);
+    ord(opc$loadwu): begin
+      bits := 0;
+      oprs_high_bits_known := 16;
     end;
-    oprs_high_bits_known := lo;
-  end
-  else if d^.opc = ord(opc$xor) then begin
-    n1 := oprs_high_bits_known(addr(d^.opnds[1]), b1);
-    n2 := oprs_high_bits_known(addr(d^.opnds[2]), b2);
-    if n2 > n1 then
-      n2 := n1;
-    bits := xor(b1, b2);
-    oprs_high_bits_known := n2;
-  end
-  else if d^.opc = ord(opc$and) then begin
-    n1 := oprs_high_bits_known(addr(d^.opnds[1]), b1);
-    n2 := oprs_high_bits_known(addr(d^.opnds[2]), b2);
-    bits := b1 & b2;
-    lo := n1;
-    if lo > n2 then
-      lo := n2;
-    hi := n1;
-    hb := b1;
-    if n2 > n1 then begin
-      hi := n2;
-      hb := b2;
+    ord(opc$move):
+      oprs_high_bits_known := oprs_high_bits_known(addr(d^.opnds[1]), bits);
+    ord(opc$or): begin
+      n1 := oprs_high_bits_known(addr(d^.opnds[1]), b1);
+      n2 := oprs_high_bits_known(addr(d^.opnds[2]), b2);
+      bits := b1 ! b2;
+      lo := n1;
+      if lo > n2 then
+        lo := n2;
+      if n2 > n1 then begin
+        n1 := n2;
+        b1 := b2;
+      end;
+      mask := lshft(1, 31 - lo);
+      for k := lo + 1 to n1 do begin
+        if (mask & b1) = 0 then
+          exit;
+        bits := bits ! mask;
+        lo := lo + 1;
+        mask := rshft(mask, 1);
+      end;
+      oprs_high_bits_known := lo;
     end;
-    mask := lshft(1, 31 - lo);
-    while (lo < hi) and then ((mask & hb) = 0) do begin
-      bits := bits & ~mask;
-      lo := lo + 1;
-      mask := rshft(mask, 1);
+    ord(opc$xor): begin
+      n1 := oprs_high_bits_known(addr(d^.opnds[1]), b1);
+      n2 := oprs_high_bits_known(addr(d^.opnds[2]), b2);
+      if n2 > n1 then
+        n2 := n1;
+      bits := xor(b1, b2);
+      oprs_high_bits_known := n2;
     end;
-    oprs_high_bits_known := lo;
-  end
-  else if d^.opc = ord(opc$extractu) then begin
-    bits := 0;
-    oprs_high_bits_known := 32 - d^.h.width;
-  end
-  else
-    oprs_high_bits_known := 0;
+    ord(opc$and): begin
+      n1 := oprs_high_bits_known(addr(d^.opnds[1]), b1);
+      n2 := oprs_high_bits_known(addr(d^.opnds[2]), b2);
+      bits := b1 & b2;
+      lo := n1;
+      if lo > n2 then
+        lo := n2;
+      if n2 > n1 then begin
+        n1 := n2;
+        b1 := b2;
+      end;
+      mask := lshft(1, 31 - lo);
+      for k := lo + 1 to n1 do begin
+        if (mask & b1) <> 0 then
+          exit;
+        bits := bits & ~mask;
+        lo := lo + 1;
+        mask := rshft(mask, 1);
+      end;
+      oprs_high_bits_known := lo;
+    end;
+    ord(opc$extractu): begin
+      bits := 0;
+      oprs_high_bits_known := 32 - d^.h.width;
+    end;
+    otherwise
+      oprs_high_bits_known := 0;
+  end;
 end;
 
 { n_zero_high_bits - how many of o's high bits are known to be zero.

@@ -1360,15 +1360,16 @@ begin
             if lts^.refs = nil then
               prev^.next := lts^.next;
             for k := instr^.h.nopnds downto 1 do
-              if instr^.opnds[k].h.kind in [operand$argument_block_memory..operand$well_behaved_memory] then begin
-                instr^.opnds[k].lts := nil;
-                instr^.opnds[k].h.kind := operand$none;
-                instr^.opnds[k].h.num := 0;
-                t := instr^.opnds[k].h.rrp;
-                instr^.opnds[k].h.rrp := [];
-                if rrp$read in t then
-                  exit;
-              end;
+              with instr^.opnds[k]: o do
+                if o.h.kind in [operand$argument_block_memory..operand$well_behaved_memory] then begin
+                  o.lts := nil;
+                  o.h.kind := operand$none;
+                  o.h.num := 0;
+                  t := o.h.rrp;
+                  o.h.rrp := [];
+                  if rrp$read in t then
+                    exit;
+                end;
             lts := prev;
           end;
       end;
@@ -1760,25 +1761,29 @@ var
   lts: lts_ptr_t;
 begin
   n := instr^.h.nopnds - 2;
-  instr^.opnds[n].h.kind := operand$inscrutable_memory;
-  instr^.opnds[n].h.rrp := [rrp$read];
-  instr^.opnds[n].h.num := n;
-  instr^.opnds[n].lts := bb^.mem;
-  bb^.last^.link := addr(instr^.opnds[n]);
-  bb^.last := addr(instr^.opnds[n]);
-  instr^.opnds[n + 1].h.kind := operand$inscrutable_memory;
-  instr^.opnds[n + 1].h.rrp := [rrp$write];
-  instr^.opnds[n + 1].h.num := n + 1;
-  lts := mrh_$alloc_fixed(lir_3c18);
-  lir_3ba8.w56 := lir_3ba8.w56 + 1;
-  lts^.f2.num := lir_3ba8.w56;
-  lts^.lr := addr(lir_3ba8);
-  lts^.bb := bb_ptr_t(bb);
-  lts^.rrp := lts^.rrp + [rrp$write, rrp$read];
-  instr^.opnds[n + 1].lts := lts;
-  lts^.refs := addr(instr^.opnds[n + 1]);
-  bb^.mem := lts;
-  bb^.last := addr(instr^.opnds[n + 1]);
+  with instr^.opnds[n]: op do begin
+    op.h.kind := operand$inscrutable_memory;
+    op.h.rrp := [rrp$read];
+    op.h.num := n;
+    op.lts := bb^.mem;
+    bb^.last^.link := addr(op);
+    bb^.last := addr(op);
+  end;
+  with instr^.opnds[n + 1]: o do begin
+    o.h.kind := operand$inscrutable_memory;
+    o.h.rrp := [rrp$write];
+    o.h.num := n + 1;
+    lts := mrh_$alloc_fixed(lir_3c18);
+    lir_3ba8.w56 := lir_3ba8.w56 + 1;
+    lts^.f2.num := lir_3ba8.w56;
+    lts^.lr := addr(lir_3ba8);
+    lts^.bb := bb_ptr_t(bb);
+    lts^.rrp := lts^.rrp + [rrp$write, rrp$read];
+    o.lts := lts;
+    lts^.refs := addr(o);
+    bb^.mem := lts;
+    bb^.last := addr(o);
+  end;
   instr^.bb := bb_ptr_t(bb);
   bb^.ins^.next := instr;
   bb^.ins := instr;

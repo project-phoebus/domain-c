@@ -370,32 +370,34 @@ begin
             k := 1
           else
             k := 2;
-          kind := instr^.opnds[k].h.kind;
-          if kind = operand$immediate then begin
-            v := instr^.opnds[k].value;
-            m := instr^.h.modify;
-            if m = 1 then begin
-              if (v > amse_postmod_immed_high[ix])
-                 or else (v < amse_postmod_immed_low[ix]) then
-                phase_bug_check('[%M12A]_$CHECK_ENTIRE_ROUTINE: immediate %8ZH out of range for postmodify AM: %A%$',
+          with instr^.opnds[k]: o do begin
+            kind := o.h.kind;
+            if kind = operand$immediate then begin
+              v := o.value;
+              m := instr^.h.modify;
+              if m = 1 then begin
+                if (v > amse_postmod_immed_high[ix])
+                   or else (v < amse_postmod_immed_low[ix]) then
+                  phase_bug_check('[%M12A]_$CHECK_ENTIRE_ROUTINE: immediate %8ZH out of range for postmodify AM: %A%$',
+                                  v, instruction_mnemonic[instr^.opc], 12);
+              end
+              else if m = 2 then begin
+                if (v > amse_premod_immed_high[ix])
+                   or else (v < amse_premod_immed_low[ix]) then
+                  phase_bug_check('[%M12A]_$CHECK_ENTIRE_ROUTINE: immediate %8ZH out of range for premodify AM: %A%$',
+                                  v, instruction_mnemonic[instr^.opc], 12);
+              end
+              else if (v > amse_postmod_immed_high[ix])
+                      or else (v < amse_postmod_immed_low[ix])
+                      or else (v > amse_premod_immed_high[ix])
+                      or else (v < amse_premod_immed_low[ix]) then
+                phase_bug_check('[%M12A]_$CHECK_ENTIRE_ROUTINE: immediate %8ZH out of range for qualified AM: %A%$',
                                 v, instruction_mnemonic[instr^.opc], 12);
             end
-            else if m = 2 then begin
-              if (v > amse_premod_immed_high[ix])
-                 or else (v < amse_premod_immed_low[ix]) then
-                phase_bug_check('[%M12A]_$CHECK_ENTIRE_ROUTINE: immediate %8ZH out of range for premodify AM: %A%$',
-                                v, instruction_mnemonic[instr^.opc], 12);
-            end
-            else if (v > amse_postmod_immed_high[ix])
-                    or else (v < amse_postmod_immed_low[ix])
-                    or else (v > amse_premod_immed_high[ix])
-                    or else (v < amse_premod_immed_low[ix]) then
-              phase_bug_check('[%M12A]_$CHECK_ENTIRE_ROUTINE: immediate %8ZH out of range for qualified AM: %A%$',
-                              v, instruction_mnemonic[instr^.opc], 12);
-          end
-          else if kind in [operand$displacement_arg_block
-                           ..operand$displacement_XSB_base] then
-            phase_bug_check('[%M12A]_$CHECK_ENTIRE_ROUTINE:  -- illegal use of symbolic displacement with modifying or qualified AM%$');
+            else if kind in [operand$displacement_arg_block
+                             ..operand$displacement_XSB_base] then
+              phase_bug_check('[%M12A]_$CHECK_ENTIRE_ROUTINE:  -- illegal use of symbolic displacement with modifying or qualified AM%$');
+          end;
         end;
       end;
 
@@ -485,22 +487,23 @@ begin
                       and then not ((instr^.opnds[i].h.kind = operand$fp_reg_pair)
                                and then instr^.opnds[i].h.fp_reg_even_only) do
                   i := i + 1;
-                if i < k then begin
-                  lr2 := instr^.opnds[i].lts^.lr;
-                  lr := op.lts^.lr;
-                  if (lr2^.mate = nil) or else (lr^.mate = nil)
-                     or else (lr2^.mate <> lr) or else (lr^.mate <> lr2) then
-                    phase_instr_bug_check('[%M12A]\SANITY_$CHECK_ENTIRE_ROUTINE: (near line %LD, instr %3ZWD:%3ZWD), fp_reg_pair operands #%LD and #%LD are not well-mated LRs%$',
-                                          instr^, bb^.num, instr^.num, i, k);
-                  if (instr^.opnds[i].h.rrp *
-                      [rrp$modify, rrp$write, rrp$read,
-                      rrp$intend_to_modify]) <>
-                      (op.h.rrp *
-                      [rrp$modify, rrp$write, rrp$read,
-                      rrp$intend_to_modify]) then
-                    phase_instr_bug_check('[%M12A]\SANITY_$CHECK_ENTIRE_ROUTINE: (near line %LD, instr %3ZWD:%3ZWD), fp_reg_pair operands #%LD and #%LD have different access properties%$',
-                                          instr^, bb^.num, instr^.num, i, k);
-                end
+                if i < k then
+                  with instr^.opnds[i]: p do begin
+                    lr2 := p.lts^.lr;
+                    lr := op.lts^.lr;
+                    if (lr2^.mate = nil) or else (lr^.mate = nil)
+                       or else (lr2^.mate <> lr) or else (lr^.mate <> lr2) then
+                      phase_instr_bug_check('[%M12A]\SANITY_$CHECK_ENTIRE_ROUTINE: (near line %LD, instr %3ZWD:%3ZWD), fp_reg_pair operands #%LD and #%LD are not well-mated LRs%$',
+                                            instr^, bb^.num, instr^.num, i, k);
+                    if (p.h.rrp *
+                        [rrp$modify, rrp$write, rrp$read,
+                        rrp$intend_to_modify]) <>
+                        (op.h.rrp *
+                        [rrp$modify, rrp$write, rrp$read,
+                        rrp$intend_to_modify]) then
+                      phase_instr_bug_check('[%M12A]\SANITY_$CHECK_ENTIRE_ROUTINE: (near line %LD, instr %3ZWD:%3ZWD), fp_reg_pair operands #%LD and #%LD have different access properties%$',
+                                            instr^, bb^.num, instr^.num, i, k);
+                  end
                 else
                   phase_instr_bug_check('[%M12A]\SANITY_$CHECK_ENTIRE_ROUTINE: (near line %LD, instr %3ZWD:%3ZWD), no earlier even fp_reg_pair mate operand for odd fp_reg_pair operand #%LD%$',
                                         instr^, bb^.num, instr^.num, k);
@@ -664,10 +667,11 @@ begin
     instr := bb^.first;
     while instr <> nil do begin
       for k := 1 to instr^.h.nopnds do
-        if (instr^.opnds[k].h.kind
-            in [operand$ip_reg..operand$well_behaved_memory])
-           and then instr^.opnds[k].h.read then
-          instr^.opnds[k].lts^.f2.b3_3 := true;
+        with instr^.opnds[k]: q do
+          if (q.h.kind
+              in [operand$ip_reg..operand$well_behaved_memory])
+             and then q.h.read then
+            q.lts^.f2.b3_3 := true;
       instr := instr^.next;
     end;
     bb := bb^.next114;

@@ -1074,21 +1074,23 @@ begin
   while i <> nil do begin
     n := instruction_attributes[i^.opc].nresults;
     for k := 1 to n do
-      if i^.opnds[k].h.kind in [operand$ip_reg..operand$fp_reg_pair_physical] then
-        if i^.opnds[k].h.read or else i^.opnds[k].h.intend_to_modify then
-          if lr_ptr_t(i^.opnds[k].ptr) = lr then
-            for j := k + 1 to n do
-              if i^.opnds[j].h.kind in [operand$ip_reg..operand$fp_reg_pair_physical] then
-                if i^.opnds[j].h.write or else i^.opnds[j].h.modify then begin
-                  v := lr_ptr_t(i^.opnds[j].ptr)^.node20;
-                  if v <> nil then
-                    if (v^.kind = fortran_symbol)
-                        or else (v^.kind = var_name) then begin
-                      kf := k;
-                      jf := j;
-                      goto 10;
+      with i^.opnds[k]: op do
+        if op.h.kind in [operand$ip_reg..operand$fp_reg_pair_physical] then
+          if op.h.read or else op.h.intend_to_modify then
+            if lr_ptr_t(op.ptr) = lr then
+              for j := k + 1 to n do
+                with i^.opnds[j]: o do
+                  if o.h.kind in [operand$ip_reg..operand$fp_reg_pair_physical] then
+                    if o.h.write or else o.h.modify then begin
+                      v := lr_ptr_t(o.ptr)^.node20;
+                      if v <> nil then
+                        if (v^.kind = fortran_symbol)
+                            or else (v^.kind = var_name) then begin
+                          kf := k;
+                          jf := j;
+                          goto 10;
+                        end;
                     end;
-                end;
     i := i^.next;
   end;
 10:
@@ -1430,8 +1432,10 @@ var
     end;
     rec := gspace(count * 8 + 20);
     for i := 1 to count do begin
-      rec^.ranges[i].start := ranges^.start;
-      rec^.ranges[i].stop := ranges^.stop;
+      with rec^.ranges[i]: r do begin
+        r.start := ranges^.start;
+        r.stop := ranges^.stop;
+      end;
       ranges := ranges^.next;
     end;
     rec^.count := count;
@@ -1534,35 +1538,36 @@ begin
     stop := bb^.last^.l28;
     conv := dbg_conv_ptr_t(il_$node_ptr_t(rtn^.node)^.xp[32]);
     for k := 1 to conv^.nargs do
-      if conv^.args[k].sym <> nil then
-        if (ord(conv^.args[k].loc) = ord(arg_loc$memory)) and
-           not conv^.args[k].flag then
-          if conv^.args[k].w0 = 0 then begin
-            v := conv^.args[k].sym;
-            if v^.kind <> fortran_symbol then begin
-              off := v^.voffset;
-              c := v^.vclass;
-            end
-            else begin
-              c := v^.f10.fclass;
-              off := v^.foffset;
+      with conv^.args[k]: arg do
+        if arg.sym <> nil then
+          if (ord(arg.loc) = ord(arg_loc$memory)) and
+             not arg.flag then
+            if arg.w0 = 0 then begin
+              v := arg.sym;
+              if v^.kind <> fortran_symbol then begin
+                off := v^.voffset;
+                c := v^.vclass;
+              end
+              else begin
+                c := v^.f10.fclass;
+                off := v^.foffset;
+              end;
+              r := gspace(28);
+              r^.f12.kind := 0;
+              r^.f12.reg := dbg_rtn_ptr_t(rtn)^.sf_reg;
+              if c = 5 then
+                r^.f12.mode := 3
+              else
+                r^.f12.mode := 2;
+              r^.offset := off;
+              r^.count := 1;
+              r^.ranges[1].start := start;
+              r^.ranges[1].stop := stop;
+              if arg.sym^.kind <> fortran_symbol then
+                arg.sym^.vdbg := r
+              else
+                arg.sym^.fdbg := r;
             end;
-            r := gspace(28);
-            r^.f12.kind := 0;
-            r^.f12.reg := dbg_rtn_ptr_t(rtn)^.sf_reg;
-            if c = 5 then
-              r^.f12.mode := 3
-            else
-              r^.f12.mode := 2;
-            r^.offset := off;
-            r^.count := 1;
-            r^.ranges[1].start := start;
-            r^.ranges[1].stop := stop;
-            if conv^.args[k].sym^.kind <> fortran_symbol then
-              conv^.args[k].sym^.vdbg := r
-            else
-              conv^.args[k].sym^.fdbg := r;
-          end;
   end;
 end;
 

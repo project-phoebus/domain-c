@@ -525,11 +525,12 @@ begin
     i := bb^.first;
     while i <> nil do begin
       for j := 1 to i^.h.nopnds do
-        if i^.opnds[j].h.kind in [operand$inscrutable_memory,
-                                  operand$well_behaved_memory] then begin
-          i^.opnds[j].link := mmt_lr_v_ptr_t(i^.opnds[j].ptr)^.uses;
-          mmt_lr_v_ptr_t(i^.opnds[j].ptr)^.uses := addr(i^.opnds[j]);
-        end;
+        with i^.opnds[j]: op do
+          if op.h.kind in [operand$inscrutable_memory,
+                           operand$well_behaved_memory] then begin
+            op.link := mmt_lr_v_ptr_t(op.ptr)^.uses;
+            mmt_lr_v_ptr_t(op.ptr)^.uses := addr(op);
+          end;
       i := i^.next;
     end;
     bb := bb^.next;
@@ -610,20 +611,21 @@ begin
         while i <> nil do begin
           if i^.opc <> ord(opc$mmt_seq) then
             for j := 1 to i^.h.nopnds do
-              if i^.opnds[j].h.kind in [operand$inscrutable_memory,
-                                        operand$well_behaved_memory] then begin
-                lr := i^.opnds[j].ptr;
-                t := mmt_lr_v_ptr_t(lr)^.token;
-                r := i^.opnds[j].h.rrp;
-                if r * [rrp$read, rrp$intend_to_modify] = [rrp$read] then begin
-                  bv_$and_to(mmt_bits, bb^.transparent, t^.related, mmt_392);
-                  bv_$or(mmt_bits, mmt_392, bb^.live_gen);
-                end
-                else if (r * [rrp$modify, rrp$write] <> []) and then
-                    t^.f.from_alias
-                    and then not t^.desc.inexact then
-                  bv_$clear(bb^.transparent, lr);
-              end;
+              with i^.opnds[j]: op do
+                if op.h.kind in [operand$inscrutable_memory,
+                                 operand$well_behaved_memory] then begin
+                  lr := op.ptr;
+                  t := mmt_lr_v_ptr_t(lr)^.token;
+                  r := op.h.rrp;
+                  if r * [rrp$read, rrp$intend_to_modify] = [rrp$read] then begin
+                    bv_$and_to(mmt_bits, bb^.transparent, t^.related, mmt_392);
+                    bv_$or(mmt_bits, mmt_392, bb^.live_gen);
+                  end
+                  else if (r * [rrp$modify, rrp$write] <> []) and then
+                      t^.f.from_alias
+                      and then not t^.desc.inexact then
+                    bv_$clear(bb^.transparent, lr);
+                end;
           i := i^.next;
         end;
       end;
@@ -1372,14 +1374,15 @@ begin
           mmt_stats[3] := mmt_stats[3] + 1;
           if o^.h.read then
             if i^.h.nopnds > j then
-              if i^.opnds[j + 1].h.kind in [operand$inscrutable_memory,
-                                            operand$well_behaved_memory] then
-                if i^.opnds[j + 1].ptr = o^.ptr then
-                  if i^.opnds[j + 1].h.write then begin
-                    o^.h.intend_to_modify := true;
-                    i^.opnds[j + 1].h.write := false;
-                    i^.opnds[j + 1].h.modify := true;
-                  end;
+              with i^.opnds[j + 1]: op do
+                if op.h.kind in [operand$inscrutable_memory,
+                                 operand$well_behaved_memory] then
+                  if op.ptr = o^.ptr then
+                    if op.h.write then begin
+                      o^.h.intend_to_modify := true;
+                      op.h.write := false;
+                      op.h.modify := true;
+                    end;
         end;
       end;
       inxt := i^.next;
@@ -1580,13 +1583,14 @@ var
   p: instr_ptr_t;
 begin
   for j := 1 to i^.h.nopnds do
-    if i^.opnds[j].h.kind in [operand$inscrutable_memory,
-                              operand$well_behaved_memory] then
-      if i^.opnds[j].h.read then begin
-        t := mmt_lr_v_ptr_t(i^.opnds[j].ptr)^.token;
-        if bv_$test(live, t^.lr) then
-          bv_$subtract(mmt_bits, t^.related, bv);
-      end;
+    with i^.opnds[j]: op do
+      if op.h.kind in [operand$inscrutable_memory,
+                       operand$well_behaved_memory] then
+        if op.h.read then begin
+          t := mmt_lr_v_ptr_t(op.ptr)^.token;
+          if bv_$test(live, t^.lr) then
+            bv_$subtract(mmt_bits, t^.related, bv);
+        end;
   if i^.opnds[1].h.read
       and then (i^.opnds[1].h.kind in [operand$inscrutable_memory,
                                   operand$well_behaved_memory])
@@ -1869,13 +1873,16 @@ begin
   n := lir_$optimizer_new_n_opr_instr(old, ord(opc$mmt_seq), true,
                                       old^.h.nopnds);
   n^.num := 0;
-  for j := 1 to n^.h.nopnds do begin
-    n^.opnds[j].h.num := j;
-    n^.opnds[j].h.rrp :=
-        old^.opnds[j].h.rrp;
-    n^.opnds[j].value := old^.opnds[j].value;
-    n^.opnds[j].h.kind := old^.opnds[j].h.kind;
-  end;
+  for j := 1 to n^.h.nopnds do
+    with n^.opnds[j]: op do begin
+      op.h.num := j;
+      with old^.opnds[j]: o do begin
+        op.h.rrp :=
+            o.h.rrp;
+        op.value := o.value;
+        op.h.kind := o.h.kind;
+      end;
+    end;
   lir_utils_$excise_inst(old);
   mmt_stats[11] := mmt_stats[11] + 1;
   mmt_stats[5] := mmt_stats[5] + n^.h.nopnds;

@@ -3166,10 +3166,11 @@ begin
       d^.sig_src_loc.line := r^.sig_src_loc^.line;
       d^.sig_result := make_rec_ref(r, r^.sig_result);
       d^.sig_nargs := r^.nargs;
-      for i := 1 to d^.sig_nargs do begin
-        d^.sig_args[i].var_ref := make_rec_ref(r, r^.args[i]^.var_rec);
-        d^.sig_args[i].attrs := get_arg_attrs(r^.args[i]^.attrs);
-      end;
+      for i := 1 to d^.sig_nargs do
+        with d^.sig_args[i]: e, r^.args[i]^: x do begin
+          e.var_ref := make_rec_ref(r, x.var_rec);
+          e.attrs := get_arg_attrs(x.attrs);
+        end;
     end;
     alias_kind: begin
       d^.name := make_name_ref(r, r^.name);
@@ -3188,11 +3189,12 @@ begin
       d^.agg_src_loc.line := r^.agg_src_loc^.line;
       d^.agg_w10 := r^.rec_size;
       d^.agg_w12 := r^.rec_nfields;
-      for i := 1 to r^.rec_nfields do begin
-        d^.short_fields[i].name := make_name_ref(r, r^.short_fields[i]^.name);
-        d^.short_fields[i].type_ref := make_type_ref(r, r^.short_fields[i]^.type_p);
-        d^.short_fields[i].offset := r^.short_fields[i]^.offset & 16#FFFF;
-      end;
+      for i := 1 to r^.rec_nfields do
+        with d^.short_fields[i]: e, r^.short_fields[i]^: x do begin
+          e.name := make_name_ref(r, x.name);
+          e.type_ref := make_type_ref(r, x.type_p);
+          e.offset := x.offset & 16#FFFF;
+        end;
     end;
     record_kind: begin
       d^.agg_name := make_name_ref(r, r^.name);
@@ -3200,24 +3202,25 @@ begin
       d^.agg_src_loc.line := r^.agg_src_loc^.line;
       d^.agg_w10 := r^.rec_size;
       d^.agg_w12 := r^.rec_nfields;
-      for i := 1 to r^.rec_nfields do begin
-        d^.fields[i].name := make_name_ref(r, r^.fields[i]^.name);
-        d^.fields[i].type_ref := make_type_ref(r, r^.fields[i]^.type_p);
-        if r^.fields[i]^.format = 0 then begin
-          d^.fields[i].loc.tag := 0;
-          d^.fields[i].loc.offset := r^.fields[i]^.offset;
-        end
-        else if r^.fields[i]^.format = 1 then begin
-          d^.fields[i].loc.bf_tag := 1;
-          d^.fields[i].loc.nbits := r^.fields[i]^.nbits;
-          d^.fields[i].loc.flag := r^.fields[i]^.flag;
-          d^.fields[i].loc.start_bit := r^.fields[i]^.start_bit;
-          d^.fields[i].loc.zero := 0;
-          d^.fields[i].loc.bf_offset := r^.fields[i]^.offset & 16#FFFF;
-        end
-        else
-          bug_check('\\PDS_\ADD_REFERENCES -- Unknown field format.%$');
-      end;
+      for i := 1 to r^.rec_nfields do
+        with d^.fields[i]: e, r^.fields[i]^: x do begin
+          e.name := make_name_ref(r, x.name);
+          e.type_ref := make_type_ref(r, x.type_p);
+          if x.format = 0 then begin
+            e.loc.tag := 0;
+            e.loc.offset := x.offset;
+          end
+          else if x.format = 1 then begin
+            e.loc.bf_tag := 1;
+            e.loc.nbits := x.nbits;
+            e.loc.flag := x.flag;
+            e.loc.start_bit := x.start_bit;
+            e.loc.zero := 0;
+            e.loc.bf_offset := x.offset & 16#FFFF;
+          end
+          else
+            bug_check('\\PDS_\ADD_REFERENCES -- Unknown field format.%$');
+        end;
     end;
     set_kind: begin
       d^.set_name := make_name_ref(r, r^.name);
@@ -3348,9 +3351,11 @@ begin
         node := b^.crcs[i];
         while node <> nil do begin
           n := n + 1;
-          r^.incl[node^.index].crc1 := node^.bucket^.crc1;
-          r^.incl[node^.index].crc2 := node^.bucket^.crc2;
-          r^.incl[node^.index].offset := node^.offset;
+          with r^.incl[node^.index]: e do begin
+            e.crc1 := node^.bucket^.crc1;
+            e.crc2 := node^.bucket^.crc2;
+            e.offset := node^.offset;
+          end;
           node := node^.next;
         end;
       end;
@@ -3685,12 +3690,15 @@ procedure calculate_crc(
     b: bucket_p_t); options(val_param); internal;
 var
   pos, size, chunk, len, rest: integer32;
-  crc1, crc2: integer32;
+  crc1, crc2: integer32;                { D4, D3 }
+  crc: record
+    c1, c2: integer32;
+  end;
+  block: crc_block_t;
   addr: integer32;
-  blocks: crc_blocks_p_t;
-  bytes: crc_bytes_p_t;
+  p: ^integer32;                        { A3 }
+  c: char;
   nblocks: 0..65535;
-  k: integer;
   i: 0..65535;
 begin
   if not cargs_$options.cd then
@@ -3706,21 +3714,34 @@ begin
     len := pos - len;
     rest := len & 127;
     nblocks := rshft(len, 7);
-    crc1 := -1;
-    crc2 := -1;
-    blocks := crc_blocks_p_t(addr);
+    crc.c1 := -1;
+    crc.c2 := -1;
+    p := univ_ptr(addr);
     for i := 1 to nblocks do begin
-      crc1 := htm_$hash_running_quad_multiple(crc1, blocks^[i].q0, blocks^[i].q1);
-      crc2 := htm_$hash_running_quad_multiple(crc2, blocks^[i].q2, blocks^[i].q3);
+      block.q0 := p^;
+      p := univ_ptr(integer32(p) + 4);
+      block.q1 := p^;
+      p := univ_ptr(integer32(p) + 4);
+      block.q2 := p^;
+      p := univ_ptr(integer32(p) + 4);
+      block.q3 := p^;
+      p := univ_ptr(integer32(p) + 4);
+      crc1 := htm_$hash_running_quad_multiple(crc.c1, block.q0, block.q1);
+      crc2 := htm_$hash_running_quad_multiple(crc.c2, block.q2, block.q3);
+      crc.c1 := crc1;
+      crc.c2 := crc2;
     end;
     if odd(rest) then
       bug_check('\\PDS_\CALCULATE_CRC --- Odd section size??.%$');
-    bytes := crc_bytes_p_t(addr + nblocks * 16);
-    k := 0;
     for i := 1 to rshft(rest, 1) do begin
-      crc1 := htm_$hash_running_byte_multiple(crc1, bytes^[k + 1]);
-      crc2 := htm_$hash_running_byte_multiple(crc2, bytes^[k + 2]);
-      k := k + 2;
+      c := crc_byte_p_t(p)^;
+      p := univ_ptr(integer32(p) + 1);
+      crc1 := htm_$hash_running_byte_multiple(crc.c1, c);
+      c := crc_byte_p_t(p)^;
+      p := univ_ptr(integer32(p) + 1);
+      crc2 := htm_$hash_running_byte_multiple(crc.c2, c);
+      crc.c1 := crc1;
+      crc.c2 := crc2;
     end;
     size := size - chunk;
   end;

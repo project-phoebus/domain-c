@@ -1780,13 +1780,14 @@ begin
         if kind in [operand$fp_reg_pair, operand$fp_reg_pair_physical,
                     operand$fp_reg_pair_like] then
           for k := 3 to trap^.h.nopnds do
-            if trap^.opnds[k].h.kind = kind then
-              if trap^.opnds[k].h.write or else trap^.opnds[k].h.modify then
-              begin
-                kk := k;
-                trap^.opnds[k].h.kind := operand$none;
-                goto 1;
-              end;
+            with trap^.opnds[k]: op do
+              if op.h.kind = kind then
+                if op.h.write or else op.h.modify then
+                begin
+                  kk := k;
+                  op.h.kind := operand$none;
+                  goto 1;
+                end;
       end;
 1:
     b := trap;
@@ -2193,9 +2194,11 @@ begin
     discard(pass_bundle(b, x, 0, addr(conf2)));
     a2 := insert_instruction(ord(opc$mfnextcc), head, b, false);
     a2^.opnds[1] := mv^.opnds[2];
-    a2^.opnds[a2^.h.nopnds].h.kind := operand$ip_condition_codes;
-    a2^.opnds[a2^.h.nopnds].h.rrp := [rrp$read];
-    a2^.opnds[a2^.h.nopnds].h.num := post_ip_cc;
+    with a2^.opnds[a2^.h.nopnds]: op do begin
+      op.h.kind := operand$ip_condition_codes;
+      op.h.rrp := [rrp$read];
+      op.h.num := post_ip_cc;
+    end;
     b := a2;
     discard(pass_bundle(b, x, 0, addr(conf2)));
     a3 := b;
@@ -3628,10 +3631,11 @@ begin
       loaded := saved;
       n := instruction_attributes[i^.opc].nresults;
       for k := 1 to n do
-        if i^.opnds[k].h.kind in [operand$ip_reg, operand$ip_reg_physical,
-                                  operand$ip_reg_like,
-                                  operand$case_jump_base] then
-          loaded := loaded - [i^.opnds[k].h.num];
+        with i^.opnds[k]: op do
+          if op.h.kind in [operand$ip_reg, operand$ip_reg_physical,
+                           operand$ip_reg_like,
+                           operand$case_jump_base] then
+            loaded := loaded - [op.h.num];
       if (instruction_attributes[i^.opc].class = class$load)
          and then (i^.opnds[3].h.kind in [operand$ip_reg, operand$ip_reg_physical,
                                      operand$ip_reg_like,
