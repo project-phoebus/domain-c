@@ -987,8 +987,8 @@ end;
   result compared with 1 (`bls'); an addition with the product second
   turned round (its operands swapped), a product with the constant
   first likewise; a store whose right side's first operand matches no
-  form reaches the dispatch with that operand's kind as the transform
-  (no case: nothing done, written here as 0).
+  form reaches the dispatch with the kind never set (the image's D1
+  holds that operand's kind: no case, nothing done).
 
   Not known from the original:
   - the transforms' numbering (an enumeration, perhaps) and how the
@@ -1016,7 +1016,6 @@ var
   o: il_$node_ptr_t;
   k: integer;
   kind: integer;
-  b1: boolean;
 begin
   strided := false;
   x := s;
@@ -1163,29 +1162,20 @@ begin
                 alias_$basic_alias_desc(t1, da.d);
                 alias_$basic_alias_desc(t2, db.d);
                 alias_$basic_alias_desc(t3, dc.d);
-                b1 := true;
-                if (t1^.kind = disp_node)
-                    and then (t1^.xp[6]^.kind = dindex_node) then
-                  if il_utils_$trees_equivalent(t1, t2) <= 1 then
-                    b1 := false;
-                if b1 then
+                if not ((t1^.kind = disp_node) and then
+                        (t1^.xp[6]^.kind = dindex_node) and then
+                        (il_utils_$trees_equivalent(t1, t2) <= 1)) then
                   if alias_$related(da.d, db.d) then
                     return;
-                b1 := true;
-                if (t1^.kind = disp_node)
-                    and then (t1^.xp[6]^.kind = dindex_node) then
-                  if il_utils_$trees_equivalent(t1, t3) <= 1 then
-                    b1 := false;
-                if b1 then
+                if not ((t1^.kind = disp_node) and then
+                        (t1^.xp[6]^.kind = dindex_node) and then
+                        (il_utils_$trees_equivalent(t1, t3) <= 1)) then
                   if alias_$related(da.d, dc.d) then
                     return;
                 if (t1 = t2) or else (t1 = t3) then begin
-                  b1 := true;
-                  if (t2^.kind = disp_node)
-                      and then (t2^.xp[6]^.kind = dindex_node) then
-                    if il_utils_$trees_equivalent(t2, t3) <= 1 then
-                      b1 := false;
-                  if b1 then
+                  if not ((t2^.kind = disp_node) and then
+                          (t2^.xp[6]^.kind = dindex_node) and then
+                          (il_utils_$trees_equivalent(t2, t3) <= 1)) then
                     if alias_$related(dc.d, db.d) then
                       return;
                 end;
@@ -1210,29 +1200,20 @@ begin
               alias_$basic_alias_desc(t1, da.d);
               alias_$basic_alias_desc(t2, db.d);
               alias_$basic_alias_desc(t3, dc.d);
-              b1 := true;
-              if (t1^.kind = disp_node)
-                  and then (t1^.xp[6]^.kind = dindex_node) then
-                if il_utils_$trees_equivalent(t1, t2) <= 1 then
-                  b1 := false;
-              if b1 then
+              if not ((t1^.kind = disp_node) and then
+                      (t1^.xp[6]^.kind = dindex_node) and then
+                      (il_utils_$trees_equivalent(t1, t2) <= 1)) then
                 if alias_$related(da.d, db.d) then
                   return;
-              b1 := true;
-              if (t1^.kind = disp_node)
-                  and then (t1^.xp[6]^.kind = dindex_node) then
-                if il_utils_$trees_equivalent(t1, t3) <= 1 then
-                  b1 := false;
-              if b1 then
+              if not ((t1^.kind = disp_node) and then
+                      (t1^.xp[6]^.kind = dindex_node) and then
+                      (il_utils_$trees_equivalent(t1, t3) <= 1)) then
                 if alias_$related(da.d, dc.d) then
                   return;
               if (t1 = t2) or else (t1 = t3) then begin
-                b1 := true;
-                if (t2^.kind = disp_node)
-                    and then (t2^.xp[6]^.kind = dindex_node) then
-                  if il_utils_$trees_equivalent(t2, t3) <= 1 then
-                    b1 := false;
-                if b1 then
+                if not ((t2^.kind = disp_node) and then
+                        (t2^.xp[6]^.kind = dindex_node) and then
+                        (il_utils_$trees_equivalent(t2, t3) <= 1)) then
                   if alias_$related(dc.d, db.d) then
                     return;
               end;
@@ -1246,11 +1227,9 @@ begin
       if opt_vec_$obj_is_float_const(ov_tree_ptr_t(r)^.opnd[2]) then
         if not bad_dindex(lhs, ov_tree_ptr_t(r)^.opnd[1]^.xp[6]) then begin
           t1 := st^.asg_lhs;
-          b1 := true;
-          if (t1^.kind = disp_node) and then (t1^.xp[6]^.kind = dindex_node) then
-            if il_utils_$trees_equivalent(t1, ov_tree_ptr_t(r)^.opnd[1]) <= 1 then
-              b1 := false;
-          if b1 then begin
+          if not ((t1^.kind = disp_node) and then
+                  (t1^.xp[6]^.kind = dindex_node) and then
+                  (il_utils_$trees_equivalent(t1, ov_tree_ptr_t(r)^.opnd[1]) <= 1)) then begin
             alias_$basic_alias_desc(ov_tree_ptr_t(st^.asg_rhs)^.opnd[1], da.d);
             alias_$basic_alias_desc(st^.asg_lhs, db.d);
             if alias_$related(da.d, db.d) then
@@ -1405,10 +1384,8 @@ begin
       return;
     o := ov_tree_ptr_t(st^.asg_rhs)^.opnd[2];
     k := ord(o^.kind);
-    if not ((k = 146) or else (k = 110)) then begin
-      kind := 0;
+    if not ((k = 146) or else (k = 110)) then
       goto 9;
-    end;
     if k = 146 then
       if o^.xp[6]^.kind <> fortran_symbol then
         return;

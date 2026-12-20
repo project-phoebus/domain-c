@@ -1310,10 +1310,13 @@ memory:
       if phase_devwt in getphase(s.left) then
         goto generic;
       v := s.right^.xl[2];
-      if rlen = rlen_byte then
-        v := v ! (-256)
-      else if rlen = rlen_word then
-        v := v ! (-65536);
+      case rlen of
+        rlen_byte:
+          v := v ! (-256);
+        rlen_word:
+          v := v ! (-65536);
+        otherwise ;
+      end;
       if v = -1 then
         return;
       nv := ~v;
@@ -1322,42 +1325,46 @@ memory:
         return;
       end;
       off := 0;
-      if rlen = rlen_long then begin
-        if v = 16#00FFFFFF then
-          w := 1
-        else if v = 16#0000FFFF then
-          w := 2
-        else if v = -16711681 then begin        { 16#FF00FFFF }
-          off := 1;
-          w := 1;
-        end
-        else if v = -65281 then begin           { 16#FFFF00FF }
-          off := 2;
-          w := 1;
-        end
-        else if v = -65536 then begin           { 16#FFFF0000 }
-          off := 2;
-          w := 2;
-        end
-        else if v = -256 then begin             { 16#FFFFFF00 }
-          off := 3;
-          w := 1;
-        end
-        else
+      case rlen of
+        rlen_long:
+          case v of
+            16#00FFFFFF:
+              w := 1;
+            16#0000FFFF:
+              w := 2;
+            -16711681: begin                    { 16#FF00FFFF }
+              off := 1;
+              w := 1;
+            end;
+            -65281: begin                       { 16#FFFF00FF }
+              off := 2;
+              w := 1;
+            end;
+            -65536: begin                       { 16#FFFF0000 }
+              off := 2;
+              w := 2;
+            end;
+            -256: begin                         { 16#FFFFFF00 }
+              off := 3;
+              w := 1;
+            end;
+            otherwise
+              goto generic;
+          end;
+        rlen_word:
+          case v of
+            -65281:
+              w := 1;
+            -256: begin
+              off := 1;
+              w := 1;
+            end;
+            otherwise
+              goto generic;
+          end;
+        otherwise
           goto generic;
-      end
-      else if rlen = rlen_word then begin
-        if v = -65281 then
-          w := 1
-        else if v = -256 then begin
-          off := 1;
-          w := 1;
-        end
-        else
-          goto generic;
-      end
-      else
-        goto generic;
+      end;
       address(s.left, 0, opa);
       if (opa.f1 <> 2) and then (off <> 0) then begin
         address(s.right, rlen, opb);
@@ -1379,10 +1386,13 @@ memory:
       if phase_devwt in getphase(s.left) then
         goto generic;
       v := s.right^.xl[2];
-      if rlen = rlen_byte then
-        v := v & 16#FF
-      else if rlen = rlen_word then
-        v := v & 16#FFFF;
+      case rlen of
+        rlen_byte:
+          v := v & 16#FF;
+        rlen_word:
+          v := v & 16#FFFF;
+        otherwise ;
+      end;
       if v = 0 then
         return;
       if ((-v) & v) = v then begin
@@ -1390,42 +1400,46 @@ memory:
         return;
       end;
       off := 0;
-      if rlen = rlen_long then begin
-        if v = 16#0000FFFF then begin
-          off := 2;
-          w := 2;
-        end
-        else if v = -65536 then                 { 16#FFFF0000 }
-          w := 2
-        else if v = -16777216 then              { 16#FF000000 }
-          w := 1
-        else if v = 16#00FF0000 then begin
-          off := 1;
-          w := 1;
-        end
-        else if v = 16#0000FF00 then begin
-          off := 2;
-          w := 1;
-        end
-        else if v = 16#000000FF then begin
-          off := 3;
-          w := 1;
-        end
-        else
+      case rlen of
+        rlen_long:
+          case v of
+            16#0000FFFF: begin
+              off := 2;
+              w := 2;
+            end;
+            -65536:                             { 16#FFFF0000 }
+              w := 2;
+            -16777216:                          { 16#FF000000 }
+              w := 1;
+            16#00FF0000: begin
+              off := 1;
+              w := 1;
+            end;
+            16#0000FF00: begin
+              off := 2;
+              w := 1;
+            end;
+            16#000000FF: begin
+              off := 3;
+              w := 1;
+            end;
+            otherwise
+              goto generic;
+          end;
+        rlen_word:
+          case v of
+            16#FF00:
+              w := 1;
+            16#00FF: begin
+              off := 1;
+              w := 1;
+            end;
+            otherwise
+              goto generic;
+          end;
+        otherwise
           goto generic;
-      end
-      else if rlen = rlen_word then begin
-        if v = 16#FF00 then
-          w := 1
-        else if v = 16#00FF then begin
-          off := 1;
-          w := 1;
-        end
-        else
-          goto generic;
-      end
-      else
-        goto generic;
+      end;
       address(s.left, 0, opa);
       if (opa.f1 <> 2) and then (off <> 0) then begin
         address(s.right, rlen, opb);

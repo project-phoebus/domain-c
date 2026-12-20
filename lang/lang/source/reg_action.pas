@@ -338,50 +338,51 @@ function mechanism(
     c: il_$node_ptr_t): integer; options(val_param); internal;
 var
   m: integer;
-  lang: integer;
 begin
   m := 7;
   repeat
-    if (t^.kind = disp_node) or else (t^.kind = ptr_node) then begin
-      if (il_180^.blk_atts.call = call_c) and then
-         (t^.xp[7]^.kind = integer_type) then begin
+    case t^.kind of
+      disp_node, ptr_node: begin
+        if (il_180^.blk_atts.call = call_c) and then
+           (t^.xp[7]^.kind = integer_type) then begin
+          m := 2;
+          exit;
+        end;
+        t := t^.xp[7];
+      end;
+      lib_dsc: begin
+        m := t^.lib_parm[k - 1].class;
+        exit;
+      end;
+      fortran_symbol:
+        exit;
+      function_blk, procedure_blk, entry_blk: begin
+        case ord(t^.blk_atts.call) of
+          2:
+            m := 7;
+          3:
+            m := 2;
+          4:
+            m := 7;
+          otherwise
+            m := ra_rtn_ptr_t(t)^.classes[k];
+        end;
+        exit;
+      end;
+      pf_call:
+        t := t^.xp[5];
+      cc_call: begin
         m := 2;
         exit;
       end;
-      t := t^.xp[7];
-    end
-    else if t^.kind = lib_dsc then begin
-      m := t^.lib_parm[k - 1].class;
-      exit;
-    end
-    else if t^.kind = fortran_symbol then
-      exit
-    else if (t^.kind = function_blk) or else (t^.kind = procedure_blk)
-        or else (t^.kind = entry_blk) then begin
-      lang := t^.blk_atts.call;
-      if lang = 2 then
-        m := 7
-      else if lang = 3 then
-        m := 2
-      else if lang = 4 then
-        m := 7
-      else
-        m := ra_rtn_ptr_t(t)^.classes[k];
-      exit;
-    end
-    else if t^.kind = pf_call then
-      t := t^.xp[5]
-    else if t^.kind = cc_call then begin
-      m := 2;
-      exit;
-    end
-    else if (t^.kind = func__type) or else (t^.kind = proc__type) then begin
-      m := t^.xw[38 + k];
-      exit;
-    end
-    else begin
-      cgerr_no_source(0, integer32(t));
-      return;
+      func__type, proc__type: begin
+        m := t^.xw[38 + k];
+        exit;
+      end;
+      otherwise begin
+        cgerr_no_source(0, integer32(t));
+        return;
+      end;
     end;
   until false;
   if m = 11 then

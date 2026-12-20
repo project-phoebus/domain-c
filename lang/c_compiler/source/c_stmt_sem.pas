@@ -447,6 +447,8 @@ procedure add_cbranch(
     t: il_$node_ptr_t;
     var lab: il_$node_ptr_t;
     sense: boolean); options(val_param); internal;
+label
+  10;
 var
   join, n: il_$node_ptr_t;
   tr: c_tree_ptr_t;
@@ -469,49 +471,62 @@ begin
   end;
   tr := c_tree_ptr_t(t);
   case tr^.op of
-    cc_logor_ptop: if sense then begin
-          add_cbranch(tr^.opnd[1], lab, true);
-          add_cbranch(tr^.opnd[2], lab, true);
-        end
-        else begin
-          add_cbranch(tr^.opnd[1], join, true);
-          add_cbranch(tr^.opnd[2], lab, false);
-        end;
-    cc_logand_ptop: if sense then begin
-          add_cbranch(tr^.opnd[1], join, false);
-          add_cbranch(tr^.opnd[2], lab, true);
-        end
-        else begin
-          add_cbranch(tr^.opnd[1], lab, false);
-          add_cbranch(tr^.opnd[2], lab, false);
-        end;
-    cc_lognot_ptop: add_cbranch(tr^.opnd[1], lab, not sense);
-    otherwise
-      if (tr^.op = compare_top) and then (tr^.desc.w8 = 6) and then
+    cc_logor_ptop: begin
+      if sense then begin
+        add_cbranch(tr^.opnd[1], lab, true);
+        add_cbranch(tr^.opnd[2], lab, true);
+      end
+      else begin
+        add_cbranch(tr^.opnd[1], join, true);
+        add_cbranch(tr^.opnd[2], lab, false);
+      end;
+      goto 10;
+    end;
+    cc_logand_ptop: begin
+      if sense then begin
+        add_cbranch(tr^.opnd[1], join, false);
+        add_cbranch(tr^.opnd[2], lab, true);
+      end
+      else begin
+        add_cbranch(tr^.opnd[1], lab, false);
+        add_cbranch(tr^.opnd[2], lab, false);
+      end;
+      goto 10;
+    end;
+    cc_lognot_ptop: begin
+      add_cbranch(tr^.opnd[1], lab, not sense);
+      goto 10;
+    end;
+    compare_top:
+      if (tr^.desc.w8 = 6) and then
          (tr^.opnd[2]^.kind in [sinteger_ob..linteger_ob]) and then
          (tr^.opnd[2]^.int_value = 0) and then
          (tr^.opnd[1]^.kind = tree_node) and then
          (c_tree_ptr_t(tr^.opnd[1])^.op in [cc_logor_ptop, cc_logand_ptop,
-                                            cc_lognot_ptop]) then
-        add_cbranch(tr^.opnd[1], lab, sense)
-      else begin
-        if tr^.op in [bit_test_top, compare_top, set_compare_top, agg_compare_top, f_compare_top, isc_agg_cmp_top, isc_agg_lex_cmp_top, bit_field_cmp_top] then
-          t^.kind := cmp_tree_node;
-        t := walk_tree(t, nil, nil);
-        n := gspace(64);
-        n^.kind := cbranch_node;
-        c_top_ptr_t(n)^.br_target := lab;
-        c_top_ptr_t(n)^.br_sense := sense;
-        c_top_ptr_t(n)^.br_cond := t;
-        adjust_uc(n, 1);
-        delay_$shrink_top_level_node(n);
-        if lab^.kind = label_node then
-          c_top_ptr_t(lab)^.lab_atts.fwrd := false
-        else
-          lab := n;
-        link_top(n);
+                                            cc_lognot_ptop]) then begin
+        add_cbranch(tr^.opnd[1], lab, sense);
+        goto 10;
       end;
+    otherwise ;
   end;
+  if tr^.op in [bit_test_top, compare_top, set_compare_top, agg_compare_top,
+                f_compare_top, isc_agg_cmp_top, isc_agg_lex_cmp_top,
+                bit_field_cmp_top] then
+    t^.kind := cmp_tree_node;
+  t := walk_tree(t, nil, nil);
+  n := gspace(64);
+  n^.kind := cbranch_node;
+  c_top_ptr_t(n)^.br_target := lab;
+  c_top_ptr_t(n)^.br_sense := sense;
+  c_top_ptr_t(n)^.br_cond := t;
+  adjust_uc(n, 1);
+  delay_$shrink_top_level_node(n);
+  if lab^.kind = label_node then
+    c_top_ptr_t(lab)^.lab_atts.fwrd := false
+  else
+    lab := n;
+  link_top(n);
+10:
   if join <> il_178 then
     add_ldfn(join, lbl_factor, false, true);
 end;
@@ -1019,9 +1034,9 @@ begin
         d.size := k;
         d.flags.b6 := c_tree_ptr_t(a)^.desc.flags.b6;
         d.flags.b7 := false;
-        if k = 6 then
+        if d.size = 6 then
           d.size := 4
-        else if k = 7 then
+        else if d.size = 7 then
           d.size := 8;
         t^.opnd[i] := buildtreenode(op, d, opl, 1);
         c_tree_ptr_t(t^.opnd[i])^.w16 := 0;
@@ -1570,17 +1585,20 @@ var
 begin
   pos := true;
   n := c_tree_ptr_t(t);
-  o := c_tree_ptr_t(n^.opnd[1]);
-  while (o^.kind = tree_node) and then (o^.op = compare_top) and then
-        (o^.desc.w8 = 6) and then
-        (o^.opnd[2]^.kind in [sinteger_ob..linteger_ob]) and then
-        (o^.opnd[2]^.int_value = 0) and then
-        (o^.opnd[1]^.kind = tree_node) and then
-        (c_tree_ptr_t(o^.opnd[1])^.op = cc_lognot_ptop) do begin
-    pos := not pos;
-    n := c_tree_ptr_t(o^.opnd[1]);
+  repeat
     o := c_tree_ptr_t(n^.opnd[1]);
-  end;
+    if (o^.kind = tree_node) and then (o^.op = compare_top) and then
+       (o^.desc.w8 = 6) and then
+       (o^.opnd[2]^.kind in [sinteger_ob..linteger_ob]) and then
+       (o^.opnd[2]^.int_value = 0) and then
+       (o^.opnd[1]^.kind = tree_node) and then
+       (c_tree_ptr_t(o^.opnd[1])^.op = cc_lognot_ptop) then begin
+      pos := not pos;
+      n := c_tree_ptr_t(o^.opnd[1]);
+    end
+    else
+      exit;
+  until false;
   n^.opnd[1] := walk_tree(n^.opnd[1], parent, nil);
   a.kind := tree_node;
   a.op := cc_assign_ptop;
@@ -2236,6 +2254,8 @@ begin
       t^.xp[6] := walk_tree(t^.xp[6], parent, t);
       t^.xp[9] := walk_tree(t^.xp[9], nil, t);
     end;
+    disp_node, sym_disp_node:
+      t^.xp[6] := walk_tree(t^.xp[6], parent, t);
     ptr_node:
       if r^.bits.done then
         res := t^.xp[6]
@@ -2246,8 +2266,6 @@ begin
       end
       else
         t^.xp[6] := walk_tree(t^.xp[6], parent, t);
-    disp_node, sym_disp_node:
-      t^.xp[6] := walk_tree(t^.xp[6], parent, t);
     otherwise
   end;
   if (up = nil) or else ((t^.kind = tree_node)

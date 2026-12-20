@@ -749,6 +749,8 @@ begin
         return;
       end;
     end;
+    cs_node, cs_temp:
+      ;
     dindex_node: begin
       if (a^.xw[21] = b^.xw[21]) and then (a^.xw[20] = b^.xw[20]) and then
          (a^.xl[8] = b^.xl[8]) and then (a^.xc[22] = b^.xc[22]) and then

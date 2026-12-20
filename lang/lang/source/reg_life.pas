@@ -1066,37 +1066,38 @@ begin
   with reg_ranges^[reg_nranges]: rr do begin
     init_graph(addr(rr));
     rr.node := t;
-    if rr.node^.kind = real_ob then
-      rr.rlen := rlen_r4
-    else if rr.node^.kind = dpreal_ob then
-      rr.rlen := rlen_r8
-    else if (rr.node^.kind = reloc_absolute_addr_con)
-        or else (rr.node^.kind = addr_con) then
-      rr.rlen := rlen_addr
-    else if rr.node^.kind = disp_node then begin
-      x := rr.node^.xp[7];
-      if x^.kind = fortran_symbol then
-        rr.rlen := runbackend_18[x^.xn[5].n1]
-      else
+    case rr.node^.kind of
+      real_ob:
+        rr.rlen := rlen_r4;
+      dpreal_ob:
+        rr.rlen := rlen_r8;
+      reloc_absolute_addr_con, addr_con:
         rr.rlen := rlen_addr;
-    end
-    else if rr.node^.kind = ptr_node then begin
-      x := rr.node^.xp[7];
-      if x^.kind = fortran_symbol then
-        rr.rlen := runbackend_18[x^.xn[5].n1]
-      else if x^.kind = common_block_name then
-        rr.rlen := runbackend_18[x^.xp[3]^.xn[5].n1]
-      else
+      disp_node: begin
+        x := rr.node^.xp[7];
+        if x^.kind = fortran_symbol then
+          rr.rlen := runbackend_18[x^.xn[5].n1]
+        else
+          rr.rlen := rlen_addr;
+      end;
+      ptr_node: begin
+        x := rr.node^.xp[7];
+        if x^.kind = fortran_symbol then
+          rr.rlen := runbackend_18[x^.xn[5].n1]
+        else if x^.kind = common_block_name then
+          rr.rlen := runbackend_18[x^.xp[3]^.xn[5].n1]
+        else
+          rr.rlen := rlen_addr;
+      end;
+      var_name: begin
+        type_exp(rr.node^.xp[7], addr(te));
+        rr.rlen := get_rlen(te);
+      end;
+      fortran_symbol:
+        rr.rlen := runbackend_18[rr.node^.xn[5].n1];
+      otherwise
         rr.rlen := rlen_addr;
-    end
-    else if rr.node^.kind = var_name then begin
-      type_exp(rr.node^.xp[7], addr(te));
-      rr.rlen := get_rlen(te);
-    end
-    else if rr.node^.kind = fortran_symbol then
-      rr.rlen := runbackend_18[rr.node^.xn[5].n1]
-    else
-      rr.rlen := rlen_addr;
+    end;
     rr.first := s;
     add_block(addr(rr), opt_4009c[s]^.block^.num);
     from := s * 2;

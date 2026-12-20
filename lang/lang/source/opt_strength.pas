@@ -3528,7 +3528,7 @@ end;
 procedure reduce(
     h: g_opt_num_t); options(val_param); internal;
 label
-  50, 60, 90;
+  50, 60, 70, 90;
 var
   ops: add_node_$opnds_t;
   dd: add_node_$desc_t;
@@ -3545,240 +3545,8 @@ begin
     t := g_opt_tree_ptr_t(e^.node);
     case t^.kind of
       tree_node: begin
-        if t^.op <> index_top then begin
-          for k := 1 to t^.count do begin
-            x := g_opt_tree_ptr_t(t^.opnd[k]);
-            if x^.kind = tree_node then
-              if x^.op in [mul_top, lshf_top, f_mul_top] then begin
-                y := g_opt_tree_ptr_t(x^.opnd[1]);
-                if (y^.kind = tree_node) and then (y^.op = add_top) and then
-                   (x^.opnd[2]^.kind in [blogical_ob..char_ob, char16_ob,
-                                         binteger_ob]) and then
-                   (y^.opnd[1]^.kind in [var_name, fortran_symbol,
-                                         sym_disp_node, disp_node]) and
-                   il_utils_$is_strength_reduction_temp(y^.opnd[2]) then begin
-                  iv := y^.opnd[1];
-                  if iv^.kind = disp_node then
-                    iv := iv^.xp[6];
-                  if not il_utils_$is_strength_reduction_temp(iv) then
-                    goto 90;
-                  if x^.kind = tree_node then
-                    if x^.op = lshf_top then
-                      if not ((x^.w28 = 4) or (x^.w28 = 2)) then
-                        goto 90;
-                  if iv^.kind = fortran_symbol then begin
-                    n := iv^.xw[8];
-                    if n <= 0 then
-                      goto 90;
-                    temp := create_sr_temp_var(nil, h);
-                    if x^.rlen = rlen_long then
-                      temp^.xn[5].n1 := 3;
-                    rg := x^.owner^.hdr.region;
-                    sr_temp_ptr_t(temp^.xp2[11])^.tree := x;
-                    findvalues(rg, n, hb, temp,
-                      opt_str_$product_of(x^.op, smcontk(integer_ob, 1),
-                                          x^.opnd[2],
-                        x^.rlen, class_size[x^.rlen],
-                        opt_str_$opmod1_of_multiplier(x), x^.dflags.signed,
-                        nil),
-                      sr_tree_view_ptr_t(x)^.desc, iv);
-                    s := opt_4009c[x^.owner^.hdr.region];
-                    while s <> nil do begin
-                      if s^.kind = assign_node then
-                        if s^.asg_lhs = g_opt_tree_ptr_t(x^.opnd[1])^.opnd[2] then
-                          if s^.asg_op = add_to_aop then begin
-                            il_utils_$do_substitution(il_$node_ptr_t(s), s^.asg_rhs,
-                              opt_str_$product_of(x^.op, s^.asg_rhs, x^.opnd[2],
-                                s^.asg_rlen, s^.asg_rlen, x^.w28,
-                                x^.dflags.signed, nil));
-                            if var_$strength_reduction in
-                                s^.asg_lhs^.fs_attr then
-                              if ((s^.asg_rhs^.kind in [blogical_ob..char_ob,
-                                  char16_ob, binteger_ob]) and then
-                                  ((s^.asg_rhs^.int_value > 32767) or else
-                                   (s^.asg_rhs^.int_value < -32768))) or else
-                                 (x^.rlen = rlen_long) then begin
-                                s^.asg_rlen := rlen_long;
-                                s^.asg_lhs^.xn[5].n1 := 3;
-                              end;
-                            exit;
-                          end;
-                      s := s^.next;
-                    end;
-                    s := x^.owner;
-                    while s <> nil do begin
-                      if s^.kind = assign_node then
-                        if s^.asg_lhs = g_opt_tree_ptr_t(x^.opnd[1])^.opnd[2] then
-                          if s^.asg_op = scalar_aop then begin
-                            il_utils_$do_substitution(il_$node_ptr_t(s), s^.asg_rhs,
-                              opt_str_$product_of(x^.op, s^.asg_rhs, x^.opnd[2],
-                                s^.asg_rlen, s^.asg_rlen, x^.w28,
-                                x^.dflags.signed, nil));
-                            if var_$strength_reduction in
-                                s^.asg_lhs^.fs_attr then
-                              if ((s^.asg_rhs^.kind in [blogical_ob..char_ob,
-                                  char16_ob, binteger_ob]) and then
-                                  ((s^.asg_rhs^.int_value > 32767) or else
-                                   (s^.asg_rhs^.int_value < -32768))) or else
-                                 (x^.rlen = rlen_long) then begin
-                                s^.asg_rlen := rlen_long;
-                                s^.asg_lhs^.xn[5].n1 := 3;
-                              end;
-                            exit;
-                          end;
-                      s := s^.prev;
-                    end;
-                    il_utils_$do_substitution(il_$node_ptr_t(x), x^.opnd[2], temp);
-                    il_utils_$do_substitution(il_$node_ptr_t(x), x^.opnd[1],
-                      g_opt_tree_ptr_t(x^.opnd[1])^.opnd[2]);
-                    x^.op := add_top;
-                    if x^.rlen = rlen_long then begin
-                      w := x^.opnd[1];
-                      if w^.kind = fortran_symbol then
-                        if (w^.xn[5].n1 = 2) or else
-                           (w^.xn[5].n1 = 1) then begin
-                          ops[1] := w;
-                          dd.rlen := rlen_long;
-                          if w^.xn[5].n1 = 1 then
-                            dd.w6 := 1
-                          else
-                            dd.w6 := 2;
-                          dd.w8 := 0;
-                          dd.size := 4;
-                          x^.opnd[1] := buildtreenode(extend_top, dd, ops, 1);
-                          opt_str_$add_substitution_point(ops[1], x^.opnd[1]);
-                        end;
-                    end;
-                    if x^.rlen = rlen_long then begin
-                      w := x^.opnd[2];
-                      if w^.kind = fortran_symbol then
-                        if (w^.xn[5].n1 = 2) or else
-                           (w^.xn[5].n1 = 1) then begin
-                          ops[1] := w;
-                          dd.rlen := rlen_long;
-                          if w^.xn[5].n1 = 1 then
-                            dd.w6 := 1
-                          else
-                            dd.w6 := 2;
-                          dd.w8 := 0;
-                          dd.size := 4;
-                          x^.opnd[2] := buildtreenode(extend_top, dd, ops, 1);
-                          opt_str_$add_substitution_point(ops[1], x^.opnd[2]);
-                        end;
-                    end;
-                  end;
-                end
-                else begin
-                  if k = 1 then
-                    if t^.op in [add_top, mul_top, and_top, or_top, set_and_top, set_or_top, f_add_top, f_mul_top, eor_top..min_top] then
-                      if t^.opnd[1]^.kind = tree_node then begin
-                        z := g_opt_tree_ptr_t(t^.opnd[1]);
-                        if z^.op in [mul_top, lshf_top, f_mul_top] then
-                          if t^.opnd[2]^.kind in [blogical_ob..complex_ob,
-                                                  char_string_ob,
-                                                  char32_string_ob, char16_ob,
-                                                  var_name, fortran_symbol,
-                                                  disp_node, set_con_ob,
-                                                  rec_const_ob, dpcomplex_ob,
-                                                  binteger_ob] then begin
-                            t^.opnd[1] := t^.opnd[2];
-                            t^.opnd[2] := il_$node_ptr_t(x);
-                            if t^.op = mul_top then begin
-                              sw := t^.w26;
-                              t^.w26 := t^.w28;
-                              t^.w28 := sw;
-                            end;
-                            goto 50;
-                          end;
-                      end;
-                  if t^.opnd[1]^.kind in [blogical_ob..complex_ob,
-                                          char_string_ob, char32_string_ob,
-                                          char16_ob, var_name, fortran_symbol,
-                                          disp_node, set_con_ob, rec_const_ob,
-                                          dpcomplex_ob, binteger_ob] then
-                    if t^.opnd[2]^.kind = tree_node then begin
-                      z := g_opt_tree_ptr_t(t^.opnd[2]);
-                      if z^.op in [mul_top, lshf_top, f_mul_top] then
-                        goto 50;
-                    end;
-                  iv := x^.opnd[1];
-                  if iv^.kind in [var_name, fortran_symbol, disp_node] then
-                    if x^.opnd[2]^.kind in [blogical_ob..complex_ob,
-                                            char_string_ob, char32_string_ob,
-                                            char16_ob, set_con_ob,
-                                            rec_const_ob, dpcomplex_ob,
-                                            binteger_ob] then begin
-                      if iv^.kind = disp_node then
-                        iv := iv^.xp[6];
-                      if (iv^.kind = fortran_symbol)
-                          or (iv^.kind = var_name) then begin
-                        if iv^.kind = fortran_symbol then begin
-                          if not (var_$induction in iv^.fs_attr) then
-                            goto 60;
-                          if iv^.xw[8] = 0 then
-                            goto 60;
-                        end;
-                        if iv^.kind = var_name then begin
-                          if not (var_$induction in iv^.vr_attr) then
-                            goto 60;
-                          if iv^.xw[37] = 0 then
-                            goto 60;
-                        end;
-                        if x^.op = lshf_top then
-                          if not ((x^.w28 = 4) or (x^.w28 = 2)) then
-                            goto 60;
-                        if iv^.kind = fortran_symbol then begin
-                          n := iv^.xw[8];
-                          temp := create_sr_temp_var(nil, h);
-                          if x^.rlen = rlen_long then
-                            temp^.xn[5].n1 := 3;
-                          sr_temp_ptr_t(temp^.xp2[11])^.tree := x;
-                        end
-                        else if iv^.kind = var_name then begin
-                          n := iv^.xw[37];
-                          if x^.opnd[1]^.kind = var_name then
-                            temp := create_sr_temp_var(x^.opnd[1]^.xp[7], h)
-                          else if x^.opnd[1]^.kind = disp_node then
-                            if x^.opnd[1]^.xp[6]^.kind = var_name then
-                              temp := create_sr_temp_var(x^.opnd[1]^.xp[6]^.xp[7], h);
-                          sr_temp_ptr_t(temp^.xp[13])^.tree := x;
-                          if x^.opnd[1]^.kind = disp_node then begin
-                            w := x^.opnd[1]^.xp[6]^.xp[7];
-                            if (w <> il_$node_ptr_t(runbackend_10)) and then
-                               (w <> il_$node_ptr_t(runbackend_0c)) and then (n > 0) then
-                              if opt_var_types^[n].size = 2 then
-                                temp^.xp[7] := il_$node_ptr_t(runbackend_10)
-                              else if opt_var_types^[n].size = 4 then
-                                temp^.xp[7] := il_$node_ptr_t(runbackend_0c);
-                          end;
-                          if x^.opnd[1]^.kind = var_name then begin
-                            w := x^.opnd[1]^.xp[7];
-                            if (w <> il_$node_ptr_t(runbackend_10)) and then
-                               (w <> il_$node_ptr_t(runbackend_0c)) and then (n > 0) then
-                              if opt_var_types^[n].size = 2 then
-                                temp^.xp[7] := il_$node_ptr_t(runbackend_10)
-                              else if opt_var_types^[n].size = 4 then
-                                temp^.xp[7] := il_$node_ptr_t(runbackend_0c);
-                          end;
-                          minimally_size_sr_temp(x^.rlen, temp);
-                        end;
-                        rg := x^.owner^.hdr.region;
-                        findvalues(rg, n, hb, temp,
-                          opt_str_$product_of(x^.op, smcontk(integer_ob, 1),
-                                              x^.opnd[2],
-                            x^.rlen, class_size[x^.rlen],
-                            opt_str_$opmod1_of_multiplier(x), x^.dflags.signed,
-                            nil),
-                          sr_tree_view_ptr_t(x)^.desc, iv);
-                        il_utils_$do_substitution(il_$node_ptr_t(t), t^.opnd[k], temp);
-                      end;
-                    end;
-                end;
-              end;
-  60:
-          end;
-          goto 90;
-        end;
+        if t^.op <> index_top then
+          goto 70;
   50:
         x := g_opt_tree_ptr_t(t^.opnd[2]);
         if x^.kind <> tree_node then
@@ -3851,6 +3619,239 @@ begin
             x^.dflags.signed, nil),
           sr_tree_view_ptr_t(x)^.desc, iv);
         il_utils_$do_substitution(il_$node_ptr_t(t), t^.opnd[2], temp);
+        goto 90;
+  70:
+        for k := 1 to t^.count do begin
+          x := g_opt_tree_ptr_t(t^.opnd[k]);
+          if x^.kind = tree_node then
+            if x^.op in [mul_top, lshf_top, f_mul_top] then begin
+              y := g_opt_tree_ptr_t(x^.opnd[1]);
+              if (y^.kind = tree_node) and then (y^.op = add_top) and then
+                 (x^.opnd[2]^.kind in [blogical_ob..char_ob, char16_ob,
+                                       binteger_ob]) and then
+                 (y^.opnd[1]^.kind in [var_name, fortran_symbol,
+                                       sym_disp_node, disp_node]) and
+                 il_utils_$is_strength_reduction_temp(y^.opnd[2]) then begin
+                iv := y^.opnd[1];
+                if iv^.kind = disp_node then
+                  iv := iv^.xp[6];
+                if not il_utils_$is_strength_reduction_temp(iv) then
+                  goto 90;
+                if x^.kind = tree_node then
+                  if x^.op = lshf_top then
+                    if not ((x^.w28 = 4) or (x^.w28 = 2)) then
+                      goto 90;
+                if iv^.kind = fortran_symbol then begin
+                  n := iv^.xw[8];
+                  if n <= 0 then
+                    goto 90;
+                  temp := create_sr_temp_var(nil, h);
+                  if x^.rlen = rlen_long then
+                    temp^.xn[5].n1 := 3;
+                  rg := x^.owner^.hdr.region;
+                  sr_temp_ptr_t(temp^.xp2[11])^.tree := x;
+                  findvalues(rg, n, hb, temp,
+                    opt_str_$product_of(x^.op, smcontk(integer_ob, 1),
+                                        x^.opnd[2],
+                      x^.rlen, class_size[x^.rlen],
+                      opt_str_$opmod1_of_multiplier(x), x^.dflags.signed,
+                      nil),
+                    sr_tree_view_ptr_t(x)^.desc, iv);
+                  s := opt_4009c[x^.owner^.hdr.region];
+                  while s <> nil do begin
+                    if s^.kind = assign_node then
+                      if s^.asg_lhs = g_opt_tree_ptr_t(x^.opnd[1])^.opnd[2] then
+                        if s^.asg_op = add_to_aop then begin
+                          il_utils_$do_substitution(il_$node_ptr_t(s), s^.asg_rhs,
+                            opt_str_$product_of(x^.op, s^.asg_rhs, x^.opnd[2],
+                              s^.asg_rlen, s^.asg_rlen, x^.w28,
+                              x^.dflags.signed, nil));
+                          if var_$strength_reduction in
+                              s^.asg_lhs^.fs_attr then
+                            if ((s^.asg_rhs^.kind in [blogical_ob..char_ob,
+                                char16_ob, binteger_ob]) and then
+                                ((s^.asg_rhs^.int_value > 32767) or else
+                                 (s^.asg_rhs^.int_value < -32768))) or else
+                               (x^.rlen = rlen_long) then begin
+                              s^.asg_rlen := rlen_long;
+                              s^.asg_lhs^.xn[5].n1 := 3;
+                            end;
+                          exit;
+                        end;
+                    s := s^.next;
+                  end;
+                  s := x^.owner;
+                  while s <> nil do begin
+                    if s^.kind = assign_node then
+                      if s^.asg_lhs = g_opt_tree_ptr_t(x^.opnd[1])^.opnd[2] then
+                        if s^.asg_op = scalar_aop then begin
+                          il_utils_$do_substitution(il_$node_ptr_t(s), s^.asg_rhs,
+                            opt_str_$product_of(x^.op, s^.asg_rhs, x^.opnd[2],
+                              s^.asg_rlen, s^.asg_rlen, x^.w28,
+                              x^.dflags.signed, nil));
+                          if var_$strength_reduction in
+                              s^.asg_lhs^.fs_attr then
+                            if ((s^.asg_rhs^.kind in [blogical_ob..char_ob,
+                                char16_ob, binteger_ob]) and then
+                                ((s^.asg_rhs^.int_value > 32767) or else
+                                 (s^.asg_rhs^.int_value < -32768))) or else
+                               (x^.rlen = rlen_long) then begin
+                              s^.asg_rlen := rlen_long;
+                              s^.asg_lhs^.xn[5].n1 := 3;
+                            end;
+                          exit;
+                        end;
+                    s := s^.prev;
+                  end;
+                  il_utils_$do_substitution(il_$node_ptr_t(x), x^.opnd[2], temp);
+                  il_utils_$do_substitution(il_$node_ptr_t(x), x^.opnd[1],
+                    g_opt_tree_ptr_t(x^.opnd[1])^.opnd[2]);
+                  x^.op := add_top;
+                  if x^.rlen = rlen_long then begin
+                    w := x^.opnd[1];
+                    if w^.kind = fortran_symbol then
+                      if (w^.xn[5].n1 = 2) or else
+                         (w^.xn[5].n1 = 1) then begin
+                        ops[1] := w;
+                        dd.rlen := rlen_long;
+                        if w^.xn[5].n1 = 1 then
+                          dd.w6 := 1
+                        else
+                          dd.w6 := 2;
+                        dd.w8 := 0;
+                        dd.size := 4;
+                        x^.opnd[1] := buildtreenode(extend_top, dd, ops, 1);
+                        opt_str_$add_substitution_point(ops[1], x^.opnd[1]);
+                      end;
+                  end;
+                  if x^.rlen = rlen_long then begin
+                    w := x^.opnd[2];
+                    if w^.kind = fortran_symbol then
+                      if (w^.xn[5].n1 = 2) or else
+                         (w^.xn[5].n1 = 1) then begin
+                        ops[1] := w;
+                        dd.rlen := rlen_long;
+                        if w^.xn[5].n1 = 1 then
+                          dd.w6 := 1
+                        else
+                          dd.w6 := 2;
+                        dd.w8 := 0;
+                        dd.size := 4;
+                        x^.opnd[2] := buildtreenode(extend_top, dd, ops, 1);
+                        opt_str_$add_substitution_point(ops[1], x^.opnd[2]);
+                      end;
+                  end;
+                end;
+              end
+              else begin
+                if k = 1 then
+                  if t^.op in [add_top, mul_top, and_top, or_top, set_and_top, set_or_top, f_add_top, f_mul_top, eor_top..min_top] then
+                    if t^.opnd[1]^.kind = tree_node then begin
+                      z := g_opt_tree_ptr_t(t^.opnd[1]);
+                      if z^.op in [mul_top, lshf_top, f_mul_top] then
+                        if t^.opnd[2]^.kind in [blogical_ob..complex_ob,
+                                                char_string_ob,
+                                                char32_string_ob, char16_ob,
+                                                var_name, fortran_symbol,
+                                                disp_node, set_con_ob,
+                                                rec_const_ob, dpcomplex_ob,
+                                                binteger_ob] then begin
+                          t^.opnd[1] := t^.opnd[2];
+                          t^.opnd[2] := il_$node_ptr_t(x);
+                          if t^.op = mul_top then begin
+                            sw := t^.w26;
+                            t^.w26 := t^.w28;
+                            t^.w28 := sw;
+                          end;
+                          goto 50;
+                        end;
+                    end;
+                if t^.opnd[1]^.kind in [blogical_ob..complex_ob,
+                                        char_string_ob, char32_string_ob,
+                                        char16_ob, var_name, fortran_symbol,
+                                        disp_node, set_con_ob, rec_const_ob,
+                                        dpcomplex_ob, binteger_ob] then
+                  if t^.opnd[2]^.kind = tree_node then begin
+                    z := g_opt_tree_ptr_t(t^.opnd[2]);
+                    if z^.op in [mul_top, lshf_top, f_mul_top] then
+                      goto 50;
+                  end;
+                iv := x^.opnd[1];
+                if iv^.kind in [var_name, fortran_symbol, disp_node] then
+                  if x^.opnd[2]^.kind in [blogical_ob..complex_ob,
+                                          char_string_ob, char32_string_ob,
+                                          char16_ob, set_con_ob,
+                                          rec_const_ob, dpcomplex_ob,
+                                          binteger_ob] then begin
+                    if iv^.kind = disp_node then
+                      iv := iv^.xp[6];
+                    if (iv^.kind = fortran_symbol)
+                        or (iv^.kind = var_name) then begin
+                      if iv^.kind = fortran_symbol then begin
+                        if not (var_$induction in iv^.fs_attr) then
+                          goto 60;
+                        if iv^.xw[8] = 0 then
+                          goto 60;
+                      end;
+                      if iv^.kind = var_name then begin
+                        if not (var_$induction in iv^.vr_attr) then
+                          goto 60;
+                        if iv^.xw[37] = 0 then
+                          goto 60;
+                      end;
+                      if x^.op = lshf_top then
+                        if not ((x^.w28 = 4) or (x^.w28 = 2)) then
+                          goto 60;
+                      if iv^.kind = fortran_symbol then begin
+                        n := iv^.xw[8];
+                        temp := create_sr_temp_var(nil, h);
+                        if x^.rlen = rlen_long then
+                          temp^.xn[5].n1 := 3;
+                        sr_temp_ptr_t(temp^.xp2[11])^.tree := x;
+                      end
+                      else if iv^.kind = var_name then begin
+                        n := iv^.xw[37];
+                        if x^.opnd[1]^.kind = var_name then
+                          temp := create_sr_temp_var(x^.opnd[1]^.xp[7], h)
+                        else if x^.opnd[1]^.kind = disp_node then
+                          if x^.opnd[1]^.xp[6]^.kind = var_name then
+                            temp := create_sr_temp_var(x^.opnd[1]^.xp[6]^.xp[7], h);
+                        sr_temp_ptr_t(temp^.xp[13])^.tree := x;
+                        if x^.opnd[1]^.kind = disp_node then begin
+                          w := x^.opnd[1]^.xp[6]^.xp[7];
+                          if (w <> il_$node_ptr_t(runbackend_10)) and then
+                             (w <> il_$node_ptr_t(runbackend_0c)) and then (n > 0) then
+                            if opt_var_types^[n].size = 2 then
+                              temp^.xp[7] := il_$node_ptr_t(runbackend_10)
+                            else if opt_var_types^[n].size = 4 then
+                              temp^.xp[7] := il_$node_ptr_t(runbackend_0c);
+                        end;
+                        if x^.opnd[1]^.kind = var_name then begin
+                          w := x^.opnd[1]^.xp[7];
+                          if (w <> il_$node_ptr_t(runbackend_10)) and then
+                             (w <> il_$node_ptr_t(runbackend_0c)) and then (n > 0) then
+                            if opt_var_types^[n].size = 2 then
+                              temp^.xp[7] := il_$node_ptr_t(runbackend_10)
+                            else if opt_var_types^[n].size = 4 then
+                              temp^.xp[7] := il_$node_ptr_t(runbackend_0c);
+                        end;
+                        minimally_size_sr_temp(x^.rlen, temp);
+                      end;
+                      rg := x^.owner^.hdr.region;
+                      findvalues(rg, n, hb, temp,
+                        opt_str_$product_of(x^.op, smcontk(integer_ob, 1),
+                                            x^.opnd[2],
+                          x^.rlen, class_size[x^.rlen],
+                          opt_str_$opmod1_of_multiplier(x), x^.dflags.signed,
+                          nil),
+                        sr_tree_view_ptr_t(x)^.desc, iv);
+                      il_utils_$do_substitution(il_$node_ptr_t(t), t^.opnd[k], temp);
+                    end;
+                  end;
+              end;
+            end;
+  60:
+        end;
       end;
       dindex_node: begin
         iv := nil;

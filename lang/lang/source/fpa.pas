@@ -858,6 +858,8 @@ begin
         otherwise
           bug_check('Unimplemented FPA instruction (%4ZWD,%2ZWD)%.', op, size);
       end;
+    71:
+      ;
     73:
       case size of
         6: k := 109;
@@ -867,6 +869,8 @@ begin
         otherwise
           bug_check('Unimplemented FPA instruction (%4ZWD,%2ZWD)%.', op, size);
       end;
+    143:
+      ;
     75:
       k := 92;
     77:
@@ -974,6 +978,8 @@ begin
         otherwise
           bug_check('Unimplemented FPA instruction (%4ZWD,%2ZWD)%.', op, size);
       end;
+    145:
+      ;
     141:
       case size of
         8: k := 74;

@@ -425,9 +425,11 @@ begin
   if uid <> uid_$nil then begin
     file_$attributes(uid, attr, status);
     status.fail := false;
-    if (status.all <> status_$ok) and then
-       (status.all <> name_$file_not_directory) then
-      return;
+    case status.all of
+      status_$ok, name_$file_not_directory: ;
+      otherwise
+        return;
+    end;
   end
   else
     attr.type_uid := unstruct_$uid;
@@ -1931,17 +1933,19 @@ begin
       pgm_$set_severity(pgm_$output_invalid);
       pgm_$exit;
     end;
-    if obj_$sect_install in sect_p^.sect.flags then begin
-      nm := sect_p^.sect.name;
-      for j := 1 to 32 do begin
-        nm_len := j;
-        if nm[j] = ' ' then begin
-          nm_len := nm_len - 1;
-          exit;
-        end;
-      end;
-      if strl_$eq(name, name_len, nm, nm_len) then return;
+    if not (obj_$sect_install in sect_p^.sect.flags) then begin
+      off := off + sizeof(obj_$sect_t);
+      next;
     end;
+    nm := sect_p^.sect.name;
+    for j := 1 to 32 do begin
+      nm_len := j;
+      if nm[j] = ' ' then begin
+        nm_len := nm_len - 1;
+        exit;
+      end;
+    end;
+    if strl_$eq(name, name_len, nm, nm_len) then return;
     off := off + sizeof(obj_$sect_t);
   end;
   search_apollo_section_tables := false;
@@ -1991,18 +1995,23 @@ begin
       pgm_$set_severity(pgm_$output_invalid);
       pgm_$exit;
     end;
-    if not glob_p^.sym.hidden then
-      if glob_p^.sym.section <> 0 then begin
-        nm := glob_p^.sym.name;
-        for j := 1 to 32 do begin
-          nm_len := j;
-          if nm[j] = ' ' then begin
-            nm_len := nm_len - 1;
-            exit;
-          end;
-        end;
-        if strl_$eq(name, name_len, nm, nm_len) then return;
+    if glob_p^.sym.hidden then begin
+      off := off + sizeof(obj_$sym_t);
+      next;
+    end;
+    if glob_p^.sym.section = 0 then begin
+      off := off + sizeof(obj_$sym_t);
+      next;
+    end;
+    nm := glob_p^.sym.name;
+    for j := 1 to 32 do begin
+      nm_len := j;
+      if nm[j] = ' ' then begin
+        nm_len := nm_len - 1;
+        exit;
       end;
+    end;
+    if strl_$eq(name, name_len, nm, nm_len) then return;
     off := off + sizeof(obj_$sym_t);
   end;
   search_apollo_global_tables := false;

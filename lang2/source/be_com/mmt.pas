@@ -272,12 +272,13 @@ begin
     else
       vfmt_$encode('%A%T  LR %3ZWD%$', out, 128, outlen, name, len, tab,
                    t^.lr^.num);
-    if which <> 0 then begin
-      if which = 1 then
+    case which of
+      0:
+        v := t^.related;
+      1:
         v := t^.compared;
-    end
-    else
-      v := t^.related;
+      otherwise ;
+    end;
     dmp_$complex_lr_bit_vector(mmt_rtn, out, outlen, v);
   end;
 end;

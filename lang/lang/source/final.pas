@@ -2433,7 +2433,7 @@ begin
     y := prvcc(y);
   until false;
 1:
-  while (sb^.kind = fop_instyp) or else (sb^.kind = inline_instyp) do
+  while (sb^.kind = inline_instyp) or else (sb^.kind = fop_instyp) do
     sb := nxtlcc(sb);
   while x^.next^.kind = line_no_instyp do
     x := x^.next;
@@ -3821,12 +3821,12 @@ begin
     else if (n^.op = 140) or else (n^.op = 141) then
       goto 9;
   case c^.op of
-    113, 114, 115:
+    115, 114, 113:
       if not testcc(nxtcc(c), 15) then begin
         detach(c);
         goto 9;
       end;
-    102, 103, 104: begin
+    104, 103, 102: begin
       if testcc(nxtcc(c), 15) then
         if not final_$unity_compare_and_branch(c) then
           goto 9;
@@ -3834,7 +3834,7 @@ begin
       detach(c);
       goto 9;
     end;
-    107, 108, 109: begin
+    109, 108, 107: begin
       if not testcc(nxtcc(c), 15) then begin
         detach(c);
         goto 9;
@@ -3905,7 +3905,7 @@ begin
           goto 9;
       end;
     end;
-    105, 106: begin
+    106, 105: begin
       if not testcc(nxtcc(c), 15) then begin
         detach(c);
         goto 9;
@@ -3918,7 +3918,7 @@ begin
       if nd^.int_value <> 0 then
         goto 9;
     end;
-    298, 299, 300, 301, 302, 303:
+    303, 302, 301, 300, 299, 298:
       if not testcc(nxtcc(c), 48) then begin
         detach(c);
         goto 9;
@@ -5591,25 +5591,26 @@ var
           q := nxtlcc(p);
           if in_range(ops_107_109_t(p^.op)) and then
              (q^.kind = cbr_instyp) then begin
-            v := il_$node_ptr_t(p^.ads1.x)^.int_value;
-            if v = 1 then
-              case q^.op of
-                150: q^.op := 152;
-                151: q^.op := 153;
-                142: q^.op := 144;
-                143: q^.op := 145;
-                otherwise
+            case il_$node_ptr_t(p^.ads1.x)^.int_value of
+              1:
+                case q^.op of
+                  150: q^.op := 152;
+                  151: q^.op := 153;
+                  142: q^.op := 144;
+                  143: q^.op := 145;
+                  otherwise
+                    goto 1;
+                end;
+              -1:
+                if q^.op = 152 then
+                  q^.op := 148
+                else if q^.op = 153 then
+                  q^.op := 149
+                else
                   goto 1;
-              end
-            else if v = -1 then
-              if q^.op = 152 then
-                q^.op := 148
-              else if q^.op = 153 then
-                q^.op := 149
-              else
-                goto 1
-            else
-              goto 1;
+              otherwise
+                goto 1;
+            end;
             p^.op := p^.op + 6;
             p^.kind := dest1_sz_instyp;
           end;

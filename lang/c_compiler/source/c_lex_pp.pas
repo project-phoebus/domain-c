@@ -1850,7 +1850,31 @@ var
       value := 0
     else
       value := get_integer(base, true);
-    if (ch = 'e') or else (ch = '.') or else (ch = 'E') then begin
+    if (ch <> 'e') and then (ch <> '.') and then (ch <> 'E') then begin
+      kind := integer_ob;
+      if (ch = 'L') or else (ch = 'l') then begin
+        get_character;
+        kind := linteger_ob;
+        if (ch = 'U') or else (ch = 'u') then begin
+          get_character;
+          kind := ulinteger_ob;
+        end;
+      end
+      else if (ch = 'U') or else (ch = 'u') then begin
+        get_character;
+        kind := ulinteger_ob;
+        if (ch = 'L') or else (ch = 'l') then begin
+          get_character;
+          kind := ulinteger_ob;
+        end;
+      end;
+      if value > 32767 then
+        kind := linteger_ob;
+      if cargs_$options.xansi and then (value < 0) then
+        kind := ulinteger_ob;
+      lex_token := smcontk(kind, value);
+    end
+    else begin
       exp := 0;
       bad := false;
       if base = 16 then
@@ -1904,30 +1928,6 @@ var
       end
       else
         lex_token := dpcontk(r.d);
-    end
-    else begin
-      kind := integer_ob;
-      if (ch = 'L') or else (ch = 'l') then begin
-        get_character;
-        kind := linteger_ob;
-        if (ch = 'U') or else (ch = 'u') then begin
-          get_character;
-          kind := ulinteger_ob;
-        end;
-      end
-      else if (ch = 'U') or else (ch = 'u') then begin
-        get_character;
-        kind := ulinteger_ob;
-        if (ch = 'L') or else (ch = 'l') then begin
-          get_character;
-          kind := ulinteger_ob;
-        end;
-      end;
-      if value > 32767 then
-        kind := linteger_ob;
-      if cargs_$options.xansi and then (value < 0) then
-        kind := ulinteger_ob;
-      lex_token := smcontk(kind, value);
     end;
     lex_pos := lex_pos - 1;
   end;

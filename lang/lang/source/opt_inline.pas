@@ -533,14 +533,16 @@ begin
         d.size := te.size;
         case te.base^.kind of
           integer_type:
-            if te.size = 1 then
-              d.rlen := rlen_byte
-            else if te.size = 2 then
-              d.rlen := rlen_word
-            else if te.size = 4 then
-              d.rlen := rlen_long
-            else
-              d.rlen := rlen_agg;
+            case te.size of
+              1:
+                d.rlen := rlen_byte;
+              2:
+                d.rlen := rlen_word;
+              4:
+                d.rlen := rlen_long;
+              otherwise
+                d.rlen := rlen_agg;
+            end;
           real_type:
             if d.size = 4 then
               d.rlen := rlen_r4
@@ -633,12 +635,15 @@ begin
         end;
       integer_type: begin
         d.rlen := n^.xw[2];
-        if d.rlen = rlen_byte then
-          d.size := 1
-        else if d.rlen = rlen_word then
-          d.size := 2
-        else if d.rlen = rlen_long then
-          d.size := 4;
+        case d.rlen of
+          rlen_byte:
+            d.size := 1;
+          rlen_word:
+            d.size := 2;
+          rlen_long:
+            d.size := 4;
+          otherwise ;
+        end;
       end;
       common_block_name:
         if n^.xp[3] = nil then begin
@@ -673,6 +678,30 @@ begin
         d.size := n^.xw[15];
         d.rlen := rlen_byte;
       end;
+      blogical_ob: begin
+        d.size := 1;
+        d.rlen := rlen_byte;
+      end;
+      slogical_ob: begin
+        d.size := 2;
+        d.rlen := rlen_word;
+      end;
+      llogical_ob: begin
+        d.size := 4;
+        d.rlen := rlen_long;
+      end;
+      binteger_ob: begin
+        d.size := 1;
+        d.rlen := rlen_byte;
+      end;
+      sinteger_ob: begin
+        d.size := 2;
+        d.rlen := rlen_word;
+      end;
+      linteger_ob: begin
+        d.size := 4;
+        d.rlen := rlen_long;
+      end;
       integer_ob:
         if cargs_$options.i_star_2 then begin
           d.size := 2;
@@ -682,15 +711,7 @@ begin
           d.size := 4;
           d.rlen := rlen_long;
         end;
-      slogical_ob, sinteger_ob: begin
-        d.size := 2;
-        d.rlen := rlen_word;
-      end;
-      llogical_ob, linteger_ob: begin
-        d.size := 4;
-        d.rlen := rlen_long;
-      end;
-      blogical_ob, binteger_ob, char_ob: begin
+      char_ob: begin
         d.size := 1;
         d.rlen := rlen_byte;
       end;
@@ -2113,25 +2134,26 @@ begin
       fl := [0];
     if (fl * [1, 2]) <> [] then
       sub := sub - 1;
-    if sub = -1 then begin
-      if val^.kind = ptr_node then
-        val := val^.xp[6]
-      else begin
-        d.d.size := 4;
-        if language = 2 then
-          d.d.rlen := rlen_long
-        else
-          d.d.rlen := rlen_addr;
-        val := buildtreenode(addr_top, d.d, val, 1);
-      end;
-    end
-    else if sub = 1 then begin
-      if (val^.kind = tree_node) and then (val^.tr_op = addr_top) then
-        val := val^.xp[10]
-      else begin
-        val := add_pn(val, c, 2, 0);
-        val^.xw[8] := 1;
-      end;
+    case sub of
+      -1:
+        if val^.kind = ptr_node then
+          val := val^.xp[6]
+        else begin
+          d.d.size := 4;
+          if language = 2 then
+            d.d.rlen := rlen_long
+          else
+            d.d.rlen := rlen_addr;
+          val := buildtreenode(addr_top, d.d, val, 1);
+        end;
+      1:
+        if (val^.kind = tree_node) and then (val^.tr_op = addr_top) then
+          val := val^.xp[10]
+        else begin
+          val := add_pn(val, c, 2, 0);
+          val^.xw[8] := 1;
+        end;
+      otherwise ;
     end;
     nil_out_dispinfo(info);
     info.ind := ind;

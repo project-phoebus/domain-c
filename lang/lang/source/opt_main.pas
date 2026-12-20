@@ -4381,18 +4381,14 @@ var
             il_$node_ptr_t(cur)^.xp[13] := il_$node_ptr_t(blk);
         end;
       case cur^.kind of
-        return_node, nlbranch_node: begin
-          if cur^.kind = nlbranch_node then
-            if il_180^.blk_atts.call = call_ftn then
-              nsucc := nsucc + nb;
-          x := cur^.x48;
-          if x <> nil then
-            if x^.kind in [var_name, fortran_symbol, ptr_node] then
-              if x^.kind <> ptr_node then
-                note_variable_use(x, cur^.vset)
-              else if x^.xp[6] <> nil then
-                note_variable_use(x^.xp[6], cur^.vset);
-        end;
+        return_node:
+          if cur^.x48 <> nil then
+            if (cur^.x48^.kind = var_name) or else (cur^.x48^.kind = ptr_node) or else
+               (cur^.x48^.kind = fortran_symbol) then
+              if cur^.x48^.kind <> ptr_node then
+                note_variable_use(cur^.x48, cur^.vset)
+              else if cur^.x48^.xp[6] <> nil then
+                note_variable_use(cur^.x48^.xp[6], cur^.vset);
         assign_node: begin
           add_interior_node_to_postorder_node_list(cur^.asg_rhs);
           in_asg := true;
@@ -4403,6 +4399,17 @@ var
         eval_node:
           for k := 1 to cur^.eval_count do
             add_interior_node_to_postorder_node_list(cur^.eval_opnd[k]);
+        nlbranch_node: begin
+          if il_180^.blk_atts.call = call_ftn then
+            nsucc := nsucc + nb;
+          if cur^.x48 <> nil then
+            if (cur^.x48^.kind = var_name) or else (cur^.x48^.kind = ptr_node) or else
+               (cur^.x48^.kind = fortran_symbol) then
+              if cur^.x48^.kind <> ptr_node then
+                note_variable_use(cur^.x48, cur^.vset)
+              else if cur^.x48^.xp[6] <> nil then
+                note_variable_use(cur^.x48^.xp[6], cur^.vset);
+        end;
         cbranch_node:
           add_interior_node_to_postorder_node_list(cur^.br_cond);
         block_entry_node: begin

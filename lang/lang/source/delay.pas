@@ -617,16 +617,18 @@ begin
     extend_top: begin
       o := dl_ptr_t(t^.opnd[1]);
       if o^.kind = tree_node then begin
-        if (o^.op = mod_top) or else (o^.op = div_top) then begin
-          delay_$divide_attributes(il_$node_ptr_t(o), true, strategy, w18,
-                                   lsize, w26, rsize, w34, w38, w42, w46,
-                                   shift, b54, b58, w62, w66, w70);
-          w := w70;
-        end
-        else if o^.op = mul_top then
-          w := delay_$tailor_operands_to_hardware(il_$node_ptr_t(o))
-        else
-          bug_check('delay_$tailor_operand_to_hardware: bad tree node op%$');
+        case o^.op of
+          mod_top, div_top: begin
+            delay_$divide_attributes(il_$node_ptr_t(o), true, strategy, w18,
+                                     lsize, w26, rsize, w34, w38, w42, w46,
+                                     shift, b54, b58, w62, w66, w70);
+            w := w70;
+          end;
+          mul_top:
+            w := delay_$tailor_operands_to_hardware(il_$node_ptr_t(o));
+          otherwise
+            bug_check('delay_$tailor_operand_to_hardware: bad tree node op%$');
+        end;
         t^.desc.w6 := w;
         o^.desc.rlen := w;
         o^.desc.size := w;
@@ -1573,17 +1575,16 @@ begin
       end
       else begin
         w := n^.desc.rlen;
-        if o^.kind in [blogical_ob..char_ob, char16_ob, binteger_ob] then begin
-          if maxw <> 1 then begin
-            if maxw = 2 then
+        if o^.kind in [blogical_ob..char_ob, char16_ob, binteger_ob] then
+          case maxw of
+            1:
+              if n^.desc.w6 <= 8 then
+                w := maxw;
+            2:
               if n^.desc.w6 <= 16 then
                 w := maxw;
+            otherwise ;
           end
-          else begin
-            if n^.desc.w6 <= 8 then
-              w := maxw;
-          end;
-        end
         else
           w := maxw;
         if doit then
@@ -1707,12 +1708,12 @@ begin
       end;
       res := delay_$shrink_tree_node(t, want, maxw, doit);
     end;
-    disp_node, sym_disp_node, ptr_node: begin
+    disp_node: begin
       if n^.uses > 1 then begin
         delay := res;
         return;
       end;
-      if (n^.kind = disp_node) and then (n^.base^.kind = tree_node) then
+      if n^.base^.kind = tree_node then
         discard(delay(n^.base, dl_ptr_t(n^.base)^.desc.rlen,
               dl_ptr_t(n^.base)^.desc.rlen, doit))
       else
@@ -1721,10 +1722,23 @@ begin
          not (phase_volexpr in n^.rf_phase) then begin
         if doit then begin
           il_utils_$adjust_uc(t, -1);
-          if n^.kind = ptr_node then
-            t := add_dn(t, t, want - maxw)
-          else
-            t := add_dn(t, n^.sym, want - maxw);
+          t := add_dn(t, n^.sym, want - maxw);
+          il_utils_$adjust_uc(t, 1);
+        end;
+        res := maxw;
+      end;
+    end;
+    sym_disp_node: begin
+      if n^.uses > 1 then begin
+        delay := res;
+        return;
+      end;
+      discard(delay(n^.base, 4, 4, doit));
+      if (want > maxw) and then (want < 5) and then not (phase_vol in n^.rf_phase) and then
+         not (phase_volexpr in n^.rf_phase) then begin
+        if doit then begin
+          il_utils_$adjust_uc(t, -1);
+          t := add_dn(t, n^.sym, want - maxw);
           il_utils_$adjust_uc(t, 1);
         end;
         res := maxw;
@@ -1739,6 +1753,22 @@ begin
         end;
         res := maxw;
       end;
+    ptr_node: begin
+      if n^.uses > 1 then begin
+        delay := res;
+        return;
+      end;
+      discard(delay(n^.base, 4, 4, doit));
+      if (want > maxw) and then (want < 5) and then not (phase_vol in n^.rf_phase) and then
+         not (phase_volexpr in n^.rf_phase) then begin
+        if doit then begin
+          il_utils_$adjust_uc(t, -1);
+          t := add_dn(t, t, want - maxw);
+          il_utils_$adjust_uc(t, 1);
+        end;
+        res := maxw;
+      end;
+    end;
     dindex_node: begin
       if n^.uses > 1 then begin
         delay := res;
@@ -1769,31 +1799,35 @@ begin
         if doit then begin
           if n^.kind in [sinteger_ob, linteger_ob, binteger_ob] then begin
             sg := true;
-            if maxw <> 1 then
-              if maxw <> 2 then
-                k := linteger_ob
-              else
-                k := sinteger_ob
-            else
-              k := binteger_ob;
+            case maxw of
+              1:
+                k := binteger_ob;
+              2:
+                k := sinteger_ob;
+              otherwise
+                k := linteger_ob;
+            end;
           end
           else if n^.kind in [usinteger_ob..ubinteger_ob] then begin
             sg := false;
-            if maxw <> 1 then
-              if maxw <> 2 then
-                k := ulinteger_ob
-              else
-                k := usinteger_ob
-            else
-              k := ubinteger_ob;
+            case maxw of
+              1:
+                k := ubinteger_ob;
+              2:
+                k := usinteger_ob;
+              otherwise
+                k := ulinteger_ob;
+            end;
           end
           else begin
-            if maxw = 1 then
-              sg := (n^.int_value < 0) or (n^.int_value > 255)
-            else if maxw = 2 then
-              sg := (n^.int_value < 0) or (n^.int_value > 65535)
-            else
-              sg := true;
+            case maxw of
+              1:
+                sg := (n^.int_value < 0) or (n^.int_value > 255);
+              2:
+                sg := (n^.int_value < 0) or (n^.int_value > 65535);
+              otherwise
+                sg := true;
+            end;
             k := integer_ob;
           end;
           t := smcontk(k, dfetch(n^.int_value, maxw, sg));

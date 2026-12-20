@@ -1011,7 +1011,7 @@ begin
     for k := 1 to i^.h.nopnds do
       with i^.opnds[k]: op do begin
         case op.h.kind of
-          operand$ip_reg, operand$fp_reg, operand$fp_reg_pair:
+          operand$fp_reg_pair, operand$fp_reg, operand$ip_reg:
             if ra_$process_operand_on_this_pass(addr(op), [ra_class]) then begin
               if (k < attr^.nresults) and then op.h.intend_to_modify and then
                  (ra_attr_view_ptr_t(attr)^.opnds[k].kind2 = 0) then begin

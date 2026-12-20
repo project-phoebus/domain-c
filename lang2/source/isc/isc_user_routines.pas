@@ -912,9 +912,9 @@ begin
   end
   else
     case il^.kind of
-      blogical_ob, slogical_ob, llogical_ob, sinteger_ob, integer_ob,
-          linteger_ob, usinteger_ob, uinteger_ob, ulinteger_ob, ubinteger_ob,
-          char_ob, binteger_ob: a := 2;
+      slogical_ob, usinteger_ob, sinteger_ob, llogical_ob, ulinteger_ob,
+          linteger_ob, uinteger_ob, integer_ob, char_ob, blogical_ob,
+          ubinteger_ob, binteger_ob: a := 2;
       set_con_ob, namelist_constant_ob, char_string_ob:
         if il_$node_ptr_t(il)^.set_len <= 1 then
           a := 0
@@ -1362,9 +1362,9 @@ begin
     il_node_has_integer_value := false
   else
     case node^.kind of
-      blogical_ob, slogical_ob, llogical_ob, sinteger_ob, integer_ob,
-          linteger_ob, usinteger_ob, uinteger_ob, ulinteger_ob, ubinteger_ob,
-          binteger_ob:
+      integer_ob, uinteger_ob, ulinteger_ob, linteger_ob, usinteger_ob,
+          sinteger_ob, ubinteger_ob, binteger_ob, llogical_ob, slogical_ob,
+          blogical_ob:
         il_node_has_integer_value := true;
       char_ob: il_node_has_integer_value := true;
       otherwise il_node_has_integer_value := false;
@@ -1379,9 +1379,9 @@ end;
 function il_node_to_integer_value;
 begin
   case node^.kind of
-    blogical_ob, slogical_ob, llogical_ob, sinteger_ob, integer_ob,
-        linteger_ob, usinteger_ob, uinteger_ob, ulinteger_ob, ubinteger_ob,
-        binteger_ob:
+    integer_ob, uinteger_ob, ulinteger_ob, linteger_ob, usinteger_ob,
+        sinteger_ob, ubinteger_ob, binteger_ob, llogical_ob, slogical_ob,
+        blogical_ob:
       il_node_to_integer_value := il_$node_ptr_t(node)^.int_value;
     char_ob: il_node_to_integer_value := il_$node_ptr_t(node)^.int_value;
     otherwise il_node_to_integer_value := 0;
@@ -1826,9 +1826,9 @@ end;
 function il_node_is_literal_sequence_of_zeroes;
 begin
   case node^.kind of
-    blogical_ob, slogical_ob, llogical_ob, sinteger_ob, integer_ob,
-        linteger_ob, usinteger_ob, uinteger_ob, ulinteger_ob, ubinteger_ob,
-        char_ob, binteger_ob:
+    char_ob, integer_ob, uinteger_ob, ulinteger_ob, linteger_ob, usinteger_ob,
+        sinteger_ob, ubinteger_ob, binteger_ob, llogical_ob, slogical_ob,
+        blogical_ob:
       il_node_is_literal_sequence_of_zeroes :=
           is_sequence_of_zeroes(il_$node_ptr_t(node)^.int_value);
     real_ob, dpreal_ob:

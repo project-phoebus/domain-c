@@ -1795,16 +1795,18 @@ begin
           i^.opc := opc;
         end
         else if instruction_attributes[opc].class = class$trap_cond then begin
-          if (i^.opnds[1].h.kind = operand$fp_reg) or else (i^.opnds[1].h.kind = operand$ip_reg) then begin
-            j := 3;
-            opc := opc - 20;
-          end
-          else if i^.opnds[1].h.kind = operand$fp_reg_pair then begin
-            j := 5;
-            opc := opc - 40;
-          end
-          else
-            bug_check('ASM_$PROCESS_ROUTINE -- unexpected 1st operand kind in a TRAP instruction%$');
+          case i^.opnds[1].h.kind of
+            operand$fp_reg, operand$ip_reg: begin
+              j := 3;
+              opc := opc - 20;
+            end;
+            operand$fp_reg_pair: begin
+              j := 5;
+              opc := opc - 40;
+            end;
+            otherwise
+              bug_check('ASM_$PROCESS_ROUTINE -- unexpected 1st operand kind in a TRAP instruction%$');
+          end;
           i^.opc := opc;
           cell_head_ptr_t(i)^.b3_7 := true;
           i^.opnds[1] := i^.opnds[j];

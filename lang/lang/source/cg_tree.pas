@@ -1125,6 +1125,8 @@ end;
 
 procedure generate(
     n: cg_tree_ptr_t); options(val_param); internal;
+label
+  10;
 var
   t2: il_$node_ptr_t;
   t1: il_$node_ptr_t;
@@ -1142,8 +1144,6 @@ var
   eb: integer;
   ec: integer;
   m: integer;
-  inl: boolean;
-  inreg: boolean;
   temps: boolean;
   rlen: integer;
 
@@ -1192,31 +1192,32 @@ var
     if bits < 32 then begin
       e := n^.opnd[1];
       if e^.kind = integer_ob then begin
-        v := e^.xl[2];
-        if (v = 31) or else (v = 15) or else (v = 7) then begin
-          sz := rshft(e^.xl[2] + 1, 3);
-          opr := cg_zero_ads;
-          inst := 18;
-          cc := cond_mi;
-        end
-        else if v = 0 then begin
-          anyconst(0, 1, opr);
-          if opr.f1 <> 1 then begin
-            r := peek(n^.opnd[2], il_$node_ptr_t(n)^.xw[11]);
-            if r = 31 then begin
-              if bits > 8 then begin
+        case e^.xl[2] of
+          31, 15, 7: begin
+            sz := rshft(e^.xl[2] + 1, 3);
+            opr := cg_zero_ads;
+            inst := 18;
+            cc := cond_mi;
+          end;
+          0: begin
+            anyconst(0, 1, opr);
+            if opr.f1 <> 1 then begin
+              r := peek(n^.opnd[2], il_$node_ptr_t(n)^.xw[11]);
+              if r = 31 then begin
+                if bits > 8 then begin
+                  inst := 13;
+                  cc := cond_cs;
+                end;
+              end
+              else if weight(r) = 16000 then begin
                 inst := 13;
                 cc := cond_cs;
               end;
-            end
-            else if weight(r) = 16000 then begin
-              inst := 13;
-              cc := cond_cs;
             end;
           end;
-        end
-        else
-          anyconst(e^.xl[2], 1, opr);
+          otherwise
+            anyconst(e^.xl[2], 1, opr);
+        end;
       end
       else begin
         load_operand(e, n^.desc.w6, opr);
@@ -3690,24 +3691,103 @@ begin
       (tree_fn_rtn: 137 and 132 as both operations, the others with
       104; the operands' floating registers spilled first for class 7). }
     f_math_top: begin
-      inl := ((4 in cargs_$options.cpu) and
-          (n^.desc.w6 in [math_abs..math_atan, math_sqrt, math_trunc, math_max,
-                          math_min])) or
-          ((2 in cargs_$options.cpu) and then
-          (n^.desc.w6 in [math_abs..math_log, math_exp, math_atan, math_sqrt, math_trunc,
-                          math_max, math_min]));
-      if not inl then
-        inl := (8 in cargs_$options.cpu) and (n^.desc.w6 in [math_abs,
-                                                             math_sqrt,
-                                                             math_max,
-                                                             math_min]);
-      if inl then
-        if not ((n^.desc.w6 = math_abs) or else (n^.desc.w6 = math_sqrt) or else
-            (n^.desc.w6 = math_max)) then
-          inl := not (10 in cargs_$options.cpu) or else (n^.desc.w6 = math_min);
-      if inl then
-        inl := (n^.desc.rlen = rlen_r8) or (n^.desc.rlen = rlen_r4);
-      if not inl then begin
+      if (((4 in cargs_$options.cpu) and
+           (n^.desc.w6 in [math_abs..math_atan, math_sqrt, math_trunc, math_max,
+                           math_min])) or
+          ((2 in cargs_$options.cpu) and
+           (n^.desc.w6 in [math_abs..math_log, math_exp, math_atan, math_sqrt, math_trunc,
+                           math_max, math_min])) or else
+          ((8 in cargs_$options.cpu) and then
+           (n^.desc.w6 in [math_abs, math_sqrt, math_max, math_min]))) and then
+         ((n^.desc.w6 = math_abs) or else (n^.desc.w6 = math_sqrt) or else
+          (n^.desc.w6 = math_max) or else not (10 in cargs_$options.cpu) or else
+          (n^.desc.w6 = math_min)) and then
+         ((n^.desc.rlen = rlen_r8) or else (n^.desc.rlen = rlen_r4)) then begin
+        if cg_fp_count <> 0 then
+          purge_fp;
+        case n^.desc.w6 of
+          math_abs, math_sin, math_cos, math_tan, math_log, math_log10, math_exp,
+          math_atan, math_sqrt, math_trunc:
+            if (9 in cargs_$options.cpu) and tree_math[n^.desc.w6].ok then
+              cg_tree_$call_fast_math_lib(il_$node_ptr_t(n))
+            else begin
+              if (14 in il_$node_ptr_t(n)^.xs[1]) and then
+                  (peek(n^.opnd[1], n^.desc.rlen) in [16..23]) then begin
+                r := chk_assign(il_$node_ptr_t(n), n^.desc.rlen);
+                if (r = 31) or else cg_addr_cache[r].live then begin
+                  load_fp_result(il_$node_ptr_t(n), -1, ops);
+                  opr := ops;
+                  goto 10;
+                end;
+              end;
+              address(n^.opnd[1], n^.desc.rlen, ops);
+              release(ops);
+              get_register(il_$node_ptr_t(n), n^.desc.rlen, opr);
+10:
+              if (n^.desc.w6 = math_sqrt) and then (4 in cargs_$options.cpu) and then
+                  (ops.f1 = 13) and then (ops.f2 <> opr.f2) and then
+                  not (5 in cargs_$options.cpu) then begin
+                emit(0, n^.desc.rlen, opr, ops, 0);
+                ops := opr;
+              end;
+              if (n^.desc.w6 = math_log) and then (4 in cargs_$options.cpu) and then
+                  not (5 in cargs_$options.cpu) then begin
+                emit(0, n^.desc.rlen, opr, ops, 0);
+                address(rlcontk(0.5), 6, opu);
+                emit(47, n^.desc.rlen, opr, opu, 6);
+                release(opu);
+                address(templabel, 0, opu);
+                emit(42, 5, opu, cg_null_ads, cond_ge);
+                emit(tree_fn_inst[n^.desc.w6], n^.desc.rlen, opr, opr,
+                    n^.desc.rlen);
+                address(templabel, 0, opt);
+                emit(21, 5, opt, cg_null_ads, 0);
+                emit(32, 5, opu, cg_null_ads, 0);
+                address(rlcontk(1.0), 6, opu);
+                emit(44, n^.desc.rlen, opr, opu, 6);
+                release(opu);
+                emit(56, n^.desc.rlen, opr, opr, n^.desc.rlen);
+                emit(32, 5, opt, cg_null_ads, 0);
+              end
+              else if 8 in cargs_$options.cpu then
+                emit_fmath_top(tree_fn_inst[n^.desc.w6], n^.desc.rlen, opr,
+                    ops)
+              else
+                emit(tree_fn_inst[n^.desc.w6], n^.desc.rlen, opr, ops,
+                    n^.desc.rlen);
+              unlock(opr);
+            end;
+          math_max, math_min: begin
+            if n^.desc.w6 = math_max then
+              inst := cond_ge
+            else
+              inst := cond_le;
+            n^.desc.w6 := 0;
+            load_fp_result(il_$node_ptr_t(n), 2, opr);
+            n^.desc.w6 := w6;
+            address(n^.opnd[2], n^.desc.rlen, ops);
+            if 8 in cargs_$options.cpu then
+              emit_compare(n^.desc.rlen, opr, ops, inst)
+            else
+              emit(47, n^.desc.rlen, opr, ops, 0);
+            address(templabel, 0, opt);
+            if 8 in cargs_$options.cpu then begin
+              emit(20, 5, opt, cg_null_ads, cond_cc);
+              emit_assign(n^.desc.rlen, opr, ops);
+            end
+            else begin
+              emit(42, 5, opt, cg_null_ads, inst);
+              emit(0, n^.desc.rlen, opr, ops, 0);
+            end;
+            emit(32, 5, opt, cg_null_ads, 0);
+            unlock(opt);
+            release(ops);
+            unlock(opr);
+          end;
+          otherwise ;
+        end;
+      end
+      else begin
         if (9 in cargs_$options.cpu) and tree_math[n^.desc.w6].ok then
           cg_tree_$call_fast_math_lib(il_$node_ptr_t(n))
         else if n^.desc.w6 = math_aimag then begin
@@ -3827,93 +3907,6 @@ begin
             if n^.desc.w6 = math_nint then
               purge_fp;
           end;
-        end;
-      end
-      else begin
-        if cg_fp_count <> 0 then
-          purge_fp;
-        case n^.desc.w6 of
-          math_abs, math_sin, math_cos, math_tan, math_log, math_log10, math_exp,
-          math_atan, math_sqrt, math_trunc:
-            if (9 in cargs_$options.cpu) and tree_math[n^.desc.w6].ok then
-              cg_tree_$call_fast_math_lib(il_$node_ptr_t(n))
-            else begin
-              inreg := false;
-              if (14 in il_$node_ptr_t(n)^.xs[1]) and then
-                  (peek(n^.opnd[1], n^.desc.rlen) in [16..23]) then begin
-                r := chk_assign(il_$node_ptr_t(n), n^.desc.rlen);
-                inreg := (r = 31) or else cg_addr_cache[r].live;
-              end;
-              if inreg then begin
-                load_fp_result(il_$node_ptr_t(n), -1, ops);
-                opr := ops;
-              end
-              else begin
-                address(n^.opnd[1], n^.desc.rlen, ops);
-                release(ops);
-                get_register(il_$node_ptr_t(n), n^.desc.rlen, opr);
-              end;
-              if (n^.desc.w6 = math_sqrt) and then (4 in cargs_$options.cpu) and then
-                  (ops.f1 = 13) and then (ops.f2 <> opr.f2) and then
-                  not (5 in cargs_$options.cpu) then begin
-                emit(0, n^.desc.rlen, opr, ops, 0);
-                ops := opr;
-              end;
-              if (n^.desc.w6 = math_log) and then (4 in cargs_$options.cpu) and then
-                  not (5 in cargs_$options.cpu) then begin
-                emit(0, n^.desc.rlen, opr, ops, 0);
-                address(rlcontk(0.5), 6, opu);
-                emit(47, n^.desc.rlen, opr, opu, 6);
-                release(opu);
-                address(templabel, 0, opu);
-                emit(42, 5, opu, cg_null_ads, cond_ge);
-                emit(tree_fn_inst[n^.desc.w6], n^.desc.rlen, opr, opr,
-                    n^.desc.rlen);
-                address(templabel, 0, opt);
-                emit(21, 5, opt, cg_null_ads, 0);
-                emit(32, 5, opu, cg_null_ads, 0);
-                address(rlcontk(1.0), 6, opu);
-                emit(44, n^.desc.rlen, opr, opu, 6);
-                release(opu);
-                emit(56, n^.desc.rlen, opr, opr, n^.desc.rlen);
-                emit(32, 5, opt, cg_null_ads, 0);
-              end
-              else if 8 in cargs_$options.cpu then
-                emit_fmath_top(tree_fn_inst[n^.desc.w6], n^.desc.rlen, opr,
-                    ops)
-              else
-                emit(tree_fn_inst[n^.desc.w6], n^.desc.rlen, opr, ops,
-                    n^.desc.rlen);
-              unlock(opr);
-            end;
-          math_max, math_min: begin
-            if n^.desc.w6 = math_max then
-              inst := cond_ge
-            else
-              inst := cond_le;
-            n^.desc.w6 := 0;
-            load_fp_result(il_$node_ptr_t(n), 2, opr);
-            n^.desc.w6 := w6;
-            address(n^.opnd[2], n^.desc.rlen, ops);
-            if 8 in cargs_$options.cpu then
-              emit_compare(n^.desc.rlen, opr, ops, inst)
-            else
-              emit(47, n^.desc.rlen, opr, ops, 0);
-            address(templabel, 0, opt);
-            if 8 in cargs_$options.cpu then begin
-              emit(20, 5, opt, cg_null_ads, cond_cc);
-              emit_assign(n^.desc.rlen, opr, ops);
-            end
-            else begin
-              emit(42, 5, opt, cg_null_ads, inst);
-              emit(0, n^.desc.rlen, opr, ops, 0);
-            end;
-            emit(32, 5, opt, cg_null_ads, 0);
-            unlock(opt);
-            release(ops);
-            unlock(opr);
-          end;
-          otherwise ;
         end;
       end;
     end;

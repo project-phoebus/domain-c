@@ -826,21 +826,24 @@ begin
   case off of
     0: v := w0;
     4: v := w1;
-    12: v := w3;
     8: v := w2;
+    12: v := w3;
     otherwise begin
       dd_literal_pool_reference := ko_bottom;
       return;
       end;
   end;
-  if i^.opc = ord(opc$loadbu) then
-    v := v & 255
-  else if i^.opc = 217 then
-    v := arshft(lshft(v, 24), 24)
-  else if i^.opc = ord(opc$loadwu) then
-    v := v & 65535
-  else if i^.opc = 218 then
-    v := arshft(lshft(v, 16), 16);
+  case i^.opc of
+    ord(opc$loadbu):
+      v := v & 255;
+    217:
+      v := arshft(lshft(v, 24), 24);
+    ord(opc$loadwu):
+      v := v & 65535;
+    218:
+      v := arshft(lshft(v, 16), 16);
+    otherwise ;
+  end;
   dd_literal_pool_reference := dd_for_constant(v);
 end;
 
@@ -1017,13 +1020,13 @@ begin
         done := [3];
         res := 3;
       end;
-    ord(opc$bnl2v), ord(opc$bl2v), ord(opc$bnl2), ord(opc$bl2),
-    ord(opc$bnz3), ord(opc$bz3), ord(opc$bgt), ord(opc$ble),
-    ord(opc$bge), ord(opc$blt), ord(opc$bhi), ord(opc$bls),
-    ord(opc$blo), ord(opc$bhs), ord(opc$bnn), ord(opc$bn),
-    ord(opc$bne), ord(opc$beq), ord(opc$bnv), ord(opc$bv),
-    ord(opc$fbeq), ord(opc$fbne), ord(opc$fbgt), ord(opc$fble),
-    ord(opc$fbge), ord(opc$fblt): begin
+    ord(opc$fblt), ord(opc$fbge), ord(opc$fble), ord(opc$fbgt),
+    ord(opc$fbne), ord(opc$fbeq), ord(opc$bz3), ord(opc$bnz3),
+    ord(opc$bl2), ord(opc$bnl2), ord(opc$bl2v), ord(opc$bnl2v),
+    ord(opc$bv), ord(opc$bnv), ord(opc$beq), ord(opc$bne),
+    ord(opc$bn), ord(opc$bnn), ord(opc$bhs), ord(opc$blo),
+    ord(opc$bls), ord(opc$bhi), ord(opc$blt), ord(opc$bge),
+    ord(opc$ble), ord(opc$bgt): begin
       if i^.opnds[1].h.kind <> operand$flow_graph_edge then
         bug_check('KONST_\EVALUATE_INSTRUCTION -- target of cond-branch is not expressed as an FGE%$');
       with i^.opnds[i^.h.nopnds]: op do begin

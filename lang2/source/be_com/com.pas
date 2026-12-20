@@ -4073,7 +4073,7 @@ procedure process_instruction(
     i: instr_ptr_t;
     tab: com_tab_ptr_t); options(val_param); internal;
 label
-  20, 30, 40;
+  10, 20, 30, 40;
 var
   hash: 0..63;
   phys, same, ok, exposed, trap, r: boolean;
@@ -4148,12 +4148,15 @@ begin
     if i^.h.nopnds = 4 then
       if i^.opnds[2].h.kind = operand$ip_reg then
         if i^.opnds[1].h.read then
-          if i^.opnds[1].h.kind = operand$immediate then
-            if (i^.opc = ord(opc$add)) or else (i^.opc = ord(opc$sub)) then begin
-              if i^.opc = ord(opc$add) then
-                offset := i^.opnds[1].value
-              else
-                offset := -i^.opnds[1].value;
+          if i^.opnds[1].h.kind = operand$immediate then begin
+              case i^.opc of
+                ord(opc$add):
+                  offset := i^.opnds[1].value;
+                ord(opc$sub):
+                  offset := -i^.opnds[1].value;
+                otherwise
+                  goto 10;
+              end;
               utils_$get_canonical_birthpoint(i^.opnds[2].lts, 7, bp2);
               if bp2.lts <> nil then
                 if bp2.offset <> 0 then
@@ -4164,6 +4167,7 @@ begin
                                 lnum);
                   end;
             end;
+10:
   if phys then
     if (i^.opc <> ord(opc$call)) or else i^.h.b3_3 then
       return;

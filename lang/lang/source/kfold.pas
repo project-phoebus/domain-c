@@ -500,12 +500,15 @@ begin { kfold_$general }
     if not (y^.kind in [blogical_ob..char_ob, char16_ob, binteger_ob]) then
       goto 90;
     o := x^.xp[5];
-    if o^.kind = char_string_ob then
-      n := strtk(o^.xc[18], y^.xw[5])
-    else if (o^.kind = char_ob) or else (o^.kind = integer_ob) then
-      n := strtk(o^.xc[11], y^.xw[5])
-    else if o^.kind = binteger_ob then
-      n := strtk(o^.xc[8], y^.xw[5]);
+    case o^.kind of
+      char_string_ob:
+        n := strtk(o^.xc[18], y^.xw[5]);
+      char_ob, integer_ob:
+        n := strtk(o^.xc[11], y^.xw[5]);
+      binteger_ob:
+        n := strtk(o^.xc[8], y^.xw[5]);
+      otherwise ;
+    end;
     goto 90;
   end;
   if (x^.kind <> tree_node) and then (x^.kind <> cmp_tree_node) then
@@ -1261,12 +1264,15 @@ begin { kfold_$general }
   { An address of a dereference or of an indexed node. }
   if t^.op = addr_top then begin
     x := t^.opnd[1];
-    if x^.kind = ptr_node then begin
-      res := x^.xp[6];
-      goto 80;
+    case x^.kind of
+      ptr_node: begin
+        res := x^.xp[6];
+        goto 80;
+      end;
+      dindex_node, disp_node: ;
+      otherwise
+        goto 90;
     end;
-    if (x^.kind <> dindex_node) and then (x^.kind <> disp_node) then
-      goto 90;
     if not addr_ok then
       goto 90;
     v2 := 0;

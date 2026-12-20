@@ -509,13 +509,15 @@ begin
   end;
   r := il_10c;
   while r <> nil do begin
-    if (r^.kind = function_blk) or else (r^.kind = procedure_blk) then begin
-      if r^.blk_atts.bat = extern_bat then
-        count_global_sym(r);
-    end
-    else if r^.kind = var_name then
-      if (r^.vr_vat = extern_vat) and then not (var_$bss in r^.vr_attr) then
-        count_global_sym(r);
+    case r^.kind of
+      function_blk, procedure_blk:
+        if r^.blk_atts.bat = extern_bat then
+          count_global_sym(r);
+      var_name:
+        if (r^.vr_vat = extern_vat) and then not (var_$bss in r^.vr_attr) then
+          count_global_sym(r);
+      otherwise ;
+    end;
     r := r^.xp[1];
   end;
   uobj_nsyms_coff := next_sym;
@@ -1217,13 +1219,15 @@ begin
       for i := 1 to refs^.count do
         with refs^.e[i]: e do begin
           v := e.node;
-          if (v^.kind = function_blk) or else (v^.kind = procedure_blk) then begin
-            if v^.blk_atts.bat = extern_bat then
-              put_global_sym(v, false);
-          end
-          else if v^.kind = var_name then
-            if (v^.vr_vat = extern_vat) and then not (var_$bss in v^.vr_attr) then
-              put_global_sym(v, false);
+          case v^.kind of
+            function_blk, procedure_blk:
+              if v^.blk_atts.bat = extern_bat then
+                put_global_sym(v, false);
+            var_name:
+              if (v^.vr_vat = extern_vat) and then not (var_$bss in v^.vr_attr) then
+                put_global_sym(v, false);
+            otherwise ;
+          end;
         end;
       refs := refs^.next;
     end;

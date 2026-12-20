@@ -2453,15 +2453,11 @@ begin
   if cls in oli_markers then
     goto 10;
   case i^.opc of
-    181, 184: begin                     { muls, muld }
+    181: begin                          { muls }
       if not i^.h.fp_ccs then
         if oli_fp_budget > 0 then
-          if ((i^.opc = 181) and then (oli_2e20 > 0)) or else
-              ((i^.opc = 184) and then (oli_2e1c > 0)) then begin
-            if i^.opc = 181 then
-              lim := s - (oli_ii * oli_2e20) div oli_n5s
-            else
-              lim := s - (oli_ii * oli_2e1c) div oli_n5d;
+          if oli_2e20 > 0 then begin
+            lim := s - (oli_ii * oli_2e20) div oli_n5s;
             if lim <= 0 then
               lim := lim + oli_ii;
             repeat
@@ -2487,10 +2483,7 @@ begin
         if oli_sched[s, 1] = nil then
           if oli_sched[s, 2] = nil then begin
             if not i^.h.fp_ccs then
-              if i^.opc = 181 then
-                oli_2e18 := oli_2e18 + 1
-              else
-                oli_2e14 := oli_2e14 + 1;
+              oli_2e18 := oli_2e18 + 1;
             goto 10;
           end;
         s := s - 1;
@@ -2501,25 +2494,60 @@ begin
       until s = slot;
       goto 90;
     end;
-    154, 155, 171, 172: begin           { adds, subs, addd, subd }
+    184: begin                          { muld }
+      if not i^.h.fp_ccs then
+        if oli_fp_budget > 0 then
+          if oli_2e1c > 0 then begin
+            lim := s - (oli_ii * oli_2e1c) div oli_n5d;
+            if lim <= 0 then
+              lim := lim + oli_ii;
+            repeat
+              if oli_sched[s, 1] = nil then begin
+                j := oli_sched[s, 2];
+                if j <> nil then
+                  if oli_5op[j^.num] then
+                    if instruction_attributes[j^.opc].class = class$fp_single
+                        then
+                      if is_5op_candidate(j) then
+                        goto 10;
+              end;
+              s := s - 1;
+              if s <= 0 then begin
+                s := s + oli_ii;
+                it := it + 1;
+              end;
+            until s = lim;
+            s := slot;
+            it := iter;
+          end;
+      repeat
+        if oli_sched[s, 1] = nil then
+          if oli_sched[s, 2] = nil then begin
+            if not i^.h.fp_ccs then
+              oli_2e14 := oli_2e14 + 1;
+            goto 10;
+          end;
+        s := s - 1;
+        if s <= 0 then begin
+          s := s + oli_ii;
+          it := it + 1;
+        end;
+      until s = slot;
+      goto 90;
+    end;
+    154: begin                          { adds }
       if oli_5op[i^.num] then
         if oli_fp_budget > 0 then
-          if (((i^.opc = 154) or else (i^.opc = 155)) and then (oli_2e18 > 0)) or else
-              (((i^.opc = 171) or else (i^.opc = 172)) and then (oli_2e14 > 0)) then
+          if oli_2e18 > 0 then
             if is_5op_candidate(i) then begin
-              if (i^.opc = 154) or else (i^.opc = 155) then
-                lim := slot - (oli_ii * oli_2e18) div oli_nmuls
-              else
-                lim := slot - (oli_ii * oli_2e14) div oli_nmuld;
+              lim := slot - (oli_ii * oli_2e18) div oli_nmuls;
               if lim <= 0 then
                 lim := lim + oli_ii;
               repeat
                 if oli_sched[s, 2] = nil then begin
                   j := oli_sched[s, 1];
                   if j <> nil then
-                    if ((j^.opc = 181) and then ((i^.opc = 154) or else (i^.opc = 155)))
-                        or else ((j^.opc = 184) and then ((i^.opc = 171) or else
-                        (i^.opc = 172))) then
+                    if j^.opc = 181 then
                       if not j^.h.fp_ccs then
                         goto 10;
                 end;
@@ -2537,10 +2565,130 @@ begin
           if oli_sched[s, 2] = nil then begin
             if oli_5op[i^.num] then
               if is_5op_candidate(i) then
-                if (i^.opc = 154) or else (i^.opc = 155) then
-                  oli_2e20 := oli_2e20 + 1
-                else
-                  oli_2e1c := oli_2e1c + 1;
+                oli_2e20 := oli_2e20 + 1;
+            goto 10;
+          end;
+        s := s - 1;
+        if s <= 0 then begin
+          s := s + oli_ii;
+          it := it + 1;
+        end;
+      until s = slot;
+      goto 90;
+    end;
+    171: begin                          { addd }
+      if oli_5op[i^.num] then
+        if oli_fp_budget > 0 then
+          if oli_2e14 > 0 then
+            if is_5op_candidate(i) then begin
+              lim := slot - (oli_ii * oli_2e14) div oli_nmuld;
+              if lim <= 0 then
+                lim := lim + oli_ii;
+              repeat
+                if oli_sched[s, 2] = nil then begin
+                  j := oli_sched[s, 1];
+                  if j <> nil then
+                    if j^.opc = 184 then
+                      if not j^.h.fp_ccs then
+                        goto 10;
+                end;
+                s := s - 1;
+                if s <= 0 then begin
+                  s := s + oli_ii;
+                  it := it + 1;
+                end;
+              until s = lim;
+              s := slot;
+              it := iter;
+            end;
+      repeat
+        if oli_sched[s, 1] = nil then
+          if oli_sched[s, 2] = nil then begin
+            if oli_5op[i^.num] then
+              if is_5op_candidate(i) then
+                oli_2e1c := oli_2e1c + 1;
+            goto 10;
+          end;
+        s := s - 1;
+        if s <= 0 then begin
+          s := s + oli_ii;
+          it := it + 1;
+        end;
+      until s = slot;
+      goto 90;
+    end;
+    155: begin                          { subs }
+      if oli_5op[i^.num] then
+        if oli_fp_budget > 0 then
+          if oli_2e18 > 0 then
+            if is_5op_candidate(i) then begin
+              lim := slot - (oli_ii * oli_2e18) div oli_nmuls;
+              if lim <= 0 then
+                lim := lim + oli_ii;
+              repeat
+                if oli_sched[s, 2] = nil then begin
+                  j := oli_sched[s, 1];
+                  if j <> nil then
+                    if j^.opc = 181 then
+                      if not j^.h.fp_ccs then
+                        goto 10;
+                end;
+                s := s - 1;
+                if s <= 0 then begin
+                  s := s + oli_ii;
+                  it := it + 1;
+                end;
+              until s = lim;
+              s := slot;
+              it := iter;
+            end;
+      repeat
+        if oli_sched[s, 1] = nil then
+          if oli_sched[s, 2] = nil then begin
+            if oli_5op[i^.num] then
+              if is_5op_candidate(i) then
+                oli_2e20 := oli_2e20 + 1;
+            goto 10;
+          end;
+        s := s - 1;
+        if s <= 0 then begin
+          s := s + oli_ii;
+          it := it + 1;
+        end;
+      until s = slot;
+      goto 90;
+    end;
+    172: begin                          { subd }
+      if oli_5op[i^.num] then
+        if oli_fp_budget > 0 then
+          if oli_2e14 > 0 then
+            if is_5op_candidate(i) then begin
+              lim := slot - (oli_ii * oli_2e14) div oli_nmuld;
+              if lim <= 0 then
+                lim := lim + oli_ii;
+              repeat
+                if oli_sched[s, 2] = nil then begin
+                  j := oli_sched[s, 1];
+                  if j <> nil then
+                    if j^.opc = 184 then
+                      if not j^.h.fp_ccs then
+                        goto 10;
+                end;
+                s := s - 1;
+                if s <= 0 then begin
+                  s := s + oli_ii;
+                  it := it + 1;
+                end;
+              until s = lim;
+              s := slot;
+              it := iter;
+            end;
+      repeat
+        if oli_sched[s, 1] = nil then
+          if oli_sched[s, 2] = nil then begin
+            if oli_5op[i^.num] then
+              if is_5op_candidate(i) then
+                oli_2e1c := oli_2e1c + 1;
             goto 10;
           end;
         s := s - 1;
@@ -4114,7 +4262,55 @@ begin
     r := m^.mv;
     goto 99;
   end;
-  if (m^.save.h.kind = operand$immediate) and then (a^.final.kind = 3) then begin
+  if (m^.save.h.kind <> operand$immediate) or else (a^.final.kind <> 3) then begin
+    if m^.def then
+      if o^.h.kind = operand$ip_reg then
+        opc := 79                         { add }
+      else
+        opc := 137                        { addi }
+    else if o^.h.kind = operand$ip_reg then
+      opc := 81                           { sub }
+    else
+      opc := 138;                         { subi }
+    if m^.save.h.kind = operand$immediate then
+      pos := 2
+    else
+      pos := 1;
+    operand_gets_materialized_value(addr(tmp), addr(a^.final), ord(o^.h.kind),
+        opc, pos, oli_prolog_bb);
+    i := add_instr_end_of_prolog_inits(opc);
+    i^.num := 0;
+    for n := 1 to i^.h.nopnds do
+      i^.opnds[n].h.num := n;
+    if m^.save.h.kind = operand$immediate then begin
+      i^.opnds[1].h.rrp := [rrp$read];
+      i^.opnds[1].h.kind := operand$immediate;
+      i^.opnds[1].value := m^.save.value;
+      i^.opnds[1].link := nil;
+      i^.opnds[1].h.bytes := 4;
+      i^.opnds[1].h.count := 0;
+      i^.opnds[2] := tmp;
+      i^.opnds[2].h.num := 2;
+    end
+    else begin
+      i^.opnds[1] := tmp;
+      i^.opnds[1].h.num := 1;
+      i^.opnds[2].h.rrp := [rrp$read];
+      i^.opnds[2].ptr := m^.save.lts^.lr;
+      i^.opnds[2].h.kind := o^.h.kind;
+    end;
+    lr := lir_$new_live_range_for_kind(ord(o^.h.kind));
+    i^.opnds[3].ptr := lr;
+    bv_$make_live_range_complex(oli_rtn, lr);
+    i^.opnds[3].h.rrp := [rrp$write];
+    i^.opnds[3].h.kind := o^.h.kind;
+    m^.mv.ptr := lr;
+    r.ptr := lr;
+    m^.mv.kind := 1;
+    m^.done := true;
+    r.kind := 1;
+  end
+  else begin
     m^.done := true;
     kind := 3;
     if m^.def then
@@ -4188,54 +4384,7 @@ begin
       m^.mv.value := v;
       r.value := v;
     end;
-    goto 99;
   end;
-  if m^.def then
-    if o^.h.kind = operand$ip_reg then
-      opc := 79                         { add }
-    else
-      opc := 137                        { addi }
-  else if o^.h.kind = operand$ip_reg then
-    opc := 81                           { sub }
-  else
-    opc := 138;                         { subi }
-  if m^.save.h.kind = operand$immediate then
-    pos := 2
-  else
-    pos := 1;
-  operand_gets_materialized_value(addr(tmp), addr(a^.final), ord(o^.h.kind),
-      opc, pos, oli_prolog_bb);
-  i := add_instr_end_of_prolog_inits(opc);
-  i^.num := 0;
-  for n := 1 to i^.h.nopnds do
-    i^.opnds[n].h.num := n;
-  if m^.save.h.kind = operand$immediate then begin
-    i^.opnds[1].h.rrp := [rrp$read];
-    i^.opnds[1].h.kind := operand$immediate;
-    i^.opnds[1].value := m^.save.value;
-    i^.opnds[1].link := nil;
-    i^.opnds[1].h.bytes := 4;
-    i^.opnds[1].h.count := 0;
-    i^.opnds[2] := tmp;
-    i^.opnds[2].h.num := 2;
-  end
-  else begin
-    i^.opnds[1] := tmp;
-    i^.opnds[1].h.num := 1;
-    i^.opnds[2].h.rrp := [rrp$read];
-    i^.opnds[2].ptr := m^.save.lts^.lr;
-    i^.opnds[2].h.kind := o^.h.kind;
-  end;
-  lr := lir_$new_live_range_for_kind(ord(o^.h.kind));
-  i^.opnds[3].ptr := lr;
-  bv_$make_live_range_complex(oli_rtn, lr);
-  i^.opnds[3].h.rrp := [rrp$write];
-  i^.opnds[3].h.kind := o^.h.kind;
-  m^.mv.ptr := lr;
-  r.ptr := lr;
-  m^.mv.kind := 1;
-  m^.done := true;
-  r.kind := 1;
 99:
   get_induction_variable_adjustment := r;
 end;

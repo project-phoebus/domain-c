@@ -2922,57 +2922,56 @@ var
       if make_header then
         p^.xl[9] := uobj_obj_pos + uobj_addr_bias + data_5c54;
       data_5c4c := p^.xl[9];
-      if with_data then
-        if (p^.xp[3] = nil) and then (p^.xl[7] = 0) then begin
-          if strl_$eq(p^.xp[2]^.idnt_name, p^.xp[2]^.idnt_len, '.bss', 4) then begin
-            p^.xl[9] := 0;
-            goto done;
-          end;
-          start := 0;
-          data_5c98 := data_5c98 + sect_size;
-        end
-        else begin
-          start := uobj_sect_start;
-          if direct then begin
-            data_count := 0;
-            uobj_direct_index := 0;
-            uobj_direct_left := sect_size;
-            uobj_direct_base := uobj_obj_pos;
-            if uobj_direct_left > 163808 then
-              uobj_obj_map := putobj(uobj_direct_base, 163808)
-            else
-              uobj_obj_map := putobj(uobj_direct_base, uobj_direct_left);
-            npieces := npieces + 1;
-          end;
-          init_data(p^.xw[20], 0);
-          ecb_cursor := p^.xp[3];
-          if target_properties.p_7f and then (ecb_cursor <> nil) then begin
-            if ecb_cursor^.kind = addr_con then
-              n := (ecb_cursor^.xl[4] - p^.xl[4]) div 2
-            else
-              n := (ecb_cursor^.xl[27] - p^.xl[4]) div 2;
-            for i := 1 to n do
-              emit_16(0);
-          end;
-          while ecb_cursor <> nil do
-            if ecb_cursor^.kind = addr_con then begin
-              emit_addr_con(ecb_cursor, 0);
-              ecb_cursor := ecb_cursor^.xp[1];
-            end
-            else begin
-              emit_ecb(ecb_cursor, p);
-              ecb_cursor := ecb_cursor^.xp[29];
-            end;
-          data_sym := p^.xw[22];
-          dump_data_init_thread(p^.xp[7]);
-          if direct then begin
-            freeobj(uobj_obj_map);
-            uobj_obj_pos := uobj_obj_pos + sect_size;
-          end;
-          if data_count <> 0 then
-            dump_data;
-          align_data_position;
+      if with_data and then (p^.xp[3] = nil) and then (p^.xl[7] = 0) then begin
+        if strl_$eq(p^.xp[2]^.idnt_name, p^.xp[2]^.idnt_len, '.bss', 4) then begin
+          p^.xl[9] := 0;
+          goto done;
         end;
+        start := 0;
+        data_5c98 := data_5c98 + sect_size;
+      end
+      else if with_data then begin
+        start := uobj_sect_start;
+        if direct then begin
+          data_count := 0;
+          uobj_direct_index := 0;
+          uobj_direct_left := sect_size;
+          uobj_direct_base := uobj_obj_pos;
+          if uobj_direct_left > 163808 then
+            uobj_obj_map := putobj(uobj_direct_base, 163808)
+          else
+            uobj_obj_map := putobj(uobj_direct_base, uobj_direct_left);
+          npieces := npieces + 1;
+        end;
+        init_data(p^.xw[20], 0);
+        ecb_cursor := p^.xp[3];
+        if target_properties.p_7f and then (ecb_cursor <> nil) then begin
+          if ecb_cursor^.kind = addr_con then
+            n := (ecb_cursor^.xl[4] - p^.xl[4]) div 2
+          else
+            n := (ecb_cursor^.xl[27] - p^.xl[4]) div 2;
+          for i := 1 to n do
+            emit_16(0);
+        end;
+        while ecb_cursor <> nil do
+          if ecb_cursor^.kind = addr_con then begin
+            emit_addr_con(ecb_cursor, 0);
+            ecb_cursor := ecb_cursor^.xp[1];
+          end
+          else begin
+            emit_ecb(ecb_cursor, p);
+            ecb_cursor := ecb_cursor^.xp[29];
+          end;
+        data_sym := p^.xw[22];
+        dump_data_init_thread(p^.xp[7]);
+        if direct then begin
+          freeobj(uobj_obj_map);
+          uobj_obj_pos := uobj_obj_pos + sect_size;
+        end;
+        if data_count <> 0 then
+          dump_data;
+        align_data_position;
+      end;
       p^.xl[12] := nrelocs_5c58;
     end
     else begin
@@ -2987,34 +2986,33 @@ var
       if make_header then
         p^.xl[11] := uobj_obj_pos + uobj_addr_bias + data_5c54;
       data_5c4c := p^.xl[11];
-      if with_data then
-        if p^.xp[9] = nil then begin
-          start := 0;
-          data_5c98 := data_5c98 + sect_size;
-        end
-        else begin
-          start := uobj_sect_start;
-          if direct then begin
-            data_count := 0;
-            uobj_direct_index := 0;
-            uobj_direct_left := p^.xl[5];
-            uobj_direct_base := uobj_obj_pos;
-            if uobj_direct_left > 163808 then
-              uobj_obj_map := putobj(uobj_direct_base, 163808)
-            else
-              uobj_obj_map := putobj(uobj_direct_base, uobj_direct_left);
-            npieces := npieces + 1;
-          end;
-          data_sym := p^.xw[16];
-          dump_data_init_thread(p^.xp[9]);
-          if direct then begin
-            freeobj(uobj_obj_map);
-            uobj_obj_pos := uobj_obj_pos + p^.xl[5];
-          end;
-          if data_count <> 0 then
-            dump_data;
-          align_data_position;
+      if with_data and then (p^.xp[9] = nil) then begin
+        start := 0;
+        data_5c98 := data_5c98 + sect_size;
+      end
+      else if with_data then begin
+        start := uobj_sect_start;
+        if direct then begin
+          data_count := 0;
+          uobj_direct_index := 0;
+          uobj_direct_left := p^.xl[5];
+          uobj_direct_base := uobj_obj_pos;
+          if uobj_direct_left > 163808 then
+            uobj_obj_map := putobj(uobj_direct_base, 163808)
+          else
+            uobj_obj_map := putobj(uobj_direct_base, uobj_direct_left);
+          npieces := npieces + 1;
         end;
+        data_sym := p^.xw[16];
+        dump_data_init_thread(p^.xp[9]);
+        if direct then begin
+          freeobj(uobj_obj_map);
+          uobj_obj_pos := uobj_obj_pos + p^.xl[5];
+        end;
+        if data_count <> 0 then
+          dump_data;
+        align_data_position;
+      end;
       p^.xl[12] := nrelocs_5c58;
     end;
     if make_header then begin

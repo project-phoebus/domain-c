@@ -229,20 +229,23 @@ begin
                                                   lib_dsc]);
       if related and then (p^.xl[3] = value) and then
          ((kind = 8) or else (ord(p^.xc[20]) = kind)) then begin
-        if sk = var_name then begin
-          len1 := sym^.xp[1]^.idnt_len;
-          for i := 1 to len1 do
-            buf1[i] := sym^.xp[1]^.idnt_name[i];
-        end
-        else if sk = fortran_symbol then begin
-          len1 := sym^.xu[35];
-          for i := 1 to len1 do
-            buf1[i] := sym^.xc[71 + i];
-        end
-        else if sk = lib_dsc then begin
-          len1 := sym^.xu[4];
-          for i := 0 to len1 - 1 do
-            buf1[i + 1] := sym^.xc[12 + 2 * sym^.xw[5] + i];
+        case sk of
+          var_name: begin
+            len1 := sym^.xp[1]^.idnt_len;
+            for i := 1 to len1 do
+              buf1[i] := sym^.xp[1]^.idnt_name[i];
+          end;
+          fortran_symbol: begin
+            len1 := sym^.xu[35];
+            for i := 1 to len1 do
+              buf1[i] := sym^.xc[71 + i];
+          end;
+          lib_dsc: begin
+            len1 := sym^.xu[4];
+            for i := 0 to len1 - 1 do
+              buf1[i + 1] := sym^.xc[12 + 2 * sym^.xw[5] + i];
+          end;
+          otherwise ;
         end;
         q := p^.xp[2];
         if q^.kind = var_name then begin

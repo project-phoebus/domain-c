@@ -1107,7 +1107,7 @@ begin
       b := true;
     end;
   1:
-    if not (cargs_$options.addr or else b) then
+    if not (cargs_$options.addr or b) then
       return;
     print_char(' ');
   end;

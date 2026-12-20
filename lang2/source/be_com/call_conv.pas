@@ -661,7 +661,6 @@ var
   m1: integer32;
   has_result: boolean;                  { -442 }
   nested: boolean;                      { D3 }
-  pas: boolean;
   proto: boolean;
   typed: boolean;
   dbl: boolean;                         { -438 }
@@ -680,10 +679,9 @@ begin
   if node^.kind = lib_dsc then begin
     opr := node;
     has_result := false;
-    pas := lib_dsc_name_cmp(opr, pas_set_build, 14);
-    pas := lib_dsc_name_cmp(opr, pas_ctov, 9) or pas;
-    pas := lib_dsc_name_cmp(opr, pas_substr, 11) or pas;
-    if pas then begin
+    if lib_dsc_name_cmp(opr, pas_set_build, 14) or
+       lib_dsc_name_cmp(opr, pas_ctov, 9) or
+       lib_dsc_name_cmp(opr, pas_substr, 11) then begin
       has_result := true;
       rlen := rlen_agg;
       rsize := 32;
@@ -1274,13 +1272,9 @@ begin
       props^.args[k].by_value := true;
       props^.args[k].f22.mode := 0;
       props^.args[k].sym := nil;
-      typed := false;
-      if blk <> nil then
-        if blk^.params <> nil then
-          if k - r <= blk^.params^.count then
-            if blk^.params^.types[j]^.kind <> label_ob then
-              typed := true;
-      if typed then begin
+      if (blk <> nil) and then (blk^.params <> nil) and then
+         (k - r <= blk^.params^.count) and then
+         (blk^.params^.types[j]^.kind <> label_ob) then begin
         type_exp(blk^.params^.types[j], addr(te));
         props^.args[k].f16.rlen := get_rlen(te);
         props^.args[k].size := te.size;
@@ -1325,11 +1319,11 @@ begin
     for k := 1 + ord(has_result) to n do begin
       i := extra + k;
       if props^.args[i].f18.loc = 4 then begin
-        typed := false;
-        if pt <> nil then
-          if pt^.count >= props^.args[i].num then
-            if pt^.types[props^.args[i].num]^.kind <> label_ob then
-              typed := true;
+        if (pt <> nil) and then (pt^.count >= props^.args[i].num) and then
+           (pt^.types[props^.args[i].num]^.kind <> label_ob) then
+          typed := true
+        else
+          typed := false;
         if typed and then (props^.args[i].f16.rlen = rlen_r4) then begin
           if nfp <= 19 then begin
             props^.args[i].f18.loc := 1;
@@ -1354,7 +1348,10 @@ begin
             nint := nint + 1;
           next;
         end;
-        dbl := (props^.args[i].f16.rlen = rlen_r8) and then (nfp + 1 <= 19);
+        if (props^.args[i].f16.rlen = rlen_r8) and then (nfp + 1 <= 19) then
+          dbl := true
+        else
+          dbl := false;
         if (nint > 9) and then not dbl then
           next;
         if (props^.args[i].size <= 4) or else not props^.args[i].by_value then begin

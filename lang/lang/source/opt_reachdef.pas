@@ -1579,6 +1579,8 @@ end;
   `ok := false' jumps straight to the next variable). }
 
 procedure reachingdefinitions;
+label
+  10;
 var
   st: g_opt_stmt_ptr_t;                 { -4 in the image }
   s: g_opt_stmt_ptr_t;                  { -24: init_block's statement }
@@ -1587,14 +1589,12 @@ var
   bn: g_opt_num_t;                      { -44: init_block's block }
   ok: boolean;                          { -46 }
   i, b, r, r2, last: g_opt_num_t;
-  conv: 0..15;
   w: integer;
   saved_line: integer;
   s0, d: g_opt_stmt_ptr_t;
   n: il_$node_ptr_t;
   c: g_opt_chain_ptr_t;
   p: rd_def_ptr_t;
-  mark: boolean;
 
   { ftn_data_init - a DATA initializer (il_110's lists from +28, il_118's
     from +36: an entry's +8 the variable, +16 the value) gives variable
@@ -1803,21 +1803,15 @@ begin
                   v := s^.hdr.vnum;
                   if v <> 0 then begin
                     genkill(b, r, v);
-                    mark := true;
-                    if s^.kind = use_def_ob then
-                      if s^.arg_call = nil then begin
-                        n := s^.x48;
-                        if n^.kind = fortran_symbol then
-                          mark := (var_$display_ptr in n^.fs_attr) or else
-                                  (n^.xp[7] <> nil) or else
-                                  (n^.xn[5].n2 <> 1)
-                        else if n^.kind = var_name then
-                          mark := (n^.vr_vat <> static_vat) or else
-                                  (var_$display_ptr in n^.vr_attr)
-                        else
-                          mark := false;
-                      end;
-                    if mark then begin
+                    if (s^.kind <> use_def_ob) or else
+                       (s^.arg_call <> nil) or else
+                       ((s^.x48^.kind = fortran_symbol) and then
+                        ((var_$display_ptr in s^.x48^.fs_attr) or else
+                         (s^.x48^.xp[7] <> nil) or else
+                         (s^.x48^.xn[5].n2 <> 1))) or else
+                       ((s^.x48^.kind = var_name) and then
+                        ((s^.x48^.vr_vat <> static_vat) or else
+                         (var_$display_ptr in s^.x48^.vr_attr))) then begin
                       assigned^[v] := true;
                       opt_4009c[opt_region]^.vars^[v]^.flags :=
                         opt_4009c[opt_region]^.vars^[v]^.flags + [4];
@@ -1881,29 +1875,28 @@ begin
           evalforeffect(st, 32767);
         end
         else begin
-          mark := true;
           if d^.kind = use_def_ob then
             if d^.arg_call = nil then
-              if not (4 in d^.vars^[v]^.flags) then begin
-                n := d^.x48;
-                if n^.kind = fortran_symbol then begin
-                  if n^.xb[22].b11 then
-                    if not assigned^[n^.xw[8]] then
-                      if ftn_data_init(d^.x48) then
-                        mark := false;
-                end
-                else if n^.kind = var_name then
-                  if n^.xb[17].b6 then
-                    if not assigned^[n^.xw[37]] then
-                      if ftn_data_init(d^.x48) then
-                        mark := false;
-              end;
-          if mark then begin
-            seen^[v] := true;
-            value^[v] := nil;
-          end;
+              if not (4 in d^.vars^[v]^.flags) then
+                case d^.x48^.kind of
+                  fortran_symbol:
+                    if d^.x48^.xb[22].b11 then
+                      if not assigned^[d^.x48^.xw[8]] then
+                        if ftn_data_init(d^.x48) then
+                          goto 10;
+                  var_name:
+                    if d^.x48^.xb[17].b6 then
+                      if not assigned^[d^.x48^.xw[37]] then
+                        if ftn_data_init(d^.x48) then
+                          goto 10;
+                  otherwise
+                    ;
+                end;
+          seen^[v] := true;
+          value^[v] := nil;
         end;
       end;
+10:
       r := r + 1;
       if r > runbackend_16 then
         exit;
@@ -1922,8 +1915,7 @@ begin
     seen^[v] := false;
     n := s0^.vars^[v]^.node;
     if n^.kind = var_name then begin
-      conv := il_180^.blk_atts.call;
-      if conv in [3, 4] then
+      if il_180^.blk_atts.call in [call_c, call_c_std] then
         if n^.xp[1] = il_180^.xp[74] then
           seen^[v] := true;
       if n^.vr_vat = param_vat then
@@ -1935,114 +1927,109 @@ begin
   end;
   il_d0 := opt_4009c[opt_region - 1]^.line;
   for r := opt_region to runbackend_16 do begin
-    d := opt_4009c[r];
-    if d^.line <> 0 then
-      il_d0 := d^.line;
-    if d^.vset <> nil then
-      if (d^.vset^ <> []) or else (d^.hdr.vnum <> 0) then
-        if not ((d^.kind = use_def_ob) and then (d^.arg_num > 0) and then
-                (paramclass(d^.arg_call, d^.arg_num - 1) in [1, 4])) then
+    if opt_4009c[r]^.line <> 0 then
+      il_d0 := opt_4009c[r]^.line;
+    if opt_4009c[r]^.vset <> nil then
+      if (opt_4009c[r]^.vset^ <> []) or else (opt_4009c[r]^.hdr.vnum <> 0) then
+        if not ((opt_4009c[r]^.kind = use_def_ob) and then (opt_4009c[r]^.arg_num > 0) and then
+                (paramclass(opt_4009c[r]^.arg_call, opt_4009c[r]^.arg_num - 1) in [1, 4])) then
           for v := 1 to nvars do
-            if v in d^.vset^ then begin
-              if d^.hdr.vnum = v then
-                if d^.hdr.compiler_generated_stmt or else
-                   d^.hdr.inliner_generated_stmt then
+            if v in opt_4009c[r]^.vset^ then begin
+              if opt_4009c[r]^.hdr.vnum = v then
+                if opt_4009c[r]^.hdr.compiler_generated_stmt or else
+                   opt_4009c[r]^.hdr.inliner_generated_stmt then
                   next;
-              conv := il_180^.blk_atts.call;
-              if conv = 2 then
+              if il_180^.blk_atts.call = call_ftn then
                 { var_$temporary as an integer one-bit test, as the
                   variable's below (`move.l (24,A3),D0; btst #14,D0',
                   0x0E501E) }
-                if (integer32(d^.vars^[v]^.node^.fs_attr) & 16#4000) <> 0 then
+                if (integer32(opt_4009c[r]^.vars^[v]^.node^.fs_attr) & 16#4000) <> 0 then
                   next;
-              if conv <> 2 then
+              if il_180^.blk_atts.call <> call_ftn then
                 { var_$temporary as an integer one-bit test: `move.l
                   (32,A4),D0; btst #14,D0' (cc.m68k 0x0E5046), where
                   `in' loads the word at +34 (codegen-patterns 5.1) }
-                if (integer32(d^.vars^[v]^.node^.vr_attr) & 16#4000) <> 0 then
+                if (integer32(opt_4009c[r]^.vars^[v]^.node^.vr_attr) & 16#4000) <> 0 then
                   next;
-              if (d^.vars^[v]^.ud = nil) and then
+              if (opt_4009c[r]^.vars^[v]^.ud = nil) and then
                  (not (7 in s0^.vars^[v]^.flags)) and then
                  not seen^[v] then begin
-                n := s0^.vars^[v]^.node;
-                if (conv = 2) and then
-                   (n^.xn[22].n0 = 3) and then
-                   ((n^.xn[5].n2 = 5) or else
-                    n^.xb[22].b10) then begin
+                if (il_180^.blk_atts.call = call_ftn) and then
+                   (s0^.vars^[v]^.node^.xn[22].n0 = 3) and then
+                   ((s0^.vars^[v]^.node^.xn[5].n2 = 5) or else
+                    s0^.vars^[v]^.node^.xb[22].b10) then begin
                   seen^[v] := true;
                   s0^.vars^[v]^.flags := s0^.vars^[v]^.flags + [7];
                   next;
                 end;
-                if n^.kind = var_name then begin
-                  if n^.vr_attr * [var_$volatile, var_$address_exposed,
+                if s0^.vars^[v]^.node^.kind = var_name then begin
+                  if s0^.vars^[v]^.node^.vr_attr * [var_$volatile, var_$address_exposed,
                                    var_$nooptimize] = [] then
-                    if not d^.hdr.inliner_generated_stmt then
-                      if not statement_contained_by_unreachable_basic_block(d) then
-                        cgerr(21, il_d0, d^.vars^[v]^.node);
+                    if not opt_4009c[r]^.hdr.inliner_generated_stmt then
+                      if not statement_contained_by_unreachable_basic_block(opt_4009c[r]) then
+                        cgerr(21, il_d0, opt_4009c[r]^.vars^[v]^.node);
                 end
-                else if n^.kind = fortran_symbol then begin
-                  if n^.fs_attr * [var_$volatile, var_$address_exposed,
+                else if s0^.vars^[v]^.node^.kind = fortran_symbol then begin
+                  if s0^.vars^[v]^.node^.fs_attr * [var_$volatile, var_$address_exposed,
                                    var_$nooptimize] = [] then
-                    if not d^.hdr.inliner_generated_stmt then
-                      if not statement_contained_by_unreachable_basic_block(d) then
-                        cgerr(21, il_d0, d^.vars^[v]^.node);
+                    if not opt_4009c[r]^.hdr.inliner_generated_stmt then
+                      if not statement_contained_by_unreachable_basic_block(opt_4009c[r]) then
+                        cgerr(21, il_d0, opt_4009c[r]^.vars^[v]^.node);
                 end
                 else
                   next;
                 seen^[v] := true;
-                d^.vars^[v]^.flags := d^.vars^[v]^.flags + [10];
+                opt_4009c[r]^.vars^[v]^.flags := opt_4009c[r]^.vars^[v]^.flags + [10];
                 next;
               end;
               if 7 in s0^.vars^[v]^.flags then
                 next;
-              if d^.vars^[v]^.ud = nil then
+              if opt_4009c[r]^.vars^[v]^.ud = nil then
                 next;
-              n := d^.vars^[v]^.node;
-              if n^.kind = var_name then
-                if n^.vr_vat = param_vat then
+              if opt_4009c[r]^.vars^[v]^.node^.kind = var_name then
+                if opt_4009c[r]^.vars^[v]^.node^.vr_vat = param_vat then
                   next;
-              if n^.kind = var_name then
-                if n^.xp[7]^.kind = param_name then
-                  if n^.xp[7]^.xw[22] <> 3 then
+              if opt_4009c[r]^.vars^[v]^.node^.kind = var_name then
+                if opt_4009c[r]^.vars^[v]^.node^.xp[7]^.kind = param_name then
+                  if opt_4009c[r]^.vars^[v]^.node^.xp[7]^.xw[22] <> 3 then
                     next;
-              if conv in [3, 4] then
-                if n^.xp[1] = il_180^.xp[74] then
+              if il_180^.blk_atts.call in [call_c, call_c_std] then
+                if opt_4009c[r]^.vars^[v]^.node^.xp[1] = il_180^.xp[74] then
                   next;
-              if n^.kind = var_name then
-                if n^.vr_attr * [var_$volatile, var_$address_exposed,
+              if opt_4009c[r]^.vars^[v]^.node^.kind = var_name then
+                if opt_4009c[r]^.vars^[v]^.node^.vr_attr * [var_$volatile, var_$address_exposed,
                                  var_$nooptimize] <> [] then
                   next;
-              if n^.kind = fortran_symbol then begin
-                if n^.fs_attr * [var_$volatile, var_$address_exposed,
+              if opt_4009c[r]^.vars^[v]^.node^.kind = fortran_symbol then begin
+                if opt_4009c[r]^.vars^[v]^.node^.fs_attr * [var_$volatile, var_$address_exposed,
                                  var_$nooptimize] <> [] then
                   next;
-                if n^.xb[22].b10 then
+                if opt_4009c[r]^.vars^[v]^.node^.xb[22].b10 then
                   next;
-                if var_$uplevel in n^.fs_attr then
+                if var_$uplevel in opt_4009c[r]^.vars^[v]^.node^.fs_attr then
                   next;
               end;
-              c := d^.vars^[v]^.ud;
+              c := opt_4009c[r]^.vars^[v]^.ud;
               ok := true;
-              bn := d^.block^.num;
+              bn := opt_4009c[r]^.block^.num;
               while c <> nil do begin
                 if c^.stmt^.block^.num = bn then begin
                   if c^.stmt^.hdr.region < r then begin
                     ok := false;
                     exit;
                   end;
-                  if c^.stmt = d then begin
-                    if d^.kind = assign_node then begin
-                      n := d^.asg_rhs;
-                      if n^.kind in [tree_node, gen_tree_node, cmp_tree_node,
-                                     dindex_node..disp_node, cs_node, cc_call,
-                                     pf_call, cse_use_ob, sym_disp_node] then
-                        if phase_sd_eff in g_opt_tree_ptr_t(n)^.flags then begin
+                  if c^.stmt = opt_4009c[r] then begin
+                    if opt_4009c[r]^.kind = assign_node then
+                      if opt_4009c[r]^.asg_rhs^.kind in [tree_node, gen_tree_node,
+                             cmp_tree_node, dindex_node..disp_node, cs_node,
+                             cc_call, pf_call, cse_use_ob, sym_disp_node] then
+                        if phase_sd_eff in
+                           g_opt_tree_ptr_t(opt_4009c[r]^.asg_rhs)^.flags then begin
                           ok := false;
                           exit;
                         end;
-                    end;
                   end
-                  else if conv = 1 then
+                  else if il_180^.blk_atts.call = call_pas then
                     if c^.stmt^.kind = assign_node then
                       if c^.stmt^.hdr.pascal_for_loop then
                         if c^.stmt^.hdr.vnum = v then begin
@@ -2058,23 +2045,21 @@ begin
                 c := c^.next;
               end;
               if ok then begin
-                if not statement_contained_by_unreachable_basic_block(d) then
-                  cgerr(21, il_d0, d^.vars^[v]^.node);
-                d^.vars^[v]^.flags := d^.vars^[v]^.flags + [10];
+                if not statement_contained_by_unreachable_basic_block(opt_4009c[r]) then
+                  cgerr(21, il_d0, opt_4009c[r]^.vars^[v]^.node);
+                opt_4009c[r]^.vars^[v]^.flags := opt_4009c[r]^.vars^[v]^.flags + [10];
               end;
             end
-            else if d^.hdr.vnum = v then
+            else if opt_4009c[r]^.hdr.vnum = v then
               seen^[v] := true;
   end;
   if il_180^.blk_atts.call <> call_ftn then
     for v := 1 to nvars do
-      if not seen^[v] then begin
-        n := s0^.vars^[v]^.node;
-        if n^.kind = var_name then
-          if n^.xp[7]^.kind = param_name then
-            if n^.xp[7]^.xw[22] = 3 then
+      if not seen^[v] then
+        if s0^.vars^[v]^.node^.kind = var_name then
+          if s0^.vars^[v]^.node^.xp[7]^.kind = param_name then
+            if s0^.vars^[v]^.node^.xp[7]^.xw[22] = 3 then
               if opt_var_types^[v].flags.ranged then
-                cgerr(21, opt_4009c[runbackend_16 - 1]^.line, n);
-      end;
+                cgerr(21, opt_4009c[runbackend_16 - 1]^.line, s0^.vars^[v]^.node);
   il_d0 := saved_line;
 end;
