@@ -983,7 +983,8 @@ label
 var
   t: c_tree_ptr_t;
   fn, a, v: il_$node_ptr_t;
-  i, k: integer;
+  i: integer;
+  k: 0..65535;
   op: il_$top_t;
   d: c_desc_t;
   opl: array [1..64] of il_$node_ptr_t;

@@ -766,7 +766,8 @@ var
   b: bb_ptr_t;
   h: ru_ham_ptr_t;
   pass: bv_ptr_t;
-  ip, fp: integer;
+  ip: 0..65535;
+  fp: integer;
 begin
   bb := ru_rtn^.bbs72;
   while bb <> nil do begin
@@ -915,34 +916,35 @@ begin
   lr := nil;
   repeat
     lr := bv_$find_next(ru_rtn, v, lr);
-    if lr <> nil then
-      if not (rrp$life_mark in lr^.rrp) then begin
-        r := ra_utils_$rematerialize(ru_rtn, lr, true);
-        if r <> nil then begin
-          ru_remat^[lr^.id] := r;
-          ru_lr_ptr_t(lr)^.cost.r := 0.0;
-          if rrp$ip_reg in lr^.rrp then
-            bv_$set(ru_remat_ip, lr)
-          else if rrp$fp_reg in lr^.rrp then
-            bv_$set(ru_remat_fp, lr);
-        end
-        else begin
-          ru_lr_ptr_t(lr)^.cost.r := 1.0;
-          if rrp$ip_reg in lr^.rrp then
-            bv_$set(ru_mem_ip, lr)
-          else if rrp$fp_reg in lr^.rrp then
-            bv_$set(ru_mem_fp, lr);
-        end;
-        if rrp$unique_value in lr^.rrp then begin
-          bv_$set(ru_unique, lr);
-          bv_$set(ru_single_def, lr);
-        end
-        else if (ru_lr_ptr_t(lr)^.defs = nil) or else
-                (ru_lts_ptr_t(ru_lr_ptr_t(lr)^.defs)^.next_def <> nil) or else
-                (rrp$modify in lr^.rrp) then
-          bv_$clear(ru_single_def, lr);
+    if lr = nil then
+      exit;
+    if not (rrp$life_mark in lr^.rrp) then begin
+      r := ra_utils_$rematerialize(ru_rtn, lr, true);
+      if r <> nil then begin
+        ru_remat^[lr^.id] := r;
+        ru_lr_ptr_t(lr)^.cost.r := 0.0;
+        if rrp$ip_reg in lr^.rrp then
+          bv_$set(ru_remat_ip, lr)
+        else if rrp$fp_reg in lr^.rrp then
+          bv_$set(ru_remat_fp, lr);
+      end
+      else begin
+        ru_lr_ptr_t(lr)^.cost.r := 1.0;
+        if rrp$ip_reg in lr^.rrp then
+          bv_$set(ru_mem_ip, lr)
+        else if rrp$fp_reg in lr^.rrp then
+          bv_$set(ru_mem_fp, lr);
       end;
-  until lr = nil;
+      if rrp$unique_value in lr^.rrp then begin
+        bv_$set(ru_unique, lr);
+        bv_$set(ru_single_def, lr);
+      end
+      else if (ru_lr_ptr_t(lr)^.defs = nil) or else
+              (ru_lts_ptr_t(ru_lr_ptr_t(lr)^.defs)^.next_def <> nil) or else
+              (rrp$modify in lr^.rrp) then
+        bv_$clear(ru_single_def, lr);
+    end;
+  until false;
   bv_$and_to(ru_bits, ru_mem_ip, ru_single_def, ru_cand_ip);
   bv_$and_to(ru_bits, ru_mem_fp, ru_single_def, ru_cand_fp);
 end;

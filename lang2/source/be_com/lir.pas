@@ -2229,10 +2229,13 @@ begin
     if (props = nil) or else not props^.no_arg_block_read then
       if lir_41a0 <> 0 then begin
         cnt := 0;
-        for k := lir_41a0 downto 1 do
+        k := lir_41a0;
+        repeat
           if lir_f38[k] <> nil then
             if lir_f38[k]^.f2.b3_4 then
               cnt := cnt + 1;
+          k := k - 1;
+        until k = 0;
         if cnt <> 0 then begin
           ni := lir_$get_new_instruction_no_exceptions(nil, 202, 0, nil,
                                                        cnt + 2);
@@ -2323,7 +2326,8 @@ begin
       while ord(i^.opnds[nres + 1].h.kind) <> 0 do
         nres := nres + 1;
     slot := nres + 1;
-    for k := 1 to nres do
+    k := 1;
+    while k <= nres do begin
       with i^.opnds[k]: op do begin
         if op.h.intend_to_modify then
           if no_associated_modify_operand(i, addr(op)) then begin
@@ -2350,7 +2354,10 @@ begin
           end;
         end;
       end;
-    for k := 1 to hw.h.nopnds do
+      k := k + 1;
+    end;
+    k := 1;
+    while k <= hw.h.nopnds do begin
       with i^.opnds[k]: op do begin
         if op.h.kind in [operand$ip_reg..operand$fp_reg_pair_physical] then begin
           s := get_lts_in_current_bb(op.lr, op.rrp);
@@ -2363,6 +2370,8 @@ begin
           opnd_ptr_t(addr(op))^.link := nil;
         end;
       end;
+      k := k + 1;
+    end;
     if a.class = class$call then begin
       props := props_ptr_t(addr(i^.opnds[hw.h.nopnds + 1]))^;
       hw.h.fp_ccs := not props^.no_fp_cc_write;
@@ -2672,7 +2681,9 @@ begin
   end
   else if (flags & 16#800000) <> 0 then begin
     t := univ_ptr(lir_41e8);
-    for k := t^.n - 1 downto 0 do begin
+    k := t^.n;
+    while k > 0 do begin
+      k := k - 1;
       lab := t^.ent[k];
       t^.ent[k] := lab^.instr;
       add_fge_to_labeled_basic_block(nil, lab);
@@ -2875,7 +2886,7 @@ label
   99;
 var
   a: instr_attr_view_ptr_t;
-  n: integer;
+  n: 0..65535;
 begin
   if opc = ord(opc$cmp) then
     if ((sol1^.kind = 14) and (sol1^.literal_32_bits_value = 0))
@@ -3507,12 +3518,14 @@ begin
     lr := instr^.opnds[2].lr;
     regs^.s8 := regs^.s8 - [lr^.f2.physical_register_number & 31];
     cntf := 0;
-    for r := 31 downto 0 do begin
+    r := 31;
+    repeat
       if r in regs^.s0 then
         cntf := cntf + 1;
       if r in regs^.s4 then
         cntf := cntf + 1;
-    end;
+      r := r - 1;
+    until r < 0;
     instr^.b41 := chr(cntf);
   end;
   if ser then begin

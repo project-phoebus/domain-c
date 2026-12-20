@@ -408,8 +408,8 @@ function calculate_precedence(
 var
   i: instr_ptr_t;
   k: integer32;
-  best: integer;
-  h: integer;
+  best: 0..65535;
+  h: 0..65535;
 begin
   if (lts^.refs = nil) or else not ((rrp$write in lts^.rrp) or else (rrp$modify in lts^.rrp)) then begin
     calculate_precedence := 1;

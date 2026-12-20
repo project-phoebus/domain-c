@@ -341,21 +341,24 @@ type
     to be fused with a multiply (can_be_5opified, fit_instr: the
     "Fitter.fivop" of the messages) and the order of a load or store
     pair.  which (+0) the add's input that the multiply feeds (1 or
-    2), opnd_pp and mate_pp (+4, +8) the links to it (and to its odd
-    half's operand, k + 3, for a double) in its segment's readers,
-    save_pp and save_mate_pp (+12, +16) those of a try that failed,
+    2), cur (+4) the links to it (and to its odd half's operand, k + 3,
+    for a double) in its segment's readers, save (+12) those of a try
+    that failed (one record each: 0x27746A copies both longwords),
     tail_pp and mate_tail_pp (+20, +24) the chains' last links,
     last_seg and last_seg_mate (+28, +32) the input's segments, rmw_kind
     (+36) can_make_into_rmw_and_combine_lts's kind, existing_rmw (+38)
     the add already modifies its result in place, swapped (+40) the
     pair's second instruction is the lower word.  42 bytes (pass 2
     copies five longword pairs and a word). }
+  sc_links_t = record
+    opnd_pp: sc_link_ptr_t;             { +0 }
+    mate_pp: sc_link_ptr_t;             { +4 }
+  end;
+
   sc_fit_t = record
     which: integer32;                   { +0 }
-    opnd_pp: sc_link_ptr_t;             { +4 }
-    mate_pp: sc_link_ptr_t;             { +8 }
-    save_pp: sc_link_ptr_t;             { +12 }
-    save_mate_pp: sc_link_ptr_t;        { +16 }
+    cur: sc_links_t;                    { +4 }
+    save: sc_links_t;                   { +12 }
     tail_pp: sc_link_ptr_t;             { +20 }
     mate_tail_pp: sc_link_ptr_t;        { +24 }
     last_seg: sc_lts_ptr_t;             { +28 }
@@ -2547,16 +2550,16 @@ begin
     if dbl then
       if a^.opnds[6].h.unconsumed then
         bad := true;
-    f.opnd_pp := get_operand_p_p(sc_chain_ptr_t(lts),
+    f.cur.opnd_pp := get_operand_p_p(sc_chain_ptr_t(lts),
                                  addr(a^.opnds[k]), tail, ok);
     if not ok then
       bad := true;
     if not dbl then begin
       tail2 := nil;
-      f.mate_pp := nil;
+      f.cur.mate_pp := nil;
     end
     else begin
-      f.mate_pp := get_operand_p_p(sc_chain_ptr_t(lts2),
+      f.cur.mate_pp := get_operand_p_p(sc_chain_ptr_t(lts2),
                                    addr(a^.opnds[k + 3]), tail2, ok);
       if not ok then
         bad := true;
@@ -2565,7 +2568,12 @@ begin
                                              a^.opnds[3].lts,
                                              f.rmw_kind) then
       bad := true;
-    if not bad then begin
+    if bad then begin
+      if (a^.opc = 172) or else (a^.opc = 155) then
+        goto 99;
+      f.save := f.cur;
+    end
+    else begin
       f.tail_pp := tail;
       f.mate_tail_pp := tail2;
       f.which := k;
@@ -2573,10 +2581,6 @@ begin
       f.last_seg_mate := lts2;
       goto 98;
     end;
-    if (a^.opc = 172) or else (a^.opc = 155) then
-      goto 99;
-    f.save_pp := f.opnd_pp;
-    f.save_mate_pp := f.mate_pp;
   end;
 99:
   can_be_5opified := false;
@@ -3061,11 +3065,11 @@ begin
         canonicalize_existing_rmw(sc_fp_add);
         goto 99;
       end;
-      pp := f.opnd_pp;
+      pp := f.cur.opnd_pp;
       if pp^ <> addr(sc_fp_add^.opnds[f.which]) then
         instr_bug_check('SCHED_$FIT_INSTR: MUL_ADD conversion failing, seem to have wrong instr: near line %LD%$',
                         i^);
-      mpp := f.mate_pp;
+      mpp := f.cur.mate_pp;
       o := pp^;
       if o^.link <> nil then begin
         f.tail_pp^ := o;
@@ -3082,8 +3086,8 @@ begin
       end;
       if f.which = 1 then begin
         o := pp^;
-        pp^ := f.save_pp^;
-        f.save_pp^ := o;
+        pp^ := f.save.opnd_pp^;
+        f.save.opnd_pp^ := o;
         t := sc_fp_add^.opnds[2];
         sc_fp_add^.opnds[2] := sc_fp_add^.opnds[1];
         sc_fp_add^.opnds[1] := t;
@@ -3091,8 +3095,8 @@ begin
         sc_fp_add^.opnds[2].h.num := 2;
         if mpp <> nil then begin
           o := mpp^;
-          mpp^ := f.save_mate_pp^;
-          f.save_mate_pp^ := o;
+          mpp^ := f.save.mate_pp^;
+          f.save.mate_pp^ := o;
           t := sc_fp_add^.opnds[5];
           sc_fp_add^.opnds[5] := sc_fp_add^.opnds[4];
           sc_fp_add^.opnds[4] := t;

@@ -221,7 +221,7 @@ end;
 procedure f_initialize;
 var
   s: top_sect_ptr_t;
-  i: integer;
+  i: 0..65535;
 begin
   init_celpkg;
   s := il_10c;
@@ -440,7 +440,7 @@ var
     t: il_$node_ptr_t;
     b: il_$node_ptr_t;
     i: integer;
-    j: integer;
+    j: 0..65535;
     s: cg_regset_t;
     l: g_opt_bb_ptr_t;
     bb: g_opt_bb_ptr_t;
@@ -906,7 +906,7 @@ var
       in out b: univ top_cbranch_t);
   var
     t: codegen_$uads_t;                 { -24 }
-    cc: integer;
+    cc: 0..65535;
   begin
     cg_fp_1000 := nil;
     if b.cond^.kind <> cmp_tree_node then begin
@@ -1371,7 +1371,7 @@ var
     k48: codegen_$uads_t;               { -48 }
     a96: codegen_$uads_t;               { -96 }
     a0a: codegen_$uads_t;               { -120 }
-    size: integer;
+    size: 0..65535;
     both: boolean;
     mask: cg_count_t;
     bit: cg_count_t;

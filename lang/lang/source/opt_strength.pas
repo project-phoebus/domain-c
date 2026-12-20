@@ -2139,7 +2139,8 @@ var
   e: g_opt_stmt_ptr_t;
   s: il_$node_ptr_t;
   c: g_opt_chain_ptr_t;
-  n, r: integer;
+  n: integer;
+  r: 0..65535;
   vr: g_opt_var_ptr_t;
 begin
   if v^.kind = var_name then
@@ -2467,7 +2468,9 @@ var
   l: g_opt_block_ptr_t;
   rhs: g_opt_tree_ptr_t;
   val, nv: il_$node_ptr_t;
-  reg, lastreg, cr: integer;
+  reg: 0..65535;
+  lastreg: 0..65535;
+  cr: 0..65535;
   op, op2: il_$aop_t;
   k, j: integer;
   single, done, ok, found, f, a: boolean;

@@ -1229,8 +1229,9 @@ begin
       room := room - size;
       if room = 0 then
         return;
-      if lshft(size, 32 - level) <> 0 then
-        for k := 0 to level - 1 do begin
+      if lshft(size, 32 - level) <> 0 then begin
+        k := 0;
+        while k < level do begin
           m := lshft(1, k);
           if (off & m) <> 0 then begin
             off := off + m;
@@ -1239,7 +1240,9 @@ begin
             if room = 0 then
               return;
           end;
+          k := k + 1;
         end;
+      end;
 10:
       obj := next;
     end;
@@ -1344,6 +1347,7 @@ label
 var
   phys: ra_phys_ptr_t;
   k: integer;
+  n: integer32;
   v: ra_var_ptr_t;
   bb: bb_ptr_t;
   lr, m, ap: ra_lr_ptr_t;
@@ -1511,11 +1515,14 @@ begin
       while i <> nil do begin
         if i^.opc = ord(opc$return) then
           exit;
-        for k := i^.h.nopnds downto 1 do
-          with i^.opnds[k]: op do
+        n := i^.h.nopnds;
+        while n > 0 do begin
+          with i^.opnds[n]: op do
             if op.h.kind = operand$ip_reg then
               if ra_lts_ptr_t(op.lts)^.lr = ap then
                 goto 20;
+          n := n - 1;
+        end;
         i := i^.next;
       end;
       bv_$clear(ra_return_bb^.live_gen, lr_ptr_t(ap));
@@ -2570,14 +2577,22 @@ begin
   if not count_only then begin
     if ra_serial <> 0 then begin
       ra_$init_descriptor(ra_cc, ra_serial + 1, ra_serial + 1, true);
-      for k := 1 to ra_cc.size do
-        ra_longs_ptr_t(ra_cc.vec)^[k] := 0;
+      n := ra_cc.size;
+      k := 0;
+      repeat
+        ra_longs_ptr_t(ra_cc.vec)^[k + 1] := 0;
+        k := k + 1;
+      until k = n;
     end;
     cs_rows := (ra_serial + 32) & (~31);
     ra_$init_descriptor(ra_cs, cs_rows, ra_max_simple, false);
     ra_$init_descriptor(ra_ss, ra_max_simple, ra_max_simple, true);
-    for k := 1 to ra_ss.size do
-      ra_longs_ptr_t(ra_ss.vec)^[k] := 0;
+    n := ra_ss.size;
+    k := 0;
+    repeat
+      ra_longs_ptr_t(ra_ss.vec)^[k + 1] := 0;
+      k := k + 1;
+    until k = n;
   end;
   ra_max_conflicts := 0;
   complex_moves := nil;
@@ -2833,10 +2848,14 @@ begin
           { The write's conflicts. }
           if not count_only then begin
             if continued then begin
-              for j := nreads - 1 downto 0 do
+              j := nreads - 1;
+              while j >= 0 do begin
                 if reads[j].instr <> writes[nwrites].instr then
                   ra_$enter_architectural_conflict(op, reads[j].lr);
-              for j := nwrites - 1 downto 0 do begin
+                j := j - 1;
+              end;
+              j := nwrites - 1;
+              while j >= 0 do begin
                 p := ra_lts_ptr_t(writes[j].op.lts)^.lr;
                 if writes[j].instr <> writes[nwrites].instr then begin
                   if p^.id = 0 then
@@ -2844,6 +2863,7 @@ begin
                       p^.serial := ra_$new_simple_id;
                   ra_$enter_architectural_conflict(op, p);
                 end;
+                j := j - 1;
               end;
             end;
             ra_$enter_conflicts(op, writes[nwrites].src, hdr);
@@ -3417,13 +3437,19 @@ begin
   bytes := (n + 1) * 8;
   work := rws_$alloc_heap(bytes);
   ra_work := work;
-  for k := 0 to n do
+  k := 0;
+  repeat
     work^[k] := nil;
+    k := k + 1;
+  until k > n;
   bytes := (ra_max_depth + 1) * 4;
   cand := rws_$alloc_heap(bytes);
   ra_cand := cand;
-  for k := 0 to ra_max_depth do
+  k := 0;
+  repeat
     cand^[k] := nil;
+    k := k + 1;
+  until k > ra_max_depth;
   case ra_class of
     ra_ip: begin
       ra_unconstrained := ord(lir_main_c89);
@@ -3695,8 +3721,9 @@ begin
     step := 8;
   extra := 0;
   cnt := 0;
-  if avail.lo <> [] then
-    for r := 0 to 31 do
+  if avail.lo <> [] then begin
+    r := 0;
+    repeat
       if (r & 31) in avail.lo then begin
         n := n - 1;
         if not ((r & 31) in used.lo) then
@@ -3704,8 +3731,12 @@ begin
       end
       else if (r & 31) in used.lo then
         cnt := cnt + 1;
-  if avail.hi <> [] then
-    for r := 0 to 31 do
+      r := r + 1;
+    until r = 32;
+  end;
+  if avail.hi <> [] then begin
+    r := 0;
+    repeat
       if (r & 31) in avail.hi then begin
         n := n - 1;
         if not ((r & 31) in used.hi) then
@@ -3713,6 +3744,9 @@ begin
       end
       else if (r & 31) in used.hi then
         cnt := cnt + 1;
+      r := r + 1;
+    until r = 32;
+  end;
   if n < 0 then
     n := 0;
   d := n - cnt;
@@ -4398,7 +4432,7 @@ label
 var
   allowed: ra_set64_t;
   ok, can_open: boolean;
-  start: integer;
+  start: 0..255;
   used_hi, used_lo: bv_word_t;
   lr, h, other, v, src: ra_lr_ptr_t;
   c_hi, c_lo, t_hi, t_lo, s_hi, s_lo, b_hi, b_lo, o_hi, o_lo: bv_word_t;
@@ -4626,7 +4660,8 @@ begin
     while s <> nil do begin
       op := s^.refs;
       i := instr_ptr_t(integer32(op) - 32 - 12 * op^.h.num);
-      for n := i^.h.nopnds downto 1 do
+      n := i^.h.nopnds;
+      while n > 0 do begin
         with i^.opnds[n]: o do
           if ord(o.h.kind) = ra_class then
             if o.h.write then begin
@@ -4641,13 +4676,16 @@ begin
                   goto 20;
               end;
             end;
+        n := n - 1;
+      end;
       s := ra_lts_ptr_t(s^.last_ref);
     end;
     s := lr^.defs;
     while s <> nil do begin
       op := s^.refs;
       i := instr_ptr_t(integer32(op) - 32 - 12 * op^.h.num);
-      for n := i^.h.nopnds downto 1 do
+      n := i^.h.nopnds;
+      while n > 0 do begin
         with i^.opnds[n]: q do
           if ord(q.h.kind) = ra_class then
             if q.h.read then begin
@@ -4662,6 +4700,8 @@ begin
                   goto 20;
               end;
             end;
+        n := n - 1;
+      end;
       s := s^.next_def;
     end;
     t_hi := c_hi * ra_pref_ptr_t(lr)^.hi;
@@ -4670,30 +4710,50 @@ begin
       c_hi := t_hi;
       c_lo := t_lo;
     end;
-    for r := start to 31 do
+    r := start;
+    while r <= 31 do begin
       if ((r & 31) in c_lo) and then ((r & 31) in used_lo) then
         goto 21;
-    for r := 32 to 63 do
+      r := r + 1;
+    end;
+    while r <= 63 do begin
       if ((r & 31) in c_hi) and then ((r & 31) in used_hi) then
         goto 21;
-    for r := 0 to 31 do
+      r := r + 1;
+    end;
+    r := 0;
+    while r <= 31 do begin
       if ((r & 31) in c_lo) and then ((r & 31) in used_lo) then
         goto 21;
-    for r := 32 to 63 do
+      r := r + 1;
+    end;
+    while r <= 63 do begin
       if ((r & 31) in c_hi) and then ((r & 31) in used_hi) then
         goto 21;
-    for r := start to 31 do
+      r := r + 1;
+    end;
+    r := start;
+    while r <= 31 do begin
       if r in c_lo then
         goto 21;
-    for r := 32 to 63 do
+      r := r + 1;
+    end;
+    while r <= 63 do begin
       if (r - 32) in c_hi then
         goto 21;
-    for r := 0 to 31 do
+      r := r + 1;
+    end;
+    r := 0;
+    while r <= 31 do begin
       if r in c_lo then
         goto 21;
-    for r := 32 to 63 do
+      r := r + 1;
+    end;
+    while r <= 63 do begin
       if (r - 32) in c_hi then
         goto 21;
+      r := r + 1;
+    end;
     bug_check('RA_$ASSIGN_REGISTERS -- could not find the candidate%$');
 21:
     start := r + 1;

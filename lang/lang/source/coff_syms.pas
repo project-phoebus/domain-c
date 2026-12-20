@@ -256,7 +256,7 @@ var
   a: il_$node_ptr_t;
   v: il_$node_ptr_t;
   n: integer;
-  db: integer;
+  db: 0..65535;
 
   { count_global_sym - give external p its symbol (find_extern): a
     variable's +76 (its name +4, or the Modula-2 native name for a class

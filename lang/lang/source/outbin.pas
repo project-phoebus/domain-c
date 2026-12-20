@@ -2661,7 +2661,7 @@ var
     n: il_$node_ptr_t;
     i: integer;
     w: integer;
-    off: integer;
+    off: 0..65535;
     have_w: boolean;
     d: integer32;
 

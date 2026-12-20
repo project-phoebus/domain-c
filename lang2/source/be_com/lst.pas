@@ -260,7 +260,7 @@ type
     3.11.4.1).  Passed to prtobj, lst_$prtlit and sym as univ.
     docs/questions.md 279. }
   lst_text_line_t = record
-    length: integer;
+    length: 0..256;
     body: prtsub_$chars_t;
   end;
 
@@ -471,7 +471,8 @@ begin
   end;
   len := line.length;
   blank := not zero_fill;
-  for i := 9 downto 1 do begin
+  i := 9;
+  repeat
     c := chr(ord(c) & 16#30);
     p := power_of_ten[i];
     if i = width then
@@ -500,7 +501,8 @@ begin
         len := len + 1;
         line.body[len] := c;
       end;
-  end;
+    i := i - 1;
+  until i = 0;
   if line.length = len then
     if len < 256 then begin
       len := len + 1;

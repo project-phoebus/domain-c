@@ -2210,9 +2210,10 @@ var
   te: type_exp_t;
   fflags: c_flags_t;
   w: il_$node_ptr_t;
-  al, fal, nbit: integer;
+  al, fal: integer;
+  nbit: 0..65535;
   off, x, nsz: integer32;
-  bitoff: integer;
+  bitoff: 0..65535;
   f, p: c_field_ptr_t;
   id: il_$node_ptr_t;
   tmp: integer32;
@@ -2844,7 +2845,8 @@ var
   rt, r: c_type_ptr_t;
   pl, p: c_parm_ptr_t;
   t, tp: type_exp_t;
-  rl, n, i, off, sz, total: integer;
+  rl: 0..65535;
+  n, i, off, sz, total: integer;
   v, rv: c_sym_ptr_t;
   ds: il_$node_ptr_t;
   vat: c_vat_t;

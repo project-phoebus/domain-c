@@ -3164,9 +3164,6 @@ var
   ok: boolean;
   passed: boolean;
   p: codegen_$cell_ptr_t;
-  cls: 0..22;
-  tcls: 0..22;
-  e: integer;
   i: 0..15;
   ch: char;
   k: integer;
@@ -3240,20 +3237,52 @@ begin
   repeat
     if p = fn_test then
       goto 9;
-    if p^.kind <> def_lbl_instyp then begin
-      cls := class_table[p^.op];
-      tcls := class_table[fn_test^.op];
-      if (cls <> tcls) and then (cls <> 0) then
-        for i := 0 to 5 do
-          if i in fn_ccset then begin
-            e := cc_table[cls][i];
-            if e = 3 then
+    if p^.kind <> def_lbl_instyp then
+      if (class_table[p^.op] <> class_table[fn_test^.op])
+          and then (class_table[p^.op] <> 0) then begin
+        if 0 in fn_ccset then begin
+          if cc_table[class_table[p^.op]][0] = 3 then
+            goto 9;
+          if cc_table[class_table[p^.op]][0] <> cc_table[class_table[fn_test^.op]][0] then
+            if cc_table[class_table[p^.op]][0] <> 1 then
               goto 9;
-            if e <> cc_table[tcls][i] then
-              if e <> 1 then
-                goto 9;
-          end;
-    end;
+        end;
+        if 1 in fn_ccset then begin
+          if cc_table[class_table[p^.op]][1] = 3 then
+            goto 9;
+          if cc_table[class_table[p^.op]][1] <> cc_table[class_table[fn_test^.op]][1] then
+            if cc_table[class_table[p^.op]][1] <> 1 then
+              goto 9;
+        end;
+        if 2 in fn_ccset then begin
+          if cc_table[class_table[p^.op]][2] = 3 then
+            goto 9;
+          if cc_table[class_table[p^.op]][2] <> cc_table[class_table[fn_test^.op]][2] then
+            if cc_table[class_table[p^.op]][2] <> 1 then
+              goto 9;
+        end;
+        if 3 in fn_ccset then begin
+          if cc_table[class_table[p^.op]][3] = 3 then
+            goto 9;
+          if cc_table[class_table[p^.op]][3] <> cc_table[class_table[fn_test^.op]][3] then
+            if cc_table[class_table[p^.op]][3] <> 1 then
+              goto 9;
+        end;
+        if 4 in fn_ccset then begin
+          if cc_table[class_table[p^.op]][4] = 3 then
+            goto 9;
+          if cc_table[class_table[p^.op]][4] <> cc_table[class_table[fn_test^.op]][4] then
+            if cc_table[class_table[p^.op]][4] <> 1 then
+              goto 9;
+        end;
+        if 5 in fn_ccset then begin
+          if cc_table[class_table[p^.op]][5] = 3 then
+            goto 9;
+          if cc_table[class_table[p^.op]][5] <> cc_table[class_table[fn_test^.op]][5] then
+            if cc_table[class_table[p^.op]][5] <> 1 then
+              goto 9;
+        end;
+      end;
     case p^.kind of
       def_lbl_instyp:
         ok := ok and backov(p);
@@ -6335,8 +6364,10 @@ var
             p := puncondjmp(p);
           dest1_instyp:
             if (p^.op = 13) and then (p^.size > 2) and then (p^.ads2.f2 <> 15) then begin
-              k := nxtlcc(k);
-              while k^.kind = dest1_instyp do begin
+              repeat
+                k := nxtlcc(k);
+                if k^.kind <> dest1_instyp then
+                  exit;
                 if k^.op <> 13 then
                   exit;
                 if not sameaddr(p^.ads2, k^.ads2) then
@@ -6352,8 +6383,7 @@ var
                 k^.ads2.y := 0;
                 k^.ads2.f2 := 15;
                 k^.ads2.x := 0;
-                k := nxtlcc(k);
-              end;
+              until false;
               p := p^.next;
             end
             else if in_range(ops_113_115_t(p^.op)) then

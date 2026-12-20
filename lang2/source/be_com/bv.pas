@@ -509,21 +509,31 @@ procedure bv_$enlarge_complex_id_to_lr_map(
 var
   size: integer32;
   new: lr_map_ptr_t;
-  old: lr_map_ptr_t;
+  p, q: ^univ_ptr;
   m: integer32;
   k: integer32;
 begin
   size := n + 1;
   if size > lr_map_size then begin
     new := bv_$allocate_rws_space(size * 4);
-    old := rtn^.lr_map;
+    q := univ_ptr(rtn^.lr_map);
     m := rtn^.l192 + 1;
     if m > lr_map_size then
       m := lr_map_size;
-    for k := 0 to m - 1 do
-      new^[k] := old^[k];
-    for k := m to size - 1 do
-      new^[k] := nil;
+    p := univ_ptr(new);
+    k := m;
+    while k > 0 do begin
+      p^ := q^;
+      p := univ_ptr(integer32(p) + 4);
+      q := univ_ptr(integer32(q) + 4);
+      k := k - 1;
+    end;
+    m := size - m;
+    while m > 0 do begin
+      p^ := nil;
+      p := univ_ptr(integer32(p) + 4);
+      m := m - 1;
+    end;
     bv_$release_lr_map(rtn);
     rtn^.lr_map := new;
     lr_map_size := size;
@@ -543,12 +553,24 @@ procedure fill_vector(
     new: bv_ptr_t;
     fill: bv_word_t); options(val_param); internal;
 var
-  k: integer32;
+  p, q: ^bv_word_t;
+  n: integer32;
 begin
-  for k := 0 to old_words - 1 do
-    new^[k] := vec^[k];
-  for k := old_words to old_words + fill_words - 1 do
-    new^[k] := fill;
+  p := univ_ptr(new);
+  q := univ_ptr(vec);
+  n := old_words;
+  while n > 0 do begin
+    p^ := q^;
+    p := univ_ptr(integer32(p) + 4);
+    q := univ_ptr(integer32(q) + 4);
+    n := n - 1;
+  end;
+  n := fill_words;
+  while n > 0 do begin
+    p^ := fill;
+    p := univ_ptr(integer32(p) + 4);
+    n := n - 1;
+  end;
   vec := new;
 end;
 
@@ -793,6 +815,7 @@ procedure bv_$create_dfa_bit_vectors(
 var
   n: integer32;
   k: integer32;
+  p: ^univ_ptr;
 begin
   bv_$release_bit_vectors(rtn);
   bv_$release_lr_map(rtn);
@@ -804,8 +827,13 @@ begin
   lir_main_c80 := n;
   lr_map_size := n;
   rtn^.lr_map := bv_$allocate_rws_space(n * 4);
-  for k := 0 to n - 1 do
-    rtn^.lr_map^[k] := nil;
+  p := univ_ptr(rtn^.lr_map);
+  k := n;
+  while k > 0 do begin
+    p^ := nil;
+    p := univ_ptr(integer32(p) + 4);
+    k := k - 1;
+  end;
   bv_$initialize_lifetimes_bit_vectors(rtn, n, true);
   bv_$allocate_availability_bit_vectors(rtn, n, true);
   transparent_fill := [];

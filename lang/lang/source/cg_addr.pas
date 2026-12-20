@@ -1501,13 +1501,13 @@ procedure get_register;
 label
   found;
 var
-  w: integer;
+  w: 0..65535;
   r: cg_regnum_t;
   best: integer;
-  bw: integer;
+  bw: 0..65535;
   start: integer;
-  lo: integer;
-  hi: integer;
+  lo: 0..65535;
+  hi: 0..65535;
 begin
   if n <> nil then
     if n^.kind = cse_parent_ob then begin
@@ -1679,7 +1679,7 @@ var
   m: il_$node_ptr_t;
   need: boolean;
   r: cg_regnum_t;
-  w: integer;
+  w: 0..65535;
 begin
   need := false;
   m := n;
@@ -2348,17 +2348,17 @@ label
 var
   t: codegen_$uads_t;
   regs: cg_regset_t;
-  best: integer;
+  best: 0..65535;
   cst: integer;
-  wbest: integer;
+  wbest: 0..65535;
   wreg: integer;
   lo: integer;
   hi: integer;
-  i: integer;
+  i: 0..65535;
   r: cg_regnum_t;
-  w: integer;
+  w: 0..65535;
   sel: integer;
-  rlen: integer;
+  rlen: 0..65535;
   v: integer32;
   o: il_$node_ptr_t;
   x: il_$node_ptr_t;
@@ -2532,13 +2532,13 @@ var
   t: codegen_$uads_t;
   regs: cg_regset_t;
   best: integer;
-  wbest: integer;
+  wbest: 0..65535;
   wreg: integer;
   lo: integer;
   hi: integer;
-  i: integer;
+  i: 0..65535;
   r: cg_regnum_t;
-  w: integer;
+  w: 0..65535;
   c: integer;
   sel: integer;
   rlen: integer;

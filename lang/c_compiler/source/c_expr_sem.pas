@@ -1773,7 +1773,9 @@ var
   d5n: il_$node_ptr_t;
   t: il_$node_ptr_t;
   oc: integer;
-  i, j, k, m: integer;
+  i, j: integer;
+  k: 0..65535;
+  m: integer;
   first, top, save: integer;
   minn, maxn: integer;
   w: integer32;

@@ -352,7 +352,8 @@ end;
 
 procedure rword_init; internal;
 var
-  k, n: integer;
+  k: integer;
+  n: 0..65535;
 begin
   for k := 0 to 75 do begin
     n := 1;

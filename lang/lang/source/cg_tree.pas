@@ -1132,8 +1132,8 @@ var
   t1: il_$node_ptr_t;
   w8: integer;
   w6: integer;
-  k: integer;
-  inst: integer;
+  k: 0..65535;
+  inst: 0..65535;
   save: integer;
   t: il_$node_ptr_t;
   dv: tree_dbl_t;
@@ -1145,7 +1145,7 @@ var
   ec: integer;
   m: integer;
   temps: boolean;
-  rlen: integer;
+  rlen: 0..65535;
 
   { bit_test_proc - element opnd[1] in the set opnd[2] (operator 11), its
     condition left in desc.w8 (negated when it was negative; reversed
@@ -1178,8 +1178,8 @@ var
     range: boolean;
     inst: integer;
     cc: integer;
-    sz: integer;
-    bits: integer;
+    sz: 0..65535;
+    bits: 0..65535;
     v: integer32;
     r: integer;
     e: il_$node_ptr_t;
@@ -1476,11 +1476,11 @@ var
     c: codegen_$uads_t;
     t: codegen_$uads_t;
     bsz: integer;
-    off: integer;
-    rs: integer;
+    off: 0..65535;
+    rs: 0..65535;
     bits: integer;
-    hi: integer;
-    sz: integer;
+    hi: 0..65535;
+    sz: 0..65535;
     cnst: boolean;
   begin
     if n^.opnd[2]^.kind in [blogical_ob..char_ob, char16_ob,
@@ -2045,7 +2045,7 @@ var
     size: integer;
     b58: boolean;
     b54: boolean;
-    sz: integer;
+    sz: 0..65535;
     r: cg_regnum_t;
     pop: integer;
     t: il_$node_ptr_t;
@@ -2982,7 +2982,7 @@ var
     t: codegen_$uads_t;
     p: il_$node_ptr_t;
     cse: il_$node_ptr_t;
-    w: integer;
+    w: 0..65535;
     r: cg_regnum_t;
     ok: boolean;
   begin

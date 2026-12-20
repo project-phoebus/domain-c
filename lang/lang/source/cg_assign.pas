@@ -442,7 +442,7 @@ var
   cnt: integer32;
   off: cg_count_t;
   pad: integer32;
-  rem2: integer;
+  rem2: 0..65535;
   v: integer32;
   k: integer;
   n: il_$node_ptr_t;
@@ -954,11 +954,11 @@ var
   r: cg_regnum_t;
   home: cg_regnum_t;
   found: 0..31;
-  size: integer;
-  sz: integer;
+  size: 0..65535;
+  sz: 0..65535;
   i: integer;
-  w: integer;
-  off: integer;
+  w: 0..65535;
+  off: 0..65535;
   op: integer;
   lo: integer;
   n: integer;

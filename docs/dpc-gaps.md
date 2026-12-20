@@ -2220,6 +2220,8 @@ an_kind_t(...), '>')', PAS_$WRITE with the run time's name table).
     a pointer back from a data register with A2..A4 unused: none in
     cc.m68k against 25 of ours, 22 in cc.a88k against 79.  Test: scratch
     for-t21/regclass.pas.
+    **Fixed in 93cb63e**, the port of the image's own allocation: such
+    leaves are 3 and 34 of ours now.
 
 109. **A variable's address loaded before a loop.**  Inside a loop the
     images reach another unit's variable through its address, loaded
@@ -2354,3 +2356,11 @@ an_kind_t(...), '>')', PAS_$WRITE with the run time's name table).
     integers here, the zero-extended ones unsigned subranges.  As a
     value (`f := r^.n') dpc does zero-extend.  Test: scratch
     for-t21/subwiden.pas.
+
+120. **`ord' of an enumeration is widened by `ext.l'.**  `n := ord(p^.kind)'
+    into a longword: the images have `clr.l D0; move.w (2,A0),D0'
+    (exs_$end_exception_handler_enquiry, cc.a88k 0x69D1A;
+    print_variable, cc.m68k 0x81772 and cc.a88k 0x83152).  dpc has
+    `move.w; ext.l'.  No enumeration of ours is widened signed in the
+    images; the words at +2 that are, are integers.  As entry 119, for
+    an unsigned subrange.  Test: scratch for-t21/ordwiden.pas.

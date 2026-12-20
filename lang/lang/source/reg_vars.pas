@@ -152,7 +152,6 @@ var
   e: g_opt_edge_ptr_t;
   n: integer32;
   k: 0..1023;
-  j: 0..1023;
   done: boolean;
   w: set of 0..31;
   vb: rv_vecs_t;
@@ -165,33 +164,50 @@ begin
       e := b^.preds_list;
       if e <> nil then
         if e^.src <> nil then begin
-          for k := 0 to n do
+          k := 0;
+          repeat
             tmp[k] := vecs^[e^.src^.num - opt_first_block].v[2]^[k];
+            k := k + 1;
+          until k > n;
           e := e^.next_pred;
           while e <> nil do begin
-            for k := 0 to n do
+            k := 0;
+            repeat
               tmp[k] := tmp[k] * vecs^[e^.src^.num - opt_first_block].v[2]^[k];
+              k := k + 1;
+            until k > n;
             e := e^.next_pred;
           end;
-          for k := 0 to n do
+          k := 0;
+          repeat
             if vecs^[b^.num - opt_first_block].v[1]^[k] <> tmp[k] then begin
               done := false;
-              for j := k to n do
-                vecs^[b^.num - opt_first_block].v[1]^[j] := tmp[j];
+              repeat
+                vecs^[b^.num - opt_first_block].v[1]^[k] := tmp[k];
+                k := k + 1;
+              until k > n;
               exit;
             end;
+            k := k + 1;
+          until k > n;
         end;
       vb := vecs^[b^.num - opt_first_block];
-      for k := 0 to n do begin
+      k := 0;
+      repeat
         w := vb.v[1]^[k] * vb.v[0]^[k] + vb.v[3]^[k];
         if w <> vb.v[2]^[k] then begin
           done := false;
           vb.v[2]^[k] := w;
-          for j := k + 1 to n do
-            vb.v[2]^[j] := vb.v[1]^[j] * vb.v[0]^[j] + vb.v[3]^[j];
+          k := k + 1;
+          while k <= n do begin
+            w := vb.v[1]^[k] * vb.v[0]^[k] + vb.v[3]^[k];
+            vb.v[2]^[k] := w;
+            k := k + 1;
+          end;
           exit;
         end;
-      end;
+        k := k + 1;
+      until k > n;
       b := b^.post_prev;
     end;
   until done;
@@ -210,7 +226,7 @@ var
   w: integer32;
   p: integer32;
   b: integer;
-  k: integer32;
+  k: integer;
 begin
   nblocks := opt_last_block - opt_first_block + 1;
   size := nblocks * 16;
@@ -224,12 +240,14 @@ begin
     vecs^[b].v[1] := rv_set_ptr_t(p + w * 4);
     vecs^[b].v[2] := rv_set_ptr_t(p + w * 8);
     vecs^[b].v[3] := rv_set_ptr_t(p + w * 12);
-    for k := 0 to w - 1 do begin
+    k := 0;
+    repeat
       vecs^[b].v[0]^[k] := [0..31];
       vecs^[b].v[1]^[k] := [];
       vecs^[b].v[2]^[k] := [0..31];
       vecs^[b].v[3]^[k] := [];
-    end;
+      k := k + 1;
+    until k > w - 1;
     p := p + w * 16;
   end;
 end;
@@ -326,7 +344,7 @@ function find_next(
     k: integer): integer; options(val_param); internal;
 var
   j: integer;
-  n: integer;
+  n: 0..65535;
   i: 0..1023;
   b: 0..31;
   x: integer32;
@@ -626,7 +644,8 @@ var
     s2w: integer;
     ln1, cnt1, nx1: integer;
     ln2, cnt2, nx2: integer;
-    ln3, cnt3: integer;
+    ln3: 0..65535;
+    cnt3: integer;
     q: rv_lr_ptr_t;
     nq: rv_lr_ptr_t;
     found: boolean;

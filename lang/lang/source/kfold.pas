@@ -458,7 +458,8 @@ label
   1;
 var
   w: 0..65535;
-  i, j: integer;
+  i: integer;
+  j: 0..65535;
   rg: g_opt_block_ptr_t;
 begin
   node_number := 0;

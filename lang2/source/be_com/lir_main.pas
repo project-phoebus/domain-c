@@ -703,7 +703,7 @@ var
   lens: il_$node_ptr_t;
   mem_max: integer32;
   len_max: integer32;
-  reg_max: integer;
+  reg_max: 0..65535;
   j: integer32;
   sym: il_$node_ptr_t;
   p: il_$node_ptr_t;

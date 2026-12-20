@@ -1687,8 +1687,11 @@ begin
   bb := mmt_rtn^.bbs72;
   nlongs := mmt_bytes div 4 - 1;
   while bb <> nil do begin
-    for k := 0 to nlongs do
+    k := 0;
+    repeat
       bb^.transparent^[k] := [0..31];
+      k := k + 1;
+    until k > nlongs;
     zero(bb^.avail_in, mmt_bytes);
     zero(bb^.avail_out, mmt_bytes);
     zero(bb^.avail_gen, mmt_bytes);

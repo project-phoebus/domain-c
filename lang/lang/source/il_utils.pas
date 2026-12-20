@@ -56,11 +56,16 @@ type
     neither globals.ins.pas nor add_node.ins.pas); element n is phase bit
     n (add_node_$phase_bit_t). }
   iu_phase_t = set of 0..31;
+  iu_desc_t = record
+    l: array [0..3] of integer32;
+  end;
   iu_node_ptr_t = ^iu_node_t;
   iu_node_t = record
     unused_0: integer;                  { +0 }
     kind: il_$kind_t;                   { +2 }
     phase: iu_phase_t;                  { +4 }
+    unused_8: array [8..19] of char;    { +8 }
+    desc: iu_desc_t;                    { +20: a tree's descriptor }
   end;
 
 const
@@ -721,9 +726,8 @@ begin
       op := a^.tr_op;
       if op <> b^.tr_op then
         goto 10;
-      for i := 5 to 8 do
-        if a^.xl[i] <> b^.xl[i] then
-          goto 10;
+      if iu_node_ptr_t(a)^.desc <> iu_node_ptr_t(b)^.desc then
+        goto 10;
       if iu_node_ptr_t(a)^.phase * iu_equiv_phase <>
          iu_node_ptr_t(b)^.phase * iu_equiv_phase then
         goto 10;

@@ -433,7 +433,8 @@ end;
 procedure build_source_statement_map(
     rtn: rtn_ptr_t); options(val_param); internal;
 var
-  opened, closed: integer;
+  opened: 0..65535;
+  closed: 0..65535;
   p, nx: at_stmt_ptr_t;
   n, size, stmt, blkno, depth, cur, bit: integer32;
   r: at_rtn_ptr_t;

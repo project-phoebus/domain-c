@@ -1284,20 +1284,21 @@ function copy_instr_to_new_bb(
     bb: bb_ptr_t;
     anchor: instr_ptr_t;
     after: boolean): instr_ptr_t; options(val_param, internal);
-type
-  longs_t = array [1..1024] of integer32;
 var
   size: integer32;
-  k: integer32;
   new: instr_ptr_t;
-  src, dst: ^longs_t;
+  src, dst: ^integer32;
 begin
   size := ((instr^.h.nopnds + 1) * 12) + 32;
   new := mrh_$alloc(post_heap, size);
   dst := univ_ptr(new);
   src := univ_ptr(instr);
-  for k := 1 to size div 4 do
-    dst^[k] := src^[k];
+  repeat
+    dst^ := src^;
+    dst := univ_ptr(integer32(dst) + 4);
+    src := univ_ptr(integer32(src) + 4);
+    size := size - 4;
+  until size = 0;
   if instruction_attributes[new^.opc].class in post_mem_ops then
     new^.h.b2_7 := false;
   if after then begin

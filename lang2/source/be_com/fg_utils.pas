@@ -469,7 +469,7 @@ var
   prev: fg_edge_ptr_t;
   e: fg_edge_ptr_t;
   t: bb_ptr_t;
-  k: integer;
+  k: 0..65535;
 begin
   bb^.order := 65535;
   if bb^.f14.path_to = 0 then begin

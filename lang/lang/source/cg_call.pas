@@ -289,9 +289,9 @@ var
   desig: il_$node_ptr_t;                { -172 }
   callee: il_$node_ptr_t;               { -200 }
   params: il_$node_ptr_t;               { -204 }
-  first: integer;                       { -250 }
-  last: integer;                        { -242 }
-  nparams: integer;                     { -244 }
+  first: 0..65535;                      { -250 }
+  last: 0..65535;                       { -242 }
+  nparams: 0..65535;                    { -244 }
   pushed: integer;                      { -240 }
   lib: boolean;                         { -256 }
   copied: boolean;                      { -254 }
@@ -300,11 +300,11 @@ var
   procvar: boolean;                     { -260 }
   result_temp: boolean;                 { -258 }
   called: boolean;
-  i: integer;
+  i: 0..65535;
   k: integer;
-  cls: integer;
+  cls: 0..65535;
   size: integer32;
-  w: integer;
+  w: 0..65535;
   r: cg_regnum_t;
   arg: il_$node_ptr_t;
   v: il_$node_ptr_t;

@@ -652,7 +652,7 @@ var
   w: integer32;                         { -364 }
   nint: integer32;                      { -380 }
   hi: integer32;
-  nfp: integer;                         { -430 }
+  nfp: 0..65535;                        { -430 }
   conv: integer;
   lvl: integer;
   code: integer;

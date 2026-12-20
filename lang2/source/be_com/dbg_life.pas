@@ -252,6 +252,7 @@ type
 
   { The not-killed vectors by register (dbg_life_$initialize). }
   dbg_vecs_t = array [0..63] of bv_ptr_t;
+  dbg_word_ptr_t = ^bv_word_t;
   dbg_vecs_ptr_t = ^dbg_vecs_t;
 
 var
@@ -292,7 +293,7 @@ function spill_find_next(
 label
   99;
 var
-  i: integer;
+  i: 0..65535;
   w: 0..1023;
   b: 0..31;
   bits: bv_word_t;
@@ -525,7 +526,7 @@ var
   bb: bb_ptr_t;                         { -832 }
   var_sym: dbg_sym_ptr_t;               { -836 }
   slot: integer;                        { -838 }
-  i: integer;                           { -840 }
+  i: 0..1023;                           { -840 }
   is_load: boolean;                     { -846 }
   pending: boolean;
   spilled: boolean;
@@ -538,20 +539,20 @@ var
   w: integer32;
 
   { initialize_not_killed_array - arr[0..count] each a vector of n
-    words of ones from base on (with all false, the odd entries nil and
+    words of ones from p on (with all false, the odd entries nil and
     no vector: the pairs); the space after them.
 
-    0x22C8D4, 0x64 bytes, nested (reads nothing of its parent's): base,
+    0x22C8D4, 0x64 bytes, nested (reads nothing of its parent's): p,
     n, count by value, all a byte, arr by address; the result in its
     slot at -20 (A0).  The words by `move.l D5,(A0)+' while n counts
     down; the entries by `dbf' over count. }
 
   function initialize_not_killed_array(
-      base: bv_ptr_t;
+      p: dbg_word_ptr_t;
       n: integer32;
       count: integer32;
       all: boolean;
-      var arr: dbg_vecs_t): bv_ptr_t; options(val_param);
+      var arr: dbg_vecs_t): dbg_word_ptr_t; options(val_param);
   var
     i: integer32;
     j: integer32;
@@ -560,15 +561,15 @@ var
       if not all and then odd(i) then
         arr[i] := nil
       else begin
-        arr[i] := base;
+        arr[i] := univ_ptr(p);
         j := n;
         while j > 0 do begin
-          base^[0] := [0..31];
-          base := addr(base^[1]);
+          p^ := [0..31];
+          p := univ_ptr(integer32(p) + 4);
           j := j - 1;
         end;
       end;
-    initialize_not_killed_array := base;
+    initialize_not_killed_array := p;
   end;
 
   { fill_not_killed_sets - the not-killed vectors by register: 30
@@ -589,7 +590,7 @@ var
   var
     n: integer32;
     size: integer32;
-    p: bv_ptr_t;
+    p: dbg_word_ptr_t;
     i: integer;
     r: integer32;
     lr: lr_ptr_t;
@@ -599,7 +600,7 @@ var
     n := rshft(rtn^.l192 + 32, 5);
     size := n * 504;
     p := rws_$alloc_heap(size);
-    heap := p;
+    heap := univ_ptr(p);
     p := initialize_not_killed_array(p, n, 29, true, ip_nk);
     p := initialize_not_killed_array(p, n, 63, true, fp_nk);
     p := initialize_not_killed_array(p, n, 63, false, pair_nk);
@@ -715,6 +716,7 @@ var
       lr: lr_ptr_t); options(val_param);
   var
     v: bv_ptr_t;
+    n: 0..1023;
   begin
     if kind = 1 then begin
       if reg > 29 then
@@ -726,11 +728,14 @@ var
     else
       arrp := addr(pair_nk);
     v := arrp^[reg];
-    for i := 0 to dl_lr_words - 1 do begin
+    n := dl_lr_words;
+    i := 0;
+    repeat
       mask := v^[i];
       gen^[i] := gen^[i] * mask;
       nk^[i] := nk^[i] * mask;
-    end;
+      i := i + 1;
+    until i > n - 1;
     if lr <> nil then begin
       if lr^.mate <> nil then
         if rrp$fp_reg_odd_only in lr^.rrp then

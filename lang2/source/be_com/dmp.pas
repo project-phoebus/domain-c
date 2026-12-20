@@ -520,7 +520,8 @@ procedure dmp_$complex_lr_bit_vector;
 var
   first, head: boolean;
   i: 0..32767;
-  n, col, cnt: integer;
+  n: 0..65535;
+  col, cnt: integer;
 begin
   if at_backend_phase >= phase$dbg_life then
     n := ((dmp_rtn_ptr_t(rtn)^.ncomplex + 31) & (-32))
@@ -1000,7 +1001,7 @@ var
   opc: opc$w_t;
   h: dmp_ihdr_t;
   attr: instr_attr_view_ptr_t;
-  k: integer;
+  k: 0..65535;
   op: dmp_opnd_ptr_t;
   sep: char;
   j: integer;
@@ -1687,7 +1688,7 @@ procedure print_lts_list(
 label
   5;
 var
-  ph: integer;
+  ph: 0..65535;
   op: opnd_ptr_t;
   instr, i2: instr_ptr_t;
   e: lts_ptr_t;

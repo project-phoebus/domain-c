@@ -714,8 +714,8 @@ function paramrlen(
 var
   f: dl_ptr_t;                          { A1 }
   o: dl_ptr_t;                          { A0 }
-  c: integer;                           { D3 }
-  r: integer;
+  c: 0..65535;                          { D3 }
+  r: 0..65535;
   w: integer;
   m: integer;                           { D0 }
   cnt, q: integer;
@@ -960,8 +960,8 @@ end;
 function delay(
     var t: il_$node_ptr_t;
     want: delay_$rlen_t;
-    maxw: integer;
-    doit: boolean): integer; options(val_param); internal; forward;
+    maxw: delay_$rlen_t;
+    doit: boolean): delay_$rlen_t; options(val_param); internal; forward;
 
 { shrink_divide_operand - delay the operand o (by address) of the
   division n, of class w (by address), to size: the class
@@ -1110,16 +1110,17 @@ end;
 
 function delay_$shrink_tree_node(
     var t: il_$node_ptr_t;
-    want: integer;
-    maxw: integer;
-    doit: boolean): integer; options(val_param); internal;
+    want: delay_$rlen_t;
+    maxw: delay_$rlen_t;
+    doit: boolean): delay_$rlen_t; options(val_param); internal;
 label
   10, 30, 99;
 var
   n: dl_ptr_t;                          { A2 }
-  res: integer;                         { D6 }
-  a, b: integer;                        { D4, D3 }
-  i, w, x: integer;
+  res: delay_$rlen_t;                         { D6 }
+  a, b: delay_$rlen_t;                        { D4, D3 }
+  i: integer;
+  w, x: delay_$rlen_t;
   v: integer32;
   sg: boolean;                          { -70 }
   o: dl_ptr_t;

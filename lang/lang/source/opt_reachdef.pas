@@ -654,7 +654,8 @@ function paramclass(
     k: integer): g_opt_paramclass_t;
 var
   r, p: il_$node_ptr_t;
-  c, i: integer;
+  c: 0..65535;
+  i: integer;
 begin
   c := 4;
   r := g_opt_tree_ptr_t(n)^.opnd[1];

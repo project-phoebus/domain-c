@@ -678,7 +678,7 @@ function new_seq_num(
     num: integer32;
     opc: opc$w_t): integer32; options(val_param); internal;
 var
-  fu: integer;
+  fu: 0..65535;
 begin
   fu := fu_of(opc);
   new_seq_num := ((it + oli_iter[num]) * oli_ii + oli_slot[num]) * 4 + fu;

@@ -795,7 +795,9 @@ var
   base_a, index_a, base_b, index_b, x: opnd_ptr_t;
   ok: boolean;
   d, e: integer32;
-  sa, sb, s1, s2: integer;
+  sa: 0..65535;
+  sb: 0..65535;
+  s1, s2: integer;
   neg: boolean;
 begin
   if a = b then begin

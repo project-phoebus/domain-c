@@ -482,7 +482,7 @@ procedure fixupchildren(
     in f: boolean);
 var
   n: il_$node_ptr_t;
-  rr: integer;
+  rr: 0..65535;
   ff: boolean;
   v: integer;
   vv: integer;

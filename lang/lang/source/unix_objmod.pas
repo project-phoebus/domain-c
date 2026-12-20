@@ -2389,7 +2389,7 @@ var
     d: il_$node_ptr_t;
     c: il_$node_ptr_t;
     s: il_$node_ptr_t;
-    db: integer;
+    db: 0..65535;
   begin
     d := il_110;
     c := il_10c;
@@ -3555,7 +3555,7 @@ var
     m: integer32;
     tgt: integer;
     unw: integer;
-    db: integer;
+    db: 0..65535;
     w: integer;
     is_main: boolean;
     p1: integer32;

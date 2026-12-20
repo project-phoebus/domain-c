@@ -464,7 +464,7 @@ var
   disk_io_total: integer32;             { D3 }
   net_io_total: integer32;              { D4 }
   dynamic_max: linteger;                { D5 }
-  i: integer;                           { D6 }
+  i: 0..255;                            { D6 }
   l: integer;
 
   { convert_time_$clock_t_to_hh_mm_ss - a clock's hours, minutes and
@@ -635,7 +635,8 @@ begin
     disk_io_total := faults_total;
     net_io_total := faults_total;
     dynamic_max := faults_total;
-    for i := 0 to 43 do
+    i := 0;
+    while i <= 43 do begin
       with phases[i] do
         if not never then begin
           prtcats(line, phase_names[i], 22);
@@ -663,6 +664,8 @@ begin
           listln(line);
           line.length := 0;
         end;
+      i := i + 1;
+    end;
     prttab(line, 29);
     prtcats(line, '-------------------------------------------------------------------------', 73);
     listln(line);
