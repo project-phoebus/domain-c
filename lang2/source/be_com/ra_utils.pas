@@ -463,8 +463,6 @@ function get_instr_and_build_address_mode(
     opc: opc$w_t;
     at_head: boolean;
     tok: lr_ptr_t): instr_ptr_t; options(val_param); internal;
-label
-  10;
 var
   home: univ_ptr;
   h: il_$node_ptr_t;
@@ -506,13 +504,10 @@ begin
   end
   else begin
     a := bb^.last;
-    while a^.prev <> nil do begin
-      if not (instruction_attributes[a^.prev^.opc].class in ru_branchy) then
-        goto 10;
+    while (a^.prev <> nil) and then
+          (instruction_attributes[a^.prev^.opc].class in ru_branchy) do
       a := a^.prev;
-    end;
   end;
-10:
   p := a^.prev;
   instr^.prev := p;
   if p = nil then

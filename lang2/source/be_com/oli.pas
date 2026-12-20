@@ -1446,9 +1446,7 @@ var
   l: iv_lts_ptr_t;
   sh: integer;
 begin
-  if a^.h.kind in oli_not_reg then
-    ea := iv_utils_$create_operand_expression(a^)
-  else begin
+  if not (a^.h.kind in oli_not_reg) then begin
     l := iv_lts_ptr_t(a^.lts^.l24);
     ea := l^.ivar^.init;
     if l^.incr <> nil then
@@ -1457,25 +1455,27 @@ begin
     if sh <> 0 then
       ea := iv_utils_$create_mul_expression(
           iv_utils_$create_value_expression(lshft(1, sh)), ea);
-  end;
-  if i^.h.modify = 1 then
-    eb := iv_utils_$create_value_expression(0)
-  else if b^.h.kind in oli_not_reg then begin
-    if b^.h.kind = operand$immediate then
+  end
+  else
+    ea := iv_utils_$create_operand_expression(a^);
+  if i^.h.modify <> 1 then begin
+    if not (b^.h.kind in oli_not_reg) then begin
+      l := iv_lts_ptr_t(b^.lts^.l24);
+      eb := l^.ivar^.init;
+      if l^.incr <> nil then
+        eb := iv_utils_$create_add_expression(eb, l^.incr);
+      sh := b^.h.count;
+      if sh <> 0 then
+        eb := iv_utils_$create_mul_expression(
+            iv_utils_$create_value_expression(lshft(1, sh)), eb);
+    end
+    else if b^.h.kind = operand$immediate then
       eb := iv_utils_$create_value_expression(b^.value)
     else
       eb := iv_utils_$create_operand_expression(b^);
   end
-  else begin
-    l := iv_lts_ptr_t(b^.lts^.l24);
-    eb := l^.ivar^.init;
-    if l^.incr <> nil then
-      eb := iv_utils_$create_add_expression(eb, l^.incr);
-    sh := b^.h.count;
-    if sh <> 0 then
-      eb := iv_utils_$create_mul_expression(
-          iv_utils_$create_value_expression(lshft(1, sh)), eb);
-  end;
+  else
+    eb := iv_utils_$create_value_expression(0);
   induction_initial_value_of := iv_utils_$canonicalize_expression(
       iv_utils_$duplicate_expression(
       iv_utils_$create_add_expression(ea, eb)));
@@ -5303,7 +5303,6 @@ label
   99;
 var
   k: integer32;
-  s: lts_ptr_t;
 begin
   post_adds_a_loop_invariant_to := false;
   if instruction_attributes[i^.opc].class = class$load then begin
@@ -5336,15 +5335,11 @@ begin
   end
   else
     goto 99;
-  if i^.opnds[k].h.kind in oli_not_reg then
-    post_adds_a_loop_invariant_to := true
-  else if i^.opnds[k].h.kind in [operand$ip_reg..
-      operand$well_behaved_memory] then begin
-    s := i^.opnds[k].lts;
-    if s^.f2.exposed then
-      if s^.f2.first_in_bb then
-        post_adds_a_loop_invariant_to := true;
-  end;
+  if (i^.opnds[k].h.kind in oli_not_reg) or else
+     ((i^.opnds[k].h.kind in [operand$ip_reg..operand$well_behaved_memory])
+      and then i^.opnds[k].lts^.f2.exposed
+      and then i^.opnds[k].lts^.f2.first_in_bb) then
+    post_adds_a_loop_invariant_to := true;
 99:
 end;
 

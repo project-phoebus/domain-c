@@ -1071,13 +1071,7 @@ begin
   while p <> nil do begin
     i := utils_ins_$operands_instruction(p);
     walk := false;
-    if i^.opc = ord(opc$mmt_seq) then begin
-      if mu_mark <> i^.l16 then begin
-        i^.l16 := mu_mark;
-        walk := true;
-      end;
-    end
-    else begin
+    if i^.opc <> ord(opc$mmt_seq) then begin
       e := allocate_descriptor(p, nil);
       if not compared_already(d, e) then begin
         walk := true;
@@ -1087,6 +1081,12 @@ begin
           ids_related(d, e)
         else
           mu_all_related := false;
+      end;
+    end
+    else begin
+      if mu_mark <> i^.l16 then begin
+        i^.l16 := mu_mark;
+        walk := true;
       end;
     end;
     if walk then

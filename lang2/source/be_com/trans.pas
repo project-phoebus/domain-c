@@ -251,9 +251,10 @@ var
   v: integer32;
 begin
   r := false;
-  if o^.h.kind = operand$immediate then
-    r := true
-  else if o^.h.kind = operand$ip_reg then begin
+  case o^.h.kind of
+  operand$immediate:
+    r := true;
+  operand$ip_reg: begin
     i := utils_ins_$operands_instruction(o);
     utils_$get_canonical_birthpoint(o^.lts, 3, bp);
     if bp.has_base then begin
@@ -289,6 +290,9 @@ begin
           make_immediate_operand(o, -v);
           r := true;
         end;
+  end;
+  otherwise
+    ;
   end;
   immedify := r;
 end;

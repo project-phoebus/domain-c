@@ -1423,26 +1423,29 @@ var
   disp: integer32;
   r: integer;
   ip: boolean;
+  differs: boolean;
 begin
   nxt := instr_ptr_t(c^.l24);
   head := nil;
   if c^.h.b2_6 then begin
     while variant <> nil do begin
-      if mmt_utils_$addr_compare(c, variant, false, disp) <> 3 then
+      differs := mmt_utils_$addr_compare(c, variant, false, disp) <> 3;
+      if differs then
         goto 9;
       variant := instr_ptr_t(variant^.l24);
     end;
     eqh := nil;
-    eqt := nil;
-    resth := nil;
-    restt := nil;
+    eqt := eqh;
+    resth := eqh;
+    restt := eqh;
     nxt := instr_ptr_t(c^.l24);
     q := cands;
     while q <> nil do begin
       qn := instr_ptr_t(q^.l24);
       if q^.h.b2_6 then begin
         r := mmt_utils_$addr_compare(c, q, false, disp);
-        if r = 1 then begin
+        case r of
+        1: begin
           if eqt = nil then begin
             eqh := q;
             ip := ip_mem_reference(q);
@@ -1456,16 +1459,16 @@ begin
           eqt := q;
           if q = nxt then
             nxt := qn;
-        end
-        else if r = 3 then begin
+        end;
+        3: begin
           if restt = nil then
             resth := q
           else
             restt^.l24 := integer32(q);
           q^.l24 := 0;
           restt := q;
-        end
-        else begin
+        end;
+        otherwise
       1:  cands := eqh;
           if eqt = nil then
             cands := resth

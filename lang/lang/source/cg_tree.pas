@@ -2633,11 +2633,9 @@ var
     r := n^.opnd[2];
     l := n^.opnd[1];
     if r^.kind in [blogical_ob..real_ob, char16_ob, binteger_ob] then begin
-      if (l^.kind in [blogical_ob..real_ob, char16_ob, reloc_absolute_addr_con,
+      if not ((l^.kind in [blogical_ob..real_ob, char16_ob, reloc_absolute_addr_con,
                       binteger_ob]) or else (l^.kind = char32_string_ob) or else
-          (l^.kind = char_string_ob) then
-        load_operand(n^.opnd[1], size, opr)
-      else begin
+          (l^.kind = char_string_ob)) then begin
         if (size = rlen_addr) and then (peek(l, rlen_addr) = 31) and then
             (peek(n^.opnd[1], rlen_long) <> 31) then
           size := rlen_long
@@ -2645,7 +2643,9 @@ var
             (peek(n^.opnd[1], rlen_addr) <> 31) then
           size := rlen_addr;
         address(n^.opnd[1], size, opr);
-      end;
+      end
+      else
+        load_operand(n^.opnd[1], size, opr);
     end
     else if l^.kind in [blogical_ob..real_ob, char16_ob,
                         binteger_ob] then begin

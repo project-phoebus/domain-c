@@ -576,10 +576,10 @@ begin
     bit_test_top:
       if not (t^.opnd[1]^.kind in [blogical_ob..char_ob, char16_ob,
                                    binteger_ob]) then
-        if 3 in cargs_$options.cpu then
-          r := [24, 25]
+        if not (3 in cargs_$options.cpu) then
+          r := [24..28]
         else
-          r := [24..28];
+          r := [24, 25];
     call_top, func_call_top: begin
       if not (t^.opnd[1]^.kind in [procedure_blk..function_blk, fortran_symbol,
                                    lib_dsc, cc_call, proc__type..pf_call]) then
@@ -726,7 +726,7 @@ end;
   a floating register (22 an FPA1 register too), the length aggregate
   (25) four or three (a constant source) and the string builtins
   (27..30) three or four; the others a data register for a source
-  that is not a constant, three or four temporaries in their place for
+  that is a constant, three or four temporaries in their place for
   a store wider than a single (7 a double: two address registers).
 
   0x0ECD06, 0x16A bytes, link #-12: bug_check of 'reg_save\registers_
@@ -780,10 +780,10 @@ begin
     field_aop:
       r := [24, 25];
     otherwise begin
-      if not (s^.asg_rhs^.kind in [blogical_ob..complex_ob,
-                                   char_string_ob..char32_string_ob, char16_ob,
-                                   set_con_ob, rec_const_ob, dpcomplex_ob,
-                                   binteger_ob]) then
+      if s^.asg_rhs^.kind in [blogical_ob..complex_ob,
+                              char_string_ob..char32_string_ob, char16_ob,
+                              set_con_ob, rec_const_ob, dpcomplex_ob,
+                              binteger_ob] then
         r := [24];
       if s^.asg_rlen > rlen_r4 then
         if s^.asg_rlen = rlen_r8 then

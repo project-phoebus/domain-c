@@ -3786,55 +3786,50 @@ end;
 function assert_contains_symbolically_opaque_addressing(
     t: il_$node_ptr_t;
     inside: boolean): boolean; options(val_param); internal;
+label
+  99;
 var
   r: boolean;
   k: integer;
 begin
   r := false;
-  if t = nil then begin
-    assert_contains_symbolically_opaque_addressing := false;
-    return;
-  end;
-  if (t^.kind = fortran_symbol) or else (t^.kind = var_name) then begin
-    assert_contains_symbolically_opaque_addressing := false;
-    return;
-  end;
+  if (t = nil) or else (t^.kind = fortran_symbol) or else
+     (t^.kind = var_name) then
+    goto 99;
   if not assert_is_nonleaf_lvalue(t) then
-    inside := false
+    inside := r
   else begin
-    if not inside then
-      if assert_is_symbolically_opaque_address(t) then begin
-        assert_contains_symbolically_opaque_addressing := true;
-        return;
-      end;
+    if not inside and then assert_is_symbolically_opaque_address(t) then begin
+      r := true;
+      goto 99;
+    end;
     inside := true;
   end;
   case t^.kind of
     tree_node, cmp_tree_node:
       for k := 1 to t^.xw[19] do
         if assert_contains_symbolically_opaque_addressing(t^.xp[9 + k], inside) then begin
-          assert_contains_symbolically_opaque_addressing := true;
-          return;
+          r := true;
+          goto 99;
         end;
     ptr_node, disp_node, sym_disp_node:
       r := assert_contains_symbolically_opaque_addressing(t^.xp[6], inside);
-    dindex_node: begin
-      r := assert_contains_symbolically_opaque_addressing(t^.xp[6], inside);
-      if not r then
-        r := assert_contains_symbolically_opaque_addressing(t^.xp[9], inside);
-    end;
+    dindex_node:
+      r := assert_contains_symbolically_opaque_addressing(t^.xp[6], inside)
+          or else
+           assert_contains_symbolically_opaque_addressing(t^.xp[9], inside);
     pf_call:
       r := assert_contains_symbolically_opaque_addressing(t^.xp[4], inside);
     cc_call:
       r := assert_contains_symbolically_opaque_addressing(t^.xp[4], inside);
-    cs_node: begin
-      r := assert_contains_symbolically_opaque_addressing(t^.xp[5], inside);
-      if not r then
-        r := assert_contains_symbolically_opaque_addressing(t^.xp[6], inside);
-    end;
+    cs_node:
+      r := assert_contains_symbolically_opaque_addressing(t^.xp[5], inside)
+          or else
+           assert_contains_symbolically_opaque_addressing(t^.xp[6], inside);
     otherwise
       ;
   end;
+99:
   assert_contains_symbolically_opaque_addressing := r;
 end;
 

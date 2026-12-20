@@ -710,11 +710,8 @@ begin
     bb^.succs := found
   else begin
     f := bb^.succs;
-    while f <> nil do begin
-      if f^.next_succ = nil then
-        exit;
+    while (f <> nil) and then (f^.next_succ <> nil) do
       f := f^.next_succ;
-    end;
     f^.next_succ := found;
   end;
 end;

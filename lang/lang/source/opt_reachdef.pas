@@ -1607,8 +1607,6 @@ var
 
   function ftn_data_init(
       n: il_$node_ptr_t): boolean; options(val_param);
-  label
-    found;
   var
     p, q: il_$node_ptr_t;
   begin
@@ -1620,8 +1618,12 @@ var
         if q^.xp[2] = n then
           if q^.xp[4]^.kind in [blogical_ob..complex_ob, char_string_ob,
                                 char32_string_ob, char16_ob, set_con_ob,
-                                rec_const_ob, dpcomplex_ob, binteger_ob] then
-            goto found;
+                                rec_const_ob, dpcomplex_ob, binteger_ob] then begin
+            seen^[v] := true;
+            value^[v] := q^.xp[4];
+            ftn_data_init := true;
+            return;
+          end;
         q := q^.xp[1];
       end;
       p := p^.xp[1];
@@ -1633,17 +1635,16 @@ var
         if q^.xp[2] = n then
           if q^.xp[4]^.kind in [blogical_ob..complex_ob, char_string_ob,
                                 char32_string_ob, char16_ob, set_con_ob,
-                                rec_const_ob, dpcomplex_ob, binteger_ob] then
-            goto found;
+                                rec_const_ob, dpcomplex_ob, binteger_ob] then begin
+            seen^[v] := true;
+            value^[v] := q^.xp[4];
+            ftn_data_init := true;
+            return;
+          end;
         q := q^.xp[1];
       end;
       p := p^.xp[2];
     end;
-    return;
-  found:
-    seen^[v] := true;
-    value^[v] := q^.xp[4];
-    ftn_data_init := true;
   end;
 
   { init_block - the values known at block bn's top from the
