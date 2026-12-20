@@ -3052,7 +3052,7 @@ begin
       lr^.expires := 0;
       lr^.live_time.r := 0.0;
       if lr^.mate <> nil then
-        if (rrp$life_mark in lr^.rrp) <> (rrp$life_mark in lr^.mate^.rrp) then begin
+        if (not (rrp$life_mark in lr^.rrp)) = (rrp$life_mark in lr^.mate^.rrp) then begin
           p := lr^.mate;
           if not (rrp$life_mark in lr^.rrp) then
             p := lr;

@@ -1315,20 +1315,22 @@ begin
       for i := 2 to n^.count do begin
         w := paramrlen(t, i, sg);
         o := dl_ptr_t(n^.opnd[i]);
-        if o^.kind = tree_node then begin
-          w := o^.desc.rlen;
-          sg := true;
-          if o^.op = align_top then
-            o^.desc.w8 := 1;
-        end
-        else if (o^.kind = ptr_node) or else (o^.kind = sym_disp_node)
-            or else (o^.kind = disp_node) or else
-                (o^.kind = dindex_node) then
-          if not sg then begin
-            w := 5;
+        case o^.kind of
+          tree_node: begin
+            w := o^.desc.rlen;
             sg := true;
+            if o^.op = align_top then
+              o^.desc.w8 := 1;
           end;
-        discard(delay(n^.opnd[i], w, w, doit and then sg));
+          ptr_node, sym_disp_node, disp_node, dindex_node:
+            if not sg then begin
+              w := 5;
+              sg := true;
+            end;
+          otherwise
+            ;
+        end;
+        discard(delay(n^.opnd[i], w, w, doit and sg));
       end;
       if n^.op = func_call_top then begin
         res := n^.desc.rlen;

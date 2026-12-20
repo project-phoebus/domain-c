@@ -163,7 +163,6 @@ var
   st: g_opt_stmt_ptr_t;
   x: g_opt_stmt_ptr_t;
   touched: boolean;
-  scan: boolean;
   c: g_opt_const_ptr_t;
   u: g_opt_cse_ptr_t;
   nb: g_opt_block_ptr_t;
@@ -250,190 +249,184 @@ begin
         uses := 0;
         defs := 0;
         loads := 0;
-        scan := true;
-        if b <> nil then
-          if v <> 0 then
-            if not (v in opt_used^[bn]) then
-              if v in opt_not_killed^[bn] then
-                scan := false;
-        if scan then
-          if s1 <= s2 then
-            for s := s1 to s2 do begin
-              touched := false;
-              st := opt_4009c[s];
-              if st^.block^.flags.latch then
-                if (rr.node^.kind = fortran_symbol)
-                    or else (rr.node^.kind = var_name) then
-                  if il_utils_$is_strength_reduction_temp(rr.node) then
-                    if (st^.kind = assign_node) and then (st^.asg_op = scalar_aop) and then
-                       (st^.asg_rlen = rlen_addr) and then (st^.asg_lhs = rr.node) then
-                      rr.flags := rr.flags + [2];
-              if not test_stmt(addr(rr), 2 * s) then
-                if not test_stmt(addr(rr), 2 * s + 1) then
-                  len := len - 1;
+        if (b = nil) or else (v = 0) or else (v in opt_used^[bn]) or else
+           not (v in opt_not_killed^[bn]) then
+          for s := s1 to s2 do begin
+            touched := false;
+            st := opt_4009c[s];
+            if st^.block^.flags.latch then
+              if (rr.node^.kind = fortran_symbol)
+                  or else (rr.node^.kind = var_name) then
+                if il_utils_$is_strength_reduction_temp(rr.node) then
+                  if (st^.kind = assign_node) and then (st^.asg_op = scalar_aop) and then
+                     (st^.asg_rlen = rlen_addr) and then (st^.asg_lhs = rr.node) then
+                    rr.flags := rr.flags + [2];
+            if not test_stmt(addr(rr), 2 * s) then
+              if not test_stmt(addr(rr), 2 * s + 1) then
+                len := len - 1;
 
-              { The uses of v at s. }
-              if st^.vset <> nil then
-                if v in st^.vset^ then
-                  if test_stmt(addr(rr), 2 * s) then begin
-                    rr.uses := rr.uses + st^.vars^[v]^.count;
-                    uses := uses + st^.vars^[v]^.count;
-                    if not st^.hdr.ends_basic_block then
-                      if not test_stmt(addr(rr), 2 * s + 1) then
-                        if assigned then
-                          loads := loads + 1;
-                    if (st^.vars^[v]^.count = 0)
-                        and then (st^.kind = cbranch_node) then begin
-                      rr.uses := rr.uses + 2;
-                      uses := uses + 2;
-                    end;
-                    if st^.kind <> use_def_ob then
-                      only_calls := false;
-                    touched := true;
-                  end;
-
-              { Its assignment at s. }
-              if v <> 0 then
-                if st^.hdr.vnum = v then
-                  if test_stmt(addr(rr), 2 * s + 1) then begin
-                    rr.defs := rr.defs + 1;
-                    defs := defs + 1;
-                    if not test_stmt(addr(rr), 2 * s) and then (st^.vars^[v]^.du <> nil) and then
-                       (((st^.vset <> nil) and then (v in st^.vset^)) or else
-                        (st^.kind = use_def_ob)) then
-                      loads := loads + 1
-                    else if (st^.kind = use_def_ob)
-                        and then (st^.vars^[v]^.du <> nil) then
-                      if test_stmt(addr(rr), 2 * s) then
+            { The uses of v at s. }
+            if st^.vset <> nil then
+              if v in st^.vset^ then
+                if test_stmt(addr(rr), 2 * s) then begin
+                  rr.uses := rr.uses + st^.vars^[v]^.count;
+                  uses := uses + st^.vars^[v]^.count;
+                  if not st^.hdr.ends_basic_block then
+                    if not test_stmt(addr(rr), 2 * s + 1) then
+                      if assigned then
                         loads := loads + 1;
-                    if st^.kind <> use_def_ob then
-                      rr.flags := rr.flags + [8];
-                    touched := true;
+                  if (st^.vars^[v]^.count = 0)
+                      and then (st^.kind = cbranch_node) then begin
+                    rr.uses := rr.uses + 2;
+                    uses := uses + 2;
                   end;
+                  if st^.kind <> use_def_ob then
+                    only_calls := false;
+                  touched := true;
+                end;
 
-              { The class of register. }
-              if touched then begin
-                if il_180^.kind = function_blk then
-                  if rr.node = il_180^.xp[24] then begin
-                    lang := il_180^.blk_atts.call;
-                    if lang = 3 then begin
+            { Its assignment at s. }
+            if v <> 0 then
+              if st^.hdr.vnum = v then
+                if test_stmt(addr(rr), 2 * s + 1) then begin
+                  rr.defs := rr.defs + 1;
+                  defs := defs + 1;
+                  if not test_stmt(addr(rr), 2 * s) and then (st^.vars^[v]^.du <> nil) and then
+                     (((st^.vset <> nil) and then (v in st^.vset^)) or else
+                      (st^.kind = use_def_ob)) then
+                    loads := loads + 1
+                  else if (st^.kind = use_def_ob)
+                      and then (st^.vars^[v]^.du <> nil) then
+                    if test_stmt(addr(rr), 2 * s) then
+                      loads := loads + 1;
+                  if st^.kind <> use_def_ob then
+                    rr.flags := rr.flags + [8];
+                  touched := true;
+                end;
+
+            { The class of register. }
+            if touched then begin
+              if il_180^.kind = function_blk then
+                if rr.node = il_180^.xp[24] then begin
+                  lang := il_180^.blk_atts.call;
+                  if lang = 3 then begin
+                    x := opt_4009c[opt_region];
+                    x^.vars^[v]^.flags := x^.vars^[v]^.flags - [0];
+                    rr.flags := rr.flags + [3];
+                    rr.prefer := rr.prefer + [0];
+                  end
+                  else if opt_4009c[runbackend_16 - 1]^.kind = return_node then begin
+                    if opt_4009c[runbackend_16 - 1]^.asg_rlen = rlen_addr then begin
+                      rr.flags := rr.flags + [2];
+                      rr.prefer := rr.prefer + [8];
+                    end
+                    else begin
                       x := opt_4009c[opt_region];
                       x^.vars^[v]^.flags := x^.vars^[v]^.flags - [0];
                       rr.flags := rr.flags + [3];
                       rr.prefer := rr.prefer + [0];
-                    end
-                    else if opt_4009c[runbackend_16 - 1]^.kind = return_node then begin
-                      if opt_4009c[runbackend_16 - 1]^.asg_rlen = rlen_addr then begin
-                        rr.flags := rr.flags + [2];
-                        rr.prefer := rr.prefer + [8];
-                      end
-                      else begin
-                        x := opt_4009c[opt_region];
-                        x^.vars^[v]^.flags := x^.vars^[v]^.flags - [0];
-                        rr.flags := rr.flags + [3];
-                        rr.prefer := rr.prefer + [0];
-                      end;
                     end;
                   end;
-                if (0 in st^.vars^[v]^.flags) or else
-                   (0 in opt_4009c[opt_region]^.vars^[v]^.flags) then
-                  rr.flags := rr.flags + [2]
-                else if rr.node^.kind = var_name then begin
-                  if (v <> 0) and then (opt_var_types^[v].base <> nil) then begin
-                    if opt_var_types^[v].base^.kind = real_type then
-                      rr.flags := rr.flags + [4]
-                    else if opt_var_types^[v].base^.kind = ptr_type then
-                      rr.flags := rr.flags + [2]
-                    else
-                      rr.flags := rr.flags + [3];
-                  end
+                end;
+              if (0 in st^.vars^[v]^.flags) or else
+                 (0 in opt_4009c[opt_region]^.vars^[v]^.flags) then
+                rr.flags := rr.flags + [2]
+              else if rr.node^.kind = var_name then begin
+                if (v <> 0) and then (opt_var_types^[v].base <> nil) then begin
+                  if opt_var_types^[v].base^.kind = real_type then
+                    rr.flags := rr.flags + [4]
+                  else if opt_var_types^[v].base^.kind = ptr_type then
+                    rr.flags := rr.flags + [2]
                   else
                     rr.flags := rr.flags + [3];
                 end
-                else if rr.node^.kind = fortran_symbol then begin
-                  if rr.node^.xn[5].n2 = 5 then
-                    rr.flags := rr.flags + [2]
-                  else if rr.node^.xn[5].n1 in [4, 5] then begin
-                    if cargs_$options.cpu * [2, 4, 8, 9, 10] = [] then
-                      rr.flags := rr.flags + [0]
-                    else
-                      rr.flags := rr.flags + [4];
-                  end
+                else
+                  rr.flags := rr.flags + [3];
+              end
+              else if rr.node^.kind = fortran_symbol then begin
+                if rr.node^.xn[5].n2 = 5 then
+                  rr.flags := rr.flags + [2]
+                else if rr.node^.xn[5].n1 in [4, 5] then begin
+                  if cargs_$options.cpu * [2, 4, 8, 9, 10] = [] then
+                    rr.flags := rr.flags + [0]
                   else
-                    rr.flags := rr.flags + [3];
-                end;
-                if 3 in st^.vars^[v]^.flags then
-                  rr.flags := rr.flags + [0]
-                else if 2 in rr.flags then
-                  if rr.flags * [3, 4] <> [] then
-                    if v <> 0 then
-                      if opt_var_types^[v].base <> nil then
-                        if opt_var_types^[v].base^.kind = ptr_type then
-                          rr.flags := rr.flags - [3, 4];
+                    rr.flags := rr.flags + [4];
+                end
+                else
+                  rr.flags := rr.flags + [3];
               end;
-
-              { A cse parent's uses and its assignment at s. }
-              if rr.node^.kind = cse_parent_ob then begin
-                u := g_opt_cse_ptr_t(rr.node)^.p_uses;
-                while u <> nil do begin
-                  if u^.u_ent^.hdr.region = s then begin
-                    rr.uses := rr.uses + 1;
-                    uses := uses + 1;
-                  end;
-                  u := u^.u_next;
-                end;
-                if g_opt_cse_ptr_t(rr.node)^.p_stmt^.hdr.region = s then begin
-                  defs := 1;
-                  loads := loads + 1;
-                  rr.defs := 1;
-                end;
-              end;
-
-              { A constant's uses: its count among the block's constants. }
-              if uses = 0 then
-                if (rr.node^.kind in [real_ob..dpreal_ob,
-                                      dindex_node..disp_node, addr_con,
-                                      reloc_absolute_addr_con]) or else
-                   ((v = 0) and then ((rr.node^.kind = fortran_symbol) or else
-                                 (rr.node^.kind = var_name))) then begin
-                  rr.defs := 1;
-                  c := st^.block^.consts;
-                  if c <> nil then begin
-                    while c <> nil do begin
-                      t2 := c^.node;
-                      if t2 = rr.node then
-                        exit;
-                      if t2^.kind in [tree_node..gen_tree_node, cmp_tree_node,
-                                      dindex_node..disp_node, cs_node, cc_call,
-                                      pf_call,
-                                      cse_use_ob, sym_disp_node] then
-                        if phase_cse in g_opt_tree_ptr_t(t2)^.flags then
-                          if g_opt_nodes_ptr_t(il_120)^[g_opt_tree_ptr_t(t2)^.stmt] =
-                             rr.node then
-                            exit;
-                      c := c^.next;
-                    end;
-                    if c <> nil then begin
-                      uses := c^.count;
-                      rr.uses := rr.uses + c^.count;
-                      if st^.block^.flags.latch then
-                        defs := defs + 1
-                      else if (rr.node^.kind = fortran_symbol)
-                          or else (rr.node^.kind = var_name) then begin
-                        x := g_opt_blocks_ptr_t(il_11c)^[bn]^.first_stmt;
-                        repeat
-                          if (x^.kind = assign_node)
-                              and then (x^.asg_lhs = rr.node) then
-                            defs := defs + 1;
-                          if g_opt_blocks_ptr_t(il_11c)^[bn]^.last_tree_ptr = x then
-                            exit;
-                          x := x^.next;
-                        until x = nil;
-                      end;
-                    end;
-                  end;
-                end;
+              if 3 in st^.vars^[v]^.flags then
+                rr.flags := rr.flags + [0]
+              else if 2 in rr.flags then
+                if rr.flags * [3, 4] <> [] then
+                  if v <> 0 then
+                    if opt_var_types^[v].base <> nil then
+                      if opt_var_types^[v].base^.kind = ptr_type then
+                        rr.flags := rr.flags - [3, 4];
             end;
+
+            { A cse parent's uses and its assignment at s. }
+            if rr.node^.kind = cse_parent_ob then begin
+              u := g_opt_cse_ptr_t(rr.node)^.p_uses;
+              while u <> nil do begin
+                if u^.u_ent^.hdr.region = s then begin
+                  rr.uses := rr.uses + 1;
+                  uses := uses + 1;
+                end;
+                u := u^.u_next;
+              end;
+              if g_opt_cse_ptr_t(rr.node)^.p_stmt^.hdr.region = s then begin
+                defs := 1;
+                loads := loads + 1;
+                rr.defs := 1;
+              end;
+            end;
+
+            { A constant's uses: its count among the block's constants. }
+            if uses = 0 then
+              if (rr.node^.kind in [real_ob..dpreal_ob,
+                                    dindex_node..disp_node, addr_con,
+                                    reloc_absolute_addr_con]) or else
+                 ((v = 0) and then ((rr.node^.kind = fortran_symbol) or else
+                               (rr.node^.kind = var_name))) then begin
+                rr.defs := 1;
+                c := st^.block^.consts;
+                if c <> nil then begin
+                  while c <> nil do begin
+                    t2 := c^.node;
+                    if t2 = rr.node then
+                      exit;
+                    if t2^.kind in [tree_node..gen_tree_node, cmp_tree_node,
+                                    dindex_node..disp_node, cs_node, cc_call,
+                                    pf_call,
+                                    cse_use_ob, sym_disp_node] then
+                      if phase_cse in g_opt_tree_ptr_t(t2)^.flags then
+                        if g_opt_nodes_ptr_t(il_120)^[g_opt_tree_ptr_t(t2)^.stmt] =
+                           rr.node then
+                          exit;
+                    c := c^.next;
+                  end;
+                  if c <> nil then begin
+                    uses := c^.count;
+                    rr.uses := rr.uses + c^.count;
+                    if st^.block^.flags.latch then
+                      defs := defs + 1
+                    else if (rr.node^.kind = fortran_symbol)
+                        or else (rr.node^.kind = var_name) then begin
+                      x := g_opt_blocks_ptr_t(il_11c)^[bn]^.first_stmt;
+                      repeat
+                        if (x^.kind = assign_node)
+                            and then (x^.asg_lhs = rr.node) then
+                          defs := defs + 1;
+                        if g_opt_blocks_ptr_t(il_11c)^[bn]^.last_tree_ptr = x then
+                          exit;
+                        x := x^.next;
+                      until x = nil;
+                    end;
+                  end;
+                end;
+              end;
+          end;
 
         depth := depth + 1;
         if b <> nil then begin

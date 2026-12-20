@@ -377,7 +377,6 @@ var
   dpc: integer32;
   dpc2: integer32;
   keep: boolean;
-  far: boolean;
   a: jb_cell_ptr_t;
   n: integer32;
   dummy: codegen_$cell_ptr_t;
@@ -1040,10 +1039,8 @@ begin
               end
               else if not assert_byte_reach_is_possible(d) then begin
                 if (cur^.size <> 4) and then (cur^.size <> 6) then begin
-                  far := false;
-                  if 3 in cargs_$options.cpu then
-                    far := not assert_word_reach_is_possible(d);
-                  if far then begin
+                  if (3 in cargs_$options.cpu) and then
+                     not assert_word_reach_is_possible(d) then begin
                     cur^.size := 6;
                     t44 := dpc;
                     observe_that_offset_is_positive(t44, 4);
@@ -1073,10 +1070,8 @@ begin
                       ;
                   end;
                 end;
-                far := false;
-                if (3 in cargs_$options.cpu) and then (cur^.size = 4) then
-                  far := not assert_word_reach_is_possible(d);
-                if far then begin
+                if (3 in cargs_$options.cpu) and then (cur^.size = 4) and then
+                   not assert_word_reach_is_possible(d) then begin
                   t44 := dpc;
                   observe_that_offset_is_positive(t44, 2);
                   dpc := t44;

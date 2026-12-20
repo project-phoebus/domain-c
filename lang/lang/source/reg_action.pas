@@ -570,12 +570,11 @@ var
           s2 := g_opt_blocks_ptr_t(il_11c)^[b^.bnum + 1]^.first_stmt^.hdr.region;
       end
       else if s2 = 0 then
-        if s1 <= runbackend_16 then
-          for q := s1 to runbackend_16 do
-            if opt_4009c[q]^.block <> opt_4009c[s1]^.block then begin
-              s2 := q;
-              exit;
-            end;
+        for q := s1 to runbackend_16 do
+          if opt_4009c[q]^.block <> opt_4009c[s1]^.block then begin
+            s2 := q;
+            exit;
+          end;
       if (s1 = 0) and then (b <> nil) then
         if b^.bnum <> 1 then begin
           x := g_opt_blocks_ptr_t(il_11c)^[b^.bnum]^.first_stmt^.prev;
@@ -589,23 +588,35 @@ var
             x := x^.next;
           s1 := x^.hdr.region;
         end;
-      if s1 <= s2 then
-        for s := s1 to s2 do begin
-          st := opt_4009c[s];
+      for s := s1 to s2 do begin
+        st := opt_4009c[s];
 
-          { A constant's load at the loop's entry. }
-          if r^.node^.kind in [real_ob..dpreal_ob, tree_node..gen_tree_node,
-                               dindex_node..disp_node, addr_con,
-                               reloc_absolute_addr_con] then
+        { A constant's load at the loop's entry. }
+        if r^.node^.kind in [real_ob..dpreal_ob, tree_node..gen_tree_node,
+                             dindex_node..disp_node, addr_con,
+                             reloc_absolute_addr_con] then
+          if not test_stmt(r, 2 * (s - 1) + 1) then
+            if st^.block^.flags.latch then begin
+              if r^.node^.kind in [tree_node..gen_tree_node,
+                                   dindex_node..disp_node] then
+                how := [act_bind]
+              else
+                how := [act_bind, act_load];
+              if assert_fortran_lvalue_not_in_areg(r) then
+                how := how + [act_load];
+              if (st^.block^.first_stmt = st)
+                  and then (st^.kind = label_node) then
+                act(r, how, st^.next, st^.next)
+              else
+                act(r, how, st^.prev, st);
+            end;
+
+        { A strength reduction temporary's load at the loop's entry. }
+        if il_utils_$is_strength_reduction_temp(r^.node) then
+          if test_stmt(r, 2 * s) then
             if not test_stmt(r, 2 * (s - 1) + 1) then
               if st^.block^.flags.latch then begin
-                if r^.node^.kind in [tree_node..gen_tree_node,
-                                     dindex_node..disp_node] then
-                  how := [act_bind]
-                else
-                  how := [act_bind, act_load];
-                if assert_fortran_lvalue_not_in_areg(r) then
-                  how := how + [act_load];
+                how := [act_bind];
                 if (st^.block^.first_stmt = st)
                     and then (st^.kind = label_node) then
                   act(r, how, st^.next, st^.next)
@@ -613,135 +624,122 @@ var
                   act(r, how, st^.prev, st);
               end;
 
-          { A strength reduction temporary's load at the loop's entry. }
-          if il_utils_$is_strength_reduction_temp(r^.node) then
-            if test_stmt(r, 2 * s) then
-              if not test_stmt(r, 2 * (s - 1) + 1) then
-                if st^.block^.flags.latch then begin
-                  how := [act_bind];
-                  if (st^.block^.first_stmt = st)
-                      and then (st^.kind = label_node) then
-                    act(r, how, st^.next, st^.next)
-                  else
-                    act(r, how, st^.prev, st);
-                end;
-
-          { The value's load before its assignment at s. }
-          if st^.hdr.vnum = v then
-            if test_stmt(r, 2 * s + 1) then
-              if not test_stmt(r, 2 * s) then begin
-                if (v <> 0) and then (st^.vars^[v]^.du <> nil) and then
-                   (((st^.vset <> nil) and then (v in st^.vset^)) or else
-                    (st^.kind = use_def_ob)) then
-                  how := [act_bind, act_load]
-                else
-                  how := [act_bind];
-                act(r, how, st^.prev, st);
-              end;
-          if (r^.node^.kind = fortran_symbol)
-              or else (r^.node^.kind = var_name) then
-            if (st^.hdr.vnum = v) and then (v > 0) then
-              if test_stmt(r, 2 * s + 1) then
-                if test_stmt(r, 2 * s) then
-                  if 9 in opt_4009c[s]^.vars^[v]^.flags then
-                    if not test_stmt(r, 2 * s - 1) then
-                      if opt_4009c[s]^.block^.flags.latch then
-                        if opt_4009c[s]^.next <> nil then
-                          if opt_4009c[s]^.next^.hdr.region = 0 then begin
-                            how := [act_bind];
-                            act(r, how, st^.prev, st);
-                          end;
-
-          { A cse parent's load at its assignment. }
-          if r^.node^.kind = cse_parent_ob then
-            if g_opt_cse_ptr_t(r^.node)^.p_stmt^.hdr.region = s then
-              act(r, [act_bind], st^.prev, st);
-
-          { A strength reduction temporary's store after its last use. }
-          if il_utils_$is_strength_reduction_temp(r^.node) then
-            if test_stmt(r, 2 * (s - 1) + 1) then
-              if not test_stmt(r, 2 * s) then
-                act(r, [act_invalidate], st^.next, st^.next);
-
-          if test_stmt(r, 2 * s) then begin
-            if v <> 0 then
-              if st^.hdr.vnum = v then
-                if st^.kind = use_def_ob then
-                  if test_stmt(r, 2 * s + 1) then
-                    if test_stmt(r, 2 * s) then
-                      if st^.vars^[v]^.du <> nil then
-                        act(r, [act_bind, act_load], st^.prev, st);
-            if store then
-              how := [act_store, act_invalidate]
-            else
-              how := [act_invalidate];
-            if st^.vset <> nil then
-              if v in st^.vset^ then begin
-                { A call's argument passed by reference. }
-                if st^.kind = use_def_ob then begin
-                  if il_$node_ptr_t(st)^.xw[30] > 0 then
-                    if mechanism(il_$node_ptr_t(st)^.xp[14]^.xp[10],
-                                 il_$node_ptr_t(st)^.xw[30],
-                                 il_$node_ptr_t(st)) >= 6 then
-                      if (8 in r^.flags) or else
-                         (il_$node_ptr_t(st)^.xp[14]^.xp[10]^.kind = lib_dsc) then
-                        act(r, [act_store], st^.prev, st);
-                  q := nextrealstmt(s);
-                  if test_stmt(r, 2 * s + 1) then
-                    if not st^.hdr.ends_basic_block then
-                      if not test_stmt(r, 2 * q + 1) then begin
-                        x := opt_4009c[q];
-                        if x^.block = st^.block then
-                          if not x^.hdr.ends_basic_block then
-                            act(r, [act_invalidate], x^.next, x^.next);
-                      end;
-                end;
-
-                { A variable the routine's callers may read. }
-                cls := r^.node^.xn[5].n2;
-                if (((r^.node^.kind = var_name) and
-                     (r^.node^.vr_vat in [static_vat, extern_vat,
-                                          externdef_vat, xstatic_vat,
-                                          xextrndef_vat, sect_vat,
-                                          absolute_vat])) or else
-                    ((r^.node^.kind = fortran_symbol) and then
-                     (cls in [1, 3, 4, 7, 8, 10, 11]))) and then
-                   (il_180^.kind <> program_blk) then
-                  if not test_stmt(r, 2 * s + 1) then begin
-                    if st^.prev^.kind = reg_list_ob then
-                      act(r, [act_store], st^.prev, st^.prev)
-                    else
-                      act(r, [act_store], st, st);
-                  end
-                  else if find_var(r^.node) = st^.hdr.vnum then
-                    act(r, [act_store], st^.next, st^.next);
-                how := how - [act_store];
-                if not test_stmt(r, 2 * s + 1) then
-                  if not st^.hdr.ends_basic_block then
-                    act(r, how, st^.next, st^.next);
-              end;
-
-            { A constant's store where the range ends. }
-            if r^.node^.kind in [real_ob..dpreal_ob, tree_node..gen_tree_node,
-                                 dindex_node..disp_node, addr_con,
-                                 cse_parent_ob, reloc_absolute_addr_con] then
-              if not test_stmt(r, 2 * (s + 1)) then
-                if not st^.hdr.ends_basic_block then begin
-                  if assert_fortran_lvalue_not_in_areg(r) then
-                    how := how + [act_store];
-                  act(r, how, st^.next, st^.next);
-                end;
-
-            { The block's exits. }
-            if st^.hdr.ends_basic_block then begin
-              nb := st^.block;
-              if assert_fortran_lvalue_not_in_areg(r) then
-                how := how + [act_store];
-              for j := 1 to nb^.nsucc do
-                killonpath(st, nb^.succ^[j]);
+        { The value's load before its assignment at s. }
+        if st^.hdr.vnum = v then
+          if test_stmt(r, 2 * s + 1) then
+            if not test_stmt(r, 2 * s) then begin
+              if (v <> 0) and then (st^.vars^[v]^.du <> nil) and then
+                 (((st^.vset <> nil) and then (v in st^.vset^)) or else
+                  (st^.kind = use_def_ob)) then
+                how := [act_bind, act_load]
+              else
+                how := [act_bind];
+              act(r, how, st^.prev, st);
             end;
+        if (r^.node^.kind = fortran_symbol)
+            or else (r^.node^.kind = var_name) then
+          if (st^.hdr.vnum = v) and then (v > 0) then
+            if test_stmt(r, 2 * s + 1) then
+              if test_stmt(r, 2 * s) then
+                if 9 in opt_4009c[s]^.vars^[v]^.flags then
+                  if not test_stmt(r, 2 * s - 1) then
+                    if opt_4009c[s]^.block^.flags.latch then
+                      if opt_4009c[s]^.next <> nil then
+                        if opt_4009c[s]^.next^.hdr.region = 0 then begin
+                          how := [act_bind];
+                          act(r, how, st^.prev, st);
+                        end;
+
+        { A cse parent's load at its assignment. }
+        if r^.node^.kind = cse_parent_ob then
+          if g_opt_cse_ptr_t(r^.node)^.p_stmt^.hdr.region = s then
+            act(r, [act_bind], st^.prev, st);
+
+        { A strength reduction temporary's store after its last use. }
+        if il_utils_$is_strength_reduction_temp(r^.node) then
+          if test_stmt(r, 2 * (s - 1) + 1) then
+            if not test_stmt(r, 2 * s) then
+              act(r, [act_invalidate], st^.next, st^.next);
+
+        if test_stmt(r, 2 * s) then begin
+          if v <> 0 then
+            if st^.hdr.vnum = v then
+              if st^.kind = use_def_ob then
+                if test_stmt(r, 2 * s + 1) then
+                  if test_stmt(r, 2 * s) then
+                    if st^.vars^[v]^.du <> nil then
+                      act(r, [act_bind, act_load], st^.prev, st);
+          if store then
+            how := [act_store, act_invalidate]
+          else
+            how := [act_invalidate];
+          if st^.vset <> nil then
+            if v in st^.vset^ then begin
+              { A call's argument passed by reference. }
+              if st^.kind = use_def_ob then begin
+                if il_$node_ptr_t(st)^.xw[30] > 0 then
+                  if mechanism(il_$node_ptr_t(st)^.xp[14]^.xp[10],
+                               il_$node_ptr_t(st)^.xw[30],
+                               il_$node_ptr_t(st)) >= 6 then
+                    if (8 in r^.flags) or else
+                       (il_$node_ptr_t(st)^.xp[14]^.xp[10]^.kind = lib_dsc) then
+                      act(r, [act_store], st^.prev, st);
+                q := nextrealstmt(s);
+                if test_stmt(r, 2 * s + 1) then
+                  if not st^.hdr.ends_basic_block then
+                    if not test_stmt(r, 2 * q + 1) then begin
+                      x := opt_4009c[q];
+                      if x^.block = st^.block then
+                        if not x^.hdr.ends_basic_block then
+                          act(r, [act_invalidate], x^.next, x^.next);
+                    end;
+              end;
+
+              { A variable the routine's callers may read. }
+              cls := r^.node^.xn[5].n2;
+              if (((r^.node^.kind = var_name) and
+                   (r^.node^.vr_vat in [static_vat, extern_vat,
+                                        externdef_vat, xstatic_vat,
+                                        xextrndef_vat, sect_vat,
+                                        absolute_vat])) or else
+                  ((r^.node^.kind = fortran_symbol) and then
+                   (cls in [1, 3, 4, 7, 8, 10, 11]))) and then
+                 (il_180^.kind <> program_blk) then
+                if not test_stmt(r, 2 * s + 1) then begin
+                  if st^.prev^.kind = reg_list_ob then
+                    act(r, [act_store], st^.prev, st^.prev)
+                  else
+                    act(r, [act_store], st, st);
+                end
+                else if find_var(r^.node) = st^.hdr.vnum then
+                  act(r, [act_store], st^.next, st^.next);
+              how := how - [act_store];
+              if not test_stmt(r, 2 * s + 1) then
+                if not st^.hdr.ends_basic_block then
+                  act(r, how, st^.next, st^.next);
+            end;
+
+          { A constant's store where the range ends. }
+          if r^.node^.kind in [real_ob..dpreal_ob, tree_node..gen_tree_node,
+                               dindex_node..disp_node, addr_con,
+                               cse_parent_ob, reloc_absolute_addr_con] then
+            if not test_stmt(r, 2 * (s + 1)) then
+              if not st^.hdr.ends_basic_block then begin
+                if assert_fortran_lvalue_not_in_areg(r) then
+                  how := how + [act_store];
+                act(r, how, st^.next, st^.next);
+              end;
+
+          { The block's exits. }
+          if st^.hdr.ends_basic_block then begin
+            nb := st^.block;
+            if assert_fortran_lvalue_not_in_areg(r) then
+              how := how + [act_store];
+            for j := 1 to nb^.nsucc do
+              killonpath(st, nb^.succ^[j]);
           end;
         end;
+      end;
       if b <> nil then
         b := b^.next;
     until b = nil;

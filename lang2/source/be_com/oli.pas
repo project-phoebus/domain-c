@@ -3400,11 +3400,8 @@ begin
   if l^.h.kind = 5 then begin
     if it = 0 then begin
       r := oli_reductions;
-      while r <> nil do begin
-        if r^.lr = s^.lr then
-          exit;
+      while (r <> nil) and then (r^.lr <> s^.lr) do
         r := r^.next;
-      end;
       get_materialized_in_re_duction_lr := r^.lr;
     end
     else if rrp$ip_reg in e^.rrp then begin
@@ -3429,11 +3426,8 @@ begin
     goto 99;
   end;
   p := oli_ivadjs;
-  while p <> nil do begin
-    if p^.lts = e then
-      exit;
+  while (p <> nil) and then (p^.lts <> e) do
     p := p^.next;
-  end;
   if p = nil then
     bug_check('oli.get_incremented_induction_lr: couldn''t find exposed induction lts.%$');
   if p^.it = it then begin

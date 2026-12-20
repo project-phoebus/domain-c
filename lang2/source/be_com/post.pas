@@ -3123,7 +3123,7 @@ end;
   field (`smi', `sne'); the labels as the image's branch targets. }
 
 procedure post_$sequential_flow; options(internal);
-label 1, 2, 3, 4, 5, 6, 7;
+label 1, 3, 4, 5, 6, 7;
 var
   bb, prevbb, head: bb_ptr_t;
   i, br, last, b, nx, jmp, jlast, x, x3: instr_ptr_t;
@@ -3139,17 +3139,18 @@ begin
     i := flush_labels(bb);
     br := nil;
     while i <> nil do begin
-      if instruction_attributes[i^.opc].class in post_transfers then begin
+      if not (instruction_attributes[i^.opc].class in post_transfers) then begin
+        b := i;
+        next_bundle(b, x);
+        i := b;
+      end
+      else begin
         br := i;
         b := i;
         next_bundle(b, last);
-        goto 2;
+        exit;
       end;
-      b := i;
-      next_bundle(b, x);
-      i := b;
     end;
-2:
     if br = nil then
       goto 1;
     nx := get_needed_inst(last^.next);

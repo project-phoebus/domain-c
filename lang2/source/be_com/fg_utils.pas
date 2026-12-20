@@ -1441,13 +1441,14 @@ begin
                               if op.h.kind in [operand$ip_condition_codes,
                                                operand$fp_condition_codes] then
                                 if op.link = nil then begin
-                                  k := ord(op.h.kind);
-                                  if k = ord(operand$ip_condition_codes) then
-                                    d^.h.sets_cc := false
-                                  else if k = ord(operand$fp_condition_codes) then
-                                    d^.h.fp_ccs := false
-                                  else
-                                    bug_check('FG_UTILS_$forward_empty_blocks:  unknown CC type%$');
+                                  case op.h.kind of
+                                    operand$ip_condition_codes:
+                                      d^.h.sets_cc := false;
+                                    operand$fp_condition_codes:
+                                      d^.h.fp_ccs := false;
+                                    otherwise
+                                      bug_check('FG_UTILS_$forward_empty_blocks:  unknown CC type%$');
+                                  end;
                                   utils_$excise_lts_cleanly(op.lts, changed);
                                   op.h.kind := operand$none;
                                   op.h.num := 0;

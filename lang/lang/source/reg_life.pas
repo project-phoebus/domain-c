@@ -307,12 +307,11 @@ begin
   if hi > b^.last then
     hi := b^.last;
   hi := rshft(hi - opt_region + 1, 4) + 1;
-  if hi >= lo then
-    for i := hi downto lo do
-      if a^.live^[i - 1] * b^.live^[i - 1] <> [] then begin
-        ranges_intersect := true;
-        return;
-      end;
+  for i := hi downto lo do
+    if a^.live^[i - 1] * b^.live^[i - 1] <> [] then begin
+      ranges_intersect := true;
+      return;
+    end;
 end;
 
 { combine_ranges - b joined to a: the statements spanned, the points,

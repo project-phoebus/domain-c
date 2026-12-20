@@ -453,7 +453,7 @@ var
           cnt := cnt + 1;
           cg_asn_$block_move(cnt, 4, op1, push, op2, op4);
         end
-        else if cnt >= 0 then
+        else
           for j := 0 to cnt do
             emit(0, 4, push, op1, 0);
         if size mod 4 <> 0 then

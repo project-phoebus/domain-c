@@ -1031,6 +1031,8 @@ end;
     exits). }
 
 procedure loopopt;
+label
+  20;
 var
   k: g_opt_num_t;
   i: g_opt_num_t;
@@ -1049,7 +1051,6 @@ var
   first: g_opt_num_t;
   last: g_opt_num_t;
   r: g_opt_num_t;
-  leave: boolean;
   cls: il_$label_class_t;
 begin
   if cargs_$options.opt_on * [16, 17, 18] = [] then
@@ -1085,36 +1086,41 @@ begin
       while x <> nil do begin
         for n := x^.first to x^.last do begin
           t := g_opt_stmt_ptr_t(g_opt_nodes_ptr_t(il_120)^[n]);
-          leave := false;
           if t^.kind = tree_node then begin
             c := g_opt_tree_ptr_t(t)^.op;
-            if c in [call_top, func_call_top, sr_top] then
-              leave := true;
+            if c in [call_top, func_call_top, sr_top] then begin
+              preh^.first_stmt^.hdr.loophascalls := true;
+              ok := false;
+              exit;
+            end;
           end;
-          if not leave then
-            if t^.kind in [branch_node, cbranch_node, nlbranch_node] then
-              case t^.kind of
-                cbranch_node: begin
-                  cls := t^.br_target^.lab_atts.class;
-                  if cls in [lbl_user, lbl_proc] then
-                    if opt_4009c[g_opt_stmt_ptr_t(t^.br_target)^.hdr.region]^.block^.serial <>
-                       l^.serial then
-                      leave := true;
-                end;
-                branch_node: begin
-                  cls := t^.br_target^.lab_atts.class;
-                  if cls in [lbl_user, lbl_proc] then
-                    if t^.block^.serial <> l^.serial then
-                      leave := true;
-                end;
-                nlbranch_node:
-                  leave := true;
+          if t^.kind in [branch_node, cbranch_node, nlbranch_node] then
+            case t^.kind of
+              cbranch_node: begin
+                cls := t^.br_target^.lab_atts.class;
+                if cls in [lbl_user, lbl_proc] then
+                  if opt_4009c[g_opt_stmt_ptr_t(t^.br_target)^.hdr.region]^.block^.serial <>
+                     l^.serial then begin
+                    preh^.first_stmt^.hdr.loophascalls := true;
+                    ok := false;
+                    exit;
+                  end;
               end;
-          if leave then begin
-            preh^.first_stmt^.hdr.loophascalls := true;
-            ok := false;
-            exit;
-          end;
+              branch_node: begin
+                cls := t^.br_target^.lab_atts.class;
+                if cls in [lbl_user, lbl_proc] then
+                  if t^.block^.serial <> l^.serial then begin
+                    preh^.first_stmt^.hdr.loophascalls := true;
+                    ok := false;
+                    exit;
+                  end;
+              end;
+              nlbranch_node: begin
+                preh^.first_stmt^.hdr.loophascalls := true;
+                ok := false;
+                exit;
+              end;
+            end;
         end;
         if not ok then
           exit;
@@ -1130,39 +1136,31 @@ begin
 
     while l <> nil do begin
       if not l^.flags.b7 and then not l^.flags.skip and then l^.flags.visited then begin
-        leave := false;
         l2 := select_loop(b^.num);
         while l2 <> nil do begin
-          if leave then
-            exit;
           if l2 <> l then begin
             if l2 = tail then
               if not dom(l, l2) then
-                leave := true;
-            if not leave then
-              for j := 1 to l2^.nsucc do
-                if l2^.succ^[j]^.serial <> l2^.serial then
-                  if not l2^.flags.header then
-                    if not dom(l, l2) then
-                      if l2^.succ^[j]^.depth <> l2^.depth then begin
-                        leave := true;
-                        exit;
-                      end;
+                goto 20;
+            for j := 1 to l2^.nsucc do
+              if l2^.succ^[j]^.serial <> l2^.serial then
+                if not l2^.flags.header then
+                  if not dom(l, l2) then
+                    if l2^.succ^[j]^.depth <> l2^.depth then
+                      goto 20;
           end;
           l2 := l2^.link;
         end;
-        if not leave then begin
-          last := l^.last_tree_ptr^.hdr.region;
-          first := l^.first_stmt^.hdr.region;
-          if first <= last then
-            for r := first to last do
-              if opt_4009c[r]^.kind in [eval_node, assign_node, cbranch_node] then begin
-                cur_r := r;
-                moveinvariants(il_$node_ptr_t(opt_4009c[r]), 0);
-              end;
-          l^.flags.visited := false;
-        end;
+        last := l^.last_tree_ptr^.hdr.region;
+        first := l^.first_stmt^.hdr.region;
+        for r := first to last do
+          if opt_4009c[r]^.kind in [eval_node, assign_node, cbranch_node] then begin
+            cur_r := r;
+            moveinvariants(il_$node_ptr_t(opt_4009c[r]), 0);
+          end;
+        l^.flags.visited := false;
       end;
+20:
       l := l^.link;
     end;
   end;
