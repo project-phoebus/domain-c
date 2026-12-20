@@ -976,7 +976,6 @@ var
   rtn: rtn_ptr_t;
   v: ra_var_ptr_t;
   fs: ra_fsym_ptr_t;
-  free, absorbed: boolean;
 begin
   ra_$clean_bb_and_init_bit_vectors(bb, [ra_class], true);
   depth := bb^.f.depth;
@@ -1034,33 +1033,25 @@ begin
               else begin
                 reload.r := lr^.x44.r;
                 cost := lr^.cost;
-                free := false;
-                if attr^.b6_0 and then
-                   (i^.opnds[1].h.kind = i^.opnds[2].h.kind) and then
-                   (i^.opnds[1].h.count = 0) then
-                  free := not (i^.h.sets_cc or i^.h.fp_ccs);
-                if not free and (i^.opc <> ord(opc$tst)) then begin
-                  absorbed := false;
-                  if not ((i^.opc = ord(opc$tstw)) or else (i^.opc = ord(opc$tstb))) then begin
-                    if ((i^.opc = ord(opc$extend7)) or else
-                             (i^.opc = ord(opc$extend15))) and then
-                            i^.h.sets_cc then begin
-                      if i^.opnds[2].h.unconsumed or else
-                         ((i^.opnds[2].h.kind = operand$ip_reg_like) and then
-                                (integer32(i^.opnds[2].lts) = lir_main_c4c)) then
-                        absorbed := true;
-                    end;
-                  end
-                  else
-                    absorbed := true;
-                  if not absorbed and then (i^.opc = ord(opc$extractu)) and then
-                     (i^.opnds[1].h.kind = operand$ip_reg) and then
-                     (i^.opnds[1].lts = lts_ptr_t(lts)) and then
-                     (i^.opnds[2].h.kind = operand$immediate) and then
-                     (i^.opnds[2].value = 0) and then
-                     ((i^.h.width = 8) or else (i^.h.width = 16)) then
-                    absorbed := true;
-                  if absorbed then
+                if not (attr^.b6_0 and then
+                        (i^.opnds[1].h.kind = i^.opnds[2].h.kind) and then
+                        (i^.opnds[1].h.count = 0) and then
+                        not (i^.h.sets_cc or i^.h.fp_ccs)) and then
+                   (i^.opc <> ord(opc$tst)) then begin
+                  if (i^.opc = ord(opc$tstw)) or else
+                     (i^.opc = ord(opc$tstb)) or else
+                     (((i^.opc = ord(opc$extend7)) or else
+                       (i^.opc = ord(opc$extend15))) and then
+                      i^.h.sets_cc and then
+                      (i^.opnds[2].h.unconsumed or else
+                       ((i^.opnds[2].h.kind = operand$ip_reg_like) and then
+                        (integer32(i^.opnds[2].lts) = lir_main_c4c)))) or else
+                     ((i^.opc = ord(opc$extractu)) and then
+                      (i^.opnds[1].h.kind = operand$ip_reg) and then
+                      (i^.opnds[1].lts = lts_ptr_t(lts)) and then
+                      (i^.opnds[2].h.kind = operand$immediate) and then
+                      (i^.opnds[2].value = 0) and then
+                      ((i^.h.width = 8) or else (i^.h.width = 16))) then
                     reload.r := reload.r + weight.r
                   else if (attr^.class = class$fp_control) and then
                           (op.h.read or else i^.h.sets_cc) then begin

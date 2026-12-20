@@ -768,7 +768,6 @@ var
   k, m: integer32;
   p, q, n, t, u, v: mmt_token_ptr_t;
   s: mmt_classes_t;
-  hit: boolean;
 begin
   insert_equiv_in_main_list(addr(mmt_generic.t));
   insert_equiv_in_main_list(addr(mmt_all.t));
@@ -833,10 +832,7 @@ begin
     p^.next_class := nil;
     for c := 0 to 16 do begin
       s := p^.reads + p^.writes;
-      hit := false;
-      if (c in [12, 13]) or else (c in s) then
-        hit := true;
-      if hit then begin
+      if (c in [12, 13]) or else (c in s) then begin
         if not (c in [8, 10]) then
           classes_related(p, mmt_lists^[c], false)
         else

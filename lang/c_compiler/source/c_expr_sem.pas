@@ -861,6 +861,8 @@ end;
 
 procedure reference_operand(
     mode: integer); options(val_param); internal;
+label
+  10, 20;
 var
   desc2: c_desc_t;                      { -24 }
   desc: c_desc_t;                       { -40 }
@@ -870,7 +872,6 @@ var
   n: il_$node_ptr_t;
   sub: il_$node_ptr_t;
   hit: boolean;
-  fold: boolean;
 begin
   attr_check_align(cexs_23bc);
   with cexs_stack[cexs_23bc] do begin
@@ -930,7 +931,6 @@ begin
 
     hit := false;
     if not bits.is_addr then begin
-      fold := false;
       if (offset > 32700) or else (index <> nil) or else (offset < -32700) then begin
         n := node;
         v := c_sym_ptr_t(n);
@@ -961,51 +961,49 @@ begin
           hit := c_tree_ptr_t(n)^.bits.post;
           node := n^.xp[6];
         end
-        else if n^.kind <> dindex_node then begin
+        else if n^.kind = dindex_node then
+          goto 10
+        else begin
           init_aux(desc, typ);
           desc.size := 4;
           desc.rlen := rlen_addr;
           add_tn(addr_top, desc, cexs_23bc, cexs_23bc);
-        end
-        else
-          fold := true;
-        if not fold then
-          bits.is_addr := true;
-      end
-      else begin
-        n := node;
-        if n^.kind = dindex_node then
-          if not (3 in cargs_$options.cpu) then
-            fold := (offset + n^.xl[8] <= -128) or else
-                    (offset + n^.xl[8] >= 96);
-      end;
-      if fold then begin
-        n := node;
-        offset := offset + n^.xl[8];
-        init_aux(desc, typ);
-        if bits.long_index or else c_tree_ptr_t(n)^.bits.post then
-          desc.w6 := 4
-        else
-          desc.w6 := 2;
-        desc.size := 0;
-        desc.rlen := rlen_addr;
-        sub := n^.xp[8];
-        node := n^.xp[6];
-        cexs_23bc := cexs_23bc + 1;
-        cexs_stack[cexs_23bc].node := sub;
-        if n^.xu[20] <> 0 then begin
-          if n^.xw[21] = 2 then
-            type_exp(short_type, addr(cexs_stack[cexs_23bc].typ))
-          else
-            type_exp(int_type, addr(cexs_stack[cexs_23bc].typ));
-          push_con(n^.xu[20]);
-          init_aux(desc2, cexs_stack[cexs_23bc - 1].typ);
-          add_tn(lshf_top, desc2, cexs_23bc - 1, cexs_23bc);
         end;
-        add_tn(index_top, desc, cexs_23bc - 1, cexs_23bc);
         bits.is_addr := true;
+        goto 20;
       end;
+      n := node;
+      if (n^.kind <> dindex_node) or else (3 in cargs_$options.cpu) or else
+         ((offset + n^.xl[8] > -128) and then
+          (offset + n^.xl[8] < 96)) then
+        goto 20;
+10:
+      n := node;
+      offset := offset + n^.xl[8];
+      init_aux(desc, typ);
+      if bits.long_index or else c_tree_ptr_t(n)^.bits.post then
+        desc.w6 := 4
+      else
+        desc.w6 := 2;
+      desc.size := 0;
+      desc.rlen := rlen_addr;
+      sub := n^.xp[8];
+      node := n^.xp[6];
+      cexs_23bc := cexs_23bc + 1;
+      cexs_stack[cexs_23bc].node := sub;
+      if n^.xu[20] <> 0 then begin
+        if n^.xw[21] = 2 then
+          type_exp(short_type, addr(cexs_stack[cexs_23bc].typ))
+        else
+          type_exp(int_type, addr(cexs_stack[cexs_23bc].typ));
+        push_con(n^.xu[20]);
+        init_aux(desc2, cexs_stack[cexs_23bc - 1].typ);
+        add_tn(lshf_top, desc2, cexs_23bc - 1, cexs_23bc);
+      end;
+      add_tn(index_top, desc, cexs_23bc - 1, cexs_23bc);
+      bits.is_addr := true;
     end;
+20:
 
     if index <> nil then begin
       n := index;
@@ -1104,7 +1102,6 @@ var
   k2: il_$kind_t;
   deref_int: boolean;
   fold: boolean;
-  ok: boolean;
 
 { find_field - the field of the structure type t named name^.id, else
   il_178 (also when t or the name is il_178).
@@ -1474,7 +1471,6 @@ begin { body_opr }
     3:
       with cexs_stack[cexs_23bc] do begin
         deref_int := false;
-        ok := true;
         if typ.base^.kind <> ptr_type then
           if (token_kind = ctk_arrow) and then (typ.base^.kind = integer_type) and then
              (typ.base^.len = 4) then
@@ -1482,88 +1478,78 @@ begin { body_opr }
           else begin
             error2(62, line, sym, typ.base);
             typ.base := c_type_ptr_t(il_178);
-            ok := false;
+            return;
           end;
-        if ok then begin
-          reference_operand(0);
-          bits.is_addr := true;
-          if deref_int then begin
-            item := il_$node_ptr_t(typ.base);
-            type_exp(item, addr(typ));
-            typ.flags.align := 1;
-            typ.flags.align_attr := false;
-            typ.flags.align_ok := true;
-            typ.flags.b25_5 := false;
-            typ.flags.b25_4 := false;
-            typ.bytes := typ.size;
-          end
-          else begin
-            item := il_$node_ptr_t(typ.base^.ptr_to);
-            p := typ.base;
-            type_exp(item, addr(typ));
-            attr_set_align_dsc(il_$node_ptr_t(p), addr(typ));
-            typ.bytes := (p^.ptr_attr.size_bits + 7) div 8;
-            typ.flags.b25_5 := 19 in p^.ptr_attr.bits;
-            typ.flags.b25_4 := 0 in p^.ptr_attr.bits;
-          end;
+        reference_operand(0);
+        bits.is_addr := true;
+        if deref_int then begin
+          item := il_$node_ptr_t(typ.base);
+          type_exp(item, addr(typ));
+          typ.flags.align := 1;
+          typ.flags.align_attr := false;
+          typ.flags.align_ok := true;
+          typ.flags.b25_5 := false;
+          typ.flags.b25_4 := false;
+          typ.bytes := typ.size;
+        end
+        else begin
+          item := il_$node_ptr_t(typ.base^.ptr_to);
+          p := typ.base;
+          type_exp(item, addr(typ));
+          attr_set_align_dsc(il_$node_ptr_t(p), addr(typ));
+          typ.bytes := (p^.ptr_attr.size_bits + 7) div 8;
+          typ.flags.b25_5 := 19 in p^.ptr_attr.bits;
+          typ.flags.b25_4 := 0 in p^.ptr_attr.bits;
         end;
       end;
     4:
       with cexs_stack[cexs_23bc] do begin
         fold := false;
-        ok := false;
         if typ.base^.kind <> record_type then begin
           if cargs_$options.xansi then begin
             error2(64, name^.line, name^.id, sym);
             typ.base := c_type_ptr_t(il_178);
-          end
-          else begin
-            f := exposed_member(o);
-            if f = nil then begin
-              error2(63, line, sym, typ.base);
-              typ.base := c_type_ptr_t(il_178);
-            end
-            else if f = c_field_ptr_t(il_178) then begin
-              error1(199, name^.line, name^.id);
-              typ.base := c_type_ptr_t(il_178);
-            end
-            else begin
-              error2(198, line, sym, name^.id);
-              ok := true;
-            end;
+            return;
           end;
+          f := exposed_member(o);
+          if f = nil then begin
+            error2(63, line, sym, typ.base);
+            typ.base := c_type_ptr_t(il_178);
+            return;
+          end;
+          if f = c_field_ptr_t(il_178) then begin
+            error1(199, name^.line, name^.id);
+            typ.base := c_type_ptr_t(il_178);
+            return;
+          end;
+          error2(198, line, sym, name^.id);
         end
         else begin
           f := find_field_member(typ.base, o);
-          if f <> c_field_ptr_t(il_178) then
-            ok := true
-          else begin
+          if f = c_field_ptr_t(il_178) then begin
             if not cargs_$options.xansi then
               f := exposed_member(o);
             if cargs_$options.xansi or else (f = nil) then begin
               error2(64, name^.line, name^.id, sym);
               typ.base := c_type_ptr_t(il_178);
-            end
-            else if f = c_field_ptr_t(il_178) then begin
+              return;
+            end;
+            if f = c_field_ptr_t(il_178) then begin
               error1(199, name^.line, name^.id);
               typ.base := c_type_ptr_t(il_178);
-            end
-            else begin
-              error2(198, line, sym, name^.id);
-              ok := true;
+              return;
             end;
+            error2(198, line, sym, name^.id);
           end;
         end;
-        if ok then begin
-          offset := offset + o;
-          select_field(f);
-          n := node;
-          if (n^.kind = tree_node) and then (c_tree_ptr_t(n)^.op = func_call_top) and then
-             (offset = 0) and then not bits.is_addr then
-            fold := true;
-          if fold then
-            node := add_disp_node(n, sym, 0, true);
-        end;
+        offset := offset + o;
+        select_field(f);
+        n := node;
+        if (n^.kind = tree_node) and then (c_tree_ptr_t(n)^.op = func_call_top) and then
+           (offset = 0) and then not bits.is_addr then
+          fold := true;
+        if fold then
+          node := add_disp_node(n, sym, 0, true);
       end;
     6: begin
       t := double_type;
@@ -1994,6 +1980,7 @@ procedure value_preserve;
 var
   sa: boolean;                          { -94 }
   la, sb, lb: boolean;
+  mixed: boolean;
   u4: boolean;
   pta, ptb: c_type_ptr_t;
   rs: boolean;
@@ -2004,23 +1991,15 @@ begin
     ptb := cexs_stack[ib].typ.base;
     sa := ((pta^.kind = integer_type) and then pta^.signed) or else
           ((pta^.kind = enum_type) and then pta^.enum_int^.signed);
-    if (pta^.kind = integer_type) and then (pta^.len = 4) then
-      la := true
-    else if pta^.kind = enum_type then
-      la := pta^.enum_int^.len = 4
-    else
-      la := false;
+    la := ((pta^.kind = integer_type) and then (pta^.len = 4)) or else
+          ((pta^.kind = enum_type) and then (pta^.enum_int^.len = 4));
     sb := ((ptb^.kind = integer_type) and then ptb^.signed) or else
           ((ptb^.kind = enum_type) and then ptb^.enum_int^.signed);
-    if not ((ptb^.kind = integer_type) and then (ptb^.len = 4)) then
-      if ptb^.kind = enum_type then
-        lb := ptb^.enum_int^.len = 4
-      else
-        lb := false
-    else
-      lb := true;
-    u4 := (not sa and la) or else (not sb and lb);
-    if sa <> sb then begin
+    lb := ((ptb^.kind = integer_type) and then (ptb^.len = 4)) or else
+          ((ptb^.kind = enum_type) and then (ptb^.enum_int^.len = 4));
+    mixed := not ((sa and sb) or not (sa or sb));
+    u4 := (not sa and la) or (not sb and lb);
+    if mixed then begin
       rs := not u4;
       if sb then
         if typ.size > 1 then

@@ -2275,3 +2275,17 @@ an_kind_t(...), '>')', PAS_$WRITE with the run time's name table).
     asr.w #3' (a best effort by its own warning, "its sign extension is
     not catalogued").  Compiles, and the code is right; it differs.
     Test: scratch for-t21/signfield.pas.
+
+114. **`in' with an integer on a set of 256 is checked.**  The member's
+    declared type decides, as in 70 and 105: an integer gets `move.w
+    #255,D5; sub.w D0,D5; bcs; ...; lsr.w #3,D5; lea (-32,A0,D3.l),A0;
+    tst.w D0; btst D0,(0,A0,D5.w)' with `bls' or `bhi' after it
+    (liveanalysis, cc.m68k 0x0D88A8), one of a 0..255 the same without
+    `bcs' and `tst', with `beq' or `bne' (build_ud_chains, 0x0E2970).
+    So also for `[v]' added to or taken from such a set (checked in
+    reviseuses 0x0DE556, bare in walk_tree 0x0E2C7A).  Tests and stores
+    in the two images: 63 checked, 45 bare, each routine as its
+    variable is declared here; the bare ones with a set of 512 are two
+    more.  dpc checks neither ("unguarded", after an SR10 binary).  The
+    code is right where the member is in range.  Test: scratch
+    for-t21/inwide.pas.

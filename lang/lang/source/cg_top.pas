@@ -1578,6 +1578,8 @@ var
 
   procedure label_proc(
       lab: il_$node_ptr_t); options(val_param);
+  label
+    10, 20;
   type
     { A register state from +4 on: without and with the floating-point
       registers (260 and 392 bytes). }
@@ -1592,7 +1594,6 @@ var
     c: cg_state_ptr_t;
     i: 0..31;
     fp: boolean;
-    same: boolean;
   begin
     init_peb;
     if lab^.abnormal or else not lab^.lab_atts.fwrd then
@@ -1643,39 +1644,29 @@ var
       end
       else begin
         c := cg_state_ptr_t(lab^.xp[17]);
-        same := (s^.b4 = c^.b4) and then (s^.b6 = c^.b6);
-        i := 0;
-        while same and then (i <= 15) do begin
-          if not ((c^.regs[i].obj <> s^.regs[i].obj) or else
-              (c^.regs[i].obj2 <> s^.regs[i].obj2)) then begin
-            if c^.regs[i].size <> s^.regs[i].size then
-              if (c^.regs[i].obj <> nil) or else (c^.regs[i].obj2 <> nil) then
-                same := false;
-          end
-          else
-            same := false;
-          i := i + 1;
-        end;
-        if same and fp then begin
+        if (s^.b4 <> c^.b4) or else (s^.b6 <> c^.b6) then
+          goto 10;
+        for i := 0 to 15 do
+          if (c^.regs[i].obj <> s^.regs[i].obj) or else
+             (c^.regs[i].obj2 <> s^.regs[i].obj2) or else
+             ((c^.regs[i].size <> s^.regs[i].size) and then
+              ((c^.regs[i].obj <> nil) or else (c^.regs[i].obj2 <> nil))) then
+            goto 10;
+        if fp then begin
           if s^.w266 <> c^.w266 then
-            same := false;
-          i := 16;
-          while same and then (i <= 23) do begin
-            if not ((c^.fp_regs[i].obj <> s^.fp_regs[i].obj) or else
-                (c^.fp_regs[i].obj2 <> s^.fp_regs[i].obj2)) then begin
-              if c^.fp_regs[i].size <> s^.fp_regs[i].size then
-                if (c^.fp_regs[i].obj <> nil) or else
-                    (c^.fp_regs[i].obj2 <> nil) then
-                  same := false;
-            end
-            else
-              same := false;
-            i := i + 1;
-          end;
+            goto 10;
+          for i := 16 to 23 do
+            if (c^.fp_regs[i].obj <> s^.fp_regs[i].obj) or else
+               (c^.fp_regs[i].obj2 <> s^.fp_regs[i].obj2) or else
+               ((c^.fp_regs[i].size <> s^.fp_regs[i].size) and then
+                ((c^.fp_regs[i].obj <> nil) or else (c^.fp_regs[i].obj2 <> nil))) then
+              goto 10;
         end;
-        if not same then
-          cgerr(13, cg_line, cg_stmt);
+        goto 20;
+10:
+        cgerr(13, cg_line, cg_stmt);
       end;
+20:
     if lab^.lab_atts.fwrd or else at_backend_506 then begin
       cg_state_ptr_t(lab^.xp[16])^.regs[0].obj := runbackend_08;
       runbackend_08 := lab^.xp[16];

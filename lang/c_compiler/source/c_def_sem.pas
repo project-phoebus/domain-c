@@ -2639,7 +2639,6 @@ var
   fl: il_$att_set_t;
   p: c_parm_ptr_t;
   b, blk, enc: c_blk_ptr_t;
-  ok: boolean;
   v: c_sym_ptr_t;
   o: il_$att_set_t;
 begin
@@ -2719,38 +2718,37 @@ begin
       goto 8;
     if not check_types(b^.result, rtype, false) then
       goto 8;
-    ok := true;
-    if (protos <> nil) or else (b^.params <> nil) then begin
+    if (protos <> nil) or else (b^.params <> nil) then
       if b^.params = nil then begin
-        if b^.bits.bat = 0 then
-          ok := check_oldef_proto(nm.id, protos, b^.old_parms,
-                                  b^.lev.nparms)
-        else
-          ok := check_protos(b^.params, protos);
+        if b^.bits.bat = 0 then begin
+          if not check_oldef_proto(nm.id, protos, b^.old_parms,
+                                   b^.lev.nparms) then
+            goto 8;
+        end
+        else if not check_protos(b^.params, protos) then
+          goto 8;
       end
       else if protos = nil then begin
         if cls = 2 then
-          ok := check_protos(b^.params, protos);
+          if not check_protos(b^.params, protos) then
+            goto 8;
       end
+      else if not check_protos(b^.params, protos) then
+        goto 8;
+    if cls = 2 then
+      return;
+    if (b^.bits.bat <> 0) or else (cls <> 0) then begin
+      b^.old_parms := parms;
+      b^.bits.bat := cls;
+      if proto then
+        b^.lev.nparms := 255
       else
-        ok := check_protos(b^.params, protos);
-    end;
-    if ok then begin
-      if cls = 2 then
-        return;
-      if (b^.bits.bat <> 0) or else (cls <> 0) then begin
-        b^.old_parms := parms;
-        b^.bits.bat := cls;
-        if proto then
-          b^.lev.nparms := 255
-        else
-          b^.lev.nparms := 0;
-        b^.lev.level := lev;
-        b^.name.line := nm.line;
-        o := b^.bits.opts;
-        b^.bits.opts := o + fl + opts;
-        goto 7;
-      end;
+        b^.lev.nparms := 0;
+      b^.lev.level := lev;
+      b^.name.line := nm.line;
+      o := b^.bits.opts;
+      b^.bits.opts := o + fl + opts;
+      goto 7;
     end;
 8:
     if cargs_$options.usrch then

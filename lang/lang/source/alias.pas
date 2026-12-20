@@ -1151,6 +1151,8 @@ end;
   Not known from the original: the names; the node kinds. }
 
 function alias_$related_call;
+label
+  5, 10, 15, 20;
 var
   f: il_$node_ptr_t;
   p: il_$node_ptr_t;
@@ -1160,7 +1162,6 @@ var
   i: integer32;
   j: integer32;
   k: integer32;
-  all_args: boolean;
   t: alias_$desc_t;                     { -24 }
 begin
   if not d.valid then begin
@@ -1176,9 +1177,7 @@ begin
   if not (d.class in [7..11, 15, 16]) and then (f^.kind <> lib_dsc) then
     if not (d.class in [3..11, 14..16]) or else (il_180^.kind <> program_blk) then
       return;
-  while f^.kind = pf_call do
-    f := f^.xp[5];
-  all_args := false;
+5:
   case f^.kind of
     function_blk, procedure_blk: begin
       if f^.blk_atts.abnorm then
@@ -1206,10 +1205,8 @@ begin
       end;
       p := f^.xp[3];
       for i := 0 to n^.xw[19] - n^.xu[13] - 2 do begin
-        if (p = nil) or else (p^.kind <> param_name) then begin
-          all_args := true;
-          exit;
-        end;
+        if (p = nil) or else (p^.kind <> param_name) then
+          goto 10;
         if alias_$argclass_t(p^.xw[22]) in [1, 3, 4] then begin
           alias_$basic_alias_desc(n^.xp[11 + i], t);
           t.inexact := true;
@@ -1218,16 +1215,19 @@ begin
         end;
         p := p^.xp[1];
       end;
+      goto 20;
+    end;
+    pf_call: begin
+      f := f^.xp[5];
+      goto 5;
     end;
     func__type, proc__type: begin
       if att_abnorm in f^.rt_set.atts then
         return;
       p := f^.xp[1];
       for i := 0 to n^.xw[19] - n^.xu[13] - 2 do begin
-        if (p = nil) or else (p^.kind <> param_name) then begin
-          all_args := true;
-          exit;
-        end;
+        if (p = nil) or else (p^.kind <> param_name) then
+          goto 10;
         if alias_$argclass_t(p^.xw[22]) in [1, 3, 4] then begin
           alias_$basic_alias_desc(n^.xp[11 + i], t);
           t.inexact := true;
@@ -1236,6 +1236,7 @@ begin
         end;
         p := p^.xp[1];
       end;
+      goto 20;
     end;
     lib_dsc: begin
       j := 0;
@@ -1256,6 +1257,7 @@ begin
             return;
         end;
       end;
+      goto 20;
     end;
     cc_call: begin
       r := f^.xp[4];
@@ -1264,31 +1266,39 @@ begin
         return;
       for i := 0 to n^.xw[19] - n^.xu[13] - 2 do begin
         a := n^.xp[11 + i];
-        while (a^.kind = cse_parent_ob) or else (a^.kind = cse_use_ob) do
-          if a^.kind = cse_parent_ob then
-            a := a^.xp[1]
-          else
+15:
+        case a^.kind of
+          cse_parent_ob: begin
+            a := a^.xp[1];
+            goto 15;
+          end;
+          cse_use_ob: begin
             a := a^.xp[5];
-        if ((a^.kind = tree_node) or else (a^.kind = gen_tree_node))
-            and then (a^.tr_op = addr_top) then begin
-          alias_$basic_alias_desc(a^.xp[10], t);
-          t.inexact := true;
-          if alias_$related(d, t) then
-            return;
+            goto 15;
+          end;
+          tree_node, gen_tree_node:
+            if a^.tr_op = addr_top then begin
+              alias_$basic_alias_desc(a^.xp[10], t);
+              t.inexact := true;
+              if alias_$related(d, t) then
+                return;
+            end;
+          otherwise
         end;
       end;
+      goto 20;
     end;
     otherwise
-      all_args := true;
   end;
-  if all_args then
-    for i := 0 to n^.xw[19] - n^.xu[13] - 2 do begin
-      alias_$basic_alias_desc(n^.xp[11 + i], t);
-      if t.class <> alias_never_invalidated then begin
-        t.inexact := true;
-        if alias_$related(d, t) then
-          return;
-      end;
+10:
+  for i := 0 to n^.xw[19] - n^.xu[13] - 2 do begin
+    alias_$basic_alias_desc(n^.xp[11 + i], t);
+    if t.class <> alias_never_invalidated then begin
+      t.inexact := true;
+      if alias_$related(d, t) then
+        return;
     end;
+  end;
+20:
   alias_$related_call := false;
 end;

@@ -132,8 +132,8 @@ end;
   their variable allows it, else an address register).
 
   0x0C5D4A, 0xF3C bytes, link #-100: the ranges indexed from 1 by a
-  64-byte stride (fp@(-92)); v kept twice (fp@(-34), fp@(-36), written
-  once here); has_skip (fp@(-60)) any block from opt_first_block to
+  64-byte stride (fp@(-92)); v kept twice (fp@(-34), a 0..255, and
+  fp@(-36), an integer: its set tests are checked); has_skip (fp@(-60)) any block from opt_first_block to
   opt_last_block marked skip; the first pass of the block loop enters
   in its middle when the range has no blocks (`tst.l; bne' to the
   head, which the loop's end jumps to directly); a function's result
@@ -150,6 +150,7 @@ var
   has_skip: boolean;
   k: integer;
   v: 0..255;
+  vn: integer;
   b: reg_blk_ptr_t;
   len: reg_num_t;
   only_calls: boolean;
@@ -246,11 +247,12 @@ begin
           end;
         end;
         len := len + (s2 - s1) + 1;
+        vn := v;
         uses := 0;
         defs := 0;
         loads := 0;
-        if (b = nil) or else (v = 0) or else (v in opt_used^[bn]) or else
-           not (v in opt_not_killed^[bn]) then
+        if (b = nil) or else (v = 0) or else (vn in opt_used^[bn]) or else
+           not (vn in opt_not_killed^[bn]) then
           for s := s1 to s2 do begin
             touched := false;
             st := opt_4009c[s];
@@ -267,15 +269,15 @@ begin
 
             { The uses of v at s. }
             if st^.vset <> nil then
-              if v in st^.vset^ then
+              if vn in st^.vset^ then
                 if test_stmt(addr(rr), 2 * s) then begin
-                  rr.uses := rr.uses + st^.vars^[v]^.count;
-                  uses := uses + st^.vars^[v]^.count;
+                  rr.uses := rr.uses + st^.vars^[vn]^.count;
+                  uses := uses + st^.vars^[vn]^.count;
                   if not st^.hdr.ends_basic_block then
                     if not test_stmt(addr(rr), 2 * s + 1) then
                       if assigned then
                         loads := loads + 1;
-                  if (st^.vars^[v]^.count = 0)
+                  if (st^.vars^[vn]^.count = 0)
                       and then (st^.kind = cbranch_node) then begin
                     rr.uses := rr.uses + 2;
                     uses := uses + 2;
@@ -287,7 +289,7 @@ begin
 
             { Its assignment at s. }
             if v <> 0 then
-              if st^.hdr.vnum = v then
+              if st^.hdr.vnum = vn then
                 if test_stmt(addr(rr), 2 * s + 1) then begin
                   rr.defs := rr.defs + 1;
                   defs := defs + 1;
@@ -387,7 +389,7 @@ begin
               if (rr.node^.kind in [real_ob..dpreal_ob,
                                     dindex_node..disp_node, addr_con,
                                     reloc_absolute_addr_con]) or else
-                 ((v = 0) and then ((rr.node^.kind = fortran_symbol) or else
+                 ((vn = 0) and then ((rr.node^.kind = fortran_symbol) or else
                                (rr.node^.kind = var_name))) then begin
                 rr.defs := 1;
                 c := st^.block^.consts;

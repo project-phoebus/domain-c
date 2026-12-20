@@ -1574,7 +1574,6 @@ var
   l, prev, s: lts_ptr_t;
   lr, nlr: lr_ptr_t;
   q: opnd_ptr_t;
-  done: boolean;
 begin
   i := bb^.first;
   while i <> nil do begin
@@ -1698,26 +1697,22 @@ begin
       if l <> nil then begin
         while rrp$modify in l^.rrp do
           l := l^.next;
-        done := false;
-        while (not done and then (l^.next <> nil)) and then
-              (l^.next^.bb = bb) do begin
+        while (l^.next <> nil) and then (l^.next^.bb = bb) do begin
           prev := l;
           l := l^.next;
           while rrp$modify in l^.rrp do
             l := l^.next;
-          if not l^.f2.exposed then begin
-            nlr := mmt_utils_$get_mem_lr;
-            nlr^.ltss := prev^.next;
-            prev^.next := l^.next;
-            l^.next := nil;
-            s := nlr^.ltss;
-            while s <> nil do begin
-              s^.lr := nlr;
-              s := s^.next;
-            end;
-          end
-          else
-            done := true;
+          if l^.f2.exposed then
+            exit;
+          nlr := mmt_utils_$get_mem_lr;
+          nlr^.ltss := prev^.next;
+          prev^.next := l^.next;
+          l^.next := nil;
+          s := nlr^.ltss;
+          while s <> nil do begin
+            s^.lr := nlr;
+            s := s^.next;
+          end;
         end;
       end;
     end;

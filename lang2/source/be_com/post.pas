@@ -840,14 +840,13 @@ end;
 procedure post_$initialize(
     avail: boolean;
     var found: boolean); options(val_param, internal);
-label 2, 4;
+label 2, 3, 4;
 var
   bb: bb_ptr_t;
   d1, a0, instr, next, prev, n2: instr_ptr_t;
   last_def: post_last_def_t;
   k, reg: integer32;
   lr1, lr2: lr_ptr_t;
-  combined: boolean;
 begin
   trace_pass_start('POST_$INITIALIZE', 16);
   found := false;
@@ -986,8 +985,7 @@ begin
         instr := next;
         goto 2;
       end;
-      combined := false;
-      if not post_minimal then
+      if not post_minimal then begin
         case instr^.opc of
           ord(opc$loadse): begin
             trace_message('Combining LOADSE/O pair into LOADD');
@@ -999,7 +997,6 @@ begin
             if instr^.opnds[3].h.num + 1 <> instr^.next^.opnds[3].h.num then
               vfmt_$write('**** Bad register pairing in loadse/so%.');
             instr^.opc := ord(opc$loadd);
-            combined := true;
           end;
           ord(opc$storese): begin
             trace_message('Combining STORESE/O pair into STORED');
@@ -1011,16 +1008,15 @@ begin
             if instr^.opnds[1].h.num + 1 <> instr^.next^.opnds[1].h.num then
               vfmt_$write('**** Bad register pairing in storese/so%.');
             instr^.opc := ord(opc$stored);
-            combined := true;
           end;
           otherwise
-            ;
+            goto 3;
         end;
-      if combined then begin
         instr^.h.grouped := instr^.next^.h.grouped;
         instr^.next^.h.grouped := false;
         instr^.next^.h.b2_6 := false;
       end;
+3:
       if avail then
         if instr^.h.may_generate_an_exception then
           if instruction_attributes[instr^.opc].class in post_fp_ops then

@@ -450,10 +450,6 @@ var
     a: codegen_$cell_ptr_t;
     n: codegen_$cell_ptr_t;
     p: codegen_$cell_ptr_t;
-    move: boolean;
-    ok: boolean;
-    f1: boolean;
-    f2: boolean;
   begin
     n := c^.next;
     lines := false;
@@ -467,48 +463,31 @@ var
       a := n^.next;
       while a^.kind = line_no_instyp do
         a := a^.next;
-      move := false;
-      if not cannot_move(n, a) then
-        if not testcc(n, get_mask(n)) then
-          if is_fp_instr(a) then begin
-            if c^.ads2.f2 = n^.ads1.f2 then
-              move := a^.ads1.f2 <> n^.ads1.f2;
-          end
-          else
-            move := true;
-      if not move then begin
+      if not cannot_move(n, a) and then
+         not testcc(n, get_mask(n)) and then
+         (not is_fp_instr(a) or else
+          ((c^.ads2.f2 = n^.ads1.f2) and then
+           (a^.ads1.f2 <> n^.ads1.f2))) then
+        adjust_links(c, a, b, x, lines, back)
+      else begin
         b := c^.prev;
         while b^.kind = line_no_instyp do
           b := b^.prev;
         p := b^.prev;
         while p^.kind = line_no_instyp do
           p := p^.prev;
-        ok := false;
-        if not cannot_move(c, b) then
-          if not testcc(n, get_mask(n)) then begin
-            ok := true;
-            if is_fp_instr(b) then
-              if (b^.ads2.f2 = c^.ads1.f2) or else (b^.ads2.f2 = c^.ads2.f2) or else
-                 (c^.ads2.f2 <> n^.ads1.f2) then
-                ok := false;
-            if ok then begin
-              f1 := is_fp_instr(b);
-              f2 := is_fp_instr(p);
-              if not f1 and then f2 then
-                ok := false;
-            end;
-            if ok then
-              if is_fp_instr(p) then
-                if p^.ads2.f2 = c^.ads1.f2 then
-                  ok := false;
-          end;
-        if ok then begin
+        if not cannot_move(c, b) and then
+           not testcc(n, get_mask(n)) and then
+           not (is_fp_instr(b) and then
+                ((b^.ads2.f2 = c^.ads1.f2) or else
+                 (b^.ads2.f2 = c^.ads2.f2) or else
+                 (c^.ads2.f2 <> n^.ads1.f2))) and then
+           not (not is_fp_instr(b) and is_fp_instr(p)) and then
+           not (is_fp_instr(p) and then (p^.ads2.f2 = c^.ads1.f2)) then begin
           back := true;
           adjust_links(c, a, b, x, lines, back);
         end;
-      end
-      else
-        adjust_links(c, a, b, x, lines, back);
+      end;
     end;
     reorder_m68881 := c^.next;
   end;

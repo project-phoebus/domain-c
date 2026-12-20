@@ -403,7 +403,7 @@ end;
 procedure elim_chains(
     in s: g_opt_stmt_ptr_t);
 var
-  k: integer;
+  k: g_opt_varnum_t;
   c: g_opt_chain_ptr_t;
   d: g_opt_stmt_ptr_t;
   p: g_opt_chain_ptr_t;
@@ -917,7 +917,7 @@ var
   k: g_opt_num_t;
   b: g_opt_block_ptr_t;
   s: g_opt_stmt_ptr_t;
-  v: integer;
+  v: g_opt_varnum_t;
   n: il_$node_ptr_t;
 begin
   r := opt_region;

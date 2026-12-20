@@ -165,21 +165,23 @@ var
   sb: g_opt_block_ptr_t;
   i: 0..65535;
   k: g_opt_num_t;
+  vn: g_opt_varnum_t;
 begin
   if assert_block_on_list(r, b) then
     return;
   blk := g_opt_blocks_ptr_t(il_11c)^[b];
   add_block(r, b);
-  if v = 0 then
+  vn := v;
+  if vn = 0 then
     return;
-  if not (v in opt_live_out^[b]) then
+  if not (vn in opt_live_out^[b]) then
     return;
-  if (opt_4009c[s]^.block^.num = b) or else (v in opt_not_killed^[b]) then
+  if (opt_4009c[s]^.block^.num = b) or else (vn in opt_not_killed^[b]) then
     for i := 1 to blk^.nsucc do begin
       sb := blk^.succ^[i];
-      if (v in opt_used^[sb^.num]) or else
-         ((v in opt_live_out^[sb^.num]) and then
-          (v in opt_not_killed^[sb^.num])) then
+      if (vn in opt_used^[sb^.num]) or else
+         ((vn in opt_live_out^[sb^.num]) and then
+          (vn in opt_not_killed^[sb^.num])) then
         find_paths(r, v, sb^.num, s);
     end;
   if il_180^.blk_atts.call = call_ftn then
@@ -796,6 +798,8 @@ end;
   later assignment searched s + 1 .. the block's last region by `dbf'. }
 
 procedure add_range;
+label
+  10;
 var
   e: g_opt_var_ptr_t;
   t: il_$node_ptr_t;
@@ -813,7 +817,6 @@ var
   b: reg_blk_ptr_t;
   lb: g_opt_block_ptr_t;
   st: g_opt_stmt_ptr_t;
-  whole: boolean;
 begin
   e := opt_4009c[s]^.vars^[v];
   if e^.du = nil then
@@ -852,15 +855,13 @@ begin
       c := c^.next;
     end;
     if not cross then
-      if vn <= 255 then
-        if vn in opt_live_out^[blk^.num] then begin
-          cross := true;
-          for k := s + 1 to blk^.last_tree_ptr^.hdr.region do
-            if opt_4009c[k]^.hdr.vnum = v then begin
-              cross := false;
-              exit;
-            end;
-        end;
+      if vn in opt_live_out^[blk^.num] then begin
+        for k := s + 1 to blk^.last_tree_ptr^.hdr.region do
+          if opt_4009c[k]^.hdr.vnum = v then
+            goto 10;
+        cross := true;
+      end;
+10:
     if not cross then begin
       from := s * 2;
       c := e^.du;
@@ -901,14 +902,9 @@ begin
         from := lb^.first_stmt^.hdr.region * 2;
         if from = 0 then
           from := 2 * find_prev_numbered_stmt(lb^.first_stmt);
-        whole := true;
-        if vn <= 255 then
-          if vn in opt_used^[bn] then
-            if not (vn in opt_not_killed^[bn]) then
-              whole := false
-            else if not (vn in opt_live_out^[bn]) then
-              whole := false;
-        if not whole then begin
+        if (vn in opt_used^[bn]) and then
+           (not (vn in opt_not_killed^[bn]) or else
+            not (vn in opt_live_out^[bn])) then begin
           last := 0;
           c := e^.du;
           while c <> nil do begin

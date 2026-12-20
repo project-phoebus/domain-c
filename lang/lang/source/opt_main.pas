@@ -1637,7 +1637,6 @@ var
   c: g_opt_tree_ptr_t;
   x: il_$node_ptr_t;
   neg: boolean;
-  done: boolean;
 begin
   if b = nil then
     bug_check('OPT_MAIN_\COMPUTE_ABNORMALITY_DUE_TO_PROC_CALLS -- NIL block%.');
@@ -1649,7 +1648,6 @@ begin
         s^.flags.skip := true;
         compute_successors(b^.succ^[k]);
         lang := il_180^.blk_atts.call;
-        done := false;
         if lang in [1, 2, 6] then begin
           e := s^.last_tree_ptr;
           if e^.kind = cbranch_node then begin
@@ -1663,25 +1661,23 @@ begin
                                  binteger_ob] then
                     if x^.int_value = 16#03040003 then begin
                       assert_cleanup_body(s^.succ^[2]);
-                      done := true;
+                      next;
                     end;
                 end;
-              if not done then
-                if ((c^.w28 = 6) and neg) or else (e^.br_sense and then (c^.w28 = 7)) then
-                  if s^.nsucc = 1 then begin
-                    x := c^.opnd[2];
-                    if x^.kind in [blogical_ob..char_ob, char16_ob,
-                                   binteger_ob] then
-                      if x^.int_value = 16#03040003 then begin
-                        assert_cleanup_body(s^.succ^[1]);
-                        done := true;
-                      end;
-                  end;
+              if ((c^.w28 = 6) and neg) or else (e^.br_sense and then (c^.w28 = 7)) then
+                if s^.nsucc = 1 then begin
+                  x := c^.opnd[2];
+                  if x^.kind in [blogical_ob..char_ob, char16_ob,
+                                 binteger_ob] then
+                    if x^.int_value = 16#03040003 then begin
+                      assert_cleanup_body(s^.succ^[1]);
+                      next;
+                    end;
+                end;
             end;
           end;
-          if not done then
-            for m := 1 to s^.nsucc do
-              assert_cleanup_body(s^.succ^[m]);
+          for m := 1 to s^.nsucc do
+            assert_cleanup_body(s^.succ^[m]);
         end
         else if lang = 3 then begin
           e := s^.last_tree_ptr;
@@ -1692,19 +1688,17 @@ begin
               if ((c^.w28 = 7) and neg) or else (e^.br_sense and then (c^.w28 = 6)) then
                 if s^.nsucc = 2 then begin
                   assert_cleanup_body(s^.succ^[2]);
-                  done := true;
+                  next;
                 end;
-              if not done then
-                if ((c^.w28 = 6) and neg) or else (e^.br_sense and then (c^.w28 = 7)) then
-                  if s^.succ^[1] <> nil then begin
-                    assert_cleanup_body(s^.succ^[1]);
-                    done := true;
-                  end;
+              if ((c^.w28 = 6) and neg) or else (e^.br_sense and then (c^.w28 = 7)) then
+                if s^.succ^[1] <> nil then begin
+                  assert_cleanup_body(s^.succ^[1]);
+                  next;
+                end;
             end;
           end;
-          if not done then
-            for m := 1 to s^.nsucc do
-              assert_cleanup_body(s^.succ^[m]);
+          for m := 1 to s^.nsucc do
+            assert_cleanup_body(s^.succ^[m]);
         end;
       end;
   end;
@@ -2027,7 +2021,6 @@ var
   code: boolean;
   quiet: boolean;
   marked: boolean;
-  stop: boolean;
 begin
   il_124 := 0;
   s := g_opt_stmt_ptr_t(il_d4);
@@ -2042,36 +2035,33 @@ begin
     if assert_is_unconditional_branch(il_$node_ptr_t(s)) then begin
       t := s;
       line := spos_$null_position;
-      stop := false;
-      repeat
+      while true do begin
         t := t^.next;
         if t = nil then begin
           s^.next := t;
-          stop := true;
-        end
-        else if (t^.kind = label_node) and then
-                ((il_$node_ptr_t(t)^.lab_atts.class <> lbl_user) or
-                 il_$node_ptr_t(t)^.abnormal or else
-                 (il_$node_ptr_t(t)^.xw[25] <> 0)) then begin
+          exit;
+        end;
+        if (t^.kind = label_node) and then
+           ((il_$node_ptr_t(t)^.lab_atts.class <> lbl_user) or
+            il_$node_ptr_t(t)^.abnormal or else
+            (il_$node_ptr_t(t)^.xw[25] <> 0)) then begin
           s^.next := t;
           t^.prev := s;
-          stop := true;
-        end
-        else if not ((t^.kind = blk_end_node) or else (t^.kind = block_entry_node)) then begin
-          code := true;
-          if not (t^.hdr.inliner_generated_stmt or else
-                  t^.hdr.compiler_generated_stmt) then
-            quiet := false;
-          if t^.kind = assign_node then
-            if t^.asg_lhs^.kind = var_name then
-              marked := var_$temporary in t^.asg_lhs^.vr_attr;
-          if not assert_is_defined_spos(line) then
-            if assert_is_defined_spos(t^.line) then
-              line := t^.line;
-        end
-        else
-          stop := true;
-      until stop;
+          exit;
+        end;
+        if (t^.kind = blk_end_node) or else (t^.kind = block_entry_node) then
+          exit;
+        code := true;
+        if not (t^.hdr.inliner_generated_stmt or else
+                t^.hdr.compiler_generated_stmt) then
+          quiet := false;
+        if t^.kind = assign_node then
+          if t^.asg_lhs^.kind = var_name then
+            marked := var_$temporary in t^.asg_lhs^.vr_attr;
+        if not assert_is_defined_spos(line) then
+          if assert_is_defined_spos(t^.line) then
+            line := t^.line;
+      end;
       if not (quiet or marked) then
         if assert_is_defined_spos(line) then
           cgerr(33, line, nil)
@@ -2371,7 +2361,6 @@ function distrib_mul(
 type
   rlens_t = set of 0..15;
 var
-  r: il_$node_ptr_t;
   m: g_opt_tree_ptr_t;
   a: g_opt_tree_ptr_t;
   b: g_opt_tree_ptr_t;
@@ -2379,7 +2368,6 @@ var
   p: g_opt_tree_ptr_t;
   x: il_$node_ptr_t;
   ops: array [1..2] of il_$node_ptr_t;
-  done: boolean;
 
   { no_enforce_parens_and_ucs_eq_1 - neither the product a nor the sum
     b below it is parenthesized (flag 21), when f neither displacement
@@ -2530,28 +2518,16 @@ var
   end;
 
 begin
-  r := t;
+  distrib_mul := t;
   if t = nil then
-    begin
-      distrib_mul := r;
-      return;
-    end;
+    return;
   m := g_opt_tree_ptr_t(t);
   if m^.kind <> tree_node then
-    begin
-      distrib_mul := r;
-      return;
-    end;
+    return;
   if not ((m^.op = lshf_top) or (m^.op = mul_top)) then
-    begin
-      distrib_mul := r;
-      return;
-    end;
+    return;
   if m^.flags * [phase_vol..phase_devwt, phase_enf_paren] <> [] then
-    begin
-      distrib_mul := r;
-      return;
-    end;
+    return;
   a := g_opt_tree_ptr_t(m^.opnd[1]);
   if (a^.kind = tree_node) and then (a^.op = extend_top) then
     a := g_opt_tree_ptr_t(a^.opnd[1]);
@@ -2566,7 +2542,6 @@ begin
             a^.opnd[2] := x;
           end;
       end;
-  done := false;
   { (b * c' + v) * c }
   if (m^.op = lshf_top) or else (m^.op = mul_top) then
     if m^.opnd[2]^.kind in [blogical_ob..char_ob, char16_ob, binteger_ob] then
@@ -2582,10 +2557,7 @@ begin
                 if x^.kind in [var_name, fortran_symbol, disp_node,
                                sym_disp_node] then begin
                   if not no_enforce_parens_and_ucs_eq_1(m, a, true) then
-                    begin
-                      distrib_mul := r;
-                      return;
-                    end;
+                    return;
                   b := g_opt_tree_ptr_t(a^.opnd[1]);
                   if (m^.op = mul_top) and then (b^.op = lshf_top) then
                     convert_lshf_to_mul(b);
@@ -2601,90 +2573,84 @@ begin
                   a^.size := class_size[m^.rlen];
                   fixup_rlen_of_mul(p, m^.rlen);
                   fixup_rlen_of_mul(m, m^.rlen);
-                  r := il_$node_ptr_t(a);
-                  done := true;
+                  distrib_mul := il_$node_ptr_t(a);
+                  return;
                 end;
               end;
       end;
   { ((x << k1 + y) + z << k2) << k3 }
-  if not done then
+  if m^.op = lshf_top then
+    if m^.opnd[2]^.kind in [blogical_ob..char_ob, char16_ob,
+                            binteger_ob] then
+      if (a^.kind = tree_node) and then (a^.op = add_top) then begin
+        c := g_opt_tree_ptr_t(a^.opnd[2]);
+        if (c^.kind = tree_node) and then (c^.op = lshf_top) then
+          if c^.opnd[2]^.kind in [blogical_ob..char_ob, char16_ob,
+                                  binteger_ob] then
+            if c^.opnd[1]^.kind in [var_name..fortran_symbol,
+                                    dindex_node..disp_node] then begin
+              b := g_opt_tree_ptr_t(a^.opnd[1]);
+              if (b^.kind = tree_node) and then (b^.op = add_top) then begin
+                p := g_opt_tree_ptr_t(b^.opnd[1]);
+                if (p^.kind = tree_node) and then (p^.op = lshf_top) then
+                  if p^.opnd[2]^.kind in [blogical_ob..char_ob, char16_ob,
+                                          binteger_ob] then
+                    if p^.opnd[1]^.kind in [var_name..fortran_symbol,
+                                            dindex_node..disp_node] then
+                      if b^.opnd[2]^.kind in [var_name..fortran_symbol,
+                                              dindex_node..disp_node] then begin
+                        if no_enforce_parens_and_ucs_eq_1(m, a, false) then
+                          return;
+                        p^.opnd[2] := smcontk(integer_ob,
+                                              p^.opnd[2]^.int_value +
+                                                  m^.opnd[2]^.int_value);
+                        c^.opnd[2] := smcontk(integer_ob,
+                                              c^.opnd[2]^.int_value +
+                                                  m^.opnd[2]^.int_value);
+                        ops[1] := b^.opnd[2];
+                        ops[2] := m^.opnd[2];
+                        b^.opnd[2] := buildtreenode(lshf_top, m^.size, ops, 2);
+                        x := b^.opnd[2];
+                        if (g_opt_tree_ptr_t(x)^.rlen = rlen_long) and then
+                           (a^.rlen = rlen_word) then begin
+                          a^.rlen := rlen_long;
+                          if b^.rlen = rlen_word then
+                            b^.rlen := rlen_long;
+                        end;
+                        distrib_mul := il_$node_ptr_t(a);
+                        return;
+                      end;
+              end;
+            end;
+      end;
+  { (v1 + v2) << c under opt_on 20 }
+  if 20 in cargs_$options.opt_on then begin
+    a := g_opt_tree_ptr_t(m^.opnd[1]);
     if m^.op = lshf_top then
       if m^.opnd[2]^.kind in [blogical_ob..char_ob, char16_ob,
                               binteger_ob] then
         if (a^.kind = tree_node) and then (a^.op = add_top) then begin
+          b := g_opt_tree_ptr_t(a^.opnd[1]);
           c := g_opt_tree_ptr_t(a^.opnd[2]);
-          if (c^.kind = tree_node) and then (c^.op = lshf_top) then
-            if c^.opnd[2]^.kind in [blogical_ob..char_ob, char16_ob,
-                                    binteger_ob] then
-              if c^.opnd[1]^.kind in [var_name..fortran_symbol,
-                                      dindex_node..disp_node] then begin
-                b := g_opt_tree_ptr_t(a^.opnd[1]);
-                if (b^.kind = tree_node) and then (b^.op = add_top) then begin
-                  p := g_opt_tree_ptr_t(b^.opnd[1]);
-                  if (p^.kind = tree_node) and then (p^.op = lshf_top) then
-                    if p^.opnd[2]^.kind in [blogical_ob..char_ob, char16_ob,
-                                            binteger_ob] then
-                      if p^.opnd[1]^.kind in [var_name..fortran_symbol,
-                                              dindex_node..disp_node] then
-                        if b^.opnd[2]^.kind in [var_name..fortran_symbol,
-                                                dindex_node..disp_node] then begin
-                          if no_enforce_parens_and_ucs_eq_1(m, a, false) then
-                            begin
-                              distrib_mul := r;
-                              return;
-                            end;
-                          p^.opnd[2] := smcontk(integer_ob,
-                                                p^.opnd[2]^.int_value +
-                                                    m^.opnd[2]^.int_value);
-                          c^.opnd[2] := smcontk(integer_ob,
-                                                c^.opnd[2]^.int_value +
-                                                    m^.opnd[2]^.int_value);
-                          ops[1] := b^.opnd[2];
-                          ops[2] := m^.opnd[2];
-                          b^.opnd[2] := buildtreenode(lshf_top, m^.size, ops, 2);
-                          x := b^.opnd[2];
-                          if (g_opt_tree_ptr_t(x)^.rlen = rlen_long) and then
-                             (a^.rlen = rlen_word) then begin
-                            a^.rlen := rlen_long;
-                            if b^.rlen = rlen_word then
-                              b^.rlen := rlen_long;
-                          end;
-                          r := il_$node_ptr_t(a);
-                          done := true;
-                        end;
-                end;
+          if (b^.kind in [var_name, fortran_symbol, disp_node,
+                          sym_disp_node]) and then
+             (c^.kind in [var_name, fortran_symbol, disp_node,
+                          sym_disp_node]) and then
+             not (phase_enf_paren in m^.flags) and then not (phase_enf_paren in a^.flags) and then
+             (m^.uses = 1) and then (a^.uses = 1) then
+            if (b^.kind <> disp_node) or else
+               (il_$node_ptr_t(b)^.xp[6]^.kind = fortran_symbol) then
+              if (c^.kind <> disp_node) or else
+                 (il_$node_ptr_t(c)^.xp[6]^.kind = fortran_symbol) then begin
+                ops[1] := il_$node_ptr_t(c);
+                ops[2] := m^.opnd[2];
+                a^.opnd[2] := buildtreenode(lshf_top, m^.size, ops, 2);
+                m^.opnd[1] := a^.opnd[1];
+                a^.opnd[1] := t;
+                distrib_mul := il_$node_ptr_t(a);
               end;
         end;
-  { (v1 + v2) << c under opt_on 20 }
-  if not done then
-    if 20 in cargs_$options.opt_on then begin
-      a := g_opt_tree_ptr_t(m^.opnd[1]);
-      if m^.op = lshf_top then
-        if m^.opnd[2]^.kind in [blogical_ob..char_ob, char16_ob,
-                                binteger_ob] then
-          if (a^.kind = tree_node) and then (a^.op = add_top) then begin
-            b := g_opt_tree_ptr_t(a^.opnd[1]);
-            c := g_opt_tree_ptr_t(a^.opnd[2]);
-            if (b^.kind in [var_name, fortran_symbol, disp_node,
-                            sym_disp_node]) and
-               (c^.kind in [var_name, fortran_symbol, disp_node,
-                            sym_disp_node]) and then
-               not (phase_enf_paren in m^.flags) and then not (phase_enf_paren in a^.flags) and then
-               (m^.uses = 1) and then (a^.uses = 1) then
-              if (b^.kind <> disp_node) or else
-                 (il_$node_ptr_t(b)^.xp[6]^.kind = fortran_symbol) then
-                if (c^.kind <> disp_node) or else
-                   (il_$node_ptr_t(c)^.xp[6]^.kind = fortran_symbol) then begin
-                  ops[1] := il_$node_ptr_t(c);
-                  ops[2] := m^.opnd[2];
-                  a^.opnd[2] := buildtreenode(lshf_top, m^.size, ops, 2);
-                  m^.opnd[1] := a^.opnd[1];
-                  a^.opnd[1] := t;
-                  r := il_$node_ptr_t(a);
-                end;
-          end;
-    end;
-  distrib_mul := r;
+  end;
 end;
 
 { convert_exponentiation - t, a power (used once, not kept) of an

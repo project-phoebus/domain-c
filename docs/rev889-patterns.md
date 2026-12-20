@@ -1918,3 +1918,8 @@ cc.m68k unless marked.
     hi before the loop by itself; `if lo <= hi then for ...' gives two
     compares.  The images have one at the seven loops where ours had the
     guard, calc_ln (0x0C956E) and loopopt among them.
+248. **A set test shows its member's declared type.**  On a set of 256 in
+    a variable an integer is checked (`sub.w; bcs; ...; tst.w; btst;
+    bls'), a 0..255 is not (docs/dpc-gaps.md 114).  compute_costs
+    (0x0C5D4A) has both for one number, v and an integer copy of it, and
+    find_paths takes an integer and tests a 0..255.

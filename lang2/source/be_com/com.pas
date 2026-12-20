@@ -279,7 +279,7 @@ var
   eo, rrp: rrp$set_t;
   mv, a, i: instr_ptr_t;
   lr, nlr: lr_ptr_t;
-  after, done, ok: boolean;
+  after, ok: boolean;
   k: operand$t;
 begin
   res := l;
@@ -316,28 +316,15 @@ begin
     m := o;
     eo := [];
   end;
-  repeat
-    done := true;
-    ok := (res^.rrp * [rrp$fp_reg_even_only, rrp$fp_reg_odd_only] - eo =
-        []) or (eo = []);
-    if ok then
-      if (rrp$intend_to_modify in res2^.rrp)
-          or else (rrp$intend_to_modify in res^.rrp) then
-        ok := false;
-    if ok then begin
-      lr := res^.lr;
-      if not ((lr^.id = 0) or replace or (may_merge and lr^.f2.b3_1)) then
-        ok := false
-      else begin
-        lr := res2^.lr;
-        if not ((lr^.id = 0) or replace) then
-          if not may_merge then
-            ok := false
-          else if not lr^.f2.b3_1 then
-            ok := false;
-      end;
-    end;
-    if ok then begin
+  while true do begin
+    if ((res^.rrp * [rrp$fp_reg_even_only, rrp$fp_reg_odd_only] - eo =
+         []) or (eo = [])) and then
+       not (rrp$intend_to_modify in res2^.rrp) and then
+       not (rrp$intend_to_modify in res^.rrp) and then
+       ((res^.lr^.id = 0) or replace or
+        (may_merge and res^.lr^.f2.b3_1)) and then
+       ((res2^.lr^.id = 0) or replace or else
+        (may_merge and then res2^.lr^.f2.b3_1)) then begin
       if o^.h.kind in [operand$fp_reg, operand$fp_reg_physical,
                        operand$fp_reg_like] then
         ok := o^.lts^.lr^.mate <> nil
@@ -346,8 +333,8 @@ begin
       lr := o^.lts^.lr;
       if not ok and then not lr^.f2.physical_register and then not replace
           and then not (rrp$intend_to_modify in m^.lts^.rrp)
-          and then not (rrp$intend_to_modify in lr^.rrp)
-          and then not lr^.f2.b3_4 and then not m^.lts^.f2.final then begin
+          and then not (rrp$intend_to_modify in o^.lts^.rrp)
+          and then not o^.lts^.f2.final and then not m^.lts^.f2.final then begin
         { o's readers join l's }
         p := res^.refs;
         if p = nil then begin
@@ -427,6 +414,7 @@ begin
           m^.lts^.refs := addr(mv^.opnds[4]);
         end;
       end;
+      exit;
     end
     else begin
       { copied into a new live range, tried again }
@@ -459,10 +447,7 @@ begin
       end
       else
         after := true;
-      if after then
-        mv := lir_utils_$create_preference_move(o^.h.kind, a, true)
-      else
-        mv := lir_utils_$create_preference_move(o^.h.kind, a, false);
+      mv := lir_utils_$create_preference_move(o^.h.kind, a, after);
       if (def = nil) or else (def^.h.rrp * [rrp$modify, rrp$write] = []) then begin
         mv^.opnds[1].link := def;
         res^.refs := addr(mv^.opnds[1]);
@@ -516,9 +501,8 @@ begin
       end;
       may_merge := true;
       replace := false;
-      done := false;
     end;
-  until done;
+  end;
   local_replace_output := res;
 end;
 

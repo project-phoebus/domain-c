@@ -1500,7 +1500,6 @@ var
   b: bb_ptr_t;
   b2: bb_ptr_t;
   h: il_$node_ptr_t;
-  takes: boolean;
 begin
   zero(addr(lm_fp_ops), 256);
   zero(addr(lm_ip_ops), 256);
@@ -1550,86 +1549,83 @@ begin
     conv := lm_convs[e];
     for j := 1 to conv^.nargs do
       with conv^.args[j]: arg do begin
-        takes := false;
         if (arg.num = 0) and arg.by_value then
           if arg.f18.loc <> ord(arg_loc$memory) then begin
             sym := arg.sym;
-            takes := (sym^.kind = fortran_symbol)
-                     or else ((sym^.kind = var_name)
-                         and then (sym^.vr_attr * [var_$volatile, var_$initialized,
-                                              var_$force_to_memory,
-                                              var_$isc_was_here,
-                                              var_$mentioned_in_sym_disp]
-                              <> []));
-          end;
-        if takes then begin
-          case formal_local_transfer_setup(addr(lm_epilog_xfer), addr(arg),
-                                           addr(lm_stores), addr(lm_loads)) of
-            4:
-              lir_$load_instruction(addr(lir_3b80), lm_epilog_xfer.ldst, 0,
-                                    addr(lir_main_250), isc_user_routines_33c,
-                                    addr(lir_main_5b0),
-                                    arg.sym,
-                                    arg.w6, arg.w6, 7);
-            6: begin
-              lir_$load_instruction(addr(lir_3b80), lm_epilog_xfer.ldst, 0,
-                                    addr(lir_main_250), isc_user_routines_340,
-                                    addr(lir_main_5b0),
-                                    arg.sym,
-                                    arg.w6, arg.w6, 7);
+            if (sym^.kind = fortran_symbol)
+               or else ((sym^.kind = var_name)
+                   and then (sym^.vr_attr * [var_$volatile, var_$initialized,
+                                        var_$force_to_memory, var_$isc_was_here,
+                                        var_$mentioned_in_sym_disp] <> []))
+                   then begin
+              case formal_local_transfer_setup(addr(lm_epilog_xfer), addr(arg),
+                                               addr(lm_stores), addr(lm_loads)) of
+                4:
+                  lir_$load_instruction(addr(lir_3b80), lm_epilog_xfer.ldst, 0,
+                                        addr(lir_main_250), isc_user_routines_33c,
+                                        addr(lir_main_5b0),
+                                        arg.sym,
+                                        arg.w6, arg.w6, 7);
+                6: begin
+                  lir_$load_instruction(addr(lir_3b80), lm_epilog_xfer.ldst, 0,
+                                        addr(lir_main_250), isc_user_routines_340,
+                                        addr(lir_main_5b0),
+                                        arg.sym,
+                                        arg.w6, arg.w6, 7);
+                  if lm_epilog_xfer.quad then begin
+                    lir_main_5b0.f78.physical_register_number :=
+                        lir_main_5b0.f78.physical_register_number + 2;
+                    lir_main_5b0.live_range := nil;
+                    lir_main_250.literal_32_bits_value := 8;
+                    lir_$load_instruction(addr(lir_3b80), lm_epilog_xfer.ldst, 0,
+                                          addr(lir_main_250), isc_user_routines_340,
+                                          addr(lir_main_5b0),
+                                          arg.sym,
+                                          arg.w6, arg.w6, 7);
+                    lir_main_250.literal_32_bits_value := 0;
+                  end;
+                end;
+                7: begin
+                  lir_$simple_instruction(addr(lir_3b80), lm_epilog_xfer.opc, 0,
+                                          lm_epilog_xfer.sol, addr(lir_main_5b0), nil, nil);
+                  if lm_epilog_xfer.quad then begin
+                    lir_main_5b0.f78.physical_register_number :=
+                        lir_main_5b0.f78.physical_register_number + 2;
+                    lir_main_5b0.live_range := nil;
+                    lir_main_400.live_range := lir_main_400.live_range_of_imaginary_part;
+                    lir_$simple_instruction(addr(lir_3b80), lm_epilog_xfer.opc, 0,
+                                            addr(lir_main_400), addr(lir_main_5b0), nil, nil);
+                  end;
+                end;
+                otherwise
+                  bug_check('LIR_MAIN_$BUILD_INITIAL_EPILOG -- unexpected result from formal_local_transfer_setup%$');
+              end;
               if lm_epilog_xfer.quad then begin
                 lir_main_5b0.f78.physical_register_number :=
-                    lir_main_5b0.f78.physical_register_number + 2;
-                lir_main_5b0.live_range := nil;
-                lir_main_250.literal_32_bits_value := 8;
-                lir_$load_instruction(addr(lir_3b80), lm_epilog_xfer.ldst, 0,
-                                      addr(lir_main_250), isc_user_routines_340,
-                                      addr(lir_main_5b0),
-                                      arg.sym,
-                                      arg.w6, arg.w6, 7);
-                lir_main_250.literal_32_bits_value := 0;
-              end;
-            end;
-            7: begin
-              lir_$simple_instruction(addr(lir_3b80), lm_epilog_xfer.opc, 0,
-                                      lm_epilog_xfer.sol, addr(lir_main_5b0), nil, nil);
-              if lm_epilog_xfer.quad then begin
+                    lir_main_5b0.f78.physical_register_number - 2;
+                lir_main_5b0.live_range := lir_3f90[lir_main_5b0.f78.physical_register_number];
+                num := num + 1;
+                lm_forms[6].num := num;
+                lm_forms[6].form := lm_form_by_loc[arg.f18.loc];
+                lir_$build_operand(addr(ret^.opnds[num]), addr(lir_main_5b0), lm_forms[6]);
+                build_fp_reg_pair_odd_operand(univ_ptr(addr(ret^.opnds[num])),
+                                              univ_ptr(addr(ret^.opnds[num + 1])));
+                num := num + 1;
                 lir_main_5b0.f78.physical_register_number :=
                     lir_main_5b0.f78.physical_register_number + 2;
-                lir_main_5b0.live_range := nil;
-                lir_main_400.live_range := lir_main_400.live_range_of_imaginary_part;
-                lir_$simple_instruction(addr(lir_3b80), lm_epilog_xfer.opc, 0,
-                                        addr(lir_main_400), addr(lir_main_5b0), nil, nil);
+                lir_main_5b0.live_range := lir_3f90[lir_main_5b0.f78.physical_register_number];
+              end;
+              num := num + 1;
+              lm_forms[6].num := num;
+              lm_forms[6].form := lm_form_by_loc[arg.f18.loc];
+              lir_$build_operand(addr(ret^.opnds[num]), addr(lir_main_5b0), lm_forms[6]);
+              if lir_main_5b0.kind = 9 then begin
+                build_fp_reg_pair_odd_operand(univ_ptr(addr(ret^.opnds[num])),
+                                              univ_ptr(addr(ret^.opnds[num + 1])));
+                num := num + 1;
               end;
             end;
-            otherwise
-              bug_check('LIR_MAIN_$BUILD_INITIAL_EPILOG -- unexpected result from formal_local_transfer_setup%$');
           end;
-          if lm_epilog_xfer.quad then begin
-            lir_main_5b0.f78.physical_register_number :=
-                lir_main_5b0.f78.physical_register_number - 2;
-            lir_main_5b0.live_range := lir_3f90[lir_main_5b0.f78.physical_register_number];
-            num := num + 1;
-            lm_forms[6].num := num;
-            lm_forms[6].form := lm_form_by_loc[arg.f18.loc];
-            lir_$build_operand(addr(ret^.opnds[num]), addr(lir_main_5b0), lm_forms[6]);
-            build_fp_reg_pair_odd_operand(univ_ptr(addr(ret^.opnds[num])),
-                                          univ_ptr(addr(ret^.opnds[num + 1])));
-            num := num + 1;
-            lir_main_5b0.f78.physical_register_number :=
-                lir_main_5b0.f78.physical_register_number + 2;
-            lir_main_5b0.live_range := lir_3f90[lir_main_5b0.f78.physical_register_number];
-          end;
-          num := num + 1;
-          lm_forms[6].num := num;
-          lm_forms[6].form := lm_form_by_loc[arg.f18.loc];
-          lir_$build_operand(addr(ret^.opnds[num]), addr(lir_main_5b0), lm_forms[6]);
-          if lir_main_5b0.kind = 9 then begin
-            build_fp_reg_pair_odd_operand(univ_ptr(addr(ret^.opnds[num])),
-                                          univ_ptr(addr(ret^.opnds[num + 1])));
-            num := num + 1;
-          end;
-        end;
       end;
   end;
   conv := rtn^.conv;
@@ -1639,7 +1635,6 @@ begin
   end;
   lir_4216 := [];
   for k := 0 to 29 do begin
-    takes := true;
     if lir_4090[k]^.f2.physical_register_user_declared then
       f := lm_forms[3]
     else if (k & 31) in bv_word_t(conv^.ip_preserved) then begin
@@ -1650,36 +1645,31 @@ begin
         f := lm_forms[0];
     end
     else
-      takes := false;
-    if takes then begin
-      num := num + 1;
-      f.num := num;
-      op := addr(ret^.opnds[num]);
-      lm_ip_ops[k] := op;
-      lir_$build_operand(op, lir_3e60[k], f);
-    end;
+      next;
+    num := num + 1;
+    f.num := num;
+    op := addr(ret^.opnds[num]);
+    lm_ip_ops[k] := op;
+    lir_$build_operand(op, lir_3e60[k], f);
   end;
   for k := 0 to 63 do begin
-    takes := true;
     if lir_3f90[k]^.f2.physical_register_user_declared then
       f := lm_forms[5]
     else if k <= 31 then begin
       if (k & 31) in bv_word_t(conv^.fp_preserved[1]) then
         f := lm_forms[2]
       else
-        takes := false;
+        next;
     end
     else if (k & 31) in bv_word_t(conv^.fp_preserved[0]) then
       f := lm_forms[2]
     else
-      takes := false;
-    if takes then begin
-      num := num + 1;
-      f.num := num;
-      op := addr(ret^.opnds[num]);
-      lm_fp_ops[k] := op;
-      lir_$build_operand(op, lir_3d60[k], f);
-    end;
+      next;
+    num := num + 1;
+    f.num := num;
+    op := addr(ret^.opnds[num]);
+    lm_fp_ops[k] := op;
+    lir_$build_operand(op, lir_3d60[k], f);
   end;
   lir_$complete_instruction(ret);
   for k := 1 to ret^.h.nopnds do
