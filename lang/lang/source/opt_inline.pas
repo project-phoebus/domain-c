@@ -3535,6 +3535,8 @@ begin
             return;
         end;
       end;
+      1, 2:
+        ;
       3:
         size := size + 7;
       otherwise

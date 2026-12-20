@@ -85,15 +85,14 @@ module asm;
 const
   { Instruction classes (instr_attr_t's class) as asm groups them. }
   branch_like_classes = [class$branch, class$call, class$fp_branch,
-    class$jump, class$immediate, class$seq, class$trap, class$svc,
-    class$return];                      { 0x1104366 }
+    class$jump, class$trap, class$svc, class$return];       { 0x1104066 }
   two_word_classes = [class$fp_double, class$immediate,
     class$fp_single];                   { 0x20108: an instruction that
                                           continues takes two words }
   fp_classes = [class$fp_double, class$immediate, class$fp_control,
     class$fp_single];                   { 0x21108 }
-  marker_classes = [class$entry, class$pmove, class$label,
-    class$join_bp];                     { 0x40C0010 }
+  marker_classes = [class$entry, class$seq, class$limit, class$pmove,
+    class$label, class$join_bp];        { 0x40C0A10 }
   transfer_classes = [class$branch, class$fp_branch, class$jump,
     class$return];                      { 0x1000062 }
   unconditional_classes = [class$jump, class$trap,
@@ -1287,7 +1286,7 @@ end;
     symbol's +56; labels and tables (no_code_classes) are skipped; an
     IPCCNOP is a NOP, TSTS/TSTD MOVES/MOVED of operand 1 to 2, a
     conditional trap the conditional branch of its condition (opcode
-    - 20, the double forms - 40) to its operand 3 or 5 (kind spare_3).
+    - 20, the double forms - 40) to its operand 3 or 5 (kind exception_information).
     The word: cleared unless the opcode is "5op"; the template
     instruction_assembly's +0; each of the operands the listing shows
     (+11 bits 2..0) by its field kind (+36's bits 7..3: the jump table
@@ -1816,8 +1815,8 @@ begin
           i^.opc := opc;
           cell_head_ptr_t(i)^.b3_7 := true;
           i^.opnds[1] := i^.opnds[j];
-          if i^.opnds[1].h.kind <> operand$spare_3 then
-            i^.opnds[1].h.kind := operand$spare_3;
+          if i^.opnds[1].h.kind <> operand$exception_information then
+            i^.opnds[1].h.kind := operand$exception_information;
         end;
 
         if not instruction_assembly[opc].no_hex then
@@ -1862,15 +1861,23 @@ begin
                 template.all := instruction_assembly[opc].w4;
                 form := instr_attr_view_ptr_t(addr(instruction_attributes[opc]))^.opnds[k].form;
                 case form of
-                  1, 2:
+                  1:
                     if op^.h.kind = operand$flow_graph_edge then begin
                       tb := fg_edge_ptr_t(v)^.target;
                       if tb^.f.forwarded then
                         bug_check('ASM_$PROCESS_ROUTINE -- target of branch is forwarded basic block%$');
                       word.disp18 := arshft(tb^.first^.l28 - i^.l28, 2) & 16#3FFFF;
                     end
-                    else if ((form = 1) and then (op^.h.kind <> operand$displacement_routine))
-                            or else ((form = 2) and then (op^.h.kind <> operand$spare_3)) then
+                    else if op^.h.kind <> operand$displacement_routine then
+                      bug_check('ASM_$PROCESS_ROUTINE -- unexpected operand kind for long PC displacement%$');
+                  2:
+                    if op^.h.kind = operand$flow_graph_edge then begin
+                      tb := fg_edge_ptr_t(v)^.target;
+                      if tb^.f.forwarded then
+                        bug_check('ASM_$PROCESS_ROUTINE -- target of branch is forwarded basic block%$');
+                      word.disp18 := arshft(tb^.first^.l28 - i^.l28, 2) & 16#3FFFF;
+                    end
+                    else if op^.h.kind <> operand$exception_information then
                       bug_check('ASM_$PROCESS_ROUTINE -- unexpected operand kind for long PC displacement%$');
                   3:
                     word.imm16 := (-v) & 16#FFFF;
@@ -1937,27 +1944,25 @@ begin
                             end;
                       end;
                     end;
-                  12, 14, 26:
-                    begin
-                      if form = 14 then
-                        if (v & 16#FFFF0000) <> 0 then
-                          if (v & 16#FFFF) <> 0 then begin
-                            { AND and BIC exchanged for the complement. }
-                            v := ~v;
-                            op^.value := v;
-                            if opc = ord(opc$and) then
-                              opc := ord(opc$bic)
-                            else
-                              opc := ord(opc$and);
-                            i^.opc := opc;
-                            template.all := instruction_assembly[opc].w4;
-                          end;
-                      if (form = 26) and then ((v & 16#FFFF) <> 0) and then (((~v) & 16#FFFF0000) = 0) then begin
-                        { A negative value of 16 bits: ADD's immediate form. }
-                        template.all := instruction_assembly[ord(opc$add)].w4;
-                        word.imm16 := v & 16#FFFF;
-                      end
-                      else if (v & 16#FFFF0000) = 0 then
+                  14:
+                    if (v & 16#FFFF0000) = 0 then
+                      word.imm16 := v
+                    else if (v & 16#FFFF) = 0 then begin
+                      { A high immediate. }
+                      word.imm16 := rshft(v, 16);
+                      word.b27 := true;
+                    end
+                    else begin
+                      { AND and BIC exchanged for the complement. }
+                      v := ~v;
+                      op^.value := v;
+                      if opc = ord(opc$and) then
+                        opc := ord(opc$bic)
+                      else
+                        opc := ord(opc$and);
+                      i^.opc := opc;
+                      template.all := instruction_assembly[opc].w4;
+                      if (v & 16#FFFF0000) = 0 then
                         word.imm16 := v
                       else if (v & 16#FFFF) = 0 then begin
                         { A high immediate. }
@@ -1968,6 +1973,35 @@ begin
                         bug_check('ASM_$PROCESS_ROUTINE -- cannot encode immediate for i860 logical: x%8ZLH%$',
                                   v);
                     end;
+                  26:
+                    if ((v & 16#FFFF) <> 0) and then (((~v) & 16#FFFF0000) = 0) then begin
+                      { A negative value of 16 bits: ADD's immediate form. }
+                      template.all := instruction_assembly[ord(opc$add)].w4;
+                      word.imm16 := v;
+                    end
+                    else begin
+                      if (v & 16#FFFF0000) = 0 then
+                        word.imm16 := v
+                      else if (v & 16#FFFF) = 0 then begin
+                        { A high immediate. }
+                        word.imm16 := rshft(v, 16);
+                        word.b27 := true;
+                      end
+                      else
+                        bug_check('ASM_$PROCESS_ROUTINE -- cannot encode immediate for i860 logical: x%8ZLH%$',
+                                  v);
+                    end;
+                  12:
+                    if (v & 16#FFFF0000) = 0 then
+                      word.imm16 := v
+                    else if (v & 16#FFFF) = 0 then begin
+                      { A high immediate. }
+                      word.imm16 := rshft(v, 16);
+                      word.b27 := true;
+                    end
+                    else
+                      bug_check('ASM_$PROCESS_ROUTINE -- cannot encode immediate for i860 logical: x%8ZLH%$',
+                                v);
                   otherwise
                     bug_check('ASM_$PROCESS_ROUTINE -- unexpected operand form: %a%$',
                               of_string[form], of_string_length[form]);

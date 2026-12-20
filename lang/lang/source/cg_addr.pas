@@ -2146,21 +2146,32 @@ begin
         a.y := n^.xl[3];
         cg_addr_used[a.f2] := true;
       end;
-    tree_node, gen_tree_node, cmp_tree_node: begin
-      if n^.kind <> tree_node then begin
-        if (cg_tree_ptr_t(n)^.op = func_call_top) and then (cg_tree_ptr_t(n)^.desc.rlen = rlen_cs) then begin
-          address(cg_tree_ptr_t(n)^.opnd[2], 0, a);
-          goto tail;
-        end;
-        if (size = 4) and then (peek(n, 5) <> 31) then begin
-          load_operand(n, 4, a);
-          return;
-        end;
-        if (size = 5) and then (peek(n, 4) <> 31) then begin
-          load_operand(n, 5, a);
-          return;
-        end;
+    gen_tree_node, cmp_tree_node: begin
+      if (cg_tree_ptr_t(n)^.op = func_call_top) and then (cg_tree_ptr_t(n)^.desc.rlen = rlen_cs) then begin
+        address(cg_tree_ptr_t(n)^.opnd[2], 0, a);
+        goto tail;
       end;
+      if (size = 4) and then (peek(n, 5) <> 31) then begin
+        load_operand(n, 4, a);
+        return;
+      end;
+      if (size = 5) and then (peek(n, 4) <> 31) then begin
+        load_operand(n, 5, a);
+        return;
+      end;
+      a.f1 := 2;
+      a.f2 := 14;
+      if at_backend_506 then begin
+        m := cg_tree_ptr_t(n)^.opnd[1];
+        if (m^.kind <> alloc_temp) or else
+            ((delay_378[size] > m^.xl[2]) and then ((size <= 8) or else (size = 12))) then
+          cgerr(14, cg_line, n);
+        a.y := cg_tree_ptr_t(n)^.opnd[1]^.xl[1];
+      end
+      else if cg_tree_ptr_t(n)^.w18 > 0 then
+        cg_tree_ptr_t(n)^.w18 := -cg_tree_ptr_t(n)^.w18;
+    end;
+    tree_node: begin
       a.f1 := 2;
       a.f2 := 14;
       if at_backend_506 then begin

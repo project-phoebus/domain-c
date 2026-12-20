@@ -3314,7 +3314,8 @@ begin
       casejmp_instyp, bsr_instyp:
         goto 9;
       otherwise begin
-        if p^.kind in [src2_sz_instyp, i_instyp, dest1_instyp] then
+        if p^.kind in [src2_sz_instyp, i_instyp, cmpm_instyp,
+                       dest1_instyp] then
           case p^.op of
             102, 103, 104:
               if not in_range(ops_102_104_t(fn_test^.op)) then
@@ -4022,8 +4023,7 @@ begin
      (pv^.ads1.f2 in [0..7]) and then (pv^.ads2.f1 = 1) and then
      (pv^.ads2.f2 = c^.ads1.f2) and then (pp^.kind = q_instyp) and then
      (pp^.op = 24) and then (pp^.ads1.f1 = 3) and then
-     (n^.kind in [blogical_ob..char_ob, char16_ob, binteger_ob])
-         and then (n^.int_value = 4) and then
+     (n^.kind in [sinteger_ob..ubinteger_ob, binteger_ob]) and then (n^.int_value = 4) and then
      (pp^.ads2.f1 = 1) and then (pp^.ads2.f2 = pv^.ads1.f2) then begin
     c^.ads1.f1 := 8;
     c^.ads1.y := 0;

@@ -2310,10 +2310,7 @@ begin
         add_crc_entry(b, other, offset.high);
       end;
     end;
-    short_record_kind:
-      for i := 1 to r^.rec_nfields do
-        add_crc_entry_for_type_ref(b, r^.short_fields[i]^.type_p);
-    record_kind:
+    short_record_kind, record_kind:
       for i := 1 to r^.rec_nfields do
         add_crc_entry_for_type_ref(b, r^.fields[i]^.type_p);
     set_kind:

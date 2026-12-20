@@ -702,15 +702,11 @@ var
       vaddr := offset;
       kind := unwind_record_kind_sr10_0(p^.scope);
       case kind of
-        0, 2: begin
-          if kind = 2 then begin
-            r := allocate(offset, 32);
-            r^.o2_gregs := p^.scope.a_gregs;
-            r^.o2_fregs1 := p^.scope.a_fregs1;
-            r^.o2_fregs2 := p^.scope.a_fregs2;
-          end
-          else
-            r := allocate(offset, 16);
+        2: begin
+          r := allocate(offset, 32);
+          r^.o2_gregs := p^.scope.a_gregs;
+          r^.o2_fregs1 := p^.scope.a_fregs1;
+          r^.o2_fregs2 := p^.scope.a_fregs2;
           r^.o0_gregs := rshft(p^.scope.a_gregs, 10);
           r^.o0_frame_pushed := p^.scope.a_frame_pushed;
           r^.o0_b43 := p^.scope.a_b43;
@@ -729,16 +725,40 @@ var
             ass_$precondition_fail(
                 'GEN_UNWIND_\WRITE_UNWIND_INFO_REC -- max offset exceeded%$');
         end;
-        1, 3: begin
-          if kind = 3 then begin
-            r := allocate(offset, 24);
-            r^.o3_b22 := p^.scope.b22;
-            r^.o3_b23 := p^.scope.b23;
-            r^.o3_b24 := p^.scope.b24;
-            r^.o3_x12 := p^.scope.x12;
-          end
-          else
-            r := allocate(offset, 16);
+        0: begin
+          r := allocate(offset, 16);
+          r^.o0_gregs := rshft(p^.scope.a_gregs, 10);
+          r^.o0_frame_pushed := p^.scope.a_frame_pushed;
+          r^.o0_b43 := p^.scope.a_b43;
+          r^.o0_sf := p^.scope.a_sf_offset div 4;
+          r^.o0_fregs := rshft(p^.scope.a_fregs2, 4);
+          r^.o0_sf4_reg := p^.scope.a_sf4_reg;
+          r^.o0_sf12_reg := p^.scope.a_sf12_reg;
+          r^.o0_rp_reg := p^.scope.a_rp_reg;
+          r^.o0_rp_saved := p^.scope.a_rp_saved;
+          r^.o0_b44 := p^.scope.a_b44;
+          r^.o0_regs_pc := p^.scope.a_regs_pc div 4;
+          r^.o0_frame_pc := p^.scope.a_frame_pc div 4;
+          r^.len := p^.len div 2;
+          if (p^.scope.a_sf_offset > 16380) or else (p^.scope.a_regs_pc > 1020) or else
+             (p^.scope.a_frame_pc > 60) then
+            ass_$precondition_fail(
+                'GEN_UNWIND_\WRITE_UNWIND_INFO_REC -- max offset exceeded%$');
+        end;
+        3: begin
+          r := allocate(offset, 24);
+          r^.o3_b22 := p^.scope.b22;
+          r^.o3_b23 := p^.scope.b23;
+          r^.o3_b24 := p^.scope.b24;
+          r^.o3_x12 := p^.scope.x12;
+          r^.o1_aregs := p^.scope.aregs;
+          r^.o1_dregs := p^.scope.dregs;
+          r^.o1_fregs := p^.scope.fregs;
+          r^.o1_x8 := p^.scope.x8;
+          r^.len := p^.len;
+        end;
+        1: begin
+          r := allocate(offset, 16);
           r^.o1_aregs := p^.scope.aregs;
           r^.o1_dregs := p^.scope.dregs;
           r^.o1_fregs := p^.scope.fregs;

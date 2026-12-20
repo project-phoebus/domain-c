@@ -1992,12 +1992,13 @@ begin
       0, 1, 2, 4, 5: gen_ea_bits := 60;
       3: gen_ea_bits := 58;
     end;
-    4, 12, 16: begin
+    12, 16: begin
       if a.f6 = 2 then
         gen_ea_bits := 57
       else
         gen_ea_bits := 56;
     end;
+    4: gen_ea_bits := a.f2 + 40;
     5, 7: gen_ea_bits := 58;
     6: gen_ea_bits := 59;
     8: gen_ea_bits := a.f2 + 16;

@@ -879,7 +879,16 @@ begin
       bits.var_pending := false;
       v := c_sym_ptr_t(node);
       case v^.var_vat of
-        vat_stat, vat_extdef:
+        vat_stat:
+          if c_blk_ptr_t(v^.block)^.data_sect <>
+             c_blk_ptr_t(il_180)^.data_sect then begin
+            bits.is_addr := true;
+            offset := offset + v^.var_offset;
+            node := get_addr_con(10, c_blk_ptr_t(v^.block)^.data_sect,
+                                 offset, c_blk_ptr_t(il_180)^.data_sect,
+                                 false);
+          end;
+        vat_extdef:
           if c_blk_ptr_t(v^.block)^.data_sect <>
              c_blk_ptr_t(il_180)^.data_sect then begin
             bits.is_addr := true;
@@ -3466,12 +3475,19 @@ begin { expr_op }
       cexs_stack[bas].typ := cexs_stack[ib].typ;
     end;
 
-    { Logical not, or, and. }
-    16, 25, 26: begin
-      if op <> 16 then begin
-        test_ne_zero;
-        swap_top;
-      end;
+    { Logical or, and: the left operand's test first. }
+    25, 26: begin
+      swap_top;
+      test_ne_zero;
+      swap_top;
+      test_ne_zero;
+      x260 := 0;
+      type_exp(int_type, addr(cexs_stack[cexs_23bc].typ));
+      init_aux(desc, cexs_stack[cexs_23bc].typ);
+    end;
+
+    { Logical not. }
+    16: begin
       test_ne_zero;
       x260 := 0;
       type_exp(int_type, addr(cexs_stack[cexs_23bc].typ));

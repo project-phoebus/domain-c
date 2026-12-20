@@ -120,8 +120,10 @@ const
       class$fp_single];                 { 0x20108 }
 
   { Operand kinds as the image's masks group them. }
-  ru_not_reg = [operand$none, operand$flow_graph_edge ..
-      operand$immediate, operand$spare_3];      { 0x10FF0001 }
+  ru_not_reg = [operand$none,
+      operand$ip_reg_like .. operand$fp_reg_pair_like,
+      operand$flow_graph_edge .. operand$immediate,
+      operand$exception_information];   { 0x10FF7001 }
   ru_regs = [operand$ip_reg .. operand$fp_reg_pair_physical];    { 126 }
   ru_reg_or_mem = [operand$ip_reg ..
       operand$well_behaved_memory];     { 4094 }

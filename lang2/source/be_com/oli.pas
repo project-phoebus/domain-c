@@ -200,6 +200,16 @@ module oli;
 %include 'lang2/source/be_com/iv.ins.pas';
 %include 'lang2/source/be_com/utils.ins.pas';
 
+const
+  { Instruction classes that make no code of their own, and the operand
+    kinds that are constants or no operand, as the image's masks group
+    them.  The names are ours. }
+  oli_markers = [class$entry, class$seq, class$limit, class$pmove,
+      class$label, class$join_bp];      { 0x40C0A10 }
+  oli_not_reg = [operand$none, operand$ip_reg_like..operand$fp_reg_pair_like,
+      operand$flow_graph_edge..operand$immediate,
+      operand$exception_information];   { 0x10FF7001 }
+
 type
   { A node of the queue of enabled instructions (8 bytes, from the
     pool oli_qnodes): chained at next, by the instructions' +28 word
@@ -1111,7 +1121,7 @@ end;
   successor list ends there, the loop closed on bb (bb the first edge's
   target's head, or the second's target bb), no call, at most 100
   instructions not of the classes entry, fp_branch, jump, enable,
-  pmove, label and join_bp (the set 16#40C00F0), and no operand of kinds 4..6
+  pmove, label and join_bp (the set 16#40C0A10), and no operand of kinds 4..6
   (physical registers).  0x25885C, 0xE4 bytes. }
 
 function size_and_shape_ok(
@@ -1148,7 +1158,7 @@ begin
     with instruction_attributes[i^.opc] do begin
       if class = class$call then
         goto 99;
-      if not (class in [4..7, 18, 19, 26]) then
+      if not (class in oli_markers) then
         n := n + 1;
     end;
     for k := 1 to i^.h.nopnds do
@@ -1167,8 +1177,8 @@ end;
   (disp: operand 1, 2) are not both constant, each one either a
   constant or a register whose segment is a confirmed induction
   variable's (iv's induction lts of kind 2 at its l24).  0x258940, 0xDE
-  bytes: the constant kinds the set 16#10FF0001 (none, flow_graph_edge
-  .. immediate, spare_2), the registers 16#FFE (ip_reg ..
+  bytes: the constant kinds the set 16#10FF7001 (none, the _like
+  kinds, flow_graph_edge .. immediate, exception_information), the registers 16#FFE (ip_reg ..
   well_behaved_memory). }
 
 function mem_ref_via_non_const_induction_variable(
@@ -1195,13 +1205,10 @@ begin
   else
     goto 99;
   disp := o;
-  if base^.h.kind in [operand$none, operand$flow_graph_edge..
-      operand$immediate, operand$spare_2] then
-    if disp^.h.kind in [operand$none, operand$flow_graph_edge..
-        operand$immediate, operand$spare_2] then
+  if base^.h.kind in oli_not_reg then
+    if disp^.h.kind in oli_not_reg then
       goto 99;
-  if not (base^.h.kind in [operand$none, operand$flow_graph_edge..
-      operand$immediate, operand$spare_2]) then begin
+  if not (base^.h.kind in oli_not_reg) then begin
     if not (base^.h.kind in [operand$ip_reg..
         operand$well_behaved_memory]) then
       goto 99;
@@ -1211,8 +1218,7 @@ begin
     if l^.h.kind <> 2 then
       goto 99;
   end;
-  if not (disp^.h.kind in [operand$none, operand$flow_graph_edge..
-      operand$immediate, operand$spare_2]) then begin
+  if not (disp^.h.kind in oli_not_reg) then begin
     if not (disp^.h.kind in [operand$ip_reg..
         operand$well_behaved_memory]) then
       goto 99;
@@ -1408,8 +1414,7 @@ var
   ea, eb: iv_expr_ptr_t;
   sh: integer;
 begin
-  if a^.h.kind in [operand$none, operand$flow_graph_edge..
-      operand$immediate, operand$spare_2] then
+  if a^.h.kind in oli_not_reg then
     ea := iv_utils_$create_value_expression(0)
   else begin
     ea := iv_lts_ptr_t(a^.lts^.l24)^.ivar^.incr;
@@ -1418,8 +1423,7 @@ begin
       ea := iv_utils_$create_mul_expression(
           iv_utils_$create_value_expression(lshft(1, sh)), ea);
   end;
-  if (i^.h.modify = 1) or else (b^.h.kind in [operand$none,
-      operand$flow_graph_edge..operand$immediate, operand$spare_2]) then
+  if (i^.h.modify = 1) or else (b^.h.kind in oli_not_reg) then
     eb := iv_utils_$create_value_expression(0)
   else begin
     eb := iv_lts_ptr_t(b^.lts^.l24)^.ivar^.incr;
@@ -1448,8 +1452,7 @@ var
   l: iv_lts_ptr_t;
   sh: integer;
 begin
-  if a^.h.kind in [operand$none, operand$flow_graph_edge..
-      operand$immediate, operand$spare_2] then
+  if a^.h.kind in oli_not_reg then
     ea := iv_utils_$create_operand_expression(a^)
   else begin
     l := iv_lts_ptr_t(a^.lts^.l24);
@@ -1463,8 +1466,7 @@ begin
   end;
   if i^.h.modify = 1 then
     eb := iv_utils_$create_value_expression(0)
-  else if b^.h.kind in [operand$none, operand$flow_graph_edge..
-      operand$immediate, operand$spare_2] then begin
+  else if b^.h.kind in oli_not_reg then begin
     if b^.h.kind = operand$immediate then
       eb := iv_utils_$create_value_expression(b^.value)
     else
@@ -1551,9 +1553,9 @@ begin
     d := d + (p^.instr^.opnds[p^.out_k].h.b2_3_0
         + q^.instr^.opnds[q^.in_k].h.b2_3_0);
     if not (instruction_attributes[p^.instr^.opc].class in
-        [4..7, 18, 19, 26]) then
+        oli_markers) then
       if not (instruction_attributes[q^.instr^.opc].class in
-          [4..7, 18, 19, 26]) then
+          oli_markers) then
         d := d + 1;
     p := q;
   end;
@@ -2239,7 +2241,7 @@ begin
       oli_nint := oli_nint + 1;
       oli_nfpctl := oli_nfpctl + 1;
     end
-    else if not (cls in [4..7, 18, 19, 26]) then
+    else if not (cls in oli_markers) then
       if i^.opc <> 69 then              { jump }
         oli_nint := oli_nint + 1;
     i := i^.next;
@@ -2449,7 +2451,7 @@ begin
     until s = slot;
     goto 90;
   end;
-  if cls in [4..7, 18, 19, 26] then
+  if cls in oli_markers then
     goto 10;
   case i^.opc of
     181, 184: begin                     { muls, muld }
@@ -2686,7 +2688,7 @@ begin
     oli_sched[slot, 1] := i;
     two := true;
   end;
-  if instruction_attributes[i^.opc].class in [4..7, 18, 19, 26] then begin
+  if instruction_attributes[i^.opc].class in oli_markers then begin
     n := oli_nunodes;
     oli_nunodes := oli_nunodes + 1;
     oli_unodes[n].next := oli_qnode_ptr_t(oli_sched[slot, 3]);
@@ -2758,8 +2760,8 @@ begin
         j := utils_ins_$operands_instruction(r);
         d := i^.opnds[k].h.b2_3_0 + r^.h.b2_3_0;
         it := oli_iter[j^.num];
-        if (instruction_attributes[j^.opc].class in [4..7, 18, 19, 26]) or else
-            (instruction_attributes[i^.opc].class in [4..7, 18, 19, 26]) then
+        if (instruction_attributes[j^.opc].class in oli_markers) or else
+            (instruction_attributes[i^.opc].class in oli_markers) then
           d := oli_slot[j^.num] - d
         else
           d := oli_slot[j^.num] - 1 - d;
@@ -2784,8 +2786,8 @@ begin
           if r^.h.intend_to_modify then begin
             j := utils_ins_$operands_instruction(r);
             unc := (instruction_attributes[j^.opc].class in
-                [4..7, 18, 19, 26]) or else
-                (instruction_attributes[i^.opc].class in [4..7, 18, 19, 26]);
+                oli_markers) or else
+                (instruction_attributes[i^.opc].class in oli_markers);
             if unc then begin
               if oli_iter[j^.num] > iter then begin
                 iter := oli_iter[j^.num];
@@ -5329,9 +5331,7 @@ begin
   end
   else
     goto 99;
-  if i^.opnds[k].h.kind in [operand$none, operand$ip_reg_like..
-      operand$fp_reg_pair_like, operand$flow_graph_edge..operand$immediate,
-      operand$spare_3] then
+  if i^.opnds[k].h.kind in oli_not_reg then
     post_adds_a_loop_invariant_to := true
   else if i^.opnds[k].h.kind in [operand$ip_reg..
       operand$well_behaved_memory] then begin
@@ -5384,9 +5384,7 @@ begin
   end
   else
     goto 99;
-  if not (i^.opnds[k].h.kind in [operand$none, operand$ip_reg_like..
-      operand$fp_reg_pair_like, operand$flow_graph_edge..operand$immediate,
-      operand$spare_3]) then begin
+  if not (i^.opnds[k].h.kind in oli_not_reg) then begin
     if not (i^.opnds[k].h.kind in [operand$ip_reg..
         operand$well_behaved_memory]) then
       goto 99;

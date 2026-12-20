@@ -61,8 +61,7 @@ const
   { Instruction classes (instr_attr_t's class) as the image's masks
     group them. }
   su_branchy = [class$branch, class$call, class$fp_branch, class$jump,
-      class$immediate, class$seq, class$trap, class$svc,
-      class$return];                    { 0x1104366 }
+      class$trap, class$svc, class$return];     { 0x1104066 }
   su_loads = [class$fp_control, class$load_pair, class$load,
       class$mfpr];                      { 0x419000 }
   su_implicit = [class$call, class$entry, class$seq, class$limit,
@@ -425,7 +424,7 @@ begin
     su_instr_ptr_t(i)^.height := -1;
     best := 1;
     for k := 1 to i^.h.nopnds do
-      if i^.opnds[k].h.kind in [operand$ip_reg..operand$fp_condition_codes] then
+      if i^.opnds[k].h.kind in [operand$ip_reg..operand$well_behaved_memory] then
         if i^.opnds[k].h.read then begin
           h := calculate_precedence(i^.opnds[k].lts) + i^.opnds[k].h.b2_3_0;
           if h > best then
@@ -468,7 +467,7 @@ begin
     if not (instruction_attributes[i^.opc].class in su_branches) then
       exit;
     for k := 1 to i^.h.nopnds do
-      if i^.opnds[k].h.kind in [operand$ip_reg..operand$fp_condition_codes] then
+      if i^.opnds[k].h.kind in [operand$ip_reg..operand$well_behaved_memory] then
         if i^.opnds[k].h.read then
           discard(calculate_precedence(i^.opnds[k].lts));
     i := i^.prev;
@@ -530,7 +529,7 @@ begin
   seen := false;
   for k := 1 to instr^.h.nopnds do begin
     op := addr(instr^.opnds[k]);
-    if op^.h.kind in [operand$ip_reg..operand$fp_condition_codes] then
+    if op^.h.kind in [operand$ip_reg..operand$well_behaved_memory] then
       if not ((op^.h.kind in [operand$fp_reg_pair, operand$fp_reg_pair_physical,
                               operand$fp_reg_pair_like]) and
               op^.h.fp_reg_odd_only) then begin
@@ -554,7 +553,7 @@ begin
             goto 50;
           for j := k + 1 to instr^.h.nopnds do begin
             o := addr(instr^.opnds[j]);
-            if o^.h.kind in [operand$ip_reg..operand$fp_condition_codes] then
+            if o^.h.kind in [operand$ip_reg..operand$well_behaved_memory] then
               if o^.h.write or else o^.h.modify then
                 if not ((o^.h.kind in [operand$fp_reg_pair, operand$fp_reg_pair_physical,
                                        operand$fp_reg_pair_like]) and
@@ -563,7 +562,7 @@ begin
           end;
           for j := 1 to instr^.h.nopnds do begin
             o := addr(instr^.opnds[j]);
-            if o^.h.kind in [operand$ip_reg..operand$fp_condition_codes] then
+            if o^.h.kind in [operand$ip_reg..operand$well_behaved_memory] then
               if o^.h.read then
                 if not ((o^.h.kind in [operand$fp_reg_pair, operand$fp_reg_pair_physical,
                                        operand$fp_reg_pair_like]) and
@@ -638,7 +637,7 @@ begin
     op := addr(instr^.opnds[k]);
     if op^.h.kind in [operand$ip_condition_codes, operand$fp_condition_codes] then
       goto 50;
-    if op^.h.kind in [operand$ip_reg..operand$fp_condition_codes] then
+    if op^.h.kind in [operand$ip_reg..operand$well_behaved_memory] then
       if op^.h.read then begin
         if not test_phys_lr(op^.lts^.lr) then
           goto 50;

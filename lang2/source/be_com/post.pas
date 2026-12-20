@@ -1214,6 +1214,8 @@ begin
     if i^.h.may_generate_an_exception then
       goto 9;
   case mode of
+    0:
+      ;
     1, 2: begin
       if instruction_attributes[i^.opc].class in post_fp_users then
         goto 9;

@@ -464,7 +464,9 @@ var
 begin
   k := 0;
   w := 0;
-  if s^.kind in [sinteger_ob..ubinteger_ob, binteger_ob] then begin
+  if s^.kind in [tree_node, gen_tree_node, cmp_tree_node,
+                 dindex_node..disp_node, cs_node, cc_call, pf_call,
+                 cse_use_ob, sym_disp_node] then begin
     if s^.xp[3] <> nil then
       w := s^.xp[3]^.st42.stmt;
   end

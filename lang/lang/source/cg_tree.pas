@@ -1784,7 +1784,7 @@ var
     0x101D38, 0x732 bytes: the classes by mdmcase's jump table of 8;
     tree_rlen (+0x294) the result's class meanwhile; cg_addr_regs's size
     (0x3550E2) set; the PEB's operations' set after the code (0x10246A:
-    63, 83, 104, 149, 157, 159) tested with cg_fp_last_op; std_lib_rtns
+    1, 63, 83, 104, 149, 157, 159) tested with cg_fp_last_op; std_lib_rtns
     at 0x2D2B68.
 
     Not known from the original:
@@ -1931,7 +1931,7 @@ var
           else begin
             p.y := 149;
             address(n^.opnd[1], 4, opr);
-            if not (cg_fp_last_op in [63, 83, 104, 149, 157, 159]) then
+            if not (cg_fp_last_op in [1, 63, 83, 104, 149, 157, 159]) then
               test_peb_busy;
             cg_fp_last_op := 149;
             fault_free_assign(4, p, opr);
@@ -1943,7 +1943,7 @@ var
         else
           movewlx(n^.opnd[2], ops, n^.desc.flags.signed, false);
         p.y := 150;
-        if not (cg_fp_last_op in [63, 83, 104, 149, 157, 159]) then
+        if not (cg_fp_last_op in [1, 63, 83, 104, 149, 157, 159]) then
           test_peb_busy;
         cg_fp_last_op := 150;
         fault_free_assign(4, p, ops);
@@ -2149,7 +2149,7 @@ var
           pop := 151;
           opt.y := 149;
           address(n^.opnd[1], 4, opr);
-          if not (cg_fp_last_op in [63, 83, 104, 149, 157, 159]) then
+          if not (cg_fp_last_op in [1, 63, 83, 104, 149, 157, 159]) then
             test_peb_busy;
           cg_fp_last_op := 149;
           fault_free_assign(4, opt, opr);
@@ -2162,7 +2162,7 @@ var
         else
           movewlx(n^.opnd[2], c, true, false);
         opt.y := pop;
-        if not (cg_fp_last_op in [63, 83, 104, 149, 157, 159]) then
+        if not (cg_fp_last_op in [1, 63, 83, 104, 149, 157, 159]) then
           test_peb_busy;
         cg_fp_last_op := pop;
         fault_free_assign(4, opt, c);

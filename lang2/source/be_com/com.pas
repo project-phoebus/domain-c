@@ -2246,7 +2246,8 @@ begin
         for k := 1 to i^.h.nopnds do begin
           o := addr(i^.opnds[k]);
           if not (o^.h.kind in [operand$none..operand$fp_reg_pair,
-                                operand$ip_condition_codes..operand$fp_reg_pair_like,
+                                operand$ip_condition_codes, operand$fp_condition_codes,
+                                operand$inscrutable_memory..operand$fp_reg_pair_like,
                                 operand$displacement_routine..operand$immediate]) then
             goto 8;
           if o^.h.kind in [operand$ip_reg..operand$well_behaved_memory] then begin
@@ -3495,7 +3496,8 @@ begin
   for k := 1 to i^.h.nopnds do begin
     o := addr(i^.opnds[k]);
     if not (o^.h.kind in [operand$none..operand$fp_reg_pair,
-                          operand$ip_condition_codes..operand$fp_reg_pair_like,
+                          operand$ip_condition_codes, operand$fp_condition_codes,
+                          operand$inscrutable_memory..operand$fp_reg_pair_like,
                           operand$displacement_routine..operand$immediate]) then
       return;
     if o^.h.kind in [operand$ip_reg..operand$well_behaved_memory] then begin
@@ -4142,7 +4144,8 @@ begin
       vfmt_$write('check operand %LD%.', k);
     o := addr(i^.opnds[k]);
     if not (o^.h.kind in [operand$none..operand$fp_reg_pair,
-                          operand$ip_condition_codes..operand$fp_reg_pair_like,
+                          operand$ip_condition_codes, operand$fp_condition_codes,
+                          operand$inscrutable_memory..operand$fp_reg_pair_like,
                           operand$displacement_routine..operand$immediate]) then begin
       if com_level >= 4 then
         vfmt_$write('Fail: wrong operand kind%.');

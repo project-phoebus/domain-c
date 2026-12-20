@@ -89,6 +89,13 @@ module lst;
 %include 'idccclx/be_prism_68k_pool/dseemgrs/apollo/dervobjs/be_com/backend.ins.pas/hbe6404cd.000/backend.ins/register_letter.init';
 %include 'idccclx/be_prism_68k_pool/dseemgrs/apollo/dervobjs/be_com/backend.ins.pas/hbe6404cd.000/backend.ins/lsq_suffix.init';
 
+const
+  { The IL's constant nodes, as lst_$display_code_cell's set has them
+    (cc.a88k 0x25173A).  The name is ours. }
+  lst_constants = [blogical_ob..complex_ob, char_string_ob,
+      char32_string_ob, char16_ob, set_con_ob, rec_const_ob,
+      dpcomplex_ob, binteger_ob];
+
 type
   { A section as lst_$define_data_section, lst_$set_data_section and
     lst_$program_section use it: name (+8) its IL node, its size the
@@ -867,6 +874,8 @@ begin
       mask := pe^.fp_saved;
       while i < 64 do begin
         case mask & 3 of
+          0:
+            ;
           1: begin
             add_string(',.FS', 4);
             add_formatted_integer(i, 1, false);
@@ -1877,9 +1886,7 @@ begin
           operand$immediate:
             if cell^.opnds[k].link <> nil then begin
               sn := univ_ptr(cell^.opnds[k].link);
-              if not (sn^.kind in [cast_ob..ge_ob, sub_ob, open_ob,
-                                   ampersand_ob, set_con_ob, rec_const_ob,
-                                   dpcomplex_ob, binteger_ob]) then begin
+              if not (sn^.kind in lst_constants) then begin
                 sym := sn;
                 if sym_$has_displacement(sym) then
                   offset := cell^.opnds[k].value - sym_$displacement(sym)
@@ -1890,9 +1897,7 @@ begin
           operand$displacement_arg_block, operand$displacement_stack_frame:
             if cell^.opnds[k].link <> nil then begin
               sn := univ_ptr(cell^.opnds[k].link);
-              if not (sn^.kind in [cast_ob..ge_ob, sub_ob, open_ob,
-                                   ampersand_ob, set_con_ob, rec_const_ob,
-                                   dpcomplex_ob, binteger_ob]) then begin
+              if not (sn^.kind in lst_constants) then begin
                 sym := sn;
                 if sym = nil then
                   offset := 0
@@ -2029,9 +2034,7 @@ begin
             col := col_code_comment;
           tab_to_column(col);
           add_2_chars(';', ' ');
-          if sn^.kind in [cast_ob..ge_ob, sub_ob, open_ob, ampersand_ob,
-                          set_con_ob, rec_const_ob, dpcomplex_ob,
-                          binteger_ob] then
+          if sn^.kind in lst_constants then
             add_2_chars('=', ' ');
           if not sym_$append_symbol_print_name(addr(line), sym) then
             prtobj(line, sym);

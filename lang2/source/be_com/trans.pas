@@ -319,7 +319,7 @@ end;
   decrement set the codes (BHS/BLO) and the CMP go.
 
   0x281D38, 0x2BE bytes, no A5: the branch opcodes less 8 by a 12-entry
-  jump table; the classes `btst' in 16#1000062 and 16#1104166, the
+  jump table; the classes `btst' in 16#1000062 and 16#1104066, the
   register kinds in 16#21012. }
 
 procedure trans_branches(
@@ -346,7 +346,8 @@ begin
       if cls in [class$branch, class$fp_branch, class$jump, class$return] then
         return;
       if i^.h.b3_3 then
-        if cls in [1, 2, 5, 6, 8, 14, 20, 24] then
+        if cls in [class$branch, class$call, class$fp_branch, class$jump,
+                   class$trap, class$svc, class$return] then
           return;
       i := i^.next;
     end;
@@ -620,7 +621,7 @@ end;
   from's other successors.  A paired live range's write must be of a
   pair kind.
 
-  0x2822DA, 0x21C bytes, no A5: the kinds `btst' in 16#FC7E8F, 16#FFE
+  0x2822DA, 0x21C bytes, no A5: the kinds `btst' in 16#FC7D8F, 16#FFE
   and 16#4048. }
 
 function validate_instr(
@@ -643,8 +644,8 @@ begin
     o := addr(instr^.opnds[j]);
     k := o^.h.kind;
     if not (k in [operand$none..operand$fp_reg_pair,
-                  operand$ip_condition_codes,
-                  operand$argument_block_memory..operand$fp_reg_pair_like,
+                  operand$ip_condition_codes, operand$fp_condition_codes,
+                  operand$inscrutable_memory..operand$fp_reg_pair_like,
                   operand$displacement_routine..operand$immediate]) then
       return;
     if k in [operand$ip_reg..operand$well_behaved_memory] then begin

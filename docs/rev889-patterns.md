@@ -1787,3 +1787,21 @@ cc.m68k unless marked.
     after it move: found by compiling the address of every field with a
     `{ +N }' comment (4109 fields; nine records were off: mem's pool,
     at_backend's statement, ra's symbol, rewrite's node and others).
+235. **When a `case' is a jump table.**  With n labels over a range R
+    (last - first + 1): a table when n >= 4 and R <= 4 * (n - 1), else
+    compares in the source's order.  Exact on both images: tables at
+    n 4 R 12, n 9 R 32 (deltest, cc.m68k 0x10C7DE), n 32 R 124
+    (get_rlen_and_size, cc.a88k 0x0B3F82); compares at n 4 R 13, n 10
+    R 37, n 18 R 69.  So a table with one, two or three live entries
+    says that the source lists labels with nothing to do, and so does a
+    last entry that goes to the default: paramclass 2, 4, 5
+    (0x0E23F8), call_status 1, 2 (0x09338E), lst_$procedure_entry 0
+    (cc.a88k 0x24F0F8).  Not explained: dense cases left as compares in
+    create_use_def_ob, define_constant, add_tn, kfold_$general,
+    assign_proc and end_statement.
+236. **A signed number taken apart with a mask and a shift.**  `moveq
+    #31,D1; and.w D2,D1' with `lsr.l #5' on a longword that is compared
+    signed (`cmpi.l #31,D0; bgt', ra_$lrs_already_conflict, cc.a88k
+    0x268578) is `n & 31' and `rshft(n, 5)' of an integer32: `mod' and
+    `div' would call m$ois$wlw and shift with the sign.  ra, hal and
+    dbg_life write their bit numbers so.

@@ -1532,8 +1532,8 @@ begin
           put_procedure_start(rtn, cell, first);
           first := false;
         end
-        else if cls in [class$entry, class$pmove, class$label,
-                        class$join_bp] then
+        else if cls in [class$entry, class$seq, class$limit,
+                        class$pmove, class$label, class$join_bp] then
           goto skip
         else if cls = class$table then begin
           if opc = 204 then
@@ -1609,8 +1609,7 @@ begin
           end;
           if k <> 0 then begin
             if cls in [class$branch, class$call, class$fp_branch, class$jump,
-                       class$immediate, class$seq, class$trap, class$svc,
-                       class$return] then
+                       class$trap, class$svc, class$return] then
               d := d & 16#3FFFF
             else
               d := d & 16#FFFF;

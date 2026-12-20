@@ -495,48 +495,47 @@ begin
   mode := 0;
   d.f20.kind := 0;
   case code of
-    0, 1, 2, 3, 4, 5: begin
-      case code of
-        0: begin
-          d.offset := d.offset + 3;
-          d.f16.rlen := rlen_byte;
-          size := 1;
-        end;
-        1: begin
-          d.offset := d.offset + 2;
-          d.f16.rlen := rlen_word;
-          size := 2;
-        end;
-        2: begin
-          d.f16.rlen := rlen_long;
-          size := 4;
-        end;
-        4: begin
-          d.f16.rlen := rlen_r4;
-          size := 4;
-        end;
-        5: begin
-          d.f16.rlen := rlen_r8;
-          size := 8;
-        end;
-        3: begin
-          d.f16.rlen := rlen_addr;
-          size := 4;
-        end;
-      end;
-      d.size := size;
+    0: begin
+      d.offset := d.offset + 3;
+      d.f16.rlen := rlen_byte;
+      d.size := 1;
       d.by_value := true;
     end;
-    7, 8: begin
-      if code = 7 then begin
-        d.f16.rlen := rlen_byte;
-        size := 1;
-      end
-      else begin
-        d.f16.rlen := rlen_word;
-        size := 2;
-      end;
-      d.size := size;
+    1: begin
+      d.offset := d.offset + 2;
+      d.f16.rlen := rlen_word;
+      d.size := 2;
+      d.by_value := true;
+    end;
+    2: begin
+      d.f16.rlen := rlen_long;
+      d.size := 4;
+      d.by_value := true;
+    end;
+    4: begin
+      d.f16.rlen := rlen_r4;
+      d.size := 4;
+      d.by_value := true;
+    end;
+    5: begin
+      d.f16.rlen := rlen_r8;
+      d.size := 8;
+      d.by_value := true;
+    end;
+    3: begin
+      d.f16.rlen := rlen_addr;
+      d.size := 4;
+      d.by_value := true;
+    end;
+    7: begin
+      d.f16.rlen := rlen_byte;
+      d.size := 1;
+      d.by_value := false;
+      mode := 2;
+    end;
+    8: begin
+      d.f16.rlen := rlen_word;
+      d.size := 2;
       d.by_value := false;
       mode := 2;
     end;

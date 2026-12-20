@@ -1171,6 +1171,8 @@ begin
             error1(12, lex_line, lex_token);
             sc := ctk_extern;
           end;
+        1, 3, 4:
+          ;
         2:
           if token_kind <> ctk_register then begin
             error1(12, lex_line, lex_token);

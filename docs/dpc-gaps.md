@@ -1714,3 +1714,13 @@ an_kind_t(...), '>')', PAS_$WRITE with the run time's name table).
     into 137's arm (0x0F1E70, with a call).  For a tail without a
     branch, kind 3 into kind 1 of the same routine (0x07B1B4), dpc does
     the same as the image.  Test: scratch for-t21/tail.pas.
+
+72. **The multiplication after an unsigned division is unsigned too, and
+    a word's remainder by a variable is a call.**  (a) `(offset div
+    page_size) * page_size' with page_size 0..2147483647: dpc calls
+    M$DIU$LLL and then M$MIS$LLL, the image M$MIU$LLL (obj_$put cc.m68k
+    0x088CF6, obj_$get); also `(il_124 + 1) * (opt_last_block + 1)' of
+    two unsigned words (compute_dominator_matrix).  (b) `a mod b' of two
+    integers: dpc `divs.w D0,D2', the image `ext.l' and M$OIS$WLW
+    (math_mod, 0x052F08).  Neither image has a `divs.w' or `divu.w'
+    whose divisor is not a constant.  Test: scratch for-t21/uns.pas.

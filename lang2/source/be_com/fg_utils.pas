@@ -1432,8 +1432,8 @@ begin
                     if d^.h.b2_6 then
                       if not (instruction_attributes[d^.opc].class
                               in [class$branch, class$call, class$fp_branch,
-                                  class$jump, class$seq, class$trap, class$svc,
-                                  class$trap_cond]) then
+                                  class$jump, class$trap, class$svc,
+                                  class$return]) then
                         if not instruction_attributes[d^.opc].sets_cc and then
                            not instruction_attributes[d^.opc].fp_ccs then begin
                           op := addr(d^.opnds[d^.h.nopnds]);

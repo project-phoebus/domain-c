@@ -1581,7 +1581,7 @@ var
             store_fixup_info(t^.xp[47], off, v);
           end;
       end;
-      5, 9:
+      5:
         if has_ecb(p^.xp[2]) then begin
           t := p^.xp[2];
           value := t^.xl[27] - t^.xp[48]^.xl[4];
@@ -1651,6 +1651,27 @@ var
         emit_32(0);
         return;
       end;
+      9:
+        if has_ecb(p^.xp[2]) then begin
+          t := p^.xp[2];
+          value := t^.xl[27] - t^.xp[48]^.xl[4];
+          v := value;
+          if direct then
+            off := uobj_direct_index + uobj_direct_base
+          else
+            off := uobj_obj_pos + data_count + 10;
+          store_fixup_info(t^.xp[48], off, v);
+        end
+        else begin
+          t := p^.xp[2];
+          value := t^.xp[25]^.xl[14];
+          v := value;
+          if direct then
+            off := uobj_direct_index + uobj_direct_base
+          else
+            off := uobj_obj_pos + data_count + 10;
+          store_fixup_info(t^.xp[47], off, v);
+        end;
       11: begin
         t := p^.xp[2];
         if t^.kind = char_ob then begin

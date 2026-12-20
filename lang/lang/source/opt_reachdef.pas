@@ -673,6 +673,8 @@ begin
       c := 2;
     func__type, proc__type:
       case r^.rt_set.call of
+        2, 4, 5:
+          ;
         1, 6:
           if k <= r^.xw[37] then begin
             p := r^.xp[1];
@@ -688,6 +690,8 @@ begin
       end;
     entry_blk, function_blk, procedure_blk:
       case r^.blk_atts.call of
+        2, 4, 5:
+          ;
         1, 6:
           if k <= ord(r^.xc[293]) then begin
             p := r^.xp[3];
