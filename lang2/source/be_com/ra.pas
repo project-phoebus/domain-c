@@ -4148,7 +4148,7 @@ begin
     used.lo := used.lo + bit;
     needed := ra_$extra_registers_needed(chrom, avail, used, ra_save_ip);
     if lir_main_da4 or else rtn^.f226.contains_call
-        or else ((ord(ra_bytes_ptr_t(rtn^.node)^[378]) & 16) <> 0)
+        or else il_$node_ptr_t(rtn^.node)^.blk_atts.must_have_own_frame
         or else (ra_save_bytes + ra_save_ip + ra_rtn_ptr_t(rtn)^.frame_size >
           24) then
       rtn^.f226.needs_frame := true;
@@ -5120,7 +5120,24 @@ begin
         end;
         lr := lr^.x52.lr;
       end;
-      if pass > 15 then begin
+      if pass <= 15 then begin
+        rtn^.lrs := lr_ptr_t(ra_lrs);
+        if lir_main_da4 or else (pass > 7) then
+          mode := 2
+        else if pass > 5 then
+          mode := 1
+        else
+          mode := 0;
+        ra_utils_$add_spill_code(rtn, operand$t(ra_class), mode);
+        if ra_rtn_ptr_t(rtn)^.frame_size > 24 then
+          rtn^.f226.needs_frame := true;
+        ap := ra_lr_ptr_t(rtn^.ap_lr);
+        if ap^.f2.spilled and then rtn^.f226.needs_frame and then
+           not rtn^.f226.no_return_block and then (rrp$read in ap^.rrp) then
+          rtn^.return_instr^.opnds[3].h.kind := operand$none;
+        pass := pass + 1;
+      end
+      else begin
         if at_backend_switches.sw4 then begin
           vfmt_$write('RA_$PROCESS_ROUTINE -- no success spilling %m1aP registers, LR %3ZWD%.',
               ra_letters[ra_class], victim^.num);
@@ -5128,23 +5145,7 @@ begin
         end;
         bug_check('RA_$PROCESS_ROUTINE -- no success spilling %m1aP registers, LR %3ZWD%$',
             ra_letters[ra_class], victim^.num);
-        goto 10;
       end;
-      rtn^.lrs := lr_ptr_t(ra_lrs);
-      if lir_main_da4 or else (pass > 7) then
-        mode := 2
-      else if pass > 5 then
-        mode := 1
-      else
-        mode := 0;
-      ra_utils_$add_spill_code(rtn, operand$t(ra_class), mode);
-      if ra_rtn_ptr_t(rtn)^.frame_size > 24 then
-        rtn^.f226.needs_frame := true;
-      ap := ra_lr_ptr_t(rtn^.ap_lr);
-      if ap^.f2.spilled and then rtn^.f226.needs_frame and then
-         not rtn^.f226.no_return_block and then (rrp$read in ap^.rrp) then
-        rtn^.return_instr^.opnds[3].h.kind := operand$none;
-      pass := pass + 1;
       goto 10;
     end;
     for k := start to rtn^.l200 do
@@ -5203,10 +5204,7 @@ begin
       lr := map^[k];
     end;
   rtn^.lrs := lr_ptr_t(lr);
-  if rtn^.f226.needs_frame then
-    ra_bytes_ptr_t(rtn^.node)^[378] := chr(ord(ra_bytes_ptr_t(rtn^.node)^[378]) ! 4)
-  else
-    ra_bytes_ptr_t(rtn^.node)^[378] := chr(ord(ra_bytes_ptr_t(rtn^.node)^[378]) & 251);
+  il_$node_ptr_t(rtn^.node)^.blk_atts.b378_2 := rtn^.f226.needs_frame;
   ra_$release_rws_storage(map);
 end;
 

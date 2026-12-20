@@ -3125,7 +3125,7 @@ end;
   field (`smi', `sne'); the labels as the image's branch targets. }
 
 procedure post_$sequential_flow; options(internal);
-label 1, 3, 4, 5, 6, 7;
+label 1, 3, 5, 6, 7;
 var
   bb, prevbb, head: bb_ptr_t;
   i, br, last, b, nx, jmp, jlast, x, x3: instr_ptr_t;
@@ -3175,7 +3175,8 @@ begin
           br^.prev^.next := br^.next
         else
           bb^.first := br^.next;
-        goto 4;
+        bb^.f.sequential_flow_out := true;
+        goto 1;
       end;
       if br^.h.modify = 3 then
         if br^.next^.opc = ord(opc$ipccnop) then
@@ -3185,86 +3186,83 @@ begin
           end;
       goto 5;
     end;
-    if nx = nil then begin
-      if br^.h.b3_6 then
-        bug_check('POST_$SEQUENTIAL_FLOW -- Bcc.ST has no shadow%$');
-      goto 5;
-    end;
-    if br^.h.b3_6 then begin
-      if instruction_attributes[nx^.opc].class in post_transfers then
-        goto 1;
-      b := nx;
-      next_bundle(b, x);
-      nx := b;
-    end
-    else if not br^.h.b3_7 then
-      bug_check('POST_$SEQUENTIAL_FLOW -- Bcc.SN%$');
-    if drop then begin
-      if nx = nil then
-        goto 1;
-      if not (instruction_attributes[nx^.opc].class in post_jumps) then
-        goto 1;
-      jmp := nx;
-      b := nx;
-      next_bundle(b, jlast);
-      nx := b;
-      if jmp^.h.b3_6 then begin
-        if nx = nil then
-          bug_check('POST_$SEQUENTIAL_FLOW -- JUMP.ST has no shadow%$');
-        if br^.h.b3_6 then begin
-          nx := jmp;
-          goto 6;
-        end;
-        if jlast <> jmp then
+    if nx <> nil then begin
+      if br^.h.b3_6 then begin
+        if instruction_attributes[nx^.opc].class in post_transfers then
           goto 1;
         b := nx;
         next_bundle(b, x);
         nx := b;
       end
-      else if br^.h.b3_6 and then (jlast <> jmp) then
+      else if not br^.h.b3_7 then
+        bug_check('POST_$SEQUENTIAL_FLOW -- Bcc.SN%$');
+      if drop then begin
+        if nx = nil then
+          goto 1;
+        if not (instruction_attributes[nx^.opc].class in post_jumps) then
+          goto 1;
+        jmp := nx;
+        b := nx;
+        next_bundle(b, jlast);
+        nx := b;
+        if jmp^.h.b3_6 then begin
+          if nx = nil then
+            bug_check('POST_$SEQUENTIAL_FLOW -- JUMP.ST has no shadow%$');
+          if br^.h.b3_6 then begin
+            nx := jmp;
+            goto 6;
+          end;
+          if jlast <> jmp then
+            goto 1;
+          b := nx;
+          next_bundle(b, x);
+          nx := b;
+        end
+        else if br^.h.b3_6 and then (jlast <> jmp) then
+          goto 1;
+        if nx <> nil then
+          goto 1;
+        trace_message('Bcc goes to next block, swapping it with JUMP');
+        br^.opnds[1] := jmp^.opnds[1];
+        br^.opc := xor(br^.opc, 1);
+        if jmp^.h.b3_6 or else br^.h.b3_6 or else (jlast <> jmp) then begin
+          on_transfer := br^.h.b3_6;
+          br^.h.b3_6 := br^.h.b3_7;
+          br^.h.b3_7 := on_transfer;
+        end;
+        if jmp^.next <> nil then
+          jmp^.next^.prev := jmp^.prev
+        else
+          bb^.last := jmp^.prev;
+        if jmp^.prev <> nil then
+          jmp^.prev^.next := jmp^.next
+        else
+          bb^.first := jmp^.next;
+        bb^.f.sequential_flow_out := true;
         goto 1;
-      if nx <> nil then
-        goto 1;
-      trace_message('Bcc goes to next block, swapping it with JUMP');
-      br^.opnds[1] := jmp^.opnds[1];
-      br^.opc := xor(br^.opc, 1);
-      if jmp^.h.b3_6 or else br^.h.b3_6 or else (jlast <> jmp) then begin
-        on_transfer := br^.h.b3_6;
-        br^.h.b3_6 := br^.h.b3_7;
-        br^.h.b3_7 := on_transfer;
       end;
-      if jmp^.next <> nil then
-        jmp^.next^.prev := jmp^.prev
-      else
-        bb^.last := jmp^.prev;
-      if jmp^.prev <> nil then
-        jmp^.prev^.next := jmp^.next
-      else
-        bb^.first := jmp^.next;
-      goto 4;
-    end;
-    if nx = nil then
-      goto 6;
-    if not (instruction_attributes[nx^.opc].class in post_jumps) then
-      goto 6;
-    if br^.h.b3_6 then
-      goto 6;
-    if droppable_jump_addr(nx, bb) then
-      goto 6;
-    head := interval_of_basic_block(bb);
-    if head = nil then begin
-      if nx^.opnds[1].h.kind = operand$ip_reg then
+      if nx = nil then
+        goto 6;
+      if not (instruction_attributes[nx^.opc].class in post_jumps) then
+        goto 6;
+      if br^.h.b3_6 then
+        goto 6;
+      if droppable_jump_addr(nx, bb) then
+        goto 6;
+      head := interval_of_basic_block(bb);
+      if head = nil then begin
+        if nx^.opnds[1].h.kind = operand$ip_reg then
+          goto 7;
+        goto 6;
+      end;
+      if interval_of_target_operand(addr(br^.opnds[1])) = head then
+        goto 6;
+      if interval_of_target_operand(addr(nx^.opnds[1])) = head then
         goto 7;
       goto 6;
-    end;
-    if interval_of_target_operand(addr(br^.opnds[1])) = head then
-      goto 6;
-    if interval_of_target_operand(addr(nx^.opnds[1])) = head then
-      goto 7;
-    goto 6;
-4:
-    bb^.f.sequential_flow_out := true;
-    goto 1;
+    end
+    else if br^.h.b3_6 then
+      bug_check('POST_$SEQUENTIAL_FLOW -- Bcc.ST has no shadow%$');
 5:
     if nx = nil then
       goto 1;

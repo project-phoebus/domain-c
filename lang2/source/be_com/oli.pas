@@ -5034,13 +5034,11 @@ begin
   n := new_seq_num(oli_iters - 1, oli_instr_v_ptr_t(oli_decr)^.unum,
       oli_decr^.opc);
   p := oli_body^.last;
-  while p <> nil do begin
-    if not (instruction_attributes[p^.opc].class in
-        [class$branch, class$fp_branch, class$jump]) then
-      if oli_instr_v_ptr_t(p)^.unum <= n then
-        exit;
+  while (p <> nil) and then
+        ((instruction_attributes[p^.opc].class in
+          [class$branch, class$fp_branch, class$jump]) or else
+         (oli_instr_v_ptr_t(p)^.unum > n)) do
     p := p^.prev;
-  end;
   if p = nil then
     i := lir_$optimizer_new_instruction(oli_body^.first, 81, false)  { sub }
   else
