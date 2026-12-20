@@ -220,7 +220,7 @@ type
     b0: char;                           { +0 }
     b1: char;                           { +1 }
     b2: char;                           { +2 }
-    f3: packed record                   { +3 }
+    f3: [byte] packed record            { +3 }
       b7: boolean;
       b6_0: 0..127;
       end;
@@ -239,7 +239,7 @@ type
     l0: integer32;                      { +0 }
     instr: ur_instr_view_ptr_t;         { +4 }
     w8: 0..65535;                       { +8 }
-    f10: packed record                  { +10 }
+    f10: [byte] packed record           { +10 }
       b7, b6: boolean;
       in_block: boolean;                { .5 }
       b4_0: 0..31;
@@ -4208,7 +4208,7 @@ begin
           2: write('D');
           otherwise write('<unknown arg_loc for physical_register_ob>');
         end;
-        write(n^.xw[3]:1);
+        write(n^.xu[3]:1);
       end;
       procedure_blk: begin
         write('<procedure_blk = ');
@@ -4282,7 +4282,7 @@ begin
       end;
       enum_type: begin
         write('enum(');
-        write(n^.xw[3]:1);
+        write(n^.xu[3]:1);
         write(')');
       end;
       file_type: begin
@@ -4297,7 +4297,7 @@ begin
       end;
       integer_type: begin
         write('integer(rlen = ');
-        write(n^.xw[2]:1);
+        write(n^.xu[2]:1);
         write(', signed = ');
         write((n^.xc[6] <> chr(0)):1);
         write(')');
@@ -4313,7 +4313,7 @@ begin
       end;
       real_type: begin
         write('real(rlen = ');
-        write(n^.xw[2]:1);
+        write(n^.xu[2]:1);
         write(')');
       end;
       record_type: begin
@@ -4323,7 +4323,7 @@ begin
       end;
       set_type: begin
         write('set(elements = ');
-        write(n^.xw[6]:1);
+        write(n^.xu[6]:1);
         write(', size = ');
         write(n^.xl[2]:1);
         write(') of ');

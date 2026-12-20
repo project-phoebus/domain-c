@@ -3532,7 +3532,7 @@ begin
     while (k <= om_nvars) and then (v <> nil) and then (om_nvars > 0) do begin
       ok := false;
       if v^.kind = var_name then
-        if v^.vr_attr * [var_$volatile, var_$uplevel, var_$address_exposed,
+        if v^.vr_attr * [var_$volatile, var_$address_exposed,
                          var_$nooptimize] = [] then
           type_exp(v, addr(te));
       case il_utl_$classify_variable(v, te, r, next) of

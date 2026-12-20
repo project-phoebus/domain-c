@@ -92,6 +92,7 @@ type
     next: pool_ptr_t;                   { +0 }
     name: name_ptr_t;                   { +4 }
     use_rws: boolean;                   { +8 }
+    unused_10: integer;                 { +10 }
     case integer of
       1: (rws: rws_chain_t);            { +12 }
       2: (mrh: mrh_part_t;              { +12 }

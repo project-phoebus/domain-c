@@ -23,6 +23,21 @@
   Not known from the original: the type's name. }
 
 type
+  { What a register list statement (191) does with a register; the names
+    are those list_tree prints (BIND, LOAD, ..). }
+  il_$reg_act_t = (
+    act_bind,                           { 0: the register gets the object }
+    act_load,                           { 1 }
+    act_loadt,                          { 2 }
+    act_store,                          { 3 }
+    act_storet,                         { 4 }
+    act_invalidate,                     { 5: the register forgets it }
+    act_regpair,                        { 6: with reg2 }
+    act_copy,                           { 7 }
+    act_destroy);                       { 8 }
+  il_$reg_acts_t = set of il_$reg_act_t;
+
+
   { A parameter's class (above 6 an address). }
   il_$parm_class_t = 0..255;
 
@@ -826,6 +841,15 @@ const
 
 type
   il_$node_ptr_t = ^il_$node_t;
+
+  { An entry of a register list statement: 12 bytes. }
+  il_$reg_action_t = record
+    node: il_$node_ptr_t;               { +0 }
+    reg: 0..31;                         { +4: 31 none }
+    reg2: 0..31;                        { +6 }
+    rlen: 0..255;                       { +8: the register class }
+    action: il_$reg_acts_t;             { +10 }
+  end;
   il_$node_t = record
     unused_0: integer;                  { +0 }
     kind: il_$kind_t;                   { +2 }
@@ -927,6 +951,10 @@ type
            blk_parm_class: array [1..64] of il_$parm_class_t);  { +396 }
       33: (rt_p4: array [1..19] of integer32;       { +4 }
            rt_parm_class: array [1..64] of il_$parm_class_t);  { +80 }
+      { A register list statement (reg_list_ob). }
+      34: (rl_x4: array [1..23] of integer;         { +4 }
+           rl_count: 0..65535;                      { +50 }
+           rl_acts: array [1..64] of il_$reg_action_t);  { +52 }
       { A library routine's descriptor (lib_dsc): its name's length, the
         number of its parameters, one entry each and then the name. }
       31: (lib_x4: integer32;                       { +4 }

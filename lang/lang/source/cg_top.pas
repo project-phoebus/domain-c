@@ -104,23 +104,6 @@ type
   end;
   top_line_ptr_t = ^array [1..4000] of top_line_t;
 
-  { A register list statement (kind 191): count entries of a register,
-    its object and class, and flags (0 the register gets the object, 1
-    it holds it live across, 3 store it back, 5 forget it). }
-  top_reg_ent_t = record
-    obj: il_$node_ptr_t;                { +0 }
-    reg: cg_regnum_t;                   { +4: 31 ends the list }
-    size: 0..65535;                     { +6 }
-    flags: set of 0..15;                { +8 }
-    unused_10: integer;                 { +10 }
-  end;
-  top_reg_list_ptr_t = ^top_reg_list_t;
-  top_reg_list_t = record
-    unused_0: array [0..24] of integer; { +0 }
-    count: integer;                     { +50 }
-    ents: array [1..64] of top_reg_ent_t;  { +52 }
-  end;
-
   { A conditional branch statement (kind 142) from its +4. }
   top_cbranch_t = record
     prev: il_$node_ptr_t;               { +4 }
@@ -246,7 +229,7 @@ begin
   init_celpkg;
   s := il_10c;
   while s <> nil do begin
-    s^.head := getcodecell(1);
+    s^.head := getcodecell(move_instyp);
     s^.tail := s^.head;
     s^.c28[1] := 0;
     s^.c28[2] := 0;
@@ -636,20 +619,18 @@ var
     x: cg_regnum_t;
     obj: il_$node_ptr_t;
     keep: boolean;
-    l: top_reg_list_ptr_t;
   begin
-    l := top_reg_list_ptr_t(n);
-    for i := 1 to l^.count do begin
-      reg := l^.ents[i].reg;
+    for i := 1 to n^.rl_count do begin
+      reg := n^.rl_acts[i].reg;
       if reg = 31 then
         exit;
-      if l^.ents[i].flags * [3, 5] <> [] then begin
-        obj := l^.ents[i].obj;
-        size := l^.ents[i].size;
+      if n^.rl_acts[i].action * [act_store, act_invalidate] <> [] then begin
+        obj := n^.rl_acts[i].node;
+        size := n^.rl_acts[i].rlen;
         if obj^.kind = cse_parent_ob then
           obj := obj^.xp[1];
         if cg_addr_cache[reg].obj = obj then begin
-          if 3 in l^.ents[i].flags then begin
+          if act_store in n^.rl_acts[i].action then begin
             address(obj, 0, v);
             if peek(obj, size) <> reg then
               cgerr(23, cg_line, obj);
@@ -660,7 +641,7 @@ var
               emit(0, size, v, a, 0);
             unlock(v);
           end;
-          if 5 in l^.ents[i].flags then begin
+          if act_invalidate in n^.rl_acts[i].action then begin
             cg_addr_cache[reg].obj := nil;
             cg_addr_cache[reg].live := false;
           end;
@@ -669,16 +650,16 @@ var
     end;
     live := false;
     nx := skip_reg_list(n);
-    for i := 1 to l^.count do begin
-      reg := l^.ents[i].reg;
+    for i := 1 to n^.rl_count do begin
+      reg := n^.rl_acts[i].reg;
       if reg = 31 then
         exit;
-      if l^.ents[i].flags * [0, 1] <> [] then begin
-        obj := l^.ents[i].obj;
-        size := l^.ents[i].size;
+      if n^.rl_acts[i].action * [act_bind, act_load] <> [] then begin
+        obj := n^.rl_acts[i].node;
+        size := n^.rl_acts[i].rlen;
         if obj^.kind = cse_parent_ob then
           obj := obj^.xp[1];
-        if 1 in l^.ents[i].flags then
+        if act_load in n^.rl_acts[i].action then
           keep := false
         else if (nx^.kind = assign_node) and then (nx^.xp[16] = obj) then
           keep := true
@@ -686,7 +667,7 @@ var
           keep := false;
         if (size = 5) and then (reg in [0..7]) then
           size := 4;
-        if 0 in l^.ents[i].flags then begin
+        if act_bind in n^.rl_acts[i].action then begin
           x := chk_assign(obj, size);
           if (x <> reg) and then (x <> 31) then begin
             cg_addr_cache[x].obj := nil;
@@ -705,9 +686,9 @@ var
             cg_addr_cache[reg].load := false;
           end;
           cg_addr_used[reg] := true;
-          setobjcache(l^.ents[i].obj, reg);
+          setobjcache(n^.rl_acts[i].node, reg);
         end;
-        if 1 in l^.ents[i].flags then begin
+        if act_load in n^.rl_acts[i].action then begin
           cg_addr_cache[reg].obj := obj;
           cg_addr_cache[reg].size := size;
           cg_addr_cache[reg].load := true;
@@ -1365,7 +1346,7 @@ var
       if line = spos_$null_position then
         line := il_180^.xw[135];
       c := top_sect_ptr_t(il_180^.xp[47])^.tail;
-      if (c^.kind <> 24) or else (c^.line <> line) then
+      if (c^.kind <> line_no_instyp) or else (c^.line <> line) then
         emit_line_eop(cg_null_ads, cg_null_ads, line);
       top_sect_ptr_t(il_180^.xp[47])^.tail^.ret := true;
     end;

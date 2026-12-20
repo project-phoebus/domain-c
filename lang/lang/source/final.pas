@@ -283,7 +283,7 @@ type
     is checked and the ops it may have (from 511), whether its source
     must be as long as the test's. }
   fn_pat_t = record
-    kinds: set of 0..63;                { +0 }
+    kinds: set of codegen_$instyp_t;    { +0 }
     check_op: boolean;                  { +8 }
     ops: set of 0..511;                 { +10 }
     check_size: boolean;                { +74 }
@@ -426,22 +426,30 @@ var
     `lea (0,A5,D5.l)' with D5 76 times the index, `(868,A0)' and
     `(1252,A0)'. }
   fn_fabs_b: array [1..5] of fn_pat_t := [
-    [kinds := [39], check_op := true, ops := [439], check_size := false],
-    [kinds := [40..41], check_op := true, ops := [224..230],
+    [kinds := [fbr_instyp], check_op := true, ops := [439],
+        check_size := false],
+    [kinds := [m68881_src_ext_instyp, m68881_reg_reg_instyp],
+        check_op := true, ops := [224..230],
      check_size := true],
-    [kinds := [17], check_op := true, ops := [120..122],
+    [kinds := [br_instyp], check_op := true, ops := [120..122],
      check_size := false],
-    [kinds := [0], check_op := false, ops := [208], check_size := false],
-    [kinds := [40..41], check_op := true, ops := [310..315],
+    [kinds := [def_lbl_instyp], check_op := false, ops := [208],
+        check_size := false],
+    [kinds := [m68881_src_ext_instyp, m68881_reg_reg_instyp],
+        check_op := true, ops := [310..315],
      check_size := true]];
   fn_fabs_a: array [1..5] of fn_pat_t := [
-    [kinds := [39], check_op := true, ops := [438], check_size := false],
-    [kinds := [40..41], check_op := true, ops := [310..315],
+    [kinds := [fbr_instyp], check_op := true, ops := [438],
+        check_size := false],
+    [kinds := [m68881_src_ext_instyp, m68881_reg_reg_instyp],
+        check_op := true, ops := [310..315],
      check_size := true],
-    [kinds := [17], check_op := true, ops := [120..122],
+    [kinds := [br_instyp], check_op := true, ops := [120..122],
      check_size := false],
-    [kinds := [0], check_op := false, ops := [208], check_size := false],
-    [kinds := [40..41], check_op := true, ops := [224..230],
+    [kinds := [def_lbl_instyp], check_op := false, ops := [208],
+        check_size := false],
+    [kinds := [m68881_src_ext_instyp, m68881_reg_reg_instyp],
+        check_op := true, ops := [224..230],
      check_size := true]];
 
   { celpkg.pas's empty descriptor (its +24, which the image copies from
@@ -486,7 +494,10 @@ var
   t: il_$node_ptr_t;
 begin
   if (c <> nil) and then
-     (c^.kind in [1..5, 7..8, 12, 14..15, 19, 42..43, 46..47, 52]) and then
+     (c^.kind in [move_instyp..q_instyp, dest2_sz_instyp, i_instyp,
+         shft_mem_instyp, i_w_instyp, dest2_instyp, logicize_instyp,
+         m68881_dst_ext_instyp, m68881_set_byte_instyp, m020_dest2_instyp,
+         m020_dest1_instyp, m881_movemr_instyp]) and then
      (c^.ads2.f1 <> 0) and then (n <> nil) and then (c^.ads2.x <> 0) then begin
     t := alias_$ind_for_captured_lvalue(il_$node_ptr_t(c^.ads2.x));
     assert_modifies_object := alias_$ind_for_captured_lvalue(n) = t;
@@ -588,7 +599,7 @@ label
 var
   p: codegen_$cell_ptr_t;
   nx: codegen_$cell_ptr_t;
-  k: integer;
+  k: codegen_$instyp_t;
 begin
   p := c;
   while p^.kind <> def_lbl_instyp do begin
@@ -640,7 +651,8 @@ begin
   p := c^.prev;
   if p = c then
     cgerr_no_source(3, 0);
-  while p^.kind in [0, 24, 32..33] do
+  while p^.kind in [def_lbl_instyp, line_no_instyp, block_start_instyp,
+      block_end_instyp] do
     p := p^.prev;
   prvcc := p;
 end;
@@ -656,7 +668,8 @@ begin
   p := c^.next;
   if p = c then
     cgerr_no_source(3, 0);
-  while p^.kind in [0, 24, 32..33] do
+  while p^.kind in [def_lbl_instyp, line_no_instyp, block_start_instyp,
+      block_end_instyp] do
     p := p^.next;
   nxtcc := p;
 end;
@@ -727,7 +740,7 @@ begin
       'L': r := 4;
       'F': r := 4;
       'D':
-        if c^.kind in [54..58] then
+        if c^.kind in [fpa_reg_reg_instyp..fpa_cmp_instyp] then
           r := 4
         else
           r := 8;
@@ -768,7 +781,8 @@ var
   r: boolean;
 begin
   r := false;
-  if c^.kind in [17..18, 22..23, 29, 39] then
+  if c^.kind in [br_instyp, cbr_instyp, rts_instyp, dbcc_instyp, case_instyp,
+      fbr_instyp] then
     r := true
   else if c^.kind = dest1_instyp then
     if (c^.op = 123) or else (c^.op = 121) then
@@ -1249,7 +1263,8 @@ var
   u: fn_usage_t;
 begin
   u := final_$reg_is_used(c, reg);
-  if (c <> nil) and then not (c^.kind in [0, 24, 32..33]) and then (u in [2, 3]) then
+  if (c <> nil) and then not (c^.kind in [def_lbl_instyp, line_no_instyp,
+      block_start_instyp, block_end_instyp]) and then (u in [2, 3]) then
     final_$reg_implicitly_used_by_inst :=
         not (c^.op in [0..5, 9..11, 124..139, 206..207, 224..230, 448..453])
   else
@@ -1274,7 +1289,7 @@ function final_$reg_is_dead_henceforth(
     reg: cg_regnum_t): boolean; options(val_param); internal;
 var
   p: codegen_$cell_ptr_t;
-  k: integer;
+  k: codegen_$instyp_t;
   done: boolean;
   r: boolean;
 begin
@@ -1290,7 +1305,8 @@ begin
     end
     else if k = def_lbl_instyp then
       r := false
-    else if k in [17..18, 23, 29, 39] then
+    else if k in [br_instyp, cbr_instyp, dbcc_instyp, case_instyp,
+        fbr_instyp] then
       r := false
     else if final_$is_call(p) then begin
       if final_$is_fp040_libcall(p) then
@@ -1701,7 +1717,9 @@ begin
     done := found;
     repeat
       p := prvlcc(p);
-      if not (p^.kind in [0, 24, 32..33]) and then ((p^.op = 7) or else (p^.op = 6)) and then
+      if not (p^.kind in [def_lbl_instyp, line_no_instyp, block_start_instyp,
+          block_end_instyp]) and then ((p^.op = 7) or else (p^.op = 6)) and
+          then
          sameaddr(p^.ads2, c^.ads2) and then not involves(p^.ads1, c^.ads2.f2) and then
          (final_$sizeof(p, 2) = final_$sizeof(c, 2)) then
         found := true
@@ -1718,7 +1736,8 @@ begin
     done := found;
     repeat
       p := prvlcc(p);
-      if not (p^.kind in [0, 24, 32..33]) and then
+      if not (p^.kind in [def_lbl_instyp, line_no_instyp, block_start_instyp,
+          block_end_instyp]) and then
          ((p^.op = 0) or else (p^.op = 2) or else (p^.op = 1)) and
          sameaddr(p^.ads2, c^.ads2) and then not involves(p^.ads1, c^.ads2.f2) then
         found := true
@@ -1776,11 +1795,11 @@ var
 begin
   r := false;
   case c^.kind of
-    41, 44:
+    m68881_reg_reg_instyp, m68881_tst_reg_instyp:
       r := true;
-    40:
+    m68881_src_ext_instyp:
       r := opcontext[c^.op][1] <> 'X';
-    42, 50:
+    m68881_dst_ext_instyp, m68881_dest1_instyp:
       r := opcontext[c^.op][2] <> 'X';
     otherwise
       ;
@@ -2166,7 +2185,7 @@ var
   nx: codegen_$cell_ptr_t;
   la: codegen_$cell_ptr_t;
   lb: codegen_$cell_ptr_t;
-  k: integer;
+  k: codegen_$instyp_t;
   match: boolean;
   lines: boolean;
 begin
@@ -2196,7 +2215,8 @@ begin
       if p^.blk^.kind <> inner_blk then
         goto 1;
     if lines and match then
-      if not (k in [17..18, 22, 30, 32..34, 39]) then begin
+      if not (k in [br_instyp, cbr_instyp, rts_instyp, casejmp_instyp,
+          block_start_instyp..align_instyp, fbr_instyp]) then begin
         lines_equiv(lb, la);
         lines := false;
       end;
@@ -2217,7 +2237,8 @@ begin
       if not ((p^.kind = block_end_instyp) or
               (p^.kind = block_start_instyp)) then begin
         t := t^.next;
-        while t^.kind in [0, 24, 32..33] do begin
+        while t^.kind in [def_lbl_instyp, line_no_instyp, block_start_instyp,
+            block_end_instyp] do begin
           if t^.kind = line_no_instyp then begin
             lb := t;
             lines := true;
@@ -2673,7 +2694,10 @@ begin
           r := 1
         else
           r := 0;
-      0, 17, 18, 19, 20, 21, 23, 24, 26, 28, 29, 30, 32, 33, 34, 39, 43:
+      def_lbl_instyp, br_instyp, cbr_instyp, logicize_instyp, link_instyp,
+          unlk_instyp, dbcc_instyp, line_no_instyp, moverm_instyp,
+          inline_instyp, case_instyp, casejmp_instyp, block_start_instyp,
+          block_end_instyp, align_instyp, fbr_instyp, m68881_set_byte_instyp:
         r := 0;
       q_instyp:
         if (c^.ads2.f1 = 1) and then (c^.ads2.f2 >= 8) then
@@ -2691,9 +2715,14 @@ begin
           r := 1;
       bsr_instyp:
         r := 4;
-      3, 6, 7, 9, 25, 45, 46, 47:
+      dest1_sz_instyp, src2_sz_instyp, dest2_sz_instyp, src2_instyp,
+          movemr_instyp, m020_src2_instyp, m020_dest2_instyp,
+          m020_dest1_instyp:
         r := 1;
-      36, 37, 38, 40, 41, 42, 44, 48, 50:
+      tern_32u_instyp, tern_src_ext_instyp, tern_reg_reg_instyp,
+          m68881_src_ext_instyp, m68881_reg_reg_instyp,
+          m68881_dst_ext_instyp, m68881_tst_reg_instyp, m68881_i_instyp,
+          m68881_dest1_instyp:
         r := 3;
       otherwise
         r := 1;
@@ -3066,13 +3095,14 @@ label
 var
   p: codegen_$cell_ptr_t;
   done: boolean;
-  k: integer;
+  k: codegen_$instyp_t;
 begin
   p := nxtlcc(c);
   done := false;
   while p <> fn_sect^.head do begin
     k := p^.kind;
-    if (k in [17, 18, 19, 23, 29]) and then
+    if (k in [br_instyp, cbr_instyp, logicize_instyp, dbcc_instyp,
+        case_instyp]) and then
        (p^.op in [120..123, 134..139, 148..153, 162..167, 176..181, 192..197]) then
       done := true
     else
@@ -3284,7 +3314,7 @@ begin
       casejmp_instyp, bsr_instyp:
         goto 9;
       otherwise begin
-        if p^.kind in [6, 8, 16] then
+        if p^.kind in [src2_sz_instyp, i_instyp, dest1_instyp] then
           case p^.op of
             102, 103, 104:
               if not in_range(ops_102_104_t(fn_test^.op)) then
@@ -4401,7 +4431,9 @@ begin
       r := true;
       goto 9;
     end;
-    if p^.kind in [0, 16..18, 21..23, 28..29, 31, 39] then
+    if p^.kind in [def_lbl_instyp, dest1_instyp..cbr_instyp,
+        unlk_instyp..dbcc_instyp, inline_instyp, case_instyp, bsr_instyp,
+        fbr_instyp] then
       goto 9;
     if final_$reg_is_used(p, reg) <> 0 then
       goto 9;
@@ -4577,7 +4609,8 @@ begin
   v := il_$node_ptr_t(c^.ads1.x)^.int_value;
   p := nxtlcc(c);
   while p <> fn_sect^.head do begin
-    if p^.kind in [0, 17..18, 21..23, 28..29, 39] then
+    if p^.kind in [def_lbl_instyp, br_instyp, cbr_instyp,
+        unlk_instyp..dbcc_instyp, inline_instyp, case_instyp, fbr_instyp] then
       goto 7;
     if (p^.kind = dest1_instyp) and then (p^.op = 121) then
       goto 7;
@@ -4625,7 +4658,8 @@ begin
 7:
   p := prvlcc(c);
   while p <> fn_sect^.head do begin
-    if p^.kind in [0, 17..18, 21..23, 28..29, 39] then
+    if p^.kind in [def_lbl_instyp, br_instyp, cbr_instyp,
+        unlk_instyp..dbcc_instyp, inline_instyp, case_instyp, fbr_instyp] then
       goto 9;
     if (p^.kind = dest1_instyp) and then (p^.op = 123) then
       goto 9;
@@ -4730,7 +4764,8 @@ begin
   v := il_$node_ptr_t(c^.ads1.x)^.int_value;
   p := prvlcc(c);
   while p <> fn_sect^.head do begin
-    if p^.kind in [0, 17..18, 21..23, 28..29, 39] then
+    if p^.kind in [def_lbl_instyp, br_instyp, cbr_instyp,
+        unlk_instyp..dbcc_instyp, inline_instyp, case_instyp, fbr_instyp] then
       goto 7;
     if (p^.kind = dest1_instyp) and then (p^.op = 121) then
       goto 7;
@@ -4778,7 +4813,8 @@ begin
 7:
   p := nxtlcc(c);
   while p <> fn_sect^.head do begin
-    if p^.kind in [0, 17..18, 21..23, 28..29, 39] then
+    if p^.kind in [def_lbl_instyp, br_instyp, cbr_instyp,
+        unlk_instyp..dbcc_instyp, inline_instyp, case_instyp, fbr_instyp] then
       goto 9;
     if (p^.kind = dest1_instyp) and then (p^.op = 123) then
       goto 9;
@@ -5053,7 +5089,7 @@ var
   r: codegen_$cell_ptr_t;
   p: codegen_$cell_ptr_t;
   n: il_$node_ptr_t;
-  k: integer;
+  k: codegen_$instyp_t;
   op1: integer;
   op2: integer;
   save: codegen_$ads_t;
@@ -5172,8 +5208,11 @@ var
 begin
   n1 := nxtlcc(c);
   n2 := nxtlcc(n1);
-  if in_range(ops_124_139_t(c^.op)) and then not (n1^.kind in [0, 24, 32..33]) and then
-     (n1^.op = 58) and then not (n2^.kind in [0, 24, 32..33]) and then
+  if in_range(ops_124_139_t(c^.op)) and then not (n1^.kind in
+      [def_lbl_instyp, line_no_instyp, block_start_instyp,
+      block_end_instyp]) and then
+     (n1^.op = 58) and then not (n2^.kind in [def_lbl_instyp, line_no_instyp,
+         block_start_instyp, block_end_instyp]) and then
      (n2^.op = 8) then begin
     k := getcodecell(i_instyp);
     k^.op := 41;
@@ -5433,14 +5472,15 @@ begin
   p := prvlcc(c);
   repeat
     case p^.kind of
-      0:
+      def_lbl_instyp:
         backtrack(p);
-      32, 33:
+      block_start_instyp, block_end_instyp:
         if p^.blk^.kind <> inner_blk then
           goto 9;
-      17, 18, 23, 27, 29, 30, 31, 39:
+      br_instyp, cbr_instyp, dbcc_instyp, fop_instyp, case_instyp,
+          casejmp_instyp, bsr_instyp, fbr_instyp:
         goto 9;
-      24, 28:
+      line_no_instyp, inline_instyp:
         ;
       otherwise begin
         op := p^.op;
@@ -5676,7 +5716,7 @@ var
     last: codegen_$cell_ptr_t;
     n: il_$node_ptr_t;
     pc: integer32;
-    kind: integer;
+    kind: codegen_$instyp_t;
   begin
     consts2 := nil;
     consts4 := nil;
@@ -5684,7 +5724,8 @@ var
     p := first;
     while p <> fn_sect^.head do begin
       kind := p^.kind;
-      if not (kind in [0, 24, 28, 32..33]) then begin
+      if not (kind in [def_lbl_instyp, line_no_instyp, inline_instyp,
+          block_start_instyp, block_end_instyp]) then begin
         if (kind = move_instyp) and then (p^.ads2.f1 = 1) and then (p^.ads1.f1 = 3) then begin
           n := il_$node_ptr_t(p^.ads1.x);
           if (n^.kind in [blogical_ob..char_ob, char16_ob, binteger_ob])
@@ -5837,7 +5878,9 @@ var
       p := c;
       repeat
         p := prvlcc(p);
-        if not (p^.kind in [0, 24, 32..33]) and then (p^.op in [224..230]) and
+        if not (p^.kind in [def_lbl_instyp, line_no_instyp,
+            block_start_instyp, block_end_instyp]) and then (p^.op in
+            [224..230]) and
            sameaddr(p^.ads1, c^.ads1) and then (p^.ads2.f1 = 13) and then
            (p^.ads2.f2 <> c^.ads2.f2) then
           found := true
@@ -5904,7 +5947,9 @@ var
       done := found;
       repeat
         p := prvlcc(p);
-        if not (p^.kind in [0, 24, 32..33]) and then (p^.op in [224..230]) and then
+        if not (p^.kind in [def_lbl_instyp, line_no_instyp,
+            block_start_instyp, block_end_instyp]) and then (p^.op in
+            [224..230]) and then
            (p^.ads2.f1 = 13) and then (p^.ads2.f2 = c^.ads1.f2) then
           found := true
         else
@@ -5976,7 +6021,9 @@ var
       p := c;
       repeat
         p := prvlcc(p);
-        if not (p^.kind in [0, 24, 32..33]) and then (p^.kind = dest1_instyp) and then
+        if not (p^.kind in [def_lbl_instyp, line_no_instyp,
+            block_start_instyp, block_end_instyp]) and then
+            (p^.kind = dest1_instyp) and then
            (p^.op = 6) and sameaddr(p^.ads2, c^.ads2) and then
            not involves(p^.ads1, c^.ads2.f2) then
           found := true
@@ -5996,7 +6043,8 @@ var
         done := found;
         repeat
           p := prvlcc(p);
-          if not (p^.kind in [0, 24, 32..33]) and then (p^.op = 0) and
+          if not (p^.kind in [def_lbl_instyp, line_no_instyp,
+              block_start_instyp, block_end_instyp]) and then (p^.op = 0) and
              sameaddr(p^.ads2, c^.ads2) and then
              not involves(p^.ads1, c^.ads2.f2) then
             found := true
@@ -6011,7 +6059,8 @@ var
           done := found;
           repeat
             p := prvlcc(p);
-            if not (p^.kind in [0, 24, 32..33]) and then
+            if not (p^.kind in [def_lbl_instyp, line_no_instyp,
+                block_start_instyp, block_end_instyp]) and then
                (p^.kind = dest1_sz_instyp) and then (p^.op = 10) and then
                sameaddr(p^.ads2, c^.ads2) and then
                not involves(p^.ads1, c^.ads2.f2) then
@@ -6034,7 +6083,8 @@ var
             until done or else (p = c);
             if not done then begin
               p := nxtlcc(c);
-              if not (p^.kind in [0, 24, 32..33]) then
+              if not (p^.kind in [def_lbl_instyp, line_no_instyp,
+                  block_start_instyp, block_end_instyp]) then
                 if not testcc(p, 15) then begin
                   k^.op := 11;
                   r := prvlcc(c);
@@ -6145,7 +6195,9 @@ var
       done := found;
       repeat
         p := prvlcc(p);
-        if not (p^.kind in [0, 24, 32..33]) and then (p^.kind = dest1_sz_instyp) and then
+        if not (p^.kind in [def_lbl_instyp, line_no_instyp,
+            block_start_instyp, block_end_instyp]) and then
+            (p^.kind = dest1_sz_instyp) and then
            ((p^.op = 9) or else (p^.op = 11) or else (p^.op = 10)) and
            sameaddr(p^.ads2, c^.ads2) and then
            not involves(p^.ads1, c^.ads2.f2) then
@@ -6161,7 +6213,8 @@ var
         done := found;
         repeat
           p := nxtlcc(p);
-          if not (p^.kind in [0, 24, 32..33]) and then (p^.op = 0) and
+          if not (p^.kind in [def_lbl_instyp, line_no_instyp,
+              block_start_instyp, block_end_instyp]) and then (p^.op = 0) and
              sameaddr(p^.ads2, c^.ads2) and then
              not involves(p^.ads1, c^.ads2.f2) then
             found := true
@@ -6434,7 +6487,8 @@ var
   begin
     p := first;
     while p <> fn_sect^.head do begin
-      if not (p^.kind in [0, 24, 32..33]) and then
+      if not (p^.kind in [def_lbl_instyp, line_no_instyp, block_start_instyp,
+          block_end_instyp]) and then
          in_range(ops_448_453_t(p^.op)) then
         insert_integer_nop(prvlcc(p));
       p := p^.next;

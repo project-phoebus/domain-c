@@ -89,7 +89,7 @@ type
   jb_cell_t = record
     next: jb_cell_ptr_t;                { +0 }
     prev: jb_cell_ptr_t;                { +4 }
-    kind: integer;                      { +8 }
+    kind: codegen_$instyp_t;            { +8 }
     size: 0..65535;                     { +10 }
     pc: integer32;                      { +12 }
     pc2: integer32;                     { +16 }

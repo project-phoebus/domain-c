@@ -58,18 +58,24 @@ type
   gen_exception_rec_ptr_t = ^gen_exception_rec_t;
   gen_exception_rec_t = packed record
     tag: [byte] 0..255;                 { +0 }
-    f7: boolean;                        { +1.7: the cleanup is used }
-    f6: boolean;                        { +1.6: there are handlers }
-    f5: boolean;                        { +1.5 }
-    f4: boolean;                        { +1.4: cleared, outermost }
-    f_low: 0..15;                       { +1.3..0 }
     case integer of
-      1: (w2: integer;                  { +2 }
+      1: (f7: boolean;                  { +1.7: the cleanup is used }
+          f6: boolean;                  { +1.6: there are handlers }
+          f5: boolean;                  { +1.5 }
+          f4: boolean;                  { +1.4: cleared, outermost }
+          f_low: 0..15;                 { +1.3..0 }
+          w2: integer;                  { +2 }
           w4: integer;                  { +4 }
           w6: integer;                  { +6 }
           w8: integer;                  { +8 }
           w10: integer);                { +10 }
-      2: (l2: integer32;                { +2 }
+      { A handler's variable: what its word is, 2 an address constant's
+        offset, 0 a variable's in the main section (one field of two
+        bits: `ori.b #0x80', `andi.b #0x3F' 0x07A494, and `andi.w
+        #-193' 0x07A4F2). }
+      2: (what: 0..3;                   { +1.7..6 }
+          what_low: 0..63;              { +1.5..0 }
+          l2: integer32;                { +2 }
           l_w6: integer;                { +6 }
           l_w8: integer;                { +8 }
           l_w10: integer);              { +10 }
@@ -337,8 +343,7 @@ begin
             e^.l2 := disp;
             if v^.kind = addr_con then begin
               e^.l_w6 := v^.xw[9];
-              e^.f7 := true;
-              e^.f6 := false;
+              e^.what := 2;
             end
             else begin
               if v^.kind <> var_name then
@@ -352,8 +357,7 @@ begin
                 ass_$precondition_fail(
                     'GEN_EXCEPTION_$WRITE_FRAME_AND_HANDLER_RECORDS -- var_name not in main dsect%$');
               e^.l_w6 := v^.xw[29];
-              e^.f7 := false;
-              e^.f6 := false;
+              e^.what := 0;
             end;
             bytes := bytes + 8;
           end
@@ -363,8 +367,7 @@ begin
             e^.w2 := disp;
             if v^.kind = addr_con then begin
               e^.w4 := v^.xw[9];
-              e^.f7 := true;
-              e^.f6 := false;
+              e^.what := 2;
             end
             else begin
               if v^.kind <> var_name then
@@ -378,8 +381,7 @@ begin
                 ass_$precondition_fail(
                     'GEN_EXCEPTION_$WRITE_FRAME_AND_HANDLER_RECORDS -- var_name not in main dsect%$');
               e^.w4 := v^.xw[29];
-              e^.f7 := false;
-              e^.f6 := false;
+              e^.what := 0;
             end;
             bytes := bytes + 6;
           end;

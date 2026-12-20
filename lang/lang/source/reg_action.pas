@@ -29,11 +29,13 @@
   and killonpath in do_register_actions (it reads its parent's range
   and actions through the dynamic link).
 
-  Actions (a 191 statement's acts, g_opt.ins.pas's g_opt_act_t): bit 0
-  load, 1 load from a Fortran constant's address (an address register
-  not allowed), 3 and 5 stores (3 at a block's exit, 5 after the
-  value's assignment), 8 = 3 alone; add_actions puts a store before
-  the load of the same register and value.
+  Actions (a 191 statement's acts, il_$reg_acts_t): act_bind a load,
+  act_load with it a load from a Fortran constant's address (an address
+  register not allowed), act_store and act_invalidate stores (the first
+  alone at a block's exit, both after the value's assignment);
+  add_actions puts a store before the load of the same register and
+  value.  They are sets: do_register_actions changes its own by single
+  bits in memory (`bset #1' 0x0C2F7E, `bclr #3' 0x0C352C).
 
   Not known from the original: the names of the module's variable, the
   locals and the parameters; why alloc_stmt asks gspace for 336 bytes
@@ -225,7 +227,7 @@ begin
   s^.acts[1].reg := 31;
   s^.acts[1].reg2 := 31;
   s^.acts[1].rlen := rlen_null;
-  s^.acts[1].action := 0;
+  s^.acts[1].action := [];
   for k := 2 to n do
     s^.acts[k] := s^.acts[1];
 end;
@@ -237,12 +239,12 @@ end;
   the end).
 
   0x0C26C4, 0x17A bytes, link #-20: the actions indexed by a 12-byte
-  stride from +40; `a & 40' and `& 3' of the action words. }
+  stride from +40; the masks 40 and 3 of the action words. }
 
 procedure add_actions(
     r: reg_range_ptr_t;
     s: g_opt_stmt_ptr_t;
-    a: integer); options(val_param); internal;
+    a: il_$reg_acts_t); options(val_param); internal;
 var
   k: integer;
   n: g_opt_stmt_ptr_t;
@@ -256,10 +258,10 @@ begin
             return;
   if s^.act_count = 8 then begin
     alloc_stmt(8, n);
-    if (a & 40) <> 0 then begin
+    if a * [act_store, act_invalidate] <> [] then begin
       for k := 1 to s^.act_count do begin
         if (s^.acts[k].node = r^.node) and then (s^.acts[k].reg = r^.reg) and then
-           ((s^.acts[k].action & 3) <> 0) then begin
+           (s^.acts[k].action * [act_bind, act_load] <> []) then begin
           insert_stmt(s, n);
           exit;
         end;
@@ -273,10 +275,10 @@ begin
   end;
   pos := s^.act_count + 1;
   if s^.act_count > 0 then
-    if (a & 40) <> 0 then
+    if a * [act_store, act_invalidate] <> [] then
       for k := 1 to s^.act_count do
         if (s^.acts[k].node = r^.node) and then (s^.acts[k].reg = r^.reg) and then
-           ((s^.acts[k].action & 3) <> 0) then begin
+           (s^.acts[k].action * [act_bind, act_load] <> []) then begin
           s^.acts[s^.act_count + 1] := s^.acts[k];
           pos := k;
           exit;
@@ -298,7 +300,7 @@ end;
 
 procedure act(
     r: reg_range_ptr_t;
-    a: integer;
+    a: il_$reg_acts_t;
     s: g_opt_stmt_ptr_t;
     t: g_opt_stmt_ptr_t); options(val_param); internal;
 var
@@ -441,7 +443,7 @@ var
     s: reg_num_t;
     q: reg_num_t;
     cls: integer;
-    how: integer;
+    how: il_$reg_acts_t;
     st: g_opt_stmt_ptr_t;
     x: g_opt_stmt_ptr_t;
     nb: g_opt_block_ptr_t;
@@ -476,7 +478,7 @@ var
       end;
       if test_stmt(r, 2 * k) then
         return;
-      if (how & 8) <> 0 then begin
+      if act_store in how then begin
         if (s^.kind = label_node) and then
            (il_180^.blk_atts.call = call_ftn) and then
            (il_$node_ptr_t(s)^.lab_atts.class = lbl_while_exit) then begin
@@ -500,8 +502,8 @@ var
             insert_stmt(s, n);
           end;
         end;
-        add_actions(r, x, 8);
-        how := how & ~8;
+        add_actions(r, x, [act_store]);
+        how := how - [act_store];
       end;
       x := b^.first_stmt;
       while x^.kind = label_node do
@@ -602,11 +604,11 @@ var
               if st^.block^.flags.latch then begin
                 if r^.node^.kind in [tree_node..gen_tree_node,
                                      dindex_node..disp_node] then
-                  how := 1
+                  how := [act_bind]
                 else
-                  how := 3;
+                  how := [act_bind, act_load];
                 if assert_fortran_lvalue_not_in_areg(r) then
-                  how := how ! 2;
+                  how := how + [act_load];
                 if (st^.block^.first_stmt = st)
                     and then (st^.kind = label_node) then
                   act(r, how, st^.next, st^.next)
@@ -619,7 +621,7 @@ var
             if test_stmt(r, 2 * s) then
               if not test_stmt(r, 2 * (s - 1) + 1) then
                 if st^.block^.flags.latch then begin
-                  how := 1;
+                  how := [act_bind];
                   if (st^.block^.first_stmt = st)
                       and then (st^.kind = label_node) then
                     act(r, how, st^.next, st^.next)
@@ -634,9 +636,9 @@ var
                 if (v <> 0) and then (st^.vars^[v]^.du <> nil) and then
                    (((st^.vset <> nil) and then (v in st^.vset^)) or else
                     (st^.kind = use_def_ob)) then
-                  how := 3
+                  how := [act_bind, act_load]
                 else
-                  how := 1;
+                  how := [act_bind];
                 act(r, how, st^.prev, st);
               end;
           if (r^.node^.kind = fortran_symbol)
@@ -649,20 +651,20 @@ var
                       if opt_4009c[s]^.block^.flags.latch then
                         if opt_4009c[s]^.next <> nil then
                           if opt_4009c[s]^.next^.hdr.region = 0 then begin
-                            how := 1;
+                            how := [act_bind];
                             act(r, how, st^.prev, st);
                           end;
 
           { A cse parent's load at its assignment. }
           if r^.node^.kind = cse_parent_ob then
             if g_opt_cse_ptr_t(r^.node)^.p_stmt^.hdr.region = s then
-              act(r, 1, st^.prev, st);
+              act(r, [act_bind], st^.prev, st);
 
           { A strength reduction temporary's store after its last use. }
           if il_utils_$is_strength_reduction_temp(r^.node) then
             if test_stmt(r, 2 * (s - 1) + 1) then
               if not test_stmt(r, 2 * s) then
-                act(r, 32, st^.next, st^.next);
+                act(r, [act_invalidate], st^.next, st^.next);
 
           if test_stmt(r, 2 * s) then begin
             if v <> 0 then
@@ -671,11 +673,11 @@ var
                   if test_stmt(r, 2 * s + 1) then
                     if test_stmt(r, 2 * s) then
                       if st^.vars^[v]^.du <> nil then
-                        act(r, 3, st^.prev, st);
+                        act(r, [act_bind, act_load], st^.prev, st);
             if store then
-              how := 40
+              how := [act_store, act_invalidate]
             else
-              how := 32;
+              how := [act_invalidate];
             if st^.vset <> nil then
               if v in st^.vset^ then begin
                 { A call's argument passed by reference. }
@@ -686,7 +688,7 @@ var
                                  il_$node_ptr_t(st)) >= 6 then
                       if (8 in r^.flags) or else
                          (il_$node_ptr_t(st)^.xp[14]^.xp[10]^.kind = lib_dsc) then
-                        act(r, 8, st^.prev, st);
+                        act(r, [act_store], st^.prev, st);
                   q := nextrealstmt(s);
                   if test_stmt(r, 2 * s + 1) then
                     if not st^.hdr.ends_basic_block then
@@ -694,7 +696,7 @@ var
                         x := opt_4009c[q];
                         if x^.block = st^.block then
                           if not x^.hdr.ends_basic_block then
-                            act(r, 32, x^.next, x^.next);
+                            act(r, [act_invalidate], x^.next, x^.next);
                       end;
                 end;
 
@@ -710,13 +712,13 @@ var
                    (il_180^.kind <> program_blk) then
                   if not test_stmt(r, 2 * s + 1) then begin
                     if st^.prev^.kind = reg_list_ob then
-                      act(r, 8, st^.prev, st^.prev)
+                      act(r, [act_store], st^.prev, st^.prev)
                     else
-                      act(r, 8, st, st);
+                      act(r, [act_store], st, st);
                   end
                   else if find_var(r^.node) = st^.hdr.vnum then
-                    act(r, 8, st^.next, st^.next);
-                how := how & ~8;
+                    act(r, [act_store], st^.next, st^.next);
+                how := how - [act_store];
                 if not test_stmt(r, 2 * s + 1) then
                   if not st^.hdr.ends_basic_block then
                     act(r, how, st^.next, st^.next);
@@ -729,7 +731,7 @@ var
               if not test_stmt(r, 2 * (s + 1)) then
                 if not st^.hdr.ends_basic_block then begin
                   if assert_fortran_lvalue_not_in_areg(r) then
-                    how := how ! 8;
+                    how := how + [act_store];
                   act(r, how, st^.next, st^.next);
                 end;
 
@@ -737,7 +739,7 @@ var
             if st^.hdr.ends_basic_block then begin
               nb := st^.block;
               if assert_fortran_lvalue_not_in_areg(r) then
-                how := how ! 8;
+                how := how + [act_store];
               for j := 1 to nb^.nsucc do
                 killonpath(st, nb^.succ^[j]);
             end;

@@ -509,11 +509,11 @@ var
 begin
   n := 0;
   case c^.kind of
-    0:
+    def_lbl_instyp:
       ;
-    24, 32, 33:
+    line_no_instyp, block_start_instyp, block_end_instyp:
       cgerr(3, emit_line, nil);
-    28: begin
+    inline_instyp: begin
       k := il_$node_ptr_t(c^.ads2.x);
       case k^.kind of
         real_ob:
@@ -543,31 +543,32 @@ begin
           cgerr(3, emit_line, nil);
       end;
     end;
-    53:
+    m881_nop_instyp:
       n := 4;
-    21, 22, 27, 30, 34, 35, 36:
+    unlk_instyp, rts_instyp, fop_instyp, casejmp_instyp, align_instyp,
+        nop_instyp, tern_32u_instyp:
       n := 2;
-    1:
+    move_instyp:
       n := adrlen(c^.ads1) + adrlen(c^.ads2) + 2;
-    2, 3, 5, 7, 29:
+    moveq_instyp, dest1_sz_instyp, q_instyp, dest2_sz_instyp, case_instyp:
       n := adrlen(c^.ads2) + 2;
-    15, 16:
+    dest2_instyp, dest1_instyp:
       n := adrlen(c^.ads2) + 2;
-    46, 47, 50:
+    m020_dest2_instyp, m020_dest1_instyp, m68881_dest1_instyp:
       n := adrlen(c^.ads2) + 4;
-    4, 6, 9:
+    a_instyp, src2_sz_instyp, src2_instyp:
       n := adrlen(c^.ads1) + 2;
-    45, 49:
+    m020_src2_instyp, m020_cmp2_instyp:
       n := adrlen(c^.ads1) + 4;
-    8:
+    i_instyp:
       n := adrlen(c^.ads1) + adrlen(c^.ads2) + 2;
-    10, 11, 13:
+    shft_d_instyp, shft_cnt_instyp, cmpm_instyp:
       n := 2;
-    12:
+    shft_mem_instyp:
       n := adrlen(c^.ads2) + 2;
-    14:
+    i_w_instyp:
       n := adrlen(c^.ads2) + 4;
-    17, 18, 31:
+    br_instyp, cbr_instyp, bsr_instyp:
       if (c^.op = 120) or (c^.op = 116) or else
          ((c^.op >= 140) and then (c^.op <= 153)) then
         n := 2
@@ -576,37 +577,37 @@ begin
         n := 4
       else
         n := 6;
-    19:
+    logicize_instyp:
       n := adrlen(c^.ads2) + 2;
-    20:
+    link_instyp:
       if c^.op = 203 then
         n := 4
       else
         n := 6;
-    23:
+    dbcc_instyp:
       n := 4;
-    25, 26:
+    movemr_instyp, moverm_instyp:
       n := adrlen(c^.ads1) + adrlen(c^.ads2) + 2;
-    37, 40:
+    tern_src_ext_instyp, m68881_src_ext_instyp:
       n := adrlen(c^.ads1) + 4;
-    38, 41, 44:
+    tern_reg_reg_instyp, m68881_reg_reg_instyp, m68881_tst_reg_instyp:
       n := 4;
-    42:
+    m68881_dst_ext_instyp:
       n := adrlen(c^.ads2) + 4;
-    43, 48:
+    m68881_set_byte_instyp, m68881_i_instyp:
       n := 4;
-    39:
+    fbr_instyp:
       if (c^.op >= 436) and then (c^.op <= 441) then
         n := 4
       else
         n := 6;
-    52:
+    m881_movemr_instyp:
       n := adrlen(c^.ads1) + 4;
-    51:
+    m881_moverm_instyp:
       n := adrlen(c^.ads2) + 4;
-    54:
+    fpa_reg_reg_instyp:
       n := adrlen(c^.ads2) + 2;
-    55, 56, 57, 58:
+    fpa_load_instyp, fpa_store_instyp, fpa_mem_2reg_instyp, fpa_cmp_instyp:
       n := adrlen(c^.ads1) + adrlen(c^.ads2) + 2;
     otherwise
       ;
@@ -672,7 +673,7 @@ begin
     pack_ads(dst, c^.ads2);
   end;
   if op = 32 then begin
-    c^.kind := 0;
+    c^.kind := def_lbl_instyp;
     c^.size := 0;
     if lab <> nil then
       lab^.lab_atts.def := true;
@@ -716,7 +717,8 @@ begin
           r := c;
           pack_ads(src, c^.ads1);
           pack_ads(dst, c^.ads2);
-          if (e^[i].kind = 37) or else (e^[i].kind = 40) then
+          if (e^[i].kind = tern_src_ext_instyp) or else
+              (e^[i].kind = m68881_src_ext_instyp) then
             if x <> 0 then
               t := xlow
             else
@@ -728,60 +730,62 @@ begin
             chk_imd(c^.ads1, e^[i].src, 4)
           else
             chk_imd(c^.ads1, e^[i].src, t);
-          if (e^[i].kind = 42) and then (x <> 0) then
+          if (e^[i].kind = m68881_dst_ext_instyp) and then (x <> 0) then
             t := xlow
           else
             t := size;
           chk_imd(c^.ads2, e^[i].dst, t);
           case e^[i].kind of
-            25:
+            movemr_instyp:
               c^.ads2.f6 := 1;
-            26:
+            moverm_instyp:
               c^.ads1.f6 := 1;
-            10, 11:
+            shft_d_instyp, shft_cnt_instyp:
               c^.op := c^.op + sz_case(size) + xlow * 3;
-            12:
+            shft_mem_instyp:
               c^.op := c^.op + sz_case(2) + xlow * 3;
-            1, 3, 5, 6, 7, 8, 13:
+            move_instyp, dest1_sz_instyp, q_instyp, src2_sz_instyp,
+                dest2_sz_instyp, i_instyp, cmpm_instyp:
               c^.op := c^.op + sz_case(size);
-            18:
+            cbr_instyp:
               if em_cond_t(xlow) in [cond_hi..cond_le] then
                 c^.op := e^[i].op + xlow - 2
               else
                 goto 1;
-            19:
+            logicize_instyp:
               if em_cond_t(xlow) in [cond_t..cond_le] then
                 c^.op := e^[i].op + xlow
               else
                 goto 1;
-            23:
+            dbcc_instyp:
               if em_cond_t(xlow) in [cond_t..cond_le] then
                 c^.op := e^[i].op + xlow
               else
                 goto 1;
-            27: begin
+            fop_instyp: begin
               xlow := x;
               c^.op := xlow;
             end;
-            37, 40, 50: begin
+            tern_src_ext_instyp, m68881_src_ext_instyp,
+                m68881_dest1_instyp: begin
               if x = 0 then
                 t := size
               else
                 t := xlow;
               c^.op := sz_case(t) + e^[i].op;
             end;
-            51:
+            m881_moverm_instyp:
               c^.ads1.f6 := 0;
-            52:
+            m881_movemr_instyp:
               c^.ads2.f6 := 0;
-            42: begin
+            m68881_dst_ext_instyp: begin
               if x = 0 then
                 t := size
               else
                 t := xlow;
               c^.op := sz_case(t) + e^[i].op;
             end;
-            39, 43: begin
+            fbr_instyp, m68881_set_byte_instyp: begin
               k := xlow;
               if (k = cond_eq) or else (k = cond_ne) then
                 c^.op := k + e^[i].op - 6

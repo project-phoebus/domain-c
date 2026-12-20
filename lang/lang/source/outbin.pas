@@ -1384,7 +1384,7 @@ procedure dump_bit_field(
     in p: il_$node_ptr_t;
     in size: integer);
 var
-  off: integer;
+  off: 0..65535;
 begin
   if p^.kind = assign_node then begin
     if (p^.asg_w54 >= 8) and then (p^.asg_w54 + p^.asg_w56 <= 16) and then
@@ -1846,17 +1846,17 @@ begin
       end
       else if c^.kind = block_start_instyp then begin
         writeln;
-        write('Block-Begin Line ', c^.line:1);
+        write('Block-Begin Line ', c^.line);
         writeln;
       end
       else if c^.kind = block_end_instyp then begin
         writeln;
-        write('Block-End Line ', c^.line:1);
+        write('Block-End Line ', c^.line);
         writeln;
       end
       else if c^.kind = line_no_instyp then begin
         writeln;
-        write('Line ', c^.line:1);
+        write('Line ', c^.line);
         writeln;
       end
       else begin
@@ -3012,7 +3012,8 @@ var
       executable_insts_follow_prev_lineno := false;
       p := c^.prev;
       while p^.kind <> line_no_instyp do begin
-        if not (p^.kind in [0, 24, 32, 33]) then
+        if not (p^.kind in [def_lbl_instyp, line_no_instyp,
+            block_start_instyp, block_end_instyp]) then
           executable_insts_follow_prev_lineno := true;
         p := p^.prev;
       end;
@@ -3033,7 +3034,7 @@ var
       end;
     if 3 in cargs_$options.cpu then
       il_c4 := il_c4 + [3];
-    if c^.kind in [54..58] then
+    if c^.kind in [fpa_reg_reg_instyp..fpa_cmp_instyp] then
       il_c4 := il_c4 + [8];
     if (c^.kind = line_no_instyp) or (c^.kind = block_end_instyp) or else
         (c^.kind = block_start_instyp) then begin

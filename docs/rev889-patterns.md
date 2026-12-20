@@ -1766,3 +1766,24 @@ cc.m68k unless marked.
     next: no local variable, and element types that are small ranges.
     opt_inline compares the same words, and a routine type's at +80,
     unsigned with 6 (il_$parm_class_t).
+
+232. **A `write's format word names the item's type.**  After pas_$write's
+    kind in bits 3..0, bit 3 is an unsigned item: 16#0A20 an integer,
+    16#0A28 a 0..65535 (dump_bit_field, cc.m68k 0x0BD2EA), 16#0A71 and
+    16#0A79 the longwords; 0A60 and 0A68 the words with a width.
+    16#0F25 and 16#0F65 write an enumeration by name, with the table of
+    its names beside the routine: dbcod (0x0BE1F6) writes a code cell's
+    kind so, hence codegen_$instyp_t and its 59 names.
+
+233. **A set constant that reaches the type's last value is tested without
+    a range check**, a shorter one with it (dpc gap 70), so the sets give
+    the type's end: the 237 node kinds bare at 239 and checked at 223 and
+    below, the 90 operators bare at 95, the instruction types (0..58)
+    bare at 63, the C front end's tokens bare at 111 and checked at 47
+    (c_token_t).
+
+234. **A one-byte `packed record' or small range among a record's fields
+    takes a word** in dpc unless it is declared `[byte]', and the fields
+    after it move: found by compiling the address of every field with a
+    `{ +N }' comment (4109 fields; nine records were off: mem's pool,
+    at_backend's statement, ra's symbol, rewrite's node and others).

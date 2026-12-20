@@ -107,7 +107,7 @@ type
     mem_lr: lr_ptr_t;                   { +140 }
     all_lr: lr_ptr_t;                   { +144 }
     space148: array [148..226] of char;
-    f227: packed record                 { +227 }
+    f227: [byte] packed record          { +227 }
       b7: boolean;
       has_async: boolean;               { .6 }
       b5, b4, b3, b2, b1: boolean;

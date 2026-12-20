@@ -172,17 +172,6 @@ type
   lt_used_t = set of 0..255;
   lt_used_ptr_t = ^lt_used_t;
 
-  { An entry of a register list (191; 12 bytes from +52). }
-  lt_reg_t = record
-    entity: lt_ptr_t;                   { +0 }
-    reg1: 0..65535;                     { +4 }
-    reg2: 0..65535;                     { +6 }
-    w8: integer;                        { +8 }
-    flags: set of 0..15;                { +10: 0 BIND .. 8 DESTROY }
-  end;
-  lt_regs_t = array [1..1000] of lt_reg_t;
-  lt_regs_ptr_t = ^lt_regs_t;
-
   { A register's assignment (a 178 node's entries). }
   lt_ra_t = record
     node: lt_ptr_t;                     { +0 }
@@ -259,6 +248,10 @@ type
     b1: char;                           { +1 }
     kind: il_$kind_t;                   { +2 }
     case integer of
+      { A register list statement (reg_list_ob). }
+      28: (rl_x4: array [1..23] of integer; { +4 }
+           rl_count: 0..65535;          { +50 }
+           rl_acts: array [1..64] of il_$reg_action_t);  { +52 }
       { A tree node (137, 138, 143; 164, 171, 175, 189, 190, 219, 220,
         232 as listed). }
       1: (phase: add_node_$phase_t;     { +4 }
@@ -281,8 +274,8 @@ type
           rf_uses: integer;             { +16 }
           rf_w18: integer;              { +18 }
           rf_w20: integer;              { +20 }
-          align: -128..127;             { +22 }
-          addr_bits: 0..255;            { +23 }
+          align: [byte] -128..127;      { +22 }
+          addr_bits: [byte] 0..255;     { +23 }
           base: lt_ptr_t;               { +24 }
           ind: lt_ptr_t;                { +28 }
           disp: integer32;              { +32: a symbol for 205 }
@@ -2162,7 +2155,7 @@ end;
   and 10 (shared tails, docs/rev889-patterns.md 23).  'SET OR TO' is
   printed with length 10 and 'SET DIFF' with 9 (the next literal's
   first character).  A register list's entries are 12 bytes from +52
-  (lt_reg_t): its flags' STORE and STORET (mask 24) print the
+  (il_$reg_action_t): its actions' STORE and STORET (mask 24) print the
   registers before the entity, BIND, LOAD, LOADT, INVALIDATE and COPY
   (mask 167) after it; flag 6 (REGPAIR) the second register.  The
   entity's node number: +16 of a CSE parent (190), else +10 of a tree
@@ -2189,7 +2182,7 @@ var
   j: 0..8;
   k: integer32;
   e: lt_ptr_t;
-  r: lt_regs_ptr_t;
+  act: il_$reg_act_t;
   m: integer;
 begin
   fresh_ln(n);
@@ -2472,31 +2465,30 @@ begin
     end;
     reg_list_ob: begin
       m := n + 2;
-      r := addr(t^.xp[13]);
-      for k := 1 to t^.xw[25] do begin
+      for k := 1 to t^.rl_count do begin
         fresh_ln(m);
-        for j := 0 to 8 do
-          if j in r^[k].flags then
-            case j of
-              0: print_string('BIND ', 5);
-              1: print_string('LOAD ', 5);
-              2: print_string('LOADT ', 6);
-              3: print_string('STORE ', 6);
-              4: print_string('STORET ', 7);
-              5: print_string('INVALIDATE ', 11);
-              6: print_string('REGPAIR ', 8);
-              7: print_string('COPY ', 5);
-              8: print_string('DESTROY ', 8);
+        for act := act_bind to act_destroy do
+          if act in t^.rl_acts[k].action then
+            case act of
+              act_bind: print_string('BIND ', 5);
+              act_load: print_string('LOAD ', 5);
+              act_loadt: print_string('LOADT ', 6);
+              act_store: print_string('STORE ', 6);
+              act_storet: print_string('STORET ', 7);
+              act_invalidate: print_string('INVALIDATE ', 11);
+              act_regpair: print_string('REGPAIR ', 8);
+              act_copy: print_string('COPY ', 5);
+              act_destroy: print_string('DESTROY ', 8);
             end;
-        if (r^[k].flags * [3, 4]) <> [] then begin
-          write_68k_register_name(r^[k].reg1);
-          if 6 in r^[k].flags then begin
+        if (t^.rl_acts[k].action * [act_store, act_storet]) <> [] then begin
+          write_68k_register_name(t^.rl_acts[k].reg);
+          if act_regpair in t^.rl_acts[k].action then begin
             print_char(' ');
-            write_68k_register_name(r^[k].reg2);
+            write_68k_register_name(t^.rl_acts[k].reg2);
           end;
           print_char(',');
         end;
-        e := r^[k].entity;
+        e := lt_ptr_t(t^.rl_acts[k].node);
         if e <> nil then
           if (e^.kind = fortran_symbol) or else (e^.kind = var_name) then begin
             if e^.kind = var_name then
@@ -2526,12 +2518,12 @@ begin
                                               reloc_absolute_addr_con,
                                               addr_con]) then
             print_object_ptr(e, true);
-        if (r^[k].flags * [0..2, 5, 7]) <> [] then begin
+        if (t^.rl_acts[k].action * [act_bind..act_loadt, act_invalidate, act_copy]) <> [] then begin
           print_char(',');
-          write_68k_register_name(r^[k].reg1);
-          if 6 in r^[k].flags then begin
+          write_68k_register_name(t^.rl_acts[k].reg);
+          if act_regpair in t^.rl_acts[k].action then begin
             print_char(' ');
-            write_68k_register_name(r^[k].reg2);
+            write_68k_register_name(t^.rl_acts[k].reg2);
           end;
         end;
       end;

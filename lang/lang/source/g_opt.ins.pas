@@ -69,17 +69,6 @@ type
   g_opt_varset_ptr_t = ^g_opt_varset_t;
   g_opt_regs_t = set of 0..31;
 
-  { An action of a 191 statement (12 bytes): load (action bits 0, 1)
-    or store (bits 3, 5) the value of node in register reg (reg_action;
-    reg2 and rlen the range's +24 and +32). }
-  g_opt_act_t = record
-    node: il_$node_ptr_t;               { +0 }
-    reg: integer;                       { +4 }
-    reg2: integer;                      { +6 }
-    rlen: integer;                      { +8 }
-    action: integer;                    { +10 }
-  end;
-
   g_opt_stmt_t = record
     unused_0: integer;                  { +0 }
     kind: il_$kind_t;                   { +2 }
@@ -174,7 +163,7 @@ type
         alloc_stmt and add_actions). }
       6: (act_unused_48: integer;       { +48 }
           act_count: integer;           { +50 }
-          acts: array [1..8] of g_opt_act_t);  { +52 }
+          acts: array [1..8] of il_$reg_action_t);  { +52 }
       { 188: x48 a variable passed to argument arg_num (from 1) of the
         call tree arg_call (opt_reachdef: paramclass(arg_call, arg_num -
         1); a nil arg_call is tested too). }

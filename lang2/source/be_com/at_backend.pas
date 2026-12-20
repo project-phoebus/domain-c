@@ -102,7 +102,7 @@ type
     space12: array [12..19] of char;
     line: integer;                      { +20 }
     space22: array [22..40] of char;
-    f41: packed record                  { +41 }
+    f41: [byte] packed record           { +41 }
       b7, b6: boolean;
       b5: boolean;
       b4_0: 0..31;

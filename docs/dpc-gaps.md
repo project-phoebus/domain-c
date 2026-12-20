@@ -1689,3 +1689,28 @@ an_kind_t(...), '>')', PAS_$WRITE with the run time's name table).
     (0x0734C4) has `clr.l D5; move.w D4,D5; move.b
     (0,A1,D5.l),(1,A1,D4.w)', so its index is 0..n (domain-pascal's
     reading; 0..255 here).  domain-pascal-1kyph, in work.  Test: scratch for-t21/ixo.pas.
+
+70. **A set test that covers the operand's type needs no range check.**
+    `kind in [...]' with a set constant of more than a longword: where
+    the constant's size, rounded up to words, reaches the type's last
+    value, the image tests the bit directly, `move.w #239,D0; move.w
+    (2,A0),D1; lea set(PC),A1; sub.w D1,D0; lsr.w #3,D0; btst
+    D1,(0,A1,D0.w)' (assert_is_top_level_statement, cc.m68k 0x0DAEA0 on);
+    a shorter constant has the check, and its `lea' after it: `sub.w;
+    bcs; lsr.w; lea; btst' (moveinvariants 0x0D9A30 on).  dpc checks in
+    both.  No site is against it: of the 237 node kinds, bound 239 is
+    bare in all 31 tests of the two images, 159 to 223 checked in all
+    the rest; of the 90 operators, 95 is bare in all 9, 47 to 79
+    checked.  dpc has the rule for a set of one longword and for a set
+    variable.  Test: scratch for-t21/setg.pas.
+
+71. **A shared tail ends at the last label in it.**  Two arms that end in
+    the same statements get one copy of them, but where the alike part
+    has a branch inside it (a division's rounding, an `if'), dpc shares
+    only what follows the last label and keeps the rest twice.  The
+    images share all of it: gen_unwind's write_unwind_info_rec, kind 2
+    into kind 0 (cc.m68k 0x07AFE0 `bra.s 0x07AFF6', 350 bytes with seven
+    labels in them); cg_addr's address, the nodes 138 and 143 running
+    into 137's arm (0x0F1E70, with a call).  For a tail without a
+    branch, kind 3 into kind 1 of the same routine (0x07B1B4), dpc does
+    the same as the image.  Test: scratch for-t21/tail.pas.

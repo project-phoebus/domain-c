@@ -88,7 +88,7 @@ function getlabcell;
 var
   cell: codegen_$cell_ptr_t;
 begin
-  cell := getcodecell(0);
+  cell := getcodecell(def_lbl_instyp);
   cell^.ads1 := null_ads;
   cell^.ads2 := label_ads;
   cell^.ads2.x := integer32(lab);
@@ -156,12 +156,13 @@ var
   cell: codegen_$cell_ptr_t;
   i: integer;
 begin
-  if kind = 24 then begin
+  if kind = line_no_instyp then begin
     size := 18;
     small := true;
     pool := 3;
   end
-  else if (kind = 32) or else (kind = 33) then begin
+  else if (kind = block_start_instyp) or else
+      (kind = block_end_instyp) then begin
     size := 16;
     small := true;
     pool := 3;
@@ -169,9 +170,10 @@ begin
   else begin
     size := 50;
     small := false;
-    if kind in [0, 17, 18, 23, 31, 34, 39] then
+    if kind in [def_lbl_instyp, br_instyp, cbr_instyp, dbcc_instyp,
+        bsr_instyp, align_instyp, fbr_instyp] then
       pool := 1
-    else if kind = 28 then
+    else if kind = inline_instyp then
       pool := 2
     else
       pool := 3;

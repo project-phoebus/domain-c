@@ -167,6 +167,7 @@ type
             b3_0: 0..15;
             b45: 0..255;
             end;
+          fs_w46: integer;              { +46 }
           fs_p48: rw_ptr_t;             { +48 }
           vr_x52: array [13..17] of integer32;      { +52 }
           vr_vat: integer;              { +72 }
@@ -225,8 +226,8 @@ type
              end;
            bk_x296: array [296..375] of char;       { +296 }
            bk_w376: 0..65535;           { +376 }
-           bk_b378: 0..255;             { +378 }
-           bk_f379: packed record       { +379 }
+           bk_b378: [byte] 0..255;      { +378 }
+           bk_f379: [byte] packed record { +379 }
              b7, b6, b5: boolean;
              b4: boolean;               { .4 }
              b3_0: 0..15;

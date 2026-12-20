@@ -88,7 +88,7 @@ procedure dobansheefpx;
 var
   op: integer;
   saved: array [1..2] of codegen_$ads_t;
-  last_kind: integer;
+  last_kind: codegen_$instyp_t;
   prev_c: codegen_$cell_ptr_t;
   u: codegen_$uads_t;
   q: codegen_$cell_ptr_t;
@@ -103,11 +103,12 @@ begin
   if 5 in cargs_$options.cpu then begin
     bans_operand_cir.x := integer32(strtk('OperandCIR', 10));
     bans_command_cir.x := integer32(strtk('CommandCIR', 10));
-    last_kind := 24;
+    last_kind := line_no_instyp;
     c := first;
     while c <> last do begin
       p := c;
-      if c^.kind in [40..42, 44, 50] then begin
+      if c^.kind in [m68881_src_ext_instyp..m68881_dst_ext_instyp,
+          m68881_tst_reg_instyp, m68881_dest1_instyp] then begin
         last_kind := c^.kind;
         op := c^.op;
         saved[1] := c^.ads1;
@@ -116,7 +117,7 @@ begin
         form := 0;
         access := '-';
         case p^.kind of
-          40: begin
+          m68881_src_ext_instyp: begin
             access := opcontext[p^.op][1];
             if (access = 'D') and then (c^.ads2.f1 = 9) then
               form := 2
@@ -124,7 +125,7 @@ begin
               form := 1;
             bans_opnd := p^.ads1;
           end;
-          42: begin
+          m68881_dst_ext_instyp: begin
             access := opcontext[p^.op][2];
             if (access = 'D') and then (c^.ads2.f1 = 9) then
               form := 4
@@ -132,7 +133,7 @@ begin
               form := 3;
             bans_opnd := p^.ads2;
           end;
-          50: begin
+          m68881_dest1_instyp: begin
             access := opcontext[p^.op][2];
             if (access = 'D') and then (c^.ads2.f1 = 9) then
               form := 4
@@ -145,7 +146,7 @@ begin
         end;
         if access <> 'X' then begin
           bans_cmd.x := integer32(smcontk(integer_ob, genfpinst(p)));
-          p^.kind := 1;
+          p^.kind := move_instyp;
           p^.op := 1;
           p^.ads1 := bans_cmd;
           p^.ads2 := bans_command_cir;
@@ -258,12 +259,16 @@ begin
           il_c4 := il_c4 + [5];
         end;
       end;
-      if ((c^.kind = 39) or else (c^.kind = 43)) and then
-         ((last_kind = 41) or else (last_kind = 44)) then begin
+      if ((c^.kind = fbr_instyp) or else
+          (c^.kind = m68881_set_byte_instyp)) and then
+         ((last_kind = m68881_reg_reg_instyp) or else
+             (last_kind = m68881_tst_reg_instyp)) then begin
         ok := true;
         p := c^.prev;
         while p <> prev_c do begin
-          if (p^.kind in [0, 2, 24, 32, 33]) or else (p^.op = 201) then
+          if (p^.kind in [def_lbl_instyp, moveq_instyp, line_no_instyp,
+              block_start_instyp, block_end_instyp]) or else
+              (p^.op = 201) then
             p := p^.prev
           else if p^.ads2.f1 <> 1 then begin
             ok := false;

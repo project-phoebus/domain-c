@@ -135,7 +135,7 @@ type
     dst: integer;                       { +0 }
     src: integer;                       { +2 }
     sz: integer;                        { +4 }
-    kind: integer;                      { +6 }
+    kind: codegen_$instyp_t;            { +6 }
     op: integer;                        { +8: the instruction }
     flags: set of 0..15;                { +10 }
   end;

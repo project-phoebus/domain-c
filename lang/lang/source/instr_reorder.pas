@@ -80,13 +80,14 @@ var
   function is_fpa_instr(
       c: codegen_$cell_ptr_t): boolean; options(val_param);
   begin
-    is_fpa_instr := c^.kind in [54..58];
+    is_fpa_instr := c^.kind in [fpa_reg_reg_instyp..fpa_cmp_instyp];
   end;
 
   function is_fp_instr(
       c: codegen_$cell_ptr_t): boolean; options(val_param);
   begin
-    is_fp_instr := c^.kind in [39..44, 48, 50..52];
+    is_fp_instr := c^.kind in [fbr_instyp..m68881_tst_reg_instyp,
+        m68881_i_instyp, m68881_dest1_instyp..m881_movemr_instyp];
   end;
 
   { not_ok_to_move - c must stay: a label, branch, call, link, line,
@@ -104,7 +105,9 @@ var
     p: codegen_$cell_ptr_t;
   begin
     r := false;
-    if (c^.kind in [0, 17, 18, 20..27, 30..34, 39, 51, 52]) or else
+    if (c^.kind in [def_lbl_instyp, br_instyp, cbr_instyp,
+        link_instyp..fop_instyp, casejmp_instyp..align_instyp, fbr_instyp,
+        m881_moverm_instyp, m881_movemr_instyp]) or else
        (c^.op = 123) or else (c^.op = 119) or else (c^.op = 13) or else (c^.op = 116) or else
        (c^.op = 117) or else (c^.ads1.f5 * [0, 2] <> []) or else
        (c^.ads2.f5 * [0, 2] <> []) or else
@@ -113,7 +116,8 @@ var
       r := true
     else begin
       p := c^.prev;
-      while p^.kind in [0, 24, 32, 33] do
+      while p^.kind in [def_lbl_instyp, line_no_instyp, block_start_instyp,
+          block_end_instyp] do
         p := p^.prev;
       if (p^.op = 119) or else (p^.op = 116) or else (p^.op = 117) then
         case c^.op of
@@ -179,9 +183,11 @@ var
     0x0B9EBE, 0x18 bytes, no frame. }
 
   function no_src_ads(
-      k: integer): boolean; options(val_param);
+      k: codegen_$instyp_t): boolean; options(val_param);
   begin
-    no_src_ads := k in [3, 16, 19, 28, 29, 43, 44, 47, 50];
+    no_src_ads := k in [dest1_sz_instyp, dest1_instyp, logicize_instyp,
+        inline_instyp, case_instyp, m68881_set_byte_instyp,
+        m68881_tst_reg_instyp, m020_dest1_instyp, m68881_dest1_instyp];
   end;
 
   { test_operands - a and b depend on each other: either cannot move,
@@ -570,7 +576,8 @@ begin
       end
       else if is_fpa_instr(c) then
         c := c^.next
-      else if not (c^.kind in [22, 24, 27, 32, 33, 34]) and then
+      else if not (c^.kind in [rts_instyp, line_no_instyp, fop_instyp,
+          block_start_instyp, block_end_instyp, align_instyp]) and then
               (c^.ads2.f1 = 1) then begin
         cc := c;
         c := reorder_dest_reg(cc);

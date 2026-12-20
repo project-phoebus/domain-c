@@ -402,7 +402,7 @@ type
     space0: array [0..1] of char;
     kind: il_$kind_t;                   { +2 }
     space4: array [4..10] of char;
-    f11: packed record                  { +11 }
+    f11: [byte] packed record           { +11 }
       class: 0..15;
       b11_3_0: 0..15;
       end;

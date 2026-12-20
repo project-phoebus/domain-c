@@ -90,9 +90,11 @@ begin
   number_of_inputs := n;
 end;
 
-{ number_of_outputs - as number_of_inputs, for the outputs' chain.
+{ number_of_outputs - as number_of_inputs, for the outputs' chain: these
+  are assignments, whose value (+68) is the output's location.
 
-  0x0B9FAE, 0x58 bytes: number_of_inputs' code. }
+  0x0B9FAE, 0x58 bytes: number_of_inputs' code with +68 for +64
+  (`movea.l 68(A0),A1' 0x0B9FC4). }
 
 function number_of_outputs(
     arg: isc_node_ptr_t): integer32; options(val_param);
@@ -102,7 +104,7 @@ var
 begin
   n := 0;
   while arg <> nil do begin
-    loc := arg^.ar_loc;
+    loc := arg^.as_rhs;
     if loc^.kind = argument_block_location_ob then
       n := n + 1
     else if loc^.kind = physical_register_ob then begin

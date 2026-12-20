@@ -59,24 +59,6 @@ module cg_assign;
 %include 'lang/lang/source/fop.ins.pas';
 
 type
-  { A register list statement (kind 191) as assign_proc reads it
-    (cg_top.pas's top_reg_list_t): count entries from +52, each an
-    object, its register and +10 (32 for the entries assign_proc
-    considers). }
-  asn_reg_ent_t = record
-    obj: il_$node_ptr_t;                { +0 }
-    reg: cg_regnum_t;                   { +4 }
-    size: 0..65535;                     { +6 }
-    flags: integer;                     { +8 }
-    w10: integer;                       { +10 }
-  end;
-  asn_reg_list_ptr_t = ^asn_reg_list_t;
-  asn_reg_list_t = record
-    unused_0: array [0..24] of integer; { +0 }
-    count: 0..65535;                    { +50 }
-    ents: array [1..64] of asn_reg_ent_t;  { +52 }
-  end;
-
   { agg_assign_proc's copy of a constant source's bytes (16 at most),
     read as longwords, words or bytes from 1. }
   asn_bytes_t = record
@@ -984,7 +966,6 @@ var
   bits: integer;
   h: 0..31;
   rlen: 0..15;
-  l: asn_reg_list_ptr_t;
   p: il_$node_ptr_t;
   via_long: boolean;
   in_reg: boolean;
@@ -1026,22 +1007,21 @@ begin
         if (cg_addr_cache[r].obj <> s.left) or else
             (cg_addr_cache[r].size <> s.desc.rlen) then
           r := 31;
-      l := asn_reg_list_ptr_t(s.next);
-      for i := 1 to l^.count do
-        if l^.ents[i].w10 = 32 then
-          if not (l^.ents[i].reg in [0..7]) or else (s.desc.rlen = rlen_addr) or
+      for i := 1 to s.next^.rl_count do
+        if s.next^.rl_acts[i].action = [act_invalidate] then
+          if not (s.next^.rl_acts[i].reg in [0..7]) or else (s.desc.rlen = rlen_addr) or
               (s.desc.rlen = rlen_long) or (s.desc.rlen = rlen_word) or
               (s.desc.rlen = rlen_byte) then
-            if not (l^.ents[i].reg in [8..15]) or else (s.desc.rlen = rlen_addr) then
-              if not (l^.ents[i].reg in [16..23]) or else (s.desc.rlen = rlen_r8) or
+            if not (s.next^.rl_acts[i].reg in [8..15]) or else (s.desc.rlen = rlen_addr) then
+              if not (s.next^.rl_acts[i].reg in [16..23]) or else (s.desc.rlen = rlen_r8) or
                   (s.desc.rlen = rlen_r4) then
-                if (r = 31) or else (r = l^.ents[i].reg) then begin
-                  asn_target := cspe(l^.ents[i].obj);
+                if (r = 31) or else (r = s.next^.rl_acts[i].reg) then begin
+                  asn_target := cspe(s.next^.rl_acts[i].node);
                   if target(s.left) then
                     tleftright(s.left, false)
                   else if target(s.right) then begin
                     tleftright(s.right, true);
-                    r := l^.ents[i].reg;
+                    r := s.next^.rl_acts[i].reg;
                     exit;
                   end
                   else

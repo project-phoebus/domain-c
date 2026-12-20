@@ -82,7 +82,7 @@ type
           cl_output_solutions: solution_list_ptr_t;     { +68 }
           cl_temp_solution: isc_solution_ptr_t;         { +72 }
           cl_call: univ_ptr);           { +76 }
-      { An argument of a call (the inputs' and outputs' chains): next
+      { An argument of a call (the inputs' chain): next
         (+8) the next one, loc (+64) where it is passed: a 203
         PHYSICAL_REGISTER_OB or 204 ARGUMENT_BLOCK_LOCATION_OB node,
         whose +4 (lo_class) counts its registers (2 a pair, 3 a quad). }
@@ -192,7 +192,7 @@ type
       { A type node (translator PD2): +35 bit 7 of a kind 132 (a
         structure that local_initialize_symbol keeps in memory). }
       12: (ty_x4: array [4..34] of char;            { +4 }
-           ty_f35: packed record        { +35 }
+           ty_f35: [byte] packed record { +35 }
              b7: boolean;
              b6_0: 0..127;
              end);

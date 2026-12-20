@@ -179,7 +179,7 @@ type
     check: integer32;                   { +4 }
     unused_8: integer32;                { +8 }
     eof: linteger;                      { +12: the file's length }
-    flags: packed record                { +16 }
+    flags: [byte] packed record         { +16 }
       bits_7_6: 0..3;
       rec_type: 0..3;                   { 2 }
       bit_3: boolean;

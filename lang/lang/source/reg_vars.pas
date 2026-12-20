@@ -428,16 +428,16 @@ begin
         for j := 1 to s^.act_count do begin
           v := index_of(s^.acts[j].node);
           if v > 0 then begin
-            if ((s^.acts[j].action & 8) <> 0) or else
-               ((s^.acts[j].action & 3) = 3) then begin
+            if (act_store in s^.acts[j].action) or else
+               (s^.acts[j].action * [act_bind, act_load] = [act_bind, act_load]) then begin
               bit_clear(vb.v[0], v);
               bit_set(vb.v[3], v);
               if vars^[v].stmt = nil then
                 vars^[v].stmt := s;
             end;
-            if (s^.acts[j].action & 32) <> 0 then
+            if act_invalidate in s^.acts[j].action then
               vars^[v].reg := 31;
-            if (s^.acts[j].action & 1) <> 0 then
+            if act_bind in s^.acts[j].action then
               vars^[v].reg := s^.acts[j].reg;
           end;
         end;
@@ -823,7 +823,7 @@ var
               s := s^.prev;
           end;
           if found <> 0 then begin
-            if (s^.acts[found].action & 2) = 0 then
+            if not (act_load in s^.acts[found].action) then
               goto 10;
             if cls <> 5 then
               also := true

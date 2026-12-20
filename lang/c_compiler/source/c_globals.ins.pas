@@ -80,6 +80,14 @@ const
   lex_xor_assign = -1;
 
 type
+  { A token's class.  The original tests the current one in a set
+    constant of 112 or 208 bits without a range check (`moveq #111;
+    move.w; lea; sub.w; lsr.w; btst', cc.m68k 0x061644, 0x050CF0) and
+    checks it for one of 48 (0x061FA0): a subrange that ends in 48..111.
+    103 is the highest class the parser tests; a set of 0..103 takes the
+    follow sets' 14 bytes.  The name and the exact end are ours. }
+  c_token_t = 0..103;
+
   { An entry of the expression stack. }
   cexs_index_t = 1..128;
 
@@ -398,7 +406,7 @@ var
                                           (c_main); c_expr_syn }
   con_zero: extern il_$node_ptr_t;      { +0x1FC: smcontk(81, 0)
                                           (c_main); c_expr_syn }
-  token_kind: extern integer;           { +0x200: the current token's
+  token_kind: extern c_token_t;         { +0x200: the current token's
                                           class, lex_token^.kind (set by
                                           c_lex_pp's get and
                                           clex_$unget; ctk_ constants,

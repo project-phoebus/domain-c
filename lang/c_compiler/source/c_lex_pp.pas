@@ -203,7 +203,7 @@ var
   std_include_tok: il_$node_ptr_t;      { +0x2ADC:
                                           `/usr/include/apollo_$std.h',
                                           the implicit #include }
-  unget_kind: integer;                  { +0x2AE8 }
+  unget_kind: c_token_t;                { +0x2AE8 }
   cur_stream: integer;                  { +0x2AEA: the stream lines are
                                           read from }
   max_depth: 0..16;                     { +0x2AEC: the deepest file
