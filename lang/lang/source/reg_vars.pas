@@ -157,7 +157,7 @@ var
   w: set of 0..31;
   vb: rv_vecs_t;
 begin
-  n := (nvars + 31) div 32 - 1;
+  n := rshft(nvars + 31, 5) - 1;
   repeat
     done := true;
     b := g_opt_blocks_ptr_t(il_11c)^[opt_first_block];
@@ -215,7 +215,7 @@ begin
   nblocks := opt_last_block - opt_first_block + 1;
   size := nblocks * 16;
   vecs := rws_$alloc_heap(size);
-  w := (nvars + 32) div 32;
+  w := rshft(nvars + 32, 5);
   size := nblocks * 16 * w;
   heap := rws_$alloc_heap(size);
   p := integer32(heap);
@@ -243,7 +243,7 @@ procedure bit_set(
     v: rv_set_ptr_t;
     k: integer); options(val_param); internal;
 begin
-  v^[k div 32] := v^[k div 32] + [k mod 32];
+  v^[rshft(k, 5)] := v^[rshft(k, 5)] + [k & 31];
 end;
 
 { bit_clear - clear bit k of v.
@@ -255,7 +255,7 @@ procedure bit_clear(
     v: rv_set_ptr_t;
     k: integer); options(val_param); internal;
 begin
-  v^[k div 32] := v^[k div 32] - [k mod 32];
+  v^[rshft(k, 5)] := v^[rshft(k, 5)] - [k & 31];
 end;
 
 { bit_range_set - mark index k in memory over the points from s1's
@@ -336,8 +336,8 @@ begin
     j := 1
   else
     j := k + 1;
-  n := (nvars + 31) div 32;
-  i := j div 32;
+  n := rshft(nvars + 31, 5);
+  i := rshft(j, 5);
   if i < n then begin
     b := j & 31;
     x := masks[b] & integer32(v^[i]);
@@ -913,7 +913,7 @@ var
             if r^[j].node = il_180^.xp[24] then
               if r^[j].reg = reg then begin
                 w := rv_words_ptr_t(r^[j].live);
-                w^[p div 32] := w^[p div 32] ! lshft(3, p & 31);
+                w^[rshft(p, 5)] := w^[rshft(p, 5)] ! lshft(3, p & 31);
                 return;
               end;
           lr.node := il_180^.xp[24];
@@ -929,7 +929,7 @@ var
           lr.live := reg_bits_ptr_t(lrbits);
           for j := 0 to words - 1 do
             lrbits^[j] := 0;
-          lrbits^[p div 32] := lrbits^[p div 32] ! lshft(3, p & 31);
+          lrbits^[rshft(p, 5)] := lrbits^[rshft(p, 5)] ! lshft(3, p & 31);
           need_lr_for_fvar := true;
         end;
     end;

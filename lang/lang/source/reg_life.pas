@@ -264,11 +264,12 @@ begin
   end;
   if n <> 0 then begin
     k := rshft(n, 5);
-    while k <> 0 do begin
-      lv^[w] := -1;
-      w := w + 1;
-      k := k - 1;
-    end;
+    if k <> 0 then
+      repeat
+        lv^[w] := -1;
+        w := w + 1;
+        k := k - 1;
+      until k = 0;
     n := n & 31;
     if n <> 0 then
       lv^[w] := lv^[w] ! (lshft(1, n) - 1);

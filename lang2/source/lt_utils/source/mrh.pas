@@ -363,16 +363,16 @@ end;
   beq'; a `subq; bne' loop); the result the next byte (in (-10,A6)), the
   next byte's low word plus size, free less size.
 
-  Not known from the original:
-  - how the clearing loop was written (a `for' here). }
+  The clearing loop counts down to 0 with its test at the end: a
+  `repeat'. }
 
 function mrh_$alloc(
     in out heap: mrh_$heap_t;
     size: mrh_$chunk_t): univ_ptr;
 var
   n: mrh_$chunk_t;
-  i: mrh_$chunk_t;
-  words: words_ptr_t;
+  words: integer;
+  q: ^integer32;
 begin
   if size > mrh_$chunk_size then
     bug_check('MRH -- request (%wd) larger than mrh_chunk_size (%ld)%$',
@@ -382,9 +382,15 @@ begin
     if n > heap.free then
       allocate_new_chunk(heap);
     if odd(heap.flags) then begin
-      words := heap.next.ptr;
-      for i := 1 to n div 4 do
-        words^[i] := 0;
+      words := rshft(n, 2);
+      if words <> 0 then begin
+        q := heap.next.ptr;
+        repeat
+          q^ := 0;
+          q := univ_ptr(integer32(q) + 4);
+          words := words - 1;
+        until words = 0;
+      end;
     end;
     mrh_$alloc := heap.next.ptr;
     heap.next.offset := heap.next.offset + n;
@@ -400,15 +406,21 @@ end;
 function mrh_$alloc_fixed(
     in out heap: mrh_$heap_t): univ_ptr;
 var
-  i: integer;
-  words: words_ptr_t;
+  n: integer;
+  q: ^integer32;
 begin
   if heap.default_size > heap.free then
     allocate_new_chunk(heap);
   if odd(heap.flags) then begin
-    words := heap.next.ptr;
-    for i := 1 to heap.default_size div 4 do
-      words^[i] := 0;
+    n := rshft(heap.default_size, 2);
+    if n <> 0 then begin
+      q := heap.next.ptr;
+      repeat
+        q^ := 0;
+        q := univ_ptr(integer32(q) + 4);
+        n := n - 1;
+      until n = 0;
+    end;
   end;
   mrh_$alloc_fixed := heap.next.ptr;
   heap.next.offset := heap.next.offset + heap.default_size;

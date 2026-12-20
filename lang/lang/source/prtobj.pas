@@ -373,7 +373,7 @@ begin
           prtint(line^, integer32(p), 6, true);
       end;
     label_node: begin
-      prtcatc(line^, chr((ord(n^.xc[72]) div 2) mod 32 + ord('A')));
+      prtcatc(line^, chr(rshft(ord(n^.xc[72]), 1) & 31 + ord('A')));
       prtcatc(line^, '$');
       prtint(line^, n^.xu[24], 4, true);
     end;

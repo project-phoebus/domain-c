@@ -208,7 +208,7 @@ var
 begin
   hash := 0;
   for i := 1 to len do
-    hash := (hash + ord(s[i])) mod 256;
+    hash := hash + ord(s[i]);
   p := idnt_table[hash];
   while p <> nil do begin
     if p^.idnt_len = len then begin

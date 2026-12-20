@@ -293,7 +293,7 @@ begin
     il_utils_$adjust_uc(c, 1);
   end
   else
-    bug_check('vector_transform: bad kind for loop_trip_count%.');
+    bug_check('vector_transform:  bad kind for loop_trip_count%.');
   n^.asg_rhs := delay_$splice(c, n^.asg_desc.rlen, false,
                               xp^.asg_desc.rlen, false);
   p := s;

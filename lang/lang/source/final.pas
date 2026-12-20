@@ -3720,8 +3720,8 @@ begin
     if not (c^.ads1.f2 in [0..7]) then
       goto 9;
   r := true;
-  s1 := final_$sizeof(c, 2) div 2;
-  s2 := final_$sizeof(m1, 2) div 2;
+  s1 := rshft(final_$sizeof(c, 2), 1);
+  s2 := rshft(final_$sizeof(m1, 2), 1);
   e := getcodecell(c^.kind);
   if c^.kind = i_instyp then
     e^.op := s1 + 45

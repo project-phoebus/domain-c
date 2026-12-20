@@ -177,7 +177,7 @@ begin
   last := nbits - 1;
   if last < 31 then
     last := 31;
-  last_word := last div 32;
+  last_word := rshft(last, 5);
   words := last_word + 1;
   last_bit := words * 32 - 1;
   v := mem_$alloc(pool, words * 4 + 4);
@@ -533,7 +533,7 @@ begin
   last := v^.last_bit;
   if last < next then
     return;
-  w := next div 32;
+  w := rshft(next, 5);
   b := next & 31;
   if (masks[b] * v^.words[w]) = [] then begin
     repeat

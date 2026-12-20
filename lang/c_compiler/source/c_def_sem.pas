@@ -3015,7 +3015,7 @@ procedure alloc_on_stk(
 begin
   cdef_50^.frame_size := cdef_50^.saved_frame;
   if (cdef_50^.frame_size - size < -24576) and then
-     ((cdef_50^.frame_size + 31000) div 4 < size) and then
+     (rshft(cdef_50^.frame_size + 31000, 2) < size) and then
      not (3 in cargs_$options.cpu) then begin
     calc_align(cdef_50^.x176, align, 0);
     off := cdef_50^.x176;
@@ -3085,7 +3085,7 @@ begin
       if (v^.var_vat = vat_stat) or else (v^.var_vat = vat_extdef) then begin
         ds := c_blk_ptr_t(il_180)^.data_sect;
         if (ds^.xl[5] + size > 24576) and then
-           ((32768 - ds^.xl[5]) div 4 < size) and then
+           (rshft(32768 - ds^.xl[5], 2) < size) and then
            not (3 in cargs_$options.cpu) then begin
           calc_align(ds^.xl[6], al, 0);
           v^.var_offset := ds^.xl[6];

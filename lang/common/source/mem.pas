@@ -157,8 +157,8 @@ procedure rws_alloc_chunk(
     out chunk: chunk_ptr_t); options(val_param); internal;
 var
   name_length: integer32;               { (-16,A6) }
-  quads: quads_ptr_t;
-  i: integer32;
+  q: ^integer32;
+  n: integer32;
 begin
   if (size & 15) <> 0 then
     bytes := (size & (~15)) + 16
@@ -171,13 +171,19 @@ begin
       'MEM_$RWS_ALLOC_CHUNK -- failed to allocate %lsd bytes (pool "%qa"), insufficient disk space%$',
       bytes, name^, name_length);
   end;
-  quads := univ_ptr(chunk);
-  for i := 1 to bytes div 16 do begin
-    quads^[i][0] := 0;
-    quads^[i][1] := 0;
-    quads^[i][2] := 0;
-    quads^[i][3] := 0;
-  end;
+  n := rshft(bytes, 4);
+  q := univ_ptr(chunk);
+  repeat
+    q^ := 0;
+    q := univ_ptr(integer32(q) + 4);
+    q^ := 0;
+    q := univ_ptr(integer32(q) + 4);
+    q^ := 0;
+    q := univ_ptr(integer32(q) + 4);
+    q^ := 0;
+    q := univ_ptr(integer32(q) + 4);
+    n := n - 1;
+  until n = 0;
   chain.bytes := chain.bytes + bytes;
   rws_bytes := rws_bytes + bytes;
   prf_gspace_in_use := prf_gspace_in_use + bytes;

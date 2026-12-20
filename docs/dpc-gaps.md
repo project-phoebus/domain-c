@@ -1724,3 +1724,95 @@ an_kind_t(...), '>')', PAS_$WRITE with the run time's name table).
     integers: dpc `divs.w D0,D2', the image `ext.l' and M$OIS$WLW
     (math_mod, 0x052F08).  Neither image has a `divs.w' or `divu.w'
     whose divisor is not a constant.  Test: scratch for-t21/uns.pas.
+    (c) One site: a longword times a 0..65535 is M$MIS$LLW with the word
+    as it is (agg_assign_proc's `cnt * unit', cc.m68k 0x0F3AD2, unit
+    zero-extended elsewhere); dpc extends it and calls M$MIS$LLL.
+
+73. **No frame for a leaf that keeps nothing.**  dpc gives every routine
+    a `link.w' and `unlk' (290 of ours against none in the images).  A
+    routine that calls nothing, saves no register, has no local in
+    memory and reads no variable of its parent has neither: it reads its
+    parameters at (4,SP) up.  Exact in cc.a88k: 162 without, 448 with.
+    mmt's zero, 0x251DEA: `move.l (8,SP),D0; movea.l (4,SP),A0; beq;
+    addq.l #3,D0; lsr.l #2,D0; clr.l (A0)+; subq.l #1,D0; bne; rts'.
+    Both parameters are loaded at the top in the registers they work in,
+    the last first.  Test: scratch for-t21/frame73.pas.
+
+74. **A longword divided by a small constant is a call.**  `(p - q) div
+    524' into an integer: dpc `divs.w #524,D0', the image M$DIS$LLW
+    (mu_$free_tle, cc.m68k 0x059A9C).  Every `divs.w' by a constant in
+    both images (10 and 8) divides a word extended with `ext.l'.
+    Test: scratch for-t21/mulc.pas, m2.
+
+75. **A longword times a constant is shifts and adds, always.**  No call
+    of M$MIS or M$MIU in either image has a constant operand.  First the
+    power of two, then the odd part from its lowest bit, a copy shifted
+    on by the distance to the next bit; three or more ones in a row are
+    one subtraction and one addition.  Seen: 3, 5, 7 (neg; lsl 3; add),
+    9, 13 (lsl 2; add; add x,x; add), 15, 17, 63, 65, 131 (1 + 2 + 128),
+    and 163808 = 32 * 5119 (lsl 5; copy; neg; lsl 8; lsl 2; add; lsl 2;
+    add: -1 + 1024 + 4096, init_data cc.m68k 0x099E60); 26 is add x,x
+    and then 13 (at_call_conv, cc.a88k 0x0B4B4A).  dpc calls M$MIS$LLL
+    and M$MIS$LLW for the last two.  Test: mulc.pas, m1 and m4.
+
+76. **`s + [n]' and `s - [n]' of a set of 256 build the set of one.**
+    The image clears a 32-byte temporary in a loop (`moveq #7,D; clr.l
+    (A)+; dbf'), tests the range when n is an integer (`move.w #255,D1;
+    sub.w D0,D1; bcs'), sets the bit and then merges eight longwords in
+    a second loop (`move.l (A)+,D1; not.l D1; and.l D1,(A')+; dbf', or
+    `or.l').  dpc sets or clears the bit in place, without the test.
+    23 sites in cc.m68k: mu_$alloc_tle, mu_$free_tle, buildsets,
+    walk_tree, markuses, propagate, reviseuses and others.  Test:
+    mulc.pas, m2 and m3 (m3's eight longwords are unrolled, not a loop).
+    The same with a constant member and a smaller set: the parser's
+    `s + [c]' of a set of 0..111 (14 bytes) is a union with the whole
+    constant set in a loop (three longwords by `dbf', then the word)
+    into a temporary, and then a copy (bit_and_expr, cc.m68k 0x052760);
+    dpc copies and then does one `bset'.  34 routines of c_expr_syn and
+    c_syntax.
+
+77. **An assignment leaves out a record's trailing pad.**  c_exp_t is 62
+    bytes of fields in 64 (aligned on 4): the image copies fifteen
+    longwords and a word, three longwords a pass (27 sites, e.g.
+    swap_top cc.m68k 0x04BD74); dpc's `[aligned(2)] record' copies
+    sixteen longwords.  Test: scratch for-t21/stride_aligned2.pas.
+
+78. **Blank fills and literals.**  (a) The blanks that fill up a string go
+    in passes of two to four longwords as copies do: 1023 longwords are
+    3 x 341, 255 3 x 85, 252 4 x 63, 59 2 x 29 + 1, 31 2 x 15 + 1, 7 2 x
+    3 + 1, 6 3 x 2 (set_name cc.m68k 0x0B2610, build_my_name_string
+    0x0B4734); dpc one at a time.  (b) A literal of 5 to 8 longwords is
+    copied in line (init_lex 0x0535CE: six and a word); dpc uses a loop
+    of single longwords.
+
+79. **A character array reached through a pointer is copied by
+    longwords.**  dpc copies `q^ := p^', `l := p^.name' and `[aligned(1)]'
+    arrays a byte at a time.  The image does so only where one side is a
+    parameter by address or another module's variable (cc.m68k 0x05A610
+    addarg, 0x05A978 preprocess, 0x0887CA obj_$get_my_obj_info); through
+    a pointer it takes longwords (open_include 0x054A80, preprocess
+    0x05ACAC, search_apollo_section_tables, inlib_read_obj_inlib).
+    Test: scratch for-t21/chcopy.pas.
+
+80. **A run of constant stores longer than 8 bytes is a block.**
+    Consecutive statements that store constants to adjacent memory, in
+    ascending order: up to 8 bytes they stay separate stores (44 runs in
+    cc.m68k); beyond that, with a value other than 0, the bytes are a
+    literal copied by `lea literal,A; lea dest,A; move.l (A)+,(A)+ ...'
+    (all but one of the runs in cc.m68k: type_exp 12 bytes 0x045C64,
+    def_enum_list 16 0x04736C, init_graph 20 0x0C7412, output_data_info
+    24 0x09E508, process_statements 28 0x092E4E; cc.a88k
+    clear_literal_pool 48 0x21E768).  Trailing zeros stay out of the
+    block (init_graph's next three fields are `clr's) and so does a
+    byte at its end (process_statements' boolean).  All zero: from 14
+    bytes `lea dest,A; clr.l (A)+ ...'; 12 both ways.  The exception:
+    initialize_legal_specs 0x060B46, ten words.  dpc with
+    `--merge-constant-stores' joins two words and no more.  89 such
+    runs in 53 of our routines.  Test: scratch for-t21/mcs.pas.
+
+81. **A varying string passed by value is copied by its length.**  The
+    callee's copy of a `varying [1024] of char' value parameter is the
+    loop of gap 1's assignment: `move.w (A),D; addq.w #2,D; lsr.w #2,D;
+    move.l (A)+,(A)+; dbf' (addarg, cc.m68k 0x05A5C0, cc.a88k 0x05A840);
+    dpc copies all 1030 bytes.  Its assignment is right.  Test: scratch
+    for-t21/vvarying.pas (byvalue, byassign).

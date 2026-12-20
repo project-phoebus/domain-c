@@ -250,16 +250,17 @@ define
 procedure zero(
     p: univ_ptr;
     n: integer32); options(val_param); internal;
-type
-  longs_t = array [1..16#3FFFFFF] of integer32;
 var
-  q: ^longs_t;
-  k: integer32;
+  q: ^integer32;
 begin
   if n <> 0 then begin
     q := p;
-    for k := 1 to rshft(n + 3, 2) do
-      q^[k] := 0;
+    n := rshft(n + 3, 2);
+    repeat
+      q^ := 0;
+      q := univ_ptr(integer32(q) + 4);
+      n := n - 1;
+    until n = 0;
   end;
 end;
 

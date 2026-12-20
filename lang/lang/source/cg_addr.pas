@@ -2775,13 +2775,13 @@ var
 begin
   if not assert_is_nlbranch(n) then
     cgerr(28, cg_line, token_$make_string_token(
-        'CG_ADDR$MERGE_STATE_OF_ASSIGNED_GOTO_TARGETS -- not a nlbranch node'));
+        'CG_ADDR_$MERGE_STATE_OF_ASSIGNED_GOTO_TARGETS -- not a nlbranch node'));
   b := n^.xp[4];
   if b = nil then begin
     if not assert_optimizer_is_enabled then
       return;
     cgerr(28, cg_line, token_$make_string_token(
-        'CG_ADDR$MERGE_STATE_OF_ASSIGNED_GOTO_TARGETS -- nlbranch has no link to basic block'));
+        'CG_ADDR_$MERGE_STATE_OF_ASSIGNED_GOTO_TARGETS -- nlbranch has no link to basic block'));
   end;
   for i := 1 to b^.xw[53] do
     if assert_is_label_node(addr_blocks_ptr_t(b^.xp[27])^[i]^.xp[21]) then

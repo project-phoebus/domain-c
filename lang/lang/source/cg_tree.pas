@@ -1182,7 +1182,7 @@ var
     sz: integer;
     bits: integer;
     v: integer32;
-    r: integer32;
+    r: integer;
     e: il_$node_ptr_t;
   begin
     range := false;
@@ -2263,7 +2263,6 @@ var
     lab: codegen_$uads_t;
     r: codegen_$uads_t;
     cnt: integer32;
-    i: integer32;
     save: integer;
   begin
     save := cg_addr_next_areg;
@@ -2293,8 +2292,10 @@ var
     cnt := size div 4;
     if cnt > 0 then
       if cnt <= 3 then
-        for i := 1 to cnt do
-          emit(0, 4, d, s, 0)
+        repeat
+          emit(0, 4, d, s, 0);
+          cnt := cnt - 1;
+        until cnt = 0
       else begin
         agg_loop_start(cnt - 1, r, lab);
         emit(0, 4, d, s, 0);

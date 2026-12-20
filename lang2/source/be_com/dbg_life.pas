@@ -309,7 +309,7 @@ begin
   w := i div 32;
   if w >= dl_spill_words then
     goto 99;
-  b := i mod 32;
+  b := i & 31;
   bits := dl_masks[b] * v^[w];
   if bits = [] then begin
     repeat
@@ -664,8 +664,8 @@ var
     t: bv_word_t;
   begin
     bit := slot + dl_lr_words * 32;
-    w := bit div 32;
-    t := [bit mod 32];
+    w := rshft(bit, 5);
+    t := [bit & 31];
     gen^[w] := gen^[w] + t;
     nk^[w] := nk^[w] - t;
   end;
@@ -683,8 +683,8 @@ var
     b: integer;
   begin
     bit := slot + dl_lr_words * 32;
-    b := bit mod 32;
-    w := bit div 32;
+    b := bit & 31;
+    w := rshft(bit, 5);
     if b in nk^[w] then
       eu^[w] := eu^[w] + [b];
   end;
@@ -704,8 +704,8 @@ var
     t: bv_word_t;
   begin
     bit := slot + dl_lr_words * 32;
-    w := bit div 32;
-    t := [bit mod 32];
+    w := rshft(bit, 5);
+    t := [bit & 31];
     nk^[w] := nk^[w] - t;
     gen^[w] := gen^[w] - t;
   end;

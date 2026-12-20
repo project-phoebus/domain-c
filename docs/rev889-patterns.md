@@ -105,6 +105,11 @@ cc.m68k unless marked.
     push_current_state 0x0409C0 and pop_current_state 0x0409D2 (no
     parameters) are three instructions and `rts'.  An internal routine
     that calls (c_macro_utl's hash_value) or has locals gets a frame.
+    The condition is exact: a routine that calls nothing, saves no
+    register (A5 counts), has no local in memory and reads no variable
+    of its parent has no `link'.  All 162 such routines of cc.a88k go
+    without, and all 448 other leaves have one; cc.m68k has the same
+    split (76 and 221 where its sections were read).  dpc gap 73.
 
 ## Data layout (records)
 
@@ -371,7 +376,12 @@ cc.m68k unless marked.
     12-byte `move.l' triples and a `move.w' (62 bytes), while the stack
     is indexed `lsl.w #6' (64 bytes apart): the entry record is 62
     bytes and the array pads its elements to a multiple of 4.
-    c_objtype.ins.pas declares the entry as 64 bytes.
+    Not only the array: in the switch record the field after the entry
+    is at +108 = 44 + 64.  So the type is 64 bytes, aligned on 4, and
+    an assignment leaves out its last two, which no field has.
+    c_objtype.ins.pas declares it `[aligned(2)] record' with 62 bytes
+    of fields; dpc copies all 64 (gap 77).
+
 ## Packed fields (translator M, attributes.pas)
 
 49. **A bit of a byte set or cleared with the word's bit number.**
@@ -1805,3 +1815,15 @@ cc.m68k unless marked.
     0x268578) is `n & 31' and `rshft(n, 5)' of an integer32: `mod' and
     `div' would call m$ois$wlw and shift with the sign.  ra, hal and
     dbg_life write their bit numbers so.
+237. **A countdown loop on a longword or word with its test at the end**
+    (`subq #1; bne') is written as a loop, `repeat ... n := n - 1 until
+    n = 0' over a pointer that steps; a `for' gives `subq; bmi; ...;
+    dbf'.  All of them, both images: the twelve copies of zero,
+    ra_utils's init, rws_alloc_chunk, gspace32, mrh_$alloc and
+    mrh_$alloc_fixed, add_node_$new_top_level, copy_set_aggregate,
+    mark_stmts, build_work_list, zzzzz_$process_routine's operands.
+238. **Copies and fills move two to four longwords a pass.**  n longwords:
+    n mod 4 = 0 four at a time, else n mod 3 = 0 three, else two and
+    the odd one after the loop (255 = 3 * 85, 59 = 2 * 29 + 1, 32 = 4 *
+    8).  Copies stay in line to 8 longwords, fills to 5.  dpc does so
+    for copies, not for the blanks of a string (gap 78).

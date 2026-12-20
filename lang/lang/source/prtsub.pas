@@ -104,8 +104,7 @@ end;
   start; prtcats(s, buf[i + 1], 10 - i) (0x09843E).
 
   Not known from the original:
-  - the locals' names; the unsigned division (written on a value known
-    not to be negative). }
+  - the locals' names. }
 
 procedure prtint(
     in out s: univ prtsub_$line_t;
@@ -116,30 +115,30 @@ var
   buf: array [1..10] of char;
   start: integer;
   i: integer;
-  v: integer32;
+  v: 0..2147483647;
 begin
   start := 10 - width;
-  v := n;
-  if v < 0 then begin
+  if n < 0 then begin
     prtcatc(s, '-');
-    if v < 0 then
-      v := -v;
+    if n < 0 then
+      n := -n;
   end;
-  if v < 0 then begin
+  if n < 0 then begin
     buf := '2147483648';
     i := 0;
   end
-  else if v = 0 then begin
+  else if n = 0 then begin
     buf[10] := '0';
     i := 9;
   end
   else begin
     i := 10;
     repeat
+      v := n;
       buf[i] := chr(v mod 10 + ord('0'));
       i := i - 1;
-      v := v div 10;
-    until v = 0;
+      n := v div 10;
+    until n = 0;
   end;
   if i < start then
     i := start

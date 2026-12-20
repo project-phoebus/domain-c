@@ -793,7 +793,8 @@ end;
 function add_node_$new_top_level;
 var
   p: il_$node_ptr_t;                    { -12 }
-  i: integer;
+  q: ^integer32;
+  n: integer32;
 begin
   if not (kind in [eval_node..cbranch_node, label_node,
                    block_entry_node..return_node, use_def_ob, reg_list_ob,
@@ -805,8 +806,14 @@ begin
             kind, ') is not top-level.');
   pas_$new(p, invariant_sizeof_top_level(kind) + extra);
   if p <> nil then begin
-    for i := 1 to 11 do
-      p^.xl[i] := 0;
+    q := univ_ptr(integer32(p) + 4);
+    n := 11;
+    if n <> 0 then
+      repeat
+        q^ := 0;
+        q := univ_ptr(integer32(q) + 4);
+        n := n - 1;
+      until n = 0;
     p^.kind := kind;
   end;
   add_node_$new_top_level := p;

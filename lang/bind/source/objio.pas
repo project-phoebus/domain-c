@@ -261,7 +261,7 @@ var
   tmp_count: linteger;                  { +1424: the temporary files' }
   chain_tail: objio_chan_ptr_t;         { +1428 }
   saved_last_p: objio_chan_ptr_t;       { +1432 }
-  page_size: integer32;                 { +1436: where windows start
+  page_size: 0..2147483647;             { +1436: where windows start
                                           (SEG_SIZE) }
   window_size: integer32;               { +1440: a window's size }
   unused_1444: integer32;               { +1444 }
@@ -280,7 +280,7 @@ var
   put_chan: pinteger := 0;              { +1484 }
   get_chan: pinteger := 0;              { +1486 }
   next_write: pinteger := 1;            { +1488 }
-  next_read: pinteger := objio_first_read;  { +1490 }
+  next_read: 0..65535 := objio_first_read;  { +1490 }
   initialized: boolean := false;        { +1492 }
   unused_1493: char;                    { +1493 }
   bak_made: boolean;                    { +1494 }

@@ -105,16 +105,17 @@ var (zzzzz_readonly_tables)
 procedure zero(
     p: univ_ptr;
     n: integer32); options(val_param); internal;
-type
-  longs_t = array [1..1000000] of integer32;
 var
-  q: ^longs_t;
-  k: integer32;
+  q: ^integer32;
 begin
   if n <> 0 then begin
     q := p;
-    for k := 1 to rshft(n + 3, 2) do
-      q^[k] := 0;
+    n := rshft(n + 3, 2);
+    repeat
+      q^ := 0;
+      q := univ_ptr(integer32(q) + 4);
+      n := n - 1;
+    until n = 0;
   end;
 end;
 
@@ -346,7 +347,8 @@ var
   nres: integer32;
   size: integer32;
   k: integer32;
-  j: integer32;
+  from: opnd_ptr_t;
+  into: opnd_ptr_t;
   cell: cell_ptr_t;
 begin
   exp := cargs_$options.exp;
@@ -473,17 +475,23 @@ begin
         end;
         hdr.c.opc := opc;
         cell := mrh_$alloc(heap, size);
-        for j := 1 to nres do begin
-          if exp and (instr^.opnds[j].h.kind = operand$flow_graph_edge)
-          then begin
-            instr^.opnds[j].h.kind := operand$label_reference;
-            instr^.opnds[j].link := opnd_ptr_t(basic_block_label(
-                zz_edge_ptr_t(instr^.opnds[j].ptr)^.target));
-          end;
-          cell^.opnds[j] := instr^.opnds[j];
+        into := addr(cell^.opnds[1]);
+        if nres > 0 then begin
+          from := addr(instr^.opnds[1]);
+          repeat
+            if exp and (from^.h.kind = operand$flow_graph_edge) then begin
+              from^.h.kind := operand$label_reference;
+              from^.link := opnd_ptr_t(basic_block_label(
+                  zz_edge_ptr_t(from^.ptr)^.target));
+            end;
+            into^ := from^;
+            from := univ_ptr(integer32(from) + 12);
+            into := univ_ptr(integer32(into) + 12);
+            nres := nres - 1;
+          until nres = 0;
         end;
         if hdr.c.b0_5 then
-          cell^.opnds[nres + 1] := instr^.opnds[k];
+          into^ := instr^.opnds[k];
         cell^.h := hdr.c;
         cell^.l8 := instr^.l28;
         cell^.l12 := instr^.l24;

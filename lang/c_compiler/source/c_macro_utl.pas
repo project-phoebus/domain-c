@@ -542,7 +542,7 @@ end;
   `and.l'), is no longer full, and becomes free_block; when free_block
   does not have it the search restarts at the first block with
   free_block nil.  An element of no block writes '***INTERNAL ERROR***
-  Bad call to MU_FREE_TLE' (0x059B4C); either way p's next and len are
+  Bad call to MU_$FREE_TLE' (0x059B4C); either way p's next and len are
   cleared.
 
   Not known from the original:
@@ -582,7 +582,7 @@ begin
   end;
 found:
   if n = -1 then begin
-    writeln('***INTERNAL ERROR*** Bad call to MU_FREE_TLE');
+    writeln('***INTERNAL ERROR*** Bad call to MU_$FREE_TLE');
   end;
   p^.next := nil;
   p^.len := 0;

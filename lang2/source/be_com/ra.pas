@@ -617,13 +617,16 @@ procedure zero(
     p: univ_ptr;
     n: integer32); options(val_param); internal;
 var
-  q: ra_longs_ptr_t;
-  k: integer32;
+  q: ^integer32;
 begin
   if n <> 0 then begin
     q := p;
-    for k := 1 to rshft(n + 3, 2) do
-      q^[k] := 0;
+    n := rshft(n + 3, 2);
+    repeat
+      q^ := 0;
+      q := univ_ptr(integer32(q) + 4);
+      n := n - 1;
+    until n = 0;
   end;
 end;
 
@@ -1092,7 +1095,7 @@ begin
           end;
         operand$ip_reg_like:
           ra_ip_like := ra_ip_like +
-              [ra_lts_ptr_t(op^.lts)^.lr^.f2.physical_register_number mod 32];
+              [ra_lts_ptr_t(op^.lts)^.lr^.f2.physical_register_number & 31];
         operand$displacement_stack_frame:
           if ra_final then begin
             v := ra_var_ptr_t(op^.link);
@@ -1670,27 +1673,27 @@ begin
   if a^.f2.physical_register then begin
     r := a^.f2.physical_register_number;
     if rrp$ip_reg in a^.rrp then begin
-      if (r mod 32) in ra_ip_reserved then
+      if (r & 31) in ra_ip_reserved then
         goto 10;
     end
     else if r <= 31 then begin
-      if (r mod 32) in ra_fp_reserved.lo then
+      if (r & 31) in ra_fp_reserved.lo then
         goto 10;
     end
-    else if (r mod 32) in ra_fp_reserved.hi then
+    else if (r & 31) in ra_fp_reserved.hi then
       goto 10;
   end;
   if b^.f2.physical_register then begin
     r := b^.f2.physical_register_number;
     if rrp$ip_reg in b^.rrp then begin
-      if (r mod 32) in ra_ip_reserved then
+      if (r & 31) in ra_ip_reserved then
         goto 10;
     end
     else if r <= 31 then begin
-      if (r mod 32) in ra_fp_reserved.lo then
+      if (r & 31) in ra_fp_reserved.lo then
         goto 10;
     end
-    else if (r mod 32) in ra_fp_reserved.hi then
+    else if (r & 31) in ra_fp_reserved.hi then
       goto 10;
   end;
   if a^.f2.physical_register and then b^.f2.physical_register then
@@ -1904,17 +1907,17 @@ begin
   if not ra_$lrs_already_conflict(a, b, true, which) then begin
     if a^.f2.physical_register then
       if a^.f2.physical_register_number <= 31 then
-        b^.avoid_lo := b^.avoid_lo + [a^.f2.physical_register_number mod 32]
+        b^.avoid_lo := b^.avoid_lo + [a^.f2.physical_register_number & 31]
       else
-        b^.avoid_hi := b^.avoid_hi + [a^.f2.physical_register_number mod 32];
+        b^.avoid_hi := b^.avoid_hi + [a^.f2.physical_register_number & 31];
     a^.w56 := a^.w56 + 1;
     if a^.w56 > ra_max_conflicts then
       ra_max_conflicts := a^.w56;
     if b^.f2.physical_register then
       if b^.f2.physical_register_number <= 31 then
-        a^.avoid_lo := a^.avoid_lo + [b^.f2.physical_register_number mod 32]
+        a^.avoid_lo := a^.avoid_lo + [b^.f2.physical_register_number & 31]
       else
-        a^.avoid_hi := a^.avoid_hi + [b^.f2.physical_register_number mod 32];
+        a^.avoid_hi := a^.avoid_hi + [b^.f2.physical_register_number & 31];
     b^.w56 := b^.w56 + 1;
     if b^.w56 > ra_max_conflicts then
       ra_max_conflicts := b^.w56;
@@ -2016,7 +2019,7 @@ begin
   n := 0;
   phys := univ_ptr(addr(lir_4090));
   for r := 0 to 29 do
-    if (r mod 32) in s then begin
+    if (r & 31) in s then begin
       regs[n] := phys^[r];
       count := count + 1;
       n := n + 1;
@@ -2818,7 +2821,7 @@ begin
         nwrites := nwrites + 1;
         if not count_only and then lr^.f2.physical_register then begin
           reg := lr^.f2.physical_register_number;
-          bit := [reg mod 32];
+          bit := [reg & 31];
           if rrp$fp_reg in lr^.rrp then begin
             if lr^.f2.physical_register_number < 32 then begin
               if i^.opc = ord(opc$entry) then
@@ -3717,21 +3720,21 @@ begin
   cnt := 0;
   if avail.lo <> [] then
     for r := 0 to 31 do
-      if (r mod 32) in avail.lo then begin
+      if (r & 31) in avail.lo then begin
         n := n - 1;
-        if not ((r mod 32) in used.lo) then
+        if not ((r & 31) in used.lo) then
           extra := extra + step;
       end
-      else if (r mod 32) in used.lo then
+      else if (r & 31) in used.lo then
         cnt := cnt + 1;
   if avail.hi <> [] then
     for r := 0 to 31 do
-      if (r mod 32) in avail.hi then begin
+      if (r & 31) in avail.hi then begin
         n := n - 1;
-        if not ((r mod 32) in used.hi) then
+        if not ((r & 31) in used.hi) then
           extra := extra + step;
       end
-      else if (r mod 32) in used.hi then
+      else if (r & 31) in used.hi then
         cnt := cnt + 1;
   if n < 0 then
     n := 0;
@@ -3774,10 +3777,10 @@ begin
     r := 30;
     r1 := 31;
     while r >= 0 do begin
-      if (r1 mod 32) in bv_word_t(conv^.fp60[0]) then
-        hi := hi + [r mod 32];
-      if (r1 mod 32) in bv_word_t(conv^.fp60[1]) then
-        lo := lo + [r mod 32];
+      if (r1 & 31) in bv_word_t(conv^.fp60[0]) then
+        hi := hi + [r & 31];
+      if (r1 & 31) in bv_word_t(conv^.fp60[1]) then
+        lo := lo + [r & 31];
       r := r - 2;
       r1 := r1 - 2;
     end;
@@ -3799,16 +3802,16 @@ begin
     r := 0;
     r1 := 1;
     while r < 32 do begin
-      if ((r1 mod 32) in regs.lo) and then
-         ((r1 mod 32) in bv_word_t(conv^.fp_preserved[1])) and then
-         ((r mod 32) in c_lo) then begin
-        regs.lo := regs.lo + [r mod 32];
+      if ((r1 & 31) in regs.lo) and then
+         ((r1 & 31) in bv_word_t(conv^.fp_preserved[1])) and then
+         ((r & 31) in c_lo) then begin
+        regs.lo := regs.lo + [r & 31];
         goto 10;
       end;
-      if ((r mod 32) in regs.lo) and then
-         ((r mod 32) in bv_word_t(conv^.fp_preserved[1])) and then
-         ((r1 mod 32) in c_lo) then begin
-        regs.lo := regs.lo + [r1 mod 32];
+      if ((r & 31) in regs.lo) and then
+         ((r & 31) in bv_word_t(conv^.fp_preserved[1])) and then
+         ((r1 & 31) in c_lo) then begin
+        regs.lo := regs.lo + [r1 & 31];
         goto 10;
       end;
       r := r + 2;
@@ -3817,16 +3820,16 @@ begin
     r := 0;
     r1 := 33;
     while r < 32 do begin
-      if ((r1 mod 32) in regs.hi) and then
-         ((r1 mod 32) in bv_word_t(conv^.fp_preserved[0])) and then
-         ((r mod 32) in c_hi) then begin
-        regs.hi := regs.hi + [r mod 32];
+      if ((r1 & 31) in regs.hi) and then
+         ((r1 & 31) in bv_word_t(conv^.fp_preserved[0])) and then
+         ((r & 31) in c_hi) then begin
+        regs.hi := regs.hi + [r & 31];
         goto 10;
       end;
-      if ((r mod 32) in regs.hi) and then
-         ((r mod 32) in bv_word_t(conv^.fp_preserved[0])) and then
-         ((r1 mod 32) in c_hi) then begin
-        regs.hi := regs.hi + [r1 mod 32];
+      if ((r & 31) in regs.hi) and then
+         ((r & 31) in bv_word_t(conv^.fp_preserved[0])) and then
+         ((r1 & 31) in c_hi) then begin
+        regs.hi := regs.hi + [r1 & 31];
         goto 10;
       end;
       r := r + 2;
@@ -3835,15 +3838,15 @@ begin
   end;
   if c_lo <> [] then begin
     r1 := 0;
-    while not ((r1 mod 32) in c_lo) do
+    while not ((r1 & 31) in c_lo) do
       r1 := r1 + 1;
-    regs.lo := regs.lo + [r1 mod 32];
+    regs.lo := regs.lo + [r1 & 31];
   end
   else begin
     r1 := 32;
-    while not ((r1 mod 32) in c_hi) do
+    while not ((r1 & 31) in c_hi) do
       r1 := r1 + 1;
-    regs.hi := regs.hi + [r1 mod 32];
+    regs.hi := regs.hi + [r1 & 31];
   end;
 10:
   reg := r1;
@@ -3878,9 +3881,9 @@ begin
     end;
   end;
   r := 0;
-  while not ((r mod 32) in c) do
+  while not ((r & 31) in c) do
     r := r + 1;
-  regs.lo := regs.lo + [r mod 32];
+  regs.lo := regs.lo + [r & 31];
   reg := r;
   ra_$open_another_ip_register := true;
 end;
@@ -4145,7 +4148,7 @@ begin
         exit;
       needed := needed - 1;
     end;
-    avail.lo := avail.lo - [sf^.f2.physical_register_number mod 32];
+    avail.lo := avail.lo - [sf^.f2.physical_register_number & 31];
     rtn^.written_ip := integer32(ra_ip_clobbered);
   end;
   hi := avail.hi;
@@ -4357,7 +4360,7 @@ begin
     end;
     if not paired then
       ra_save_bytes := ra_save_bytes + 4;
-    regs.lo := regs.lo + [reg mod 32];
+    regs.lo := regs.lo + [reg & 31];
   end
   else begin
     if not ra_$open_another_fp_register(t, ra_rtn_ptr_t(rtn)^.conv, reg,
@@ -4371,9 +4374,9 @@ begin
       else
         ra_save_bytes := ra_save_bytes + 4;
     if reg < 32 then
-      regs.lo := regs.lo + [reg mod 32]
+      regs.lo := regs.lo + [reg & 31]
     else
-      regs.hi := regs.hi + [reg mod 32];
+      regs.hi := regs.hi + [reg & 31];
   end;
   if ra_save_bytes + ra_save_ip + ra_rtn_ptr_t(rtn)^.frame_size > 24 then
     rtn^.f226.needs_frame := true;
@@ -4452,7 +4455,7 @@ begin
     end;
     if get_lr_equivalence_class_parent(lr) <> lr then begin
       if trace then
-        vfmt_$write('  Wait for mate.%.');
+        vfmt_$write(' Wait for mate.%.');
       goto 40;
     end;
 10:
@@ -4526,10 +4529,10 @@ begin
             if src^.f2.physical_register then begin
               r := src^.f2.physical_register_number;
               if r <= 31 then begin
-                if (r mod 32) in c_lo then
+                if (r & 31) in c_lo then
                   goto 20;
               end
-              else if (r mod 32) in c_hi then
+              else if (r & 31) in c_hi then
                 goto 20;
             end;
           end;
@@ -4551,10 +4554,10 @@ begin
         if k > 0 then begin
           if other^.f2.physical_register then begin
             if r <= 31 then begin
-              if (r mod 32) in c_lo then
+              if (r & 31) in c_lo then
                 goto 20;
             end
-            else if (r mod 32) in c_hi then
+            else if (r & 31) in c_hi then
               goto 20;
           end
           else begin
@@ -4580,9 +4583,9 @@ begin
           s_lo := c_lo;
           if other^.f2.physical_register then begin
             if r <= 31 then
-              c_lo := c_lo - [r mod 32]
+              c_lo := c_lo - [r & 31]
             else
-              c_hi := c_hi - [r mod 32];
+              c_hi := c_hi - [r & 31];
             if trace then begin
               vfmt_$write('  -- aversion to LR %3ZWD assigned to %2ZLD; new candidates: %$',
                   other^.num, r);
@@ -4649,10 +4652,10 @@ begin
             if other^.f2.physical_register then begin
               r := other^.f2.physical_register_number;
               if r <= 31 then begin
-                if (r mod 32) in c_lo then
+                if (r & 31) in c_lo then
                   goto 20;
               end
-              else if (r mod 32) in c_hi then
+              else if (r & 31) in c_hi then
                 goto 20;
             end;
           end;
@@ -4669,10 +4672,10 @@ begin
             if other^.f2.physical_register then begin
               r := other^.f2.physical_register_number;
               if r <= 31 then begin
-                if (r mod 32) in c_lo then
+                if (r & 31) in c_lo then
                   goto 20;
               end
-              else if (r mod 32) in c_hi then
+              else if (r & 31) in c_hi then
                 goto 20;
             end;
           end;
@@ -4685,16 +4688,16 @@ begin
       c_lo := t_lo;
     end;
     for r := start to 31 do
-      if ((r mod 32) in c_lo) and then ((r mod 32) in used_lo) then
+      if ((r & 31) in c_lo) and then ((r & 31) in used_lo) then
         goto 21;
     for r := 32 to 63 do
-      if ((r mod 32) in c_hi) and then ((r mod 32) in used_hi) then
+      if ((r & 31) in c_hi) and then ((r & 31) in used_hi) then
         goto 21;
     for r := 0 to 31 do
-      if ((r mod 32) in c_lo) and then ((r mod 32) in used_lo) then
+      if ((r & 31) in c_lo) and then ((r & 31) in used_lo) then
         goto 21;
     for r := 32 to 63 do
-      if ((r mod 32) in c_hi) and then ((r mod 32) in used_hi) then
+      if ((r & 31) in c_hi) and then ((r & 31) in used_hi) then
         goto 21;
     for r := start to 31 do
       if r in c_lo then
@@ -4723,10 +4726,10 @@ begin
 30:
     if r <= 31 then begin
       b_hi := [];
-      b_lo := [r mod 32];
+      b_lo := [r & 31];
     end
     else begin
-      b_hi := [r mod 32];
+      b_hi := [r & 31];
       b_lo := [];
     end;
     h := lr^.home_lr;
@@ -4872,7 +4875,7 @@ begin
             if i^.opnds[k].h.kind in [operand$ip_reg ..
                 operand$fp_reg_pair_physical] then begin
               r := ra_lts_ptr_t(i^.opnds[k].lts)^.lr^.f2.physical_register_number;
-              bits := [r mod 32];
+              bits := [r & 31];
               if i^.opnds[k].h.kind = operand$fp_reg_pair then
                 bits := bits + [(xor(r, 1)) mod 32];
               if i^.opnds[k].h.kind = operand$ip_reg then
@@ -5046,10 +5049,10 @@ begin
       r := lr^.f2.physical_register_number;
       if r <= 31 then begin
         b_hi := [];
-        b_lo := [r mod 32];
+        b_lo := [r & 31];
       end
       else begin
-        b_hi := [r mod 32];
+        b_hi := [r & 31];
         b_lo := [];
       end;
       ra_$zero_closure_next_fields(

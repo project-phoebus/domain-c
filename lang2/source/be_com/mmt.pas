@@ -180,16 +180,18 @@ var
 procedure zero(
     p: univ_ptr;
     n: integer32); options(val_param); internal;
-type
-  longs_t = array [1..1000000] of integer32;
-  longs_ptr_t = ^longs_t;
 var
-  k: integer32;
-  q: longs_ptr_t;
+  q: ^integer32;
 begin
-  q := p;
-  for k := 1 to (n + 3) div 4 do
-    q^[k] := 0;
+  if n <> 0 then begin
+    q := p;
+    n := rshft(n + 3, 2);
+    repeat
+      q^ := 0;
+      q := univ_ptr(integer32(q) + 4);
+      n := n - 1;
+    until n = 0;
+  end;
 end;
 
 { dump_related_vectors - title, then for each token a line (its number

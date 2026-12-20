@@ -1034,10 +1034,10 @@ begin
       else begin
         if (target_properties.p_10 >= 1) and then
            (target_properties.p_10 <= 3) then
-          reg := reg_translate_at((ord(r^.reg_ind) & 252) div 4,
+          reg := reg_translate_at(rshft(ord(r^.reg_ind) & 252, 2),
                                   ord(r^.reg_type))
         else begin
-          reg_68k := (ord(r^.reg_ind) & 252) div 4;
+          reg_68k := rshft(ord(r^.reg_ind) & 252, 2);
           reg := reg_translate_68k(reg_68k);
         end;
         case ord(r^.reg_ind) & 3 of
@@ -1620,7 +1620,7 @@ begin
       name := get_name_rep(f^.xp[2]);
       typ := get_type_rep(f^.xp[4]);
       if f^.kind = pfield_name then begin
-        offset := (ord(f^.xc[48]) & 63) div 8 + f^.xl[11];
+        offset := rshft(ord(f^.xc[48]) & 63, 3) + f^.xl[11];
         fld := pds_$make_field(name, typ, 1, offset,
                                (ord(f^.xc[48]) & 63) & 7, ord(f^.xc[49]),
                                f^.xb[24].b14);
@@ -1924,7 +1924,7 @@ begin
     else if v^.kind = set_con_ob then begin
       len := v^.set_len;
       zeros := 0;
-      for i := 1 to (len + 1) div 2 do begin
+      for i := 1 to rshft(len + 1, 1) do begin
         if v^.set_words[i] <> 0 then
           exit;
         zeros := zeros + 1;

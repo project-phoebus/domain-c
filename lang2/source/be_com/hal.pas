@@ -84,16 +84,17 @@ var
 procedure zero(
     p: univ_ptr;
     n: integer32); options(val_param); internal;
-type
-  longs_t = array [1..1000000] of integer32;
 var
-  q: ^longs_t;
-  k: integer32;
+  q: ^integer32;
 begin
   if n <> 0 then begin
     q := p;
-    for k := 1 to rshft(n + 3, 2) do
-      q^[k] := 0;
+    n := rshft(n + 3, 2);
+    repeat
+      q^ := 0;
+      q := univ_ptr(integer32(q) + 4);
+      n := n - 1;
+    until n = 0;
   end;
 end;
 
@@ -236,7 +237,8 @@ procedure build_work_list(
 var
   child: bb_ptr_t;
   v: bv_ptr_t;
-  k: integer32;
+  from, into: ^integer32;
+  n: integer32;
 begin
   bb^.avail_out := vec;
   child := bb^.l46;
@@ -247,9 +249,16 @@ begin
         list := bb;
       end;
     v := mrh_$alloc_fixed(dom_heap);
-    for k := 0 to rshft(nbytes + 3, 2) - 1 do
-      v^[k] := vec^[k];
-    v^[bb^.order div 32] := v^[bb^.order div 32] + [bb^.order mod 32];
+    into := univ_ptr(v);
+    n := rshft(nbytes + 3, 2);
+    from := univ_ptr(vec);
+    repeat
+      into^ := from^;
+      from := univ_ptr(integer32(from) + 4);
+      into := univ_ptr(integer32(into) + 4);
+      n := n - 1;
+    until n = 0;
+    v^[rshft(bb^.order, 5)] := v^[rshft(bb^.order, 5)] + [bb^.order & 31];
     repeat
       build_work_list(child, v, nbytes, list);
       child := child^.l50;
@@ -382,7 +391,7 @@ begin
   while e <> nil do begin
     if e^.source <> tail then
       if bb_inside_loop(e^.source, head) then
-        if not ((k mod 32) in e^.source^.avail_out^[k div 32]) then begin
+        if not ((k & 31) in e^.source^.avail_out^[rshft(k, 5)]) then begin
           loop_header_safe := false;
           return;
         end;
@@ -466,7 +475,7 @@ begin
       if not tail^.f.additional_entry and then (tail^.f.depth = head^.f.depth) then begin
         iv := bb_interval(tail);
         if iv = bb_interval(head) then
-          if (k mod 32) in tail^.avail_out^[k div 32] then
+          if (k & 31) in tail^.avail_out^[rshft(k, 5)] then
             if not head^.f.distinguished_entry or else loop_header_safe(head, tail) then
               found := no_path_through_head_in_hammock(rtn, head, tail);
       end;
