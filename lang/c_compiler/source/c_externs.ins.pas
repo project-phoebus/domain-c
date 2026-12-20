@@ -157,7 +157,7 @@ function check_types(
   existing one; the symbol.  c_def_sem.pas 0x046742 (cc.a88k
   0x0469C2): decl's type may be replaced by the existing one's. }
 function def_varn(
-    in name: c_name_t;
+    in name_val: c_name_t;
     var decl: c_decl_t;
     vat: c_vat_t;
     init: boolean): c_sym_ptr_t; options(val_param); extern;

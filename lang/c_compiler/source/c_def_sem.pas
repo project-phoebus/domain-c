@@ -1152,7 +1152,7 @@ label
 var
   nvat: c_vat_t;
   bss: boolean;
-  s, v, res: c_sym_ptr_t;
+  s, res: c_sym_ptr_t;
   ov: c_vat_t;
   t1, t2: type_exp_t;
   k: integer;
@@ -1393,7 +1393,7 @@ begin
         nvat := vat_sect;
     end
     else begin
-      error1(77, lex_line, name.id);
+      error1(77, lex_line, name_val.id);
       nvat := vat;
     end;
   end
@@ -1403,174 +1403,177 @@ begin
   if ((vat = vat_extdef) or (vat = vat_ext)) or else
      ((il_180 = cdef_outer_block) and then (vat = vat_stat)) then begin
     if (vat = vat_ext) and then cargs_$options.xansi then begin
-      s := c_sym_ptr_t(blk_fnd_name(name, true, false,
+      s := c_sym_ptr_t(blk_fnd_name(name_val, true, false,
                                     c_blk_ptr_t(il_180)));
       if s = c_sym_ptr_t(il_178) then
-        s := c_sym_ptr_t(blk_fnd_name(name, false, false,
+        s := c_sym_ptr_t(blk_fnd_name(name_val, false, false,
                                       c_blk_ptr_t(cdef_outer_block)));
     end
     else
-      s := c_sym_ptr_t(blk_fnd_name(name, false, false,
+      s := c_sym_ptr_t(blk_fnd_name(name_val, false, false,
                                     c_blk_ptr_t(il_180)));
     if s = c_sym_ptr_t(il_178) then
       if lnktbl_first_name <> nil then
-        s := c_sym_ptr_t(blk_fnd_name(name, false, false, lnktbl));
+        s := c_sym_ptr_t(blk_fnd_name(name_val, false, false, lnktbl));
     if (s <> c_sym_ptr_t(il_178)) and then (s^.kind = var_name) then begin
       res := s;
-      v := s;
-      ov := v^.var_vat;
-      if not (((not cargs_$options.xansi and
-                (ov in [vat_ext, vat_sect])) or
-               (ov in [vat_stat, vat_xstat])) and (vat = vat_stat)) and then
-         not ((vat = vat_extdef) and
-              (ov in [vat_ext, vat_extdef, vat_xextdef, vat_sect])) then
-        if not ((vat = vat_ext) and
-                (ov in [vat_stat, vat_ext, vat_extdef, vat_xstat,
-                        vat_xextdef, vat_sect])) or else
-           ((ov in [vat_stat, vat_xstat]) and
-            (v^.block <> cdef_outer_block)) then
+      with s^ do begin
+        ov := var_vat;
+        if not (((not cargs_$options.xansi and
+                  (ov in [vat_ext, vat_sect])) or
+                 (ov in [vat_stat, vat_xstat])) and (vat = vat_stat)) and then
+           not ((vat = vat_extdef) and
+                (ov in [vat_ext, vat_extdef, vat_xextdef, vat_sect])) then
+          if not ((vat = vat_ext) and
+                  (ov in [vat_stat, vat_ext, vat_extdef, vat_xstat,
+                          vat_xextdef, vat_sect])) or else
+             ((ov in [vat_stat, vat_xstat]) and
+              (block <> cdef_outer_block)) then
+            goto 8;
+        if not check_types(var_type, decl.dtype, false) then
           goto 8;
-      if not check_types(v^.var_type, decl.dtype, false) then
-        goto 8;
-      case vat of
-        vat_ext, vat_extdef: begin
-          bss := false;
-          type_exp(v^.var_type, addr(t1));
-          type_exp(decl.dtype, addr(t2));
-          if t1.size < t2.size then begin
-            v^.var_type := decl.dtype;
-            if (v^.var_vat = vat_ext) and then (16 in v^.var_flags) then
-              bss := true;
-          end
-          else
-            decl.dtype := v^.var_type;
-          update_attr(s, decl, false);
-          if bss then
-            alloc_bss(s);
-          if init then
-            if has_data_init(s) then
-              error2(132, lex_line, s, smcontk(integer_ob, s^.line));
-          k := 0;
-          if v^.var_vat = vat_ext then begin
-            if 16 in v^.var_flags then begin
-              if init then
-                k := 4;
+        case vat of
+          vat_ext, vat_extdef: begin
+            bss := false;
+            type_exp(var_type, addr(t1));
+            type_exp(decl.dtype, addr(t2));
+            if t1.size < t2.size then begin
+              var_type := decl.dtype;
+              if (var_vat = vat_ext) and then (16 in var_flags) then
+                bss := true;
             end
-            else if init then begin
-              if nvat = vat_sect then
-                k := 1
-              else if nvat = vat_extdef then
-                k := 2;
-            end
-            else if vat = vat_extdef then
-              if nvat = vat_sect then
-                k := 1
-              else if nvat = vat_ext then
-                k := 3;
-          end;
-          case k of
-            4: begin
-              il_114 := il_114 - v^.var_offset;
-              v^.var_vat := vat_extdef;
-              v^.var_flags := v^.var_flags - [16];
-              v^.var_offset := 0;
-            end;
-            1: begin
-              il_144 := il_144 + 1;
-              v^.var_vat := vat_sect;
-              make_comblk_sect(s, name, il_$node_ptr_t(decl.unused_28));
-              ext2sect_addr_cons(s);
-            end;
-            2: begin
-              il_144 := il_144 + 1;
-              v^.var_vat := vat_extdef;
-            end;
-            3: begin
-              il_144 := il_144 + 1;
+            else
+              decl.dtype := var_type;
+            update_attr(s, decl, false);
+            if bss then
               alloc_bss(s);
-            end;
-            otherwise
-              ;
-          end;
-          if (vat = vat_ext) and then (il_180 <> cdef_outer_block) and then
-             cargs_$options.xansi then begin
-            x := blk_fnd_name(name, true, false, c_blk_ptr_t(il_180));
-            if x = il_178 then
-              def_virt_varn(name, s, c_blk_ptr_t(il_180));
-          end;
-          if (il_180 = cdef_outer_block) and then
-             (v^.block = il_$node_ptr_t(lnktbl)) then
-            lnktbl_to_modblk(s);
-        end;
-        vat_stat, vat_xstat:
-          if (v^.var_vat = vat_stat) or else (v^.var_vat = vat_xstat) then begin
             if init then
               if has_data_init(s) then
                 error2(132, lex_line, s, smcontk(integer_ob, s^.line));
-          end
-          else if cargs_$options.xansi then
-            goto 8
-          else if not has_data_init(s) then begin
-            v^.var_type := decl.dtype;
-            update_attr(s, decl, false);
-            case v^.var_vat of
-              vat_sect:
-                redecl_as_static(3, s);
-              vat_ext:
-                redecl_as_static(2, s);
-              vat_xextdef:
-                redecl_as_static(1, s);
+            k := 0;
+            if var_vat = vat_ext then begin
+              if 16 in var_flags then begin
+                if init then
+                  k := 4;
+              end
+              else if init then begin
+                if nvat = vat_sect then
+                  k := 1
+                else if nvat = vat_extdef then
+                  k := 2;
+              end
+              else if vat = vat_extdef then
+                if nvat = vat_sect then
+                  k := 1
+                else if nvat = vat_ext then
+                  k := 3;
+            end;
+            case k of
+              4: begin
+                il_114 := il_114 - var_offset;
+                var_vat := vat_extdef;
+                var_flags := var_flags - [16];
+                var_offset := 0;
+              end;
+              1: begin
+                il_144 := il_144 + 1;
+                var_vat := vat_sect;
+                make_comblk_sect(s, name_val, il_$node_ptr_t(decl.unused_28));
+                ext2sect_addr_cons(s);
+              end;
+              2: begin
+                il_144 := il_144 + 1;
+                var_vat := vat_extdef;
+              end;
+              3: begin
+                il_144 := il_144 + 1;
+                alloc_bss(s);
+              end;
               otherwise
                 ;
             end;
+            if (vat = vat_ext) and then (il_180 <> cdef_outer_block) and then
+               cargs_$options.xansi then begin
+              x := blk_fnd_name(name_val, true, false, c_blk_ptr_t(il_180));
+              if x = il_178 then
+                def_virt_varn(name_val, s, c_blk_ptr_t(il_180));
+            end;
+            if (il_180 = cdef_outer_block) and then
+               (block = il_$node_ptr_t(lnktbl)) then
+              lnktbl_to_modblk(s);
           end;
-        otherwise
-          goto 8;
+          vat_stat, vat_xstat:
+            if (var_vat = vat_stat) or else (var_vat = vat_xstat) then begin
+              if init then
+                if has_data_init(s) then
+                  error2(132, lex_line, s, smcontk(integer_ob, s^.line));
+            end
+            else if cargs_$options.xansi then
+              goto 8
+            else if not has_data_init(s) then begin
+              var_type := decl.dtype;
+              update_attr(s, decl, false);
+              case var_vat of
+                vat_sect:
+                  redecl_as_static(3, s);
+                vat_ext:
+                  redecl_as_static(2, s);
+                vat_xextdef:
+                  redecl_as_static(1, s);
+                otherwise
+                  ;
+              end;
+            end;
+          otherwise
+            goto 8;
+        end;
       end;
       goto 9;
 8:
       if cargs_$options.usrch then
-        error1(258, name.line, name.id)
+        error1(258, name_val.line, name_val.id)
       else
-        error2(24, name.line, name.id, smcontk(integer_ob, s^.line));
+        error2(24, name_val.line, name_val.id, smcontk(integer_ob, s^.line));
       goto 9;
     end;
   end;
 
   if vat in [vat_stat, vat_ext, vat_extdef] then begin
-    v := gspace(88);
-    v^.var_sect := il_178;
+    s := gspace(88);
+    s^.var_sect := il_178;
   end
   else
-    v := gspace(84);
-  v^.kind := var_name;
-  v^.var_type := decl.dtype;
-  update_attr(v, decl, true);
-  v^.var_vat := nvat;
-  v^.var_78 := -1;
+    s := gspace(84);
+  s^.kind := var_name;
+  with s^ do begin
+    var_type := decl.dtype;
+    update_attr(s, decl, true);
+    var_vat := nvat;
+    var_78 := -1;
+  end;
   if bss then
-    alloc_bss(v);
+    alloc_bss(s);
   if not (not cargs_$options.xansi and then ((vat = vat_extdef) or else (vat = vat_ext))) then
     blk := c_blk_ptr_t(il_180)
   else
     blk := c_blk_ptr_t(cdef_outer_block);
   if (vat = vat_ext) and then (il_180 <> cdef_outer_block) and then
      cargs_$options.xansi then begin
-    lnktbl_def_name(name, v);
-    def_virt_varn(name, v, blk);
+    lnktbl_def_name(name_val, s);
+    def_virt_varn(name_val, s, blk);
   end
   else
-    def_name(name, v, blk);
+    def_name(name_val, s, blk);
   if (vat = vat_extdef) or else (init and then (vat = vat_ext)) then
     il_144 := il_144 + 1;
   if nvat = vat_sect then
-    make_comblk_sect(v, name, il_$node_ptr_t(decl.unused_28));
-  t := v^.var_type;
+    make_comblk_sect(s, name_val, il_$node_ptr_t(decl.unused_28));
+  t := s^.var_type;
   if t^.kind = param_name then
     t := c_parm_ptr_t(t)^.ptype;
   if def_incomplete_su(t, holder) then
-    add_incomplete_type(il_$node_ptr_t(v), holder);
-  res := v;
+    add_incomplete_type(il_$node_ptr_t(s), holder);
+  res := s;
 9:
   def_varn := res;
 end;
@@ -1752,8 +1755,8 @@ end;
 
 procedure create_and_link_data_rec(
     v: c_sym_ptr_t;
-    offset: integer32;
-    con: il_$node_ptr_t;
+    offset_val: integer32;
+    con_val: il_$node_ptr_t;
     var first: il_$node_ptr_t;
     var last: il_$node_ptr_t); options(val_param); internal;
 var
@@ -1763,40 +1766,48 @@ begin
   if first = nil then begin
     r := gspace(24);
     r^.kind := fdata_nlist;
-    r^.dsym := v;
-    r^.offset := offset;
-    r^.value := con;
-    r^.size := get_constant_size(con);
+    with r^ do begin
+      dsym := v;
+      offset := offset_val;
+      value := con_val;
+      size := get_constant_size(con_val);
+    end;
     first := il_$node_ptr_t(r);
     last := il_$node_ptr_t(r);
     return;
   end;
   l := drec_ptr_t(last);
   if l^.dsym = v then begin
-    if (l^.value = con) and then (l^.offset + l^.size = offset) then begin
+    if (l^.value = con_val) and then (l^.offset + l^.size = offset_val) then begin
       x := gspace(16);
       x^.kind := fdata_clist;
-      x^.con := con;
-      x^.count := 2;
+      with x^ do begin
+        con := con_val;
+        count := 2;
+      end;
       drec_ptr_t(last)^.value := il_$node_ptr_t(x);
-      drec_ptr_t(last)^.size := drec_ptr_t(last)^.size +
-                                drec_ptr_t(last)^.size;
+      with drec_ptr_t(last)^ do
+        size := size + size;
       return;
     end;
-    x := drep_ptr_t(l^.value);
-    if (x^.kind = fdata_clist) and then (x^.con = con) and then
-       (l^.offset + l^.size = offset) then begin
-      x^.count := x^.count + 1;
-      l^.size := l^.size + get_constant_size(con);
-      return;
+    with l^ do begin
+      x := drep_ptr_t(value);
+      if (x^.kind = fdata_clist) and then (x^.con = con_val) and then
+         (offset + size = offset_val) then begin
+        x^.count := x^.count + 1;
+        size := size + get_constant_size(con_val);
+        return;
+      end;
     end;
   end;
   r := gspace(24);
   r^.kind := fdata_nlist;
-  r^.dsym := v;
-  r^.offset := offset;
-  r^.value := con;
-  r^.size := get_constant_size(con);
+  with r^ do begin
+    dsym := v;
+    offset := offset_val;
+    value := con_val;
+    size := get_constant_size(con_val);
+  end;
   drec_ptr_t(last)^.next := r;
   last := il_$node_ptr_t(r);
 end;

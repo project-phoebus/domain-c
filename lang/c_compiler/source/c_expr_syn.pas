@@ -133,7 +133,7 @@ var
   function alloc_builtins(
       name: il_$node_ptr_t;
       params: c_parlist_ptr_t;
-      kind: integer;
+      which: integer;
       code: integer): builtin_t; options(val_param);
   var
     ft: c_type_ptr_t;
@@ -143,18 +143,20 @@ var
   begin
     ft := gspace(58);
     ft^.kind := cc_func_returning_type;
-    case kind of
-      0: ft^.fn_result := double_type;
-      1: ft^.fn_result := def_ptr(char_ptype, nil);
-      2: ft^.fn_result := int_type;
-      3: if cargs_$options.xansi then
-           ft^.fn_result := cexs_23b4
-         else
-           ft^.fn_result := int_type;
+    with ft^ do begin
+      case which of
+        0: fn_result := double_type;
+        1: fn_result := def_ptr(char_ptype, nil);
+        2: fn_result := int_type;
+        3: if cargs_$options.xansi then
+             fn_result := cexs_23b4
+           else
+             fn_result := int_type;
+      end;
+      fn_conv := 3;
+      fn_params := params;
+      fn_opts := [];
     end;
-    ft^.fn_conv := 3;
-    ft^.fn_params := params;
-    ft^.fn_opts := [];
     fname.line := 0;
     fname.id := name;
     decl.dtype := ft^.fn_result;

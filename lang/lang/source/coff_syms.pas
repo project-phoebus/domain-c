@@ -166,16 +166,18 @@ begin
     pas_$new(externs, 806);
     if externs = nil then
       cgerr_no_source(9, 0);
-    externs^.next := nil;
-    externs^.count := 1;
-    externs^.e[1].node := p;
-    if want_index then begin
-      externs^.e[1].symndx := next_sym;
-      find_extern := next_sym;
-      next_sym := next_sym + 1;
-    end
-    else
-      find_extern := -1;
+    with externs^ do begin
+      next := nil;
+      count := 1;
+      e[1].node := p;
+      if want_index then begin
+        e[1].symndx := next_sym;
+        find_extern := next_sym;
+        next_sym := next_sym + 1;
+      end
+      else
+        find_extern := -1;
+    end;
   end
   else if externs^.count = 100 then begin
     pas_$new(b, 806);
