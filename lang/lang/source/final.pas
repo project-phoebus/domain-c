@@ -651,8 +651,7 @@ begin
   p := c^.prev;
   if p = c then
     cgerr_no_source(3, 0);
-  while p^.kind in [def_lbl_instyp, line_no_instyp, block_start_instyp,
-      block_end_instyp] do
+  while p^.kind in codegen_$not_instructions do
     p := p^.prev;
   prvcc := p;
 end;
@@ -668,8 +667,7 @@ begin
   p := c^.next;
   if p = c then
     cgerr_no_source(3, 0);
-  while p^.kind in [def_lbl_instyp, line_no_instyp, block_start_instyp,
-      block_end_instyp] do
+  while p^.kind in codegen_$not_instructions do
     p := p^.next;
   nxtcc := p;
 end;
@@ -1263,8 +1261,7 @@ var
   u: fn_usage_t;
 begin
   u := final_$reg_is_used(c, reg);
-  if (c <> nil) and then not (c^.kind in [def_lbl_instyp, line_no_instyp,
-      block_start_instyp, block_end_instyp]) and then (u in [2, 3]) then
+  if (c <> nil) and then not (c^.kind in codegen_$not_instructions) and then (u in [2, 3]) then
     final_$reg_implicitly_used_by_inst :=
         not (c^.op in [0..5, 9..11, 124..139, 206..207, 224..230, 448..453])
   else
@@ -1717,8 +1714,7 @@ begin
     done := found;
     repeat
       p := prvlcc(p);
-      if not (p^.kind in [def_lbl_instyp, line_no_instyp, block_start_instyp,
-          block_end_instyp]) and then ((p^.op = 7) or else (p^.op = 6)) and
+      if not (p^.kind in codegen_$not_instructions) and then ((p^.op = 7) or else (p^.op = 6)) and
           then
          sameaddr(p^.ads2, c^.ads2) and then not involves(p^.ads1, c^.ads2.f2) and then
          (final_$sizeof(p, 2) = final_$sizeof(c, 2)) then
@@ -1736,8 +1732,7 @@ begin
     done := found;
     repeat
       p := prvlcc(p);
-      if not (p^.kind in [def_lbl_instyp, line_no_instyp, block_start_instyp,
-          block_end_instyp]) and then
+      if not (p^.kind in codegen_$not_instructions) and then
          ((p^.op = 0) or else (p^.op = 2) or else (p^.op = 1)) and
          sameaddr(p^.ads2, c^.ads2) and then not involves(p^.ads1, c^.ads2.f2) then
         found := true
@@ -2237,8 +2232,7 @@ begin
       if not ((p^.kind = block_end_instyp) or
               (p^.kind = block_start_instyp)) then begin
         t := t^.next;
-        while t^.kind in [def_lbl_instyp, line_no_instyp, block_start_instyp,
-            block_end_instyp] do begin
+        while t^.kind in codegen_$not_instructions do begin
           if t^.kind = line_no_instyp then begin
             lb := t;
             lines := true;
@@ -5208,10 +5202,8 @@ begin
   n1 := nxtlcc(c);
   n2 := nxtlcc(n1);
   if in_range(ops_124_139_t(c^.op)) and then not (n1^.kind in
-      [def_lbl_instyp, line_no_instyp, block_start_instyp,
-      block_end_instyp]) and then
-     (n1^.op = 58) and then not (n2^.kind in [def_lbl_instyp, line_no_instyp,
-         block_start_instyp, block_end_instyp]) and then
+      codegen_$not_instructions) and then
+     (n1^.op = 58) and then not (n2^.kind in codegen_$not_instructions) and then
      (n2^.op = 8) then begin
     k := getcodecell(i_instyp);
     k^.op := 41;
@@ -5877,8 +5869,7 @@ var
       p := c;
       repeat
         p := prvlcc(p);
-        if not (p^.kind in [def_lbl_instyp, line_no_instyp,
-            block_start_instyp, block_end_instyp]) and then (p^.op in
+        if not (p^.kind in codegen_$not_instructions) and then (p^.op in
             [224..230]) and
            sameaddr(p^.ads1, c^.ads1) and then (p^.ads2.f1 = 13) and then
            (p^.ads2.f2 <> c^.ads2.f2) then
@@ -5946,8 +5937,7 @@ var
       done := found;
       repeat
         p := prvlcc(p);
-        if not (p^.kind in [def_lbl_instyp, line_no_instyp,
-            block_start_instyp, block_end_instyp]) and then (p^.op in
+        if not (p^.kind in codegen_$not_instructions) and then (p^.op in
             [224..230]) and then
            (p^.ads2.f1 = 13) and then (p^.ads2.f2 = c^.ads1.f2) then
           found := true
@@ -6020,8 +6010,7 @@ var
       p := c;
       repeat
         p := prvlcc(p);
-        if not (p^.kind in [def_lbl_instyp, line_no_instyp,
-            block_start_instyp, block_end_instyp]) and then
+        if not (p^.kind in codegen_$not_instructions) and then
             (p^.kind = dest1_instyp) and then
            (p^.op = 6) and sameaddr(p^.ads2, c^.ads2) and then
            not involves(p^.ads1, c^.ads2.f2) then
@@ -6042,8 +6031,7 @@ var
         done := found;
         repeat
           p := prvlcc(p);
-          if not (p^.kind in [def_lbl_instyp, line_no_instyp,
-              block_start_instyp, block_end_instyp]) and then (p^.op = 0) and
+          if not (p^.kind in codegen_$not_instructions) and then (p^.op = 0) and
              sameaddr(p^.ads2, c^.ads2) and then
              not involves(p^.ads1, c^.ads2.f2) then
             found := true
@@ -6058,8 +6046,7 @@ var
           done := found;
           repeat
             p := prvlcc(p);
-            if not (p^.kind in [def_lbl_instyp, line_no_instyp,
-                block_start_instyp, block_end_instyp]) and then
+            if not (p^.kind in codegen_$not_instructions) and then
                (p^.kind = dest1_sz_instyp) and then (p^.op = 10) and then
                sameaddr(p^.ads2, c^.ads2) and then
                not involves(p^.ads1, c^.ads2.f2) then
@@ -6082,8 +6069,7 @@ var
             until done or else (p = c);
             if not done then begin
               p := nxtlcc(c);
-              if not (p^.kind in [def_lbl_instyp, line_no_instyp,
-                  block_start_instyp, block_end_instyp]) then
+              if not (p^.kind in codegen_$not_instructions) then
                 if not testcc(p, 15) then begin
                   k^.op := 11;
                   r := prvlcc(c);
@@ -6194,8 +6180,7 @@ var
       done := found;
       repeat
         p := prvlcc(p);
-        if not (p^.kind in [def_lbl_instyp, line_no_instyp,
-            block_start_instyp, block_end_instyp]) and then
+        if not (p^.kind in codegen_$not_instructions) and then
             (p^.kind = dest1_sz_instyp) and then
            ((p^.op = 9) or else (p^.op = 11) or else (p^.op = 10)) and
            sameaddr(p^.ads2, c^.ads2) and then
@@ -6212,8 +6197,7 @@ var
         done := found;
         repeat
           p := nxtlcc(p);
-          if not (p^.kind in [def_lbl_instyp, line_no_instyp,
-              block_start_instyp, block_end_instyp]) and then (p^.op = 0) and
+          if not (p^.kind in codegen_$not_instructions) and then (p^.op = 0) and
              sameaddr(p^.ads2, c^.ads2) and then
              not involves(p^.ads1, c^.ads2.f2) then
             found := true
@@ -6486,8 +6470,7 @@ var
   begin
     p := first;
     while p <> fn_sect^.head do begin
-      if not (p^.kind in [def_lbl_instyp, line_no_instyp, block_start_instyp,
-          block_end_instyp]) and then
+      if not (p^.kind in codegen_$not_instructions) and then
          in_range(ops_448_453_t(p^.op)) then
         insert_integer_nop(prvlcc(p));
       p := p^.next;

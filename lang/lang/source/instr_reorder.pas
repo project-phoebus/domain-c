@@ -116,8 +116,7 @@ var
       r := true
     else begin
       p := c^.prev;
-      while p^.kind in [def_lbl_instyp, line_no_instyp, block_start_instyp,
-          block_end_instyp] do
+      while p^.kind in codegen_$not_instructions do
         p := p^.prev;
       if (p^.op = 119) or else (p^.op = 116) or else (p^.op = 117) then
         case c^.op of

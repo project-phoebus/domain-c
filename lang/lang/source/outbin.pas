@@ -3014,8 +3014,7 @@ var
       executable_insts_follow_prev_lineno := false;
       p := c^.prev;
       while p^.kind <> line_no_instyp do begin
-        if not (p^.kind in [def_lbl_instyp, line_no_instyp,
-            block_start_instyp, block_end_instyp]) then
+        if not (p^.kind in codegen_$not_instructions) then
           executable_insts_follow_prev_lineno := true;
         p := p^.prev;
       end;

@@ -82,6 +82,17 @@ type
     fpa_mem_2reg_instyp,              { 57 }
     fpa_cmp_instyp);                  { 58 }
 
+const
+  { The cells that are no instruction.  A constant of the original's:
+    the images test an `in' with so few elements by comparing, but this
+    set always by its bits, all nineteen places in three units (cc.m68k:
+    final's prvcc 0x108BD8 and others, instr_reorder 0x0B9D44, outbin
+    0x0C0442).  Not known from the original: its name, and that it was
+    declared here. }
+  codegen_$not_instructions = [def_lbl_instyp, line_no_instyp,
+                               block_start_instyp, block_end_instyp];
+
+type
   { An address descriptor, packed (12 bytes; the cells hold two): five
     small fields in the first three bytes, then two longwords.
     unpack_ads and pack_ads convert it to and from codegen_$uads_t. }
