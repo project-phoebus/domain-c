@@ -5,6 +5,10 @@
 and 11. Nothing here is built. The last section says what was checked and what
 was not.
 
+**Later the same day:** section 1.1's recommendation was revised in
+`sau31-c-three-ways.md`, which prefers domain-c's front end with dpc's back end if
+a trial succeeds.
+
 ## 1. What cannot work, or costs far more than another way
 
 ### 1.1 An aarch64 back end in domain-c is the expensive way
