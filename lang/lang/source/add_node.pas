@@ -1060,7 +1060,6 @@ var
   ph: add_node_$phase_t;
   b: an_ptr_t;
   o1, o2: il_$node_ptr_t;
-  done: boolean;
 begin
   b := an_ptr_t(base);
   if (base^.kind = tree_node) and then (b^.op = addr_top) then begin
@@ -1068,43 +1067,40 @@ begin
     return;
   end;
   ph := (getphase(base) + getphase(item)) - [phase_vis, phase_indx_lng, phase_dly];
-  done := false;
-  if base <> nil then
-    if base^.kind = tree_node then
-      if ((b^.op = index_top) or else (b^.op = add_top)) and then (b^.desc.rlen = rlen_addr) then begin
-        o1 := b^.opnd[1];
-        o2 := b^.opnd[2];
-        if (o1^.kind in [var_name, fortran_symbol, tree_node, ptr_node,
-                         disp_node, sb_register, db_register]) and then
-           (o2^.kind in [blogical_ob..char_ob, char16_ob, var_name,
-                         fortran_symbol, tree_node, ptr_node, disp_node,
-                         binteger_ob]) and then
-           (o2^.kind <> o1^.kind) then
-          if (b^.op <> index_top) or else (b^.desc.w6 = 5) or (b^.desc.w6 = 4) then
-          begin
-            if o2^.kind in [blogical_ob..char_ob, char16_ob,
-                            binteger_ob] then begin
-              x := an_ptr_t(add_dindexn(o1, item, o2, 0, 4, align, b23));
-              x^.rf_phase := x^.rf_phase + [phase_indx_lng];
-              x^.len := 4;
-            end
-            else if o1^.kind = tree_node then begin
-              x := an_ptr_t(add_dindexn(o2, item, o1, 0,
-                                        an_ptr_t(o1)^.desc.rlen, align,
-                                        b23));
-              x^.rf_phase := x^.rf_phase + [phase_indx_lng];
-            end
-            else begin
-              x := an_ptr_t(add_dindexn(o1, item, o2, 0,
-                                        an_ptr_t(o2)^.desc.rlen, align,
-                                        b23));
-              x^.rf_phase := x^.rf_phase + [phase_indx_lng];
-              x^.len := 4;
-            end;
-            done := true;
-          end;
-      end;
-  if not done then begin
+  if (base <> nil) and then (base^.kind = tree_node) and then
+     ((b^.op = index_top) or else (b^.op = add_top)) and then
+     (b^.desc.rlen = rlen_addr) and then
+     (b^.opnd[1]^.kind in [var_name, fortran_symbol, tree_node, ptr_node,
+                   disp_node, sb_register, db_register]) and then
+     (b^.opnd[2]^.kind in [blogical_ob..char_ob, char16_ob, var_name,
+                   fortran_symbol, tree_node, ptr_node, disp_node,
+                   binteger_ob]) and then
+     (b^.opnd[2]^.kind <> b^.opnd[1]^.kind) and then
+     ((b^.op <> index_top) or else
+      ((b^.desc.w6 = 5) or (b^.desc.w6 = 4))) then begin
+    o1 := b^.opnd[1];
+    o2 := b^.opnd[2];
+    if o2^.kind in [blogical_ob..char_ob, char16_ob,
+                    binteger_ob] then begin
+      x := an_ptr_t(add_dindexn(o1, item, o2, 0, 4, align, b23));
+      x^.rf_phase := x^.rf_phase + [phase_indx_lng];
+      x^.len := 4;
+    end
+    else if o1^.kind = tree_node then begin
+      x := an_ptr_t(add_dindexn(o2, item, o1, 0,
+                                an_ptr_t(o1)^.desc.rlen, align,
+                                b23));
+      x^.rf_phase := x^.rf_phase + [phase_indx_lng];
+    end
+    else begin
+      x := an_ptr_t(add_dindexn(o1, item, o2, 0,
+                                an_ptr_t(o2)^.desc.rlen, align,
+                                b23));
+      x^.rf_phase := x^.rf_phase + [phase_indx_lng];
+      x^.len := 4;
+    end;
+  end
+  else begin
     x := gspace(32);
     x^.kind := ptr_node;
     ph := (getphase(base) + getphase(item)) - [phase_vis, phase_indx_lng, phase_dly];

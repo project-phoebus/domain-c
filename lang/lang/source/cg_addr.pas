@@ -1860,6 +1860,8 @@ end;
 procedure load_dindex(
     n: il_$node_ptr_t;
     out a: codegen_$uads_t); options(val_param); internal;
+label
+  10;
 var
   sp: codegen_$uads_t;
   c: codegen_$uads_t;
@@ -1867,25 +1869,22 @@ var
   i: il_$node_ptr_t;
   d: integer32;
   k: integer;
-  small: boolean;
 begin
   if dfree or else (peek(n^.xp[9], n^.xw[21]) in [0..7]) then begin
     i := n^.xp[9];
-    small := false;
     if i^.kind in [blogical_ob..char_ob, char16_ob, binteger_ob] then begin
       d := lshft(i^.xl[2], n^.xw[20]) + n^.xl[8];
       if (3 in cargs_$options.cpu) or else ((d >= -128) and then (d < 128)) then begin
         a.f1 := 2;
         a.y := d;
-        small := true;
+        goto 10;
       end;
     end;
-    if not small then begin
-      a.f1 := 4;
-      a.y := n^.xl[8];
-      load_indexreg(n^.xp[9], n^.xw[21], a);
-      a.f4 := n^.xw[20];
-    end;
+    a.f1 := 4;
+    a.y := n^.xl[8];
+    load_indexreg(n^.xp[9], n^.xw[21], a);
+    a.f4 := n^.xw[20];
+10:
     load_dereference(n^.xp[6], t);
     a.f2 := t.f2;
     return;

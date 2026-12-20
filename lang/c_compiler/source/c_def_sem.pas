@@ -2079,7 +2079,6 @@ var
   nm: c_name_t;
   s: c_tag_ptr_t;
   a: c_dattr_t;
-  ok: boolean;
 begin
   prev := nil;
   p := cdef_fwd_ptrs;
@@ -2094,12 +2093,9 @@ begin
         tgt := s^.body.stype;
     end;
     u := def_drop_tnames(tgt);
-    ok := false;
-    if u <> nil then
-      if u^.kind = record_type then
-        ok := (u^.su_fields <> nil) and then
-              (u^.su_fields <> c_field_ptr_t(il_178));
-    if ok then begin
+    if (u <> nil) and then (u^.kind = record_type) and then
+       (u^.su_fields <> nil) and then
+       (u^.su_fields <> c_field_ptr_t(il_178)) then begin
       p^.ptr_to := tgt;
       a.flags := [];
       discard(merge_attribs(a, il_$node_ptr_t(p^.ptr_to)));
@@ -2123,25 +2119,21 @@ end;
 
 procedure def_final_res_fwd_ptrs;
 var
-  p, st: c_type_ptr_t;
+  p: c_type_ptr_t;
   nm: c_name_t;
   s: c_tag_ptr_t;
   a: c_dattr_t;
-  ok: boolean;
 begin
   p := cdef_fwd_ptrs;
   while p <> nil do begin
     nm.id := il_$node_ptr_t(p^.ptr_to);
     nm.line := p^.ptr_line;
     s := lookup_su(nm.id);
-    ok := false;
-    if s <> nil then begin
-      st := s^.body.stype;
-      if (st <> c_type_ptr_t(il_178)) and then (st <> nil) then
-        ok := st^.kind = record_type;
-    end;
-    if ok then
-      p^.ptr_to := st
+    if (s <> nil) and then
+       (s^.body.stype <> c_type_ptr_t(il_178)) and then
+       (s^.body.stype <> nil) and then
+       (s^.body.stype^.kind = record_type) then
+      p^.ptr_to := s^.body.stype
     else
       p^.ptr_to := void_ptype;
     a.flags := [];

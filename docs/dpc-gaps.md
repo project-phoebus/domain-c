@@ -2244,3 +2244,34 @@ an_kind_t(...), '>')', PAS_$WRITE with the run time's name table).
     exact before; token_$constant_byte_size; after a `bra.w' in
     find_driver_for_tst).  No label leads to it.  New in dpc 9a5fd4d.
     Test: scratch for-t21/deadbra.pas.
+
+112. **The value of an `and then' or `or else' expression.**  The images
+    branch on every operand but the last, whose value goes into the
+    result; the false exit's `clr.b' comes after it and the true exit's
+    `st' last, each only when reached:
+    `<a false: next>; ...; move.b (6,A2),D3; not.b D3; bra J; clr.b D3;
+    bra J; st D3; J:' for `((k = 122) and then not s) or else ((k = 129)
+    and then not t^.s)' (scl_cmp, cc.m68k 0x4BB6A, four of them).
+    A call as the last operand leaves its D0: `bmi S; ...; bsr; bra J;
+    S: st D0; J:' (assert_contains_symbolically_opaque_addressing
+    0x93A48, find_next_exception_handler cc.a88k 0x69988).  dpc tests the
+    last operand too, then `st; bra; clr.b'.  That order is in the images
+    as well (28 sites in cc.m68k, 53 in cc.a88k) and is an
+    `if c then v := true else v := false'.  The expression's: an `st'
+    after the last value at 5 and 7 sites, after the `clr.b' at 17 and
+    26; a value followed by the `clr.b' alone at 91 and 76, which an `if'
+    with an assignment in each arm gives too.  Test: scratch
+    for-t21/shortval.pas.
+
+113. **A signed field within one byte.**  A packed field of a subrange
+    with negative values, read as an integer: `move.b (-12,A2),D0;
+    asr.b #3,D0; ext.w D0' for a -16..15 at the top of the byte
+    (cc.m68k 0x045B3E, 0x045B52, 0x045BC2, 0x045C04, 0x04AE36, 0x04AFA2,
+    0x05EC8C, 0x0A5210; cc.a88k as many); at the bottom of the byte
+    `lsl.b #4; asr.b #4; ext.w; ext.l' (cc.a88k 0x230A8C); three bits at
+    the top into a longword `asr.b #5; ext.w; ext.l' (0x231140).  dpc
+    masks the field out as an unsigned one and extends it in the word:
+    `move.w #0xf8,D0; and.b; lsr.w #3; lsl.w #8; lsl.w #3; asr.w #8;
+    asr.w #3' (a best effort by its own warning, "its sign extension is
+    not catalogued").  Compiles, and the code is right; it differs.
+    Test: scratch for-t21/signfield.pas.

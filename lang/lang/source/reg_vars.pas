@@ -626,7 +626,6 @@ var
     q: rv_lr_ptr_t;
     nq: rv_lr_ptr_t;
     found: boolean;
-    cls5: boolean;
   begin
     i := 0;
     mask := 3;
@@ -669,21 +668,20 @@ var
       calc_ln(s1, ln1, cnt1, nx1);
       calc_ln(s2, ln2, cnt2, nx2);
       calc_ln(nx1, ln3, cnt3, nx2);
-      found := false;
-      if q <> nil then
-        if ((ln3 = q^.stop.line) and (q^.stop.cnt = cnt3)) or else
-           ((q^.stop.cnt = cnt1) and (ln1 = q^.stop.line) and then
-            (q^.loc.reg = reg)) then begin
-          calc_ln(s2w, ln1, cnt1, nx2);
-          q^.stop.cnt := cnt1;
-          q^.stop.line := ln1;
-          found := true;
-        end;
-      if not found then begin
+      if (q <> nil) and then
+         (((q^.stop.line = ln3) and (q^.stop.cnt = cnt3)) or else
+          ((q^.stop.cnt = cnt1) and then (q^.stop.line = ln1) and then
+           (q^.loc.reg = reg))) then begin
+        calc_ln(s2w, ln1, cnt1, nx2);
+        q^.stop.cnt := cnt1;
+        q^.stop.line := ln1;
+      end
+      else begin
         if t^.kind = var_name then
           q := rv_lr_ptr_t(t^.xp[17])
         else
           q := rv_lr_ptr_t(t^.xp2[13]);
+        found := false;
         while q <> nil do begin
           if (q^.start.line < ln1) or
              ((ln1 = q^.start.line) and (q^.start.cnt <= cnt1)) then
@@ -709,15 +707,15 @@ var
           if t^.kind = var_name then begin
             nq^.next := rv_lr_ptr_t(t^.xp[17]);
             t^.xp[17] := il_$node_ptr_t(nq);
-            cls5 := t^.vr_vat = param_vat;
+            if t^.vr_vat = param_vat then
+              nq^.loc.kind := 1;
           end
           else begin
             nq^.next := rv_lr_ptr_t(t^.xp2[13]);
             t^.xp2[13] := il_$node_ptr_t(nq);
-            cls5 := t^.xn[5].n2 = 5;
+            if t^.xn[5].n2 = 5 then
+              nq^.loc.kind := 1;
           end;
-          if cls5 then
-            nq^.loc.kind := 1;
         end;
       end;
     until words = i;

@@ -2748,7 +2748,6 @@ var
   r: opnd_ptr_t;
   j: instr_ptr_t;
   d, it: integer32;
-  unc, upd: boolean;
 begin
   slot := oli_ii;
   iter := 1;
@@ -2784,10 +2783,8 @@ begin
         while r <> nil do begin
           if r^.h.intend_to_modify then begin
             j := utils_ins_$operands_instruction(r);
-            unc := (instruction_attributes[j^.opc].class in
-                oli_markers) or else
-                (instruction_attributes[i^.opc].class in oli_markers);
-            if unc then begin
+            if (instruction_attributes[j^.opc].class in oli_markers) or else
+                (instruction_attributes[i^.opc].class in oli_markers) then begin
               if oli_iter[j^.num] > iter then begin
                 iter := oli_iter[j^.num];
                 slot := oli_slot[j^.num];
@@ -2796,14 +2793,15 @@ begin
                 slot := oli_slot[j^.num];
             end
             else begin
-              upd := false;
               if oli_iter[j^.num] > iter then begin
                 iter := oli_iter[j^.num];
-                upd := true;
+                slot := oli_slot[j^.num] - 1;
+                if slot <= 0 then begin
+                  slot := slot + oli_ii;
+                  iter := iter + 1;
+                end;
               end
-              else if oli_slot[j^.num] < slot then
-                upd := true;
-              if upd then begin
+              else if oli_slot[j^.num] < slot then begin
                 slot := oli_slot[j^.num] - 1;
                 if slot <= 0 then begin
                   slot := slot + oli_ii;

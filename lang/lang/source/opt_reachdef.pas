@@ -1552,14 +1552,12 @@ begin
                                  insert_bit_field, bit_field_assign, spine_mark,
                                  pa_mmu_bip])) then
     bug_check('OPT_REACHDEF\STATEMENT_CONTAINED_BY_UNREACHABLE_BASIC_BLOCK -- not a top_level node%.');
-  statement_contained_by_unreachable_basic_block := false;
-  if s^.block <> nil then
-    if not s^.block^.flags.skip then
-      if not assert_block_is_entrypoint(s^.block) then
-        statement_contained_by_unreachable_basic_block :=
-          assert_no_predecessors(s^.block) or else
-          assert_predecessor_is_me(s^.block) or else
-          not assert_is_dominated_by_some_entrypoint(s^.block);
+  statement_contained_by_unreachable_basic_block :=
+    (s^.block <> nil) and then not s^.block^.flags.skip and then
+    not assert_block_is_entrypoint(s^.block) and then
+    (assert_no_predecessors(s^.block) or else
+     assert_predecessor_is_me(s^.block) or else
+     not assert_is_dominated_by_some_entrypoint(s^.block));
 end;
 
 { reachingdefinitions - the rd sets of the routine's blocks (each

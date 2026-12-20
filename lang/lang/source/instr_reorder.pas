@@ -379,13 +379,9 @@ var
     back: boolean;
     x: codegen_$cell_ptr_t;
     b: codegen_$cell_ptr_t;
-    a: codegen_$cell_ptr_t;
     n: codegen_$cell_ptr_t;
     m: codegen_$cell_ptr_t;
     p: codegen_$cell_ptr_t;
-    t: boolean;
-    t2: boolean;
-    move: boolean;
   begin
     n := c^.next;
     lines := false;
@@ -406,24 +402,13 @@ var
     p := m^.next;
     while p^.kind = line_no_instyp do
       p := p^.next;
-    move := false;
-    if not cannot_move(n, m) then
-      if not testcc(n, get_mask(n)) then begin
-        t := store_to_memory(n);
-        t2 := store_to_memory(p);
-        if not (t and t2 and then (m^.ads2.f1 = 1)) then begin
-          t := is_fp_instr(n);
-          t2 := is_fp_instr(p);
-          if not (t and then t2) then
-            move := true
-          else if is_fp_instr(m) then
-            move := n^.ads2.f2 <> p^.ads1.f2;
-        end;
-      end;
-    if move then begin
-      a := m;
-      adjust_links(c, a, b, x, lines, back);
-    end
+    if not cannot_move(n, m) and then
+       not testcc(n, get_mask(n)) and then
+       not ((store_to_memory(n) and store_to_memory(p)) and then
+            (m^.ads2.f1 = 1)) and then
+       (not (is_fp_instr(n) and is_fp_instr(p)) or else
+        (is_fp_instr(m) and then (n^.ads2.f2 <> p^.ads1.f2))) then
+      adjust_links(c, m, b, x, lines, back)
     else begin
       b := c^.prev;
       while b^.kind = line_no_instyp do
@@ -431,30 +416,19 @@ var
       p := b^.prev;
       while p^.kind = line_no_instyp do
         p := p^.prev;
-      if not cannot_move(c, b) then
-        if not testcc(n, get_mask(n)) then begin
-          t := store_to_memory(b);
-          t2 := store_to_memory(n);
-          if not (t and t2) then begin
-            t := involves(c^.ads1, p^.ads2.f2);
-            t2 := involves(c^.ads2, p^.ads2.f2);
-            t := t or t2;
-            if not (t and then (p^.ads2.f1 = 1)) then begin
-              t := is_fp_instr(b);
-              t2 := is_fp_instr(n);
-              if not (t and t2) then begin
-                t := involves(n^.ads1, b^.ads2.f2);
-                t2 := involves(n^.ads2, b^.ads2.f2);
-                t := t or t2;
-                if not (t and then (b^.ads2.f1 = 1)) then begin
-                  back := true;
-                  a := m;
-                  adjust_links(c, a, b, x, lines, back);
-                end;
-              end;
-            end;
-          end;
-        end;
+      if not cannot_move(c, b) and then
+         not testcc(n, get_mask(n)) and then
+         not (store_to_memory(b) and store_to_memory(n)) and then
+         not ((involves(c^.ads1, p^.ads2.f2) or
+               involves(c^.ads2, p^.ads2.f2)) and then
+              (p^.ads2.f1 = 1)) and then
+         not (is_fp_instr(b) and is_fp_instr(n)) and then
+         not ((involves(n^.ads1, b^.ads2.f2) or
+               involves(n^.ads2, b^.ads2.f2)) and then
+              (b^.ads2.f1 = 1)) then begin
+        back := true;
+        adjust_links(c, m, b, x, lines, back);
+      end;
     end;
     reorder_dest_reg := c^.next;
   end;

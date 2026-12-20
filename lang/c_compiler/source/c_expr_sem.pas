@@ -1629,42 +1629,22 @@ begin
   ta := cexs_stack[a].typ.base;
   tb := cexs_stack[b].typ.base;
   if cexs_stack[a].node <> cexs_stack[b].node then begin
-    if not ((ta^.kind = integer_type) and then not ta^.signed) then
-      if ta^.kind = enum_type then
-        ua := not ta^.enum_int^.signed
-      else
-        ua := false
-    else
-      ua := true;
-    if not ((ta^.kind = integer_type) and then (ta^.len = 4)) then
-      if ta^.kind = enum_type then
-        la := ta^.enum_int^.len = 4
-      else
-        la := false
-    else
-      la := true;
+    ua := ((ta^.kind = integer_type) and then not ta^.signed) or else
+          ((ta^.kind = enum_type) and then not ta^.enum_int^.signed);
+    la := ((ta^.kind = integer_type) and then (ta^.len = 4)) or else
+          ((ta^.kind = enum_type) and then (ta^.enum_int^.len = 4));
     pa := ta^.kind = ptr_type;
-    if not ((tb^.kind = integer_type) and then not tb^.signed) then
-      if tb^.kind = enum_type then
-        ub := not tb^.enum_int^.signed
-      else
-        ub := false
-    else
-      ub := true;
-    if not ((tb^.kind = integer_type) and then (tb^.len = 4)) then
-      if tb^.kind = enum_type then
-        lb := tb^.enum_int^.len = 4
-      else
-        lb := false
-    else
-      lb := true;
+    ub := ((tb^.kind = integer_type) and then not tb^.signed) or else
+          ((tb^.kind = enum_type) and then not tb^.enum_int^.signed);
+    lb := ((tb^.kind = integer_type) and then (tb^.len = 4)) or else
+          ((tb^.kind = enum_type) and then (tb^.enum_int^.len = 4));
     pb := tb^.kind = ptr_type;
-    both4 := (ua and la) or (ub and lb);
+    both4 := (ua and then la) or else (ub and then lb);
     pa := pa or else pb;
     if (ua <> ub) and then cargs_$options.xansi then
-      uns := both4 or else pa
+      uns := both4 or pa
     else
-      uns := pa or else ua or ub;
+      uns := pa or ua or ub;
     if uns then begin
       d.w6 := cexs_cond[i + 6];
       d.flags.b6 := false;

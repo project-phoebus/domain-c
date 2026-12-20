@@ -3799,6 +3799,8 @@ function find_driver_for_tst(
     after: lts_ptr_t;
     lts: lts_ptr_t;
     allow_set: boolean): instr_ptr_t; options(val_param); internal;
+label
+  99;
 var
   op: integer;
   lr: lr_ptr_t;
@@ -3818,50 +3820,42 @@ begin
   lr := tst^.opnds[tst^.h.nopnds].lts^.lr;
   driver := nil;
   l := find_suitable_driving_lts_for_tst(lts);
-  if l = nil then begin
-    find_driver_for_tst := driver;
-    return;
-  end;
+  if l = nil then
+    goto 99;
   i := utils_ins_$operands_instruction(l^.refs);
   if i^.h.sets_cc or else i^.h.fp_ccs then begin
-    if not allow_set then begin
-      find_driver_for_tst := driver;
-      return;
-    end;
-    ok := safe_to_move_cc(lr, after, i);
+    if allow_set then
+      if safe_to_move_cc(lr, after, i) then
+        driver := i;
   end
   else begin
     attr := addr(instruction_attributes[i^.opc]);
     if (op = ord(opc$tstb)) or else (op = ord(opc$tst)) or else (op = ord(opc$tstw))
     then begin
-      if attr^.b14_0 and then not attr^.b19_7 then begin
-        if op = ord(opc$tst) then begin
-          if attr^.log2_size = 2 then
-            ok := true
-          else if (instruction_attributes[i^.opc].class = class$load)
-                  and n_bit_unconsumed(tst) then
-            ok := true
-          else begin
-            find_driver_for_tst := driver;
-            return;
+      if attr^.b14_0 and then not attr^.b19_7 then
+        case op of
+          ord(opc$tst):
+            ok := (attr^.log2_size = 2) or else
+                  ((instruction_attributes[i^.opc].class = class$load)
+                   and then n_bit_unconsumed(tst));
+          ord(opc$tstw): begin
+            t := i;
+            ok := high_bits_safe(16, t) or (attr^.log2_size = 1);
           end;
+          ord(opc$tstb): begin
+            t := i;
+            ok := high_bits_safe(24, t) or (attr^.log2_size = 0);
+          end;
+          otherwise
+            ;
         end
-        else if op = ord(opc$tstw) then begin
-          t := i;
-          ok := high_bits_safe(16, t) or (attr^.log2_size = 1);
-        end
-        else begin
-          t := i;
-          ok := high_bits_safe(24, t) or else (attr^.log2_size = 0);
-        end;
-      end
       else
         ok := false;
       if ok then
-        ok := safe_to_move_cc(lr, after, i);
+        if safe_to_move_cc(lr, after, i) then
+          driver := i;
     end
     else begin
-      ok := false;
       if (attr^.b14_0 and then attr^.b19_7)
          or else (i^.opc = ord(opc$copys)) or else (i^.opc = ord(opc$copyd)) then begin
         if l^.refs^.h.kind = operand$fp_reg_pair then begin
@@ -3881,8 +3875,7 @@ begin
       end;
     end;
   end;
-  if ok then
-    driver := i;
+99:
   find_driver_for_tst := driver;
 end;
 

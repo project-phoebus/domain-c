@@ -380,31 +380,27 @@ end;
 function next_contained_block(
     outer: il_$node_ptr_t;
     b: il_$node_ptr_t): il_$node_ptr_t; options(val_param); internal;
+label
+  1;
 var
   r: il_$node_ptr_t;
   n: il_$node_ptr_t;
   p: il_$node_ptr_t;
   lev: integer;
-  done: boolean;
 begin
   r := nil;
   n := b^.xp[1];
-  done := false;
-  while (n <> nil) and then not done do begin
+1:
+  if n <> nil then
     if ((n^.kind = function_blk) or else (n^.kind = procedure_blk))
         and then (n^.xw[132] = 0) and then
        (not n^.blk_atts.visible) then begin
       lev := n^.slevel;
       repeat
         n := n^.xp[1];
-        if not ((n = nil) or else (n^.slevel < lev)) then begin
-          if n^.slevel = lev then
-            if n^.kind <> entry_blk then
-              lev := -1000;
-        end
-        else
-          lev := -1000;
-      until lev = -1000;
+      until (n = nil) or else (n^.slevel < lev) or else
+            ((n^.slevel = lev) and then (n^.kind <> entry_blk));
+      goto 1;
     end
     else begin
       p := n^.xp[2];
@@ -415,9 +411,7 @@ begin
       end;
       if p <> nil then
         r := n;
-      done := true;
     end;
-  end;
   next_contained_block := r;
 end;
 
@@ -1827,8 +1821,6 @@ procedure process_parameters(
   var
     s: il_$node_ptr_t;
     d: add_node_$desc_t;
-    w: 0..65535;
-    done: boolean;
   begin
     e^.caller^.xw[136] := e^.caller^.xw[136] + 1;
     s := gspace(80);
@@ -1838,21 +1830,14 @@ procedure process_parameters(
     get_size_rlen(lhs, d);
     s^.xl[12] := d.size;
     s^.xw[26] := d.rlen;
-    if k > 0 then begin
-      done := false;
-      if language in [3, 4] then begin
-        w := e^.call^.xp[10]^.xw[9 + 2 * k];
-        if w <> d.rlen then begin
-          coerce(e, s^.xp[17], w, d.rlen, true);
-          done := true;
-        end;
-      end;
-      if not done then
-        if (rhs^.kind = cmp_tree_node) or else (rhs^.kind = tree_node) then
-          if rhs^.tr_rlen <> d.rlen then
-            coerce(e, s^.xp[17], rhs^.tr_rlen, d.rlen,
-                   rhs^.xb[15].b14);
-    end;
+    if k > 0 then
+      if (language in [3, 4]) and then
+         (e^.call^.xp[10]^.xw[9 + 2 * k] <> d.rlen) then
+        coerce(e, s^.xp[17], e^.call^.xp[10]^.xw[9 + 2 * k], d.rlen, true)
+      else if (rhs^.kind = cmp_tree_node) or else (rhs^.kind = tree_node) then
+        if rhs^.tr_rlen <> d.rlen then
+          coerce(e, s^.xp[17], rhs^.tr_rlen, d.rlen,
+                 rhs^.xb[15].b14);
     if s^.xw[26] in [6..8, 12] then
       s^.asg_op := fp_aop
     else if s^.xw[26] = 11 then
@@ -2203,7 +2188,6 @@ var
   prev: il_$node_ptr_t;
   blk: il_$node_ptr_t;
   v: il_$node_ptr_t;
-  more: boolean;
 begin
   if inline_$is_fortran_asf(e^.caller) then begin
     a := e^.callee^.xp[60];
@@ -2223,16 +2207,13 @@ begin
       while d <> nil do begin
         blk := find_block(e^.callee, d^.xp[1]);
         if blk^.xp[74] <> e^.caller^.xp[74] then begin
-          more := true;
-          while more do
-            if not ((q = nil) or else (q^.xp[1] = d^.xp[1])
-                or else (find_block(e^.caller,
-                  q^.xp[1])^.slevel < blk^.slevel)) then begin
-              prev := q;
-              q := q^.xp[3];
-            end
-            else
-              more := false;
+          while true do begin
+            if (q = nil) or else (q^.xp[1] = d^.xp[1]) or else
+               (find_block(e^.caller, q^.xp[1])^.slevel < blk^.slevel) then
+              exit;
+            prev := q;
+            q := q^.xp[3];
+          end;
           if (q <> nil) and then (q^.xp[1] = d^.xp[1]) then
             put_hash_info(e, d, q, [], empty_info)
           else begin
@@ -2290,17 +2271,12 @@ var
   last: il_$node_ptr_t;
   fl: oi_flags_t;
   info: oi_info_t;
-  k: 0..15;
-  joined: boolean;
 begin
   b := e^.callee;
   cb := caller_blk;
   repeat
     v := b^.xp[4];
-    joined := false;
     while v <> nil do begin
-      if joined then
-        exit;
       get_hash_info(e, v, nv, fl, info);
       if 3 in fl then begin
         if cb^.xp[5] = nil then
@@ -2310,53 +2286,50 @@ begin
         else
           cb^.xp[5]^.xp[4] := nv;
         get_hash_info(e, cb^.xp[5], b^.xp[5], fl, info);
-        joined := true;
+        exit;
       end
       else if language = 2 then begin
-        if nv = nil then
-          if (v^.kind = fortran_symbol) and then (v^.xn[22].n0 = 6) then begin
-            get_hash_info(e, v^.xp[12], x, fl, info);
-            if x <> nil then begin
-              nv := copy_var(e, v);
-              put_on_bct(e, cb, nv);
-              nv^.xp[12] := x;
-              put_hash_info(e, v, nv, [], empty_info);
-            end;
-          end
-          else if v^.kind = fortran_symbol then begin
-            k := v^.xn[5].n2;
-            if k in [1, 2, 6, 7] then
-              if not (var_$display_ptr in v^.fs_attr) then begin
-                nv := copy_var(e, v);
-                put_on_bct(e, cb, nv);
-                if v^.xp[7] <> nil then begin
-                  first := nv;
-                  last := nv;
-                  w := nv^.xp[7];
-                  while w <> v do begin
-                    c := copy_var(e, w);
-                    put_on_bct(e, cb, c);
-                    last^.xp[7] := c;
-                    last := c;
-                    w := w^.xp[7];
-                  end;
-                  last^.xp[7] := first;
-                end;
-                k := v^.xn[5].n2;
-                if k in [2, 6] then
-                  allocate_local_var(e, nv);
-                put_hash_info(e, v, nv, [], empty_info);
-                if v^.xp[7] <> nil then begin
-                  w := v^.xp[7];
-                  c := nv^.xp[7];
-                  while w <> v do begin
-                    put_hash_info(e, w, c, [], empty_info);
-                    w := w^.xp[7];
-                    c := c^.xp[7];
-                  end;
-                end;
-              end;
+        if (nv = nil) and then (v^.kind = fortran_symbol) and then
+           (v^.xn[22].n0 = 6) then begin
+          get_hash_info(e, v^.xp[12], x, fl, info);
+          if x <> nil then begin
+            nv := copy_var(e, v);
+            put_on_bct(e, cb, nv);
+            nv^.xp[12] := x;
+            put_hash_info(e, v, nv, [], empty_info);
           end;
+        end
+        else if (nv = nil) and then (v^.kind = fortran_symbol) and then
+                (v^.xn[5].n2 in [1, 2, 6, 7]) and then
+                not (var_$display_ptr in v^.fs_attr) then begin
+          nv := copy_var(e, v);
+          put_on_bct(e, cb, nv);
+          if v^.xp[7] <> nil then begin
+            first := nv;
+            last := nv;
+            w := nv^.xp[7];
+            while w <> v do begin
+              c := copy_var(e, w);
+              put_on_bct(e, cb, c);
+              last^.xp[7] := c;
+              last := c;
+              w := w^.xp[7];
+            end;
+            last^.xp[7] := first;
+          end;
+          if v^.xn[5].n2 in [2, 6] then
+            allocate_local_var(e, nv);
+          put_hash_info(e, v, nv, [], empty_info);
+          if v^.xp[7] <> nil then begin
+            w := v^.xp[7];
+            c := nv^.xp[7];
+            while w <> v do begin
+              put_hash_info(e, w, c, [], empty_info);
+              w := w^.xp[7];
+              c := c^.xp[7];
+            end;
+          end;
+        end;
         v := v^.xp[1];
       end
       else begin
@@ -2381,13 +2354,11 @@ begin
       w := b^.xp[4];
       while w <> nil do begin
         get_hash_info(e, w, nv, fl, info);
-        if not (3 in fl) then begin
-          if (nv <> nil) and then (fl = []) then
-            put_hash_info(e, w, nv, [3], empty_info);
-          w := w^.xp[1];
-        end
-        else
-          w := nil;
+        if 3 in fl then
+          exit;
+        if (nv <> nil) and then (fl = []) then
+          put_hash_info(e, w, nv, [3], empty_info);
+        w := w^.xp[1];
       end;
     end;
     b := next_contained_block(e^.callee, b);
@@ -2693,21 +2664,19 @@ var
       var r: oi_info_t;
       a: oi_symind_t;
       b: oi_symind_t); options(val_param);
+  label
+    10;
   var
     n: il_$node_ptr_t;
     aoff: integer32;
     boff: integer32;
     d: integer32;
     cls: 0..15;
-    found: boolean;
-    rebase: boolean;
   begin
     if (a.v <> nil) and then (b.v <> nil) and then
        ((a.v^.kind = fortran_symbol) or (a.v^.kind = var_name)) and then
        ((b.v^.kind = fortran_symbol) or (b.v^.kind = var_name)) then begin
       n := t;
-      found := true;
-      rebase := true;
       if (n^.kind = sb_register) or else (n^.kind = ap_register) then begin
         if a.v^.kind = fortran_symbol then
           aoff := a.v^.xl[3]
@@ -2721,6 +2690,10 @@ var
           cls := ord(b.v^.vr_vat);
           boff := b.v^.xl[14];
         end;
+        if ctx.sdn = nil then
+          d := disp_offset(ctx.dnode) - aoff
+        else
+          d := disp_offset(ctx.dnode);
       end
       else if (n^.kind = fortran_symbol) and then
               (var_$display_ptr in n^.fs_attr) and then
@@ -2729,55 +2702,58 @@ var
         boff := b.v^.xl[3];
         cls := b.v^.xn[5].n2;
         aoff := a.v^.xl[3];
+        if ctx.sdn = nil then
+          d := disp_offset(ctx.dnode) - aoff
+        else
+          d := disp_offset(ctx.dnode);
       end
       else if (n^.kind = var_name) and then (var_$display_ptr in n^.vr_attr) and then
               (n^.xp[1] = e^.caller^.xp[74]) then begin
         aoff := a.v^.xl[14];
         boff := b.v^.xl[14];
         cls := ord(b.v^.vr_vat);
+        if ctx.sdn = nil then
+          d := disp_offset(ctx.dnode) - aoff
+        else
+          d := disp_offset(ctx.dnode);
       end
       else if (n^.kind = tree_node) and then (n^.tr_op = addr_top) and then
               (n^.xp[10]^.kind = fortran_symbol) then begin
         cls := b.v^.xn[5].n2;
         boff := b.v^.xl[3];
-        rebase := false;
+        d := disp_offset(ctx.dnode);
       end
       else if (n^.kind = tree_node) and then (n^.tr_op = addr_top) and then
               (n^.xp[10]^.kind = var_name) then begin
         boff := b.v^.xl[14];
         cls := ord(b.v^.vr_vat);
-        rebase := false;
+        d := disp_offset(ctx.dnode);
       end
       else
-        found := false;
-      if found then begin
-        if rebase and then (ctx.sdn = nil) then
-          d := disp_offset(ctx.dnode) - aoff
-        else
-          d := disp_offset(ctx.dnode);
-        if cls in [1, 7] then begin
-          adjust_disp(d + boff, b.sym, ctx.base, r);
-          t := il_node_154;
-          if ctx.sdn <> nil then
-            ctx.sdn^.xp[8] := nil;
+        goto 10;
+      if cls in [1, 7] then begin
+        adjust_disp(d + boff, b.sym, ctx.base, r);
+        t := il_node_154;
+        if ctx.sdn <> nil then
+          ctx.sdn^.xp[8] := nil;
+      end
+      else if cls in [2, 6] then begin
+        t := il_node_153;
+        if 6 in cargs_$options.cpu then begin
+          if ctx.sdn = nil then begin
+            r.sdn_var := b.v;
+            r.sdn_sym := b.sym;
+            r.node := ctx.base;
+          end;
+          adjust_disp(d, b.sym, ctx.base, r);
         end
-        else if cls in [2, 6] then begin
-          t := il_node_153;
-          if 6 in cargs_$options.cpu then begin
-            if ctx.sdn = nil then begin
-              r.sdn_var := b.v;
-              r.sdn_sym := b.sym;
-              r.node := ctx.base;
-            end;
-            adjust_disp(d, b.sym, ctx.base, r);
-          end
-          else if ctx.sdn = nil then
-            adjust_disp(d + boff, b.sym, ctx.base, r)
-          else
-            adjust_disp(d, b.sym, ctx.sdn, r);
-        end;
+        else if ctx.sdn = nil then
+          adjust_disp(d + boff, b.sym, ctx.base, r)
+        else
+          adjust_disp(d, b.sym, ctx.sdn, r);
       end;
     end;
+10:
     process_operand(e, x, t, ctx, r);
   end;
 
@@ -4077,7 +4053,6 @@ var
   any: boolean;
   s: il_$node_ptr_t;
   b: il_$node_ptr_t;
-  report: boolean;
 begin
   any := false;
   if il_d4 <> nil then
@@ -4096,16 +4071,11 @@ begin
               end
               else if status <> 27 then
                 if b^.blk_atts.inline or else cargs_$options.force_inline then
-                  if b^.xw[150] <> 0 then begin
-                    if inline_$is_fortran_asf(b) then
-                      report := 25 in cargs_$options.opt_on
-                    else
-                      report := false;
-                    if not report then
-                      report := 24 in cargs_$options.opt_on;
-                    if report then
+                  if b^.xw[150] <> 0 then
+                    if (inline_$is_fortran_asf(b) and then
+                        (25 in cargs_$options.opt_on)) or else
+                       (24 in cargs_$options.opt_on) then
                       cgerr(status, b^.xw[150], b^.xp[74]);
-                  end;
               b := b^.xp[1];
             end;
           end;

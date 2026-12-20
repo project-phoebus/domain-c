@@ -358,11 +358,13 @@ end;
 
 procedure record_routines_memory_usage(
     doit: boolean); options(val_param); internal;
+label
+  10;
 var
   c, cc: mmt_classes_t;
   t: mmt_token_ptr_t;
   k: alias_$class_t;
-  f, done: boolean;
+  f: boolean;
 begin
   if doit then begin
     c := [];
@@ -388,20 +390,20 @@ begin
           f := false
         else begin
           f := true;
-          done := false;
           for k := 0 to 16 do
-            if not done and (k in mmt_dynamic_classes)
+            if (k in mmt_dynamic_classes)
                 and then (mmt_lists^[k] <> nil) then begin
               t := mmt_lists^[k];
               repeat
                 if t^.desc.uplevel then begin
                   f := false;
-                  done := true;
+                  goto 10;
                 end;
                 t := t^.next_class;
-              until done or else (t = nil);
+              until t = nil;
             end;
         end;
+10:
         mmt_rtn^.f228.uplevel_dynamic_storage_untouched := f;
       end;
     end;

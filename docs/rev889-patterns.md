@@ -1902,3 +1902,19 @@ cc.m68k unless marked.
     - any other use holds it (0x04CEE2 `move.b (16,A6),D2').
     So where the image holds a value parameter that ours only pushes,
     look for another use in the original.
+245. **A flag the image does not have was an exit.**  Rev 8.89 takes a
+    branch past the `tst' of a boolean only where the branch follows a
+    `clr' of it, not after `st'.  So `ok := true; while ok and then ...
+    do ... ok := false' leaves `st' and `tst' behind, and a loop without
+    them left by `exit', `next', `return' or `goto' (to a statement after
+    an inner loop as well: trans_$alpha_motions, jmp_br_setup), or had
+    the whole test as one `and then' chain (reorder_dest_reg).  Some
+    thirty routines of ours had such flags.
+246. **A loop tested at the top only**, the body ending in `bra' back to
+    the test, is `while true do begin if A then exit; ... end' (or a
+    `goto'); a `while A do' has its test at the bottom
+    (next_contained_block, process_display_ptrs, trans_branches).
+247. **`for' tests its range once.**  `for i := lo to hi' compares lo and
+    hi before the loop by itself; `if lo <= hi then for ...' gives two
+    compares.  The images have one at the seven loops where ours had the
+    guard, calc_ln (0x0C956E) and loopopt among them.

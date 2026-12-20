@@ -241,9 +241,10 @@ end;
 
 
 procedure jmp_br_setup;
+label
+  10;
 var
   s: jb_sect_ptr_t;
-  chained: boolean;
   t: codegen_$cell_ptr_t;
 begin
   s := psect;
@@ -282,7 +283,6 @@ begin
       cur^.pc := s^.pc;
       cur^.pc2 := s^.pc2;
       s^.pc := s^.pc + cur^.size;
-      chained := true;
       case cur^.kind of
         br_instyp, bsr_instyp, cbr_instyp: s^.pc2 := s^.pc2 + 6;
         dbcc_instyp: s^.pc2 := s^.pc2 + 10;
@@ -290,23 +290,26 @@ begin
         casejmp_instyp: s^.pc2 := s^.pc2 + 6;
         def_lbl_instyp: ;
         align_instyp: s^.pc2 := s^.pc2 + 2;
-        dest1_instyp, link_instyp: begin
+        dest1_instyp: begin
           s^.pc2 := s^.pc2 + cur^.size;
-          chained := false;
+          goto 10;
+        end;
+        link_instyp: begin
+          s^.pc2 := s^.pc2 + cur^.size;
+          goto 10;
         end;
         otherwise begin
           s^.pc2 := s^.pc2 + cur^.size;
-          chained := false;
+          goto 10;
         end;
       end;
-      if chained then begin
-        if s^.labels = nil then
-          s^.labels := cur
-        else
-          s^.last_label^.link := cur;
-        cur^.link := nil;
-        s^.last_label := cur;
-      end;
+      if s^.labels = nil then
+        s^.labels := cur
+      else
+        s^.last_label^.link := cur;
+      cur^.link := nil;
+      s^.last_label := cur;
+10:
       cur := cur^.next;
     end;
   end;

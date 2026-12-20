@@ -331,29 +331,26 @@ var
     - the names. }
 
   procedure count_tvs;
+  label
+    10;
   var
     n: integer32;
     i: integer32;
     seen: coff_syms_$words_ptr_t;
     tv: il_$node_ptr_t;
-    found: boolean;
   begin
     n := 0;
     seen := gspace(2 * uobj_ntvs.low);
     tv := il_128;
     while tv <> nil do begin
-      found := false;
       if n > 0 then
         for i := 1 to n do
-          if seen^[i] = tv^.xw[9] then begin
-            found := true;
-            exit;
-          end;
-      if not found then begin
-        count_global_sym(tv^.xp[2]);
-        n := n + 1;
-        seen^[n] := tv^.xw[9];
-      end;
+          if seen^[i] = tv^.xw[9] then
+            goto 10;
+      count_global_sym(tv^.xp[2]);
+      n := n + 1;
+      seen^[n] := tv^.xw[9];
+10:
       tv := tv^.xp[1];
     end;
   end;
@@ -965,29 +962,26 @@ var
     passed on in A1. }
 
   procedure put_tvs;
+  label
+    10;
   var
     n: integer32;
     i: integer32;
     seen: coff_syms_$words_ptr_t;
     tv: il_$node_ptr_t;
-    found: boolean;
   begin
     n := 0;
     seen := gspace(2 * uobj_ntvs.low);
     tv := il_128;
     while tv <> nil do begin
-      found := false;
       if n > 0 then
         for i := 1 to n do
-          if seen^[i] = tv^.xw[9] then begin
-            found := true;
-            exit;
-          end;
-      if not found then begin
-        put_global_sym(tv^.xp[2], false);
-        n := n + 1;
-        seen^[n] := tv^.xw[9];
-      end;
+          if seen^[i] = tv^.xw[9] then
+            goto 10;
+      put_global_sym(tv^.xp[2], false);
+      n := n + 1;
+      seen^[n] := tv^.xw[9];
+10:
       tv := tv^.xp[1];
     end;
   end;

@@ -621,23 +621,19 @@ var
   lr0: lr_ptr_t;
   regs: integer32;
   cv: call_conv_$ptr_t;
-  skip: boolean;
 begin
   cv := conv;
   for k := 0 to 63 do begin
-    skip := false;
     if which = 0 then begin
-      if k <= 31 then begin
-        sol := lir_3e60[k];
-        sol^.object_with_name := lir_main_ac0[k];
-        lr := lir_main_$add_live_range(sol, k);
-        lir_4090[k] := lr;
-        lr^.rrp := [rrp$ip_reg];
-        lr^.node20 := lir_main_ac0[k];
-        regs := cv^.ip76 & 16#7FFFFFFF;
-      end
-      else
-        skip := true;
+      if k > 31 then
+        next;
+      sol := lir_3e60[k];
+      sol^.object_with_name := lir_main_ac0[k];
+      lr := lir_main_$add_live_range(sol, k);
+      lir_4090[k] := lr;
+      lr^.rrp := [rrp$ip_reg];
+      lr^.node20 := lir_main_ac0[k];
+      regs := cv^.ip76 & 16#7FFFFFFF;
     end
     else begin
       if which > 0 then begin
@@ -654,7 +650,7 @@ begin
         lr^.mate := lr0;
         lr0^.rrp := [rrp$fp_reg_even_only, rrp$fp_reg];
         lr0^.mate := lr;
-        skip := true;
+        next;
       end
       else begin
         sol := lir_3c60[k];
@@ -669,10 +665,8 @@ begin
       else
         regs := cv^.fp60[1];
     end;
-    if not skip then begin
-      lr^.f2.physical_register_is_no_modify := (k & 31) in bv_word_t(regs);
-      sol^.f78.physical_register_is_no_modify := (k & 31) in bv_word_t(regs);
-    end;
+    lr^.f2.physical_register_is_no_modify := (k & 31) in bv_word_t(regs);
+    sol^.f78.physical_register_is_no_modify := (k & 31) in bv_word_t(regs);
   end;
 end;
 

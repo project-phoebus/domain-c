@@ -1583,10 +1583,12 @@ var
   p: il_$node_ptr_t;
 begin
   r := false;
-  call := false;
-  if n <> nil then
-    if (n^.kind = cmp_tree_node) or else (n^.kind = tree_node) then
-      call := (g_opt_tree_ptr_t(n)^.op = func_call_top) or (g_opt_tree_ptr_t(n)^.op = call_top);
+  if (n <> nil) and then
+     ((n^.kind = cmp_tree_node) or else (n^.kind = tree_node)) then
+    call := (g_opt_tree_ptr_t(n)^.op = func_call_top) or
+            (g_opt_tree_ptr_t(n)^.op = call_top)
+  else
+    call := false;
   if call then begin
     p := g_opt_tree_ptr_t(n)^.opnd[1];
     case p^.kind of
@@ -3105,7 +3107,6 @@ var
   cnt: integer;
   k: integer;
   x: il_$node_ptr_t;
-  match: boolean;
   da: alias_$desc_t;
   db: alias_$desc_t;
 begin
@@ -3121,30 +3122,28 @@ begin
     x := call^.opnd[k];
     case x^.kind of
       fortran_symbol, var_name:
-        match := x = v;
+        if x <> v then
+          next;
       disp_node:
-        match := x^.xp[6] = v;
+        if x^.xp[6] <> v then
+          next;
       cs_node:
-        match := x^.xp[5] = v;
+        if x^.xp[5] <> v then
+          next;
       otherwise
-        match := false;
+        next;
     end;
-    if match then begin
-      if call^.opnd[1]^.kind = lib_dsc then
-        return;
-      if paramclass(il_$node_ptr_t(call), k - 1) in om_param_conflicts[cls] then
-        return;
-    end;
+    if call^.opnd[1]^.kind = lib_dsc then
+      return;
+    if paramclass(il_$node_ptr_t(call), k - 1) in om_param_conflicts[cls] then
+      return;
   end;
   if num = 0 then
     create_use_def_ob(s, il_$node_ptr_t(call), at, v, 0, 0)
   else begin
-    if v <> nil then begin
-      if (v^.kind = var_name) and then (v^.vr_vat = param_vat) then
-        create_use_def_ob(s, il_$node_ptr_t(call), at, v, num, 0)
-      else if cls <> 3 then
-        create_use_def_ob(s, il_$node_ptr_t(call), at, v, num, 1);
-    end
+    if (v <> nil) and then (v^.kind = var_name) and then
+       (v^.vr_vat = param_vat) then
+      create_use_def_ob(s, il_$node_ptr_t(call), at, v, num, 0)
     else if cls <> 3 then
       create_use_def_ob(s, il_$node_ptr_t(call), at, v, num, 1);
     if s^.kind = assign_node then begin

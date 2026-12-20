@@ -328,6 +328,8 @@ end;
 
 procedure trans_branches(
     bb: bb_ptr_t); options(val_param); internal;
+label
+  10;
 var
   i, d, e: instr_ptr_t;
   cls: instr_class_t;
@@ -336,25 +338,21 @@ var
   k: operand$t;
   lr3: lr_ptr_t;
   v: integer32;
-  found: boolean;
 begin
   i := bb^.first;
-  found := false;
-  while not found do begin
+  while true do begin
     if i = nil then
       return;
     cls := instruction_attributes[i^.opc].class;
     if cls = class$branch then
-      found := true
-    else begin
-      if cls in [class$branch, class$fp_branch, class$jump, class$return] then
+      exit;
+    if cls in [class$branch, class$fp_branch, class$jump, class$return] then
+      return;
+    if i^.h.b3_3 then
+      if cls in [class$branch, class$call, class$fp_branch, class$jump,
+                 class$trap, class$svc, class$return] then
         return;
-      if i^.h.b3_3 then
-        if cls in [class$branch, class$call, class$fp_branch, class$jump,
-                   class$trap, class$svc, class$return] then
-          return;
-      i := i^.next;
-    end;
+    i := i^.next;
   end;
   cc := addr(i^.opnds[i^.h.nopnds]);
   if cc^.h.kind <> operand$ip_condition_codes then
@@ -363,30 +361,34 @@ begin
   if l^.f2.exposed then
     return;
   d := utils_ins_$operands_instruction(l^.refs);
-  if d^.opc <> ord(opc$cmp) then begin
-    if d^.opc = ord(opc$xor) then begin
+  case d^.opc of
+    ord(opc$cmp):
+      goto 10;
+    ord(opc$xor):
       if (i^.opc <> ord(opc$bne)) and then (i^.opc <> ord(opc$beq)) then
         return;
-    end
-    else if (d^.opc <> ord(opc$sub)) and then (d^.opc <> ord(opc$add)) then
+    ord(opc$sub), ord(opc$add):
+      ;
+    otherwise
       return;
-    k := d^.opnds[3].h.kind;
-    if not (k in [operand$ip_reg, operand$ip_reg_physical,
-                  operand$ip_reg_like, operand$case_jump_base]) then
-      return;
-    l3 := d^.opnds[3].lts;
-    lr3 := l3^.lr;
-    if not ((k = operand$ip_reg_like) and then (lr3^.f2.physical_register_number = 31)) then begin
-      if rrp$read in l3^.rrp then
-        return;
-      if l3^.next <> nil then
-        return;
-      if k <> operand$ip_reg then
-        return;
-      if lr3^.ltss <> l3 then
-        return;
-    end;
   end;
+  k := d^.opnds[3].h.kind;
+  if not (k in [operand$ip_reg, operand$ip_reg_physical,
+                operand$ip_reg_like, operand$case_jump_base]) then
+    return;
+  l3 := d^.opnds[3].lts;
+  lr3 := l3^.lr;
+  if not ((k = operand$ip_reg_like) and then (lr3^.f2.physical_register_number = 31)) then begin
+    if rrp$read in l3^.rrp then
+      return;
+    if l3^.next <> nil then
+      return;
+    if k <> operand$ip_reg then
+      return;
+    if lr3^.ltss <> l3 then
+      return;
+  end;
+10:
   if not immedify(addr(d^.opnds[1])) then
     return;
   v := d^.opnds[1].value;
@@ -1328,12 +1330,13 @@ end;
 
 procedure trans_$omega_motions(
     rtn: rtn_ptr_t);
+label
+  10;
 var
   head, bb, b: bb_ptr_t;
   lr: lr_ptr_t;
   e: fg_edge_ptr_t;
   base, c: instr_ptr_t;
-  ok: boolean;
 begin
   b := rtn^.bbs;
   if b = nil then
@@ -1358,30 +1361,29 @@ begin
                   or else at_backend_switches.sw10 then begin
                 e := bb^.preds;
                 base := get_omega_candidate(e^.source, bb, lr);
-                if base <> nil then begin
-                  ok := instrs_ok_for_motion(base, base, bb, 1);
+                if base = nil then
+                  goto 10;
+                if not instrs_ok_for_motion(base, base, bb, 1) then
+                  goto 10;
+                e := e^.next_pred;
+                while e <> nil do begin
+                  c := get_omega_candidate(e^.source, bb, lr);
+                  if c = nil then
+                    goto 10;
+                  if not instrs_ok_for_motion(base, c, bb, 1) then
+                    goto 10;
                   e := e^.next_pred;
-                  while ok and then (e <> nil) do begin
-                    c := get_omega_candidate(e^.source, bb, lr);
-                    if c = nil then
-                      ok := false
-                    else begin
-                      ok := instrs_ok_for_motion(base, c, bb, 1);
-                      e := e^.next_pred;
-                    end;
-                  end;
-                  if ok then begin
-                    move_base_instr_to_head_of_new_bb(rtn, base, bb);
-                    e := bb^.preds^.next_pred;
-                    while e <> nil do begin
-                      c := get_omega_candidate(e^.source, bb, lr);
-                      combine_instr_with_omega_base(c, base);
-                      e := e^.next_pred;
-                    end;
-                    add_successors_to_work_list(head, bb);
-                  end;
                 end;
+                move_base_instr_to_head_of_new_bb(rtn, base, bb);
+                e := bb^.preds^.next_pred;
+                while e <> nil do begin
+                  c := get_omega_candidate(e^.source, bb, lr);
+                  combine_instr_with_omega_base(c, base);
+                  e := e^.next_pred;
+                end;
+                add_successors_to_work_list(head, bb);
               end;
+10:
               lr := bv_$find_next(rtn, bb^.live_in, lr);
             end;
           end;
@@ -1685,30 +1687,25 @@ var
   l: lts_ptr_t;
   o: opnd_ptr_t;
   i: instr_ptr_t;
-  ok: boolean;
 begin
-  ok := true;
   if cur = nil then begin
     l := utils_$find_exposed_lts(lr, from_bb);
     if (l = nil) or else (l^.refs = nil)
         or else (l^.refs^.h.rrp * [rrp$modify, rrp$write] <> [])
-        or else from_bb^.f.atomic then
-      ok := false
-    else
-      o := l^.refs;
+        or else from_bb^.f.atomic then begin
+      get_alpha_candidate := nil;
+      return;
+    end;
+    o := l^.refs;
   end
   else
     o := cur^.link;
-  if not ok then
+  cur := o;
+  if o = nil then
     get_alpha_candidate := nil
   else begin
-    cur := o;
-    if o = nil then
-      get_alpha_candidate := nil
-    else begin
-      i := utils_ins_$operands_instruction(o);
-      get_alpha_candidate := validate_instr(from_bb, to_bb, i, 0);
-    end;
+    i := utils_ins_$operands_instruction(o);
+    get_alpha_candidate := validate_instr(from_bb, to_bb, i, 0);
   end;
 end;
 
@@ -1741,6 +1738,8 @@ end;
 
 procedure trans_$alpha_motions(
     rtn: rtn_ptr_t);
+label
+  10, 20, 30, 40;
 var
   next: instr_ptr_t;
   cands: array [1..256] of instr_ptr_t;
@@ -1750,7 +1749,6 @@ var
   lr: lr_ptr_t;
   cur, cur2: opnd_ptr_t;
   mark, n, k: integer32;
-  ok, moved, retry, found: boolean;
 begin
   b := rtn^.bbs72;
   if b = nil then
@@ -1766,27 +1764,24 @@ begin
         if not b^.f.atomic then
           if not b^.f.hidden_successor_edges then
             if b^.succs^.next_succ <> nil then begin
-              ok := true;
               e := b^.succs;
-              while ok and then (e <> nil) do begin
+              while e <> nil do begin
                 t := e^.target;
                 if (t^.preds = nil) or else (t^.preds^.next_pred <> nil)
                     or else (b^.f.depth > t^.f.depth)
                     or else (trans_bb_v_ptr_t(b)^.l42 <>
                       trans_bb_v_ptr_t(t)^.l42) then
-                  ok := false
-                else
-                  e := e^.next_succ;
+                  goto 10;
+                e := e^.next_succ;
               end;
-              if ok then begin
-                if head = nil then
-                  head := b
-                else
-                  trans_bb_v_ptr_t(tail)^.work := b;
-                b^.mark146 := mark;
-                tail := b;
-              end;
+              if head = nil then
+                head := b
+              else
+                trans_bb_v_ptr_t(tail)^.work := b;
+              b^.mark146 := mark;
+              tail := b;
             end;
+10:
     b := b^.next114;
   until b = nil;
   if tail = nil then
@@ -1808,14 +1803,12 @@ begin
     trans_bb_v_ptr_t(bb)^.work := nil;
     first := bb^.succs;
     base := trans_bb_v_ptr_t(first^.target)^.unprec;
-    moved := false;
-    while (base <> nil) and then not moved do begin
+    while base <> nil do begin
       next := instr_ptr_t(base^.l24);
       if instrs_ok_for_motion(base, base, bb, 0) then begin
         n := 0;
         e := first^.next_succ;
-        ok := true;
-        while ok and then (e <> nil) do begin
+        while e <> nil do begin
           c := trans_bb_v_ptr_t(e^.target)^.unprec;
           while c <> nil do begin
             if instrs_ok_for_motion(base, c, bb, 0) then
@@ -1823,35 +1816,30 @@ begin
             c := instr_ptr_t(c^.l24);
           end;
           if c = nil then
-            ok := false
-          else begin
-            n := n + 1;
-            if n <= 256 then begin
-              cands[n] := c;
-              e := e^.next_succ;
-            end
-            else
-              ok := false;
-          end;
+            goto 20;
+          n := n + 1;
+          if n > 256 then
+            goto 20;
+          cands[n] := c;
+          e := e^.next_succ;
         end;
-        if ok then begin
-          drop_unprecedented_instr(base);
-          move_base_instr_to_tail_of_new_bb(rtn, base, bb);
-          if bb^.preds <> nil then
-            if bb^.preds^.source <> nil then
-              if validate_instr(bb, bb^.preds^.source, base, 0) <> nil then begin
-                base^.l24 := integer32(trans_bb_v_ptr_t(bb)^.unprec);
-                trans_bb_v_ptr_t(bb)^.unprec := base;
-              end;
-          for k := 1 to n do begin
-            c := cands[k];
-            drop_unprecedented_instr(c);
-            combine_instr_with_alpha_base(c, base);
-          end;
-          add_predecessors_to_work_list(head, bb, mark);
-          moved := true;
+        drop_unprecedented_instr(base);
+        move_base_instr_to_tail_of_new_bb(rtn, base, bb);
+        if bb^.preds <> nil then
+          if bb^.preds^.source <> nil then
+            if validate_instr(bb, bb^.preds^.source, base, 0) <> nil then begin
+              base^.l24 := integer32(trans_bb_v_ptr_t(bb)^.unprec);
+              trans_bb_v_ptr_t(bb)^.unprec := base;
+            end;
+        for k := 1 to n do begin
+          c := cands[k];
+          drop_unprecedented_instr(c);
+          combine_instr_with_alpha_base(c, base);
         end;
+        add_predecessors_to_work_list(head, bb, mark);
+        exit;
       end;
+20:
       base := next;
     end;
   until (head = nil) or else (head = bb_ptr_t(-1));
@@ -1870,59 +1858,42 @@ begin
     head := trans_bb_v_ptr_t(bb)^.work;
     trans_bb_v_ptr_t(bb)^.work := nil;
     first := bb^.succs;
-    moved := false;
     lr := bv_$find_next(rtn, first^.target^.live_gen, nil);
     while lr <> nil do begin
-      if moved then
-        exit;
       if (rrp$unique_value in lr^.rrp) or else not lr^.f2.physical_register
           or else at_backend_switches.sw10 then begin
         cur := nil;
-        repeat
-          retry := false;
-          base := get_alpha_candidate(first^.target, bb, lr, cur);
-          if base <> nil then
-            if instrs_ok_for_motion(base, base, bb, 0) then begin
-              n := 0;
-              e := first^.next_succ;
-              ok := true;
-              while ok and then (e <> nil) do
-                if not bv_$test(e^.target^.live_gen, lr) then
-                  ok := false
-                else begin
-                  cur2 := nil;
-                  repeat
-                    c := get_alpha_candidate(e^.target, bb, lr, cur2);
-                    if c = nil then
-                      exit;
-                    found := instrs_ok_for_motion(base, c, bb, 0);
-                  until found;
-                  if c = nil then begin
-                    retry := true;
-                    ok := false;
-                  end
-                  else begin
-                    n := n + 1;
-                    if n <= 256 then begin
-                      cands[n] := c;
-                      e := e^.next_succ;
-                    end
-                    else
-                      ok := false;
-                  end;
-                end;
-              if ok then begin
-                move_base_instr_to_tail_of_new_bb(rtn, base, bb);
-                for k := 1 to n do
-                  combine_instr_with_alpha_base(cands[k], base);
-                add_predecessors_to_work_list(head, bb, mark);
-                moved := true;
-              end;
-            end;
-        until not retry;
+30:
+        base := get_alpha_candidate(first^.target, bb, lr, cur);
+        if base = nil then
+          goto 40;
+        if not instrs_ok_for_motion(base, base, bb, 0) then
+          goto 40;
+        n := 0;
+        e := first^.next_succ;
+        while e <> nil do begin
+          if not bv_$test(e^.target^.live_gen, lr) then
+            goto 40;
+          cur2 := nil;
+          repeat
+            c := get_alpha_candidate(e^.target, bb, lr, cur2);
+            if c = nil then
+              goto 30;
+          until instrs_ok_for_motion(base, c, bb, 0);
+          n := n + 1;
+          if n > 256 then
+            goto 40;
+          cands[n] := c;
+          e := e^.next_succ;
+        end;
+        move_base_instr_to_tail_of_new_bb(rtn, base, bb);
+        for k := 1 to n do
+          combine_instr_with_alpha_base(cands[k], base);
+        add_predecessors_to_work_list(head, bb, mark);
+        exit;
       end;
-      if not moved then
-        lr := bv_$find_next(rtn, first^.target^.live_gen, lr);
+40:
+      lr := bv_$find_next(rtn, first^.target^.live_gen, lr);
     end;
   until (head = nil) or else (head = bb_ptr_t(-1));
 end;
@@ -2163,7 +2134,6 @@ var
   l: lts_ptr_t;
   o: opnd_ptr_t;
   i: instr_ptr_t;
-  again: boolean;
 begin
   trans_0 := rtn;
   lir_utils_$sanity_check(rtn);
@@ -2190,7 +2160,6 @@ begin
     while lr <> nil do begin
       l := lr^.ltss;
       while l <> nil do begin
-        again := false;
         o := l^.refs;
         if o <> nil then
           if o^.h.rrp * [rrp$modify, rrp$write] <> [] then begin
@@ -2220,16 +2189,15 @@ begin
                   81, 79:               { sub, add }
                     if not tr_utils_$attempt_autoincrement(rtn, i) then
                       discard(tr_utils_$try_twiddling_disp(i, 0, true, true))
-                    else
-                      again := true;
+                    else begin
+                      l := lr^.ltss;
+                      next;
+                    end;
                   otherwise
                     ;
                 end;
           end;
-        if again then
-          l := lr^.ltss
-        else
-          l := l^.next;
+        l := l^.next;
       end;
       lr := lr^.next;
     end;

@@ -247,8 +247,8 @@ begin
         11: begin
           q := v^.xp[12];
           if (q <> il_178) and then (q <> nil) then begin
-            q^.nlgoto := q^.nlgoto or else v^.xb[22].b8;
-            q^.abnormal := q^.abnormal or else v^.xb[22].b9;
+            q^.nlgoto := q^.nlgoto or v^.xb[22].b8;
+            q^.abnormal := q^.abnormal or v^.xb[22].b9;
           end;
         end;
         12: begin

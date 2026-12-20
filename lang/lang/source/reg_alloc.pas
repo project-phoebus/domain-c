@@ -348,7 +348,6 @@ procedure alloc_comp_vars(
     n: integer); options(val_param); internal;
 var
   k: integer;
-  short: boolean;
   shift: integer;
   a: integer32;
   v: il_$node_ptr_t;
@@ -359,16 +358,22 @@ begin
     v := r^[k].node;
     if (v^.kind = var_name) and then not (var_$allocated in v^.vr_attr) then begin
       if (2 in r^[k].flags) or else (r^[k].avail * [8..11] <> []) then
-        short := false
-      else if v^.xp[7] = runbackend_10 then
-        short := true
-      else if v^.xp[7] = runbackend_0c then
-        short := false
-      else if v^.xp[7]^.xp[7] = runbackend_10 then
-        short := true
-      else
-        short := false;
-      if short then begin
+      begin
+        v^.xl[9] := 32;
+        v^.xl[10] := 0;
+        v^.xw[22] := 2;
+      end
+      else if v^.xp[7] = runbackend_10 then begin
+        v^.xl[9] := 16;
+        v^.xl[10] := 0;
+        v^.xw[22] := 1;
+      end
+      else if v^.xp[7] = runbackend_0c then begin
+        v^.xl[9] := 32;
+        v^.xl[10] := 0;
+        v^.xw[22] := 2;
+      end
+      else if v^.xp[7]^.xp[7] = runbackend_10 then begin
         v^.xl[9] := 16;
         v^.xl[10] := 0;
         v^.xw[22] := 1;

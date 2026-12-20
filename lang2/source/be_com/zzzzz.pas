@@ -222,13 +222,10 @@ function basic_block_label(
     bb: bb_ptr_t): instr_ptr_t; options(val_param); internal;
 var
   instr: instr_ptr_t;
-  have: boolean;
 begin
   instr := bb^.first;
-  have := false;
-  if instr <> nil then
-    have := instruction_attributes[instr^.opc].class = class$label;
-  if not have then begin
+  if (instr = nil) or else
+     (instruction_attributes[instr^.opc].class <> class$label) then begin
     instr := mrh_$alloc(heap, 44);
     zero(instr, 44);
     instr^.next := bb^.first;

@@ -1250,13 +1250,14 @@ end;
 
 procedure free_mmt_seqs_and_ltss(
     bb: bb_ptr_t); options(val_param); internal;
+label
+  10;
 var
   d, j: integer32;
   lr: lr_ptr_t;
   l, nxt, prev: lts_ptr_t;
   i, inxt, iprev: instr_ptr_t;
   k: operand$t;
-  keep: boolean;
 begin
   for d := 1 to mmt_count do begin
     lr := mu_descs^[d].lr;
@@ -1341,34 +1342,29 @@ begin
   while i <> nil do begin
     inxt := i^.next;
     if i^.opc = ord(opc$mmt_seq) then begin
-      keep := false;
       for j := 1 to i^.h.nopnds do begin
         k := i^.opnds[j].h.kind;
         if k = operand$argument_block_memory then begin
-          keep := true;
-          exit;
+          iprev := i;
+          i^.h.may_generate_an_exception := false;
+          goto 10;
         end;
         if k <> operand$none then
           exit;
       end;
-      if keep then begin
-        iprev := i;
-        i^.h.may_generate_an_exception := false;
-      end
-      else begin
-        if iprev = nil then
-          bb^.first := inxt
-        else
-          iprev^.next := inxt;
-        if inxt = nil then
-          bb^.last := iprev
-        else
-          inxt^.prev := iprev;
-        mmt_utils_$save_mmt_seq_instruction(i);
-      end;
+      if iprev = nil then
+        bb^.first := inxt
+      else
+        iprev^.next := inxt;
+      if inxt = nil then
+        bb^.last := iprev
+      else
+        inxt^.prev := iprev;
+      mmt_utils_$save_mmt_seq_instruction(i);
     end
     else
       iprev := i;
+10:
     i := inxt;
   end;
 end;

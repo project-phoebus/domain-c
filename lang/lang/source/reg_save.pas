@@ -293,13 +293,9 @@ end;
 
 function registers_consumed_by_routine_block(
     n: il_$node_ptr_t): reg_save_$regs_t; options(val_param); internal;
-var
-  ok: boolean;
 begin
-  ok := false;
-  if n <> nil then
-    ok := (n^.kind = function_blk) or (n^.kind = procedure_blk);
-  if not ok then
+  if (n = nil) or else
+     not ((n^.kind = function_blk) or (n^.kind = procedure_blk)) then
     bug_check('reg_save\registers_consumed_by_routine_block -- not a procedure_blk or function_blk%$');
   if (n^.blk_atts.bat = extern_bat) and then (n^.slevel = -2) and then
      not cargs_$options.xrs then
@@ -321,13 +317,9 @@ end;
 
 function registers_consumed_by_routine_type(
     n: il_$node_ptr_t): reg_save_$regs_t; options(val_param); internal;
-var
-  ok: boolean;
 begin
-  ok := false;
-  if n <> nil then
-    ok := (n^.kind = func__type) or (n^.kind = proc__type);
-  if not ok then
+  if (n = nil) or else
+     not ((n^.kind = func__type) or (n^.kind = proc__type)) then
     bug_check('reg_save\registers_consumed_by_routine_type -- not a proc__type or func__type%$');
   if not cargs_$options.xrs or else (att_nosave_regs in n^.rt_set.atts) then
     registers_consumed_by_routine_type := [0..23]
