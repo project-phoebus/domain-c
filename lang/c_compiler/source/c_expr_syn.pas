@@ -839,8 +839,7 @@ begin
   else
     error(116, s);
 20:
-  while (token_kind = ctk_arrow) or else (token_kind = ctk_dot) or else
-        (token_kind = ctk_lparen) or else (token_kind = ctk_lbracket) do begin
+  while token_kind in [ctk_arrow, ctk_dot, ctk_lbracket, ctk_lparen] do begin
     case token_kind of
       ctk_dot: begin
         get;
@@ -1022,8 +1021,8 @@ begin
       check(116, follow);
       with cexs_stack[cexs_23bc] do begin
         k := typ.base^.kind;
-        if (k = function_blk) or else (k = char_array_type)
-            or else (k = cc_func_returning_type) or else (k = array_type) then begin
+        if k in [function_blk, char_array_type, array_type,
+                 cc_func_returning_type] then begin
           name.id := lex_tokens[ctk_amp];
           expr_op(17, addr(name), 1);
         end;
@@ -1283,8 +1282,7 @@ begin
       push_con(incr);
   end;
   expr_op(op, addr(name), 2);
-  if (token_kind = ctk_arrow) or else (token_kind = ctk_dot) or else
-     (token_kind = ctk_lparen) or else (token_kind = ctk_lbracket) then
+  if token_kind in [ctk_arrow, ctk_dot, ctk_lbracket, ctk_lparen] then
     primary_expr(s, lab, ctx, paren, true);
 end;
 
@@ -1315,8 +1313,7 @@ begin
   s := follow + [ctk_percent, ctk_star, ctk_slash];
   unary_expr(s, lab, ctx);
   check(116, s);
-  while (token_kind = ctk_percent) or else (token_kind = ctk_slash) or else
-        (token_kind = ctk_star) do begin
+  while token_kind in [ctk_percent, ctk_star, ctk_slash] do begin
     if token_kind = ctk_star then
       op := 11
     else if token_kind = ctk_slash then
@@ -1407,8 +1404,7 @@ begin
   s := follow + [ctk_le, ctk_lt, ctk_gt, ctk_ge];
   shift_expr(s, lab, ctx);
   check(116, s);
-  while (token_kind = ctk_le) or else (token_kind = ctk_lt) or else
-        (token_kind = ctk_gt) or else (token_kind = ctk_ge) do begin
+  while token_kind in [ctk_le, ctk_lt, ctk_ge, ctk_gt] do begin
     case token_kind of
       ctk_gt: op := 5;
       ctk_lt: op := 4;

@@ -332,12 +332,12 @@ begin
     end;
     dindex_node, ptr_node, disp_node: begin
       w := ord(n^.xp[6]^.kind);
-      if (w = 138) or else (w = 147) or else (w = 146) then
+      if w in [138, 146, 147] then
         prtcatc(line^, '~');
       if n^.xp[7] <> nil then begin
         p := n^.xp[7];
         w := ord(p^.kind);
-        if (w = 122) or else (w = 174) or else (w = 173) then
+        if w in [122, 173, 174] then
           prtcats(line^, '<*>', 3)
         else if w >= 76 then
           prtobj(line^, p);

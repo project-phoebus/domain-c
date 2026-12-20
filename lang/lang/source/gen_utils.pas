@@ -225,8 +225,8 @@ begin
       related := ((k = lib_dsc) or (k = fortran_symbol) or (k = var_name))
           and (sk = lib_dsc);
       if not related then
-        related := (k = lib_dsc) and then ((sk = var_name) or else (sk = lib_dsc)
-                                      or else (sk = fortran_symbol));
+        related := (k = lib_dsc) and then (sk in [var_name, fortran_symbol,
+                                                  lib_dsc]);
       if related and then (p^.xl[3] = value) and then
          ((kind = 8) or else (ord(p^.xc[20]) = kind)) then begin
         if sk = var_name then begin

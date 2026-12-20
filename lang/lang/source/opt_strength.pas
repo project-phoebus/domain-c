@@ -550,8 +550,7 @@ begin
     d.size := class_size[rlen];
     d.flags.signed := sgn;
     if rlen = rlen_long then
-      if not ((b^.kind = sinteger_ob) or else (b^.kind = binteger_ob)
-              or else (b^.kind = integer_ob)) or else
+      if not (b^.kind in [sinteger_ob, integer_ob, binteger_ob]) or else
          (a^.kind <> var_name) or else (a^.xw[37] <> 0) or else (d.w6 <> 2) or else
          (d.w8 <> 2) or else (d.rlen <> rlen_long) then begin
         d.w6 := 4;
@@ -1389,7 +1388,7 @@ begin
   else
     subwalk(slot, ptr, target);
   k := slot^.kind;
-  if (k = tree_node) or else (k = cs_node) or else (k = cmp_tree_node) then begin
+  if k in [tree_node, cmp_tree_node, cs_node] then begin
     kfold(parent, slot);
     opt_str_$add_substitution_point(slot, parent);
   end;
@@ -1905,8 +1904,7 @@ begin
     return;
   doinsert(s1, s2, t, ptr);
   k := parent^.kind;
-  if (k = dindex_node) or else (k = ptr_node) or else (k = sym_disp_node)
-      or else (k = disp_node) then
+  if k in [dindex_node..disp_node, sym_disp_node] then
     if t^.kind = dindex_node then
       g_opt_tree_ptr_t(ptr)^.uses := g_opt_tree_ptr_t(parent)^.uses;
   if t^.kind = dindex_node then
@@ -1915,8 +1913,7 @@ begin
     slot := ptr^.xp[6];
   opt_str_$add_substitution_point(slot, parent);
   k := parent^.kind;
-  if (k = dindex_node) or else (k = ptr_node) or else (k = sym_disp_node)
-      or else (k = disp_node) then
+  if k in [dindex_node..disp_node, sym_disp_node] then
     if g_opt_tree_ptr_t(parent)^.uses > 1 then
       g_opt_tree_ptr_t(ptr)^.uses := g_opt_tree_ptr_t(parent)^.uses;
   if (g_opt_tree_ptr_t(t)^.uses > 1) or else
@@ -1926,8 +1923,7 @@ begin
   if t^.kind = tree_node then
     if g_opt_tree_ptr_t(t)^.uses > 1 then begin
       k := parent^.kind;
-      if (k = dindex_node) or else (k = ptr_node) or else (k = sym_disp_node)
-          or else (k = disp_node) then begin
+      if k in [dindex_node..disp_node, sym_disp_node] then begin
         if g_opt_tree_ptr_t(parent)^.uses > 1 then begin
           g_opt_tree_ptr_t(t)^.uses :=
             g_opt_tree_ptr_t(t)^.uses - g_opt_tree_ptr_t(parent)^.uses;
@@ -2600,8 +2596,7 @@ begin
          not ((e^.vset <> nil) and then (v in e^.vset^)) then begin
         op := scalar_aop;
         x := opt_4009c[lastreg];
-        if (x^.kind = branch_node) or else (x^.kind = nlbranch_node)
-            or else (x^.kind = cbranch_node) then
+        if x^.kind in [branch_node, cbranch_node, nlbranch_node] then
           add_assign(opt_4009c[lastreg], temp, iv, nil, factor, op, d)
         else
           add_assign(opt_4009c[lastreg]^.next, temp, iv, nil, factor, op, d);
@@ -2643,8 +2638,7 @@ begin
         q := q^.next;
       end;
       x := opt_4009c[lastreg];
-      if (x^.kind = branch_node) or else (x^.kind = nlbranch_node)
-          or else (x^.kind = cbranch_node) then
+      if x^.kind in [branch_node, cbranch_node, nlbranch_node] then
         add_assign(opt_4009c[lastreg], temp, iv, nil, factor, op, d)
       else
         add_assign(opt_4009c[lastreg]^.next, temp, iv, nil, factor, op, d);
@@ -2681,8 +2675,7 @@ begin
       if not done then begin
         op := scalar_aop;
         x := opt_4009c[lastreg];
-        if (x^.kind = branch_node) or else (x^.kind = nlbranch_node)
-            or else (x^.kind = cbranch_node) then
+        if x^.kind in [branch_node, cbranch_node, nlbranch_node] then
           add_assign(opt_4009c[lastreg], temp, iv, nil, factor, op, d)
         else
           add_assign(opt_4009c[lastreg]^.next, temp, iv, nil, factor, op, d);
@@ -2792,8 +2785,7 @@ begin
   if not done then begin
     op := scalar_aop;
     x := g_opt_blocks_ptr_t(il_11c)^[preheader_num]^.last_tree_ptr;
-    if (x^.kind = branch_node) or else (x^.kind = nlbranch_node)
-        or else (x^.kind = cbranch_node) then
+    if x^.kind in [branch_node, cbranch_node, nlbranch_node] then
       add_assign(g_opt_blocks_ptr_t(il_11c)^[preheader_num]^.last_tree_ptr,
                  temp, iv, nil, factor, op, d)
     else
@@ -3064,7 +3056,7 @@ begin
         for k := 1 to t^.count do begin
           x := g_opt_tree_ptr_t(t^.opnd[k]);
           if x^.kind = tree_node then
-            if (x^.op = mul_top) or else (x^.op = f_mul_top) or else (x^.op = lshf_top) then begin
+            if x^.op in [mul_top, lshf_top, f_mul_top] then begin
               if x^.opnd[1]^.kind in [blogical_ob..complex_ob, char_string_ob,
                                       char32_string_ob, char16_ob, var_name,
                                       fortran_symbol, disp_node, set_con_ob,
@@ -3273,7 +3265,7 @@ begin
           for k := 1 to t^.count do begin
             x := g_opt_tree_ptr_t(t^.opnd[k]);
             if x^.kind = tree_node then
-              if (x^.op = mul_top) or else (x^.op = f_mul_top) or else (x^.op = lshf_top) then
+              if x^.op in [mul_top, lshf_top, f_mul_top] then
                 if phase_cse in t^.flags then begin
                   t := g_opt_tree_ptr_t(g_opt_nodes_ptr_t(il_120)^[t^.stmt]);
                   goto 10;
@@ -3286,7 +3278,7 @@ begin
             t := g_opt_tree_ptr_t(g_opt_nodes_ptr_t(il_120)^[t^.stmt]);
           x := g_opt_tree_ptr_t(il_$node_ptr_t(t)^.xp[9]);
           if x^.kind = tree_node then
-            if (x^.op = mul_top) or else (x^.op = f_mul_top) or else (x^.op = lshf_top) then
+            if x^.op in [mul_top, lshf_top, f_mul_top] then
               newexpr(il_$node_ptr_t(t));
         end;
         otherwise
@@ -3577,7 +3569,7 @@ begin
           for k := 1 to t^.count do begin
             x := g_opt_tree_ptr_t(t^.opnd[k]);
             if x^.kind = tree_node then
-              if (x^.op = mul_top) or else (x^.op = f_mul_top) or else (x^.op = lshf_top) then begin
+              if x^.op in [mul_top, lshf_top, f_mul_top] then begin
                 y := g_opt_tree_ptr_t(x^.opnd[1]);
                 if (y^.kind = tree_node) and then (y^.op = add_top) and then
                    (x^.opnd[2]^.kind in [blogical_ob..char_ob, char16_ob,
@@ -3701,7 +3693,7 @@ begin
                     if t^.op in [add_top, mul_top, and_top, or_top, set_and_top, set_or_top, f_add_top, f_mul_top, eor_top..min_top] then
                       if t^.opnd[1]^.kind = tree_node then begin
                         z := g_opt_tree_ptr_t(t^.opnd[1]);
-                        if (z^.op = mul_top) or else (z^.op = f_mul_top) or else (z^.op = lshf_top) then
+                        if z^.op in [mul_top, lshf_top, f_mul_top] then
                           if t^.opnd[2]^.kind in [blogical_ob..complex_ob,
                                                   char_string_ob,
                                                   char32_string_ob, char16_ob,
@@ -3726,12 +3718,11 @@ begin
                                           dpcomplex_ob, binteger_ob] then
                     if t^.opnd[2]^.kind = tree_node then begin
                       z := g_opt_tree_ptr_t(t^.opnd[2]);
-                      if (z^.op = mul_top) or else (z^.op = f_mul_top) or else (z^.op = lshf_top) then
+                      if z^.op in [mul_top, lshf_top, f_mul_top] then
                         goto 50;
                     end;
                   iv := x^.opnd[1];
-                  if (iv^.kind = var_name) or else (iv^.kind = disp_node)
-                      or else (iv^.kind = fortran_symbol) then
+                  if iv^.kind in [var_name, fortran_symbol, disp_node] then
                     if x^.opnd[2]^.kind in [blogical_ob..complex_ob,
                                             char_string_ob, char32_string_ob,
                                             char16_ob, set_con_ob,
@@ -3812,7 +3803,7 @@ begin
         x := g_opt_tree_ptr_t(t^.opnd[2]);
         if x^.kind <> tree_node then
           goto 90;
-        if not ((x^.op = mul_top) or (x^.op = f_mul_top) or else (x^.op = lshf_top)) then
+        if not (x^.op in [mul_top, lshf_top, f_mul_top]) then
           goto 90;
         if not (x^.opnd[1]^.kind in [var_name, fortran_symbol, disp_node,
                                      tree_node]) then
@@ -3888,7 +3879,7 @@ begin
         x := g_opt_tree_ptr_t(il_$node_ptr_t(t)^.xp[9]);
         if x^.kind <> tree_node then
           goto 90;
-        if not ((x^.op = mul_top) or else (x^.op = f_mul_top) or else (x^.op = lshf_top)) then
+        if not (x^.op in [mul_top, lshf_top, f_mul_top]) then
           goto 90;
         if (x^.kind = tree_node) and then (x^.count >= 2) then begin
           y := g_opt_tree_ptr_t(x^.opnd[1]);
@@ -3913,12 +3904,9 @@ begin
                                            disp_node, set_con_ob, rec_const_ob,
                                            dpcomplex_ob, binteger_ob]) then
                 goto 90;
-            if (y^.kind = var_name) or else (y^.kind = disp_node)
-                or else (y^.kind = fortran_symbol) then
+            if y^.kind in [var_name, fortran_symbol, disp_node] then
               iv := il_$node_ptr_t(y)
-            else if (x^.opnd[2]^.kind = var_name)
-                or else (x^.opnd[2]^.kind = disp_node) or else
-                    (x^.opnd[2]^.kind = fortran_symbol) then
+            else if x^.opnd[2]^.kind in [var_name, fortran_symbol, disp_node] then
               iv := il_$node_ptr_t(y);
           end;
         end;

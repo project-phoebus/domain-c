@@ -417,8 +417,7 @@ begin
         te^.flags.align_ok := true
       else begin
         type_exp(typ, addr(t));
-        if (t.base^.kind = array_type) or else (t.base^.kind = parray_type) or else
-            (t.base^.kind = record_type) then
+        if t.base^.kind in [array_type, record_type, parray_type] then
           te^.flags.align_ok := true;
       end;
 end;
@@ -836,9 +835,8 @@ begin
       t.min_align := an^.tattr_24.min_align;
       have := true;
     end
-    else if (typ^.kind = char_array_type) or else (typ^.kind = array_type)
-        or else (typ^.kind = char16_array_type) or else
-        (typ^.kind = parray_type) then begin
+    else if typ^.kind in [char_array_type, array_type, parray_type,
+                          char16_array_type] then begin
       t.bits := an^.vattr_16.bits - [11, 12, 19];
       t.size := an^.vattr_16.size;
       t.align := an^.vattr_16.align;
@@ -938,9 +936,7 @@ begin
           attr.size := 64;
       end;
     end
-    else if (texp.base^.kind = array_type) or else (texp.base^.kind = parray_type)
-        or else
-        (texp.base^.kind = record_type) then begin
+    else if texp.base^.kind in [array_type, record_type, parray_type] then begin
       bits := attr_packed_size(texp, false, negative);
       if bits > attr.size then begin
         error1(cerr_code_map[68], lex_line, smcontk(integer_ob, attr.size));

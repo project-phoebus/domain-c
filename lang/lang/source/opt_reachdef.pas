@@ -1025,8 +1025,7 @@ begin
         return_node:
           if s^.x48 <> nil then begin
             n := s^.x48;
-            if (n^.kind = var_name) or else (n^.kind = ptr_node)
-                or else (n^.kind = fortran_symbol) then begin
+            if n^.kind in [var_name, fortran_symbol, ptr_node] then begin
               v := 0;
               if n^.kind <> ptr_node then
                 v := find_var(n)
@@ -1772,9 +1771,8 @@ begin
               case s^.kind of
                 assign_node:
                   if (s^.asg_lhs^.kind = disp_node) and then
-                     ((s^.asg_lhs^.xp[7]^.kind = id_ob) or else
-                      (s^.asg_lhs^.xp[7]^.kind = fortran_symbol) or else
-                      (s^.asg_lhs^.xp[7]^.kind = var_name)) then begin
+                     (s^.asg_lhs^.xp[7]^.kind in [id_ob, var_name,
+                                                  fortran_symbol]) then begin
                     if s^.hdr.vnum <> 0 then begin
                       genkill(b, r, s^.hdr.vnum);
                       assigned^[s^.hdr.vnum] := true;
@@ -1875,8 +1873,7 @@ begin
         v := d^.hdr.vnum;
         if (d^.kind = assign_node) and then ((d^.asg_op = fp_aop) or else (d^.asg_op = scalar_aop))
             and
-           ((d^.asg_lhs^.kind = var_name) or else (d^.asg_lhs^.kind = ptr_node) or else
-            (d^.asg_lhs^.kind = fortran_symbol)) and
+           (d^.asg_lhs^.kind in [var_name, fortran_symbol, ptr_node]) and
            (d^.asg_rhs^.kind in [blogical_ob..complex_ob, char_string_ob,
                                  char32_string_ob, char16_ob, set_con_ob,
                                  rec_const_ob, dpcomplex_ob,

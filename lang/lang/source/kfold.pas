@@ -886,7 +886,7 @@ begin { kfold_$general }
     end;
     if t^.op = compare_top then begin
       i := t^.desc.w8;
-      if (i = cond_hi) or else (i = cond_ls) or else (i = cond_cs) or else (i = cond_cc) then
+      if i in [cond_hi..cond_cs] then
         if (t^.opnd[2]^.kind in [blogical_ob..char_ob, char16_ob, binteger_ob])
             and then
            (t^.opnd[2]^.int_value = 0) then begin
@@ -1362,9 +1362,7 @@ begin { kfold_$general }
   { The result, normalized to the node's class. }
 80:
   if res^.kind in [blogical_ob..char_ob, char16_ob, binteger_ob] then
-    if ((res^.kind = sinteger_ob) or else (res^.kind = integer_ob)
-        or else (res^.kind = binteger_ob) or else
-        (res^.kind = linteger_ob)) and then (t^.desc.rlen = rlen_byte) and then
+    if (res^.kind in [sinteger_ob..linteger_ob, binteger_ob]) and then (t^.desc.rlen = rlen_byte) and then
        (il_180^.blk_atts.call <> call_c) then
       res := strtk(res^.xc[11], 1)
     else begin

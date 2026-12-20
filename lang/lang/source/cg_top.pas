@@ -938,9 +938,7 @@ var
         if (8 in cargs_$options.cpu) and then ((cg_fp_1000 = b.cond) or else
             (cg_tree_ptr_t(b.cond)^.desc.w6 = rlen_c16) or
             (cg_tree_ptr_t(b.cond)^.desc.w6 = rlen_c8)) then begin
-          if (cg_tree_ptr_t(b.cond)^.desc.w8 = cond_eq) or else
-              (cg_tree_ptr_t(b.cond)^.desc.w8 = cond_gt) or else
-              (cg_tree_ptr_t(b.cond)^.desc.w8 = cond_lt) then
+          if cg_tree_ptr_t(b.cond)^.desc.w8 in [cond_eq, cond_lt, cond_gt] then
             cc := cond_cs;
         end
         else
@@ -961,8 +959,7 @@ var
     end;
     if (8 in cargs_$options.cpu) and then ((cg_tree_ptr_t(b.cond)^.desc.w6 = rlen_c16) or
         (cg_tree_ptr_t(b.cond)^.desc.w6 = rlen_c8)) then
-      if (b.cond^.kind = tree_node) or else (b.cond^.kind = cmp_tree_node) or else
-          (b.cond^.kind = gen_tree_node) then
+      if b.cond^.kind in [tree_node, gen_tree_node, cmp_tree_node] then
         if cc = cond_cc then
           cc := cond_ne
         else

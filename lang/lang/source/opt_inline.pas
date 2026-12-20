@@ -1146,12 +1146,12 @@ begin
         cgerr_no_source(28, integer32(strtk('unexpected IL encountered', 25)));
   case want of
     12:
-      if (have = 1) or else (have = 2) or else (have = 6) or else (have = 4) then begin
+      if have in [1, 2, 4, 6] then begin
         coerce(e, t, have, 7, signed);
         have := 7;
       end;
     8:
-      if (have = 1) or (have = 2) or else (have = 7) or else (have = 4) then begin
+      if have in [1, 2, 4, 7] then begin
         coerce(e, t, have, 6, signed);
         have := 6;
       end;
@@ -1183,7 +1183,7 @@ begin
         have := 7;
       end;
     1, 2:
-      if (have = 6) or else (have = 7) or else (have = 12) or else (have = 8) then begin
+      if have in [6..8, 12] then begin
         coerce(e, t, have, 4, signed);
         have := 4;
       end;
@@ -1422,9 +1422,8 @@ begin
     end;
     done := false;
     if a^.kind = tree_node then
-      if (a^.tr_op = compare_top) or else (a^.tr_op = set_compare_top)
-          or else (a^.tr_op = f_compare_top) or else
-         (a^.tr_op = agg_compare_top) then
+      if a^.tr_op in [compare_top, set_compare_top, agg_compare_top,
+                      f_compare_top] then
         done := true;
     if not done then
       if d1.rlen <> d2.rlen then begin
@@ -1862,8 +1861,7 @@ procedure process_parameters(
             coerce(e, s^.xp[17], rhs^.tr_rlen, d.rlen,
                    rhs^.xb[15].b14);
     end;
-    if (s^.xw[26] = 6) or else (s^.xw[26] = 7) or else (s^.xw[26] = 12) or else
-       (s^.xw[26] = 8) then
+    if s^.xw[26] in [6..8, 12] then
       s^.asg_op := fp_aop
     else if s^.xw[26] = 11 then
       s^.asg_op := agg_aop
@@ -4160,8 +4158,7 @@ begin
   b := il_184;
   while b <> nil do begin
     ed := oi_edge_ptr_t(b^.xp[61]);
-    if (b^.kind = program_blk) or else (b^.kind = function_blk)
-        or else (b^.kind = procedure_blk) then begin
+    if b^.kind in [program_blk, procedure_blk, function_blk] then begin
       if ed = nil then begin
         if not b^.blk_atts.calls_extern_non_lib_routine then
           b^.blk_atts.never_entered_recursively := true
@@ -4189,8 +4186,7 @@ begin
     done := true;
     b := il_184;
     while b <> nil do begin
-      if (b^.kind = program_blk) or else (b^.kind = function_blk)
-          or else (b^.kind = procedure_blk) then begin
+      if b^.kind in [program_blk, procedure_blk, function_blk] then begin
         if not b^.blk_atts.calls_extern_non_lib_routine then begin
           all := true;
           ed := oi_edge_ptr_t(b^.xp[61]);

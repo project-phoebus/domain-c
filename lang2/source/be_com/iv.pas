@@ -4641,7 +4641,7 @@ begin
   for k := 1 to i^.h.nopnds do
     i^.opnds[k].h.num := k;
   n := 1;
-  if (i^.opc = 79) or else (i^.opc = 81) or else (i^.opc = 138) or else (i^.opc = 137) then begin
+  if i^.opc in [79, 81, 137, 138] then begin
     iv_utils_$create_operand_from_expression(addr(i^.opnds[1]), nil, code_bb,
                                              x, rclass);
     n := 2;

@@ -183,8 +183,7 @@ begin
       v := d.base;
       if v^.kind = fortran_symbol then
         d.size := delay_378[runbackend_18[v^.xn[5].n1]]
-      else if (v^.kind = tree_node) or else (v^.kind = cmp_tree_node)
-          or else (v^.kind = gen_tree_node) then
+      else if v^.kind in [tree_node, gen_tree_node, cmp_tree_node] then
         d.size := delay_378[v^.tr_rlen];
     end;
   end
@@ -631,8 +630,7 @@ begin
           blogical_ob, ubinteger_ob, binteger_ob, char_ob: cls := 7;
           slogical_ob, usinteger_ob, sinteger_ob: cls := 8;
           uinteger_ob, integer_ob: begin
-            if ((desig^.kind = procedure_blk) or else (desig^.kind = entry_blk) or else
-                (desig^.kind = function_blk)) and then
+            if (desig^.kind in [procedure_blk, function_blk, entry_blk]) and then
                 (desig^.blk_atts.call = call_c_std) then
               cls := 8
             else if cargs_$options.i_star_2 then
@@ -837,8 +835,7 @@ begin
       release(areg);
     called := true;
   end
-  else if (callee^.kind = procedure_blk) or else (callee^.kind = entry_blk) or else
-      (callee^.kind = function_blk) then begin
+  else if callee^.kind in [procedure_blk, function_blk, entry_blk] then begin
     if callee^.blk_atts.bat = local_bat then
       if not cg_call_$att_in_any_entry(att_save_db, callee) then begin
         if callee^.blk_atts.coded then begin

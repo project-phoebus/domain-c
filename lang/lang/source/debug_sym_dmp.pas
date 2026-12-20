@@ -2176,8 +2176,7 @@ begin
     end;
     tg := tg^.xp[1];
   end;
-  if (blk^.kind = program_blk) or else (blk^.kind = function_blk)
-      or else (blk^.kind = procedure_blk) then begin
+  if blk^.kind in [program_blk, procedure_blk, function_blk] then begin
     rec := get_entry_rep(blk);
     pds_$enter_named_record_current_scope(rec);
   end;
@@ -2518,8 +2517,7 @@ begin
     if b^.xp[74] <> nil then
       if b^.xp[74]^.kind <> error_ob then
         rec^.name := make_relative_ref(get_debug_offset(b^.xp[74]), off);
-    if not ((b^.kind = module_blk) or else (b^.kind = blockdata_blk)
-            or else (b^.kind = entry_blk)) then
+    if not (b^.kind in [module_blk, entry_blk, blockdata_blk]) then
       if b^.xp[38] <> nil then begin
         rec^.nranges := n;
         r := dsd_$code_rng_p_t(b^.xp[38]);

@@ -3037,8 +3037,7 @@ var
       il_c4 := il_c4 + [3];
     if c^.kind in [fpa_reg_reg_instyp..fpa_cmp_instyp] then
       il_c4 := il_c4 + [8];
-    if (c^.kind = line_no_instyp) or (c^.kind = block_end_instyp) or else
-        (c^.kind = block_start_instyp) then begin
+    if c^.kind in [line_no_instyp, block_start_instyp, block_end_instyp] then begin
       if not lines_pending then
         if (c^.kind = line_no_instyp) or else (c^.blk^.kind <> inner_blk) then
           coff_lines_instruction;
@@ -3097,8 +3096,8 @@ var
               lines_pending := false;
               exit;
             end;
-            if (p^.kind = line_no_instyp) or else (p^.kind = block_end_instyp) or else
-                (p^.kind = block_start_instyp) then
+            if p^.kind in [line_no_instyp, block_start_instyp,
+                           block_end_instyp] then
               exit;
             if p^.kind <> def_lbl_instyp then begin
               lines_pending := false;

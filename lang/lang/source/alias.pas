@@ -514,8 +514,7 @@ begin
         d.inexact := true;
         ok := false;
       end
-      else if (y^.kind = sb_register) or else (y^.kind = ap_register)
-          or else (y^.kind = db_register) or
+      else if (y^.kind in [sb_register, db_register, ap_register]) or
           is_display_ptr(y) then begin
         ok := get_alias_desc(n^.xp[8], d);
         d.disp := d.disp + off;
@@ -538,8 +537,7 @@ begin
         ok := get_alias_desc(n^.xp[10], d);
         d.inexact := true;
       end
-      else if ((n^.tr_op = nop_top) or else (n^.tr_op = align_top)
-               or else (n^.tr_op = value_top)) and then
+      else if (n^.tr_op in [nop_top, value_top, align_top]) and then
           (n^.xw[19] > 0) then
         ok := get_alias_desc(n^.xp[10], d)
       else if n^.tr_op in [add_top..compare_top, unpack_top, func_call_top,

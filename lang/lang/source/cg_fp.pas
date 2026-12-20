@@ -292,9 +292,7 @@ begin
         end;
       end;
       if node <> nil then begin
-        if (node^.kind = real_ob) or else (node^.kind = dpreal_ob)
-            or else (node^.kind = dpcomplex_ob) or else
-            (node^.kind = complex_ob) then
+        if node^.kind in [real_ob..complex_ob, dpcomplex_ob] then
           op := op + 1
         else begin
           if by_value then begin
@@ -303,8 +301,7 @@ begin
           end
           else begin
             if ((2 in cargs_$options.cpu) or else (4 in cargs_$options.cpu)) and then
-                ((node^.kind = var_name) or else (node^.kind = fortran_symbol) or else
-                 (node^.kind = disp_node) or else (node^.kind = ptr_node)) and then
+                (node^.kind in [var_name, fortran_symbol, ptr_node, disp_node]) and then
                 (chk_assign(node, size) in [16..23]) and then
                 (peek(node, size) in [16..23]) then begin
               address(node, size, v);
@@ -338,9 +335,7 @@ begin
 
   n := fops[1].node;
   if n <> nil then
-    if (n^.kind = real_ob) or else (n^.kind = dpreal_ob) or else (n^.kind = dpcomplex_ob)
-        or else
-        (n^.kind = complex_ob) then begin
+    if n^.kind in [real_ob..complex_ob, dpcomplex_ob] then begin
       address(n, 0, a);
       emit(39, fops[1].size, a, cg_null_ads, 0);
       release(a);
@@ -350,8 +345,7 @@ begin
     with fops[i] do begin
       emit(36, 2, cg_null_ads, cg_null_ads, op);
       if node <> nil then begin
-        if (node^.kind = real_ob) or else (node^.kind = dpreal_ob) or else
-            (node^.kind = dpcomplex_ob) or else (node^.kind = complex_ob) then begin
+        if node^.kind in [real_ob..complex_ob, dpcomplex_ob] then begin
           address(node, 0, a);
           emit(39, size, a, cg_null_ads, 0);
           release(a);

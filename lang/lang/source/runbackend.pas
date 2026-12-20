@@ -230,8 +230,7 @@ begin
       otherwise
         ;
     end;
-    if (n^.kind = program_blk) or else (n^.kind = function_blk)
-        or else (n^.kind = procedure_blk) then
+    if n^.kind in [program_blk, procedure_blk, function_blk] then
       b := n
     else if n^.kind = entry_blk then
       b := n^.xp[37]
@@ -705,8 +704,7 @@ begin
   while b <> nil do begin
     b^.blk_atts.visited_depth_first := false;
     b^.xw[132] := 0;
-    if (b^.kind = program_blk) or else (b^.kind = function_blk)
-        or else (b^.kind = procedure_blk) then
+    if b^.kind in [program_blk, procedure_blk, function_blk] then
       if b^.slevel = 0 then
         if not b^.xb[185].b7 then
           b^.blk_atts.visible := true;
@@ -731,8 +729,8 @@ end;
 function assert_is_inlineable_utility_routine_in_include_file(
     b: il_$node_ptr_t): boolean; options(val_param); internal;
 begin
-  if (b <> nil) and then ((b^.kind = program_blk)
-      or else (b^.kind = function_blk) or else (b^.kind = procedure_blk))
+  if (b <> nil) and then (b^.kind in [program_blk, procedure_blk,
+                                      function_blk])
       and then b^.blk_atts.inline then
     assert_is_inlineable_utility_routine_in_include_file :=
         not spos_$line_is_in_main_source_file(b^.xw[150])

@@ -259,8 +259,7 @@ begin
       cur^.link := nil;
       s^.last_const := cur;
     end;
-    if (cur^.kind = line_no_instyp) or else (cur^.kind = block_end_instyp) or else
-       (cur^.kind = block_start_instyp) then
+    if cur^.kind in [line_no_instyp, block_start_instyp, block_end_instyp] then
       cur := cur^.next
     else if (cur^.ads2.f1 <> 7) and (cur^.kind <> def_lbl_instyp) and then
             not ((cur^.kind = align_instyp) and then (cur^.op = 208)) then begin
@@ -593,8 +592,7 @@ var
       c: jb_cell_ptr_t;
       var pc: integer32); options(val_param);
   begin
-    if (c^.kind = line_no_instyp) or else (c^.kind = block_end_instyp) or else
-       (c^.kind = block_start_instyp) then
+    if c^.kind in [line_no_instyp, block_start_instyp, block_end_instyp] then
       return;
     if ((c^.ads2.f1 = 7) or else (c^.kind = def_lbl_instyp) or else
         (c^.kind = align_instyp)) and then (c^.op = 208) then

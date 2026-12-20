@@ -427,8 +427,7 @@ begin
             reset_bit_vector(false)
           else begin
             callee := exs_tree_ptr_t(site)^.opnd;
-            if ((callee^.kind = program_blk) or else (callee^.kind = function_blk)
-                or (callee^.kind = procedure_blk))
+            if (callee^.kind in [program_blk, procedure_blk, function_blk])
                and then (callee^.info <> nil) then begin
               explicit := callee^.info^.explicit;
               copy_bit_vector(callee^.info^.raised);

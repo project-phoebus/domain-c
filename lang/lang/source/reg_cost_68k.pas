@@ -172,6 +172,7 @@ var
   t2: il_$node_ptr_t;
   t3: il_$node_ptr_t;
   cls: 0..15;
+  rlen: integer;
   lang: integer;
 begin
   has_skip := false;
@@ -502,14 +503,14 @@ begin
         if rr.node^.kind = cse_parent_ob then begin
           t2 := g_opt_cse_ptr_t(rr.node)^.p_tree;
           if (t2^.kind = tree_node) or else (t2^.kind = cmp_tree_node) then begin
-            cls := g_opt_tree_ptr_t(t2)^.rlen;
-            if (cls = 6) or else (cls = 8) or else (cls = 7) then begin
+            rlen := g_opt_tree_ptr_t(t2)^.rlen;
+            if rlen in [6..8] then begin
               if cargs_$options.cpu * [2, 4, 8, 9, 10] <> [] then
                 rr.flags := rr.flags + [4]
               else
                 rr.flags := rr.flags + [0];
             end
-            else if cls = 5 then
+            else if rlen = 5 then
               rr.flags := rr.flags + [2]
             else
               rr.flags := rr.flags + [3];
@@ -527,8 +528,7 @@ begin
             rr.flags := rr.flags + [4]
           else
             rr.flags := rr.flags + [0];
-        if (rr.node^.kind = dindex_node) or else (rr.node^.kind = disp_node) or else
-           (rr.node^.kind = ptr_node) then begin
+        if rr.node^.kind in [dindex_node..disp_node] then begin
           lang := il_180^.blk_atts.call;
           if has_skip or else not (18 in cargs_$options.opt_on) or else (lang <> 2) or else
              (rr.node^.kind = dindex_node) then
@@ -538,9 +538,8 @@ begin
             t2 := t^.xp[7];
             if (t2 <> nil) and then (t2^.kind = fortran_symbol) and then (t^.xp[6] <> nil)
                 and then
-               ((t^.xp[6]^.kind = ptr_node)
-                or else (t^.xp[6]^.kind = reloc_absolute_addr_con) or else
-                (t^.xp[6]^.kind = addr_con)) and then
+               (t^.xp[6]^.kind in [ptr_node, addr_con,
+                                   reloc_absolute_addr_con]) and then
                (t2^.xn[22].n0 = 3) and then
                (t2^.xl[7] = 0) and then (t2^.xl[8] = 0) and then (t2^.xl2[14] <> 0) and then
                (t2^.xn[5].n1 in [1..5]) then begin

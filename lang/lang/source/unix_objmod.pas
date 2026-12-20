@@ -4301,9 +4301,7 @@ begin
   ecb_cursor := il_130;
   while ecb_cursor <> nil do begin
     t := ecb_cursor^.xp[3];
-    if (((t^.kind = program_blk) or else (t^.kind = procedure_blk)
-         or else (t^.kind = entry_blk) or else
-         (t^.kind = function_blk)) and then (t^.blk_atts.bat = extern_bat)) or else
+    if ((t^.kind in [program_blk, procedure_blk, function_blk, entry_blk]) and then (t^.blk_atts.bat = extern_bat)) or else
        ((t^.kind = var_name) and then (t^.vr_vat = extern_vat)) then
       k := create_global_reference(t);
     ecb_cursor := ecb_cursor^.xp[1];

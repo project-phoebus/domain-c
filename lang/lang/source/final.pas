@@ -685,8 +685,7 @@ begin
   p := c^.prev;
   if p = c then
     cgerr_no_source(3, 0);
-  while (p^.kind = line_no_instyp) or else (p^.kind = block_end_instyp) or else
-        (p^.kind = block_start_instyp) do
+  while p^.kind in [line_no_instyp, block_start_instyp, block_end_instyp] do
     p := p^.prev;
   prvlcc := p;
 end;
@@ -702,8 +701,7 @@ begin
   p := c^.next;
   if p = c then
     cgerr_no_source(3, 0);
-  while (p^.kind = line_no_instyp) or else (p^.kind = block_end_instyp) or else
-        (p^.kind = block_start_instyp) do
+  while p^.kind in [line_no_instyp, block_start_instyp, block_end_instyp] do
     p := p^.next;
   nxtlcc := p;
 end;
@@ -763,7 +761,7 @@ begin
   if c^.kind = bsr_instyp then
     r := true
   else if c^.kind = dest1_instyp then
-    if (c^.op = 116) or else (c^.op = 117) or else (c^.op = 119) or else (c^.op = 118) then
+    if c^.op in [116..119] then
       r := true;
   final_$is_call := r;
 end;
@@ -1294,8 +1292,7 @@ begin
   repeat
     k := p^.kind;
     done := true;
-    if (k = line_no_instyp) or else (k = block_end_instyp) or else
-       (k = block_start_instyp) then begin
+    if k in [line_no_instyp, block_start_instyp, block_end_instyp] then begin
       r := false;
       p := p^.next;
       done := false;
@@ -1313,7 +1310,7 @@ begin
       else
         r := false;
     end
-    else if (p^.op = 210) or else (p^.op = 212) or else (p^.op = 211) then
+    else if p^.op in [210..212] then
       r := not (reg in [0, 8])
     else if final_$reg_is_used(p, reg) <> 0 then begin
       if (final_$reg_is_used(p, reg) in [1, 3]) and then
@@ -1733,7 +1730,7 @@ begin
     repeat
       p := prvlcc(p);
       if not (p^.kind in codegen_$not_instructions) and then
-         ((p^.op = 0) or else (p^.op = 2) or else (p^.op = 1)) and
+         (p^.op in [0..2]) and
          sameaddr(p^.ads2, c^.ads2) and then not involves(p^.ads1, c^.ads2.f2) then
         found := true
       else
@@ -2438,8 +2435,7 @@ begin
     if not sameaddr(x^.ads2, y^.ads2) then begin
       if (x^.ads2.f1 <> y^.ads2.f1) or else (x^.ads2.f1 <> 7) then
         goto 1;
-      if not ((y^.kind = br_instyp) or else (y^.kind = dbcc_instyp) or else
-              (y^.kind = cbr_instyp)) then
+      if not (y^.kind in [br_instyp, cbr_instyp, dbcc_instyp]) then
         goto 1;
       if crossjump(x, y, xa, xb) then
         if br_target(y) = xb then
@@ -2999,8 +2995,8 @@ begin
   p := prvlcc(c);
   if t^.kind = cbr_instyp then
     if (p^.kind = dest1_sz_instyp) or else
-       ((p^.ads1.f1 = 3) and then ((p^.kind = move_instyp) or else
-        (p^.kind = i_instyp) or else (p^.kind = moveq_instyp))) then begin
+       ((p^.ads1.f1 = 3) and then (p^.kind in [move_instyp, moveq_instyp,
+                                               i_instyp])) then begin
       u := cc_use(t);
       if ((u & 4) <> 0) and then (cc_table[class_table[p^.op]][2] <> 0) then
         goto 2;
@@ -3015,9 +3011,8 @@ begin
         1:
           v := dfetch(n^.int_value, 2, true);
         2:
-          if (n^.kind = addr_con) or else (n^.kind = procedure_section)
-              or else (n^.kind = reloc_absolute_addr_con) or else
-             (n^.kind = data_section) then
+          if n^.kind in [addr_con, procedure_section, data_section,
+                         reloc_absolute_addr_con] then
             v := 1
           else
             v := n^.int_value;
@@ -4269,7 +4264,7 @@ begin
   if (c^.ads2.f1 = 1) and then (c^.ads2.f2 = 15) then
     if c^.op in [22..24, 31..33] then
       r := true
-    else if ((c^.op = 17) or else (c^.op = 18) or else (c^.op = 35) or else (c^.op = 34)) and then
+    else if (c^.op in [17, 18, 34, 35]) and then
             (c^.ads1.f1 = 3) then
       r := true
     else if (c^.op = 12) and then (c^.ads1.f1 = 2) and then (c^.ads1.f2 = 15) then
@@ -6182,7 +6177,7 @@ var
         p := prvlcc(p);
         if not (p^.kind in codegen_$not_instructions) and then
             (p^.kind = dest1_sz_instyp) and then
-           ((p^.op = 9) or else (p^.op = 11) or else (p^.op = 10)) and
+           (p^.op in [9..11]) and
            sameaddr(p^.ads2, c^.ads2) and then
            not involves(p^.ads1, c^.ads2.f2) then
           found := true

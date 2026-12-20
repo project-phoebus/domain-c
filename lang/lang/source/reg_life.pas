@@ -579,7 +579,7 @@ begin
       skip := t^.kind = cmp_tree_node;
     if not skip then
       if t^.kind = tree_node then
-        if (t^.rlen = rlen_r4) or else (t^.rlen = rlen_r8) or else (t^.rlen = rlen_c16) or else (t^.rlen = rlen_c8) then
+        if t^.rlen in [rlen_r4..rlen_c8, rlen_c16] then
           skip := cargs_$options.cpu * [2, 4, 8..10] = [];
     if not skip then
       skip := (t^.rlen >= rlen_c8) or else (t^.rlen = rlen_c16);

@@ -364,9 +364,7 @@ begin
   next_sym := 2;
   r := il_184;
   while r <> nil do begin
-    if (r^.kind = program_blk) or else (r^.kind = procedure_blk)
-        or else (r^.kind = entry_blk) or else
-       (r^.kind = function_blk) then begin
+    if r^.kind in [program_blk, procedure_blk, function_blk, entry_blk] then begin
       r^.xw[133] := next_sym;
       next_sym := next_sym + 2;
       if r^.xl[76] <> 0 then
@@ -503,9 +501,7 @@ begin
   r := il_130;
   while r <> nil do begin
     v := r^.xp[3];
-    if ((v^.kind = program_blk) or else (v^.kind = procedure_blk)
-        or else (v^.kind = entry_blk) or else
-        (v^.kind = function_blk)) and then (v^.blk_atts.bat = extern_bat) then
+    if (v^.kind in [program_blk, procedure_blk, function_blk, entry_blk]) and then (v^.blk_atts.bat = extern_bat) then
       count_global_sym(v)
     else if (v^.kind = var_name) and then (v^.vr_vat = extern_vat) and then
             not (var_$bss in v^.vr_attr) then
@@ -796,9 +792,7 @@ var
     pos := pos + size;
     map := putobj(pos, size);
     if defined then begin
-      if (p^.kind = program_blk) or else (p^.kind = procedure_blk)
-          or else (p^.kind = entry_blk) or else
-         (p^.kind = function_blk) then
+      if p^.kind in [program_blk, procedure_blk, function_blk, entry_blk] then
         sec := get_section_no(p^.xw[133])
       else if p^.kind = common_block_name then begin
         sec := p^.xw[17];
@@ -1110,9 +1104,7 @@ begin
   freeobj(map);
   r := il_184;
   while r <> nil do begin
-    if (r^.kind = program_blk) or else (r^.kind = procedure_blk)
-        or else (r^.kind = entry_blk) or else
-       (r^.kind = function_blk) then begin
+    if r^.kind in [program_blk, procedure_blk, function_blk, entry_blk] then begin
       put_func_def(r, r^.xp[74]);
       if r^.xp[76] <> nil then
         put_func_def(r, r^.xp[76]);
@@ -1221,9 +1213,7 @@ begin
   r := il_130;
   while r <> nil do begin
     v := r^.xp[3];
-    if ((v^.kind = program_blk) or else (v^.kind = procedure_blk)
-        or else (v^.kind = entry_blk) or else
-        (v^.kind = function_blk)) and then (v^.blk_atts.bat = extern_bat) then
+    if (v^.kind in [program_blk, procedure_blk, function_blk, entry_blk]) and then (v^.blk_atts.bat = extern_bat) then
       put_global_sym(v, false)
     else if (v^.kind = var_name) and then (v^.vr_vat = extern_vat) and then
             not (var_$bss in v^.vr_attr) then

@@ -405,8 +405,7 @@ var
 begin
   r := false;
   if ((n^.kind = gen_tree_node) or else (n^.kind = tree_node)) and then
-      ((cg_tree_ptr_t(n)^.op = f_add_top) or else (cg_tree_ptr_t(n)^.op = f_sub_top) or else
-       (cg_tree_ptr_t(n)^.op = f_div_top) or else (cg_tree_ptr_t(n)^.op = f_mul_top)) then
+      (cg_tree_ptr_t(n)^.op in [f_add_top..f_div_top]) then
     if cargs_$options.cpu * [2, 4, 8, 9, 10] <> [] then
       if (cg_tree_ptr_t(n)^.desc.rlen = rlen_r8) or else
           (cg_tree_ptr_t(n)^.desc.rlen = rlen_r4) then begin
@@ -2811,8 +2810,8 @@ var
 
     procedure switch;
     begin
-      if (8 in cargs_$options.cpu) and then ((n^.desc.w6 = cond_eq) or else
-          (n^.desc.w6 = cond_gt) or else (n^.desc.w6 = cond_lt)) then
+      if (8 in cargs_$options.cpu) and then (n^.desc.w6 in [cond_eq, cond_lt,
+                                                            cond_gt]) then
         swapped := not swapped
       else begin
         tmp := n^.opnd[1];
@@ -2831,9 +2830,7 @@ var
     if not ((n^.opnd[2]^.kind = dpcomplex_ob)
             or (n^.opnd[2]^.kind = complex_ob) or
         (n^.opnd[2]^.kind = dpreal_ob) or (n^.opnd[2]^.kind = real_ob)) then
-      if (n^.opnd[1]^.kind = real_ob) or else (n^.opnd[1]^.kind = dpreal_ob) or else
-          (n^.opnd[1]^.kind = dpcomplex_ob)
-              or else (n^.opnd[1]^.kind = complex_ob) then
+      if n^.opnd[1]^.kind in [real_ob..complex_ob, dpcomplex_ob] then
         switch;
     if (cargs_$options.cpu * [2, 4, 8, 9, 10] <> []) and then
         ((n^.desc.w6 = rlen_r8) or else (n^.desc.w6 = rlen_r4)) then begin
@@ -3136,9 +3133,7 @@ begin
       if cg_fp_count <> 0 then
         purge_fp;
       setobjcache(n^.opnd[1], getobjcache(il_$node_ptr_t(n)));
-      if ((n^.opnd[1]^.kind = var_name) or else (n^.opnd[1]^.kind = fortran_symbol)
-          or else
-          (n^.opnd[1]^.kind = disp_node) or else (n^.opnd[1]^.kind = ptr_node)) and then
+      if (n^.opnd[1]^.kind in [var_name, fortran_symbol, ptr_node, disp_node]) and then
           (n^.desc.rlen = rlen_long) then begin
         address(n^.opnd[1], 5, ops);
         if ops.f1 <> 2 then begin
@@ -3702,9 +3697,10 @@ begin
           (n^.desc.w6 in [math_abs..math_log, math_exp, math_atan, math_sqrt, math_trunc,
                           math_max, math_min]));
       if not inl then
-        inl := (8 in cargs_$options.cpu) and ((n^.desc.w6 = math_abs) or
-            (n^.desc.w6 = math_sqrt) or (n^.desc.w6 = math_min) or
-            (n^.desc.w6 = math_max));
+        inl := (8 in cargs_$options.cpu) and (n^.desc.w6 in [math_abs,
+                                                             math_sqrt,
+                                                             math_max,
+                                                             math_min]);
       if inl then
         if not ((n^.desc.w6 = math_abs) or else (n^.desc.w6 = math_sqrt) or else
             (n^.desc.w6 = math_max)) then
@@ -3939,8 +3935,7 @@ begin
       if n^.kind <> cmp_tree_node then begin
         get_register(il_$node_ptr_t(n), 1, opt);
         if 8 in cargs_$options.cpu then begin
-          if (n^.desc.w8 = cond_eq) or else (n^.desc.w8 = cond_gt) or else
-              (n^.desc.w8 = cond_lt) then
+          if n^.desc.w8 in [cond_eq, cond_lt, cond_gt] then
             emit(19, 1, opt, cg_null_ads, cond_cs)
           else
             emit(19, 1, opt, cg_null_ads, cond_cc);

@@ -537,8 +537,7 @@ begin
         else
           r := reg_save_$killed_by_routine(18);
       if assert_is_tree_node(t^.opnd[1]) then begin
-        if (t^.desc.rlen = rlen_byte) or else (t^.desc.rlen = rlen_long) or else
-           (t^.desc.rlen = rlen_word) then
+        if t^.desc.rlen in [rlen_byte, rlen_word, rlen_long] then
           r := r + [24]
         else if ((t^.desc.rlen = rlen_r8) or (t^.desc.rlen = rlen_r4)) and
                 (cg_tree_ptr_t(t^.opnd[1])^.desc.rlen = rlen_addr) then
@@ -546,9 +545,8 @@ begin
         else if t^.desc.rlen = rlen_addr then
           r := r + [27]
         else if (t^.desc.rlen = rlen_r8) or else (t^.desc.rlen = rlen_r4) then
-          if (cg_tree_ptr_t(t^.opnd[1])^.desc.rlen = rlen_byte) or else
-             (cg_tree_ptr_t(t^.opnd[1])^.desc.rlen = rlen_long) or else
-             (cg_tree_ptr_t(t^.opnd[1])^.desc.rlen = rlen_word) then
+          if cg_tree_ptr_t(t^.opnd[1])^.desc.rlen in [rlen_byte, rlen_word,
+                                                      rlen_long] then
             r := r + [27];
       end
       else if t^.opnd[1]^.kind in [var_name..fortran_symbol,
@@ -591,9 +589,7 @@ begin
       if not (7 in cargs_$options.flags_286) or
          cg_call_$is_proc_var_call(t^.opnd[1]) then
         r := r + [8];
-      if (t^.opnd[1]^.kind = procedure_blk) or else (t^.opnd[1]^.kind = entry_blk)
-          or else
-         (t^.opnd[1]^.kind = function_blk) then
+      if t^.opnd[1]^.kind in [procedure_blk, function_blk, entry_blk] then
         if t^.opnd[1]^.blk_atts.pass_display then
           r := r + [9];
     end;

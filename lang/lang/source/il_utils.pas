@@ -509,7 +509,7 @@ function il_utils_$tree_node_operand_is_spine(
     op: il_$top_t;
     i: integer): boolean;
 begin
-  if (op = isc_call_top) or else (op = isc_func_call_hidden_temp_top) or else (op = isc_func_call_top) then
+  if op in [isc_call_top..isc_func_call_hidden_temp_top] then
     il_utils_$tree_node_operand_is_spine := (i = 3) or (i = 2)
   else
     il_utils_$tree_node_operand_is_spine := false;

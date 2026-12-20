@@ -347,7 +347,7 @@ var
   n: rw_ptr_t;
   off: integer32;
 begin
-  if (rlen = rlen_r4) or else (rlen = rlen_r8) or else (rlen = rlen_c16) or else (rlen = rlen_c8) then
+  if rlen in [rlen_r4..rlen_c8, rlen_c16] then
     kind := 123
   else
     kind := 122;
@@ -820,8 +820,7 @@ begin
       a^.l42.stmt := stmt;
       a^.line := line;
       a^.next := c^.opnd[2];
-      if (a^.rlen = rlen_r4) or else (a^.rlen = rlen_r8) or else (a^.rlen = rlen_c16)
-         or else (a^.rlen = rlen_c8) then
+      if a^.rlen in [rlen_r4..rlen_c8, rlen_c16] then
         a^.aop := 11
       else if a^.rlen = rlen_agg then
         a^.aop := 6
@@ -845,8 +844,7 @@ begin
         b^.rlen := rlen;
         b^.src := home;
         b^.dst := arg;
-        if (b^.rlen = rlen_r4) or else (b^.rlen = rlen_r8) or else (b^.rlen = rlen_c16)
-           or else (b^.rlen = rlen_c8) then
+        if b^.rlen in [rlen_r4..rlen_c8, rlen_c16] then
           b^.aop := 11
         else if b^.rlen = rlen_agg then
           b^.aop := 6
@@ -868,9 +866,7 @@ begin
     else begin
       an^.size := conv^.args[j].size;
       an^.rlen := conv^.args[j].f16.rlen;
-      if (conv^.args[j].f16.rlen = 6) or else (conv^.args[j].f16.rlen = 7)
-         or else (conv^.args[j].f16.rlen = 12)
-         or else (conv^.args[j].f16.rlen = 8) then
+      if conv^.args[j].f16.rlen in [6..8, 12] then
         an^.aop := 11
       else if conv^.args[j].f16.rlen = 11 then
         an^.aop := 6

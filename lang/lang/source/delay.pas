@@ -253,7 +253,7 @@ begin
             size := t^.desc.rlen;
           sgn := t^.desc.flags.signed;
         end
-        else if (t^.op = nop_top) or else (t^.op = extend_top) or else (t^.op = value_top) then begin
+        else if t^.op in [nop_top, value_top, extend_top] then begin
           if narrow then begin
             if t^.desc.rlen <= size then
               size := t^.desc.rlen;
@@ -574,7 +574,7 @@ begin
                                w66, w70);
       o := dl_ptr_t(t^.opnd[1]);
       if o^.kind = tree_node then
-        if (o^.op = nop_top) or else (o^.op = extend_top) or else (o^.op = value_top) then begin
+        if o^.op in [nop_top, value_top, extend_top] then begin
           o^.desc.size := lsize;
           o^.desc.rlen := lsize;
           o^.op := extend_top;
@@ -582,7 +582,7 @@ begin
         end;
       o := dl_ptr_t(t^.opnd[2]);
       if o^.kind = tree_node then
-        if (o^.op = nop_top) or else (o^.op = extend_top) or else (o^.op = value_top) then begin
+        if o^.op in [nop_top, value_top, extend_top] then begin
           o^.desc.size := rsize;
           o^.desc.rlen := rsize;
           o^.op := extend_top;
@@ -599,7 +599,7 @@ begin
       o := dl_ptr_t(t^.opnd[1]);
       if w > t^.desc.w6 then
         if o^.kind = tree_node then
-          if (o^.op = nop_top) or else (o^.op = extend_top) or else (o^.op = value_top) then begin
+          if o^.op in [nop_top, value_top, extend_top] then begin
             o^.desc.size := w;
             o^.desc.rlen := w;
             o^.op := extend_top;
@@ -608,7 +608,7 @@ begin
       o := dl_ptr_t(t^.opnd[2]);
       if t^.desc.w8 < w then
         if o^.kind = tree_node then
-          if (o^.op = nop_top) or else (o^.op = extend_top) or else (o^.op = value_top) then begin
+          if o^.op in [nop_top, value_top, extend_top] then begin
             o^.desc.size := w;
             o^.desc.rlen := w;
             o^.op := extend_top;
@@ -807,8 +807,7 @@ begin
         sinteger_ob, usinteger_ob: k := 8;
         linteger_ob, ulinteger_ob: k := 9;
         integer_ob:
-          if ((f^.kind = procedure_blk) or else (f^.kind = entry_blk)
-              or else (f^.kind = function_blk)) and then
+          if (f^.kind in [procedure_blk, function_blk, entry_blk]) and then
              (f^.blk_atts.call = call_c_std) then
             k := 8
           else if cargs_$options.i_star_2 then
@@ -904,8 +903,7 @@ begin { delay_sets }
       end;
   end
   else if (n < want) and then
-          ((x^.kind = var_name) or else (x^.kind = disp_node)
-           or else (x^.kind = ptr_node)) then begin
+          (x^.kind in [var_name, ptr_node, disp_node]) then begin
     if x^.kind = var_name then
       ok := not (var_$volatile in x^.vattr)
     else if x^.kind = disp_node then
@@ -1687,8 +1685,8 @@ begin
           delay := n^.regs;
           return;
         end;
-      if ((want = 4) or else (want = 6) or else (want = 5)) and then
-         ((n^.regs = 4) or else (n^.regs = 6) or else (n^.regs = 5)) then
+      if (want in [4..6]) and then
+         (n^.regs in [4..6]) then
         delay := want
       else
         delay := n^.regs;
@@ -1760,11 +1758,10 @@ begin
     end;
     sinteger_ob, integer_ob, linteger_ob, usinteger_ob, uinteger_ob,
         ulinteger_ob, ubinteger_ob, binteger_ob:
-      if (maxw = 1) or else (maxw = 4) or else (maxw = 2) then begin
+      if maxw in [1, 2, 4] then begin
         res := maxw;
         if doit then begin
-          if (n^.kind = sinteger_ob) or else (n^.kind = binteger_ob)
-              or else (n^.kind = linteger_ob) then begin
+          if n^.kind in [sinteger_ob, linteger_ob, binteger_ob] then begin
             sg := true;
             if maxw = 1 then
               k := binteger_ob
@@ -1773,9 +1770,7 @@ begin
             else
               k := linteger_ob;
           end
-          else if (n^.kind = usinteger_ob) or else (n^.kind = uinteger_ob)
-              or else (n^.kind = ubinteger_ob) or else
-                  (n^.kind = ulinteger_ob) then begin
+          else if n^.kind in [usinteger_ob..ubinteger_ob] then begin
             sg := false;
             if maxw = 1 then
               k := ubinteger_ob

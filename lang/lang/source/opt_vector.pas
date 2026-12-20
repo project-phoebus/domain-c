@@ -167,8 +167,7 @@ define
 function opt_vec_$obj_is_float_const(
     t: il_$node_ptr_t): boolean; options(val_param); internal;
 begin
-  if (t^.kind = real_ob) or else (t^.kind = fortran_symbol)
-      or else (t^.kind = dpreal_ob) then
+  if t^.kind in [real_ob, dpreal_ob, fortran_symbol] then
     opt_vec_$obj_is_float_const := true
   else if t^.kind = ptr_node then
     opt_vec_$obj_is_float_const := t^.xp[6]^.kind = fortran_symbol
@@ -1321,9 +1320,7 @@ begin
   alias_$basic_alias_desc(t2, db.d);
   alias_$basic_alias_desc(t3, dc.d);
   if t1 <> nil then
-    if (t1^.kind = dindex_node) or else (t1^.kind = ptr_node)
-        or else (t1^.kind = sym_disp_node) or else
-       (t1^.kind = disp_node) then
+    if t1^.kind in [dindex_node..disp_node, sym_disp_node] then
       if t1^.xp[6] <> nil then
         if t1^.xp[6]^.kind <> dindex_node then
           return;

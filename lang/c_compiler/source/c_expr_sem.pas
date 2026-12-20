@@ -393,8 +393,7 @@ begin
       typ.base := saved.base;
       typ.flags.b25_5 := saved.flags.b25_5;
       typ.flags.b25_4 := saved.flags.b25_4;
-      if (node^.kind = sinteger_ob) or else (node^.kind = linteger_ob)
-          or else (node^.kind = integer_ob) then begin
+      if node^.kind in [sinteger_ob..linteger_ob] then begin
         typ.low := saved.low;
         typ.high := saved.high;
       end;
@@ -427,8 +426,7 @@ var
 begin
   with cexs_stack[k] do
     if (typ.base^.kind = integer_type) or else (typ.base^.kind = enum_type) then
-      if (node^.kind = sinteger_ob) or else (node^.kind = linteger_ob)
-          or else (node^.kind = integer_ob) then begin
+      if node^.kind in [sinteger_ob..linteger_ob] then begin
         r := node^.int_value;
         if t^.len = 6 then
           node := rlcontk(r)
@@ -1875,8 +1873,7 @@ begin
       error3(205, name^.line, sym, cexs_stack[ib].sym, name^.id);
       cexs_23be := false;
     end;
-    if ((node^.kind = sinteger_ob) or else (node^.kind = linteger_ob)
-        or else (node^.kind = integer_ob)) and then
+    if (node^.kind in [sinteger_ob..linteger_ob]) and then
        not ((cexs_stack[ib].node^.kind = linteger_ob) or
             (cexs_stack[ib].node^.kind = integer_ob) or
             (cexs_stack[ib].node^.kind = sinteger_ob)) then begin
@@ -2209,8 +2206,7 @@ begin
     if (node^.kind = char_string_ob) and then (node^.str_len = 1) then
       node := smcontk(integer_ob, ord(node^.str_chars[1]));
   n := cexs_stack[cexs_23bc].node;
-  if (n^.kind = sinteger_ob) or else (n^.kind = linteger_ob)
-      or else (n^.kind = integer_ob) then begin
+  if n^.kind in [sinteger_ob..linteger_ob] then begin
     v := n^.int_value;
     if v >= 0 then
       neg := r
@@ -2292,7 +2288,7 @@ end;
 begin { build_builtin_tree }
   save := last;
   k := first + 1;
-  if (op = 55) or else (op = 56) or else (op = 60) or else (op = 59) then begin
+  if op in [55, 56, 59, 60] then begin
     cexs_stack[first] := cexs_stack[k];
     opc := 28;
     if (op = 59) and then (cexs_stack[k + 1].item^.kind = char_string_ob) then begin
@@ -2507,7 +2503,7 @@ begin { expr_op }
 
   { Bit fields extracted. }
   first := bas;
-  if (op = 27) or else (op = 65) or else (op = 28) then
+  if op in [27, 28, 65] then
     first := bas + 1;
   for i := first to cexs_23bc do
     with cexs_stack[i] do
@@ -2671,8 +2667,7 @@ begin { expr_op }
         if n^.kind = tree_node then
           if (c_tree_ptr_t(n)^.op = sub_top) or else (c_tree_ptr_t(n)^.op = add_top) then begin
             c := c_tree_ptr_t(n)^.opnd[2];
-            if (c^.kind = sinteger_ob) or else (c^.kind = linteger_ob)
-                or else (c^.kind = integer_ob) then begin
+            if c^.kind in [sinteger_ob..linteger_ob] then begin
               v := c^.int_value;
               if c_tree_ptr_t(n)^.op = sub_top then
                 v := -v;
@@ -2890,9 +2885,7 @@ begin { expr_op }
                    or else (it.base^.kind = enum_type))) then
                 if (it.base^.kind = ptr_type)
                     and then (at.base^.kind = integer_type) and then
-                   ((cexs_stack[k].node^.kind = sinteger_ob) or else
-                    (cexs_stack[k].node^.kind = linteger_ob) or
-                    (cexs_stack[k].node^.kind = integer_ob)) and then
+                   (cexs_stack[k].node^.kind in [sinteger_ob..linteger_ob]) and then
                    (cexs_stack[k].node^.int_value = 0) then
                   diff := false
                 else
@@ -3272,8 +3265,7 @@ begin { expr_op }
     { Remainder: by a power of two, a mask. }
     14: begin
       n := cexs_stack[bas + 1].node;
-      if (n^.kind = sinteger_ob) or else (n^.kind = linteger_ob)
-          or else (n^.kind = integer_ob) then begin
+      if n^.kind in [sinteger_ob..linteger_ob] then begin
         v := n^.int_value;
         if (cexs_stack[bas].typ.low >= 0) and then (v > 0) and then
            (((v - 1) & v) = 0) then begin
@@ -3434,9 +3426,8 @@ begin { expr_op }
         if typ.base^.kind = void_type then
           error1(37, il_d0, sym)
         else if (node^.kind = tree_node) and then
-                ((c_tree_ptr_t(node)^.op = cc_logor_ptop) or else
-                 (c_tree_ptr_t(node)^.op = cc_lognot_ptop) or else
-                 (c_tree_ptr_t(node)^.op = cc_logand_ptop)) then
+                (c_tree_ptr_t(node)^.op in [cc_logor_ptop, cc_logand_ptop,
+                                            cc_lognot_ptop]) then
           sa := false
         else begin
           if (typ.base^.kind = integer_type) and then not typ.base^.signed and then
@@ -3474,8 +3465,7 @@ begin { expr_op }
               cexs_stack[ia].typ.size := m;
               n := cexs_stack[ib].node;
               x260 := 10;
-              if (n^.kind = sinteger_ob) or else (n^.kind = linteger_ob)
-                  or else (n^.kind = integer_ob) then begin
+              if n^.kind in [sinteger_ob..linteger_ob] then begin
                 v := lshft(1, f^.bits.at) - 1;
                 if (n^.int_value & v) = 0 then begin
                   x260 := 3;
@@ -3643,8 +3633,7 @@ begin
     end
     else if typ.base^.kind = enum_type then
       if conv and then (typ.size <> 4) then
-        if (node^.kind = sinteger_ob) or else (node^.kind = linteger_ob)
-            or else (node^.kind = integer_ob) then
+        if node^.kind in [sinteger_ob..linteger_ob] then
           typ.size := 4
         else
           adjust_length(cexs_23bc, 1, 4);
@@ -3692,8 +3681,8 @@ begin
             if c = x then
               x := y;
             if x^.kind = tree_node then
-              if (c_tree_ptr_t(x)^.op = compare_top) or else (c_tree_ptr_t(x)^.op = set_compare_top) or else
-                 (c_tree_ptr_t(x)^.op = f_compare_top) or else (c_tree_ptr_t(x)^.op = agg_compare_top) then
+              if c_tree_ptr_t(x)^.op in [compare_top, set_compare_top,
+                                         agg_compare_top, f_compare_top] then
                 r := x;
           end;
       end;

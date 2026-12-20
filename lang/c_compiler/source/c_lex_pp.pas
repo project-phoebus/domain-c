@@ -1384,7 +1384,7 @@ var
         if pp_constant <> 0 then
           cr_$if_is_on;
       end
-      else if (kind = 0) or else (kind = 6) or else (kind = 4) then
+      else if kind in [0, 4, 6] then
         return
       else if kind = 1 then
         error_text(lex_line, lex_text.body[9], n)

@@ -631,8 +631,7 @@ begin
                  sym_disp_node] then
     if phase_sd_eff in g_opt_tree_ptr_t(n)^.flags then
       return;
-  if (n^.kind = ptr_node) or else (n^.kind = sym_disp_node)
-      or else (n^.kind = disp_node) then
+  if n^.kind in [ptr_node, disp_node, sym_disp_node] then
     if (n^.xp[6]^.kind = fortran_symbol) or else (n^.xp[6]^.kind = var_name) then
       if find_var(n^.xp[6]) <> 0 then
         return;
@@ -860,9 +859,8 @@ begin
           if v^.kind = fortran_symbol then
             if t^.xp[6] <> nil then
               if find_var(v) = 0 then
-                if (t^.xp[6]^.kind = ptr_node)
-                    or else (t^.xp[6]^.kind = reloc_absolute_addr_con) or else
-                   (t^.xp[6]^.kind = addr_con) then
+                if t^.xp[6]^.kind in [ptr_node, addr_con,
+                                      reloc_absolute_addr_con] then
                   if v^.xn[22].n0 = 3 then
                     if v^.xp[7] = nil then
                       if v^.xp[8] = nil then
@@ -876,9 +874,8 @@ begin
             if t^.xp[7] <> nil then
               if t^.xp[7]^.kind = common_block_name then
                 if t^.xp[6] <> nil then
-                  if (t^.xp[6]^.kind = ptr_node)
-                      or else (t^.xp[6]^.kind = reloc_absolute_addr_con) or else
-                     (t^.xp[6]^.kind = addr_con) then begin
+                  if t^.xp[6]^.kind in [ptr_node, addr_con,
+                                        reloc_absolute_addr_con] then begin
                     v := t^.xp[7]^.xp[3];
                     if v^.kind = fortran_symbol then
                       if v^.xn[22].n0 = 3 then
@@ -1093,12 +1090,11 @@ begin
           leave := false;
           if t^.kind = tree_node then begin
             c := g_opt_tree_ptr_t(t)^.op;
-            if (c = call_top) or (c = sr_top) or else (c = func_call_top) then
+            if c in [call_top, func_call_top, sr_top] then
               leave := true;
           end;
           if not leave then
-            if (t^.kind = branch_node) or else (t^.kind = nlbranch_node)
-                or else (t^.kind = cbranch_node) then
+            if t^.kind in [branch_node, cbranch_node, nlbranch_node] then
               case t^.kind of
                 cbranch_node: begin
                   cls := t^.br_target^.lab_atts.class;
@@ -1160,9 +1156,7 @@ begin
           first := l^.first_stmt^.hdr.region;
           if first <= last then
             for r := first to last do
-              if (opt_4009c[r]^.kind = eval_node)
-                  or else (opt_4009c[r]^.kind = cbranch_node) or else
-                 (opt_4009c[r]^.kind = assign_node) then begin
+              if opt_4009c[r]^.kind in [eval_node, assign_node, cbranch_node] then begin
                 cur_r := r;
                 moveinvariants(il_$node_ptr_t(opt_4009c[r]), 0);
               end;

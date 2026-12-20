@@ -842,8 +842,7 @@ begin
     repeat
       blk := blk^.xp[2];
     until (blk^.kind = function_blk) or else (blk^.kind = procedure_blk);
-  if (rtn^.kind = procedure_blk) or else (rtn^.kind = fortran_symbol)
-      or else (rtn^.kind = function_blk) then begin
+  if rtn^.kind in [procedure_blk, function_blk, fortran_symbol] then begin
     found := false;
     r := blk^.xp[64];
     while r <> nil do begin
@@ -1301,7 +1300,7 @@ begin { add_tn }
           strtk(' Expression stack overflow, simplify your program and recompile',
                 63));
   flag := false;
-  if (op = add_top) or else (op = or_top) or else (op = f_add_top) or else (op = set_or_top) then
+  if op in [add_top, or_top, set_or_top, f_add_top] then
     distribute;
 
   { Constants moved out of trees of the same operator. }
@@ -1378,7 +1377,7 @@ begin { add_tn }
                     binteger_ob]) then
       if (((op = set_and_top) or (op = and_top)) and ((x^.op = set_or_top) or (x^.op = or_top))) or else
          (((x^.op = f_add_top) or (x^.op = add_top)) and then
-          ((op = mul_top) or else (op = f_mul_top) or else (op = lshf_top))) then
+          (op in [mul_top, lshf_top, f_mul_top])) then
         if x^.opnd[2]^.kind in [blogical_ob..char_ob, char16_ob,
                                 binteger_ob] then begin
           cexs_stack[l].node := x^.opnd[1];
@@ -1415,8 +1414,8 @@ begin { add_tn }
   else if wl > wr then
     regs := wl
   else begin
-    if (op in [add_top, mul_top, and_top, or_top, set_and_top, set_or_top, f_add_top, f_mul_top, eor_top..min_top]) or else (op = compare_top) or else
-       (op = set_compare_top) or else (op = f_compare_top) or else (op = agg_compare_top) then begin
+    if (op in [add_top, mul_top, and_top, or_top, set_and_top, set_or_top, f_add_top, f_mul_top, eor_top..min_top]) or else
+       (op in [compare_top, set_compare_top, agg_compare_top, f_compare_top]) then begin
       res := cexs_stack[l].node;
       cexs_stack[l].node := cexs_stack[r].node;
       cexs_stack[r].node := res;
@@ -1425,7 +1424,8 @@ begin { add_tn }
         d.w6 := d.w8;
         d.w8 := w;
       end
-      else if (op = compare_top) or else (op = set_compare_top) or else (op = f_compare_top) or else (op = agg_compare_top) then
+      else if op in [compare_top, set_compare_top, agg_compare_top,
+                     f_compare_top] then
         d.w8 := swap_cc[d.w8];
     end;
     regs := wr;
@@ -1738,7 +1738,7 @@ begin { add_tn }
       end;
   end
   else if (6 in cargs_$options.cpu) and then
-          ((op = mul_top) or else (op = mod_top) or else (op = div_top)) then begin
+          (op in [mul_top, div_top, mod_top]) then begin
     if d.w6 = d.w8 then
       goto 60;
     for i := 1 to 16 do
@@ -1805,7 +1805,7 @@ begin { add_tn }
       res := smcontk(integer_ob, v1);
       goto 40;
     end;
-    if (d.w8 = cond_hi) or else (d.w8 = cond_ls) or else (d.w8 = cond_cs) or else (d.w8 = cond_cc) then
+    if d.w8 in [cond_hi..cond_cs] then
       if not ((cexs_stack[l].node^.kind in [tree_node, gen_tree_node,
                                             cmp_tree_node,
                                             dindex_node..disp_node, cs_node,
@@ -2366,8 +2366,7 @@ begin { add_tn }
       if (18 in cargs_$options.opt_on) and then (cexs_stack[l].node <> nil) then
       begin
         x := an_ptr_t(cexs_stack[l].node);
-        if (x^.kind = ptr_node) or else (x^.kind = addr_con)
-            or else (x^.kind = disp_node) then
+        if x^.kind in [ptr_node, disp_node, addr_con] then
           case x^.kind of
             disp_node: begin
               y := an_ptr_t(x^.base);
@@ -2429,7 +2428,7 @@ begin { add_tn }
           y := an_ptr_t(an_ptr_t(node)^.opnd[2]);
           if (x^.kind = tree_node) and then (y^.kind in [blogical_ob..char_ob,
               char16_ob, binteger_ob]) then
-            if (x^.op = add_top) or else (x^.op = extend_top) or else (x^.op = sub_top) then
+            if x^.op in [add_top, sub_top, extend_top] then
               if (x^.op = sub_top) or else (x^.op = add_top) then
                 kfold(nil, node)
               else if x^.opnd[1]^.kind = tree_node then

@@ -1522,7 +1522,7 @@ begin
     end;
   end;
 
-  if (vat = vat_stat) or else (vat = vat_extdef) or else (vat = vat_ext) then begin
+  if vat in [vat_stat, vat_ext, vat_extdef] then begin
     v := gspace(88);
     v^.var_sect := il_178;
   end
@@ -1570,7 +1570,7 @@ var
   v: c_sym_ptr_t;
   a: c_dattr_t;
 begin
-  if (vat = vat_stat) or else (vat = vat_extdef) or else (vat = vat_ext) then begin
+  if vat in [vat_stat, vat_ext, vat_extdef] then begin
     v := gspace(88);
     v^.var_sect := il_178;
   end
@@ -1908,9 +1908,7 @@ begin
       sv := c^.int_value;
       uv := sv;
       if sv < 0 then
-        if (c^.kind = usinteger_ob) or else (c^.kind = uinteger_ob)
-            or else (c^.kind = ubinteger_ob) or else
-           (c^.kind = ulinteger_ob) then
+        if c^.kind in [usinteger_ob..ubinteger_ob] then
           sv := 0
         else
           uv := 0;
@@ -1972,9 +1970,7 @@ begin
           if (sv < 0) or else (sv > 65535) then
             error1(28, s^.line, c);
         82:
-          if ((c^.kind = usinteger_ob) or else (c^.kind = uinteger_ob)
-              or else (c^.kind = ubinteger_ob) or else
-              (c^.kind = ulinteger_ob)) and then (sv < 0) then
+          if (c^.kind in [usinteger_ob..ubinteger_ob]) and then (sv < 0) then
             error1(28, s^.line, c);
         85:
           if not ((c^.kind = ubinteger_ob) or (c^.kind = ulinteger_ob)

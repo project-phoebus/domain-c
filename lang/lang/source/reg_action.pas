@@ -754,8 +754,7 @@ begin
   for k := 1 to n do
     with r^[k]: rr do begin
       if rr.reg = 31 then begin
-        if (rr.node^.kind = dindex_node) or else (rr.node^.kind = disp_node) or else
-           (rr.node^.kind = ptr_node) then
+        if rr.node^.kind in [dindex_node..disp_node] then
           if opt_4009c[rr.first]^.kind = eval_node then
             if opt_4009c[rr.first]^.block^.flags.latch then begin
               g_opt_tree_ptr_t(rr.node)^.uses := g_opt_tree_ptr_t(rr.node)^.uses - 1;

@@ -421,8 +421,7 @@ begin
         else
           w1 := 16001 - cg_tree_ptr_t(obj)^.uses;
       end
-      else if (k = dindex_node) or else (k = ptr_node) or else (k = cs_node)
-          or else (k = disp_node) then begin
+      else if k in [dindex_node..disp_node, cs_node] then begin
         if cg_tree_ptr_t(obj)^.uses = 0 then
           w1 := 0
         else
@@ -441,8 +440,7 @@ begin
       w2 := 0
     else begin
       k := obj2^.kind;
-      if (k = dindex_node) or else (k = ptr_node) or else (k = cs_node)
-          or else (k = disp_node) then begin
+      if k in [dindex_node..disp_node, cs_node] then begin
         if cg_tree_ptr_t(obj2)^.uses = 0 then
           w2 := 0
         else
@@ -731,7 +729,7 @@ begin
           return;
         end;
         if r in [0..7] then
-          if (size = 1) or else (size = 2) or else (size = 6) or else (size = 4) then begin
+          if size in [1, 2, 4, 6] then begin
             peek := r;
             return;
           end;
@@ -929,7 +927,7 @@ begin
          (m^.kind = disp_node)) then begin
       if cg_addr_regs[a.f2].w14 = 2 then begin
         r := 31;
-        if (size = 4) or else (size = 6) or else (size = 5) then begin
+        if size in [4..6] then begin
           r := chk_assign(m, 5);
           if r = 31 then
             r := chk_assign(m, 6);
@@ -1287,7 +1285,7 @@ var
   len: integer32;
   r: cg_regnum_t;
   s: integer;
-  k: 0..15;
+  k: integer;
 begin
   k := cg_tree_ptr_t(n)^.desc.rlen;
   if (k = 11) or else (k = 9) then
@@ -1323,7 +1321,7 @@ begin
     end
     else if check_use(cg_fp_result, n) then begin
       k := cg_tree_ptr_t(n)^.desc.rlen;
-      if (k = 1) or else (k = 4) or else (k = 2) then
+      if k in [1, 2, 4] then
         address_reg(0, src)
       else if (k = 7) or else (k = 6) then
         address_reg(16, src)
@@ -1332,7 +1330,7 @@ begin
     end
     else if check_use(cg_fp_last_store, n) then begin
       k := cg_tree_ptr_t(n)^.desc.rlen;
-      if (k = 1) or else (k = 4) or else (k = 2) then
+      if k in [1, 2, 4] then
         address_reg(0, src)
       else if (k = 7) or else (k = 6) then
         address_reg(16, src)
@@ -1524,7 +1522,7 @@ begin
       if (r in [8..12]) and (size = 5) then
         goto found;
       if r in [0..7] then
-        if (size = 1) or else (size = 2) or else (size = 6) or else (size = 4) then
+        if size in [1, 2, 4, 6] then
           goto found;
     end;
   best := 31;
@@ -2108,8 +2106,7 @@ begin
   if a.f1 <> 0 then
     goto tail;
   if size <> 0 then
-    if (n^.kind = var_name) or else (n^.kind = fortran_symbol)
-        or else (n^.kind = gen_tree_node) or else (n^.kind = tree_node) then
+    if n^.kind in [var_name, fortran_symbol, tree_node, gen_tree_node] then
       for r := 0 to 23 do
         if cg_addr_cache[r].obj <> nil then
           if (cg_addr_cache[r].obj = n) and then cg_addr_cache[r].live then

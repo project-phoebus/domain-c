@@ -329,8 +329,7 @@ var
         type_exp(v, addr(te));
         if ((v^.vr_vat = param_vat) and then (v^.xp[7]^.kind = param_name))
             or else te.flags.ranged or else
-           (te.base^.kind = real_type) or else (te.base^.kind = set_type) or else
-           (te.base^.kind = ptr_type) then begin
+           (te.base^.kind in [real_type, ptr_type, set_type]) then begin
           if ((v^.vr_vat = static_vat) and then (il_180^.kind = program_blk))
               or else not (v^.vr_vat in [static_vat, extern_vat, externdef_vat,
                                          xstatic_vat, xextrndef_vat]) then

@@ -2784,8 +2784,7 @@ begin
         n := n - 1;
         if n = 0 then
           exit;
-        if (token_kind = ctk_rbrace) or else (token_kind = ctk_eof) or else
-           (token_kind = ctk_semicolon) then
+        if token_kind in [ctk_rbrace, ctk_semicolon, ctk_eof] then
           exit;
       end;
     until false;
@@ -2844,8 +2843,7 @@ begin
         n := n - 1;
         if n = 0 then
           exit;
-        if (token_kind = ctk_rbrace) or else (token_kind = ctk_eof) or else
-           (token_kind = ctk_semicolon) then
+        if token_kind in [ctk_rbrace, ctk_semicolon, ctk_eof] then
           exit;
       end;
     until false;
@@ -2926,8 +2924,7 @@ begin
   s := [ctk_rbrace, ctk_sizeof, ctk_comma, ctk_semicolon, ctk_plus,
         ctk_minus, ctk_eof, ctk_identifier, 77..89, ctk_string,
         ctk_wstring, 101];
-  while not ((token_kind = ctk_rbrace) or else (token_kind = ctk_eof) or else
-             (token_kind = ctk_semicolon)) and then (f <> nil) do begin
+  while not (token_kind in [ctk_rbrace, ctk_semicolon, ctk_eof]) and then (f <> nil) do begin
     if pend then begin
       error0(173, lex_line);
       pend := false;
@@ -3003,8 +3000,7 @@ begin
             pend := true;
           if f = nil then
             exit;
-          if (token_kind = ctk_rbrace) or else (token_kind = ctk_eof) or else
-             (token_kind = ctk_semicolon) then
+          if token_kind in [ctk_rbrace, ctk_semicolon, ctk_eof] then
             exit;
         end;
       end;
@@ -3293,8 +3289,7 @@ begin
         b := a^.xp[6];
         if (b^.kind in [sinteger_ob..ubinteger_ob, binteger_ob])
             and then (b^.int_value = 0) and then
-           ((t^.kind = integer_type) or else (t^.kind = ptr_type)
-            or else (t^.kind = real_type)) then begin
+           (t^.kind in [integer_type, real_type, ptr_type]) then begin
           kind := linteger_ob;
           if t^.kind = integer_type then
             case t^.len of
@@ -4096,7 +4091,7 @@ begin
         cc_walk_it(c_top_ptr_t(t)^.eval_opnd[i], walker, pre);
     tree_node, cmp_tree_node, gen_tree_node:
       with c_tree_ptr_t(t)^ do
-        if (op = cc_c3expr_ptop) or else (op = cc_logand_ptop) or else (op = cc_logor_ptop) then begin
+        if op in [cc_c3expr_ptop..cc_logand_ptop] then begin
           cc_walk_it(opnd[1], walker, pre);
           if (opnd[1]^.kind = char_string_ob) and then (opnd[1]^.str_len = 1) then
             opnd[1] := smcontk(integer_ob, ord(opnd[1]^.str_chars[1]));

@@ -488,14 +488,11 @@ begin
     cc_lognot_ptop: add_cbranch(tr^.opnd[1], lab, not sense);
     otherwise
       if (tr^.op = compare_top) and then (tr^.desc.w8 = 6) and then
-         ((tr^.opnd[2]^.kind = sinteger_ob)
-          or else (tr^.opnd[2]^.kind = linteger_ob) or else
-          (tr^.opnd[2]^.kind = integer_ob)) and then
+         (tr^.opnd[2]^.kind in [sinteger_ob..linteger_ob]) and then
          (tr^.opnd[2]^.int_value = 0) and then
          (tr^.opnd[1]^.kind = tree_node) and then
-         ((c_tree_ptr_t(tr^.opnd[1])^.op = cc_logor_ptop) or else
-          (c_tree_ptr_t(tr^.opnd[1])^.op = cc_lognot_ptop) or else
-          (c_tree_ptr_t(tr^.opnd[1])^.op = cc_logand_ptop)) then
+         (c_tree_ptr_t(tr^.opnd[1])^.op in [cc_logor_ptop, cc_logand_ptop,
+                                            cc_lognot_ptop]) then
         add_cbranch(tr^.opnd[1], lab, sense)
       else begin
         if tr^.op in [bit_test_top, compare_top, set_compare_top, agg_compare_top, f_compare_top, isc_agg_cmp_top, isc_agg_lex_cmp_top, bit_field_cmp_top] then
@@ -1576,9 +1573,7 @@ begin
   o := c_tree_ptr_t(n^.opnd[1]);
   while (o^.kind = tree_node) and then (o^.op = compare_top) and then
         (o^.desc.w8 = 6) and then
-        ((o^.opnd[2]^.kind = sinteger_ob) or else (o^.opnd[2]^.kind = linteger_ob)
-         or else
-         (o^.opnd[2]^.kind = integer_ob)) and then
+        (o^.opnd[2]^.kind in [sinteger_ob..linteger_ob]) and then
         (o^.opnd[2]^.int_value = 0) and then
         (o^.opnd[1]^.kind = tree_node) and then
         (c_tree_ptr_t(o^.opnd[1])^.op = cc_lognot_ptop) do begin
@@ -1701,13 +1696,11 @@ begin
   if tr^.op <> cc_c3expr_ptop then begin
     o := c_tree_ptr_t(tr^.opnd[2]);
     if (o^.kind = tree_node) and then (o^.op = compare_top) and then (o^.desc.w8 = 6) and then
-       ((o^.opnd[2]^.kind = sinteger_ob) or else (o^.opnd[2]^.kind = linteger_ob) or else
-        (o^.opnd[2]^.kind = integer_ob)) and then
+       (o^.opnd[2]^.kind in [sinteger_ob..linteger_ob]) and then
        (o^.opnd[2]^.int_value = 0) and then
        (o^.opnd[1]^.kind = tree_node) and then
-       ((c_tree_ptr_t(o^.opnd[1])^.op = cc_logor_ptop) or else
-        (c_tree_ptr_t(o^.opnd[1])^.op = cc_lognot_ptop) or else
-        (c_tree_ptr_t(o^.opnd[1])^.op = cc_logand_ptop)) then
+       (c_tree_ptr_t(o^.opnd[1])^.op in [cc_logor_ptop, cc_logand_ptop,
+                                         cc_lognot_ptop]) then
       skip := true;
   end;
   tr^.opnd[2] := walk_tree(tr^.opnd[2], parent, nil);
@@ -1826,8 +1819,7 @@ var
 begin
   case t^.kind of
     tree_node, cmp_tree_node:
-      if (c_tree_ptr_t(t)^.op = add_top) or else (c_tree_ptr_t(t)^.op = sub_top) or else
-         (c_tree_ptr_t(t)^.op = f_sub_top) or else (c_tree_ptr_t(t)^.op = f_add_top) then
+      if c_tree_ptr_t(t)^.op in [add_top, sub_top, f_add_top, f_sub_top] then
         r := c_tree_ptr_t(t)^.opnd[1]
       else
         for i := 1 to c_tree_ptr_t(t)^.count do

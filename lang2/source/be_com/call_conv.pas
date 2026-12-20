@@ -698,8 +698,7 @@ begin
     preset := addr(node^.xp[1]);
     goto 100;
   end
-  else if (node^.kind = program_blk) or else (node^.kind = procedure_blk)
-          or else (node^.kind = entry_blk) or else (node^.kind = function_blk) then begin
+  else if node^.kind in [program_blk, procedure_blk, function_blk, entry_blk] then begin
     if (node^.kind = function_blk)
        or else ((node^.kind = entry_blk)
            and then (cc_blk_ptr_t(node)^.blk148^.kind = function_blk)) then begin
@@ -1067,8 +1066,7 @@ begin
       props^.args[1].by_value := false;
       props^.args[1].f22.mode := 3;
       props^.args[1].f16.rlen := rlen_cs;
-      if (node^.kind = program_blk) or else (node^.kind = procedure_blk)
-         or else (node^.kind = entry_blk) or else (node^.kind = function_blk) then begin
+      if node^.kind in [program_blk, procedure_blk, function_blk, entry_blk] then begin
         props^.args[1].sym := unset396;
         get_rlen_and_size(unset396, rl, sz);
       end
@@ -1201,8 +1199,7 @@ begin
     { The parameters done. }
     goto 60;
   end;
-  if (opr^.kind = procedure_blk) or else (opr^.kind = entry_blk)
-      or else (opr^.kind = function_blk) then
+  if opr^.kind in [procedure_blk, function_blk, entry_blk] then
     is4 := cc_blk_ptr_t(opr)^.blk_atts.call = call_c_std
   else
     is4 := false;
@@ -1312,8 +1309,7 @@ begin
       proto := true;
       pt := get_proto(opr^.xp[4]);
     end;
-  if (node^.kind = procedure_blk) or else (node^.kind = entry_blk)
-      or else (node^.kind = function_blk) then
+  if node^.kind in [procedure_blk, function_blk, entry_blk] then
     if cc_blk_ptr_t(node)^.blk_atts.call = call_c then begin
       proto := true;
       pt := get_proto(node);

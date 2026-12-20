@@ -2023,19 +2023,24 @@ an_kind_t(...), '>')', PAS_$WRITE with the run time's name table).
       is frequent ([108, 107, 105], [33, 32, 24], [145 .. 147, 205] as
       205, 147, 146, 145), so the branch to the true side may reverse
       it; weaker evidence.
-    - With every element below 32 the images mostly test a longword
-      constant instead (`moveq #31,D1; cmp.w D0,D1; bcs; move.l
-      #C,D5; btst D0,D5', deltest's [6, 8, 13, 16], cc.m68k 0x10C89C;
-      ok_node's [27 .. 30], 0x0D3DAE), but not always: [6, 7, 8, 12] is
-      a chain in seven places, [2 .. 5] (kfold_$general 0x0AFA1A), [8 ..
-      11] (0x280E1A) and [4 .. 6] (delay 0x07A544) too.  What decides
-      is not known; a five bit field, which needs no check against 31,
-      is always the longword.
-    dpc uses `btst' on a constant for every such set.  Our sources have
-    187 `or else' chains of three and four terms written in this order
-    because the images showed it; they are to become sets when dpc does
-    this (rev889-patterns 46 was the wrong reading).  Test: scratch
-    for-t21/setin.pas.
+    - With every element below 32 the type of the value decides.  A type
+      within 0..31 (a five or four bit field, a small enumeration) is
+      tested in a longword constant however few the elements, with no
+      range check: 738 of the 749 such tests of one to four elements in
+      the two images.  A wider type gets the chain: [6, 7, 8, 12] on a
+      tree's rlen in eight places, [0, 17, 18] on an operator (delay),
+      [1, 2, 4] on a size.  The other eleven have the check (`moveq
+      #31,D1; cmp.w D0,D1; bcs'): [27 .. 30] in three places of each
+      image, [0, 6, 10, 11], [1, 2, 15, 16], deltest's [6, 8, 13, 16];
+      perhaps named constants, as [0, 24, 32, 33] is.
+    dpc `d276578' makes the chain, with two differences: a set with its
+    elements below 32 is always the longword, and where the value is
+    read through a pointer of a `with' element it still tests memory
+    (`with st[top]: e do if e.node^.kind in [80..82]', do_coerce).  Our
+    187 `or else' chains in this order are sets again; the 111 in other
+    orders are the original's (as sets 94 of their routines move away
+    from the images and 3 nearer).  Tests: scratch for-t21/setin.pas,
+    smallset96c.pas.
 
 97. **Arithmetic on `ord' of a character or a byte, stored in a byte, is
     done in bytes.**  `c := chr(ord(c) + 32)' with c in a register is
