@@ -2311,6 +2311,7 @@ an_kind_t(...), '>')', PAS_$WRITE with the run time's name table).
     branch: `cmpa.l A2,A1; beq <end>; ...; suba.l A0,A0; <end>:'
     (find_ac_dsect 0x07CE7A, make_abs_addr_con 0x07C5C6), where dpc has
     `bne; movea.l A0,A1; bra'.  Test: scratch for-t21/resultreg.pas.
+    **Fixed in 9ef223d**.
 
 116. **A loop entered with its test's flags known.**  `k := n; while k >
     0 do ...': the images branch past the loop with the opposite
@@ -2356,6 +2357,7 @@ an_kind_t(...), '>')', PAS_$WRITE with the run time's name table).
     integers here, the zero-extended ones unsigned subranges.  As a
     value (`f := r^.n') dpc does zero-extend.  Test: scratch
     for-t21/subwiden.pas.
+    **Fixed in 9ef223d**.
 
 120. **`ord' of an enumeration is widened by `ext.l'.**  `n := ord(p^.kind)'
     into a longword: the images have `clr.l D0; move.w (2,A0),D0'
@@ -2364,3 +2366,14 @@ an_kind_t(...), '>')', PAS_$WRITE with the run time's name table).
     `move.w; ext.l'.  No enumeration of ours is widened signed in the
     images; the words at +2 that are, are integers.  As entry 119, for
     an unsigned subrange.  Test: scratch for-t21/ordwiden.pas.
+    **Fixed in 9ef223d**.
+
+121. **`d0_return' on a routine pointer type.**  Refused ("only
+    `val_param' is").  PDS_$CREATE_SYMBOLS_SECTIONS stores the section
+    its function parameter makes from D0 (cc.a88k 0x72A34 `jsr (A0);
+    addq.w #4,SP; move.l D0,(1054,A2)'), and the function it is given,
+    add_symbols_section of debug_sym_dmp (0xA9EA0), returns a pointer
+    with d0_return (`move.l A0,D0' before the epilogue); the same for
+    obj_alloc (0xA9E5A), the object file's allocator.  Until the type
+    can say so, both are declared with an integer32 result.  Test:
+    scratch for-t21/d0proctype.pas.
