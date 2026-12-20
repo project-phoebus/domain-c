@@ -1909,8 +1909,11 @@ begin
         if a^.kind = ptr_node then begin
           v := a^.xp[6];
           p := list;
-          while (p <> nil) and then (v <> p^.pvar) do
+          while p <> nil do begin
+            if v = p^.pvar then
+              exit;
             p := p^.next;
+          end;
           if (p <> nil) and then (p^.count > 1) then begin
             t^.xl[8] := p^.incr * p^.count;
             p^.count := p^.count - 1;
@@ -1924,8 +1927,11 @@ begin
         if (a^.kind = tree_node) and then (c_tree_ptr_t(a)^.op = index_top) then begin
           v := c_tree_ptr_t(a)^.opnd[1];
           p := list;
-          while (p <> nil) and then (v <> p^.pvar) do
+          while p <> nil do begin
+            if v = p^.pvar then
+              exit;
             p := p^.next;
+          end;
           if (p <> nil) and then (p^.count > 1) then begin
             c_tree_ptr_t(t^.xp[6])^.opnd[2] :=
                 smcontk(linteger_ob, p^.incr * p^.count);

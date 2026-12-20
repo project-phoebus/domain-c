@@ -537,7 +537,7 @@ function find_exit_writer(
     o: opnd_ptr_t;
     o2: opnd_ptr_t): lts_ptr_t; options(val_param); internal;
 var
-  pair, ok: boolean;
+  pair: boolean;
   l: lts_ptr_t;
   lr2, lr: lr_ptr_t;
   i, ip, iq: instr_ptr_t;
@@ -590,13 +590,22 @@ begin
       ip := utils_ins_$operands_instruction(p);
       iq := utils_ins_$operands_instruction(q);
       if ((ip = iq) or not pair) and then ip^.h.preference and then (p^.h.num = 1) then begin
-        r := nil;
-        ok := false;
         case ip^.opc of
-          75:                           { move }
-            ok := true;
+          75: begin                     { move }
+            r := find_exit_writer(addr(ip^.opnds[2]), nil);
+            if r <> nil then begin
+              find_exit_writer := r;
+              return;
+            end;
+          end;
           144:                          { copys }
-            ok := not pair;
+            if not pair then begin
+              r := find_exit_writer(addr(ip^.opnds[2]), nil);
+              if r <> nil then begin
+                find_exit_writer := r;
+                return;
+              end;
+            end;
           161:                          { copyd }
             if pair then
               if q^.h.num = 3 then begin
@@ -608,13 +617,6 @@ begin
               end;
           otherwise
             ;
-        end;
-        if ok then begin
-          r := find_exit_writer(addr(ip^.opnds[2]), nil);
-          if r <> nil then begin
-            find_exit_writer := r;
-            return;
-          end;
         end;
       end;
     end;

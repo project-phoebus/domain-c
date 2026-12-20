@@ -2311,12 +2311,13 @@ begin { build_builtin_tree }
     end;
     add_tn(tnop, desc, k, save);
     last := k;
-    if op = 60 then
-      opc := 30
-    else if op = 55 then
-      opc := 27
-    else if op = 56 then
-      opc := 29;
+    case op of
+      60: opc := 30;
+      55: opc := 27;
+      56: opc := 29;
+      otherwise
+        ;
+    end;
     if cexs_stack[k].node^.kind = tree_node then
       c_tree_ptr_t(cexs_stack[k].node)^.w18 := opc;
     swap_top;

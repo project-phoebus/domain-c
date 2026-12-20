@@ -406,11 +406,14 @@ begin
     s := b^.first_stmt;
     last := b^.last_tree_ptr^.next;
     done := false;
-    while (s^.prev <> nil) and then not done do
+    while s^.prev <> nil do begin
+      if done then
+        exit;
       if s^.prev^.kind = reg_list_ob then
         s := s^.prev
       else
         done := true;
+    end;
     for k := 1 to nvars do begin
       vars^[k].reg := 31;
       vars^[k].stmt := nil;

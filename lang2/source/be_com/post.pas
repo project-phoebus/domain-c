@@ -2631,7 +2631,6 @@ end;
   0x264A3E, 0x1BC bytes, no A5 (internal). }
 
 procedure post_$forward_empty_block; options(internal);
-label 1;
 var
   bb, nxtbb, target: bb_ptr_t;
   i, jump, b, last, anchor, nx: instr_ptr_t;
@@ -2658,16 +2657,16 @@ begin
                 target := fg_edge_ptr_t(jump^.opnds[1].ptr)^.target;
                 anchor := target^.first;
                 if anchor <> nil then begin
-                  after := instruction_attributes[anchor^.opc].class
-                           = class$label;
-                  if after then
-                    while anchor^.next <> nil do begin
-                      if instruction_attributes[anchor^.next^.opc].class
-                         <> class$label then
-                        goto 1;
+                  if instruction_attributes[anchor^.opc].class <> class$label
+                  then
+                    after := false
+                  else begin
+                    after := true;
+                    while (anchor^.next <> nil) and then
+                          (instruction_attributes[anchor^.next^.opc].class
+                           = class$label) do
                       anchor := anchor^.next;
-                    end;
-1:
+                  end;
                   i := bb^.first;
                   while i <> jump do begin
                     b := i;

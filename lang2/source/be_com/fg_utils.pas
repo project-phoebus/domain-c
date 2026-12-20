@@ -205,7 +205,9 @@ begin
     src := e^.source;
     prev := nil;
     f := src^.succs;
-    while (f <> nil) and then (f <> e) do begin
+    while f <> nil do begin
+      if f = e then
+        exit;
       prev := f;
       f := f^.next_succ;
     end;
@@ -222,7 +224,9 @@ begin
     src := e^.target;
     prev := nil;
     f := src^.preds;
-    while (f <> nil) and then (f <> e) do begin
+    while f <> nil do begin
+      if f = e then
+        exit;
       prev := f;
       f := f^.next_pred;
     end;
@@ -668,8 +672,8 @@ end;
 { reorder_start_bb_successor_list - of the start block bb's edges out,
   the first to an entry block whose ENTRY's block is not an ENTRY
   statement's (kind 167) moved to the end (the ENTRY must be its
-  block's first instruction).  Without one the image appends whatever
-  its register last held (kept out: nothing is moved).
+  block's first instruction).  Without one `found' is not
+  set and whatever it holds is appended, as in the original.
 
   0x2353D2, 0xA6 bytes, no A5: bb (8) in D2; the previous edge D3. }
 
@@ -683,9 +687,8 @@ var
   found: fg_edge_ptr_t;
 begin
   prev := nil;
-  found := nil;
   e := bb^.succs;
-  while (e <> nil) and then (found = nil) do begin
+  while e <> nil do begin
     if e^.target^.f.entry then begin
       ins := e^.target^.first;
       if ins^.opnds[1].h.kind <> operand$symbol_definition then
@@ -697,22 +700,23 @@ begin
           prev^.next_succ := e^.next_succ;
         e^.next_succ := nil;
         found := e;
+        exit;
       end;
     end;
-    if found = nil then begin
-      prev := e;
-      e := e^.next_succ;
-    end;
+    prev := e;
+    e := e^.next_succ;
   end;
-  if found <> nil then
-    if bb^.succs = nil then
-      bb^.succs := found
-    else begin
-      f := bb^.succs;
-      while f^.next_succ <> nil do
-        f := f^.next_succ;
-      f^.next_succ := found;
+  if bb^.succs = nil then
+    bb^.succs := found
+  else begin
+    f := bb^.succs;
+    while f <> nil do begin
+      if f^.next_succ = nil then
+        exit;
+      f := f^.next_succ;
     end;
+    f^.next_succ := found;
+  end;
 end;
 
 { fg_utils_$compute_dfs_lists - the flow graph's depth-first lists made

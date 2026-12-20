@@ -116,6 +116,8 @@ end;
 
 procedure fga_$optimize_ap_read_in_return(
     rtn: rtn_ptr_t); options(val_param); internal;
+label
+  1;
 var
   lr: lr_ptr_t;
   ret: instr_ptr_t;
@@ -124,7 +126,6 @@ var
   lts: lts_ptr_t;
   prev_op: opnd_ptr_t;
   op: opnd_ptr_t;
-  found: boolean;
 begin
   if rtn^.f226.needs_frame then begin
     lr := rtn^.ap_lr;
@@ -136,24 +137,20 @@ begin
       target := addr(ret^.opnds[3]);
       prev_lts := nil;
       lts := lr^.ltss;
-      found := false;
-      while (lts <> nil) and then not found do begin
+      while lts <> nil do begin
         prev_op := nil;
         op := lts^.refs;
-        while (op <> nil) and then not found do
-          if op <> target then begin
-            prev_op := op;
-            op := op^.link;
-          end
-          else
-            found := true;
-        if not found then begin
-          prev_lts := lts;
-          lts := lts^.next;
+        while op <> nil do begin
+          if op = target then
+            goto 1;
+          prev_op := op;
+          op := op^.link;
         end;
+        prev_lts := lts;
+        lts := lts^.next;
       end;
-      if not found then
-        bug_check('FGA_$OPTIMIZE_AP_READ_IN_RETURN -- no AP operand in RETURN when searching LTSs%$');
+      bug_check('FGA_$OPTIMIZE_AP_READ_IN_RETURN -- no AP operand in RETURN when searching LTSs%$');
+1:
       if prev_op <> nil then
         prev_op^.link := op^.link
       else if prev_lts <> nil then

@@ -845,25 +845,25 @@ var
           exit;
         end;
       if hb <> 0 then
-        if ((lshft(1, hb - 1) & c) <> 0) and then (hb <= 30) and then
-            consecutivebits(c, hb) then begin
+        if ((lshft(1, hb - 1) & c) = 0) or else (hb > 30) or else
+            not consecutivebits(c, hb) then begin
+          c := c - lshft(1, hb);
+          push(1, hb);
+          const_mul(c);
+        end
+        else begin
           rest := lshft(1, hb + 1) - c;
-          if c = rest then begin
-            push(1, hb);
-            const_mul(c - lshft(1, hb));
-          end
-          else begin
+          if c <> rest then begin
             push(1, hb + 1);
             s := sp;
             const_mul(rest);
             for k := s + 1 to sp do
               stack[k].flag := not stack[k].flag;
+          end
+          else begin
+            push(1, hb);
+            const_mul(c - lshft(1, hb));
           end;
-        end
-        else begin
-          c := c - lshft(1, hb);
-          push(1, hb);
-          const_mul(c);
         end;
     end;
   end;

@@ -1617,28 +1617,26 @@ end;
 procedure collect_unprecedented_instrs(
     from_bb: bb_ptr_t;
     to_bb: bb_ptr_t); options(val_param); internal;
+label
+  1;
 var
   i: instr_ptr_t;
   j: integer32;
-  reads: boolean;
 begin
   if trans_bb_v_ptr_t(from_bb)^.unprec = nil then begin
     i := from_bb^.first;
     while i <> nil do begin
-      reads := false;
       for j := 1 to i^.h.nopnds do
         with i^.opnds[j]: o do begin
           if o.h.read then
-            if o.h.kind in [operand$ip_reg..operand$well_behaved_memory] then begin
-              reads := true;
-              exit;
-            end;
+            if o.h.kind in [operand$ip_reg..operand$well_behaved_memory] then
+              goto 1;
         end;
-      if not reads then
-        if validate_instr(from_bb, to_bb, i, 0) <> nil then begin
-          i^.l24 := integer32(trans_bb_v_ptr_t(from_bb)^.unprec);
-          trans_bb_v_ptr_t(from_bb)^.unprec := i;
-        end;
+      if validate_instr(from_bb, to_bb, i, 0) <> nil then begin
+        i^.l24 := integer32(trans_bb_v_ptr_t(from_bb)^.unprec);
+        trans_bb_v_ptr_t(from_bb)^.unprec := i;
+      end;
+    1:
       i := i^.next;
     end;
   end;
@@ -1870,7 +1868,9 @@ begin
     first := bb^.succs;
     moved := false;
     lr := bv_$find_next(rtn, first^.target^.live_gen, nil);
-    while (lr <> nil) and then not moved do begin
+    while lr <> nil do begin
+      if moved then
+        exit;
       if (rrp$unique_value in lr^.rrp) or else not lr^.f2.physical_register
           or else at_backend_switches.sw10 then begin
         cur := nil;

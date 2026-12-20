@@ -2790,8 +2790,10 @@ begin
   q := p;
   if (q <> nil) and then (q^.kind = label_node) then begin
     q := q^.xp[2];
-    while (q <> nil) and then ((q^.kind = block_entry_node)
-                          or else (q^.kind = reg_list_ob)) do begin
+    while q <> nil do begin
+      if not ((q^.kind = block_entry_node)
+                          or else (q^.kind = reg_list_ob)) then
+        exit;
       if q^.kind = block_entry_node then begin
         if (q^.xp[12]^.kind = inner_blk)
             and then (q^.xp[12]^.bk_atts.inline_block) then
@@ -2969,7 +2971,9 @@ begin
     il_180 := nil;
   t := lt_ptr_t(il_d4);
   if (t <> nil) and then (t^.kind = label_node) then
-    while (t <> nil) and then (il_11c <> nil) do begin
+    while t <> nil do begin
+      if il_11c = nil then
+        exit;
       if not (6 in cargs_$options.cpu) then begin
         b := t^.xp[2]^.xp[12];
         if b^.xp[41] <> nil then begin

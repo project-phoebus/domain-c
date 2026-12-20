@@ -713,8 +713,11 @@ var
 begin
   if lir_main_c86 = 0 then begin
     l := bb^.exposed;
-    while (l <> nil) and then (l^.lr <> lr) do
+    while l <> nil do begin
+      if l^.lr = lr then
+        exit;
       l := l^.next_exposed;
+    end;
     lr^.exposed_hint := nil;
     lr^.exposed_prev := nil;
     utils_$find_exposed_lts := l;
@@ -743,7 +746,9 @@ begin
     l := lr^.exposed;
     prev := nil;
   end;
-  while (l <> nil) and then (l^.bb^.order > ord) do begin
+  while l <> nil do begin
+    if l^.bb^.order <= ord then
+      exit;
     prev := l;
     l := l^.next_exposed;
   end;
@@ -769,8 +774,11 @@ var
 begin
   if lir_main_c86 = 0 then begin
     l := bb^.finals;
-    while (l <> nil) and then (l^.lr <> lr) do
+    while l <> nil do begin
+      if l^.lr = lr then
+        exit;
       l := l^.next_final;
+    end;
     lr^.final_hint := nil;
     lr^.final_prev := nil;
     utils_$find_final_lts := l;
@@ -799,7 +807,9 @@ begin
     l := lr^.finals;
     prev := nil;
   end;
-  while (l <> nil) and then (l^.bb^.order < ord) do begin
+  while l <> nil do begin
+    if l^.bb^.order >= ord then
+      exit;
     prev := l;
     l := l^.next_final;
   end;

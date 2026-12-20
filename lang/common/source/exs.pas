@@ -652,6 +652,8 @@ end;
   when one is found. }
 
 function find_next_exception_handler: univ_ptr; internal;
+label
+  10;
 var
   found: boolean;
   h: univ_ptr;
@@ -661,51 +663,43 @@ begin
   if not enquiry then
     ass_$precondition_fail(
       'EXS_$FIND_NEXT_EXCEPTION_HANDLER -- no enquiry started%$');
-  repeat
-    if walk_frame = nil then begin
-      find_next_exception_handler := nil;
-      return;
-    end;
-    if walk_handler = nil then begin
-      if walk_frame^.others = nil then begin
-        walk_frame := walk_frame^.parent;
-        if walk_frame = nil then
-          walk_handler := nil
-        else
-          walk_handler := walk_frame^.handlers;
-        found := false;
-      end
-      else begin
-        bvs_$reset_bit_vector(raised, false);
-        all_handled := true;
-        h := walk_frame^.others;
-        walk_frame := nil;
-        walk_handler := nil;
-        find_next_exception_handler := h;
-        return;
-      end;
-    end
-    else begin
-      found := false;
-      n := walk_handler^.nnames;
-      for k := 1 to n do
-        if bvs_$test_and_clear(raised,
-             exception_name_index(walk_handler^.names[k])) then
-          found := true;
-      if found then begin
-        h := walk_handler;
-        if bvs_$test_bit_vector(raised, false) then begin
-          walk_frame := nil;
-          walk_handler := nil;
-          all_handled := true;
-        end
-        else
-          walk_handler := walk_handler^.next;
-      end
+10:
+  if walk_frame = nil then begin
+    find_next_exception_handler := nil;
+    return;
+  end;
+  if walk_handler = nil then begin
+    if walk_frame^.others = nil then begin
+      walk_frame := walk_frame^.parent;
+      if walk_frame = nil then
+        walk_handler := nil
       else
-        walk_handler := walk_handler^.next;
+        walk_handler := walk_frame^.handlers;
+      goto 10;
     end;
-  until found;
+    bvs_$reset_bit_vector(raised, false);
+    all_handled := true;
+    find_next_exception_handler := walk_frame^.others;
+    walk_frame := nil;
+    walk_handler := nil;
+    return;
+  end;
+  found := false;
+  n := walk_handler^.nnames;
+  for k := 1 to n do
+    found := bvs_$test_and_clear(raised,
+               exception_name_index(walk_handler^.names[k])) or else found;
+  if found then
+    h := walk_handler;
+  if found and then bvs_$test_bit_vector(raised, false) then begin
+    walk_frame := nil;
+    walk_handler := nil;
+    all_handled := true;
+  end
+  else
+    walk_handler := walk_handler^.next;
+  if not found then
+    goto 10;
   find_next_exception_handler := h;
 end;
 

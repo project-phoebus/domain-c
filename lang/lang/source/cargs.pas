@@ -243,8 +243,11 @@ var
   optional: boolean;
 begin
   n := arg^.len;
-  while (n <> 0) and then (arg^.chars[n] = ' ') do
+  while n <> 0 do begin
+    if arg^.chars[n] <> ' ' then
+      exit;
     n := n - 1;
+  end;
   j := 1;
   i := 1;
   optional := false;
@@ -1451,14 +1454,19 @@ begin
   new(argv);
   i := 1;
   while (i <= len) and then (argc <= 127) do begin
-    while (i <= len) and then (line[i] = ' ') do
+    while i <= len do begin
+      if line[i] <> ' ' then
+        exit;
       i := i + 1;
+    end;
     if i <= len then begin
       new(arg);
       argv^[argc] := arg;
       arg^.len := 0;
       argc := argc + 1;
-      while (i <= len) and then (line[i] <> ' ') do begin
+      while i <= len do begin
+        if line[i] = ' ' then
+          exit;
         if arg^.len < 128 then begin
           arg^.len := arg^.len + 1;
           arg^.chars[arg^.len] := line[i];

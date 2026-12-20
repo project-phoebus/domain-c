@@ -767,14 +767,10 @@ var
 begin
   if oli_prolog_last = nil then begin
     i := oli_prolog_bb^.first;
-    while i <> nil do begin
-      if i^.num <> 0 then
-        exit;
-      if instruction_attributes[i^.opc].class in
-          [class$branch, class$fp_branch, class$jump] then
-        exit;
+    while (i <> nil) and then (i^.num = 0) and then
+          not (instruction_attributes[i^.opc].class in
+                 [class$branch, class$fp_branch, class$jump]) do
       i := i^.next;
-    end;
     if i = nil then begin
       oli_prolog_last := lir_$new_instruction(opc);
       oli_prolog_last^.bb := oli_prolog_bb;
@@ -3193,11 +3189,8 @@ begin
       int_const_in_fp_reg := p^.lr;
       goto 99;
     end;
-    while p^.next <> nil do begin
-      if v <= p^.next^.value then
-        exit;
+    while (p^.next <> nil) and then (v > p^.next^.value) do
       p := p^.next;
-    end;
     if p^.next <> nil then
       if p^.next^.value = v then begin
         int_const_in_fp_reg := p^.next^.lr;

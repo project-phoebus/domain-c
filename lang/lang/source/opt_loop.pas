@@ -1132,7 +1132,9 @@ begin
       if not l^.flags.b7 and then not l^.flags.skip and then l^.flags.visited then begin
         leave := false;
         l2 := select_loop(b^.num);
-        while (l2 <> nil) and then not leave do begin
+        while l2 <> nil do begin
+          if leave then
+            exit;
           if l2 <> l then begin
             if l2 = tail then
               if not dom(l, l2) then

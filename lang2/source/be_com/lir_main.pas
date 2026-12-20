@@ -2274,7 +2274,9 @@ begin
       prolog_store_instruction(ord(opc$storel), base, k + 3, 0);
       j := k + 1;
       found := false;
-      while (j < 30) and then not found do
+      while j < 30 do begin
+        if found then
+          exit;
         if (j & 31) in bv_word_t(rtn^.saved_ip) then begin
           prolog_store_instruction(ord(opc$storel), base + 4, j + 3, 0);
           if base <= 127 then
@@ -2290,6 +2292,7 @@ begin
         end
         else
           j := j + 1;
+      end;
       if not found then begin
         epilog_load_instruction(ord(opc$loadl), base, lm_ip_ops[k], nil);
         base := base + 4;

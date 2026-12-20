@@ -1396,12 +1396,10 @@ function pass_method(
     f: il_$node_ptr_t;
     p: il_$node_ptr_t): integer; options(val_param); internal;
 var
-  r: integer;
   d1: add_node_$desc_t;
   d2: add_node_$desc_t;
   ind: il_$node_ptr_t;
   x: il_$node_ptr_t;
-  done: boolean;
 begin
   if (p = nil) or else (p^.xw[22] = 0) then begin
     if (language = 1) and then (e^.callee^.xu[197 + k] >= 7) then
@@ -1418,23 +1416,17 @@ begin
           return;
         end;
   if language = 2 then begin
-    r := 3;
+    pass_method := 3;
     get_size_rlen(a, d1);
     get_size_rlen(f, d2);
-    if d1.rlen = rlen_null then begin
-      pass_method := r;
+    if d1.rlen = rlen_null then
       return;
-    end;
-    done := false;
-    if a^.kind = tree_node then
-      if a^.tr_op in [compare_top, set_compare_top, agg_compare_top,
-                      f_compare_top] then
-        done := true;
-    if not done then
-      if d1.rlen <> d2.rlen then begin
-        pass_method := r;
+    if not ((a^.kind = tree_node) and then
+            ((a^.tr_op = compare_top) or else (a^.tr_op = f_compare_top) or else
+             (a^.tr_op = agg_compare_top) or else
+             (a^.tr_op = set_compare_top))) then
+      if d1.rlen <> d2.rlen then
         return;
-      end;
   end;
   if (language = 1) and then (p <> nil) then
     if p^.xb[23].b15 then begin
@@ -1443,20 +1435,19 @@ begin
     end;
   if a^.kind in [blogical_ob..linteger_ob, char_ob..complex_ob, tree_node,
                  cmp_tree_node, dpcomplex_ob, binteger_ob] then
-    r := 0
+    pass_method := 0
   else if a^.kind in [usinteger_ob..ubinteger_ob, char_string_ob,
                       char32_string_ob, char16_ob, set_con_ob,
                       rec_const_ob] then
-    r := 3
+    pass_method := 3
   else begin
     x := actual_actual(a, ind);
     if not (x^.kind in [var_name, fortran_symbol, common_block_name, addr_con,
                    reloc_absolute_addr_con]) then
-      r := 3
+      pass_method := 3
     else
-      r := 2;
+      pass_method := 2;
   end;
-  pass_method := r;
 end;
 
 { put_on_bct - variable v (109, or a temporary 110) added to the end
@@ -2308,7 +2299,9 @@ begin
   repeat
     v := b^.xp[4];
     joined := false;
-    while (v <> nil) and then not joined do begin
+    while v <> nil do begin
+      if joined then
+        exit;
       get_hash_info(e, v, nv, fl, info);
       if 3 in fl then begin
         if cb^.xp[5] = nil then

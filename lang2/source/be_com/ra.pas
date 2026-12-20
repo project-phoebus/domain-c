@@ -3999,12 +3999,13 @@ end;
 procedure ra_$combine_with_sf(
     lr: ra_lr_ptr_t;
     conv: call_conv_$ptr_t); options(val_param); internal;
+label
+  1;
 var
   s: ra_lts_ptr_t;
   op: opnd_ptr_t;
   i: instr_ptr_t;
   src: ra_lr_ptr_t;
-  ok: boolean;
 begin
   lr^.f2.physical_register := true;
   lr^.f2.physical_register_number := conv^.w20;
@@ -4015,16 +4016,15 @@ begin
       i := instr_ptr_t(integer32(op) - 32 - 12 * op^.h.num);
       if i^.opc <> ord(opc$move) then
         bug_check('RA_$COMBINE_WITH_SF -- defining instruction in not a MOVE%$');
-      ok := false;
       if (i^.opnds[1].h.kind = operand$ip_reg) and then
          (i^.opnds[1].h.count = 0) and then not i^.h.sets_cc then begin
         src := ra_lts_ptr_t(i^.opnds[1].lts)^.lr;
         if src^.f2.physical_register then
           if (src^.f2.physical_register_number = 1) or else (src^.f2.physical_register_number = conv^.w20) then
-            ok := true;
+            goto 1;
       end;
-      if not ok then
-        bug_check('RA_$COMBINE_WITH_SF -- problem with defining MOVE instruction%$');
+      bug_check('RA_$COMBINE_WITH_SF -- problem with defining MOVE instruction%$');
+    1:
       i^.opnds[1].lts := i^.opnds[2].lts;
     end;
     s := s^.next_def;

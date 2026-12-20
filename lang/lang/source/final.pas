@@ -6333,8 +6333,11 @@ var
           dest1_instyp:
             if (p^.op = 13) and then (p^.size > 2) and then (p^.ads2.f2 <> 15) then begin
               k := nxtlcc(k);
-              while (k^.kind = dest1_instyp) and then (k^.op = 13) and then
-                    sameaddr(p^.ads2, k^.ads2) do begin
+              while k^.kind = dest1_instyp do begin
+                if k^.op <> 13 then
+                  exit;
+                if not sameaddr(p^.ads2, k^.ads2) then
+                  exit;
                 k^.kind := move_instyp;
                 k^.op := 2;
                 k^.size := 2;
