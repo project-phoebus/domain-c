@@ -159,6 +159,16 @@ issue per gap; this file keeps the evidence and the fix history.
   the full gate is clean without them.
 - Gaps 4 (write/writeln) and 7 (real arithmetic) are not being worked
   on in dpc for now (the domain-pascal owner's choice).
+- **Gaps 71, 73, 75, 77, 79, 82, 83, 88 to 93, 95, 99, 100 and 102:
+  fixed in d276578** (2026-12-19, our pin; stable follows), each checked
+  with its test here.  Over our 225 compilations 2391 routines come
+  nearer the images and 542 move away.  What stays:
+  - 72: (a) is fixed, (c) is not (agg_assign_proc still calls
+    M$MIS$LLL).
+  - 96: the chains are made; the two differences are in its entry.
+  - 98: scaled indices are stepped; which loops the images leave
+    unreduced is open.
+  - 102: c_lex_pp's 16384 bytes at +11092 stay unexplained.
 
 1. **Assignment of a whole varying string longer than dpc copies.**
    `line_prefix := prefix` of two `varying [200] of char` module variables
