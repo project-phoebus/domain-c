@@ -2782,7 +2782,6 @@ function make_include_rec_ref(
 var
   offset: split_t;
   index: integer;
-  ref: dst_$rel_t;
 begin
   if not cargs_$options.cd then
     bug_check('\\PDS_\MAKE_INCLUDE_REC_REF -- Should never get here.%$');
@@ -2793,10 +2792,9 @@ begin
   offset.all := get_offset_within_section(dep);
   if not get_include_table_index(base^.bucket, dep^.bucket, offset.high, index) then
     bug_check('\\PDS_\MAKE_INCLUDE_REC_REF -- unable to find include table index.%$');
-  ref.incl_tag := dst_$rel_include;
-  ref.incl_index := index;
-  ref.incl_offset := offset.low;
-  make_include_rec_ref := ref;
+  make_include_rec_ref.incl_tag := dst_$rel_include;
+  make_include_rec_ref.incl_index := index;
+  make_include_rec_ref.incl_offset := offset.low;
 end;
 
 { make_relative_ref - target less base, tagged by its sign.
@@ -3001,7 +2999,6 @@ function make_type_ref_from_aux(
     t: type_p_t): dst_$type_ref_t; options(val_param); internal;
 var
   r: dst_$rel_t;
-  ref: dst_$type_ref_t;
 begin
   if base = nil then
     bug_check('\\PDS_\MAKE_TYPE_REF_FROM_AUX -- NIL base rec pointer.%$');
@@ -3016,19 +3013,18 @@ begin
       bug_check('\\PDS_\MAKE_TYPE_REF_FROM_AUX -- dependent type rec has not been written.%$');
     r := make_rec_ref_from_aux(base, t^.rec);
     case r.tag of
-      dst_$rel_positive: ref.tag := dst_$rel_type_positive;
-      dst_$rel_include: ref.tag := dst_$rel_include;
-      dst_$rel_negative: ref.tag := dst_$rel_negative;
+      dst_$rel_positive: make_type_ref_from_aux.tag := dst_$rel_type_positive;
+      dst_$rel_include: make_type_ref_from_aux.tag := dst_$rel_include;
+      dst_$rel_negative: make_type_ref_from_aux.tag := dst_$rel_negative;
       otherwise
         bug_check('\\PDS_\MAKE_TYPE_REF -- Unknown dst_rel_offset tag.%$');
     end;
-    ref.offset := r.offset;
+    make_type_ref_from_aux.offset := r.offset;
   end
   else begin
-    ref.std_zero := 0;
-    ref.std_dtc := get_dtc(t^.code);
+    make_type_ref_from_aux.std_zero := 0;
+    make_type_ref_from_aux.std_dtc := get_dtc(t^.code);
   end;
-  make_type_ref_from_aux := ref;
 end;
 
 { add_aux_references - a written record's auxiliary records filled in.

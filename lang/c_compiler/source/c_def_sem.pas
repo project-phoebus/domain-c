@@ -3045,9 +3045,9 @@ end;
 
 procedure def_alloc_var;
 var
-  avat: c_vat_t;
-  al, x: integer;
   ds: il_$node_ptr_t;
+  avat: c_vat_t;
+  al: integer;
 begin
   if il_180^.kind = module_blk then
     avat := vat_stat
@@ -3055,21 +3055,14 @@ begin
     avat := vat_dynm;
   if v^.kind = var_name then begin
     al := attr_natural_align_from_bytes((v^.var_attr.size_bits + 7) div 8);
-    x := v^.var_attr.align;
-    if x < v^.var_attr.unused_10 then
-      x := v^.var_attr.unused_10;
-    if al < x then
-      al := x;
+    al := max(al, max(v^.var_attr.align, v^.var_attr.unused_10));
     if al <= 0 then
       al := 1;
     if (v^.var_vat = vat_sect) and then (v^.var_sect^.xl[5] = 0) then begin
       if odd(size) then
         size := size + 1;
       v^.var_sect^.xl[5] := size;
-      x := 3;
-      if x > al then
-        x := al;
-      v^.var_attr.align := x;
+      v^.var_attr.align := min(3, al);
     end;
     if not ((v^.var_type^.kind = function_blk)
             or (v^.var_type^.kind = procedure_blk)) and then

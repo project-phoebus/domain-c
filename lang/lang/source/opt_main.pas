@@ -1296,7 +1296,6 @@ end;
 procedure compute_variable_type_descriptors(
     var types: g_opt_vtypes_ptr_t); internal;
 var
-  e: g_opt_stmt_ptr_t;
   n: il_$node_ptr_t;
   v: integer;
 begin
@@ -1304,10 +1303,9 @@ begin
   if types = nil then
     cgerr_no_source(9, 0);
   for v := 1 to il_180^.xw[145] do begin
-    e := opt_4009c[opt_region];
-    if e^.kind = block_entry_node then begin
-      il_180 := e^.x48;
-      n := e^.vars^[v]^.node;
+    if opt_4009c[opt_region]^.kind = block_entry_node then begin
+      il_180 := opt_4009c[opt_region]^.x48;
+      n := opt_4009c[opt_region]^.vars^[v]^.node;
       if il_180^.blk_atts.call <> call_ftn then
         type_exp(n, addr(types^[v]))
       else begin
@@ -1438,8 +1436,8 @@ end;
 
 procedure killvisited; internal;
 var
-  k: 0..65535;
   n: g_opt_tree_ptr_t;
+  k: 0..65535;
 begin
   for k := 1 to il_126 do begin
     n := g_opt_tree_ptr_t(g_opt_nodes_ptr_t(il_120)^[k]);

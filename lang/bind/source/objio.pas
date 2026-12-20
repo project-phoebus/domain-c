@@ -789,8 +789,8 @@ procedure make_bak_name(
     out bak: univ obj_$pname_t;
     out bak_len: integer); internal;
 var
-  i: pinteger;
   j: pinteger;
+  i: pinteger;
 begin
   for i := 1 to len do
     bak[i] := name[i];

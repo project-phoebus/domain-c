@@ -726,7 +726,7 @@ label
   10;
 var
   name: c_name_t;
-  n, p, prev: c_caselist_ptr_t;
+  p, prev: c_caselist_ptr_t;
   v: integer32;
   bad: boolean;
 begin
@@ -747,14 +747,14 @@ begin
       p := p^.next;
     end;
     bad := false;
-    n := gspace(10);
-    n^.next := nil;
-    n^.value := v;
-    n^.line := cx.line;
+    p := gspace(10);
+    p^.next := nil;
+    p^.value := v;
+    p^.line := cx.line;
     if prev = nil then
-      c.list := n
+      c.list := p
     else
-      prev^.next := n;
+      prev^.next := p;
   end;
 10:
   if bad then begin
@@ -1076,10 +1076,10 @@ var
 
   procedure setup_profiling;
   var
-    v: c_sym_ptr_t;
     tt: type_exp_t;
-    d2, decl: c_decl_t;
-    mc, hm: c_name_t;
+    decl, d2: c_decl_t;
+    hm, mc: c_name_t;
+    v: c_sym_ptr_t;
   begin
     hm.id := idntk(id_ob, '<hidden_mcount>', 15);
     hm.line := lex_line;
@@ -1130,11 +1130,12 @@ var
 
   procedure do_monstartup;
   var
-    saved: boolean;
-    ms, st, et: c_name_t;
-    decl, d2: c_decl_t;
     tt: type_exp_t;
+    decl, d2: c_decl_t;
+    et, st, ms: c_name_t;
     line: integer;
+    saved: boolean;
+    v: c_sym_ptr_t;
   begin
     saved := cargs_$options.type_opt;
     cargs_$options.type_opt := false;
@@ -1161,12 +1162,12 @@ var
     end;
     body_opr(1, addr(ms));
     decl.name := st.id;
-    discard(def_varn(st, decl, vat_ext, false));
+    v := def_varn(st, decl, vat_ext, false);
     body_opr(1, addr(st));
     body_opr(5, addr(st));
     expr_op(17, addr(st), 1);
     decl.name := et.id;
-    discard(def_varn(et, decl, vat_ext, false));
+    v := def_varn(et, decl, vat_ext, false);
     body_opr(1, addr(et));
     body_opr(5, addr(et));
     expr_op(17, addr(et), 1);
@@ -1907,7 +1908,7 @@ end;
 procedure fix_post_id(
     t: il_$node_ptr_t); options(val_param); internal;
 var
-  a, v: il_$node_ptr_t;
+  v: il_$node_ptr_t;
   p: post_ptr_t;
   i: integer;
 begin
@@ -1923,9 +1924,8 @@ begin
         fix_post_id(t^.xp[9]);
       end;
       disp_node: begin
-        a := t^.xp[6];
-        if a^.kind = ptr_node then begin
-          v := a^.xp[6];
+        if t^.xp[6]^.kind = ptr_node then begin
+          v := t^.xp[6]^.xp[6];
           p := list;
           while p <> nil do begin
             if v = p^.pvar then
@@ -1941,9 +1941,9 @@ begin
         fix_post_id(t^.xp[6]);
       end;
       ptr_node: begin
-        a := t^.xp[6];
-        if (a^.kind = tree_node) and then (c_tree_ptr_t(a)^.op = index_top) then begin
-          v := c_tree_ptr_t(a)^.opnd[1];
+        if (t^.xp[6]^.kind = tree_node)
+            and then (c_tree_ptr_t(t^.xp[6])^.op = index_top) then begin
+          v := c_tree_ptr_t(t^.xp[6])^.opnd[1];
           p := list;
           while p <> nil do begin
             if v = p^.pvar then

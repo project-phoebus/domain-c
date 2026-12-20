@@ -1023,7 +1023,7 @@ end;
   0x243572, 0x38 bytes. }
 
 procedure lir_$note_target_of_asynchronous_flow(
-    bb: bb_ptr_t);
+    bb: bb_ptr_t); options(val_param);
 begin
   lir_41e0^.f226.asynchronous_return := true;
   bb^.f.asynchronous_return := true;
@@ -3829,7 +3829,7 @@ end;
   0x248A60, 0x1E bytes. }
 
 procedure lir_$strip_may_gen_exception(
-    instr: instr_ptr_t);
+    instr: instr_ptr_t); options(val_param);
 begin
   utils_$strip_may_gen_exception(instr);
 end;

@@ -2393,6 +2393,7 @@ an_kind_t(...), '>')', PAS_$WRITE with the run time's name table).
     and word twice.  Also lr_value_same_on_loop_exit (cc.a88k 0x228836:
     `movea.l D1,A0' kept, (48,A0) and (12,A0) into A1).  No store and no
     call stands between.  Test: scratch for-t21/fieldagain.pas.
+    **Fixed in 071ae644** (opt_vec_$process_loop 0.822 to 0.917).
 
 123. **`chr' of a word parameter passed by address.**  even_buffer of
     gen_debug (cc.a88k 0x7B17A, link #-4: no local) passes `chr(pad)' to
@@ -2400,3 +2401,4 @@ an_kind_t(...), '>')', PAS_$WRITE with the run time's name table).
     own parameter.  dpc refuses: "a 500-byte expression passed by address
     is not supported yet".  Until then the source keeps a local.  Test:
     scratch for-t21/chrparam.pas.
+    **Fixed in 071ae644**; even_buffer has no local now (0.568 to 0.857).

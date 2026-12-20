@@ -190,16 +190,15 @@ procedure attr_check_align(
     k: integer);
 begin
   if align_messages then
-    with cexs_stack[k] do
-      if not typ.flags.align_ok and then
-          (not typ.flags.align_attr or else (cargs_$options.info >= 4)) and then
-          not typ.flags.b24_0 then begin
-        if typ.flags.align_attr then
+      if not cexs_stack[k].typ.flags.align_ok and then
+          (not cexs_stack[k].typ.flags.align_attr or else (cargs_$options.info >= 4)) and then
+          not cexs_stack[k].typ.flags.b24_0 then begin
+        if cexs_stack[k].typ.flags.align_attr then
           lex_24dc := lex_24dc + 1
         else
           lex_24da := lex_24da + 1;
-        error1(cerr_code_map[64], lex_line, sym);
-        typ.flags.align_ok := true;
+        error1(cerr_code_map[64], lex_line, cexs_stack[k].sym);
+        cexs_stack[k].typ.flags.align_ok := true;
       end;
 end;
 

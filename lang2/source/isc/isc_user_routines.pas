@@ -3873,8 +3873,8 @@ end;
 procedure process_eval_node;
 var
   i: integer;
-  c: isc_node_ptr_t;
   a: arith$t;
+  c: isc_node_ptr_t;
   p: integer32;
   inh: inherited_attributes_ptr_t;
 begin

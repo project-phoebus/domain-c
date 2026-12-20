@@ -2203,7 +2203,6 @@ procedure process_display_ptrs(
     e: oi_edge_ptr_t); options(val_param); internal;
 var
   a: il_$node_ptr_t;
-  b: il_$node_ptr_t;
   d: il_$node_ptr_t;
   q: il_$node_ptr_t;
   prev: il_$node_ptr_t;
@@ -2213,9 +2212,9 @@ begin
   if inline_$is_fortran_asf(e^.caller) then begin
     a := e^.callee^.xp[60];
     if a <> nil then begin
-      b := e^.caller^.xp[60];
-      if b <> nil then
-        put_hash_info(e, a^, b, [], empty_info)
+      q := e^.caller^.xp[60];
+      if q <> nil then
+        put_hash_info(e, a^, q, [], empty_info)
       else
         cgerr_no_source(28, integer32(strtk('unexpected IL encountered', 25)));
     end;

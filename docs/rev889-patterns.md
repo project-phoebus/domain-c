@@ -2092,3 +2092,15 @@ cc.m68k unless marked.
     A record result can be filled field by field through the function's
     name, `make_type_ref.tag := ...', with no local record (make_type_ref
     0.938 to 0.964).
+
+272. **Records of 8 bytes or more at multiples of 8 decide the order.**
+    An object of 8 bytes or more lies at a multiple of 8 from A6, below
+    the reserved longword of an internal or nested routine.  Two 34-byte
+    records 40 bytes apart are therefore not 40-byte records.  A pointer
+    declared before the first record pushes it 8 bytes down, one declared
+    last only takes its own longword: setup_profiling's v is last (0.754
+    to 0.902), and do_monstartup has its sibling's order and its v, the
+    result of def_varn assigned and not read (0.694 to 0.895).
+    Two words, or a byte and the function's boolean result, declared next
+    to each other share a longword (process_eval_node 0.783 to 0.801,
+    tr_utils_$attempt_autoincrement 0.847 to 0.932).

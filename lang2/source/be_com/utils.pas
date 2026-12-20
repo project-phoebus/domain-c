@@ -1477,12 +1477,11 @@ end;
 procedure utils_$complete_copied_instr(
     instr: instr_ptr_t);
 var
-  k: integer32;
   l: lts_ptr_t;
-  d: lts_ptr_t;
   f: lts_ptr_t;
-  created: boolean;
   p: opnd_ptr_t;
+  created: boolean;
+  k: integer32;
 begin
   for k := 1 to instr^.h.nopnds do
     with instr^.opnds[k]: op do begin
@@ -1495,11 +1494,11 @@ begin
           else begin
             op.lts := utils_$get_final_lts(op.ptr, instr^.bb, created);
             if created then begin
-              d := utils_$locate_definition(op.lts^.lr, instr^.bb);
-              if d <> nil then begin
-                op.lts^.l44 := d;
-                op.lts^.l28 := d^.l28;
-                d^.l28 := op.lts;
+              l := utils_$locate_definition(op.lts^.lr, instr^.bb);
+              if l <> nil then begin
+                op.lts^.l44 := l;
+                op.lts^.l28 := l^.l28;
+                l^.l28 := op.lts;
               end;
               utils_$put_lts_on_exposed_list(op.lts);
             end;

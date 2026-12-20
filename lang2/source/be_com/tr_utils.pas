@@ -1776,8 +1776,8 @@ function can_preserve_operation(
     new: integer32): boolean; options(val_param); internal;
 var
   i: instr_ptr_t;
-  opc: opc$w_t;
   x: opnd_ptr_t;
+  opc: opc$w_t;
 begin
   can_preserve_operation := false;
   if not o^.h.read then
@@ -3515,9 +3515,9 @@ function tr_utils_$attempt_autoincrement(
     rtn: rtn_ptr_t;
     add: instr_ptr_t): boolean;
 var
+  prev: instr_ptr_t;
   disp: integer32;
   try_both: boolean;
-  prev: instr_ptr_t;
 begin
   tr_utils_$attempt_autoincrement := false;
   tr_rtn := rtn;
@@ -4044,7 +4044,7 @@ function validate_lts_for_tst(
     out pair: tr_pair_t): integer; options(val_param);
 var
   l, prev: lts_ptr_t;
-  fin, i, d: instr_ptr_t;
+  fin, i: instr_ptr_t;
 begin
   pair.b := nil;
   l := utils_$find_final_lts(tr_tst_arg_ptr_t(arg)^.lr, bb);
@@ -4065,14 +4065,14 @@ begin
     if l^.f2.final then
       fin := i;
   end;
-  d := find_driver_for_tst(tr_tst_arg_ptr_t(arg)^.tst, l, lts, true);
-  if (d = nil) or else
-     (tr_tst_arg_ptr_t(arg)^.v_bit and then (d^.opc in [77, 79..83])) then begin
+  i := find_driver_for_tst(tr_tst_arg_ptr_t(arg)^.tst, l, lts, true);
+  if (i = nil) or else
+     (tr_tst_arg_ptr_t(arg)^.v_bit and then (i^.opc in [77, 79..83])) then begin
     validate_lts_for_tst := 0;
     return;
   end;
-  if (fin = nil) or else (fin = d) then begin
-    pair.a := d;
+  if (fin = nil) or else (fin = i) then begin
+    pair.a := i;
     validate_lts_for_tst := 1;
   end
   else

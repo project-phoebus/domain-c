@@ -1067,7 +1067,6 @@ var
   t: bb_ptr_t;
   e: fg_edge_ptr_t;
   j: instr_ptr_t;
-  ne: fg_edge_ptr_t;
 begin
   nb := lir_$new_basic_block;
   t := list^.target;
@@ -1091,11 +1090,10 @@ begin
   j^.h.b2_6 := true;
   j^.opnds[1].h.kind := operand$flow_graph_edge;
   j^.opnds[1].h.num := 1;
-  ne := lir_$add_flow_graph_edge(nb, t);
-  j^.opnds[1].ptr := ne;
-  list := ne;
-  if ne = t^.preds then
-    t^.preds := ne^.next_pred
+  j^.opnds[1].ptr := lir_$add_flow_graph_edge(nb, t);
+  list := j^.opnds[1].ptr;
+  if list = t^.preds then
+    t^.preds := list^.next_pred
   else begin
     e := t^.preds;
     while e^.next_pred <> list do

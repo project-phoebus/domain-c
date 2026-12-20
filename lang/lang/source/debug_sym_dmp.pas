@@ -301,8 +301,8 @@ type
   dsd_$aux_lines_t = packed record      { 10 bytes }
     kind: 0..255;
     flags: set of 0..7;
-    first: integer32;                   { +2: dst_$src_loc_t }
-    last: integer32;                    { +6 }
+    first: dst_$src_loc_t;              { +2 }
+    last: dst_$src_loc_t;               { +6 }
   end;
 
   dsd_$aux_exc_entry_t = packed record
@@ -351,13 +351,6 @@ type
     flags: set of 0..7;
     count: integer;                     { +2 }
     e: array [1..16000] of integer32;   { +4 }
-  end;
-
-  { get_src_loc's result. }
-  dsd_$src_loc_t = record
-    case integer of
-      1: (loc: dst_$src_loc_t);
-      2: (l: integer32);
   end;
 
   dsd_$rel_t = record
@@ -2371,16 +2364,14 @@ end;
   returned in D0. }
 
 function get_src_loc(
-    position: integer): integer32; options(val_param); internal;
+    position: integer): dst_$src_loc_t; options(val_param); internal;
 var
   line, file_index: integer;
-  r: dsd_$src_loc_t;
 begin
   get_include_file_index(position, file_index, line);
-  r.loc.unused := false;
-  r.loc.file_index := file_index;
-  r.loc.line := line;
-  get_src_loc := r.l;
+  get_src_loc.unused := false;
+  get_src_loc.file_index := file_index;
+  get_src_loc.line := line;
 end;
 
 { make_relative_ref - the reference from offset from to offset target

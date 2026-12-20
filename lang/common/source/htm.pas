@@ -359,8 +359,8 @@ var
           low: integer32);
       2: (b: array [0..7] of char);
   end;
-  index: 0..255;
   t: integer;
+  index: 0..255;
 begin
   v.high := high;
   v.low := low;
@@ -475,8 +475,8 @@ var
           low: integer32);
       2: (b: array [0..7] of char);
   end;
-  index: 0..255;
   t: integer;
+  index: 0..255;
 begin
   v.high := high;
   v.low := low;

@@ -500,13 +500,9 @@ procedure gen_debug_$end_pass(
   procedure even_buffer(
       i: buffer_num_t;
       pad: integer); options(val_param);
-  var
-    c: char;
   begin
-    if odd(buffers[i].count) then begin
-      c := chr(pad);
-      gen_debug_$emit_bytes(addr(buffers[i]), c, 1);
-    end;
+    if odd(buffers[i].count) then
+      gen_debug_$emit_bytes(addr(buffers[i]), chr(pad), 1);
   end;
 
 begin

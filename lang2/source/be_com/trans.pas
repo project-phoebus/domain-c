@@ -247,8 +247,8 @@ function immedify(
 var
   bp: utils_$birthpoint_t;
   i, d: instr_ptr_t;
-  ok: boolean;
   v: integer32;
+  ok: boolean;
 begin
   immedify := false;
   case o.h.kind of

@@ -1216,22 +1216,20 @@ label
   99;
 var
   l: iv_lts_ptr_t;
-  o: opnd_ptr_t;
   cls: instr_class_t;
 begin
   mem_ref_via_non_const_induction_variable := false;
   cls := instruction_attributes[i^.opc].class;
   if cls = class$load then begin
     base := addr(i^.opnds[2]);
-    o := addr(i^.opnds[1]);
+    disp := addr(i^.opnds[1]);
   end
   else if cls = class$store then begin
     base := addr(i^.opnds[3]);
-    o := addr(i^.opnds[2]);
+    disp := addr(i^.opnds[2]);
   end
   else
     goto 99;
-  disp := o;
   if base^.h.kind in oli_not_reg then
     if disp^.h.kind in oli_not_reg then
       goto 99;
@@ -1476,19 +1474,17 @@ function induction_initial_value_of(
     b: opnd_ptr_t;
     i: instr_ptr_t): iv_expr_ptr_t; options(val_param); internal;
 var
-  ea, eb: iv_expr_ptr_t;
   l: iv_lts_ptr_t;
-  sh: integer;
+  eb, ea: iv_expr_ptr_t;
 begin
   if not (a^.h.kind in oli_not_reg) then begin
     l := iv_lts_ptr_t(a^.lts^.l24);
     ea := l^.ivar^.init;
     if l^.incr <> nil then
       ea := iv_utils_$create_add_expression(ea, l^.incr);
-    sh := a^.h.count;
-    if sh <> 0 then
+    if a^.h.count <> 0 then
       ea := iv_utils_$create_mul_expression(
-          iv_utils_$create_value_expression(lshft(1, sh)), ea);
+          iv_utils_$create_value_expression(lshft(1, a^.h.count)), ea);
   end
   else
     ea := iv_utils_$create_operand_expression(a^);
@@ -1498,10 +1494,9 @@ begin
       eb := l^.ivar^.init;
       if l^.incr <> nil then
         eb := iv_utils_$create_add_expression(eb, l^.incr);
-      sh := b^.h.count;
-      if sh <> 0 then
+      if b^.h.count <> 0 then
         eb := iv_utils_$create_mul_expression(
-            iv_utils_$create_value_expression(lshft(1, sh)), eb);
+            iv_utils_$create_value_expression(lshft(1, b^.h.count)), eb);
     end
     else if b^.h.kind = operand$immediate then
       eb := iv_utils_$create_value_expression(b^.value)
@@ -1604,16 +1599,16 @@ function data_flow_paths(
 var
   res, c: oli_path_ptr_t;
   n, s: oli_step_ptr_t;
-  k: integer32;
   r: opnd_ptr_t;
   ri: instr_ptr_t;
+  k: integer32;
 begin
   res := nil;
   for k := 1 to i^.h.nopnds do
-    with i^.opnds[k]: o do begin
-      if o.h.kind in [operand$ip_reg..operand$well_behaved_memory] then
-        if o.h.rrp * [rrp$modify, rrp$write] <> [] then begin
-          r := o.link;
+    begin
+      if i^.opnds[k].h.kind in [operand$ip_reg..operand$well_behaved_memory] then
+        if i^.opnds[k].h.rrp * [rrp$modify, rrp$write] <> [] then begin
+          r := i^.opnds[k].link;
           while r <> nil do begin
             ri := utils_ins_$operands_instruction(r);
             if ri = target then begin
@@ -1627,7 +1622,7 @@ begin
               s^.next := c^.steps;
               c^.steps := s;
               s^.instr := i;
-              s^.out_k := o.h.num;
+              s^.out_k := i^.opnds[k].h.num;
               c^.next := res;
               res := c;
             end
@@ -1641,7 +1636,7 @@ begin
                   s^.next := c^.steps;
                   c^.steps := s;
                   s^.instr := i;
-                  s^.out_k := o.h.num;
+                  s^.out_k := i^.opnds[k].h.num;
                   s^.next^.in_k := r^.h.num;
                   c := c^.next;
                 until c = nil;
@@ -5467,7 +5462,7 @@ procedure modify_operand(
     o: opnd_ptr_t;
     a: oli_ivadj_ptr_t); options(val_param); internal;
 var
-  s, p: lts_ptr_t;
+  p: lts_ptr_t;
   u: opnd_ptr_t;
   lr: lr_ptr_t;
   e: lts_ptr_t;
@@ -5475,19 +5470,17 @@ begin
   m^.opnd := o;
   m^.save := o^;
   if o^.h.kind in [operand$ip_reg..operand$well_behaved_memory] then begin
-    s := o^.lts;
-    u := s^.refs;
+    u := o^.lts^.refs;
     if u = o then
-      s^.refs := u^.link
+      o^.lts^.refs := u^.link
     else begin
       while u^.link <> o do
         u := u^.link;
       u^.link := u^.link^.link;
     end;
-    s := o^.lts;
-    if s^.refs = nil then begin
-      if s^.f2.exposed then
-        if oli_bb^.exposed = s then
+    if o^.lts^.refs = nil then begin
+      if o^.lts^.f2.exposed then
+        if oli_bb^.exposed = o^.lts then
           oli_bb^.exposed := oli_bb^.exposed^.next_exposed
         else begin
           p := oli_bb^.exposed;
@@ -5495,9 +5488,8 @@ begin
             p := p^.next_exposed;
           p^.next_exposed := p^.next_exposed^.next_exposed;
         end;
-      s := o^.lts;
-      if s^.f2.first_in_bb then
-        if oli_bb^.finals = s then
+      if o^.lts^.f2.first_in_bb then
+        if oli_bb^.finals = o^.lts then
           oli_bb^.finals := oli_bb^.finals^.next_final
         else begin
           p := oli_bb^.finals;
