@@ -620,83 +620,85 @@ var
     obj: il_$node_ptr_t;
     keep: boolean;
   begin
-    for i := 1 to n^.rl_count do begin
-      reg := n^.rl_acts[i].reg;
-      if reg = 31 then
-        exit;
-      if n^.rl_acts[i].action * [act_store, act_invalidate] <> [] then begin
-        obj := n^.rl_acts[i].node;
-        size := n^.rl_acts[i].rlen;
-        if obj^.kind = cse_parent_ob then
-          obj := obj^.xp[1];
-        if cg_addr_cache[reg].obj = obj then begin
-          if act_store in n^.rl_acts[i].action then begin
-            address(obj, 0, v);
-            if peek(obj, size) <> reg then
-              cgerr(23, cg_line, obj);
-            address_reg(reg, a);
-            if (8 in cargs_$options.cpu) and then ((v.f1 = 13) or else (a.f1 = 13)) then
-              emit_assign(size, v, a)
-            else
-              emit(0, size, v, a, 0);
-            unlock(v);
-          end;
-          if act_invalidate in n^.rl_acts[i].action then begin
-            cg_addr_cache[reg].obj := nil;
-            cg_addr_cache[reg].live := false;
+    for i := 1 to n^.rl_count do
+      with n^.rl_acts[i]: e do begin
+        reg := e.reg;
+        if reg = 31 then
+          exit;
+        if e.action * [act_store, act_invalidate] <> [] then begin
+          obj := e.node;
+          size := e.rlen;
+          if obj^.kind = cse_parent_ob then
+            obj := obj^.xp[1];
+          if cg_addr_cache[reg].obj = obj then begin
+            if act_store in e.action then begin
+              address(obj, 0, v);
+              if peek(obj, size) <> reg then
+                cgerr(23, cg_line, obj);
+              address_reg(reg, a);
+              if (8 in cargs_$options.cpu) and then ((v.f1 = 13) or else (a.f1 = 13)) then
+                emit_assign(size, v, a)
+              else
+                emit(0, size, v, a, 0);
+              unlock(v);
+            end;
+            if act_invalidate in e.action then begin
+              cg_addr_cache[reg].obj := nil;
+              cg_addr_cache[reg].live := false;
+            end;
           end;
         end;
       end;
-    end;
     live := false;
     nx := skip_reg_list(n);
-    for i := 1 to n^.rl_count do begin
-      reg := n^.rl_acts[i].reg;
-      if reg = 31 then
-        exit;
-      if n^.rl_acts[i].action * [act_bind, act_load] <> [] then begin
-        obj := n^.rl_acts[i].node;
-        size := n^.rl_acts[i].rlen;
-        if obj^.kind = cse_parent_ob then
-          obj := obj^.xp[1];
-        if act_load in n^.rl_acts[i].action then
-          keep := false
-        else if (nx^.kind = assign_node) and then (nx^.xp[16] = obj) then
-          keep := true
-        else
-          keep := false;
-        if (size = 5) and then (reg in [0..7]) then
-          size := 4;
-        if act_bind in n^.rl_acts[i].action then begin
-          x := chk_assign(obj, size);
-          if (x <> reg) and then (x <> 31) then begin
-            cg_addr_cache[x].obj := nil;
-            cg_addr_cache[x].live := false;
+    for i := 1 to n^.rl_count do
+      with n^.rl_acts[i]: r do begin
+        reg := r.reg;
+        if reg = 31 then
+          exit;
+        if r.action * [act_bind, act_load] <> [] then begin
+          obj := r.node;
+          size := r.rlen;
+          if obj^.kind = cse_parent_ob then
+            obj := obj^.xp[1];
+          if act_load in r.action then
+            keep := false
+          else if (nx^.kind = assign_node) and then (nx^.xp[16] = obj) then
+            keep := true
+          else
+            keep := false;
+          if (size = 5) and then (reg in [0..7]) then
+            size := 4;
+          if act_bind in r.action then begin
+            x := chk_assign(obj, size);
+            if (x <> reg) and then (x <> 31) then begin
+              cg_addr_cache[x].obj := nil;
+              cg_addr_cache[x].live := false;
+            end;
+            if keep then begin
+              cg_top_save[reg].obj := obj;
+              cg_top_save[reg].size := size;
+              cg_top_save[reg].live := false;
+              cg_top_save[reg].load := false;
+            end
+            else begin
+              cg_addr_cache[reg].obj := obj;
+              cg_addr_cache[reg].size := size;
+              cg_addr_cache[reg].live := false;
+              cg_addr_cache[reg].load := false;
+            end;
+            cg_addr_used[reg] := true;
+            setobjcache(r.node, reg);
           end;
-          if keep then begin
-            cg_top_save[reg].obj := obj;
-            cg_top_save[reg].size := size;
-            cg_top_save[reg].live := false;
-            cg_top_save[reg].load := false;
-          end
-          else begin
+          if act_load in r.action then begin
             cg_addr_cache[reg].obj := obj;
             cg_addr_cache[reg].size := size;
+            cg_addr_cache[reg].load := true;
             cg_addr_cache[reg].live := false;
-            cg_addr_cache[reg].load := false;
+            live := true;
           end;
-          cg_addr_used[reg] := true;
-          setobjcache(n^.rl_acts[i].node, reg);
-        end;
-        if act_load in n^.rl_acts[i].action then begin
-          cg_addr_cache[reg].obj := obj;
-          cg_addr_cache[reg].size := size;
-          cg_addr_cache[reg].load := true;
-          cg_addr_cache[reg].live := false;
-          live := true;
         end;
       end;
-    end;
     if live then
       load_live_registers;
   end;

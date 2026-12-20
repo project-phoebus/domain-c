@@ -1105,16 +1105,18 @@ begin
       emit_load_store(497, u, v, size);
       invalidate(v, size);
       release(v);
-      if n = nil then
-        cg_addr_regs[x].obj2 := n
-      else if n^.kind = cse_parent_ob then
-        cg_addr_regs[x].obj2 := n^.xp[1]
-      else if n^.kind = cse_use_ob then
-        cg_addr_regs[x].obj2 := n^.xp[5]
-      else
-        cg_addr_regs[x].obj2 := n;
-      cg_addr_regs[x].size := size;
-      cg_addr_regs[x].w8 := cg_addr_2ba;
+      with cg_addr_regs[x]: r do begin
+        if n = nil then
+          r.obj2 := n
+        else if n^.kind = cse_parent_ob then
+          r.obj2 := n^.xp[1]
+        else if n^.kind = cse_use_ob then
+          r.obj2 := n^.xp[5]
+        else
+          r.obj2 := n;
+        r.size := size;
+        r.w8 := cg_addr_2ba;
+      end;
     end;
     return;
   end;

@@ -976,7 +976,8 @@ var
   d: c_desc_t;
   opl: array [1..64] of il_$node_ptr_t;
 begin
-  t := c_tree_ptr_t(cexs_stack[cexs_23bc].node);
+  with cexs_stack[cexs_23bc] do
+    t := c_tree_ptr_t(node);
   if t^.bits.done then
     return;
   t^.bits.done := true;
@@ -1457,9 +1458,11 @@ begin
       d := a.desc;
       d.w6 := c_sym_ptr_t(rhs)^.var_sect^.int_value;
       cexs_23bc := cexs_23bc + 1;
-      cexs_stack[cexs_23bc].node := a.opnd[2];
-      add_tn(extend_top, d, cexs_23bc, cexs_23bc);
-      a.opnd[2] := cexs_stack[cexs_23bc].node;
+      with cexs_stack[cexs_23bc]: e do begin
+        e.node := a.opnd[2];
+        add_tn(extend_top, d, cexs_23bc, cexs_23bc);
+        a.opnd[2] := e.node;
+      end;
       cexs_23bc := cexs_23bc - 1;
     end;
   end
@@ -1472,9 +1475,11 @@ begin
       d := a.desc;
       d.w6 := tt.size;
       cexs_23bc := cexs_23bc + 1;
-      cexs_stack[cexs_23bc].node := a.opnd[2];
-      add_tn(extend_top, d, cexs_23bc, cexs_23bc);
-      a.opnd[2] := cexs_stack[cexs_23bc].node;
+      with cexs_stack[cexs_23bc]: e do begin
+        e.node := a.opnd[2];
+        add_tn(extend_top, d, cexs_23bc, cexs_23bc);
+        a.opnd[2] := e.node;
+      end;
       cexs_23bc := cexs_23bc - 1;
     end;
   end;

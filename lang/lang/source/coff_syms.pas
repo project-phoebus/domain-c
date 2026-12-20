@@ -1236,16 +1236,17 @@ begin
   while s <> nil do begin
     refs := coff_syms_$refs_ptr_t(s^.xp[13]);
     while refs <> nil do begin
-      for i := 1 to refs^.count do begin
-        v := refs^.e[i].node;
-        if (v^.kind = function_blk) or else (v^.kind = procedure_blk) then begin
-          if v^.blk_atts.bat = extern_bat then
-            put_global_sym(v, false);
-        end
-        else if v^.kind = var_name then
-          if (v^.vr_vat = extern_vat) and then not (var_$bss in v^.vr_attr) then
-            put_global_sym(v, false);
-      end;
+      for i := 1 to refs^.count do
+        with refs^.e[i]: e do begin
+          v := e.node;
+          if (v^.kind = function_blk) or else (v^.kind = procedure_blk) then begin
+            if v^.blk_atts.bat = extern_bat then
+              put_global_sym(v, false);
+          end
+          else if v^.kind = var_name then
+            if (v^.vr_vat = extern_vat) and then not (var_$bss in v^.vr_attr) then
+              put_global_sym(v, false);
+        end;
       refs := refs^.next;
     end;
     s := s^.xp[1];

@@ -658,7 +658,8 @@ begin
         if csyn_60[csyn_202] <> 4 then
           adjust_parm(conv);
         nargs := nargs + 1;
-        t := cexs_stack[cexs_23bc].typ.base;
+        with cexs_stack[cexs_23bc] do
+          t := typ.base;
         if t^.kind = function_blk then
           type_exp(c_blk_ptr_t(t)^.result, addr(tt))
         else if t^.kind = cc_func_returning_type then

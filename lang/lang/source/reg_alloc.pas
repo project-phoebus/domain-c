@@ -853,7 +853,6 @@ var
     p: integer;
     i: integer;
     m: integer;
-    rr: reg_range_ptr_t;
     regs: ra_regs_ptr_t;
   begin
     if n = 0 then
@@ -863,43 +862,45 @@ var
       p := b^.first_stmt^.hdr.region * 2;
       if (bn <> 1) and then (p = 0) then
         p := find_prev(b^.first_stmt) * 2;
-      for i := 1 to n do begin
-        rr := addr(r^[i]);
-        if rr^.reg = 31 then
-          next;
-        if not test_stmt(rr, p) then
-          next;
-        if rr^.node^.kind = cse_parent_ob then
-          if g_opt_cse_ptr_t(rr^.node)^.p_stmt = b^.first_stmt then
+      for i := 1 to n do
+        with r^[i]: rr do begin
+          if rr.reg = 31 then
             next;
-        if (rr^.node^.kind in [real_ob..dpreal_ob, tree_node..gen_tree_node,
-                               dindex_node..disp_node, addr_con,
-                               reloc_absolute_addr_con]) and then
-           b^.flags.latch then
-          if not test_stmt(rr, p - 1) then
+          if not test_stmt(addr(rr), p) then
             next;
-        if il_utils_$is_strength_reduction_temp(rr^.node) and then
-           b^.flags.latch then
-          if not test_stmt(rr, p - 1) then
-            next;
-        if g_opt_bb_ptr_t(b)^.cache_in = nil then begin
-          regs := gspace(196);
-          regs^.kind := reg_assign_ob;
-          for m := 0 to 23 do begin
-            regs^.ent[m].obj := nil;
-            regs^.ent[m].size := 0;
-            regs^.ent[m].load := false;
-            regs^.ent[m].live := false;
+          if rr.node^.kind = cse_parent_ob then
+            if g_opt_cse_ptr_t(rr.node)^.p_stmt = b^.first_stmt then
+              next;
+          if (rr.node^.kind in [real_ob..dpreal_ob, tree_node..gen_tree_node,
+                                dindex_node..disp_node, addr_con,
+                                reloc_absolute_addr_con]) and then
+             b^.flags.latch then
+            if not test_stmt(addr(rr), p - 1) then
+              next;
+          if il_utils_$is_strength_reduction_temp(rr.node) and then
+             b^.flags.latch then
+            if not test_stmt(addr(rr), p - 1) then
+              next;
+          if g_opt_bb_ptr_t(b)^.cache_in = nil then begin
+            regs := gspace(196);
+            regs^.kind := reg_assign_ob;
+            for m := 0 to 23 do begin
+              regs^.ent[m].obj := nil;
+              regs^.ent[m].size := 0;
+              regs^.ent[m].load := false;
+              regs^.ent[m].live := false;
+            end;
+            g_opt_bb_ptr_t(b)^.cache_in := regs;
           end;
-          g_opt_bb_ptr_t(b)^.cache_in := regs;
+          regs := g_opt_bb_ptr_t(b)^.cache_in;
+          with regs^.ent[rr.reg]: x do begin
+            if rr.node^.kind = cse_parent_ob then
+              x.obj := g_opt_cse_ptr_t(rr.node)^.p_tree
+            else
+              x.obj := rr.node;
+            x.size := rr.rlen;
+          end;
         end;
-        regs := g_opt_bb_ptr_t(b)^.cache_in;
-        if rr^.node^.kind = cse_parent_ob then
-          regs^.ent[rr^.reg].obj := g_opt_cse_ptr_t(rr^.node)^.p_tree
-        else
-          regs^.ent[rr^.reg].obj := rr^.node;
-        regs^.ent[rr^.reg].size := rr^.rlen;
-      end;
     end;
   end;
 
@@ -1002,17 +1003,15 @@ begin
                     end;
           run_interference(reg_ranges, reg_nranges);
           color_graph(reg_ranges, reg_nranges);
-          for i := 1 to reg_nranges do begin
-            x := reg_ranges^[i].node;
-            if x <> nil then
-              if (x^.kind <> dindex_node) and then (x^.kind <> ptr_node) and then
-                 (x^.kind <> cse_parent_ob) and then (x^.kind <> disp_node) then
-                for j := i + 1 to reg_nranges do
-                  if reg_ranges^[j].node = reg_ranges^[i].node then
-                    if reg_ranges^[i].reg = reg_ranges^[j].reg then
-                      combine_ranges(addr(reg_ranges^[i]),
-                                     addr(reg_ranges^[j]));
-          end;
+          for i := 1 to reg_nranges do
+            with reg_ranges^[i]: rr do
+              if rr.node <> nil then
+                if (rr.node^.kind <> dindex_node) and then (rr.node^.kind <> ptr_node) and then
+                   (rr.node^.kind <> cse_parent_ob) and then (rr.node^.kind <> disp_node) then
+                  for j := i + 1 to reg_nranges do
+                    if reg_ranges^[j].node = rr.node then
+                      if rr.reg = reg_ranges^[j].reg then
+                        combine_ranges(addr(rr), addr(reg_ranges^[j]));
           compress_graph(reg_ranges, reg_nranges);
           if reg_nranges <> 0 then begin
             if cargs_$options.ra then

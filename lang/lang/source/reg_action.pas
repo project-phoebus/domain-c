@@ -416,7 +416,6 @@ procedure insert_reg_stmts(
 var
   k: integer;
   j: integer;
-  rr: reg_range_ptr_t;
   st: g_opt_stmt_ptr_t;
   t: il_$node_ptr_t;
   x: il_$node_ptr_t;
@@ -752,75 +751,75 @@ var
   end;
 
 begin
-  for k := 1 to n do begin
-    rr := addr(r^[k]);
-    if rr^.reg = 31 then begin
-      if (rr^.node^.kind = dindex_node) or else (rr^.node^.kind = disp_node) or else
-         (rr^.node^.kind = ptr_node) then
-        if opt_4009c[rr^.first]^.kind = eval_node then
-          if opt_4009c[rr^.first]^.block^.flags.latch then begin
-            g_opt_tree_ptr_t(rr^.node)^.uses := g_opt_tree_ptr_t(rr^.node)^.uses - 1;
-            st := opt_4009c[rr^.first];
-            for j := 1 to st^.eval_count do
-              if st^.eval_opnd[j] = rr^.node then begin
-                t := rr^.node^.xp[6];
-                if t^.kind = cse_parent_ob then begin
-                  if g_opt_cse_ptr_t(t)^.p_stmt^.hdr.region = rr^.first then
-                    st^.eval_opnd[j] := t
-                  else
-                    replace_parent_with_use(rr^.first, j, g_opt_cse_ptr_t(t));
-                end
-                else if (t^.kind in [tree_node..gen_tree_node, cmp_tree_node,
-                                     dindex_node..disp_node, cs_node, cc_call,
-                                     pf_call, cse_use_ob,
-                                     sym_disp_node])
-                                         and then (t^.kind <> cse_use_ob) then begin
-                  x := t;
-                  while (x^.kind = disp_node) or else (x^.kind = ptr_node) do begin
-                    g_opt_tree_ptr_t(x)^.uses := g_opt_tree_ptr_t(x)^.uses - 1;
-                    x := x^.xp[6];
-                  end;
-                  if x^.kind in [tree_node..gen_tree_node, cmp_tree_node,
-                                 dindex_node..disp_node, cs_node, cc_call,
-                                 pf_call,
-                                 cse_use_ob..cse_parent_ob, sym_disp_node] then
-                    st^.eval_opnd[j] := x
+  for k := 1 to n do
+    with r^[k]: rr do begin
+      if rr.reg = 31 then begin
+        if (rr.node^.kind = dindex_node) or else (rr.node^.kind = disp_node) or else
+           (rr.node^.kind = ptr_node) then
+          if opt_4009c[rr.first]^.kind = eval_node then
+            if opt_4009c[rr.first]^.block^.flags.latch then begin
+              g_opt_tree_ptr_t(rr.node)^.uses := g_opt_tree_ptr_t(rr.node)^.uses - 1;
+              st := opt_4009c[rr.first];
+              for j := 1 to st^.eval_count do
+                if st^.eval_opnd[j] = rr.node then begin
+                  t := rr.node^.xp[6];
+                  if t^.kind = cse_parent_ob then begin
+                    if g_opt_cse_ptr_t(t)^.p_stmt^.hdr.region = rr.first then
+                      st^.eval_opnd[j] := t
+                    else
+                      replace_parent_with_use(rr.first, j, g_opt_cse_ptr_t(t));
+                  end
+                  else if (t^.kind in [tree_node..gen_tree_node, cmp_tree_node,
+                                       dindex_node..disp_node, cs_node, cc_call,
+                                       pf_call, cse_use_ob,
+                                       sym_disp_node])
+                                           and then (t^.kind <> cse_use_ob) then begin
+                    x := t;
+                    while (x^.kind = disp_node) or else (x^.kind = ptr_node) do begin
+                      g_opt_tree_ptr_t(x)^.uses := g_opt_tree_ptr_t(x)^.uses - 1;
+                      x := x^.xp[6];
+                    end;
+                    if x^.kind in [tree_node..gen_tree_node, cmp_tree_node,
+                                   dindex_node..disp_node, cs_node, cc_call,
+                                   pf_call,
+                                   cse_use_ob..cse_parent_ob, sym_disp_node] then
+                      st^.eval_opnd[j] := x
+                    else
+                      st^.eval_opnd[j] := smcontk(integer_ob, 0);
+                  end
                   else
                     st^.eval_opnd[j] := smcontk(integer_ob, 0);
-                end
-                else
-                  st^.eval_opnd[j] := smcontk(integer_ob, 0);
-                exit;
-              end;
+                  exit;
+                end;
+            end;
+      end
+      else if rr.node^.kind = var_name then begin
+        do_register_actions(addr(rr), rr.node^.xw[37]);
+        rr.node^.xb[16].b2 := true;
+      end
+      else if rr.node^.kind = fortran_symbol then begin
+        do_register_actions(addr(rr), rr.node^.xw[8]);
+        rr.node^.xb[12].b2 := true;
+      end
+      else if (rr.node^.kind = dindex_node) or else (rr.node^.kind = ptr_node) or else
+              (rr.node^.kind = disp_node) then begin
+        if opt_4009c[rr.first]^.kind = eval_node then
+          if opt_4009c[rr.first]^.block^.flags.latch then begin
+            st := opt_4009c[rr.first];
+            if (rr.node^.kind = dindex_node) or else
+               (il_180^.blk_atts.call <> call_ftn) or else
+               (2 in rr.flags) then begin
+              desc.rlen := rr.rlen;
+              rr.node := buildtreenode(addr_top, desc, rr, 1);
+              g_opt_cse_ptr_t(rr.node)^.u_hdr := g_opt_cse_ptr_t(rr.node)^.u_hdr;
+              for j := 1 to st^.eval_count do
+                if g_opt_tree_ptr_t(rr.node)^.opnd[1] = st^.eval_opnd[j] then
+                  st^.eval_opnd[j] := rr.node;
+            end;
           end;
-    end
-    else if rr^.node^.kind = var_name then begin
-      do_register_actions(rr, rr^.node^.xw[37]);
-      rr^.node^.xb[16].b2 := true;
-    end
-    else if rr^.node^.kind = fortran_symbol then begin
-      do_register_actions(rr, rr^.node^.xw[8]);
-      rr^.node^.xb[12].b2 := true;
-    end
-    else if (rr^.node^.kind = dindex_node) or else (rr^.node^.kind = ptr_node) or else
-            (rr^.node^.kind = disp_node) then begin
-      if opt_4009c[rr^.first]^.kind = eval_node then
-        if opt_4009c[rr^.first]^.block^.flags.latch then begin
-          st := opt_4009c[rr^.first];
-          if (rr^.node^.kind = dindex_node) or else
-             (il_180^.blk_atts.call <> call_ftn) or else
-             (2 in rr^.flags) then begin
-            desc.rlen := rr^.rlen;
-            rr^.node := buildtreenode(addr_top, desc, rr^, 1);
-            g_opt_cse_ptr_t(rr^.node)^.u_hdr := g_opt_cse_ptr_t(rr^.node)^.u_hdr;
-            for j := 1 to st^.eval_count do
-              if g_opt_tree_ptr_t(rr^.node)^.opnd[1] = st^.eval_opnd[j] then
-                st^.eval_opnd[j] := rr^.node;
-          end;
-        end;
-      do_register_actions(rr, 0);
-    end
-    else
-      do_register_actions(rr, 0);
-  end;
+        do_register_actions(addr(rr), 0);
+      end
+      else
+        do_register_actions(addr(rr), 0);
+    end;
 end;

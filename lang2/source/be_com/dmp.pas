@@ -378,13 +378,6 @@ type
     b28, b29, b30, b31: 0..255;
   end;
 
-  { The registers a call or SVC clobbers, after its operands. }
-  dmp_clob_ptr_t = ^dmp_clob_t;
-  dmp_clob_t = record
-    fp: dmp_set64_t;                    { +44 + 12n }
-    ip: bv_word_t;                      { +52 + 12n }
-  end;
-
   { lst_13c: by source line, its line in the listing. }
   dmp_line_map_ptr_t = ^dmp_line_map_t;
   dmp_line_map_t = array [0..65535] of 0..65535;
@@ -1294,7 +1287,6 @@ var
   lname: lit_name_t;
   rrp: rrp$set_t;
   i28: dmp_i28_ptr_t;
-  clob: dmp_clob_ptr_t;
 begin
   attr := addr(instruction_attributes[instr^.opc]);
   if at_backend_phase < phase$dfa then
@@ -1611,14 +1603,15 @@ begin
   if bad and then (at_backend_phase < phase$ra) then begin
     vfmt_$write('%/*** Bad operand numbers%$');
     sep := ':';
-    for k := 1 to instr^.h.nopnds do begin
-      op := dmp_opnd_ptr_t(addr(instr^.opnds[k]));
-      if (op^.kind <> 0) and then (op^.num <> k) then begin
-        v := op^.num;
-        vfmt_$write('%M1A %LD = %WD%$', sep, k, v);
-        sep := ',';
-      end;
-    end;
+    for k := 1 to instr^.h.nopnds do
+      with instr^.opnds[k]: o do
+        if o.h.kind <> operand$none then begin
+          v := o.h.num;
+          if v <> k then begin
+            vfmt_$write('%M1A %LD = %WD%$', sep, k, v);
+            sep := ',';
+          end;
+        end;
     vfmt_$write(' ***%/%.');
   end;
   if (instruction_attributes[instr^.opc].class in [class$load, class$store])
@@ -1629,11 +1622,11 @@ begin
     print_alias_desc(instr);
   end;
   if instruction_attributes[instr^.opc].class in [class$call, class$svc] then begin
-    clob := dmp_clob_ptr_t(addr(instr^.opnds[instr^.h.nopnds + 1]));
     vfmt_$write('%24Tclobbered ip regs = %$');
-    dmp_$reg_set([], clob^.ip);
+    dmp_$reg_set([], instr^.opnds[instr^.h.nopnds + 1].ip);
     vfmt_$write('%24Tclobbered fp regs = %$');
-    dmp_$reg_set(clob^.fp.hi, clob^.fp.lo);
+    dmp_$reg_set(instr^.opnds[instr^.h.nopnds + 1].fp_hi,
+                 instr^.opnds[instr^.h.nopnds + 1].fp_lo);
   end;
 end;
 
@@ -2180,15 +2173,16 @@ procedure dmp_$memory_usage;
 var
   i, total, accounted, in_use, bytes, len, owner: integer32;
   map: dmp_map_ptr_t;
+  p: ^char;
 begin
   accounted := 0;
   for i := 1 to heap_count do begin
     bytes := mrh_$bytes_used(heaps[i]^);
     accounted := accounted + heaps[i]^.chunks_in_use;
-    len := 1;
-    while heap_names[i]^[len] <> '%' do
-      len := len + 1;
-    len := len - 1;
+    p := univ_ptr(heap_names[i]);
+    while p^ <> '%' do
+      p := univ_ptr(integer32(p) + 1);
+    len := integer32(p) - integer32(heap_names[i]);
     vfmt_$write('%11LD bytes   %5WD chunks   %5WD peak    %2ZWD: %A%.', bytes,
                 heaps[i]^.chunks_in_use, heaps[i]^.chunks_max,
                 heaps[i]^.heap_index, heap_names[i]^, len);

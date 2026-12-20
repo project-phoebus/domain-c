@@ -2012,9 +2012,13 @@ an_kind_t(...), '>')', PAS_$WRITE with the run time's name table).
     - Of some 1100 `btst' on a constant set in the two images none has
       fewer than four elements.  Those with four are one set, [0, 24,
       32, 33] (nineteen, cc.m68k: prvcc 0x108BD8), and one other,
-      [23, 24, 35, 36] (print_top_node, cc.a88k 0x085924), not
-      explained; [1, 2, 34, 35] and [9, 10, 12, 32] are chains.  Five
-      and more are `btst'.
+      [23, 24, 35, 36] (print_top_node, cc.a88k 0x085924); [1, 2, 34,
+      35] and [9, 10, 12, 32] are chains.  Five and more are `btst'.
+    - The nineteen are every use of that set, in final, instr_reorder
+      and outbin: a named constant, which is tested by its bits whatever
+      its size (domain-pascal's lead's reading, 2026-12-19).
+      print_top_node's is not explained: two ranges in our source, and a
+      boolean argument, not a branch.
     - Where the test is one term of a longer condition, descending order
       is frequent ([108, 107, 105], [33, 32, 24], [145 .. 147, 205] as
       205, 147, 146, 145), so the branch to the true side may reverse
@@ -2062,11 +2066,22 @@ an_kind_t(...), '>')', PAS_$WRITE with the run time's name table).
       (find_fge_operand 0x2407FA).  dpc scales the index anew each pass;
       399 of our loops for cc.a88k keep a longword index, 218 of the
       image's.
-    - An unsigned word index is not reduced: each pass has `clr.l D2;
-      move.w D1,D2; lsl.l #2,D2; cmpa.l (70,A1,D2.l),A0'
-      (add_predecessor 0x2A8D38, killvisited 0x2A92D4).  dpc steps a
-      pointer.
+    - Some loops are not reduced: each pass has `clr.l D2; move.w D1,D2;
+      lsl.l #2,D2; cmpa.l (70,A1,D2.l),A0' (add_predecessor 0x2A8D38,
+      killvisited 0x2A92D4).  dpc steps a pointer.  Those two have an
+      unsigned word index, but that is not the rule: resetserial
+      0x2B28C4 has one and is reduced, and 58 loops with a signed index
+      are not (genkill 0x2AF4C4, findlooptail 0x2A7612).
     Test: scratch for-t21/uloop.pas.
+    What decides it (domain-pascal's lead's reading, 2026-12-19): the
+    optimizer's own strengthreduce ors variable numbers into `excluded'
+    and never clears it (opt_strength +32: in cc.m68k only 0x0EBBC6
+    writes it and 0x0EA73E reads it), so a loop's form depends on the
+    routines before it in the compilation.  Numbers start at 1 in each
+    routine, in the block's variable order (init_opt_info_for_vars,
+    il_utl_$classify_variable); every numbered parameter and uplevel
+    variable is excluded.  That Pascal Rev 8.89 ran the same code as
+    cc 6.9 is assumed.
 
 99. **`with' over an element in a `for' loop.**  `for k := 1 to n do with
     p^.arg[k]: q do ...': the images have `lea (0,A0,D3.l),A2' and the
@@ -2124,3 +2139,11 @@ an_kind_t(...), '>')', PAS_$WRITE with the run time's name table).
       +0 among them; but c_lex_pp's 16384 at +11092, which end at 27476,
       are absolute.  That one is not explained.
     Test: scratch for-t21/bigvar.pas.
+
+103. **A named set constant out of PC reach.**  The images put a second
+    copy of the constant in the text: final.pas has [0, 24, 32, 33] at
+    0x108BE8, for its users up to 0x110010, and again at 0x110CA6, for
+    those from 0x110CE8 on (33024 bytes from the first), each reached by
+    `lea (d16,PC),A0'.  dpc keeps one copy in a unit and loads its
+    address from the data area where it is too far, `movea.l (-4,A5),
+    A0' (damn_the_040s_hide_anyway and eight others, all in final).

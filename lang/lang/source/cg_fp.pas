@@ -108,9 +108,11 @@ begin
     cgerr(24, cg_line, token_$make_string_token(
         'Expression involving floating-point quantities too complex, simplify and recompile.'));
   cg_fp_count := cg_fp_count + 1;
-  fops[cg_fp_count].op := op;
-  fops[cg_fp_count].size := size;
-  fops[cg_fp_count].node := n;
+  with fops[cg_fp_count]: f do begin
+    f.op := op;
+    f.size := size;
+    f.node := n;
+  end;
   kill_register(16);
   cg_fp_last_store := nil;
   cg_fp_in_peb := nil;

@@ -1249,9 +1249,11 @@ begin
         end;
         if i^.opnds[i^.h.nopnds].h.kind in [operand$ip_condition_codes,
                                             operand$fp_condition_codes] then begin
-          mv^.opnds[mv^.h.nopnds] := i^.opnds[i^.h.nopnds];
-          mv^.opnds[mv^.h.nopnds].h.num := mv^.h.nopnds;
-          mv^.opnds[mv^.h.nopnds].lts^.refs := addr(mv^.opnds[mv^.h.nopnds]);
+          with mv^.opnds[mv^.h.nopnds]: o do begin
+            o := i^.opnds[i^.h.nopnds];
+            o.h.num := mv^.h.nopnds;
+            o.lts^.refs := addr(o);
+          end;
           mv^.h.preference := false;
           mv^.h.sets_cc := i^.h.sets_cc;
           mv^.h.fp_ccs := i^.h.fp_ccs;

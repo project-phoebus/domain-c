@@ -2784,9 +2784,11 @@ var
         while i <= n do begin
           q := a^[i].elem;
           if (q^.kind = fdata_default_seq) and then (range = nil) then begin
-            range := a^[i].elem;
-            pos := q^.xl[3];
-            range_end := q^.xl[6];
+            with a^[i]: e do begin
+              range := e.elem;
+              pos := e.elem^.xl[3];
+              range_end := e.elem^.xl[6];
+            end;
             i := i + 1;
           end
           else if (pos <> q^.xl[3]) or else (q^.kind = fdata_default_seq) then begin

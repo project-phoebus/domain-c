@@ -90,11 +90,8 @@ var
   region's low word as the index), root the last region, next -1; the
   include depth 0, the marks unlocked, the marked count the captured
   count, spos_$position the next position, spos_$region the last
-  region, spos_$null_position 0.
-
-  Not known from the original:
-  - whether the region was reached through `with' (its address is
-    computed once). }
+  region, spos_$null_position 0.  The region's address
+  is computed once: `with'. }
 
 procedure spos_$init_source_position(
     user_name: univ_ptr;
@@ -111,16 +108,18 @@ begin
   spos_$line := 0;
   db.next_position := 0;
   db.last_region := 0;
-  db.regions[db.last_region].position := 0;
-  db.regions[db.last_region].line := spos_$line;
-  db.regions[db.last_region].user_name := user_name;
-  db.regions[db.last_region].name_used_to_open := name_used_to_open;
-  db.regions[db.last_region].full_path_name := full_path_name;
-  db.regions[db.last_region].unit_name := unit_name;
-  db.regions[db.last_region].dtm := dtm;
-  db.regions[db.last_region].mark := captured_marks[db.last_region];
-  db.regions[db.last_region].root := db.last_region;
-  db.regions[db.last_region].next := -1;
+  with db.regions[db.last_region]: r do begin
+    r.position := 0;
+    r.line := spos_$line;
+    r.user_name := user_name;
+    r.name_used_to_open := name_used_to_open;
+    r.full_path_name := full_path_name;
+    r.unit_name := unit_name;
+    r.dtm := dtm;
+    r.mark := captured_marks[db.last_region];
+    r.root := db.last_region;
+    r.next := -1;
+  end;
   include_depth := 0;
   marks_locked := false;
   marked_count := captured_count;
@@ -228,11 +227,8 @@ end;
   the last region (0x14E77A) and the include files opened go up by one;
   spos_$line := 0, spos_$position := the next position, spos_$region :=
   the last region; that region's fields as SPOS_$INIT_SOURCE_POSITION's
-  (the mark indexed by spos_$region, `move.l (0,A5,D1.l)').
-
-  Not known from the original:
-  - whether the region was reached through `with' (its address is
-    computed once). }
+  (the mark indexed by spos_$region, `move.l (0,A5,D1.l)').  The region's address
+  is computed once: `with'. }
 
 procedure spos_$start_include_file(
     user_name: univ_ptr;
@@ -257,16 +253,18 @@ begin
   spos_$line := 0;
   spos_$position := db.next_position;
   spos_$region := db.last_region;
-  db.regions[spos_$region].position := spos_$position;
-  db.regions[spos_$region].line := spos_$line;
-  db.regions[spos_$region].user_name := user_name;
-  db.regions[spos_$region].name_used_to_open := name_used_to_open;
-  db.regions[spos_$region].full_path_name := full_path_name;
-  db.regions[spos_$region].unit_name := unit_name;
-  db.regions[spos_$region].dtm := dtm;
-  db.regions[spos_$region].mark := captured_marks[spos_$region];
-  db.regions[spos_$region].root := spos_$region;
-  db.regions[spos_$region].next := -1;
+  with db.regions[spos_$region]: r do begin
+    r.position := spos_$position;
+    r.line := spos_$line;
+    r.user_name := user_name;
+    r.name_used_to_open := name_used_to_open;
+    r.full_path_name := full_path_name;
+    r.unit_name := unit_name;
+    r.dtm := dtm;
+    r.mark := captured_marks[spos_$region];
+    r.root := spos_$region;
+    r.next := -1;
+  end;
 end;
 
 { spos_$may_start_include_file - whether a region is left for another
@@ -336,23 +334,25 @@ begin
       ass_$precondition_fail(
         'SPOS_$RESUME_FILE -- resumming an include file when no include files active%$');
     db.last_region := db.last_region + 1;
-    spos_$line := db.regions[region].position -
-                  db.regions[region + 1].position +
-                  db.regions[region].line;
-    spos_$position := db.regions[region + 1].position;
-    with db.regions[db.last_region] do begin
-      position := db.next_position;
-      line := spos_$line;
-      user_name := db.regions[region].user_name;
-      name_used_to_open := db.regions[region].name_used_to_open;
-      full_path_name := db.regions[region].full_path_name;
-      unit_name := db.regions[region].unit_name;
-      dtm := db.regions[region].dtm;
-      mark := captured_marks[db.last_region];
-      root := db.regions[region].root;
-      next := -1;
+    with db.regions[region]: r do begin
+      with db.regions[region + 1]: n do begin
+        spos_$line := r.position - n.position + r.line;
+        spos_$position := n.position;
+      end;
+      with db.regions[db.last_region]: l do begin
+        l.position := db.next_position;
+        l.line := spos_$line;
+        l.user_name := r.user_name;
+        l.name_used_to_open := r.name_used_to_open;
+        l.full_path_name := r.full_path_name;
+        l.unit_name := r.unit_name;
+        l.dtm := r.dtm;
+        l.mark := captured_marks[db.last_region];
+        l.root := r.root;
+        l.next := -1;
+      end;
+      r.next := db.last_region;
     end;
-    db.regions[region].next := db.last_region;
     spos_$region := db.last_region;
   end;
 end;
@@ -507,23 +507,26 @@ begin
   end
   else begin
     r := region;
-    while (db.regions[r].next <> -1) and then
-          (line > db.regions[db.regions[r].next].line) do
-      r := db.regions[r].next;
+    while true do
+      with db.regions[r]: e do begin
+        if (e.next = -1) or else (line <= db.regions[e.next].line) then
+          exit;
+        r := e.next;
+      end;
     if r = db.last_region then
       next_position := db.next_position
     else
       next_position := db.regions[r + 1].position;
-    last_line := db.regions[r].position - next_position +
-                 db.regions[r].line;
-    if line > last_line then
-      l := last_line
-    else if line > db.regions[r].line then
-      l := line
-    else
-      l := db.regions[r].line + 1;
-    spos_$encode_source_position :=
-      db.regions[r].position - (l - db.regions[r].line);
+    with db.regions[r]: e do begin
+      last_line := e.position - next_position + e.line;
+      if line > last_line then
+        l := last_line
+      else if line > e.line then
+        l := line
+      else
+        l := e.line + 1;
+      spos_$encode_source_position := e.position - (l - e.line);
+    end;
   end;
 end;
 
@@ -622,14 +625,16 @@ begin
       'SPOS_$MARK_SOURCE_FILE -- requested region (%lsd) is greater that current maximum region (%lsd)%$',
       region, db.last_region);
   root := db.regions[region].root;
-  if db.regions[root].mark = 0 then begin
-    if marks_locked then
-      ass_$precondition_fail(
-        'SPOS_$MARK_SOURCE_FILE -- requested unmarked file when marks have been locked%$');
-    marked_count := marked_count + 1;
-    db.regions[root].mark := marked_count;
+  with db.regions[root]: r do begin
+    if r.mark = 0 then begin
+      if marks_locked then
+        ass_$precondition_fail(
+          'SPOS_$MARK_SOURCE_FILE -- requested unmarked file when marks have been locked%$');
+      marked_count := marked_count + 1;
+      r.mark := marked_count;
+    end;
+    mark := r.mark;
   end;
-  mark := db.regions[root].mark;
 end;
 
 { spos_$mark_main_source_file - SPOS_$MARK_SOURCE_FILE(0, m); m.
@@ -708,8 +713,9 @@ var
 begin
   r := 0;
   repeat
-    if (db.regions[r].root = r) and then (db.regions[r].mark <> 0) then
-      proc(r, db.regions[r].mark);
+    with db.regions[r]: e do
+      if (e.root = r) and then (e.mark <> 0) then
+        proc(r, e.mark);
     if r = db.last_region then
       exit;
     r := r + 1;
@@ -728,8 +734,9 @@ var
 begin
   r := 0;
   repeat
-    if db.regions[r].root = r then
-      captured_marks[r] := db.regions[r].mark;
+    with db.regions[r]: e do
+      if e.root = r then
+        captured_marks[r] := e.mark;
     if r = db.last_region then
       exit;
     r := r + 1;
@@ -749,7 +756,8 @@ begin
     ass_$precondition_fail(
       'SPOS_$REGION_IS_MARKED -- requested region (%lsd) is greater that current maximum region (%lsd)%$',
       region, db.last_region);
-  spos_$region_is_marked := db.regions[db.regions[region].root].mark <> 0;
+  with db.regions[db.regions[region].root] do
+    spos_$region_is_marked := mark <> 0;
 end;
 
 { spos_$diag_dump_source_region - the region to the diagnostic output;

@@ -1225,19 +1225,18 @@ function mmt_seq_is_not_arg_blk_seq(
     i: instr_ptr_t): boolean; options(val_param); internal;
 var
   j: integer32;
-  k: operand$t;
 begin
-  for j := 1 to i^.h.nopnds do begin
-    k := i^.opnds[j].h.kind;
-    if k in [operand$inscrutable_memory, operand$well_behaved_memory] then begin
-      mmt_seq_is_not_arg_blk_seq := true;
-      return;
+  for j := 1 to i^.h.nopnds do
+    with i^.opnds[j]: o do begin
+      if o.h.kind in [operand$inscrutable_memory, operand$well_behaved_memory] then begin
+        mmt_seq_is_not_arg_blk_seq := true;
+        return;
+      end;
+      if o.h.kind = operand$argument_block_memory then begin
+        mmt_seq_is_not_arg_blk_seq := false;
+        return;
+      end;
     end;
-    if k = operand$argument_block_memory then begin
-      mmt_seq_is_not_arg_blk_seq := false;
-      return;
-    end;
-  end;
   mmt_seq_is_not_arg_blk_seq := true;
 end;
 
