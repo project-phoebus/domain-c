@@ -2897,7 +2897,6 @@ function simple_mmt_seq_input(
 label
   9;
 var
-  l: lts_ptr_t;
   rd, wr: opnd_ptr_t;
   k: integer32;
 begin
@@ -2920,10 +2919,9 @@ begin
           end;
       end;
     if rd <> nil then begin
-      l := rd^.lts;
-      if l^.rrp * [rrp$modify, rrp$write] <> [] then
-        if l^.refs^.link^.link = nil then
-          simple_mmt_seq_input := l;
+      if lts_ptr_t(rd^.lts)^.rrp * [rrp$modify, rrp$write] <> [] then
+        if lts_ptr_t(rd^.lts)^.refs^.link^.link = nil then
+          simple_mmt_seq_input := rd^.lts;
     end;
   end;
 9:

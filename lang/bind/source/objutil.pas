@@ -662,11 +662,11 @@ procedure inlib_read_inlib(
     in len: integer);
 var
   tag: obj_$string_t;
+  type_uid: uid_$t;
+  obj_len: integer32;
+  status: status_$t;
   tag_len: integer;
   chan: integer;
-  status: status_$t;
-  obj_len: integer32;
-  type_uid: uid_$t;
 begin
   if inlib_target = coff_$magic then
     strl_$copy('m68k', 4, tag, tag_len, 256)

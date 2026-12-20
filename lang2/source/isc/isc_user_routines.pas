@@ -2655,22 +2655,21 @@ end;
 
 function isc_$get_home_solution;
 var
-  s: isc_node_ptr_t;
   h: isc_solution_ptr_t;
 begin
-  s := sym;
-  if s^.kind = var_name then begin
-    isc_$initialize_symbol(s);
-    h := s^.vn_home;
+  if isc_node_ptr_t(sym)^.kind = var_name then begin
+    isc_$initialize_symbol(sym);
+    h := isc_node_ptr_t(sym)^.vn_home;
   end
-  else if s^.kind = fortran_symbol then begin
-    isc_$initialize_symbol(s);
-    h := s^.fs_home;
+  else if isc_node_ptr_t(sym)^.kind = fortran_symbol then begin
+    isc_$initialize_symbol(sym);
+    h := isc_node_ptr_t(sym)^.fs_home;
   end
-  else if (s^.kind = cse_parent_ob) or else (s^.kind = cse_use_ob) then begin
-    if s^.kind = cse_use_ob then
-      s := map_cse_use_ob_to_cse_parent_ob(s);
-    h := s^.cp_chosen_solution;
+  else if (isc_node_ptr_t(sym)^.kind = cse_parent_ob)
+          or else (isc_node_ptr_t(sym)^.kind = cse_use_ob) then begin
+    if isc_node_ptr_t(sym)^.kind = cse_use_ob then
+      sym := map_cse_use_ob_to_cse_parent_ob(sym);
+    h := isc_node_ptr_t(sym)^.cp_chosen_solution;
     if h = nil then
       bug_check('ISC: isc_$get_home_solution: il^.cse_parent^.home_solution = nil.%$');
   end

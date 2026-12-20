@@ -2859,7 +2859,6 @@ function make_type_ref(
     t: type_p_t): dst_$type_ref_t; options(val_param); internal;
 var
   r: dst_$rel_t;
-  ref: dst_$type_ref_t;
 begin
   if base = nil then
     bug_check('\\PDS_\MAKE_TYPE_REF -- NIL base rec pointer.%$');
@@ -2874,19 +2873,18 @@ begin
       bug_check('\\PDS_\MAKE_TYPE_REF -- dependent type rec has not been written.%$');
     r := make_rec_ref(base, t^.rec);
     case r.tag of
-      dst_$rel_positive: ref.tag := dst_$rel_type_positive;
-      dst_$rel_include: ref.tag := dst_$rel_include;
-      dst_$rel_negative: ref.tag := dst_$rel_negative;
+      dst_$rel_positive: make_type_ref.tag := dst_$rel_type_positive;
+      dst_$rel_include: make_type_ref.tag := dst_$rel_include;
+      dst_$rel_negative: make_type_ref.tag := dst_$rel_negative;
       otherwise
         bug_check('\\PDS_\MAKE_TYPE_REF -- Unknown dst_rel_offset tag.%$');
     end;
-    ref.offset := r.offset;
+    make_type_ref.offset := r.offset;
   end
   else begin
-    ref.std_zero := 0;
-    ref.std_dtc := get_dtc(t^.code);
+    make_type_ref.std_zero := 0;
+    make_type_ref.std_dtc := get_dtc(t^.code);
   end;
-  make_type_ref := ref;
 end;
 
 { make_name_ref - a written record's reference to a name in the string

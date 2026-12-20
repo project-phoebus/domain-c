@@ -1169,7 +1169,6 @@ procedure copy$complex_complex(
 var
   k: integer32;
   lts: lts_ptr_t;
-  lr: lr_ptr_t;
   bb: bb_ptr_t;
 begin
   return;
@@ -1177,10 +1176,9 @@ begin
     with instr^.opnds[k]: o do begin
       if o.h.kind in [operand$ip_reg..operand$fp_reg_pair_physical] then begin
         lts := o.lts;
-        lr := lts^.lr;
-        if lr^.f2.physical_register then
+        if lts^.lr^.f2.physical_register then
           return;
-        if not lr^.f2.b3_1 then
+        if not lts^.lr^.f2.b3_1 then
           return;
         if not lts^.f2.first_in_bb then
           return;

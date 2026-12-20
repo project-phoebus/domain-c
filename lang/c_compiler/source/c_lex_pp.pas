@@ -2279,7 +2279,6 @@ function clex_$catstring(
 var
   buf: array [1..4096] of char;
   i, m: integer;
-  t: il_$node_ptr_t;
 begin
   if (s2 = nil) or else not ((s2^.kind = char32_string_ob)
                              or (s2^.kind = char_string_ob)) then begin
@@ -2307,9 +2306,9 @@ begin
     buf[i] := s1^.str_chars[i];
   for i := 1 to s2^.str_len do
     buf[m + i] := s2^.str_chars[i];
-  t := strtk(buf, s1^.str_len + s2^.str_len - 1);
-  t^.kind := s1^.kind;
-  clex_$catstring := t;
+  s2 := strtk(buf, s1^.str_len + s2^.str_len - 1);
+  s2^.kind := s1^.kind;
+  clex_$catstring := s2;
 end;
 
 { ppio_$error - text at the current line, an error (kind 1) or a

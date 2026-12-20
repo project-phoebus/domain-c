@@ -1077,7 +1077,6 @@ function test_p1_trapcc_lock(
 var
   lr_a: sc_lr_ptr_t;
   lr_b: sc_lr_ptr_t;
-  lts: sc_lts_ptr_t;
   d: sc_instr_ptr_t;
 begin
   if instruction_attributes[i^.opc].class <> class$trap_cond then
@@ -1093,13 +1092,12 @@ begin
     lr_a := nil;
     lr_b := nil;
   end;
-  lts := op^.lts;
-  if (lts^.rrp * [rrp$modify, rrp$write]) <> [] then begin
-    d := sc_instr_ptr_t(utils_ins_$operands_instruction(opnd_ptr_t(lts^.refs)));
+  if (op^.lts^.rrp * [rrp$modify, rrp$write]) <> [] then begin
+    d := sc_instr_ptr_t(utils_ins_$operands_instruction(opnd_ptr_t(op^.lts^.refs)));
     if d^.opc = ord(opc$ipccnop) then begin
-      lts := d^.opnds[1].lts;
-      if (lts^.rrp * [rrp$modify, rrp$write]) <> [] then
-        d := sc_instr_ptr_t(utils_ins_$operands_instruction(opnd_ptr_t(lts^.refs)))
+      if (d^.opnds[1].lts^.rrp * [rrp$modify, rrp$write]) <> [] then
+        d := sc_instr_ptr_t(utils_ins_$operands_instruction(
+            opnd_ptr_t(d^.opnds[1].lts^.refs)))
       else
         d := nil;
     end;

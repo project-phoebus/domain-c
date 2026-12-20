@@ -168,16 +168,12 @@ function bvs_$create_bit_vector(
     nbits: bvs_$bit_t;
     initial: boolean): bvs_$t;
 var
-  last: integer32;
   last_word: integer;
   words: 0..65535;
   last_bit: bvs_$bit_t;
   v: bvs_$t;
 begin
-  last := nbits - 1;
-  if last < 31 then
-    last := 31;
-  last_word := rshft(last, 5);
+  last_word := rshft(max(nbits - 1, 31), 5);
   words := last_word + 1;
   last_bit := words * 32 - 1;
   v := mem_$alloc(pool, words * 4 + 4);

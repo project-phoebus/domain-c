@@ -652,15 +652,13 @@ end;
 
 procedure build_call_graph_walk_block;
 var
-  is_routine: boolean;
   saved_block: il_$node_ptr_t;
   saved_ref_stmt: il_$node_ptr_t;
   saved_stmt: il_$node_ptr_t;
   s: il_$node_ptr_t;
   ref: il_$node_ptr_t;
 begin
-  is_routine := routine_reference_class(b, b, ref) = 0;
-  if is_routine then
+  if routine_reference_class(b, b, ref) = 0 then
     if not b^.blk_atts.visited_depth_first then begin
       b^.blk_atts.visited_depth_first := true;
       if b^.xp[25] <> nil then

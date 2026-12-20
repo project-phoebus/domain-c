@@ -3271,7 +3271,7 @@ label
   10;
 var
   best, lr, other: ra_lr_ptr_t;
-  ap, an: ra_ap_ptr_t;
+  ap: ra_ap_ptr_t;
   d: integer32;
 begin
   best := nil;
@@ -3282,11 +3282,11 @@ begin
       while ap <> nil do begin
         if ap^.a = lr then begin
           other := ap^.b;
-          an := ap^.next_a;
+          ap := ap^.next_a;
         end
         else begin
           other := ap^.a;
-          an := ap^.next_b;
+          ap := ap^.next_b;
         end;
         if other^.w56 > ra_unconstrained then
           if not other^.f2.physical_register then
@@ -3295,7 +3295,6 @@ begin
                 best := lr;
               goto 10;
             end;
-        ap := an;
       end;
 10:
       lr := lr^.x52.lr;
@@ -4928,7 +4927,6 @@ function ra_$spill_zero_cost_lrs(
 var
   lr: ra_lr_ptr_t;
   s: ra_lts_ptr_t;
-  ap: ra_lr_ptr_t;
 begin
   ra_$spill_zero_cost_lrs := false;
   return;
@@ -4957,9 +4955,8 @@ begin
   ra_utils_$add_spill_code(rtn, operand$t(ra_class), 0);
   if ra_rtn_ptr_t(rtn)^.frame_size > 24 then
     rtn^.f226.needs_frame := true;
-  ap := ra_lr_ptr_t(rtn^.ap_lr);
-  if ap^.f2.spilled and then rtn^.f226.needs_frame and then
-     not rtn^.f226.no_return_block and then (rrp$read in ap^.rrp) then
+  if ra_lr_ptr_t(rtn^.ap_lr)^.f2.spilled and then rtn^.f226.needs_frame and then
+     not rtn^.f226.no_return_block and then (rrp$read in ra_lr_ptr_t(rtn^.ap_lr)^.rrp) then
     rtn^.return_instr^.opnds[3].h.kind := operand$none;
   ra_$spill_zero_cost_lrs := true;
 end;

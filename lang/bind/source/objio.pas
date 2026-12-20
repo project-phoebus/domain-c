@@ -417,10 +417,10 @@ procedure obj_$validate_object_module(
     in uid: uid_$t;
     out status: status_$t);
 var
-  strid: ios_$id_t;
-  magic: integer;
   attr: file_$attr_t;
   n: integer32;
+  magic: integer;
+  strid: ios_$id_t;
 begin
   if uid <> uid_$nil then begin
     file_$attributes(uid, attr, status);

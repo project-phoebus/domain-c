@@ -495,15 +495,14 @@ procedure bv_$enlarge_complex_id_to_lr_map(
     var rtn: rtn_t;
     n: integer32); options(val_param); internal;
 var
-  size: integer32;
   new: lr_map_ptr_t;
   p, q: ^univ_ptr;
   m: integer32;
   k: integer32;
 begin
-  size := n + 1;
-  if size > lr_map_size then begin
-    new := bv_$allocate_rws_space(size * 4);
+  n := n + 1;
+  if n > lr_map_size then begin
+    new := bv_$allocate_rws_space(n * 4);
     q := univ_ptr(rtn.lr_map);
     m := rtn.l192 + 1;
     if m > lr_map_size then
@@ -516,7 +515,7 @@ begin
       q := univ_ptr(integer32(q) + 4);
       k := k - 1;
     end;
-    m := size - m;
+    m := n - m;
     while m > 0 do begin
       p^ := nil;
       p := univ_ptr(integer32(p) + 4);
@@ -524,7 +523,7 @@ begin
     end;
     bv_$release_lr_map(rtn);
     rtn.lr_map := new;
-    lr_map_size := size;
+    lr_map_size := n;
   end;
 end;
 

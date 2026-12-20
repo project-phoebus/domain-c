@@ -2091,7 +2091,6 @@ procedure coalesce_adjacent_and_eliminate_dead_assignments; internal;
 var
   s: g_opt_stmt_ptr_t;
   t: g_opt_stmt_ptr_t;
-  r: g_opt_rtn_ptr_t;
 begin
   s := g_opt_stmt_ptr_t(il_d4);
   while s <> nil do begin
@@ -2099,11 +2098,10 @@ begin
     opt_main_$collapse_fortran_complex_assigns(t);
     s := t;
     if s^.kind = block_entry_node then begin
-      r := g_opt_rtn_ptr_t(s^.x48);
-      r^.pre_first := nil;
-      r^.pre_last := nil;
-      r^.post_first := nil;
-      r^.post_last := nil;
+      g_opt_rtn_ptr_t(s^.x48)^.pre_first := nil;
+      g_opt_rtn_ptr_t(s^.x48)^.pre_last := nil;
+      g_opt_rtn_ptr_t(s^.x48)^.post_first := nil;
+      g_opt_rtn_ptr_t(s^.x48)^.post_last := nil;
     end;
     if assert_is_artificial_statement(il_$node_ptr_t(s)) then
       s^.hdr.compiler_generated_stmt := true;

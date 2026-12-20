@@ -855,15 +855,12 @@ end;
   bytes). }
 
 function copy_build_instruction: instr_ptr_t; options(internal);
-type
-  longs_t = array [1..776] of integer32;
 var
   p: univ_ptr;
   i: instr_ptr_t;
-  s: ^longs_t;
-  d: ^longs_t;
+  s: ^integer32;
+  d: ^integer32;
   n: integer32;
-  k: integer32;
 begin
   if lir_2f58.h.may_generate_an_exception then begin
     if lir_2f58.h.nopnds = 255 then
@@ -880,13 +877,13 @@ begin
   end
   else
     i := mrh_$alloc(lir_heap_ptr_t(lir_main_heap)^, lir_41a4.lo);
-  s := addr(lir_2f58);
+  s := univ_ptr(addr(lir_2f58));
   d := univ_ptr(i);
   n := lir_41a4.l;
-  k := 0;
   while n > 0 do begin
-    k := k + 1;
-    d^[k] := s^[k];
+    d^ := s^;
+    s := univ_ptr(integer32(s) + 4);
+    d := univ_ptr(integer32(d) + 4);
     n := n - 4;
   end;
   copy_build_instruction := i;
@@ -2826,12 +2823,12 @@ procedure lir_$trap_instruction(
     flags: integer32;
     sol: solution_ptr_t); options(val_param);
 var
-  a: instr_attr_view_ptr_t;
-  handled: boolean;
   exc: univ_ptr;
-  handler: univ_ptr;
   lab: univ_ptr;
+  handler: univ_ptr;
   nopc: integer;
+  handled: boolean;
+  a: instr_attr_view_ptr_t;
 begin
   a := addr(instruction_attributes[opc]);
   if not (instruction_attributes[opc].class in [class$trap, class$trap_cond]) then

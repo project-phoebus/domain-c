@@ -385,7 +385,6 @@ label
 var
   n: il_$node_ptr_t;
   p: il_$node_ptr_t;
-  lev: integer;
 begin
   next_contained_block := nil;
   n := b^.xp[1];
@@ -394,11 +393,11 @@ begin
     if ((n^.kind = function_blk) or else (n^.kind = procedure_blk))
         and then (n^.xw[132] = 0) and then
        (not n^.blk_atts.visible) then begin
-      lev := n^.slevel;
+      p := n;
       repeat
         n := n^.xp[1];
-      until (n = nil) or else (n^.slevel < lev) or else
-            ((n^.slevel = lev) and then (n^.kind <> entry_blk));
+      until (n = nil) or else (n^.slevel < p^.slevel) or else
+            ((n^.slevel = p^.slevel) and then (n^.kind <> entry_blk));
       goto 1;
     end
     else begin

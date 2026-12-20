@@ -826,10 +826,9 @@ end;
 procedure emit_dot_lines_for_cc(
     cell: cell_ptr_t); options(val_param); internal;
 var
-  size: integer32;
   c: cell_ptr_t;
-  pos: cell_pos_ptr_t;
   p: pos_list_ptr_t;
+  size: integer32;
 begin
   c := cell;
   if not (instruction_attributes[c^.h.opc].class in
@@ -845,18 +844,17 @@ begin
         class$fp_single] then
       size := 8;
   end;
-  pos := addr(cell^.l16);
   if not cell^.h.b0_1 then begin
-    emit_a_pc_to_line_correlation(pos^.line, cell^.l8, size);
+    emit_a_pc_to_line_correlation(cell_pos_ptr_t(addr(cell^.l16))^.line, cell^.l8, size);
     emit_a_pc_to_exception_correlation(cell);
-    if pos^.line2 <> 0 then
-      emit_a_pc_to_line_correlation(pos^.line2, cell^.l8, size);
+    if cell_pos_ptr_t(addr(cell^.l16))^.line2 <> 0 then
+      emit_a_pc_to_line_correlation(cell_pos_ptr_t(addr(cell^.l16))^.line2, cell^.l8, size);
   end
   else begin
-    p := pos^.p;
+    p := cell_pos_ptr_t(addr(cell^.l16))^.p;
     while p <> nil do begin
       emit_a_pc_to_line_correlation(p^.line, cell^.l8, size);
-      if p = pos^.p then
+      if p = cell_pos_ptr_t(addr(cell^.l16))^.p then
         emit_a_pc_to_exception_correlation(cell);
       if p^.line2 <> 0 then
         emit_a_pc_to_line_correlation(p^.line2, cell^.l8, size);

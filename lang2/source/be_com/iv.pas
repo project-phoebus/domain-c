@@ -1871,28 +1871,26 @@ end;
   0x23B07E, 0xA6 bytes: pos passed on as a longword. }
 
 function iv_utils_$elaborate_expression;
-var
-  r: iv_expr_ptr_t;
 begin
-  r := elaborate_expression(e, rclass, true);
-  case r^.kind of
+  e := elaborate_expression(e, rclass, true);
+  case e^.kind of
     iv_value:
-      if not lir_$can_encode_as_immediate_operand(r^.value, opc, pos) then
-        if not lir_$can_encode_as_immediate_operand(r^.value, ord(opc$move),
+      if not lir_$can_encode_as_immediate_operand(e^.value, opc, pos) then
+        if not lir_$can_encode_as_immediate_operand(e^.value, ord(opc$move),
                                                 1) then
-          r^.kind := iv_load
+          e^.kind := iv_load
         else begin
-          r := create_move_expression(r);
-          r^.rclass := 1;
+          e := create_move_expression(e);
+          e^.rclass := 1;
         end;
     iv_operand:
-      if not can_encode_as_register(r) then begin
-        r := create_move_expression(r);
-        r^.rclass := 1;
+      if not can_encode_as_register(e) then begin
+        e := create_move_expression(e);
+        e^.rclass := 1;
       end;
     otherwise ;
   end;
-  iv_utils_$elaborate_expression := r;
+  iv_utils_$elaborate_expression := e;
 end;
 
 { find_last_instruction - the block's last instruction, or the first of
@@ -4634,7 +4632,7 @@ procedure remove_segment_from_operand(
 var
   s: lts_ptr_t;
   p: ^opnd_ptr_t;
-  x, d: opnd_ptr_t;
+  x: opnd_ptr_t;
 begin
   if o^.h.kind in [operand$ip_reg..operand$fp_reg_pair_physical] then begin
     s := o^.lts;
@@ -4653,13 +4651,10 @@ begin
     end;
     if s^.refs = nil then
       utils_$excise_lts_cleanly(s, true)
-    else begin
-      d := s^.refs;
-      if d^.link = nil then
-        if d^.h.rrp * [rrp$modify, rrp$write] <> [] then
-          discard(utils_$excise_instruction_if_unconsumed(
-                      utils_ins_$operands_instruction(d), true));
-    end;
+    else if s^.refs^.link = nil then
+      if s^.refs^.h.rrp * [rrp$modify, rrp$write] <> [] then
+        discard(utils_$excise_instruction_if_unconsumed(
+                    utils_ins_$operands_instruction(s^.refs), true));
   end;
 end;
 

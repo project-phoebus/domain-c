@@ -1226,8 +1226,8 @@ var
 
   procedure finish_profiling;
   var
-    hm, mx: c_name_t;
     decl: c_decl_t;
+    mx, hm: c_name_t;
     saved: boolean;
   begin
     hm.id := idntk(id_ob, '<hidden_mcount>', 15);

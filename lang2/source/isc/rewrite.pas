@@ -1375,8 +1375,8 @@ function rewrite_$mul_to_aop(
     node: rw_ptr_t): rw_ptr_t; options(val_param);
 var
   t: rw_ptr_t;
-  r: rw_ptr_t;
 begin
+  rewrite_$mul_to_aop := node;
   rw_rewritten := true;
   node^.aop := 26;
   if node^.src^.kind in [blogical_ob..char_ob, char16_ob,
@@ -1389,13 +1389,12 @@ begin
     t^.count := 2;
     t^.opnd[1] := node^.dst;
     t^.opnd[2] := node^.src;
-    r := rewrite_$const_mul(t);
-    if r^.op <> 33 then begin
+    t := rewrite_$const_mul(t);
+    if t^.op <> 33 then begin
       node^.aop := 0;
-      node^.src := r;
+      node^.src := t;
     end;
   end;
-  rewrite_$mul_to_aop := node;
 end;
 
 { case_displacement - the jump table's entry for the index tree x: a

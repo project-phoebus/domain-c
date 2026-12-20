@@ -715,7 +715,6 @@ end;
 function dd_from_operand(
     op: opnd_ptr_t): ko_dd_ptr_t; options(val_param); internal;
 var
-  lts: ko_lts_ptr_t;
   dd: ko_dd_ptr_t;
 begin
   case op^.h.kind of
@@ -724,11 +723,10 @@ begin
         operand$fp_reg_pair_physical, operand$ip_condition_codes,
         operand$fp_condition_codes, operand$argument_block_memory,
         operand$inscrutable_memory, operand$well_behaved_memory: begin
-      lts := ko_lts_ptr_t(op^.lts);
-      if lts^.rrp * [rrp$modify, rrp$write] <> [] then
-        dd := lts^.definition_descriptor
-      else if lts^.l44 <> nil then
-        dd := ko_lts_ptr_t(lts^.l44)^.definition_descriptor
+      if ko_lts_ptr_t(op^.lts)^.rrp * [rrp$modify, rrp$write] <> [] then
+        dd := ko_lts_ptr_t(op^.lts)^.definition_descriptor
+      else if ko_lts_ptr_t(op^.lts)^.l44 <> nil then
+        dd := ko_lts_ptr_t(ko_lts_ptr_t(op^.lts)^.l44)^.definition_descriptor
       else
         dd := ko_top;
       if dd = nil then

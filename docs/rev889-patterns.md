@@ -2080,3 +2080,15 @@ cc.m68k unless marked.
     where an offset is known from the image, that decides (fix_array_decl
     0.736 to 0.923, cat_time_info 0.469 to 0.566, both in the reverse of
     the order first written).
+
+271. **A value parameter reused as the working variable.**  Where a frame
+    has no room for an accumulator that is also read (268's open case),
+    a val_param parameter of the same type may be it: the first value is
+    computed from the parameter and goes where it is kept.
+    iv_utils_$elaborate_expression is `e := elaborate_expression(e,
+    ...)', all its tests on e, the result e (0.934 to identical);
+    isc_$get_home_solution maps sym in place (0.947 to 0.992);
+    bv_$enlarge_complex_id_to_lr_map is `n := n + 1' (0.732 to 0.811).
+    A record result can be filled field by field through the function's
+    name, `make_type_ref.tag := ...', with no local record (make_type_ref
+    0.938 to 0.964).
