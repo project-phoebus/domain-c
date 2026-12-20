@@ -686,10 +686,8 @@ type
     l42: il_$stmt_no_t;                 { +42 }
   end;
 var
-  p: ^lir_inherited_t;
   s: stmt_v_ptr_t;
 begin
-  p := attrs;
   s := true_il(attrs);
   if s^.kind in [eval_node, assign_node, branch_node, cbranch_node, label_node,
                  block_entry_node, blk_end_node, nlbranch_node, return_node,
@@ -698,9 +696,9 @@ begin
                      exception_handler_entry, raise_exception,
                      release_dynamic_space, insert_bit_field, bit_field_assign,
                      spine_mark, pa_mmu_bip] then begin
-    p^.exception_frame := s^.l12;
-    p^.stmt_number := s^.l42.stmt;
-    p^.source_line_number := s^.w20;
+    lir_inherited_ptr_t(attrs)^.exception_frame := s^.l12;
+    lir_inherited_ptr_t(attrs)^.stmt_number := s^.l42.stmt;
+    lir_inherited_ptr_t(attrs)^.source_line_number := s^.w20;
   end;
 end;
 

@@ -667,15 +667,14 @@ var
   k: integer;
 begin
   for k := 0 to 19 do
-    with at_phases[k] do
-      if end_compilation <> nil then begin
-        at_backend_switches := at_switches_t(cargs_$debug_switches[letter]);
+      if at_phases[k].end_compilation <> nil then begin
+        at_backend_switches := at_switches_t(cargs_$debug_switches[at_phases[k].letter]);
         if (k = 0) or else ((cargs_$debug_switches['i'] & 16#800) = 0) then begin
           if at_backend_switches.sw8 then
-            vfmt_$write('CALLING:  %m12a_$END_COMPILATION%.', name);
-          end_compilation^;
+            vfmt_$write('CALLING:  %m12a_$END_COMPILATION%.', at_phases[k].name);
+          at_phases[k].end_compilation^;
           if at_backend_switches.sw8 then
-            vfmt_$write('RETURNED: %m12a_$END_COMPILATION%.', name);
+            vfmt_$write('RETURNED: %m12a_$END_COMPILATION%.', at_phases[k].name);
         end;
       end;
   df_utils_$end_compilation;
@@ -702,24 +701,23 @@ end;
   +124 but stored at the node's. }
 
 function get_calling_conventions(
-    node: univ_ptr): call_conv_$ptr_t; options(val_param); internal;
+    node: at_node_ptr_t): call_conv_$ptr_t; options(val_param); internal;
 var
-  nd, blk: at_node_ptr_t;
+  blk: at_node_ptr_t;
   conv: call_conv_$ptr_t;
   r: rtn_ptr_t;
 begin
-  nd := node;
-  conv := nd^.conv;
+  conv := node^.conv;
   if conv = nil then begin
-    conv := at_call_conv(node);
-    nd^.conv := conv;
-    nd^.w268 := 0;
+    conv := at_call_conv(il_$node_ptr_t(node));
+    node^.conv := conv;
+    node^.w268 := 0;
   end;
-  if nd^.kind <> entry_blk then
-    blk := nd
+  if node^.kind <> entry_blk then
+    blk := node
   else begin
-    blk := nd^.blk;
-    nd^.rtn := nil;
+    blk := node^.blk;
+    node^.rtn := nil;
   end;
   r := blk^.rtn;
   if r = nil then begin
@@ -729,8 +727,8 @@ begin
     r^.written_ip := conv^.ip_clobbered;
     r^.f226.needs_db := true;
     r^.conv := conv;
-    r^.node := node;
-    nd^.rtn := r;
+    r^.node := il_$node_ptr_t(node);
+    node^.rtn := r;
   end;
   at_backend_4fc := r;
   get_calling_conventions := conv;

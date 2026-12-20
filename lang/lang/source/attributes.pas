@@ -301,7 +301,6 @@ procedure attr_set_align_dsc(
     texp: univ_ptr);
 var
   te: type_exp_ptr_t;
-  an: attr_node_ptr_t;
   align: integer;
   natural: integer;
   bits: attr_bits_t;
@@ -311,75 +310,74 @@ var
   t: type_exp_t;                        { -56 }
 begin
   te := texp;
-  an := attr_node_ptr_t(node);
   in_type := false;
   case node^.kind of
     var_name: begin
       te^.flags.b24_0 := false;
-      align := an^.vattr_36.align;
-      natural := an^.vattr_36.natural;
-      bits := an^.vattr_36.bits;
+      align := attr_node_ptr_t(node)^.vattr_36.align;
+      natural := attr_node_ptr_t(node)^.vattr_36.natural;
+      bits := attr_node_ptr_t(node)^.vattr_36.bits;
       typ := node^.xp[7];
     end;
     array_type, char16_array_type, char_array_type: begin
-      align := an^.vattr_16.align;
-      natural := an^.vattr_16.natural;
-      bits := an^.vattr_16.bits;
+      align := attr_node_ptr_t(node)^.vattr_16.align;
+      natural := attr_node_ptr_t(node)^.vattr_16.natural;
+      bits := attr_node_ptr_t(node)^.vattr_16.bits;
       typ := node^.xp[1];
       in_type := true;
     end;
     parray_type: begin
-      align := an^.vattr_16.align;
-      natural := an^.vattr_16.natural;
-      bits := an^.vattr_16.bits;
+      align := attr_node_ptr_t(node)^.vattr_16.align;
+      natural := attr_node_ptr_t(node)^.vattr_16.natural;
+      bits := attr_node_ptr_t(node)^.vattr_16.bits;
       typ := nil;
       in_type := true;
     end;
     record_type: begin
-      align := an^.vattr_12.align;
-      natural := an^.vattr_12.natural;
-      bits := an^.vattr_12.bits;
+      align := attr_node_ptr_t(node)^.vattr_12.align;
+      natural := attr_node_ptr_t(node)^.vattr_12.natural;
+      bits := attr_node_ptr_t(node)^.vattr_12.bits;
       typ := node;
     end;
     field_name: begin
-      align := an^.vattr_24.align;
-      natural := an^.vattr_24.natural;
-      bits := an^.vattr_24.bits;
+      align := attr_node_ptr_t(node)^.vattr_24.align;
+      natural := attr_node_ptr_t(node)^.vattr_24.natural;
+      bits := attr_node_ptr_t(node)^.vattr_24.bits;
       typ := node^.xp[4];
       in_type := true;
     end;
     pfield_name: begin
-      align := an^.vattr_24.align;
-      natural := an^.vattr_24.natural;
-      bits := an^.vattr_24.bits;
+      align := attr_node_ptr_t(node)^.vattr_24.align;
+      natural := attr_node_ptr_t(node)^.vattr_24.natural;
+      bits := attr_node_ptr_t(node)^.vattr_24.bits;
       typ := nil;
       in_type := true;
     end;
     param_name: begin
       te^.flags.b24_0 := false;
-      align := an^.tattr_24.align;
-      natural := an^.tattr_24.natural;
-      bits := an^.tattr_24.bits;
+      align := attr_node_ptr_t(node)^.tattr_24.align;
+      natural := attr_node_ptr_t(node)^.tattr_24.natural;
+      bits := attr_node_ptr_t(node)^.tattr_24.bits;
       typ := node^.xp[4];
     end;
     function_blk: begin
       te^.flags.b24_0 := false;
-      align := an^.tattr_312.align;
-      natural := an^.tattr_312.natural;
-      bits := an^.tattr_312.bits;
+      align := attr_node_ptr_t(node)^.tattr_312.align;
+      natural := attr_node_ptr_t(node)^.tattr_312.natural;
+      bits := attr_node_ptr_t(node)^.tattr_312.bits;
       typ := node^.xp[7];
     end;
     func__type: begin
       te^.flags.b24_0 := false;
-      align := an^.tattr_12.align;
-      natural := an^.tattr_12.natural;
-      bits := an^.tattr_12.bits;
+      align := attr_node_ptr_t(node)^.tattr_12.align;
+      natural := attr_node_ptr_t(node)^.tattr_12.natural;
+      bits := attr_node_ptr_t(node)^.tattr_12.bits;
       typ := node^.xp[2];
     end;
     ptr_type, offset_type, file_type: begin
-      align := an^.vattr_12.align;
-      natural := an^.vattr_12.natural;
-      bits := an^.vattr_12.bits;
+      align := attr_node_ptr_t(node)^.vattr_12.align;
+      natural := attr_node_ptr_t(node)^.vattr_12.natural;
+      bits := attr_node_ptr_t(node)^.vattr_12.bits;
       typ := node^.xp[1];
     end;
     otherwise

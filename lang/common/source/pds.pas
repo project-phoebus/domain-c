@@ -1919,7 +1919,6 @@ procedure process_symbols_rec(
 var
   index: integer;
   i: 0..65535;
-  b: bucket_p_t;
 begin
   if r = nil then
     return;
@@ -1929,7 +1928,7 @@ begin
     if index = 0 then
       bug_check('\\PDS_\PROCESS_SYMBOLS_REC -- bucket index is NIL.%$');
   end;
-  b := get_bucket(bucket_index);
+  discard(get_bucket(bucket_index));
   bucket_table^[bucket_index]^.refs^[index] := true;
   if processed_flag in r^.flags then
     return;
@@ -3671,12 +3670,10 @@ end;
 
 function construct_a_dag(
     root_index: integer): bucket_p_t; options(val_param); internal;
-var
-  low: integer;
 begin
   visit_numbers := mem_$alloc(general_pool, nfiles * 2);
   dag_stack := mem_$alloc(general_pool, nfiles * 2);
-  low := dag_visit(root_index);
+  discard(dag_visit(root_index));
   if dag_head = nil then
     bug_check('\\PDS_\CONSTRUCT_A_DAG -- dag_head is NIL.%$');
   construct_a_dag := build_dependency_graph;

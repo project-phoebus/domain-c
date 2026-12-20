@@ -2006,3 +2006,14 @@ cc.m68k unless marked.
     each filled in under their own `with i^.opnds[k] do' (the copy is of
     i, the element's offset folded into the displacements).  Names used
     inside must not be fields of opnd_t (lr, ptr, link, value, rrp ...).
+261. **The frame counts the locals.**  Each local of a longword or less, a
+    `with' statement's pointer and a function's result keep 4 bytes of
+    the frame even when they live in a register.  An image frame
+    smaller than ours: a local (or a `with') too many in ours; larger:
+    one missing, perhaps one that leaves no trace in the code.
+262. **A copy of a parameter in a local.**  Of a value parameter
+    (options(val_param)) the images have none: a pointer handed over as
+    univ_ptr is converted where it is used (`rec_p_t(rec_p)^.flags';
+    lir_$end_call_or_svc, the pds_$add_* routines, sym).  Of a
+    parameter by address (`in') the copy is real, its value loaded once
+    at the entry: `n := t' in movenode, varcheck, run_backend.

@@ -257,7 +257,6 @@ procedure walkopr(
     t: il_$node_ptr_t); options(val_param); internal;
 var
   j: integer;
-  tr: g_opt_tree_ptr_t;
 begin
   if t = nil then
     return;
@@ -272,16 +271,17 @@ begin
     t := g_opt_cse_ptr_t(t)^.p_tree;
   case t^.kind of
     cmp_tree_node, tree_node: begin
-      tr := g_opt_tree_ptr_t(t);
-      if tr^.op in [sub_top, div_top..mod_top, bit_test_top, call_top, func_call_top, set_diff_top, f_sub_top, f_div_top] then
-        for j := tr^.count downto 1 do begin
-          saveparent_and_patch(stmt, tr^.opnd[j], t);
-          walkopr(stmt, tr^.opnd[j]);
+      if g_opt_tree_ptr_t(t)^.op in
+          [sub_top, div_top..mod_top, bit_test_top, call_top, func_call_top,
+           set_diff_top, f_sub_top, f_div_top] then
+        for j := g_opt_tree_ptr_t(t)^.count downto 1 do begin
+          saveparent_and_patch(stmt, g_opt_tree_ptr_t(t)^.opnd[j], t);
+          walkopr(stmt, g_opt_tree_ptr_t(t)^.opnd[j]);
         end
       else
-        for j := 1 to tr^.count do begin
-          saveparent_and_patch(stmt, tr^.opnd[j], t);
-          walkopr(stmt, tr^.opnd[j]);
+        for j := 1 to g_opt_tree_ptr_t(t)^.count do begin
+          saveparent_and_patch(stmt, g_opt_tree_ptr_t(t)^.opnd[j], t);
+          walkopr(stmt, g_opt_tree_ptr_t(t)^.opnd[j]);
         end;
     end;
     ptr_node, disp_node, sym_disp_node: begin
@@ -432,33 +432,29 @@ var
   j: integer;
   b: g_opt_block_ptr_t;
   t: il_$node_ptr_t;
-  st: g_opt_stmt_ptr_t;
-  tr: g_opt_tree_ptr_t;
 begin
   for k := opt_first_block to opt_last_block do begin
     b := g_opt_blocks_ptr_t(il_11c)^[k];
     for i := b^.first to b^.last do begin
       t := g_opt_nodes_ptr_t(il_120)^[i];
-      st := g_opt_stmt_ptr_t(t);
-      tr := g_opt_tree_ptr_t(t);
       case t^.kind of
         eval_node:
-          for j := st^.eval_count downto 1 do
-            moved_check(st^.eval_opnd[j]);
+          for j := g_opt_stmt_ptr_t(t)^.eval_count downto 1 do
+            moved_check(g_opt_stmt_ptr_t(t)^.eval_opnd[j]);
         assign_node: begin
-          moved_check(st^.asg_lhs);
-          moved_check(st^.asg_rhs);
-          if st^.asg_x <> nil then
-            moved_check(st^.asg_x);
+          moved_check(g_opt_stmt_ptr_t(t)^.asg_lhs);
+          moved_check(g_opt_stmt_ptr_t(t)^.asg_rhs);
+          if g_opt_stmt_ptr_t(t)^.asg_x <> nil then
+            moved_check(g_opt_stmt_ptr_t(t)^.asg_x);
         end;
         cbranch_node:
-          moved_check(st^.br_cond);
+          moved_check(g_opt_stmt_ptr_t(t)^.br_cond);
         return_node:
-          if st^.br_target <> nil then
-            moved_check(st^.br_target);
+          if g_opt_stmt_ptr_t(t)^.br_target <> nil then
+            moved_check(g_opt_stmt_ptr_t(t)^.br_target);
         tree_node, cmp_tree_node:
-          for j := 1 to tr^.count do
-            moved_check(tr^.opnd[j]);
+          for j := 1 to g_opt_tree_ptr_t(t)^.count do
+            moved_check(g_opt_tree_ptr_t(t)^.opnd[j]);
         disp_node, sym_disp_node, ptr_node:
           moved_check(t^.xp[6]);
         dindex_node: begin

@@ -480,34 +480,31 @@ var
 
   function smuggle_constants(
       op: il_$top_t;
-      a: il_$node_ptr_t;
+      t: g_opt_tree_ptr_t;
       b: il_$node_ptr_t): il_$node_ptr_t; options(val_param);
-  var
-    t: g_opt_tree_ptr_t;
   begin
     smuggle_constants := nil;
-    t := g_opt_tree_ptr_t(a);
-    if a^.kind = tree_node then
+    if t^.kind = tree_node then
       if t^.uses = 1 then
         if b^.kind in [blogical_ob..char_ob, char16_ob, binteger_ob] then
           if (t^.op = mul_top) and then (t^.opnd[2]^.kind in [blogical_ob..char_ob,
               char16_ob, binteger_ob]) then begin
             t^.opnd[2] := opt_str_$product_of_consts(op, t^.opnd[2], b);
             t^.w28 := opt_str_$opmod_of_operand(t^.opnd[2], d.w8, d.flags.signed);
-            smuggle_constants := a;
+            smuggle_constants := il_$node_ptr_t(t);
           end
           else if (t^.op = mul_top) and then (t^.opnd[1]^.kind in [blogical_ob..char_ob,
               char16_ob, binteger_ob]) then begin
             t^.opnd[1] := opt_str_$product_of_consts(op, t^.opnd[1], b);
             t^.w26 := opt_str_$opmod_of_operand(t^.opnd[1], d.w6, t^.dflags.signed);
-            smuggle_constants := a;
+            smuggle_constants := il_$node_ptr_t(t);
           end
           else if (t^.op = lshf_top) and then (op = lshf_top) and then
                   (t^.opnd[2]^.kind in [blogical_ob..char_ob, char16_ob,
                                         binteger_ob]) then begin
             t^.opnd[2] := smcontk(integer_ob,
                                   t^.opnd[2]^.int_value + b^.int_value);
-            smuggle_constants := a;
+            smuggle_constants := il_$node_ptr_t(t);
           end;
   end;
 
@@ -529,13 +526,13 @@ begin
     opt_str_$product_of := identity_mul(a, rlen, rlen_a, sgn);
     return;
   end;
-  r := smuggle_constants(op, a, b);
+  r := smuggle_constants(op, g_opt_tree_ptr_t(a), b);
   if r <> nil then begin
     opt_str_$product_of := r;
     return;
   end;
   if op in [add_top, mul_top, and_top, or_top, set_and_top, set_or_top, f_add_top, f_mul_top, eor_top..min_top] then begin
-    r := smuggle_constants(op, b, a);
+    r := smuggle_constants(op, g_opt_tree_ptr_t(b), a);
     if r <> nil then begin
       opt_str_$product_of := r;
       return;
