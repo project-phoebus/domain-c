@@ -2422,12 +2422,15 @@ end;
 
 function utils_$instr_is_ref_to_argument_block(
     instr: instr_ptr_t): boolean;
+var
+  desc: alias_$desc_ptr_t;
 begin
   if not instr^.h.b2_7 then
     utils_$instr_is_ref_to_argument_block := false
-  else
-    utils_$instr_is_ref_to_argument_block :=
-      alias_$desc_ptr_t(integer32(instr) - 24)^.class = alias_argument_block;
+  else begin
+    desc := alias_$desc_ptr_t(integer32(instr) - 24);
+    utils_$instr_is_ref_to_argument_block := desc^.class = alias_argument_block;
+  end;
 end;
 
 { utils_$instr_is_ref_to_memory_home - whether a load (class 16:

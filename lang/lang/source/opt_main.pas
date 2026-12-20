@@ -2147,37 +2147,31 @@ procedure makedindex(
     var t: il_$node_ptr_t;
     p: il_$node_ptr_t); options(val_param); internal;
 var
-  n: il_$node_ptr_t;
-  a: g_opt_tree_ptr_t;
-  x: il_$node_ptr_t;
-  y: il_$node_ptr_t;
   r: il_$node_ptr_t;
 begin
   if il_180^.blk_atts.call <> call_ftn then
-    if t <> nil then begin
-      n := t;
-      if (n^.kind = ptr_node) and then (n^.xs[1] * [1..4] = []) then begin
-        a := g_opt_tree_ptr_t(n^.xp[6]);
-        if (a^.kind = tree_node) and then (a^.op = add_top) and then (a^.rlen = rlen_addr) then begin
-          x := a^.opnd[1];
-          if (x^.kind = var_name) and then
-             (a^.opnd[2]^.kind in [var_name, dindex_node..disp_node]) then
-            r := add_dindexn(a^.opnd[2], n^.xp[7], x, 0, 4,
-                              om_index_ptr_t(n)^.align, om_index_ptr_t(n)^.b23)
-          else begin
-            y := a^.opnd[2];
-            if y^.kind <> var_name then
-              return;
-            if not (x^.kind in [var_name, dindex_node..disp_node]) then
-              return;
-            r := add_dindexn(x, n^.xp[7], y, 0, 4,
-                              om_index_ptr_t(n)^.align, om_index_ptr_t(n)^.b23);
-          end;
+    if t <> nil then
+      if (t^.kind = ptr_node) and then (t^.xs[1] * [1..4] = []) then
+        if (t^.xp[6]^.kind = tree_node)
+            and then (g_opt_tree_ptr_t(t^.xp[6])^.op = add_top)
+            and then (g_opt_tree_ptr_t(t^.xp[6])^.rlen = rlen_addr) then begin
+          if (g_opt_tree_ptr_t(t^.xp[6])^.opnd[1]^.kind = var_name)
+              and then (g_opt_tree_ptr_t(t^.xp[6])^.opnd[2]^.kind
+                        in [var_name, dindex_node..disp_node]) then
+            r := add_dindexn(g_opt_tree_ptr_t(t^.xp[6])^.opnd[2], t^.xp[7],
+                             g_opt_tree_ptr_t(t^.xp[6])^.opnd[1], 0, 4,
+                             om_index_ptr_t(t)^.align, om_index_ptr_t(t)^.b23)
+          else if (g_opt_tree_ptr_t(t^.xp[6])^.opnd[2]^.kind = var_name)
+              and then (g_opt_tree_ptr_t(t^.xp[6])^.opnd[1]^.kind
+                        in [var_name, dindex_node..disp_node]) then
+            r := add_dindexn(g_opt_tree_ptr_t(t^.xp[6])^.opnd[1], t^.xp[7],
+                             g_opt_tree_ptr_t(t^.xp[6])^.opnd[2], 0, 4,
+                             om_index_ptr_t(t)^.align, om_index_ptr_t(t)^.b23)
+          else
+            return;
           r^.xw[8] := 0;
           il_utils_$do_substitution(p, t, r);
         end;
-      end;
-    end;
 end;
 
 { recover - the indexed references of tree t and below remade

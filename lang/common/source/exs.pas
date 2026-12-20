@@ -653,8 +653,8 @@ label
   10;
 var
   found: boolean;
-  h: univ_ptr;
   k: integer32;
+  n: integer32;
 begin
   if not enquiry then
     ass_$precondition_fail(
@@ -681,11 +681,12 @@ begin
     return;
   end;
   found := false;
-  for k := 1 to walk_handler^.nnames do
+  n := walk_handler^.nnames;
+  for k := 1 to n do
     found := bvs_$test_and_clear(raised,
                exception_name_index(walk_handler^.names[k])) or else found;
   if found then
-    h := walk_handler;
+    find_next_exception_handler := walk_handler;
   if found and then bvs_$test_bit_vector(raised, false) then begin
     walk_frame := nil;
     walk_handler := nil;
@@ -695,7 +696,6 @@ begin
     walk_handler := walk_handler^.next;
   if not found then
     goto 10;
-  find_next_exception_handler := h;
 end;
 
 { exs_$start_exception_handler_enquiry - an enquiry at site in frame,

@@ -1572,7 +1572,7 @@ procedure fill_in_ltss(
 var
   i, c: instr_ptr_t;
   n, k, d, j: integer32;
-  src, dst: longs_ptr_t;
+  src: longs_ptr_t;
   l, prev, s: lts_ptr_t;
   lr, nlr: lr_ptr_t;
   q: opnd_ptr_t;
@@ -1583,9 +1583,8 @@ begin
       n := i^.h.nopnds;
       c := mmt_utils_$get_mmt_seq_instruction(n);
       src := longs_ptr_t(i);
-      dst := longs_ptr_t(c);
       for k := 1 to (n * 12 + 44) div 4 do
-        dst^[k] := src^[k];
+        longs_ptr_t(c)^[k] := src^[k];
       if i^.prev = nil then
         bb^.first := c
       else

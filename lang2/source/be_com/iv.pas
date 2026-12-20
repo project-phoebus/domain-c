@@ -1890,13 +1890,11 @@ end;
 function iv_utils_$elaborate_expression;
 var
   r: iv_expr_ptr_t;
-  p: integer32;
 begin
   r := elaborate_expression(e, rclass, true);
-  p := pos;
   case r^.kind of
     iv_value:
-      if not lir_$can_encode_as_immediate_operand(r^.value, opc, p) then
+      if not lir_$can_encode_as_immediate_operand(r^.value, opc, pos) then
         if not lir_$can_encode_as_immediate_operand(r^.value, ord(opc$move),
                                                 1) then
           r^.kind := iv_load

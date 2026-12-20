@@ -641,19 +641,19 @@ procedure mem_$release(
     in out mark: mem_$mark_t);
 var
   m: mark_ptr_t;
-  item: univ_ptr;                       { (-8,A6) }
+  p: pool_ptr_t;
 begin
   if mark = nil then
     ass_$precondition_fail('MEM_$RELEASE -- NIL mark%$');
   m := mark;
-  with m^: k, m^.pool^ do begin
+  p := m^.pool;
+  with m^: k, p^ do begin
     if not use_rws then
       mrh_release(mrh, name, k.mrh);
-    item := m;
     if use_rws then
-      rws_release(rws, name, item)
+      rws_release(rws, name, m)
     else
-      rws_release(big_rws, name, item);
+      rws_release(big_rws, name, m);
   end;
   mark := nil;
 end;

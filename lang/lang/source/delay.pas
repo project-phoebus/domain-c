@@ -550,7 +550,7 @@ end;
 
 function delay_$tailor_operands_to_hardware;
 var
-  t, o: dl_ptr_t;
+  t: dl_ptr_t;
   strategy: integer32;                  { -4 }
   w18: integer;                         { -32 }
   lsize: integer32;                     { -16 }
@@ -570,20 +570,18 @@ begin
       delay_$divide_attributes(n, true, strategy, w18, lsize, w26, rsize,
                                w34, w38, w42, w46, shift, b54, b58, w62,
                                w66, w70);
-      o := dl_ptr_t(t^.opnd[1]);
-      if o^.kind = tree_node then
-        if o^.op in [nop_top, value_top, extend_top] then begin
-          o^.desc.size := lsize;
-          o^.desc.rlen := lsize;
-          o^.op := extend_top;
+      if dl_ptr_t(t^.opnd[1])^.kind = tree_node then
+        if dl_ptr_t(t^.opnd[1])^.op in [nop_top, value_top, extend_top] then begin
+          dl_ptr_t(t^.opnd[1])^.desc.size := lsize;
+          dl_ptr_t(t^.opnd[1])^.desc.rlen := lsize;
+          dl_ptr_t(t^.opnd[1])^.op := extend_top;
           t^.desc.w6 := lsize;
         end;
-      o := dl_ptr_t(t^.opnd[2]);
-      if o^.kind = tree_node then
-        if o^.op in [nop_top, value_top, extend_top] then begin
-          o^.desc.size := rsize;
-          o^.desc.rlen := rsize;
-          o^.op := extend_top;
+      if dl_ptr_t(t^.opnd[2])^.kind = tree_node then
+        if dl_ptr_t(t^.opnd[2])^.op in [nop_top, value_top, extend_top] then begin
+          dl_ptr_t(t^.opnd[2])^.desc.size := rsize;
+          dl_ptr_t(t^.opnd[2])^.desc.rlen := rsize;
+          dl_ptr_t(t^.opnd[2])^.op := extend_top;
           t^.desc.w8 := rsize;
         end;
       delay_$tailor_operands_to_hardware := w66;
@@ -594,44 +592,41 @@ begin
         w := t^.desc.w8;
       if target_properties.p_85 >= chr(128) then
         w := 4;
-      o := dl_ptr_t(t^.opnd[1]);
       if w > t^.desc.w6 then
-        if o^.kind = tree_node then
-          if o^.op in [nop_top, value_top, extend_top] then begin
-            o^.desc.size := w;
-            o^.desc.rlen := w;
-            o^.op := extend_top;
+        if dl_ptr_t(t^.opnd[1])^.kind = tree_node then
+          if dl_ptr_t(t^.opnd[1])^.op in [nop_top, value_top, extend_top] then begin
+            dl_ptr_t(t^.opnd[1])^.desc.size := w;
+            dl_ptr_t(t^.opnd[1])^.desc.rlen := w;
+            dl_ptr_t(t^.opnd[1])^.op := extend_top;
             t^.desc.w6 := w;
           end;
-      o := dl_ptr_t(t^.opnd[2]);
       if t^.desc.w8 < w then
-        if o^.kind = tree_node then
-          if o^.op in [nop_top, value_top, extend_top] then begin
-            o^.desc.size := w;
-            o^.desc.rlen := w;
-            o^.op := extend_top;
+        if dl_ptr_t(t^.opnd[2])^.kind = tree_node then
+          if dl_ptr_t(t^.opnd[2])^.op in [nop_top, value_top, extend_top] then begin
+            dl_ptr_t(t^.opnd[2])^.desc.size := w;
+            dl_ptr_t(t^.opnd[2])^.desc.rlen := w;
+            dl_ptr_t(t^.opnd[2])^.op := extend_top;
             t^.desc.w8 := w;
           end;
       delay_$tailor_operands_to_hardware := 4;
     end;
     extend_top: begin
-      o := dl_ptr_t(t^.opnd[1]);
-      if o^.kind = tree_node then begin
-        case o^.op of
+      if dl_ptr_t(dl_ptr_t(n)^.opnd[1])^.kind = tree_node then begin
+        case dl_ptr_t(dl_ptr_t(n)^.opnd[1])^.op of
           mod_top, div_top: begin
-            delay_$divide_attributes(il_$node_ptr_t(o), true, strategy, w18,
+            delay_$divide_attributes(dl_ptr_t(n)^.opnd[1], true, strategy, w18,
                                      lsize, w26, rsize, w34, w38, w42, w46,
                                      shift, b54, b58, w62, w66, w70);
             w := w70;
           end;
           mul_top:
-            w := delay_$tailor_operands_to_hardware(il_$node_ptr_t(o));
+            w := delay_$tailor_operands_to_hardware(dl_ptr_t(n)^.opnd[1]);
           otherwise
             bug_check('delay_$tailor_operand_to_hardware: bad tree node op%$');
         end;
-        t^.desc.w6 := w;
-        o^.desc.rlen := w;
-        o^.desc.size := w;
+        dl_ptr_t(n)^.desc.w6 := w;
+        dl_ptr_t(dl_ptr_t(n)^.opnd[1])^.desc.rlen := w;
+        dl_ptr_t(dl_ptr_t(n)^.opnd[1])^.desc.size := w;
         delay_$tailor_operands_to_hardware := w;
       end;
     end;

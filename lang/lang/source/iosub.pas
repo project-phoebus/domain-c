@@ -945,14 +945,10 @@ end;
 function putobj;
 var
   st: status_$t;
-  p: univ_ptr;
-  where: integer32;
 begin
-  where := obj_offset + offset;
-  p := obj_$put(obj_chan, where, len, st);
+  putobj := obj_$put(obj_chan, obj_offset + offset, len, st);
   if st.all <> 0 then
     error_exit(st, 'binary file', 11);
-  putobj := p;
 end;
 
 { getobj - putobj with obj_$get.
@@ -962,14 +958,10 @@ end;
 function getobj;
 var
   st: status_$t;
-  p: univ_ptr;
-  where: integer32;
 begin
-  where := obj_offset + offset;
-  p := obj_$get(obj_chan, where, len, st);
+  getobj := obj_$get(obj_chan, obj_offset + offset, len, st);
   if st.all <> 0 then
     error_exit(st, 'binary file', 11);
-  getobj := p;
 end;
 
 { freeobj - obj_$free(+0x92C, p (its slot), st), error_exit(st, 'binary
