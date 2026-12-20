@@ -1030,7 +1030,6 @@ function instr_ok_as_trapcc_driver(
 var
   k: integer32;
   lts: sc_lts_ptr_t;
-  lr: sc_lr_ptr_t;
 begin
   for k := 1 to i^.h.nopnds do
     with i^.opnds[k]: op do begin
@@ -1038,18 +1037,17 @@ begin
                        operand$argument_block_memory ..
                        operand$well_behaved_memory] then begin
         lts := op.lts;
-        lr := lts^.lr;
-        if (lr <> lr_a) and then (lr <> lr_b) then begin
+        if (lts^.lr <> lr_a) and then (lts^.lr <> lr_b) then begin
           if op.h.rrp * [rrp$read, rrp$intend_to_modify] = [rrp$read] then begin
             if not lts^.f2.locked then
-              if lr^.f2.locked or else (rrp$intend_to_modify in lts^.rrp) then begin
+              if lts^.lr^.f2.locked or else (rrp$intend_to_modify in lts^.rrp) then begin
                 instr_ok_as_trapcc_driver := false;
                 return;
               end;
           end
           else if op.h.rrp * [rrp$modify, rrp$write] <> [] then begin
             if not lts^.f2.locked and then
-                (lr^.f2.locked or else (rrp$intend_to_modify in lts^.rrp)) then begin
+                (lts^.lr^.f2.locked or else (rrp$intend_to_modify in lts^.rrp)) then begin
               instr_ok_as_trapcc_driver := false;
               return;
             end;

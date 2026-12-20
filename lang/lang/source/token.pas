@@ -263,21 +263,18 @@ function cmplxtk(
     in re: real;
     in im: real): il_$node_ptr_t;
 var
-  pre, pim: ^integer32;
   a, b: integer32;
   first: boolean;
   p, prev, t: il_$node_ptr_t;
 begin
-  pre := addr(re);
-  pim := addr(im);
-  if pre^ = 16#80000000 then
+  if integer32(re) = 16#80000000 then
     a := 0
   else
-    a := pre^;
-  if pim^ = 16#80000000 then
+    a := integer32(re);
+  if integer32(im) = 16#80000000 then
     b := 0
   else
-    b := pim^;
+    b := integer32(im);
   first := true;
   p := token_pair_chain;
   while p <> nil do begin
@@ -399,24 +396,25 @@ function dpcmplxtk(
 label
   10;
 var
-  pre, pim: token_bits_ptr_t;
   first: boolean;
   p, prev, t: il_$node_ptr_t;
 begin
-  pre := re;
-  pim := im;
   first := true;
   p := token_dcomplex_chain;
   while p <> nil do begin
-    if (pre^[1] = p^.bits[1]) and then (pre^[2] = p^.bits[2]) then begin
-      if (pim^[1] = p^.bits[3]) and then (pim^[2] = p^.bits[4]) then
+    if (token_bits_ptr_t(re)^[1] = p^.bits[1])
+        and then (token_bits_ptr_t(re)^[2] = p^.bits[2]) then begin
+      if (token_bits_ptr_t(im)^[1] = p^.bits[3])
+          and then (token_bits_ptr_t(im)^[2] = p^.bits[4]) then
         goto 10;
-      if (pim^[1] < p^.bits[3]) or else
-         ((pim^[1] = p^.bits[3]) and then (pim^[2] < p^.bits[4])) then
+      if (token_bits_ptr_t(im)^[1] < p^.bits[3]) or else
+         ((token_bits_ptr_t(im)^[1] = p^.bits[3])
+          and then (token_bits_ptr_t(im)^[2] < p^.bits[4])) then
         exit;
     end
-    else if (pre^[1] < p^.bits[1]) or else
-            ((pre^[2] < p^.bits[2]) and then (pre^[1] = p^.bits[1])) then
+    else if (token_bits_ptr_t(re)^[1] < p^.bits[1]) or else
+            ((token_bits_ptr_t(re)^[2] < p^.bits[2])
+             and then (token_bits_ptr_t(re)^[1] = p^.bits[1])) then
       exit;
     first := false;
     prev := p;
@@ -430,10 +428,10 @@ begin
     prev^.bits_next := t;
   p := t;
   p^.kind := dpcomplex_ob;
-  p^.bits[1] := pre^[1];
-  p^.bits[2] := pre^[2];
-  p^.bits[3] := pim^[1];
-  p^.bits[4] := pim^[2];
+  p^.bits[1] := token_bits_ptr_t(re)^[1];
+  p^.bits[2] := token_bits_ptr_t(re)^[2];
+  p^.bits[3] := token_bits_ptr_t(im)^[1];
+  p^.bits[4] := token_bits_ptr_t(im)^[2];
   p^.bits_unused_8 := 0;
 10:
   dpcmplxtk := p;

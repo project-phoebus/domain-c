@@ -318,7 +318,6 @@ procedure mrh_$initialize(
 var
   first: mrh_$chunk_t;
   max: mrh_$chunk_t;
-  size: mrh_$chunk_t;
 begin
   if default_size > mrh_$chunk_size then
     bug_check('MRH -- default (%wd) larger than mrh_chunk_size (%ld)%$',
@@ -326,10 +325,10 @@ begin
   else begin
     first := heap.first_chunk;
     max := heap.chunks_max;
-    size := (default_size + 3) & (~3);
+    default_size := (default_size + 3) & (~3);
     heap.next.address := 0;
     heap.free := 0;
-    heap.default_size := size;
+    heap.default_size := default_size;
     heap.first_chunk := mrh_$no_chunk;
     heap.current_chunk := mrh_$no_chunk;
     heap.flags := flags;

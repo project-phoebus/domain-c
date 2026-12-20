@@ -523,7 +523,6 @@ var
   o: opnd_ptr_t;
   last: opnd_ptr_t;
   l: lts_ptr_t;
-  lr: lr_ptr_t;
   n: integer32;
   r: instr_ptr_t;
 begin
@@ -538,12 +537,11 @@ begin
              (op.h.kind in [operand$ip_reg..operand$fp_reg_pair_physical]) and then
              (op.h.rrp * [rrp$read, rrp$unconsumed] = []) and
              test_phys_lr(op.lts^.lr) then begin
-            lr := op.lts^.lr;
             if op.h.modify then
               if instr^.opc <> ord(opc$join_bp) then begin
                 n := op.lts^.f2.num;
                 instr_bug_check('COM_$PRESCAN_INST: Modify reference on physical register: near line %LD, LTS %3ZWD.%2ZLD, inst %3ZWD:%3ZWD%$',
-                                instr, lr^.num, n, instr^.bb^.num, instr^.num);
+                                instr, op.lts^.lr^.num, n, instr^.bb^.num, instr^.num);
               end;
             if op.link^.link <> nil then begin
               n := op.lts^.f2.num;

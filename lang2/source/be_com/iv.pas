@@ -1368,7 +1368,7 @@ end;
 
 function canonicalize_mul_expression;
 var
-  r, l, rt, t, d: iv_expr_ptr_t;
+  l, rt, t, d: iv_expr_ptr_t;
 begin
   if e^.canonical then begin
     canonicalize_mul_expression := e;
@@ -1378,23 +1378,22 @@ begin
   e^.right := iv_utils_$canonicalize_expression(e^.right);
   rt := e^.right;
   l := e^.left;
-  r := e;
   if rt^.kind = iv_value then begin
     if rt^.value = 0 then begin
       free_expression(e);
-      r := rt;
+      e := rt;
       t := l;
       iv_utils_$delete_expression(t);
     end
     else if rt^.value = 1 then begin
       free_expression(e);
-      r := l;
+      e := l;
       t := rt;
       iv_utils_$delete_expression(t);
     end
     else if rt^.value = -1 then begin
       free_expression(e);
-      r := iv_utils_$canonicalize_expression(iv_utils_$create_neg_expression(l));
+      e := iv_utils_$canonicalize_expression(iv_utils_$create_neg_expression(l));
       t := rt;
       iv_utils_$delete_expression(t);
     end
@@ -1402,15 +1401,15 @@ begin
       case l^.kind of
         iv_value: begin
           free_expression(e);
-          r := rt;
-          r^.value := l^.value * r^.value;
+          e := rt;
+          e^.value := l^.value * e^.value;
           t := l;
           free_expression(t);
         end;
         iv_neg: begin
           free_expression(e);
           rt^.value := -rt^.value;
-          r := iv_utils_$canonicalize_expression(
+          e := iv_utils_$canonicalize_expression(
               iv_utils_$create_mul_expression(l^.left, rt));
           t := l;
           free_expression(t);
@@ -1418,14 +1417,14 @@ begin
         iv_mul:
           if l^.right^.kind = iv_value then begin
             free_expression(e);
-            r := iv_utils_$canonicalize_expression(iv_utils_$create_mul_expression(
+            e := iv_utils_$canonicalize_expression(iv_utils_$create_mul_expression(
                 l^.left, iv_utils_$create_mul_expression(l^.right, rt)));
           end;
         iv_add:
           if has_canonical_form(l) then begin
             free_expression(e);
             d := iv_utils_$duplicate_expression(rt);
-            r := iv_utils_$canonicalize_expression(iv_utils_$create_add_expression(
+            e := iv_utils_$canonicalize_expression(iv_utils_$create_add_expression(
                 iv_utils_$create_mul_expression(l^.left, d),
                 iv_utils_$create_mul_expression(l^.right, rt)));
           end;
@@ -1433,7 +1432,7 @@ begin
           if has_canonical_form(l) then begin
             free_expression(e);
             d := iv_utils_$duplicate_expression(rt);
-            r := iv_utils_$canonicalize_expression(iv_utils_$create_sub_expression(
+            e := iv_utils_$canonicalize_expression(iv_utils_$create_sub_expression(
                 iv_utils_$create_mul_expression(l^.left, d),
                 iv_utils_$create_mul_expression(l^.right, rt)));
           end;
@@ -1443,10 +1442,10 @@ begin
   end
   else if l^.kind = iv_value then begin
     free_expression(e);
-    r := canonicalize_mul_expression(iv_utils_$create_mul_expression(rt, l));
+    e := canonicalize_mul_expression(iv_utils_$create_mul_expression(rt, l));
   end;
-  r^.canonical := true;
-  canonicalize_mul_expression := r;
+  e^.canonical := true;
+  canonicalize_mul_expression := e;
 end;
 
 { canonicalize_neg_expression - a negation in canonical form: a constant

@@ -468,7 +468,6 @@ var
   last: fg_edge_ptr_t;
   prev: fg_edge_ptr_t;
   e: fg_edge_ptr_t;
-  t: bb_ptr_t;
   k: 0..65535;
 begin
   bb^.order := 65535;
@@ -477,11 +476,10 @@ begin
     prev := nil;
     e := bb^.succs;
     while e <> nil do begin
-      t := e^.target;
-      if t^.order = 0 then
-        k := order_successor_lists(t)
+      if e^.target^.order = 0 then
+        k := order_successor_lists(e^.target)
       else
-        k := t^.f14.path_to;
+        k := e^.target^.f14.path_to;
       case k of
         0:
           prev := e;
@@ -569,7 +567,6 @@ procedure depth_first_search(
     bb: bb_ptr_t); options(val_param, internal);
 var
   e: fg_edge_ptr_t;
-  t: bb_ptr_t;
 begin
   bb^.members := bb;
   bb^.f.b19_1 := true;
@@ -590,13 +587,12 @@ begin
   rtn^.dfs_last := bb;
   e := bb^.succs;
   while e <> nil do begin
-    t := e^.target;
-    if t^.members = nil then begin
-      t^.l106 := bb;
+    if e^.target^.members = nil then begin
+      e^.target^.l106 := bb;
       depth_first_search(rtn, e^.target);
     end
-    else if t^.f.b19_1 then
-      t^.f.b19_2 := true;
+    else if e^.target^.f.b19_1 then
+      e^.target^.f.b19_2 := true;
     e := e^.next_succ;
   end;
   bb^.f.b19_1 := false;
@@ -1035,7 +1031,6 @@ function an_exit_has_multiple_successors(
 var
   src: bb_ptr_t;
   last: instr_ptr_t;
-  p: instr_ptr_t;
 begin
   while list <> nil do begin
     src := list^.source;
@@ -1045,9 +1040,9 @@ begin
       an_exit_has_multiple_successors := true;
       return;
     end;
-    p := last^.prev;
-    if p <> nil then
-      if instruction_attributes[p^.opc].class in [class$branch, class$fp_branch, class$jump] then begin
+    if last^.prev <> nil then
+      if instruction_attributes[last^.prev^.opc].class
+          in [class$branch, class$fp_branch, class$jump] then begin
         an_exit_has_multiple_successors := true;
         return;
       end;
@@ -2491,22 +2486,20 @@ procedure mark_active_on_exit_blocks(
     add: boolean); options(val_param, internal);
 var
   e: fg_edge_ptr_t;
-  t: bb_ptr_t;
 begin
   e := bb^.succs;
   while e <> nil do begin
-    t := e^.target;
-    if t^.f20.b20_6 then begin
+    if e^.target^.f20.b20_6 then begin
       bb^.f20.b20_3 := true;
-      if t^.l134 <> lts then begin
-        t^.l134 := lts;
+      if e^.target^.l134 <> lts then begin
+        e^.target^.l134 := lts;
         if add then
-          if t^.f20.b20_5 then
-            utils_$add_birthpoint(lts, t, false);
+          if e^.target^.f20.b20_5 then
+            utils_$add_birthpoint(lts, e^.target, false);
       end;
-      if not t^.f20.b20_3 then
-        if not t^.f20.b20_4 then
-          mark_active_on_exit_blocks(t, lts, add);
+      if not e^.target^.f20.b20_3 then
+        if not e^.target^.f20.b20_4 then
+          mark_active_on_exit_blocks(e^.target, lts, add);
     end;
     e := e^.next_succ;
   end;
@@ -2610,24 +2603,22 @@ procedure compute_reach_of_definition(
     lts: univ_ptr); options(val_param, internal);
 var
   e: fg_edge_ptr_t;
-  t: bb_ptr_t;
 begin
   e := bb^.succs;
   while e <> nil do begin
-    t := e^.target;
-    if t^.f20.b20_6 then begin
+    if e^.target^.f20.b20_6 then begin
       bb^.f20.b20_3 := true;
-      if t^.l134 <> nil then begin
-        if t^.l134 <> lts then
-          if not t^.f20.b20_4 then begin
-            t^.mark146 := 1;
+      if e^.target^.l134 <> nil then begin
+        if e^.target^.l134 <> lts then
+          if not e^.target^.f20.b20_4 then begin
+            e^.target^.mark146 := 1;
             fg_92 := true;
           end;
       end
       else begin
-        t^.l134 := lts;
-        if not t^.f20.b20_4 then
-          compute_reach_of_definition(t, lts);
+        e^.target^.l134 := lts;
+        if not e^.target^.f20.b20_4 then
+          compute_reach_of_definition(e^.target, lts);
       end;
     end;
     e := e^.next_succ;

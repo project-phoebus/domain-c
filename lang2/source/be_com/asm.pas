@@ -1116,19 +1116,16 @@ end;
 function excise_instruction(
     i: instr_ptr_t;
     bb: bb_ptr_t): instr_ptr_t; options(val_param); internal;
-var
-  n: instr_ptr_t;
 begin
-  n := i^.next;
-  if n <> nil then
-    n^.prev := i^.prev
+  excise_instruction := i^.next;
+  if i^.next <> nil then
+    i^.next^.prev := i^.prev
   else
     bb^.last := i^.prev;
   if i^.prev <> nil then
     i^.prev^.next := i^.next
   else
     bb^.first := i^.next;
-  excise_instruction := n;
 end;
 
 { asm_$build_dispatch_table - a case dispatch's table (its operand 2's
@@ -1154,7 +1151,6 @@ var
   k: integer32;
   l: instr_ptr_t;
   old, new: asm_word_t;
-  kind: operand$t;
 begin
   hi := 0;
   tbl := univ_ptr(i^.opnds[2].link);
@@ -1180,18 +1176,18 @@ begin
   end;
   goto 9;
 1:
-  kind := l^.opnds[1].h.kind;
   if hi <= 255 then begin
     tbl^.h.opc := ord(opc$tableb);
     l^.opc := ord(opc$loadbu);
-    if (kind = operand$ip_reg)
-       or else ((kind = operand$ip_reg_like) and then (l^.opnds[1].h.reg = 31)) then begin
+    if (l^.opnds[1].h.kind = operand$ip_reg)
+       or else ((l^.opnds[1].h.kind = operand$ip_reg_like)
+                and then (l^.opnds[1].h.reg = 31)) then begin
       l^.opnds[1].h.count := 0;
       old.all := instruction_assembly[ord(opc$loadl)].w0;
       old.scale := 2;
       new.all := instruction_assembly[ord(opc$loadbu)].w0;
     end
-    else if kind <> operand$immediate then
+    else if l^.opnds[1].h.kind <> operand$immediate then
       bug_check('ASM_$BUILD_DISPATCH_TABLE -- unexpected A operand doing LOADBU from CASE table%$')
     else if (l^.opnds[1].value & 3) <> 0 then
       bug_check('ASM_$BUILD_DISPATCH_TABLE -- immediate displacement on LOADBU from CASE table is not 0 MOD 4%$')
@@ -1205,15 +1201,16 @@ begin
   else begin
     tbl^.h.opc := ord(opc$tablew);
     l^.opc := ord(opc$loadwu);
-    if (kind = operand$ip_reg)
-       or else ((kind = operand$ip_reg_like) and then (l^.opnds[1].h.reg = 31)) then begin
+    if (l^.opnds[1].h.kind = operand$ip_reg)
+       or else ((l^.opnds[1].h.kind = operand$ip_reg_like)
+                and then (l^.opnds[1].h.reg = 31)) then begin
       l^.opnds[1].h.count := 1;
       old.all := instruction_assembly[ord(opc$loadl)].w0;
       old.scale := 2;
       new.all := instruction_assembly[ord(opc$loadwu)].w0;
       new.scale := 1;
     end
-    else if kind <> operand$immediate then
+    else if l^.opnds[1].h.kind <> operand$immediate then
       bug_check('ASM_$BUILD_DISPATCH_TABLE -- unexpected A operand doing LOADWU from CASE table%$')
     else if odd(l^.opnds[1].value) then
       bug_check('ASM_$BUILD_DISPATCH_TABLE -- immediate displacement on LOADWU from CASE table is not 0 MOD 2%$')

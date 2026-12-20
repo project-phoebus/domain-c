@@ -593,15 +593,12 @@ end;
 
 function assert_is_unconditional_branch_to_artificial_label(
     n: il_$node_ptr_t): boolean; options(val_param); internal;
-var
-  l: il_$node_ptr_t;
 begin
   assert_is_unconditional_branch_to_artificial_label := false;
   if n^.kind = branch_node then begin
-    l := g_opt_stmt_ptr_t(n)^.br_target;
-    if assert_is_label(l) then
+    if assert_is_label(g_opt_stmt_ptr_t(n)^.br_target) then
       assert_is_unconditional_branch_to_artificial_label :=
-        l^.lab_atts.class in [lbl_endif..lbl_for_exit, lbl_return,
+        g_opt_stmt_ptr_t(n)^.br_target^.lab_atts.class in [lbl_endif..lbl_for_exit, lbl_return,
                                  lbl_case_endte];
   end;
 end;
@@ -613,16 +610,13 @@ end;
 
 function assert_is_conditional_branch_to_artificial_label(
     n: il_$node_ptr_t): boolean; options(val_param); internal;
-var
-  l: il_$node_ptr_t;
 begin
   assert_is_conditional_branch_to_artificial_label := false;
   if n^.kind = cbranch_node then begin
-    l := g_opt_stmt_ptr_t(n)^.br_target;
-    if assert_is_label(l) then
+    if assert_is_label(g_opt_stmt_ptr_t(n)^.br_target) then
       assert_is_conditional_branch_to_artificial_label :=
-        l^.lab_atts.class in [lbl_while_start..lbl_for_exit, lbl_return,
-                                 lbl_case_endte];
+        g_opt_stmt_ptr_t(n)^.br_target^.lab_atts.class
+            in [lbl_while_start..lbl_for_exit, lbl_return, lbl_case_endte];
   end;
 end;
 
@@ -868,16 +862,13 @@ function opt_main_$complex_intrinsic_decomposition(
     half: integer32;
     a: g_opt_stmt_ptr_t;
     b: g_opt_stmt_ptr_t): boolean; options(val_param); internal;
-var
-  l: il_$node_ptr_t;
 begin
   opt_main_$complex_intrinsic_decomposition := false;
   if (a^.kind = assign_node) and then (a^.asg_op = fp_aop) and
      ((a^.asg_rlen = rlen_r8) or (a^.asg_rlen = rlen_r4)) and then
      (om_complex_size[a^.asg_rlen] = size) then begin
-    l := a^.asg_lhs;
-    if (l^.kind = disp_node) and then (l^.xl[8] = half)
-        and then (l^.xp[6] = s^.asg_rhs) then
+    if (a^.asg_lhs^.kind = disp_node) and then (a^.asg_lhs^.xl[8] = half)
+        and then (a^.asg_lhs^.xp[6] = s^.asg_rhs) then
       if (b^.kind = assign_node) and then (b^.asg_op = fp_aop) and then
          ((b^.asg_rlen = rlen_r8) or (b^.asg_rlen = rlen_r4)) and then
          (om_complex_size[b^.asg_rlen] = size) and then
@@ -1240,14 +1231,11 @@ end;
 
 function assert_is_fortran_assigned_goto(
     n: il_$node_ptr_t): boolean; options(val_param); internal;
-var
-  v: il_$node_ptr_t;
 begin
   assert_is_fortran_assigned_goto := false;
   if assert_is_nonlocal_branch(n) then begin
-    v := g_opt_stmt_ptr_t(n)^.x48;
-    if assert_is_fortran_symbol(v) then
-      assert_is_fortran_assigned_goto := odd(ord(v^.xc[44]));
+    if assert_is_fortran_symbol(g_opt_stmt_ptr_t(n)^.x48) then
+      assert_is_fortran_assigned_goto := odd(ord(g_opt_stmt_ptr_t(n)^.x48^.xc[44]));
   end;
 end;
 
@@ -1514,26 +1502,24 @@ procedure compute_successors(
     b: g_opt_block_ptr_t); options(val_param); internal;
 var
   next: g_opt_block_ptr_t;
-  s: g_opt_stmt_ptr_t;
 begin
   if b = nil then
     bug_check('OPT_MAIN_\COMPUTE_SUCCESSORS -- NIL block%.');
   if b^.last_tree_ptr = nil then
     bug_check('OPT_MAIN_\COMPUTE_SUCCESSORS -- NIL block^.last_tree_ptr%.');
   next := g_opt_blocks_ptr_t(il_11c)^[b^.num + 1];
-  s := b^.last_tree_ptr;
-  case s^.kind of
+  case b^.last_tree_ptr^.kind of
     cbranch_node: begin
       add_successor(b, next);
-      add_successor(b, g_opt_block_ptr_t(s^.br_target^.xp[13]));
+      add_successor(b, g_opt_block_ptr_t(b^.last_tree_ptr^.br_target^.xp[13]));
     end;
     branch_node:
-      add_successor(b, g_opt_block_ptr_t(s^.br_target^.xp[13]));
+      add_successor(b, g_opt_block_ptr_t(b^.last_tree_ptr^.br_target^.xp[13]));
     nlbranch_node:
       if il_180^.blk_atts.call = call_ftn then
         resolve_nlbranch_targets(b);
     blk_end_node:
-      if s^.x48^.kind = inner_blk then
+      if b^.last_tree_ptr^.x48^.kind = inner_blk then
         add_successor(b, next);
     otherwise
       add_successor(b, next);
@@ -3168,7 +3154,6 @@ function assert_defined_on_entry(
     rtn: il_$node_ptr_t): boolean; options(val_param); internal;
 var
   cls: 0..15;
-  t: il_$node_ptr_t;
 begin
   if blk^.blk_atts.call = call_ftn then begin
     cls := v^.xn[5].n2;
@@ -3183,22 +3168,21 @@ begin
       assert_defined_on_entry := true;
   end
   else if v^.kind = var_name then begin
-    t := v^.xp[7];
-    if t^.kind = procedure_blk then
+    if v^.xp[7]^.kind = procedure_blk then
       assert_defined_on_entry := false
-    else if ((v^.vr_vat = param_vat) and then (t^.kind <> param_name)) or else
-            ((t^.kind = param_name) and then
-             ((t^.xw[22] <> 3) or else
+    else if ((v^.vr_vat = param_vat) and then (v^.xp[7]^.kind <> param_name)) or else
+            ((v^.xp[7]^.kind = param_name) and then
+             ((v^.xp[7]^.xw[22] <> 3) or else
               (((ord(te.c[25]) & 16#40) = 0) and then
                not ((te.tp^.kind = univ_ptr_type) or (te.tp^.kind = set_type) or
                     (te.tp^.kind = ptr_type))))) or else
-            ((v^.vr_vat = param_vat) and then (t^.kind = param_name) and then
+            ((v^.vr_vat = param_vat) and then (v^.xp[7]^.kind = param_name) and then
              ((ord(te.c[25]) & 16#40) <> 0)) or else
             (v^.vr_attr * [var_$initialized, var_$uplevel] <> []) or else
             ((v^.vr_vat in [static_vat, extern_vat, externdef_vat, xstatic_vat,
                             xextrndef_vat, sect_vat, absolute_vat]) and then
              (blk^.kind <> program_blk)) or else
-            (t^.kind = univ_ptr_type) then
+            (v^.xp[7]^.kind = univ_ptr_type) then
       assert_defined_on_entry := true
     else
       assert_defined_on_entry := false;

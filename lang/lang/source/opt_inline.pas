@@ -1776,7 +1776,6 @@ procedure set_address_exposed(
     t: il_$node_ptr_t); options(val_param); internal;
 var
   x: il_$node_ptr_t;
-  y: il_$node_ptr_t;
 begin
   if (t^.kind <> tree_node) or else (t^.tr_op <> addr_top) then
     cgerr_no_source(28, integer32(token_$make_string_token(
@@ -1788,11 +1787,10 @@ begin
     var_name:
       x^.xb[17].b12 := true;
     dindex_node, ptr_node, sym_disp_node, disp_node: begin
-      y := x^.xp[7];
-      if y^.kind = fortran_symbol then
-        y^.xb[13].b12 := true
-      else if y^.kind = var_name then
-        y^.xb[17].b12 := true;
+      if x^.xp[7]^.kind = fortran_symbol then
+        x^.xp[7]^.xb[13].b12 := true
+      else if x^.xp[7]^.kind = var_name then
+        x^.xp[7]^.xb[17].b12 := true;
     end;
     otherwise
       ;

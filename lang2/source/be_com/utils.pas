@@ -1821,27 +1821,24 @@ end;
 
 procedure utils_$drop_jbi_input;
 var
-  i: instr_ptr_t;
   q: ut_jbi_ptr_t;
   l: lts_ptr_t;
   input: lts_ptr_t;
 begin
-  i := j^.instr;
-  if ut_jbi_ptr_t(i^.opnds[3].link) = j then
-    i^.opnds[3].link := opnd_ptr_t(j^.next_op)
+  if ut_jbi_ptr_t(j^.instr^.opnds[3].link) = j then
+    j^.instr^.opnds[3].link := opnd_ptr_t(j^.next_op)
   else begin
-    q := ut_jbi_ptr_t(i^.opnds[3].link);
+    q := ut_jbi_ptr_t(j^.instr^.opnds[3].link);
     while q^.next_op <> j do
       q := q^.next_op;
     q^.next_op := j^.next_op;
   end;
-  i := j^.instr;
-  q := ut_jbi_ptr_t(i^.opnds[3].link);
+  q := ut_jbi_ptr_t(j^.instr^.opnds[3].link);
   if q <> nil then
     if q^.next_op = nil then begin
-      l := i^.opnds[2].lts;
+      l := j^.instr^.opnds[2].lts;
       input := q^.lts;
-      utils_$excise_instruction_cleanly(i^, false);
+      utils_$excise_instruction_cleanly(j^.instr^, false);
       l^.refs := l^.refs^.link;
       l^.rrp := l^.rrp - [rrp$modify, rrp$write];
       utils_$move_definition(l, input, true);

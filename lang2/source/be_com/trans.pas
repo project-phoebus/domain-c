@@ -1174,7 +1174,7 @@ procedure combine_instr_with_omega_base(
 var
   j: integer32;
   lr, blr: lr_ptr_t;
-  f, l, rest: lts_ptr_t;
+  f, rest: lts_ptr_t;
   bb: bb_ptr_t;
 begin
   for j := instr^.h.nopnds downto 1 do
@@ -1202,15 +1202,13 @@ begin
             bv_$set(bb^.live_out, blr);
           end
           else begin
-            l := o.lts;
-            if l^.f2.exposed then
-              f := l^.l44
+            if o.lts^.f2.exposed then
+              f := o.lts^.l44
             else
-              f := l;
-            l^.f2.first_in_bb := true;
-            l := o.lts;
-            if not l^.f2.final then
-              utils_$put_lts_on_final_list(l);
+              f := o.lts;
+            o.lts^.f2.first_in_bb := true;
+            if not o.lts^.f2.final then
+              utils_$put_lts_on_final_list(o.lts);
             bv_$set(bb^.live_out, o.lts^.lr);
             if o.lts^.rrp * [rrp$modify, rrp$write] <> [] then
               bv_$set(bb^.transparent, o.lts^.lr);
@@ -1239,13 +1237,11 @@ procedure add_successors_to_work_list(
     bb: bb_ptr_t); options(val_param); internal;
 var
   e: fg_edge_ptr_t;
-  t: bb_ptr_t;
 begin
   e := bb^.succs;
   while e <> nil do begin
-    t := e^.target;
-    if trans_bb_v_ptr_t(t)^.work = nil then begin
-      trans_bb_v_ptr_t(t)^.work := head;
+    if trans_bb_v_ptr_t(e^.target)^.work = nil then begin
+      trans_bb_v_ptr_t(e^.target)^.work := head;
       head := e^.target;
     end;
     e := e^.next_succ;
@@ -1266,14 +1262,12 @@ procedure add_predecessors_to_work_list(
     mark: integer32); options(val_param); internal;
 var
   e: fg_edge_ptr_t;
-  s: bb_ptr_t;
 begin
   e := bb^.preds;
   while e <> nil do begin
-    s := e^.source;
-    if trans_bb_v_ptr_t(s)^.work = nil then
-      if s^.mark146 = mark then begin
-        trans_bb_v_ptr_t(s)^.work := head;
+    if trans_bb_v_ptr_t(e^.source)^.work = nil then
+      if e^.source^.mark146 = mark then begin
+        trans_bb_v_ptr_t(e^.source)^.work := head;
         head := e^.source;
       end;
     e := e^.next_pred;
@@ -1556,7 +1550,7 @@ procedure combine_instr_with_alpha_base(
 var
   j: integer32;
   lr, blr: lr_ptr_t;
-  bl, rest, l: lts_ptr_t;
+  bl, rest: lts_ptr_t;
   bb: bb_ptr_t;
 begin
   for j := 1 to instr^.h.nopnds do
@@ -1599,8 +1593,7 @@ begin
           else if lr <> bl^.lr then
             bug_check('TRANS_$combine_instr_with_alpha_base:  LRs don''t match%$');
           utils_$move_definition(o.lts, bl, true);
-          l := o.lts;
-          l^.rrp := l^.rrp - [rrp$modify, rrp$write];
+          o.lts^.rrp := o.lts^.rrp - [rrp$modify, rrp$write];
           utils_$put_lts_on_exposed_list(o.lts);
           bv_$set(instr^.bb^.live_in, lr);
           bv_$set(instr^.bb^.live_gen, lr);

@@ -138,18 +138,16 @@ function find_extern(
 var
   b: coff_syms_$extern_ptr_t;
   i: integer32;
-  q: il_$node_ptr_t;
   match: boolean;
 begin
   if externs <> nil then begin
     b := externs;
     while b <> nil do begin
       for i := 1 to b^.count do begin
-        q := b^.e[i].node;
-        match := q = p;
+        match := b^.e[i].node = p;
         if not match then
-          if q^.kind = fortran_symbol then
-            match := strings_$compare_bytes_nocase(q^.xc[72], q^.xw[35],
+          if b^.e[i].node^.kind = fortran_symbol then
+            match := strings_$compare_bytes_nocase(b^.e[i].node^.xc[72], b^.e[i].node^.xw[35],
                                                    p^.xc[72], p^.xw[35]) = 0;
         if match then begin
           if want_index then

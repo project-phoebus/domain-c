@@ -228,6 +228,7 @@ type
     saved_to: integer;                  { +220 }
     save_reg_4: integer;                { +222: saved at [04,SF] }
     save_reg_12: integer;               { +224: saved at [12,SF] }
+    space226: array [226..229] of char; { (rtn_t's f226) }
   end;
 
   { A block's exception frame (bb +42). }
@@ -524,10 +525,10 @@ var
   col, cnt: integer;
 begin
   if at_backend_phase >= phase$dbg_life then
-    n := ((dmp_rtn_ptr_t(addr(rtn))^.ncomplex + 31) & (-32))
-         + dmp_rtn_ptr_t(addr(rtn))^.ncomplex2
+    n := ((dmp_rtn_t(rtn).ncomplex + 31) & (-32))
+         + dmp_rtn_t(rtn).ncomplex2
   else
-    n := dmp_rtn_ptr_t(addr(rtn))^.ncomplex;
+    n := dmp_rtn_t(rtn).ncomplex;
   if n <= 99 then
     vfmt_$write('    %$');
   first := true;
@@ -677,7 +678,7 @@ end;
   blocks (chained at l78), l82 the hammock, l98 the hammock record, l102
   its blocks (chained at l106), +42 the exception frame. }
 procedure dmp_$basic_block_header(
-    rtn: rtn_ptr_t;
+    var rtn: rtn_t;
     bb: bb_ptr_t); options(val_param, internal);
 var
   b: bb_ptr_t;
@@ -836,7 +837,7 @@ begin
     vfmt_$write('    successors are:     %$');
     dmp_$flow_graph_edge_list(bb^.succs, true);
     vfmt_$write('%.');
-    dmp_$bit_vectors_for_basic_block(rtn^, bb);
+    dmp_$bit_vectors_for_basic_block(rtn, bb);
     vfmt_$write('%.');
   end;
 end;
@@ -848,7 +849,7 @@ var
 begin
   bb := rtn^.bbs;
   while bb <> nil do begin
-    dmp_$basic_block_header(rtn, bb);
+    dmp_$basic_block_header(rtn^, bb);
     bb := bb^.next;
   end;
 end;
@@ -1939,7 +1940,6 @@ end;
 procedure dmp_$whole_routine;
 var
   saved_phase: integer;
-  r: dmp_rtn_ptr_t;
   node: dmp_rnode_ptr_t;
   bb: bb_ptr_t;
   instr: instr_ptr_t;
@@ -1948,12 +1948,11 @@ var
   n: integer;
   set64: dmp_set64_t;
 begin
-  r := dmp_rtn_ptr_t(addr(rtn));
   saved_phase := at_backend_phase;
   if (saved_phase <> 0) and then not this_phase then
     at_backend_phase := at_backend_phase - 1;
   vfmt_$write('CONTENTS OF ROUTINE:%.');
-  vfmt_$write('    frame size: %LD, SF = R%WD%$', r^.frame_size, r^.sf_reg);
+  vfmt_$write('    frame size: %LD, SF = R%WD%$', dmp_rtn_t(rtn).frame_size, dmp_rtn_t(rtn).sf_reg);
   if rtn.f226.contains_call then
     vfmt_$write(', contains call%$');
   if rtn.f226.needs_frame then
@@ -1996,24 +1995,24 @@ begin
   if rtn.f228.no_ip_cc_write then
     vfmt_$write(' no_ip_cc_write%$');
   if rtn.f226.needs_frame then begin
-    if (r^.save_reg_4 <> 31) and then (r^.save_reg_4 <> -1) then
-      vfmt_$write(',%/    save R%WD at [04,SF]%$', r^.save_reg_4);
-    if (r^.save_reg_12 <> 31) and then (r^.save_reg_12 <> -1) then
-      vfmt_$write(',%/    save R%WD at [12,SF]%$', r^.save_reg_12);
+    if (dmp_rtn_t(rtn).save_reg_4 <> 31) and then (dmp_rtn_t(rtn).save_reg_4 <> -1) then
+      vfmt_$write(',%/    save R%WD at [04,SF]%$', dmp_rtn_t(rtn).save_reg_4);
+    if (dmp_rtn_t(rtn).save_reg_12 <> 31) and then (dmp_rtn_t(rtn).save_reg_12 <> -1) then
+      vfmt_$write(',%/    save R%WD at [12,SF]%$', dmp_rtn_t(rtn).save_reg_12);
   end
   else if rtn.f226.shares_frame then
     vfmt_$write('%/    shares frame with lexical parent%$');
-  vfmt_$write('%/    supplied arg block end offset = %LD%$', r^.arg_end);
-  if r^.saved_from <> 0 then
-    vfmt_$write('%/    regs saved from [%WD,SF] to [%WD,SF]%$', r^.saved_from,
-                r^.saved_to);
+  vfmt_$write('%/    supplied arg block end offset = %LD%$', dmp_rtn_t(rtn).arg_end);
+  if dmp_rtn_t(rtn).saved_from <> 0 then
+    vfmt_$write('%/    regs saved from [%WD,SF] to [%WD,SF]%$', dmp_rtn_t(rtn).saved_from,
+                dmp_rtn_t(rtn).saved_to);
   if at_backend_phase >= phase$asm then begin
     vfmt_$write('%/    prolog offsets:  from ECB = %WD,  different DB = %WD%$',
-                r^.from_ecb, r^.different_db);
+                dmp_rtn_t(rtn).from_ecb, dmp_rtn_t(rtn).different_db);
     vfmt_$write('%/    prolog offsets:  stack pushed = %WD,  all regs saved = %WD%$',
-                r^.stack_pushed, r^.all_regs_saved);
+                dmp_rtn_t(rtn).stack_pushed, dmp_rtn_t(rtn).all_regs_saved);
   end;
-  node := r^.node;
+  node := dmp_rtn_t(rtn).node;
   vfmt_$write('%/    preserve IP registers:    %$');
   dmp_$reg_set([], node^.ip_preserve);
   vfmt_$write('    preserve FP registers:    %$');
@@ -2031,19 +2030,19 @@ begin
   dmp_$reg_set(set64.hi, set64.lo);
   if at_backend_phase >= phase$dfa then begin
     vfmt_$write('    written IP registers:     %$');
-    dmp_$reg_set([], r^.written_ip);
+    dmp_$reg_set([], dmp_rtn_t(rtn).written_ip);
     vfmt_$write('    written FP registers:     %$');
-    dmp_$reg_set(r^.written_fp.hi, r^.written_fp.lo);
+    dmp_$reg_set(dmp_rtn_t(rtn).written_fp.hi, dmp_rtn_t(rtn).written_fp.lo);
     if at_backend_phase >= phase$ra then begin
       vfmt_$write('    saved IP registers:       %$');
-      dmp_$reg_set([], r^.saved_ip);
+      dmp_$reg_set([], dmp_rtn_t(rtn).saved_ip);
       vfmt_$write('    saved FP registers:       %$');
-      dmp_$reg_set(r^.saved_fp.hi, r^.saved_fp.lo);
+      dmp_$reg_set(dmp_rtn_t(rtn).saved_fp.hi, dmp_rtn_t(rtn).saved_fp.lo);
     end;
   end;
   bb := rtn.bbs;
   while bb <> nil do begin
-    dmp_$basic_block_header(addr(rtn), bb);
+    dmp_$basic_block_header(rtn, bb);
     if bb^.exposed <> nil then begin
       vfmt_$write('    EXPOSED SEGMENTS: %$');
       dmp_$print_exposed_lts_list(bb^.exposed);

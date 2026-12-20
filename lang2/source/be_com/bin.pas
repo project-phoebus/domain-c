@@ -1039,7 +1039,6 @@ var
   rtn: bin_rtn_ptr_t;
   r: code_range_ptr_t;
   nxt: code_range_ptr_t;
-  node: bin_node_ptr_t;
   size: integer32;
   file_index: integer;
   line: integer;
@@ -1049,9 +1048,8 @@ begin
     r := ranges;
     if r <> nil then begin
       ranges := nil;
-      node := bin_node_ptr_t(rtn^.node);
-      size := emit_108.e110 - node^.code^.start;
-      get_include_file_index(node^.pos, file_index, line);
+      size := emit_108.e110 - bin_node_ptr_t(rtn^.node)^.code^.start;
+      get_include_file_index(bin_node_ptr_t(rtn^.node)^.pos, file_index, line);
       if file_index < 0 then
         file_index := 1;
       gen_debug_$lines_def(file_index, line, 0, size);

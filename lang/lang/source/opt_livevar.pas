@@ -308,7 +308,6 @@ procedure check_cse_uses(
 var
   p: g_opt_cse_ptr_t;
   u: g_opt_cse_ptr_t;
-  us: g_opt_stmt_ptr_t;
   dead: boolean;
 begin
   p := g_opt_cse_ptr_t(opt_4009c[r]^.cses);
@@ -316,10 +315,9 @@ begin
     u := p^.p_uses;
     dead := true;
     while u <> nil do begin
-      us := u^.u_ent;
-      if not us^.hdr.stmt_eliminated then
-        if not ((us^.kind = eval_node) and then (us^.eval_count = 1) and then
-                (us^.eval_opnd[1]^.kind = integer_ob)) then
+      if not u^.u_ent^.hdr.stmt_eliminated then
+        if not ((u^.u_ent^.kind = eval_node) and then (u^.u_ent^.eval_count = 1) and then
+                (u^.u_ent^.eval_opnd[1]^.kind = integer_ob)) then
           dead := false;
       u := u^.u_next;
     end;

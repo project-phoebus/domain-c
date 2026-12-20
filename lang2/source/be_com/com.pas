@@ -3341,7 +3341,6 @@ procedure replace_zero_valued_lrs; internal;
 var
   b: bb_ptr_t;
   i: instr_ptr_t;
-  lr: lr_ptr_t;
 begin
   b := com_rtn^.bbs;
   while b <> nil do begin
@@ -3352,9 +3351,8 @@ begin
           if not ((i^.opnds[1].h.kind = operand$immediate)
               and then (i^.opnds[1].value = 0)) then begin
             if i^.opnds[1].h.kind = operand$ip_reg_like then begin
-              lr := i^.opnds[1].lts^.lr;
-              if lr^.f2.physical_register then
-                if lr^.f2.physical_register_number = target_properties.p_14[0] then
+              if i^.opnds[1].lts^.lr^.f2.physical_register then
+                if i^.opnds[1].lts^.lr^.f2.physical_register_number = target_properties.p_14[0] then
                   move_is_zero(i);
             end;
           end

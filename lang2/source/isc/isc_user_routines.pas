@@ -897,11 +897,9 @@ end;
 
 function alignment_from_il_node;
 var
-  il: isc_node_ptr_t;
   a: integer;
 begin
-  il := node;
-  if il = nil then begin
+  if isc_node_ptr_t(node) = nil then begin
     if isc_user_routines_356 or isc_user_routines_354 then begin
       write('ISC: alignment_from_il_node: ''il'' was NIL.');
       writeln;
@@ -911,69 +909,71 @@ begin
     a := -1;
   end
   else
-    case il^.kind of
+    case isc_node_ptr_t(node)^.kind of
       slogical_ob, usinteger_ob, sinteger_ob, llogical_ob, ulinteger_ob,
           linteger_ob, uinteger_ob, integer_ob, char_ob, blogical_ob,
           ubinteger_ob, binteger_ob: a := 2;
       set_con_ob, namelist_constant_ob, char_string_ob:
-        if il_$node_ptr_t(il)^.set_len <= 1 then
+        if il_$node_ptr_t(isc_node_ptr_t(node))^.set_len <= 1 then
           a := 0
-        else if il_$node_ptr_t(il)^.set_len <= 2 then
+        else if il_$node_ptr_t(isc_node_ptr_t(node))^.set_len <= 2 then
           a := 1
-        else if il_$node_ptr_t(il)^.set_len <= 4 then
+        else if il_$node_ptr_t(isc_node_ptr_t(node))^.set_len <= 4 then
           a := 3
         else
           a := 7;
       addr_con: a := 2;
-      array_type: a := il_$node_ptr_t(il)^.xw[12];
+      array_type: a := il_$node_ptr_t(isc_node_ptr_t(node))^.xw[12];
       common_block_name: a := 3;
       complex_ob: a := 3;
       dpcomplex_ob: a := 3;
       dpreal_ob: a := 3;
-      field_name: a := il_$node_ptr_t(il)^.xw[16];
-      func__type: a := il_$node_ptr_t(il)^.xw[11];
+      field_name: a := il_$node_ptr_t(isc_node_ptr_t(node))^.xw[16];
+      func__type: a := il_$node_ptr_t(isc_node_ptr_t(node))^.xw[11];
       integer_type:
-        case il_$node_ptr_t(il)^.xw[2] of
+        case il_$node_ptr_t(isc_node_ptr_t(node))^.xw[2] of
           1: a := 0;
           2: a := 1;
           4: a := 2;
           otherwise a := 0;
         end;
-      param_name: a := il_$node_ptr_t(il)^.xw[17];
-      parray_type: a := il_$node_ptr_t(il)^.xw[12];
-      pfield_name: a := il_$node_ptr_t(il)^.xw[16];
-      proc__type: a := il_$node_ptr_t(il)^.xw[11];
+      param_name: a := il_$node_ptr_t(isc_node_ptr_t(node))^.xw[17];
+      parray_type: a := il_$node_ptr_t(isc_node_ptr_t(node))^.xw[12];
+      pfield_name: a := il_$node_ptr_t(isc_node_ptr_t(node))^.xw[16];
+      proc__type: a := il_$node_ptr_t(isc_node_ptr_t(node))^.xw[11];
       real_ob: a := 2;
-      record_type: a := il_$node_ptr_t(il)^.xw[10];
-      type_name: a := il_$node_ptr_t(il)^.xw[25];
+      record_type: a := il_$node_ptr_t(isc_node_ptr_t(node))^.xw[10];
+      type_name: a := il_$node_ptr_t(isc_node_ptr_t(node))^.xw[25];
       var_name:
-        if il^.vn_vat = 5 then
+        if isc_node_ptr_t(node)^.vn_vat = 5 then
           a := 2
         else begin
-          if (var_$mentioned_in_sym_disp in il^.vn_attr)
-             or else ((not (var_$is_formal_parameter in il^.vn_attr)) and then (il^.vn_vat = 2)
-                 and then (not (var_$is_a_register_candidate in il^.vn_attr))) then
-            if il^.vn_bits <= 16 then
-              il^.vn_align := 1
-            else if il^.vn_bits <= 32 then
-              il^.vn_align := 2
+          if (var_$mentioned_in_sym_disp in isc_node_ptr_t(node)^.vn_attr)
+             or else ((not (var_$is_formal_parameter in isc_node_ptr_t(node)^.vn_attr))
+                     and then (isc_node_ptr_t(node)^.vn_vat = 2)
+                 and then (not (var_$is_a_register_candidate
+                         in isc_node_ptr_t(node)^.vn_attr))) then
+            if isc_node_ptr_t(node)^.vn_bits <= 16 then
+              isc_node_ptr_t(node)^.vn_align := 1
+            else if isc_node_ptr_t(node)^.vn_bits <= 32 then
+              isc_node_ptr_t(node)^.vn_align := 2
             else
-              il^.vn_align := 3;
-          if var_$is_formal_parameter in il^.vn_attr then
-            a := number_of_rightmost_zeroes(il^.vn_reg)
+              isc_node_ptr_t(node)^.vn_align := 3;
+          if var_$is_formal_parameter in isc_node_ptr_t(node)^.vn_attr then
+            a := number_of_rightmost_zeroes(isc_node_ptr_t(node)^.vn_reg)
           else
-            a := il^.vn_align;
+            a := isc_node_ptr_t(node)^.vn_align;
         end;
       fortran_symbol:
-        if il^.fs_f10.sto = 5 then
+        if isc_node_ptr_t(node)^.fs_f10.sto = 5 then
           a := 2
         else
-          a := get_alignment(il);
+          a := get_alignment(isc_node_ptr_t(node));
       otherwise begin
         write('*******************************************************');
         writeln;
         write('ISC: The illegal IL node kind is: ');
-        write(il^.kind:1);
+        write(isc_node_ptr_t(node)^.kind:1);
         write('.');
         writeln;
         write('*******************************************************');
@@ -2158,39 +2158,37 @@ end;
 
 function isc_$is_a_register_candidate;
 var
-  s: isc_node_ptr_t;
   r: boolean;
   home: isc_solution_ptr_t;
 begin
-  s := sym;
-  if s^.kind = var_name then begin
-    isc_$initialize_symbol(s);
-    r := var_$is_a_register_candidate in s^.vn_attr;
+  if isc_node_ptr_t(sym)^.kind = var_name then begin
+    isc_$initialize_symbol(isc_node_ptr_t(sym));
+    r := var_$is_a_register_candidate in isc_node_ptr_t(sym)^.vn_attr;
   end
-  else if s^.kind = fortran_symbol then begin
-    isc_$initialize_symbol(s);
-    r := var_$is_a_register_candidate in s^.fs_attr;
+  else if isc_node_ptr_t(sym)^.kind = fortran_symbol then begin
+    isc_$initialize_symbol(isc_node_ptr_t(sym));
+    r := var_$is_a_register_candidate in isc_node_ptr_t(sym)^.fs_attr;
   end
   else
     r := false;
   if r then
-    home := isc_solution_ptr_t(isc_$get_home_solution(s));
+    home := isc_solution_ptr_t(isc_$get_home_solution(isc_node_ptr_t(sym)));
   if isc_user_routines_356 or isc_user_routines_354 then begin
     write('====>>>> isc_$is_a_register_candidate(');
-    write(il_node_to_string(s));
+    write(il_node_to_string(isc_node_ptr_t(sym)));
     write('): returns: ');
     write(r:1);
     write('.');
     writeln;
     if r then begin
       write('====>>>> isc_$is_a_register_candidate(');
-      write(il_node_to_string(s));
+      write(il_node_to_string(isc_node_ptr_t(sym)));
       write('): home^.kind = ');
       write(home^.kind:1);
     end
     else begin
       write('====>>>> isc_$is_a_register_candidate(');
-      write(il_node_to_string(s));
+      write(il_node_to_string(isc_node_ptr_t(sym)));
       write('): home^.kind = ');
       write('meaningless');
     end;
@@ -2737,16 +2735,14 @@ end;
 
 function isc_$get_il_live_range;
 var
-  n: isc_node_ptr_t;
   h: isc_solution_ptr_t;
   lr: lr_ptr_t;
   cls: integer;
   num: 0..255;
 begin
-  n := node;
-  case n^.kind of
+  case isc_node_ptr_t(node)^.kind of
     var_name, fortran_symbol, cse_use_ob, cse_parent_ob: begin
-      h := isc_solution_ptr_t(isc_$get_home_solution(n));
+      h := isc_solution_ptr_t(isc_$get_home_solution(isc_node_ptr_t(node)));
       if h = nil then
         lr := nil
       else begin
@@ -2761,22 +2757,22 @@ begin
           end;
           if lr = nil then
             bug_check('ISC: isc_$get_il_live_range: result = nil.%$');
-          lr^.node20 := n;
+          lr^.node20 := isc_node_ptr_t(node);
           h^.live_range := lr;
         end;
       end;
     end;
     physical_register_ob, tree_node:
-      if n^.tr_op <> isc_func_call_top then
+      if isc_node_ptr_t(node)^.tr_op <> isc_func_call_top then
         lr := nil
       else begin
-        if n^.kind = tree_node then begin
-          cls := rshft(il_$node_ptr_t(n)^.xw[5], 8) & 16#FF;
-          num := il_$node_ptr_t(n)^.xw[5] & 16#FF;
+        if isc_node_ptr_t(node)^.kind = tree_node then begin
+          cls := rshft(il_$node_ptr_t(isc_node_ptr_t(node))^.xw[5], 8) & 16#FF;
+          num := il_$node_ptr_t(isc_node_ptr_t(node))^.xw[5] & 16#FF;
         end
         else begin
-          cls := il_$node_ptr_t(n)^.xw[2];
-          num := il_$node_ptr_t(n)^.xw[3];
+          cls := il_$node_ptr_t(isc_node_ptr_t(node))^.xw[2];
+          num := il_$node_ptr_t(isc_node_ptr_t(node))^.xw[3];
         end;
         case cls of
           0: lr := lir_4090[num];
@@ -3305,18 +3301,16 @@ end;
 
 function arithmetic_from_il_node;
 var
-  n: isc_node_ptr_t;
   a: integer;
 begin
-  n := node;
-  case n^.kind of
-    assign_node: a := isc_readonly_tables.rlen_w[n^.xw[26]];
-    cmp_tree_node: a := isc_readonly_tables.rlen_w[n^.tr_rlen];
-    cse_parent_ob: a := ord(arithmetic_from_il_node(n^.xp[1]));
-    cse_use_ob: a := ord(arithmetic_from_il_node(n^.xp[5]));
-    dindex_node: a := isc_readonly_tables.rlen_w[n^.xw[21]];
-    return_node: a := isc_readonly_tables.rlen_w[n^.xw[26]];
-    gen_tree_node, tree_node: a := isc_readonly_tables.rlen_w[n^.tr_rlen];
+  case isc_node_ptr_t(node)^.kind of
+    assign_node: a := isc_readonly_tables.rlen_w[isc_node_ptr_t(node)^.xw[26]];
+    cmp_tree_node: a := isc_readonly_tables.rlen_w[isc_node_ptr_t(node)^.tr_rlen];
+    cse_parent_ob: a := ord(arithmetic_from_il_node(isc_node_ptr_t(node)^.xp[1]));
+    cse_use_ob: a := ord(arithmetic_from_il_node(isc_node_ptr_t(node)^.xp[5]));
+    dindex_node: a := isc_readonly_tables.rlen_w[isc_node_ptr_t(node)^.xw[21]];
+    return_node: a := isc_readonly_tables.rlen_w[isc_node_ptr_t(node)^.xw[26]];
+    gen_tree_node, tree_node: a := isc_readonly_tables.rlen_w[isc_node_ptr_t(node)^.tr_rlen];
     ptr_node, disp_node: a := 3;
     set_con_ob, rec_const_ob, char_string_ob: a := 3;
     slogical_ob, usinteger_ob, sinteger_ob, llogical_ob, ulinteger_ob,
@@ -3324,12 +3318,12 @@ begin
         ubinteger_ob, binteger_ob: a := 1;
     real_ob, dpreal_ob, dpcomplex_ob, complex_ob: a := 2;
     var_name:
-      if n^.vn_vat = 5 then
+      if isc_node_ptr_t(node)^.vn_vat = 5 then
         a := 3
       else
-        a := isc_readonly_tables.rlen_w[rlen_code_from_type_node(n^.vn_type)];
+        a := isc_readonly_tables.rlen_w[rlen_code_from_type_node(isc_node_ptr_t(node)^.vn_type)];
     fortran_symbol:
-      case n^.fs_f10.cls of
+      case isc_node_ptr_t(node)^.fs_f10.cls of
         1, 2, 3, 7, 8, 9, 10: a := 1;
         4, 5: a := 2;
         otherwise a := 4;
@@ -3339,7 +3333,7 @@ begin
   if (a <> 2) and then (a <> 1) and then (a <> 3) then
     if isc_user_routines_356 or isc_user_routines_354 then begin
       write('ISC: arithmetic_from_il_node: il node kind ');
-      write(n^.kind:1);
+      write(isc_node_ptr_t(node)^.kind:1);
       write(' has arithmetic ');
       write(arith$t(a):1);
       write('.');
@@ -3362,24 +3356,25 @@ end;
 
 function precision_from_il_node;
 var
-  n: isc_node_ptr_t;
   p: integer32;
 begin
-  n := node;
-  case n^.kind of
-    assign_node: p := isc_$precision_from_rlen_and_size(n^.xw[26], n^.xl[12]);
-    cmp_tree_node: p := isc_$precision_from_rlen_and_size(n^.tr_rlen, n^.xl[5]);
-    cse_parent_ob: p := precision_from_il_node(n^.xp[1]);
-    cse_use_ob: p := precision_from_il_node(n^.xp[5]);
-    dindex_node: p := isc_$precision_from_rlen_and_size(n^.xw[21], -1);
-    return_node: p := isc_$precision_from_rlen_and_size(n^.xw[26], -1);
-    gen_tree_node, tree_node: p := isc_$precision_from_rlen_and_size(n^.tr_rlen,
-        n^.xl[5]);
-    disp_node: p := precision_from_il_node(n^.xp[6]) - n^.xl[8] * 8;
-    ptr_node: p := precision_from_il_node(n^.xp[6]);
-    char_string_ob: p := (il_$node_ptr_t(n)^.str_len * 8) & 16#FFFF;
-    rec_const_ob: p := n^.xl[2] * 8;
-    set_con_ob: p := (il_$node_ptr_t(n)^.set_len * 8) & 16#FFFF;
+  case isc_node_ptr_t(node)^.kind of
+    assign_node: p := isc_$precision_from_rlen_and_size(isc_node_ptr_t(node)^.xw[26],
+            isc_node_ptr_t(node)^.xl[12]);
+    cmp_tree_node: p := isc_$precision_from_rlen_and_size(isc_node_ptr_t(node)^.tr_rlen,
+            isc_node_ptr_t(node)^.xl[5]);
+    cse_parent_ob: p := precision_from_il_node(isc_node_ptr_t(node)^.xp[1]);
+    cse_use_ob: p := precision_from_il_node(isc_node_ptr_t(node)^.xp[5]);
+    dindex_node: p := isc_$precision_from_rlen_and_size(isc_node_ptr_t(node)^.xw[21], -1);
+    return_node: p := isc_$precision_from_rlen_and_size(isc_node_ptr_t(node)^.xw[26], -1);
+    gen_tree_node, tree_node: p := isc_$precision_from_rlen_and_size(isc_node_ptr_t(node)^.tr_rlen,
+        isc_node_ptr_t(node)^.xl[5]);
+    disp_node: p := precision_from_il_node(isc_node_ptr_t(node)^.xp[6]) -
+            isc_node_ptr_t(node)^.xl[8] * 8;
+    ptr_node: p := precision_from_il_node(isc_node_ptr_t(node)^.xp[6]);
+    char_string_ob: p := (il_$node_ptr_t(isc_node_ptr_t(node))^.str_len * 8) & 16#FFFF;
+    rec_const_ob: p := isc_node_ptr_t(node)^.xl[2] * 8;
+    set_con_ob: p := (il_$node_ptr_t(isc_node_ptr_t(node))^.set_len * 8) & 16#FFFF;
     binteger_ob: p := 8;
     ubinteger_ob: p := 8;
     blogical_ob: p := 8;
@@ -3397,21 +3392,21 @@ begin
     dpreal_ob: p := 64;
     real_ob: p := 32;
     var_name:
-      if n^.vn_vat = 5 then
+      if isc_node_ptr_t(node)^.vn_vat = 5 then
         p := 32
       else
-        p := n^.vn_bits;
+        p := isc_node_ptr_t(node)^.vn_bits;
     fortran_symbol:
-      if (n^.fs_f10.cls = 7) and then n^.fs_f10.b7 then
+      if (isc_node_ptr_t(node)^.fs_f10.cls = 7) and then isc_node_ptr_t(node)^.fs_f10.b7 then
         p := -1
       else
-        p := sz_fsym(il_$node_ptr_t(n)) * 8;
+        p := sz_fsym(il_$node_ptr_t(isc_node_ptr_t(node))) * 8;
     otherwise p := -1;
   end;
   if p = -1 then
     if isc_user_routines_356 or isc_user_routines_354 then begin
       write('ISC: precision_from_il_node: il node kind ');
-      write(n^.kind:1);
+      write(isc_node_ptr_t(node)^.kind:1);
       write(' has precision ');
       write(p:1);
       write('.');
@@ -3433,24 +3428,22 @@ end;
 
 function isc_$get_label;
 var
-  n: isc_node_ptr_t;
   lab: ur_label_ptr_t;
   instr: ur_instr_view_ptr_t;
   bb: bb_ptr_t;
   first: ur_instr_view_ptr_t;
 begin
-  n := node;
-  lab := ur_label_ptr_t(n^.xp[20]);
+  lab := ur_label_ptr_t(isc_node_ptr_t(node)^.xp[20]);
   if lab = nil then begin
     lab := lir_$new_label;
-    n^.xp[20] := isc_node_ptr_t(lab);
-    if (n^.xw[37] & 16#80) <> 0 then begin
+    isc_node_ptr_t(node)^.xp[20] := isc_node_ptr_t(lab);
+    if (isc_node_ptr_t(node)^.xw[37] & 16#80) <> 0 then begin
       instr := lab^.instr;
       if instr = nil then begin
         instr := ur_instr_view_ptr_t(zzzzz_$preallocate_label);
         lab^.instr := instr;
-        n^.xp[15] := isc_node_ptr_t(instr);
-        instr^.w32 := n^.st42.stmt;
+        isc_node_ptr_t(node)^.xp[15] := isc_node_ptr_t(instr);
+        instr^.w32 := isc_node_ptr_t(node)^.st42.stmt;
         if lab^.f10.in_block then begin
           bb := lab^.bb;
           first := ur_instr_view_ptr_t(bb^.first);
@@ -4016,7 +4009,6 @@ end;
 
 function block_rec_to_string;
 var
-  name: il_$node_ptr_t;
   i: integer;
 begin
   if b = nil then begin
@@ -4024,9 +4016,8 @@ begin
   end
   else begin
     write('<block_rec: "');
-    name := b^.xp[74];
-    for i := 1 to name^.idnt_len do
-      write(name^.idnt_name[i]);
+    for i := 1 to b^.xp[74]^.idnt_len do
+      write(b^.xp[74]^.idnt_name[i]);
     write('">');
   end;
   block_rec_to_string := ' ';

@@ -457,7 +457,6 @@ function bv_$find_next(
     lr: lr_ptr_t): lr_ptr_t;
 var
   id: 0..65535;
-  r: lr_ptr_t;
 begin
   if rtn^.lr_map = nil then
     bug_check('BV_$FIND_NEXT -- LR map has been reclaimed.%$');
@@ -471,9 +470,8 @@ begin
       bv_$find_next := nil;
       return;
     end;
-    r := rtn^.lr_map^[id];
-  until (r <> nil) and then (r^.id <> 0);
-  bv_$find_next := r;
+  until (rtn^.lr_map^[id] <> nil) and then (rtn^.lr_map^[id]^.id <> 0);
+  bv_$find_next := rtn^.lr_map^[id];
 end;
 
 { bv_$allocate_rws_space - n bytes from rws_$alloc_heap; bug_check when
