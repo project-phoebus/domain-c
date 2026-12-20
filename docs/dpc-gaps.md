@@ -1755,7 +1755,8 @@ an_kind_t(...), '>')', PAS_$WRITE with the run time's name table).
     (mu_$free_tle, cc.m68k 0x059A9C).  Every `divs.w' by a constant in
     both images (10 and 8) divides a word extended with `ext.l'.
     Test: scratch for-t21/mulc.pas, m2.
-    domain-pascal-cex6e.
+    domain-pascal-cex6e.  **Fixed in 3801b641** (mu_$free_tle 0.707 to
+    0.753).
 
 75. **A longword times a constant is shifts and adds, always.**  No call
     of M$MIS or M$MIU in either image has a constant operand.  First the
@@ -1875,7 +1876,8 @@ an_kind_t(...), '>')', PAS_$WRITE with the run time's name table).
     no such `andi.l' of a data register, our output 23; cc.a88k's nine
     are all differences of sets of 32 (get_token_for_call,
     ra_$spill_lr), so the rule is for integers.  Test: scratch
-    for-t21/andb.pas.
+    for-t21/andb.pas.  **Fixed in 3801b641** (emit_literal_pool 0.482
+    to 0.563).
 
 86. **A constant set added to a wide set goes in by a loop.**  `s :=
     follow + [...]' and `stat(follow + [...])', follow a set of 112
