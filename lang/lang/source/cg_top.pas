@@ -183,14 +183,11 @@ define
 
 function skip_reg_list(
     n: il_$node_ptr_t): il_$node_ptr_t; options(val_param); internal;
-var
-  p: il_$node_ptr_t;
 begin
-  p := n;
   repeat
-    p := p^.xp[2];
-  until p^.kind <> reg_list_ob;
-  skip_reg_list := p;
+    n := n^.xp[2];
+  until n^.kind <> reg_list_ob;
+  skip_reg_list := n;
 end;
 
 { updateregassign - the object cache entries reg_list_proc kept back

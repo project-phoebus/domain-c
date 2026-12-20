@@ -180,15 +180,14 @@ var
 procedure zero(
     p: univ_ptr;
     n: integer32); options(val_param); internal;
-var
-  q: ^integer32;
+type
+  long_ptr_t = ^integer32;
 begin
   if n <> 0 then begin
-    q := p;
     n := rshft(n + 3, 2);
     repeat
-      q^ := 0;
-      q := univ_ptr(integer32(q) + 4);
+      long_ptr_t(p)^ := 0;
+      p := univ_ptr(integer32(p) + 4);
       n := n - 1;
     until n = 0;
   end;
@@ -680,24 +679,21 @@ procedure classes_related(
     b: mmt_token_ptr_t;
     check: boolean); options(val_param); internal;
 var
-  p, q: mmt_token_ptr_t;
   rel: boolean;
 begin
-  p := a;
-  while p <> nil do begin
-    q := b;
-    while q <> nil do begin
+  while a <> nil do begin
+    while b <> nil do begin
       if not check then
         rel := true
       else
-        rel := p^.desc.uplevel or q^.desc.uplevel;
+        rel := a^.desc.uplevel or b^.desc.uplevel;
       if rel then begin
-        bv_$set(p^.related, q^.lr);
-        bv_$set(q^.related, p^.lr);
+        bv_$set(a^.related, b^.lr);
+        bv_$set(b^.related, a^.lr);
       end;
-      q := q^.next_class;
+      b := b^.next_class;
     end;
-    p := p^.next_class;
+    a := a^.next_class;
   end;
 end;
 
@@ -708,21 +704,17 @@ end;
 procedure classes_related_if_uplevel_or_ref(
     a: mmt_token_ptr_t;
     b: mmt_token_ptr_t); options(val_param); internal;
-var
-  p, q: mmt_token_ptr_t;
 begin
-  p := a;
-  while p <> nil do begin
-    q := b;
-    while q <> nil do begin
-      if q^.f.from_alias then
-        if q^.desc.uplevel or else q^.desc.f19_3 then begin
-          bv_$set(p^.related, q^.lr);
-          bv_$set(q^.related, p^.lr);
+  while a <> nil do begin
+    while b <> nil do begin
+      if b^.f.from_alias then
+        if b^.desc.uplevel or else b^.desc.f19_3 then begin
+          bv_$set(a^.related, b^.lr);
+          bv_$set(b^.related, a^.lr);
         end;
-      q := q^.next_class;
+      b := b^.next_class;
     end;
-    p := p^.next_class;
+    a := a^.next_class;
   end;
 end;
 
@@ -733,22 +725,18 @@ end;
 procedure classes_related_if_async(
     a: mmt_token_ptr_t;
     b: mmt_token_ptr_t); options(val_param); internal;
-var
-  p, q: mmt_token_ptr_t;
 begin
-  p := a;
-  while p <> nil do begin
-    if p^.f.call_async or else p^.f.async then begin
-      q := b;
-      while q <> nil do begin
-        if q^.f.call_async or else q^.f.async then begin
-          bv_$set(p^.related, q^.lr);
-          bv_$set(q^.related, p^.lr);
+  while a <> nil do begin
+    if a^.f.call_async or else a^.f.async then begin
+      while b <> nil do begin
+        if b^.f.call_async or else b^.f.async then begin
+          bv_$set(a^.related, b^.lr);
+          bv_$set(b^.related, a^.lr);
         end;
-        q := q^.next_class;
+        b := b^.next_class;
       end;
     end;
-    p := p^.next_class;
+    a := a^.next_class;
   end;
 end;
 
@@ -1098,7 +1086,7 @@ end;
 
 procedure fill_in_token_id_map; internal;
 var
-  id: integer;
+  id: 0..65535;
   c: 0..16;
   t: mmt_token_ptr_t;
 
@@ -1151,7 +1139,7 @@ begin
     enter_equiv_token(t);
     t := t^.next_class;
   end;
-  if id <> mmt_count then
+  if integer(id) <> mmt_count then
     bug_check('MMT_$fill_in_token_id_map: token_id <> active_tokens%$');
 end;
 

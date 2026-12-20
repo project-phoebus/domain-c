@@ -899,7 +899,6 @@ label
 var
   ok, ell: boolean;
   n, i: integer;
-  p: c_parm_ptr_t;
   t: c_type_ptr_t;
 begin
   ok := true;
@@ -917,16 +916,15 @@ begin
       ok := false;
     end
     else begin
-      p := parms;
       for i := 1 to cnt do begin
         if l^.types[i]^.kind = label_ob then
           exit;
-        t := promote_type(p^.ptype);
+        t := promote_type(parms^.ptype);
         if not check_types(t, l^.types[i], false) then begin
           error3(211, lex_line, smcontk(integer_ob, i), t, l^.types[i]);
           ok := false;
         end;
-        p := p^.next;
+        parms := parms^.next;
       end;
     end;
   end;

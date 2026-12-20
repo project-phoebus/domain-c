@@ -270,16 +270,14 @@ procedure diag_$indent(
     n: integer32;
     out old_length: integer);
 var
-  count: integer32;
   i: integer32;
 begin
   old_length := prefix.length;
-  count := n;
-  if count > diag_max_line - old_length then
-    count := diag_max_line - old_length;
-  for i := 1 to count do
+  if n > diag_max_line - old_length then
+    n := diag_max_line - old_length;
+  for i := 1 to n do
     prefix.body[old_length + i] := ' ';
-  prefix.length := old_length + count;
+  prefix.length := old_length + n;
 end;
 
 { diag_$banner - title on a fresh line, a blank, then `=' to column 83,

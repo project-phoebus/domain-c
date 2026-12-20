@@ -27,7 +27,7 @@
     --------  0x235822  fg_utils_$separate_loop_header_edges
     --------  0x2358B0  an_exit_has_multiple_successors (internal)
     --------  0x23592E  build_exit (internal)
-    --------  0x235A28  copy_bb_contents (internal)
+    --------  0x235A28  copy_bb_contents (loads A5)
     --------  0x235B84  build_loop_header (internal)
     --------  0x235D74  n_instrs (internal)
     --------  0x235DC2  every_interval_block_exits (internal)
@@ -1126,7 +1126,7 @@ end;
 
 procedure copy_bb_contents(
     var hdr: bb_ptr_t;
-    e: fg_edge_ptr_t); options(val_param, internal);
+    e: fg_edge_ptr_t); options(val_param);
 var
   i: instr_ptr_t;
   c: instr_ptr_t;

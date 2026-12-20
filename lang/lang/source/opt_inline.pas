@@ -1783,14 +1783,11 @@ end;
 
 function inliner_actual(
     t: il_$node_ptr_t): il_$node_ptr_t; options(val_param); internal;
-var
-  r: il_$node_ptr_t;
 begin
-  r := t;
-  if r^.kind = tree_node then
-    if r^.tr_op = align_top then
-      r := r^.xp[10];
-  inliner_actual := r;
+  if t^.kind = tree_node then
+    if t^.tr_op = align_top then
+      t := t^.xp[10];
+  inliner_actual := t;
 end;
 
 { process_parameters - the callee's parameters bound for edge e (x the

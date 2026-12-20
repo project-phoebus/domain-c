@@ -487,7 +487,7 @@ procedure apply_output_value(
     dd: ko_dd_ptr_t;
     lts: ko_lts_ptr_t); options(val_param); internal;
 var
-  k: 0..5;
+  k: [long] 0..5;
 begin
   if lts^.definition_descriptor <> dd then begin
     lts^.definition_descriptor := dd;

@@ -1439,13 +1439,11 @@ procedure ptrsub(
     ptr: il_$node_ptr_t;
     target: il_$node_ptr_t); options(val_param); internal;
 var
-  b: g_opt_block_ptr_t;
   s: g_opt_stmt_ptr_t;
   k: integer;
 begin
-  b := loop;
-  while b <> nil do begin
-    s := b^.first_stmt^.prev;
+  while loop <> nil do begin
+    s := loop^.first_stmt^.prev;
     repeat
       s := s^.next;
       case s^.kind of
@@ -1470,8 +1468,8 @@ begin
                                     s^.x48, 1);
         otherwise
       end;
-    until s = b^.last_tree_ptr;
-    b := b^.link;
+    until s = loop^.last_tree_ptr;
+    loop := loop^.link;
   end;
 end;
 %endif
@@ -1711,7 +1709,6 @@ function opt_str_$is_loop_invariant(
 var
   fl: integer32;
   v: integer;
-  b: g_opt_block_ptr_t;
   s: g_opt_stmt_ptr_t;
 begin
   if t^.kind in [blogical_ob..complex_ob, char_string_ob, char32_string_ob,
@@ -1741,11 +1738,10 @@ begin
   end;
   v := find_var(t);
   if v > 0 then begin
-    b := loop;
-    while b <> nil do begin
-      s := b^.first_stmt;
+    while loop <> nil do begin
+      s := loop^.first_stmt;
       while s <> nil do begin
-        if s = b^.last_tree_ptr^.next then
+        if s = loop^.last_tree_ptr^.next then
           exit;
         if s^.hdr.vnum = v then begin
           opt_str_$is_loop_invariant := false;
@@ -1753,7 +1749,7 @@ begin
         end;
         s := s^.next;
       end;
-      b := b^.link;
+      loop := loop^.link;
     end;
   end;
   opt_str_$is_loop_invariant := true;
@@ -2151,7 +2147,6 @@ procedure elimuses(
 var
   one: g_opt_varset_t;
   e: g_opt_stmt_ptr_t;
-  b: g_opt_block_ptr_t;
   s: il_$node_ptr_t;
   c: g_opt_chain_ptr_t;
   n, r: integer;
@@ -2163,9 +2158,8 @@ begin
     n := v^.xw[8];
   if n <= 0 then
     return;
-  b := loop;
-  while b <> nil do begin
-    s := il_$node_ptr_t(b^.first_stmt);
+  while loop <> nil do begin
+    s := il_$node_ptr_t(loop^.first_stmt);
     repeat
       r := g_opt_stmt_ptr_t(s)^.hdr.region;
       if r <> 0 then begin
@@ -2186,8 +2180,8 @@ begin
               end;
       end;
       s := il_$node_ptr_t(g_opt_stmt_ptr_t(s)^.next);
-    until g_opt_stmt_ptr_t(s) = b^.last_tree_ptr^.next;
-    b := b^.link;
+    until g_opt_stmt_ptr_t(s) = loop^.last_tree_ptr^.next;
+    loop := loop^.link;
   end;
 end;
 
@@ -2882,7 +2876,7 @@ procedure setflag(
     n: il_$node_ptr_t); options(val_param); internal;
 begin
   if n <> nil then
-    if (n^.kind = fortran_symbol) or else (n^.kind = var_name) then
+    if (n^.kind = fortran_symbol) or (n^.kind = var_name) then
       if n^.kind = var_name then
         n^.xb[16].b4 := true
       else
@@ -2897,7 +2891,7 @@ procedure removeflag(
     n: il_$node_ptr_t); options(val_param); internal;
 begin
   if n <> nil then
-    if (n^.kind = fortran_symbol) or else (n^.kind = var_name) then
+    if (n^.kind = fortran_symbol) or (n^.kind = var_name) then
       if n^.kind = var_name then
         n^.xb[16].b4 := false
       else
@@ -3341,7 +3335,6 @@ end;
 function recognize_induction_variables(
     loop: g_opt_block_ptr_t): boolean; options(val_param); internal;
 var
-  b: g_opt_block_ptr_t;
   s: g_opt_stmt_ptr_t;
   r: g_opt_tree_ptr_t;
   v: integer;
@@ -3352,9 +3345,8 @@ begin
   ivset := [];
   others := excluded;
   invariant := [0..255];
-  b := loop;
-  while b <> nil do begin
-    s := b^.first_stmt;
+  while loop <> nil do begin
+    s := loop^.first_stmt;
     repeat
       v := s^.hdr.vnum;
       one := [v];
@@ -3403,8 +3395,8 @@ begin
               others := others + one;
           end;
       s := s^.next;
-    until (s = nil) or else ((s^.block <> nil) and then (s^.block <> b));
-    b := b^.link;
+    until (s = nil) or else ((s^.block <> nil) and then (s^.block <> loop));
+    loop := loop^.link;
   end;
   ivset := ivset - others;
   found := false;
@@ -3433,7 +3425,6 @@ procedure dump_induction_variables(
     loop: g_opt_block_ptr_t); options(val_param); internal;
 var
   s: prtsub_$line_t;
-  b: g_opt_block_ptr_t;
   p: sr_list_ptr_t;
   v, nm: il_$node_ptr_t;
   pad: integer;
@@ -3447,11 +3438,10 @@ begin
   prtcats(s, ' ):  loop selected comprises blocks:', 36);
   listln(s);
   s.length := 0;
-  b := loop;
-  while b <> nil do begin
+  while loop <> nil do begin
     prtcatc(s, ' ');
-    prtint(s, b^.num, 3, true);
-    b := b^.link;
+    prtint(s, loop^.num, 3, true);
+    loop := loop^.link;
   end;
   listln(s);
   s.length := 0;

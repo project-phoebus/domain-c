@@ -735,20 +735,18 @@ function other_consumers_same_lr(
     lr: lr_ptr_t;
     o: opnd_ptr_t): boolean; options(val_param); internal;
 var
-  p: opnd_ptr_t;
   pi: instr_ptr_t;
 begin
-  p := o;
-  while p <> nil do begin
-    pi := utils_ins_$operands_instruction(p);
+  while o <> nil do begin
+    pi := utils_ins_$operands_instruction(o);
     if pi = i1 then
-      with i2^.opnds[p^.h.num]: q do begin
-        if (q.h.kind <> p^.h.kind) or else (q.lts^.lr <> lr) then begin
+      with i2^.opnds[o^.h.num]: q do begin
+        if (q.h.kind <> o^.h.kind) or else (q.lts^.lr <> lr) then begin
           other_consumers_same_lr := false;
           return;
         end;
       end;
-    p := p^.link;
+    o := o^.link;
   end;
   other_consumers_same_lr := true;
 end;

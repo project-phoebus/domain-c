@@ -84,15 +84,14 @@ var
 procedure zero(
     p: univ_ptr;
     n: integer32); options(val_param); internal;
-var
-  q: ^integer32;
+type
+  long_ptr_t = ^integer32;
 begin
   if n <> 0 then begin
-    q := p;
     n := rshft(n + 3, 2);
     repeat
-      q^ := 0;
-      q := univ_ptr(integer32(q) + 4);
+      long_ptr_t(p)^ := 0;
+      p := univ_ptr(integer32(p) + 4);
       n := n - 1;
     until n = 0;
   end;
@@ -239,6 +238,7 @@ var
   v: bv_ptr_t;
   from, into: ^integer32;
   n: integer32;
+  k: integer32;
 begin
   bb^.avail_out := vec;
   child := bb^.l46;
@@ -258,7 +258,8 @@ begin
       into := univ_ptr(integer32(into) + 4);
       n := n - 1;
     until n = 0;
-    v^[rshft(bb^.order, 5)] := v^[rshft(bb^.order, 5)] + [bb^.order & 31];
+    k := bb^.order;
+    v^[rshft(k, 5)] := v^[rshft(k, 5)] + [k & 31];
     repeat
       build_work_list(child, v, nbytes, list);
       child := child^.l50;
@@ -357,19 +358,18 @@ end;
 function bb_inside_loop(
     bb: bb_ptr_t;
     head: bb_ptr_t): boolean; options(val_param); internal;
-var
-  b: bb_ptr_t;
 begin
+  if bb^.f.depth < head^.f.depth then begin
+    bb_inside_loop := false;
+    return;
+  end;
   bb_inside_loop := false;
-  if bb^.f.depth >= head^.f.depth then begin
-    b := bb;
-    while b <> nil do begin
-      if b = head then begin
-        bb_inside_loop := true;
-        return;
-      end;
-      b := b^.l70;
+  while bb <> nil do begin
+    if bb = head then begin
+      bb_inside_loop := true;
+      return;
     end;
+    bb := bb^.l70;
   end;
 end;
 

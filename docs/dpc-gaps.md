@@ -1742,8 +1742,8 @@ an_kind_t(...), '>')', PAS_$WRITE with the run time's name table).
 
 73. **No frame for a leaf that keeps nothing.**  dpc gives every routine
     a `link.w' and `unlk' (290 of ours against none in the images).  A
-    routine that calls nothing, saves no register, has no local in
-    memory and reads no variable of its parent has neither: it reads its
+    routine that calls nothing, saves no register and has no local in
+    memory has neither (nested ones too, entry 107): it reads its
     parameters at (4,SP) up.  Exact in cc.a88k: 162 without, 448 with.
     mmt's zero, 0x251DEA: `move.l (8,SP),D0; movea.l (4,SP),A0; beq;
     addq.l #3,D0; lsr.l #2,D0; clr.l (A0)+; subq.l #1,D0; bne; rts'.
@@ -2162,3 +2162,62 @@ an_kind_t(...), '>')', PAS_$WRITE with the run time's name table).
     `lea (d16,PC),A0'.  dpc keeps one copy in a unit and loads its
     address from the data area where it is too far, `movea.l (-4,A5),
     A0' (damn_the_040s_hide_anyway and eight others, all in final).
+
+104. **A leaf function's pointer result passes through the frame.**
+    dpc stores the result in a frame slot and loads it into A0 at the
+    end, `move.l (136,A5),(-8,A6); movea.l (-8,A6),A0', which also costs
+    the routine its frame (73); the images form it in A0, `movea.l
+    (136,A5),A0; rts' (konst's fp_rel_to_0_ccs_from_dd 0x240C3A,
+    underlying_spill_location 0x22C804, lnktbl_first_name cc.m68k
+    0x04552C, utils_ins_$operands_instruction in 18 units).  Of our
+    leaves 13 in cc.m68k and cc.a88k do so where the image does not; two
+    do in both (gspace_$mark).  Of the routines with calls 68 and 24 of
+    ours do so alone, 8 and 5 in both.  Test: scratch for-t21/ptrres.pas,
+    f1 .. f4.
+
+105. **A one-element set of a wider value is built in memory.**  As in 96
+    the value's type decides.  `[x]' into a set of 32 is `clr.l Dn; bset
+    Dx,Dn' where x lies within 0..31, or is `y & 31' with y unsigned
+    (bv_$set's `lr^.id & 31', 0x224DCE).  With any other x, `y & 31' of
+    an integer32 too, the image checks and builds it in the frame: `clr.l
+    (-56,A6); moveq #31,D5; sub.w D2,D5; bcs; lsr.w #3,D5; lea
+    (-56,A6),A4; bset D2,(0,A4,D5.w)', then loads the longword
+    (lir_$reinitialize 0x248780, which has both forms).  48 places, in 24
+    routines, and some of sets of 16 (begin_unwind_scope).  dpc does so
+    only for sets above 32.  Test: scratch for-t21/ptrres.pas, bc1, bc2.
+
+106. **A program's routines.**  (a) Wrong code: one whose address is
+    passed, `run(addr(again))', is called from another unit and must load
+    A5 (do_lex_for_listings, cc.m68k 0x05A380; the program's other
+    routines do not).  dpc leaves it out and the routine writes by the
+    caller's A5.  (b) The program cc reaches other units' variables
+    absolutely (`st 0x1449F4', do_cmd_defs 0x05A182), as Rev 8.89's
+    modules do; dpc goes through cells below A5, `movea.l (-60,A5),A0;
+    st (A0)', 243 places in c_main.  Tests: scratch for-t21/progaddr.pas,
+    progext.pas.
+
+107. **No frame for a leaf that reads its parent's variables.**  Entry 73
+    said such a leaf keeps one; it does not.  Nested leaves that save no
+    register and have no local in memory: 5 in cc.a88k and 3 in cc.m68k,
+    none with a frame (cpbyte cc.m68k 0x0D3BAC, `movea.l A1,A0; move.b
+    (4,SP),D0'; enter_token 0x2535C8).  Test: scratch for-t21/ptrres.pas,
+    put.
+
+108. **A pointer kept in a data register.**  Where A0 and A1 are taken
+    the images save A2 and use it; dpc puts the pointer in a data
+    register and copies it to an address register at each use, `move.l
+    (8,SP),D0; ... movea.l D0,A1' (bb_is_in_loop 0x238B9A,
+    fix_instr_prev_ptrs 0x273CB2, special_p 0x22E778).  Leaves that bring
+    a pointer back from a data register with A2..A4 unused: none in
+    cc.m68k against 25 of ours, 22 in cc.a88k against 79.  Test: scratch
+    for-t21/regclass.pas.
+
+109. **A variable's address loaded before a loop.**  Inside a loop the
+    images reach another unit's variable through its address, loaded
+    ahead of the loop: `movea.l #0x169D30,A0; ... movea.l (92,A0),A1'
+    (resetserial, cc.m68k 0x0E56E8), `movea.l #0x169DF0,A3' for il_180
+    (block_entry_proc); 27 sites of the one address, 18 of the other.
+    Outside loops they are absolute.  dpc is absolute in both, for a
+    variable and for a record's field.  The displacement says that +0xC0
+    of il.pas is a record (docs/questions.md 89).  Test: scratch
+    for-t21/ilrec.pas.

@@ -3715,11 +3715,15 @@ var
     e := s;
     repeat
       e := e^.prev;
-    until (e = nil) or else (e^.kind = eval_node);
-    if e <> nil then
-      if s^.br_cond <> e^.eval_opnd[1] then
-        e := nil;
-    find_eval := e;
+      if e = nil then begin
+        find_eval := nil;
+        return;
+      end;
+    until e^.kind = eval_node;
+    if s^.br_cond <> e^.eval_opnd[1] then
+      find_eval := nil
+    else
+      find_eval := e;
   end;
 
   { count_interior_nodes_for_postorder_node_list - the nodes of tree t

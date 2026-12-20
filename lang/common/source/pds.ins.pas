@@ -42,7 +42,8 @@ type
   pds_$chars_t = array [1..32767] of char;
 
   { A variable's or an argument's attributes: var 0..4, arg 0..5. }
-  pds_$attrs_t = set of 0..15;
+  pds_$attr_t = 0..15;
+  pds_$attrs_t = set of pds_$attr_t;
   pds_$attrs_p_t = ^pds_$attrs_t;
 
   { The object file's allocator: size bytes at offset pos (pos moved
@@ -99,7 +100,7 @@ function pds_$make_var_attr: pds_$attrs_p_t; extern;
   0x06A0A4. }
 procedure pds_$add_var_attr(
     var_p: univ_ptr;
-    attrib: integer); options(val_param); extern;
+    attrib: pds_$attr_t); options(val_param); extern;
 
 { PDS_$MAKE_VARIABLE_REC - 0x06A18C. }
 function pds_$make_variable_rec(
@@ -141,7 +142,7 @@ function pds_$make_arg_attr: pds_$attrs_p_t; extern;
 { PDS_$ADD_ARG_ATTR - attrib (0..5) added to the set.  0x06A546. }
 procedure pds_$add_arg_attr(
     attr_p: pds_$attrs_p_t;
-    attrib: integer); options(val_param); extern;
+    attrib: pds_$attr_t); options(val_param); extern;
 
 { PDS_$MAKE_ARG - an argument: its variable record and attributes.
   0x06A5EA. }

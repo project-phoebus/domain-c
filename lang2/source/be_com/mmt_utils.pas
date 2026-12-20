@@ -145,15 +145,14 @@ var
 procedure zero(
     p: univ_ptr;
     n: integer32); options(val_param); internal;
-var
-  q: ^integer32;
+type
+  long_ptr_t = ^integer32;
 begin
   if n <> 0 then begin
-    q := p;
     n := rshft(n + 3, 2);
     repeat
-      q^ := 0;
-      q := univ_ptr(integer32(q) + 4);
+      long_ptr_t(p)^ := 0;
+      p := univ_ptr(integer32(p) + 4);
       n := n - 1;
     until n = 0;
   end;
@@ -571,20 +570,17 @@ procedure mmt_utils_$mmt_seq_add_token(
     token: mmt_token_ptr_t;
     read: boolean;
     written: boolean);
-var
-  t: mmt_token_ptr_t;
 begin
-  t := token;
-  while t^.equiv <> nil do
-    t := t^.equiv;
+  while token^.equiv <> nil do
+    token := token^.equiv;
   if not (read or written) then
     bug_check('MMT_UTILS_$MMT_SEQ_ADD_TOKEN: no action specfied%$');
-  if not t^.f.read and then not t^.f.written then begin
-    t^.next := mmt_active;
-    mmt_active := t;
+  if not token^.f.read and then not token^.f.written then begin
+    token^.next := mmt_active;
+    mmt_active := token;
   end;
-  t^.f.read := read or t^.f.read;
-  t^.f.written := written or t^.f.written;
+  token^.f.read := read or token^.f.read;
+  token^.f.written := written or token^.f.written;
 end;
 
 { mmt_utils_$mmt_seq_add_tokens_from_instr - the tokens of an MMT_SEQ's

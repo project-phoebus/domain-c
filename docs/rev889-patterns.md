@@ -1858,3 +1858,17 @@ cc.m68k unless marked.
     Through a pointer cc.a88k has 934 `lea's with the offset 0 and 130
     with another (an array that starts its record has 0 in any form).
     Some 130 pointers of ours were a `with'.
+240. **A one-element set shows its element's type.**  `[x]' is made in a
+    register, `clr.l Dn; bset Dx,Dn', where x's type lies within the
+    set's, or x is `y & 31' with y unsigned; otherwise the image checks
+    the range and sets the bit in the frame (docs/dpc-gaps.md 105).  So
+    pds_$add_var_attr's attrib is a 0..15 (its `cmpi.w #4; bls' is
+    unsigned as well), hal's build_work_list works on an integer32 copy
+    of the block's order, and begin_unwind_scope's index is an integer.
+241. **A value parameter stepped itself.**  `movea.l (8,A6),A1; ...;
+    movea.l (70,A1),A1' is the parameter walking the list; with a local
+    for it the parameter is loaded first and copied.  Of 53 locals of
+    ours that only copied a parameter of the same type 28 were not in
+    the original (skip_reg_list, cspe, inliner_actual); without the
+    others the routines move away from the images or do not show it.
+    The zero of twelve units steps its untyped parameter likewise.

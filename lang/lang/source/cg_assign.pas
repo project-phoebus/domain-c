@@ -986,15 +986,12 @@ var
 
   function cspe(
       n: il_$node_ptr_t): il_$node_ptr_t; options(val_param);
-  var
-    m: il_$node_ptr_t;
   begin
-    m := n;
-    if m^.kind = cse_parent_ob then
-      m := m^.xp[1]
-    else if m^.kind = cse_use_ob then
-      m := m^.xp[5];
-    cspe := m;
+    if n^.kind = cse_parent_ob then
+      n := n^.xp[1]
+    else if n^.kind = cse_use_ob then
+      n := n^.xp[5];
+    cspe := n;
   end;
 
 begin

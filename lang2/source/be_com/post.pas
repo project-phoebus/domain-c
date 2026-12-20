@@ -605,13 +605,10 @@ end;
 procedure rebuild_successor_list(
     bb: bb_ptr_t;
     edges: fg_edge_ptr_t); options(val_param, internal);
-var
-  e: fg_edge_ptr_t;
 begin
-  e := edges;
-  while e <> nil do begin
-    discard(lir_$add_flow_graph_edge(bb, e^.target));
-    e := e^.next_succ;
+  while edges <> nil do begin
+    discard(lir_$add_flow_graph_edge(bb, edges^.target));
+    edges := edges^.next_succ;
   end;
 end;
 
@@ -2017,28 +2014,27 @@ function find_ip_slot_and_insert_instr(
     last: instr_ptr_t): instr_ptr_t; options(val_param, internal);
 label 1;
 var
-  a2, b, l, ins, new: instr_ptr_t;
+  b, l, ins, new: instr_ptr_t;
   conf2: post_conf_t;
 begin
-  a2 := first;
-  while a2 <> last do begin
-    if a2^.opc = ord(opc$ipccnop) then
+  while first <> last do begin
+    if first^.opc = ord(opc$ipccnop) then
       goto 1;
-    if instruction_attributes[a2^.opc].class in post_fp_ops then
+    if instruction_attributes[first^.opc].class in post_fp_ops then
       goto 1;
-    b := a2;
+    b := first;
     discard(pass_bundle(b, l, 0, addr(conf2)));
-    a2 := b;
+    first := b;
   end;
 1:
-  ins := a2;
-  if a2 = last then
+  ins := first;
+  if first = last then
     if from_bb <> nil then
       if fill_er_up(bb, from_bb, 3, ins, conf) then
-        a2 := ins;
-  new := insert_instruction(opc, bb, a2, false);
-  if (a2^.opc = ord(opc$ipccnop))
-     or else (instruction_attributes[a2^.opc].class in post_fp_ops) then
+        first := ins;
+  new := insert_instruction(opc, bb, first, false);
+  if (first^.opc = ord(opc$ipccnop))
+     or else (instruction_attributes[first^.opc].class in post_fp_ops) then
     new^.h.grouped := true;
   find_ip_slot_and_insert_instr := new;
 end;

@@ -1423,7 +1423,7 @@ function analyze_candidates(
 label
   1, 9;
 var
-  nxt, p, q, qn, eqh, eqt, resth, restt: instr_ptr_t;
+  nxt, q, qn, eqh, eqt, resth, restt: instr_ptr_t;
   disp: integer32;
   r: integer;
   ip: boolean;
@@ -1431,11 +1431,10 @@ begin
   nxt := instr_ptr_t(c^.l24);
   head := nil;
   if c^.h.b2_6 then begin
-    p := variant;
-    while p <> nil do begin
-      if mmt_utils_$addr_compare(c, p, false, disp) <> 3 then
+    while variant <> nil do begin
+      if mmt_utils_$addr_compare(c, variant, false, disp) <> 3 then
         goto 9;
-      p := instr_ptr_t(p^.l24);
+      variant := instr_ptr_t(variant^.l24);
     end;
     eqh := nil;
     eqt := nil;
@@ -2127,7 +2126,7 @@ label
 var
   r, found: boolean;
   lr: lr_ptr_t;
-  prev, d, x: lts_ptr_t;
+  prev, x: lts_ptr_t;
   j, q: com_jbi_ptr_t;
   ji: instr_ptr_t;
 begin
@@ -2140,18 +2139,17 @@ begin
       if utils_$find_last_lts_in_bb(lr, l^.bb, prev) <> l then
         goto 9;
     if l^.rrp * [rrp$modify, rrp$write] = [] then begin
-      d := l^.l44;
-      if d = nil then
+      l := l^.l44;
+      if l = nil then
         goto 9;
     end
     else
-      d := l;
-    if d^.lr^.f2.b3_1 or else (d^.bb^.mark146 <> mark) then begin
+    if l^.lr^.f2.b3_1 or else (l^.bb^.mark146 <> mark) then begin
       r := true;
       goto 9;
     end;
-    if d^.f2.final then begin
-      x := d^.l28;
+    if l^.f2.final then begin
+      x := l^.l28;
       while x <> nil do begin
         if x^.bb^.mark146 <> mark then begin
           r := true;
@@ -2159,11 +2157,11 @@ begin
         end;
         x := x^.l28;
       end;
-      j := com_jbi_ptr_t(d^.l44);
+      j := com_jbi_ptr_t(l^.l44);
       while j <> nil do begin
         ji := j^.instr;
         if ji^.bb^.mark146 = mark then begin
-          if d^.bb^.f20.b20_2 then
+          if l^.bb^.f20.b20_2 then
             if ji^.bb^.f.distinguished_entry then
               if not ji^.bb^.f.irreducible then begin
                 q := com_jbi_ptr_t(ji^.opnds[3].link);

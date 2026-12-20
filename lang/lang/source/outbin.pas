@@ -884,7 +884,7 @@ procedure begin_unwind_scope(
     pc: integer32;
     out s: gen_unwind_$scope_t); options(val_param); internal;
 var
-  i: 0..7;
+  i: integer;
 begin
   s.start := pc + blk^.xp[47]^.xl[14];
   s.x8 := blk^.xl[56];

@@ -234,7 +234,7 @@ begin
   l := lts;
   root := lts_ptr_t(lts^.lr);
   if root <> nil then begin
-    while lts_ptr_t(root^.lr) <> root do
+    while root <> lts_ptr_t(root^.lr) do
       root := lts_ptr_t(root^.lr);
     while l <> root do begin
       up := lts_ptr_t(l^.lr);
@@ -389,7 +389,6 @@ procedure life_$union_reg_pair_operands(
 label
   10, 20;
 var
-  p: lts_ptr_t;
   ref: opnd_ptr_t;
   instr: instr_ptr_t;
   k: integer32;
@@ -399,11 +398,10 @@ var
 begin
   if (c1 = nil) or else (c2 = nil) then
     return;
-  p := c1;
+  c2 := c1;
   if rrp$fp_reg_odd_only in c1^.rrp then
-    p := c2;
-  while p <> nil do begin
-    ref := p^.refs;
+  while c2 <> nil do begin
+    ref := c2^.refs;
     while ref <> nil do begin
       if ref^.h.kind = operand$fp_reg_pair then begin
         instr := utils_ins_$operands_instruction(ref);
@@ -418,7 +416,7 @@ begin
                  and then instr^.opnds[j].h.fp_reg_odd_only then begin
                 if addr(instr^.opnds[k]) <> ref then
                   goto 10;
-                ra := life_$equivalence_class_parent(p);
+                ra := life_$equivalence_class_parent(c2);
                 rb := life_$equivalence_class_parent(instr^.opnds[j].lts);
                 if rb^.mark <> 0 then
                   life_$union_lifetimes(ra, lts_ptr_t(rb^.mark))
@@ -441,7 +439,7 @@ begin
 20:
       ref := ref^.link;
     end;
-    p := p^.next;
+    c2 := c2^.next;
   end;
 end;
 

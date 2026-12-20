@@ -3316,7 +3316,7 @@ var
           goto 99;
         end;
         p := p^.next;
-      until p^.next = p;
+      until p = p^.next;
     only_final_call_and_seq := true;
   99:
   end;

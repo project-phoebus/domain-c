@@ -216,20 +216,19 @@ function il_utl_$count_vars(
     blk: il_$node_ptr_t): integer;
 var
   n: integer32;
-  b, v, next, q: il_$node_ptr_t;
+  v, next, q: il_$node_ptr_t;
   info: il_utils_$type_info_t;
 begin
   n := 0;
-  b := blk;
-  while b <> nil do begin
-    v := b^.xp[4];
+  while blk <> nil do begin
+    v := blk^.xp[4];
     while (v <> nil) and then (n < 255) do begin
       if (v^.kind = var_name) and then
          (v^.vr_attr * [var_$volatile, var_$address_exposed,
                         var_$nooptimize] = []) and then
          not ((v^.vr_vat = param_vat) and then (v^.xp[7]^.kind = param_name)) then
         type_exp(v, addr(info));
-      case il_utl_$classify_variable(v, info, b, next) of
+      case il_utl_$classify_variable(v, info, blk, next) of
         0, 2, 3, 10: ;
         1:
           v^.xw[37] := 0;
@@ -263,10 +262,10 @@ begin
       end;
       v := next;
     end;
-    if (b^.xp[1] <> nil) and then (b^.xp[1]^.kind = inner_blk) then
-      b := b^.xp[1]
+    if (blk^.xp[1] <> nil) and then (blk^.xp[1]^.kind = inner_blk) then
+      blk := blk^.xp[1]
     else
-      b := nil;
+      blk := nil;
   end;
   il_utl_$count_vars := n;
 end;
@@ -665,12 +664,9 @@ end;
 
 function il_utils_$src_line(
     t: il_$node_ptr_t): integer;
-var
-  p: il_$node_ptr_t;
 begin
-  p := t;
-  if (p = nil) or else
-     not (p^.kind in [eval_node, assign_node, branch_node, cbranch_node,
+  if (t = nil) or else
+     not (t^.kind in [eval_node, assign_node, branch_node, cbranch_node,
                       label_node, block_entry_node, blk_end_node,
                       nlbranch_node, return_node, use_def_ob,
                       reg_list_ob, case_node_range_check,
@@ -679,12 +675,12 @@ begin
                           insert_bit_field, bit_field_assign, spine_mark,
                           pa_mmu_bip]) then
     bug_check('IL_UTILS_$\SRC_LINE --- tp^.kind is not a top_level node.%.');
-  while (p <> nil) and then (p^.xw[10] = spos_$null_position) do
-    p := p^.xp[1];
-  if p = nil then
+  while (t <> nil) and then (t^.xw[10] = spos_$null_position) do
+    t := t^.xp[1];
+  if t = nil then
     il_utils_$src_line := 0
   else
-    il_utils_$src_line := p^.xw[10];
+    il_utils_$src_line := t^.xw[10];
 end;
 
 { il_utils_$trees_equivalent - 0 when a and b are the same tree, else 4.

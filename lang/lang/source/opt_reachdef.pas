@@ -487,7 +487,7 @@ procedure bset(
     s: rd_set_ptr_t;
     k: g_opt_num_t); options(val_param); internal;
 var
-  i: integer32;
+  i: 0..16#7FFFFFFF;
 begin
   i := k + 1 - opt_region;
   s^[rshft(i + 32, 5)] := s^[rshft(i + 32, 5)] + [i & 31];
@@ -501,7 +501,7 @@ procedure bclr(
     s: rd_set_ptr_t;
     k: g_opt_num_t); options(val_param); internal;
 var
-  i: integer32;
+  i: 0..16#7FFFFFFF;
 begin
   i := k + 1 - opt_region;
   s^[rshft(i + 32, 5)] := s^[rshft(i + 32, 5)] - [i & 31];

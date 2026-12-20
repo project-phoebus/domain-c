@@ -269,15 +269,14 @@ var (lir_main_readonly_tables)
 procedure zero(
     p: univ_ptr;
     n: integer32); options(val_param, internal);
-var
-  q: ^integer32;
+type
+  long_ptr_t = ^integer32;
 begin
   if n <> 0 then begin
-    q := p;
     n := rshft(n + 3, 2);
     repeat
-      q^ := 0;
-      q := univ_ptr(integer32(q) + 4);
+      long_ptr_t(p)^ := 0;
+      p := univ_ptr(integer32(p) + 4);
       n := n - 1;
     until n = 0;
   end;

@@ -1629,7 +1629,6 @@ function str_locate_c_id(
     out n: integer): integer;
 var
   pos: integer;                                 { -10 }
-  angle_ok: boolean;                            { -20 }
   can_start: boolean;                           { -16 }
   in_comment: boolean;                          { -14 }
   found: integer;                               { -4 }
@@ -1640,14 +1639,13 @@ var
 begin
   pos := 0;
   n := 0;
-  angle_ok := angles;
   if len > 0 then begin
     if decomment_line = addr(line) then
       open := mr_open_quote
     else
       open := chr(0);
     if open <> chr(0) then
-      angle_ok := false;
+      angles := false;
     escaped := false;
     can_start := true;
     in_comment := escaped;
@@ -1671,7 +1669,7 @@ begin
               ((not escaped and quotes) and then
                ((c = '"') or else (c = ''''))) then
         open := c
-      else if not in_comment and then angle_ok and then (c = '<') then
+      else if not in_comment and then angles and then (c = '<') then
         open := '>'
       else if (c = '/') and then (line[i + 1] = '*') then
         in_comment := true

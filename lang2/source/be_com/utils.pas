@@ -2623,16 +2623,13 @@ end;
 function utils_$find_unused_operand_slot(
     instr: instr_ptr_t;
     first: integer32): integer32;
-var
-  k: integer32;
 begin
-  k := first;
-  if k <= 0 then
-    k := 1;
-  while instr^.opnds[k].h.kind <> operand$none do
-    k := k + 1;
-  if instr^.h.nopnds < k then
+  if first <= 0 then
+    first := 1;
+  while instr^.opnds[first].h.kind <> operand$none do
+    first := first + 1;
+  if instr^.h.nopnds < first then
     bug_check('UTILS_$FIND_UNUSED_OPERAND_SLOT -- all slots in use inst in %3ZWD:%3ZWD %a%$',
               instr^.bb^.num, instr^.num, instruction_mnemonic[instr^.opc], 12);
-  utils_$find_unused_operand_slot := k;
+  utils_$find_unused_operand_slot := first;
 end;

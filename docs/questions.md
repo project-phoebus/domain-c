@@ -684,6 +684,12 @@ answered by this policy and needs no reply.
    (92,A0), (96,A0), (100,A0)); il.ins.pas declares separate variables
    (il_c0 .. il_184).  Perhaps il.pas's globals from +0xC0 were one
    record variable; the translations use the separate cells.
+   **More evidence (2026-12-19):** 27 sites in cc.m68k, in 20 routines
+   of ten units, load this one address ahead of a loop and reach +92,
+   +96 and +102 from it, while il_180 is loaded by its own address (18
+   sites): so a record from +0xC0 to +0x126 at least, ended before
+   +0x180.  dpc does not load such addresses yet (docs/dpc-gaps.md
+   109), so the code does not decide between the two forms today.
 
 90. Translator V: opt_cse's operand descriptors lie 24 bytes apart
    (+16, +40, +64, +88 of its data; assign_opt's frame records likewise

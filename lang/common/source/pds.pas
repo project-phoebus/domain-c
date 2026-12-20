@@ -399,7 +399,7 @@ end;
 
 procedure pds_$add_var_attr(
     var_p: univ_ptr;
-    attrib: integer);
+    attrib: pds_$attr_t);
 var
   r: rec_p_t;
 begin
@@ -544,7 +544,7 @@ end;
 
 procedure pds_$add_arg_attr(
     attr_p: pds_$attrs_p_t;
-    attrib: integer);
+    attrib: pds_$attr_t);
 begin
   if attr_p = nil then
     bug_check('PDS_$ADD_ARG_ATTR -- attr_p is NIL.%$');
