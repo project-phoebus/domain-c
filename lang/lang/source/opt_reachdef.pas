@@ -1467,11 +1467,9 @@ done:
   if t^.kind in [tree_node, gen_tree_node, cmp_tree_node,
                  dindex_node..disp_node, cs_node, cc_call, pf_call, cse_use_ob,
                  sym_disp_node] then
-    if (t^.kind = cmp_tree_node) or else (t^.kind = tree_node) then begin
-      if g_opt_tree_ptr_t(t)^.uses > 1 then
-        g_opt_tree_ptr_t(t)^.flags := g_opt_tree_ptr_t(t)^.flags + [phase_vis];
-    end
-    else
+    if (((t^.kind = cmp_tree_node) or else (t^.kind = tree_node)) and then
+        (g_opt_tree_ptr_t(t)^.uses > 1)) or else
+       not ((t^.kind = cmp_tree_node) or (t^.kind = tree_node)) then
       g_opt_tree_ptr_t(t)^.flags := g_opt_tree_ptr_t(t)^.flags + [phase_vis];
 end;
 
@@ -1523,12 +1521,14 @@ end;
 function assert_is_dominated_by_some_entrypoint(
     b: g_opt_block_ptr_t): boolean; options(val_param); internal;
 begin
-  while b <> nil do begin
+  repeat
+    if b = nil then
+      exit;
     if b^.dom <> nil then
       if assert_block_is_entrypoint(b^.dom) then
         exit;
     b := b^.dom;
-  end;
+  until false;
   assert_is_dominated_by_some_entrypoint := b <> nil;
 end;
 

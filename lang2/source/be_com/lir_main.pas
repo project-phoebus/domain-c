@@ -802,9 +802,10 @@ begin
         p := regs;
         repeat
           p^.xl[3] := 0;
-          if p^.xp[7] <> nil then
-            p := p^.xp[7];
-        until p^.xp[7] = nil;
+          if p^.xp[7] = nil then
+            exit;
+          p := p^.xp[7];
+        until false;
         p^.xp[7] := regs;
       end;
     if mems <> nil then
@@ -812,9 +813,10 @@ begin
         p := mems;
         repeat
           p^.xl[3] := mem_max - p^.xl2[15];
-          if p^.xp[7] <> nil then
-            p := p^.xp[7];
-        until p^.xp[7] = nil;
+          if p^.xp[7] = nil then
+            exit;
+          p := p^.xp[7];
+        until false;
         p^.xp[7] := mems;
       end;
     if lens <> nil then
@@ -822,9 +824,10 @@ begin
         p := lens;
         repeat
           p^.xl[3] := len_max - p^.xl2[15];
-          if p^.xp[7] <> nil then
-            p := p^.xp[7];
-        until p^.xp[7] = nil;
+          if p^.xp[7] = nil then
+            exit;
+          p := p^.xp[7];
+        until false;
         p^.xp[7] := lens;
       end;
   end;

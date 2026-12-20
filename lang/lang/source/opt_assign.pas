@@ -212,7 +212,7 @@ end;
 procedure assign_opt(
     start: g_opt_stmt_ptr_t);
 label
-  10, 20, 30;
+  5, 10, 20, 30;
 type
   buf_t = record
     case integer of
@@ -510,8 +510,12 @@ begin
   if not (8 in cargs_$options.opt_on) then
     return;
   cur := start;
-  while (cur^.prev^.kind = assign_node) or else (cur^.prev^.kind = use_def_ob) do
-    cur := cur^.prev;
+5:
+  t := cur^.prev;
+  if (t^.kind = assign_node) or else (t^.kind = use_def_ob) then begin
+    cur := t;
+    goto 5;
+  end;
 10:
   while cur^.kind = use_def_ob do
     cur := cur^.next;
@@ -710,8 +714,12 @@ begin
       q := q^.next;
     end;
     if t^.prev^.kind = use_def_ob then
-      while t^.prev^.kind = use_def_ob do
-        t := t^.prev;
+      repeat
+        q := t^.prev;
+        if q^.kind <> use_def_ob then
+          exit;
+        t := q;
+      until false;
     cur^.next := t;
     t^.prev := cur;
   end;

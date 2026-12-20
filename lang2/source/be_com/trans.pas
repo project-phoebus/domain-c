@@ -477,84 +477,84 @@ begin
     oprs_high_bits_known := 32;
     return;
   end;
-  if not (o^.h.kind in [operand$ip_reg..operand$well_behaved_memory]) then begin
-    oprs_high_bits_known := 0;
-    return;
-  end;
-  utils_$get_canonical_birthpoint(o^.lts, 0, bp);
-  if bp.lts = nil then begin
-    oprs_high_bits_known := 0;
-    return;
-  end;
-  d := utils_ins_$operands_instruction(bp.lts^.refs);
-  case d^.opc of
-    ord(opc$loadbu): begin
-      bits := 0;
-      oprs_high_bits_known := 24;
-    end;
-    ord(opc$loadwu): begin
-      bits := 0;
-      oprs_high_bits_known := 16;
-    end;
-    ord(opc$move):
-      oprs_high_bits_known := oprs_high_bits_known(addr(d^.opnds[1]), bits);
-    ord(opc$or): begin
-      n1 := oprs_high_bits_known(addr(d^.opnds[1]), b1);
-      n2 := oprs_high_bits_known(addr(d^.opnds[2]), b2);
-      bits := b1 ! b2;
-      lo := n1;
-      if lo > n2 then
-        lo := n2;
-      if n2 > n1 then begin
-        n1 := n2;
-        b1 := b2;
-      end;
-      mask := lshft(1, 31 - lo);
-      for k := lo + 1 to n1 do begin
-        if (mask & b1) = 0 then
-          exit;
-        bits := bits ! mask;
-        lo := lo + 1;
-        mask := rshft(mask, 1);
-      end;
-      oprs_high_bits_known := lo;
-    end;
-    ord(opc$xor): begin
-      n1 := oprs_high_bits_known(addr(d^.opnds[1]), b1);
-      n2 := oprs_high_bits_known(addr(d^.opnds[2]), b2);
-      if n2 > n1 then
-        n2 := n1;
-      bits := xor(b1, b2);
-      oprs_high_bits_known := n2;
-    end;
-    ord(opc$and): begin
-      n1 := oprs_high_bits_known(addr(d^.opnds[1]), b1);
-      n2 := oprs_high_bits_known(addr(d^.opnds[2]), b2);
-      bits := b1 & b2;
-      lo := n1;
-      if lo > n2 then
-        lo := n2;
-      if n2 > n1 then begin
-        n1 := n2;
-        b1 := b2;
-      end;
-      mask := lshft(1, 31 - lo);
-      for k := lo + 1 to n1 do begin
-        if (mask & b1) <> 0 then
-          exit;
-        bits := bits & ~mask;
-        lo := lo + 1;
-        mask := rshft(mask, 1);
-      end;
-      oprs_high_bits_known := lo;
-    end;
-    ord(opc$extractu): begin
-      bits := 0;
-      oprs_high_bits_known := 32 - d^.h.width;
-    end;
-    otherwise
+  if o^.h.kind in [operand$ip_reg..operand$well_behaved_memory] then begin
+    utils_$get_canonical_birthpoint(o^.lts, 0, bp);
+    if bp.lts = nil then begin
       oprs_high_bits_known := 0;
-  end;
+      return;
+    end;
+    d := utils_ins_$operands_instruction(bp.lts^.refs);
+    case d^.opc of
+      ord(opc$loadbu): begin
+        bits := 0;
+        oprs_high_bits_known := 24;
+      end;
+      ord(opc$loadwu): begin
+        bits := 0;
+        oprs_high_bits_known := 16;
+      end;
+      ord(opc$move):
+        oprs_high_bits_known := oprs_high_bits_known(addr(d^.opnds[1]), bits);
+      ord(opc$or): begin
+        n1 := oprs_high_bits_known(addr(d^.opnds[1]), b1);
+        n2 := oprs_high_bits_known(addr(d^.opnds[2]), b2);
+        bits := b1 ! b2;
+        lo := n1;
+        if lo > n2 then
+          lo := n2;
+        if n2 > n1 then begin
+          n1 := n2;
+          b1 := b2;
+        end;
+        mask := lshft(1, 31 - lo);
+        for k := lo + 1 to n1 do begin
+          if (mask & b1) = 0 then
+            exit;
+          bits := bits ! mask;
+          lo := lo + 1;
+          mask := rshft(mask, 1);
+        end;
+        oprs_high_bits_known := lo;
+      end;
+      ord(opc$xor): begin
+        n1 := oprs_high_bits_known(addr(d^.opnds[1]), b1);
+        n2 := oprs_high_bits_known(addr(d^.opnds[2]), b2);
+        if n2 > n1 then
+          n2 := n1;
+        bits := xor(b1, b2);
+        oprs_high_bits_known := n2;
+      end;
+      ord(opc$and): begin
+        n1 := oprs_high_bits_known(addr(d^.opnds[1]), b1);
+        n2 := oprs_high_bits_known(addr(d^.opnds[2]), b2);
+        bits := b1 & b2;
+        lo := n1;
+        if lo > n2 then
+          lo := n2;
+        if n2 > n1 then begin
+          n1 := n2;
+          b1 := b2;
+        end;
+        mask := lshft(1, 31 - lo);
+        for k := lo + 1 to n1 do begin
+          if (mask & b1) <> 0 then
+            exit;
+          bits := bits & ~mask;
+          lo := lo + 1;
+          mask := rshft(mask, 1);
+        end;
+        oprs_high_bits_known := lo;
+      end;
+      ord(opc$extractu): begin
+        bits := 0;
+        oprs_high_bits_known := 32 - d^.h.width;
+      end;
+      otherwise
+        oprs_high_bits_known := 0;
+    end;
+  end
+  else
+    oprs_high_bits_known := 0;
 end;
 
 { n_zero_high_bits - how many of o's high bits are known to be zero.

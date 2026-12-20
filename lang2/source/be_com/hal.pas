@@ -289,10 +289,8 @@ var
 begin
   if bb^.f.additional_entry or else (bb^.order > head^.order) then begin
     collect_or_test_hammock_contents := false;
-    if test then begin
-      collect_or_test_hammock_contents := false;
+    if test then
       return;
-    end;
   end
   else
     collect_or_test_hammock_contents := true;
@@ -320,10 +318,8 @@ begin
         if not collect_or_test_hammock_contents(s, head, tail, test,
                                                 mark) then begin
           collect_or_test_hammock_contents := false;
-          if test then begin
-            collect_or_test_hammock_contents := false;
+          if test then
             return;
-          end;
         end;
       end;
       e := e^.next_succ;

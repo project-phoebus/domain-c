@@ -474,8 +474,11 @@ var
 begin
   if exceptions and then cell^.h.b0_5 then begin
     k := 1;
-    while cell^.opnds[k].h.kind <> operand$exception_information do
+    repeat
+      if cell^.opnds[k].h.kind = operand$exception_information then
+        exit;
       k := k + 1;
+    until false;
     if cur_frame = nil then begin
       cur_frame := cell^.opnds[k].link;
       range_start := cell^.l8;
@@ -785,8 +788,11 @@ var
 begin
   if cell^.h.b0_5 then begin
     k := 1;
-    while cell^.opnds[k].h.kind <> operand$exception_information do
+    repeat
+      if cell^.opnds[k].h.kind = operand$exception_information then
+        exit;
       k := k + 1;
+    until false;
     v := addr(cell^.opnds[k].value);
     gen_debug_$exception_site(cell^.l8, v^.w, v^.b);
   end;

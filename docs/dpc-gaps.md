@@ -2304,3 +2304,36 @@ an_kind_t(...), '>')', PAS_$WRITE with the run time's name table).
     branch: `cmpa.l A2,A1; beq <end>; ...; suba.l A0,A0; <end>:'
     (find_ac_dsect 0x07CE7A, make_abs_addr_con 0x07C5C6), where dpc has
     `bne; movea.l A0,A1; bra'.  Test: scratch for-t21/resultreg.pas.
+
+116. **A loop entered with its test's flags known.**  `k := n; while k >
+    0 do ...': the images branch past the loop with the opposite
+    condition (`move.l D0,D4; ble <end>; 1: ...; subq.l #1,D4; tst.l D4;
+    bgt 1b'; initialize_not_killed_array, cc.a88k 0x22C90A), dpc jumps
+    to the closing branch behind its test (`bra.s 3f; ...; tst.l D4; 3:
+    bgt 1b').  After a `move' into the tested data register cc.a88k has
+    15 such loops and none entered by a `bra' (21D52E, 21F3A6, 2252F2,
+    22534E, 22535A, 2258B2, 24332A, 2684CE ...: the closing branches).
+    After an `add' the `bra' to the test stays (0x2252F8).  A loop
+    entered at its closing branch does not occur; ours have 18.  Test:
+    scratch for-t21/whileentry.pas.
+
+117. **Equal loops at the ends of two arms are one.**  The images'
+    cross-jumping carries a loop along: pool_strings (cc.m68k 0x06DADE)
+    has the arms' `for' loops over the same offsets once, 0x06DB7E and
+    0x06DB9A branching to the `subq.w #1,D2' at 0x06DBB6 before it;
+    cc_walk_it's loops from 2 and from 1 share body and `dbf' (0x0664EE
+    `bra' to the loop's top 0x0664FE).  A branch back into the tail
+    itself counts as equal when both targets are at the same place in
+    it.  About 30 places in each image, the longword loops of string
+    fills and set unions among them (c_syntax 0x06579C, 0x065A82,
+    0x065D3A; final 0x0FD896).  dpc's stops at the loop.  Test: scratch
+    for-t21/looptail.pas.
+
+118. **A counted loop without `dbf'.**  Where something stands between
+    the count's `subq' and its branch the images close a `for' with
+    `cmpi.w #-1; bne': an address stepped for the index (dfree, cc.m68k
+    0x0EF5A0 `subq.w #1,D1; addq.l #8,A0; cmpi.w #-1,D1; bne';
+    reverse_iteration_numbers, cc.a88k 0x25804C), the count in memory
+    (0x0D612E), or the 1 in a register (propagate_up_cost, 0x23A9AA
+    `sub.w D2,D0').  dpc always has `dbf'.  Everywhere else the
+    images have `dbf' too (1100 and 1700 of them); low priority.

@@ -1866,9 +1866,12 @@ begin
               lab := cg_stmt^.xp[12]^.xp[7];
               if lab^.kind = label_node then
                 lab^.nlgoto := true;
-              while (lab^.kind <> block_entry_node)
-                  or else (lab^.xp[12]^.kind = inner_blk) do
+              repeat
+                if lab^.kind = block_entry_node then
+                  if lab^.xp[12]^.kind <> inner_blk then
+                    exit;
                 lab := lab^.xp[1];
+              until false;
               if lab^.xp[12]^.xp[47] <> il_180^.xp[47] then
                 cgerr(25, cg_line, cg_stmt^.xp[12]);
               address(cg_stmt^.xp[12]^.xp[7], 0, cg_top_f8);

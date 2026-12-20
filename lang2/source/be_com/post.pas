@@ -300,14 +300,14 @@ end;
 
 function get_needed_inst(
     instr: instr_ptr_t): instr_ptr_t; options(val_param, internal);
-label 9;
 begin
-  while instr <> nil do begin
+  repeat
+    if instr = nil then
+      exit;
     if instr^.h.b2_6 then
-      goto 9;
+      exit;
     instr := instr^.next;
-  end;
-9:
+  until false;
   get_needed_inst := instr;
 end;
 
@@ -317,14 +317,14 @@ end;
 
 function get_prev_needed_inst(
     instr: instr_ptr_t): instr_ptr_t; options(val_param, internal);
-label 9;
 begin
-  while instr <> nil do begin
+  repeat
+    if instr = nil then
+      exit;
     if instr^.h.b2_6 then
-      goto 9;
+      exit;
     instr := instr^.prev;
-  end;
-9:
+  until false;
   get_prev_needed_inst := instr;
 end;
 
@@ -335,18 +335,18 @@ end;
 
 function flush_labels(
     bb: bb_ptr_t): instr_ptr_t; options(val_param, internal);
-label 9;
 var
   i: instr_ptr_t;
 begin
   i := bb^.first;
-  while i <> nil do begin
+  repeat
+    if i = nil then
+      exit;
     if i^.h.b2_6 then
       if instruction_attributes[i^.opc].class <> class$label then
-        goto 9;
+        exit;
     i := i^.next;
-  end;
-9:
+  until false;
   flush_labels := i;
 end;
 
@@ -527,8 +527,11 @@ var
   i: instr_ptr_t;
 begin
   i := bundle;
-  while i^.h.grouped do
+  repeat
+    if not i^.h.grouped then
+      exit;
     i := get_needed_inst(i^.next);
+  until false;
   last := i;
   bundle := get_needed_inst(i^.next);
 end;
@@ -1938,8 +1941,8 @@ begin
             if not i^.h.grouped then
               if i^.opc = ord(opc$move) then
                 if i^.opnds[1].h.kind = operand$immediate then
-                  if (i^.opnds[1].value = -1) or else (i^.opnds[1].value = 1)
-                     or else (i^.opnds[1].value = 0) then begin
+                  case i^.opnds[1].value of
+                  -1, 1, 0: begin
                     value := i^.opnds[1].value;
                     instr := i;
                     i := get_needed_inst(i^.next);
@@ -1947,6 +1950,8 @@ begin
                     then
                       if i^.next = nil then
                         res := true;
+                  end;
+                  otherwise;
                   end;
         end;
   block_is_only_const_ip_move := res;
@@ -3766,7 +3771,6 @@ end;
 
 function mem_ref_then_call_infected_on_exit(
     bb: bb_ptr_t): bv_word_t; options(val_param, internal);
-label 9;
 var
   res: bv_word_t;
   i: instr_ptr_t;
@@ -3774,7 +3778,9 @@ var
 begin
   res := bv_word_t(16#3FFFFFFF);
   i := bb^.last;
-  while i <> nil do begin
+  repeat
+    if i = nil then
+      exit;
     if ((i^.prev <> nil) and then i^.prev^.h.grouped)
        or else (instruction_attributes[i^.opc].class
            in [class$branch, class$fp_branch, class$jump, class$limit,
@@ -3795,10 +3801,9 @@ begin
           res := []
       else
         res := [];
-      goto 9;
+      exit;
     end;
-  end;
-9:
+  until false;
   mem_ref_then_call_infected_on_exit := res;
 end;
 

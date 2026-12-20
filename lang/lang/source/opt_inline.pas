@@ -519,14 +519,14 @@ end;
 procedure get_size_rlen(
     n: il_$node_ptr_t;
     out d: add_node_$desc_t); options(val_param); internal;
+label 10;
 var
   te: oi_texp_t;
-  next: il_$node_ptr_t;
 begin
   d.size := -1;
   d.rlen := rlen_null;
-  while n <> nil do begin
-    next := nil;
+10:
+  if n <> nil then
     case n^.kind of
       param_name, var_name, type_name: begin
         type_exp(n, addr(te));
@@ -655,10 +655,14 @@ begin
           else
             d.rlen := rlen_agg;
         end
-        else
-          next := n^.xp[3];
-      reloc_absolute_addr_con:
-        next := n^.xp[3];
+        else begin
+          n := n^.xp[3];
+          goto 10;
+        end;
+      reloc_absolute_addr_con: begin
+        n := n^.xp[3];
+        goto 10;
+      end;
       cmp_tree_node, tree_node: begin
         d.size := n^.xl[5];
         d.rlen := n^.tr_rlen;
@@ -666,14 +670,22 @@ begin
           if d.rlen = rlen_agg then
             d.rlen := rlen_r8;
       end;
-      ptr_node:
-        next := n^.xp[7];
-      dindex_node:
-        next := n^.xp[7];
-      disp_node:
-        next := n^.xp[7];
-      sym_disp_node:
-        next := n^.xp[7];
+      ptr_node: begin
+        n := n^.xp[7];
+        goto 10;
+      end;
+      dindex_node: begin
+        n := n^.xp[7];
+        goto 10;
+      end;
+      disp_node: begin
+        n := n^.xp[7];
+        goto 10;
+      end;
+      sym_disp_node: begin
+        n := n^.xp[7];
+        goto 10;
+      end;
       cs_node: begin
         d.size := n^.xw[15];
         d.rlen := rlen_byte;
@@ -734,8 +746,6 @@ begin
       otherwise
         ;
     end;
-    n := next;
-  end;
 end;
 
 { inline_$mark_reference_params - the variables call t (an operator
@@ -792,12 +802,14 @@ procedure inline_$mark_reference_params(
           get_referenced_symbol := get_referenced_symbol(t^.xp[6]);
         end;
         ptr_node: begin
-          r := nil;
-          if t^.xp[7] <> nil then
-            if (t^.xp[7]^.kind = fortran_symbol)
-                or else (t^.xp[7]^.kind = var_name) then
-              r := t^.xp[7];
-          get_referenced_symbol := r;
+          if t^.xp[7] <> nil then begin
+            r := t^.xp[7];
+            if (r^.kind = fortran_symbol) or else (r^.kind = var_name) then begin
+              get_referenced_symbol := r;
+              return;
+            end;
+          end;
+          get_referenced_symbol := nil;
         end;
         sym_disp_node: begin
           if t^.xp[8] <> nil then begin
@@ -919,17 +931,17 @@ begin
           if (v^.xn[22].n0 = 1) and then
              (v^.xn[5].n2 = 5) then begin
             r := v;
-            v := nil;
-          end
-          else
-            v := v^.xp[1];
+            exit;
+          end;
+          v := v^.xp[1];
         end
-        else if v^.xp[1] = b^.xp[74] then begin
-          r := v;
-          v := nil;
-        end
-        else
+        else begin
+          if v^.xp[1] = b^.xp[74] then begin
+            r := v;
+            exit;
+          end;
           v := v^.xp[4];
+        end;
       end;
       if r = nil then
         cgerr_no_source(28, integer32(strtk('unexpected IL encountered', 25)));
@@ -951,13 +963,14 @@ var
   ln: integer;
 begin
   ln := 0;
-  while s <> nil do begin
+  repeat
+    if s = nil then
+      exit;
     ln := s^.xw[10];
-    if ln = 0 then
-      s := s^.xp[1]
-    else
-      s := nil;
-  end;
+    if ln <> 0 then
+      exit;
+    s := s^.xp[1];
+  until false;
   current_ln := ln;
 end;
 
@@ -3401,9 +3414,10 @@ begin
         w := v^.xp[1]
       else
         w := v^.xp[4];
-      if w <> nil then
-        v := w;
-    until w = nil;
+      if w = nil then
+        exit;
+      v := w;
+    until false;
     e^.scope^.xp[5] := v;
   end;
   if e^.callee^.blk_atts.need_fp_fcw then
@@ -4046,17 +4060,22 @@ begin
     if language <> 2 then
       p := p^.xp[1];
   end;
-  callee_status := 36;
-  if b^.blk_atts.resident_proc then
+  if b^.blk_atts.resident_proc then begin
+    callee_status := 36;
     return;
+  end;
   v := function_return(b);
   if v <> nil then
     if v^.kind = fortran_symbol then
       if v^.xn[5].n1 = 7 then
-        if v^.xb[5].b15 then
+        if v^.xb[5].b15 then begin
+          callee_status := 36;
           return;
-  if assert_routine_contains_symbolically_opaque_addressing(b) then
+        end;
+  if assert_routine_contains_symbolically_opaque_addressing(b) then begin
+    callee_status := 36;
     return;
+  end;
   callee_status := 63;
 end;
 

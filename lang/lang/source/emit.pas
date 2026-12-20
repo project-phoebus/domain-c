@@ -833,7 +833,7 @@ begin
   else if at_backend_506 then begin
     if size = 5 then
       size := 4;
-    if not ((8 in cargs_$options.cpu) and
+    if not ((8 in cargs_$options.cpu) and then
             (((src.f1 = 16) and (src.f2 in [16..23])) or else
              ((dst.f1 = 16) and then (dst.f2 in [16..23])))) then
       if (src.f1 = 13) or else (dst.f1 = 13) then begin

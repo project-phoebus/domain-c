@@ -1191,17 +1191,16 @@ begin
       old.scale := 2;
       new.all := instruction_assembly[ord(opc$loadbu)].w0;
     end
-    else if kind = operand$immediate then
-      if (l^.opnds[1].value & 3) <> 0 then
-        bug_check('ASM_$BUILD_DISPATCH_TABLE -- immediate displacement on LOADBU from CASE table is not 0 MOD 4%$')
-      else begin
-        l^.opnds[1].value := arshft(l^.opnds[1].value, 2);
-        l^.l24 := (l^.l24 & 16#FFFF0000) ! (l^.opnds[1].value & 16#FFFF);
-        old.all := instruction_assembly[ord(opc$loadl)].w4;
-        new.all := instruction_assembly[ord(opc$loadbu)].w4;
-      end
-    else
-      bug_check('ASM_$BUILD_DISPATCH_TABLE -- unexpected A operand doing LOADBU from CASE table%$');
+    else if kind <> operand$immediate then
+      bug_check('ASM_$BUILD_DISPATCH_TABLE -- unexpected A operand doing LOADBU from CASE table%$')
+    else if (l^.opnds[1].value & 3) <> 0 then
+      bug_check('ASM_$BUILD_DISPATCH_TABLE -- immediate displacement on LOADBU from CASE table is not 0 MOD 4%$')
+    else begin
+      l^.opnds[1].value := arshft(l^.opnds[1].value, 2);
+      l^.l24 := (l^.l24 & 16#FFFF0000) ! (l^.opnds[1].value & 16#FFFF);
+      old.all := instruction_assembly[ord(opc$loadl)].w4;
+      new.all := instruction_assembly[ord(opc$loadbu)].w4;
+    end;
   end
   else begin
     tbl^.h.opc := ord(opc$tablew);
@@ -1214,17 +1213,16 @@ begin
       new.all := instruction_assembly[ord(opc$loadwu)].w0;
       new.scale := 1;
     end
-    else if kind = operand$immediate then
-      if odd(l^.opnds[1].value) then
-        bug_check('ASM_$BUILD_DISPATCH_TABLE -- immediate displacement on LOADWU from CASE table is not 0 MOD 2%$')
-      else begin
-        l^.opnds[1].value := arshft(l^.opnds[1].value, 1);
-        l^.l24 := (l^.l24 & 16#FFFF0000) ! (l^.opnds[1].value & 16#FFFF);
-        old.all := instruction_assembly[ord(opc$loadl)].w4;
-        new.all := instruction_assembly[ord(opc$loadwu)].w4;
-      end
-    else
-      bug_check('ASM_$BUILD_DISPATCH_TABLE -- unexpected A operand doing LOADWU from CASE table%$');
+    else if kind <> operand$immediate then
+      bug_check('ASM_$BUILD_DISPATCH_TABLE -- unexpected A operand doing LOADWU from CASE table%$')
+    else if odd(l^.opnds[1].value) then
+      bug_check('ASM_$BUILD_DISPATCH_TABLE -- immediate displacement on LOADWU from CASE table is not 0 MOD 2%$')
+    else begin
+      l^.opnds[1].value := arshft(l^.opnds[1].value, 1);
+      l^.l24 := (l^.l24 & 16#FFFF0000) ! (l^.opnds[1].value & 16#FFFF);
+      old.all := instruction_assembly[ord(opc$loadl)].w4;
+      new.all := instruction_assembly[ord(opc$loadwu)].w4;
+    end;
   end;
   l^.l24 := l^.l24 - old.all + new.all;
 9:

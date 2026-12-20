@@ -424,7 +424,7 @@ begin
     cg_fp_$push_fop(op, size, m);
     return;
   end;
-  if ((2 in cargs_$options.cpu) or else (4 in cargs_$options.cpu)) and then
+  if (cargs_$options.cpu * [2, 4] <> []) and then
       ((size = 7) or else (size = 6)) and then ((op = 63) or else (op = 1)) and then
       not cg_fp_long then begin
     if cg_fp_count <> 0 then begin
@@ -446,97 +446,95 @@ begin
   end;
   if (size = 12) or else (size = 8) then
     cg_fp_long := true;
-  if not (1 in cargs_$options.cpu) or else cg_fp_long or else
-      not (op in [1, 10, 19, 28, 37, 46, 55, 63, 75, 77, 79, 83, 104]) then
-      begin
-    cg_fp_$push_fop(op, size, m);
-    return;
-  end;
-
-  if cg_fp_count <> 0 then
-    purge_fp;
-  if check_use(cg_fp_in_peb, m) and then (size = 4) then begin
-    m := nil;
-    if op = 75 then
-      op := 152
-    else if op = 77 then
-      op := 153;
-  end;
-  if op = 1 then
-    if check_use(cg_fp_last_store, m) then
-      return;
-  if m <> nil then begin
-    if size = 7 then begin
-      if not ((m^.kind = alloc_temp) and then (op = 63)) then begin
-        load_address(m, t);
-        kill_register(t.f2);
-        t.f1 := 8;
+  if (1 in cargs_$options.cpu) and then not cg_fp_long and then
+     (op in [1, 10, 19, 28, 37, 46, 55, 63, 75, 77, 79, 83, 104]) then begin
+    if cg_fp_count <> 0 then
+      purge_fp;
+    if check_use(cg_fp_in_peb, m) and then (size = 4) then begin
+      m := nil;
+      if op = 75 then
+        op := 152
+      else if op = 77 then
+        op := 153;
+    end;
+    if op = 1 then
+      if check_use(cg_fp_last_store, m) then
+        return;
+    if m <> nil then begin
+      if size = 7 then begin
+        if not ((m^.kind = alloc_temp) and then (op = 63)) then begin
+          load_address(m, t);
+          kill_register(t.f2);
+          t.f1 := 8;
+        end
+        else
+          address(m, 0, t);
       end
+      else if size = 2 then begin
+        inquire(m, size, t);
+        if t.f1 = 0 then
+          load_operand(m, size, t);
+        s_extend(t, 2, 4);
+        size := 4;
+      end
+      else if op = 63 then
+        address(m, 0, t)
       else
-        address(m, 0, t);
+        address(m, size, t);
+    end;
+    r.f1 := 11;
+    r.f5 := [0, 2];
+    r.x := 0;
+    if not (cg_fp_last_op in [1, 63, 83, 104, 149, 157, 159]) then
+      test_peb_busy;
+    if (size = 7) or else (size = 4) then begin
+      if (m = nil) or else (op = 63) or else (op = 77) or else (op = 75) then
+        r.y := op + 1
+      else
+        r.y := op + 2;
     end
-    else if size = 2 then begin
-      inquire(m, size, t);
-      if t.f1 = 0 then
-        load_operand(m, size, t);
-      s_extend(t, 2, 4);
-      size := 4;
-    end
-    else if op = 63 then
-      address(m, 0, t)
     else
-      address(m, size, t);
-  end;
-  r.f1 := 11;
-  r.f5 := [0, 2];
-  r.x := 0;
-  if not (cg_fp_last_op in [1, 63, 83, 104, 149, 157, 159]) then
-    test_peb_busy;
-  if (size = 7) or else (size = 4) then begin
-    if (m = nil) or else (op = 63) or else (op = 77) or else (op = 75) then
-      r.y := op + 1
-    else
-      r.y := op + 2;
-  end
-  else
-    r.y := op;
-  if m = nil then
-    emit(18, 2, r, cg_zero_ads, 0)
-  else begin
-    if op = 63 then
-      emit(0, 4, t, r, 0)
-    else
-      emit(0, 4, r, t, 0);
-    if size = 7 then begin
-      r.y := r.y + 1;
-      if op = 63 then begin
-        if (m^.kind = alloc_temp) and then (op = 63) then begin
-          cg_tree_1b4^.xw[8] := 1;
-          cg_tree_1b4^.xp[6] := m;
-          cg_tree_1b4^.xp[7] := m;
-          cg_tree_1b4^.xl[8] := 4;
-          address(cg_tree_1b4, 4, t);
-        end;
-        emit(0, 4, t, r, 0);
-      end
+      r.y := op;
+    if m = nil then
+      emit(18, 2, r, cg_zero_ads, 0)
+    else begin
+      if op = 63 then
+        emit(0, 4, t, r, 0)
       else
         emit(0, 4, r, t, 0);
+      if size = 7 then begin
+        r.y := r.y + 1;
+        if op = 63 then begin
+          if (m^.kind = alloc_temp) and then (op = 63) then begin
+            cg_tree_1b4^.xw[8] := 1;
+            cg_tree_1b4^.xp[6] := m;
+            cg_tree_1b4^.xp[7] := m;
+            cg_tree_1b4^.xl[8] := 4;
+            address(cg_tree_1b4, 4, t);
+          end;
+          emit(0, 4, t, r, 0);
+        end
+        else
+          emit(0, 4, r, t, 0);
+      end;
+      if (size <> 7) or else ((m^.kind = alloc_temp) and then (op = 63)) then
+        release(t)
+      else
+        unlock(t);
     end;
-    if (size <> 7) or else ((m^.kind = alloc_temp) and then (op = 63)) then
-      release(t)
-    else
-      unlock(t);
-  end;
-  if (op = 75) or else (op = 77) then begin
-    if size = 4 then
-      cg_fp_in_peb := m
-    else
-      cg_fp_in_peb := nil;
-  end;
-  if op = 63 then begin
-    t.x := integer32(m);
-    invalidate(t, size);
-  end;
+    if (op = 75) or else (op = 77) then begin
+      if size = 4 then
+        cg_fp_in_peb := m
+      else
+        cg_fp_in_peb := nil;
+    end;
+    if op = 63 then begin
+      t.x := integer32(m);
+      invalidate(t, size);
+    end;
+  end
+  else
+    cg_fp_$push_fop(op, size, m);
 end;
 
 { fp_temp - node n's floating value kept: with operations pending it is

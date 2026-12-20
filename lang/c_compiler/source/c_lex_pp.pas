@@ -1538,6 +1538,8 @@ var
 
   procedure get_string(
       delim: char); options(val_param);
+  label
+    10;
   var
     n: 0..4096;
     c: char;
@@ -1545,11 +1547,8 @@ var
   begin
     string_delim := delim;
     n := 0;
+    goto 10;
     repeat
-      get_character;
-      c := ch;
-      if (c = delim) or else (n > 4094) then
-        exit;
       if c = chr(10) then begin
         error0(3, lex_line);
         exit;
@@ -1558,12 +1557,15 @@ var
         get_character;
         c := ch;
         if c = chr(10) then
-          next;
+          goto 10;
         c := get_backslash_char;
       end;
       n := n + 1;
       buf[n] := c;
-    until false;
+10:
+      get_character;
+      c := ch;
+    until (c = delim) or else (n > 4094);
     if n > 4094 then begin
       error0(6, lex_line);
       while ch <> ';' do
@@ -1810,7 +1812,9 @@ var
       d: integer;
     begin
       v := 0;
-      while ch in ['a'..'f', 'A'..'F', '0'..'9'] do begin
+      repeat
+        if not (ch in ['a'..'f', 'A'..'F', '0'..'9']) then
+          exit;
         d := ord(ch) - 48;
         if ch >= 'a' then
           d := d - 39
@@ -1830,7 +1834,7 @@ var
         end;
         v := v * base + d;
         get_character;
-      end;
+      until false;
       get_integer := v;
     end;
 

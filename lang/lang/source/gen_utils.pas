@@ -791,6 +791,8 @@ end;
 
 function get_transfer_vector(
     sym: il_$node_ptr_t): il_$node_ptr_t;
+label
+  10;
 var
   p, n, m: il_$node_ptr_t;
   rb: il_$node_ptr_t;
@@ -825,10 +827,8 @@ var
 begin
   p := il_128;
   while p <> nil do begin
-    if sym = p^.xp[2] then begin
-      get_transfer_vector := p;
-      return;
-    end;
+    if sym = p^.xp[2] then
+      goto 10;
     n := get_id_name(p^.xp[2]);
     m := get_id_name(sym);
     if m = n then begin
@@ -836,16 +836,12 @@ begin
                                          or else (sym^.kind = procedure_blk))
       then begin
         p^.xp[2] := sym;
-        get_transfer_vector := p;
-        return;
+        goto 10;
       end;
       rb := il_184;
       if (rb^.blk_atts.call <> 6)
           or else (sym^.kind = lib_dsc) then
-      begin
-        get_transfer_vector := p;
-        return;
-      end;
+        goto 10;
     end;
     p := p^.xp[1];
   end;
@@ -856,6 +852,7 @@ begin
   p^.xl[3] := 0;
   p^.xl[4] := 0;
   il_128 := p;
+10:
   get_transfer_vector := p;
 end;
 

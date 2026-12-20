@@ -232,7 +232,9 @@ begin
   s := rshft(p1, 1);
   idx := p1 - opt_region - opt_region + 34;
   k := p1;
-  while k <> p2 do begin
+  repeat
+    if k = p2 then
+      exit;
     if odd(k) then begin
       st := opt_4009c[s];
       if st^.hdr.ends_basic_block then begin
@@ -245,7 +247,7 @@ begin
       s := s + 1;
     end;
     k := k + 1;
-  end;
+  until false;
   n := k - p1 + 1;
   lv := rl_longs_ptr_t(r^.live);
   w := rshft(idx, 5) - 1;

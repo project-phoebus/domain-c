@@ -267,31 +267,45 @@ begin
       r^.tag := 8;
       r^.l2 := start;
       r^.l_w6 := len;
+      if f^.xp[8] <> nil then begin
+        if f^.xp[8]^.xl[13] <> 0 then
+          r^.f7 := true;
+      end
+      else
+        r^.f7 := false;
+      if f^.xl[6] <> 0 then
+        r^.f6 := true
+      else
+        r^.f6 := false;
+      parent := f^.xp[4];
+      if parent^.xl[9] = 0 then
+        add_to_patch_list(r, parent)
+      else
+        r^.l_w10 := parent^.xw[19];
+      bytes := 12;
     end
     else begin
       r := allocate(offset, 10);
       r^.tag := 2;
       r^.w2 := start;
       r^.w4 := len;
-    end;
-    if f^.xp[8] <> nil then begin
-      if f^.xp[8]^.xl[13] <> 0 then
-        r^.f7 := true;
-    end
-    else
-      r^.f7 := false;
-    r^.f6 := f^.xl[6] <> 0;
-    parent := f^.xp[4];
-    if parent^.xl[9] = 0 then
-      add_to_patch_list(r, parent)
-    else if r^.tag = 8 then
-      r^.l_w10 := parent^.xw[19]
-    else
-      r^.w8 := parent^.xw[19];
-    if r^.tag = 8 then
-      bytes := 12
-    else
+      if f^.xp[8] <> nil then begin
+        if f^.xp[8]^.xl[13] <> 0 then
+          r^.f7 := true;
+      end
+      else
+        r^.f7 := false;
+      if f^.xl[6] <> 0 then
+        r^.f6 := true
+      else
+        r^.f6 := false;
+      parent := f^.xp[4];
+      if parent^.xl[9] = 0 then
+        add_to_patch_list(r, parent)
+      else
+        r^.w8 := parent^.xw[19];
       bytes := 10;
+    end;
   end
   else begin
     if (start > 32767) or else (start + len > 32767) then begin
@@ -299,6 +313,17 @@ begin
       r^.tag := 7;
       r^.l2 := start;
       r^.l_w6 := len;
+      r^.f4 := false;
+      if f^.xp[8] <> nil then begin
+        if f^.xp[8]^.xl[13] <> 0 then
+          r^.f7 := true;
+      end
+      else
+        r^.f7 := false;
+      if f^.xl[6] <> 0 then
+        r^.f6 := true
+      else
+        r^.f6 := false;
       bytes := 10;
     end
     else begin
@@ -306,16 +331,19 @@ begin
       r^.tag := 1;
       r^.w2 := start;
       r^.w4 := len;
+      r^.f4 := false;
+      if f^.xp[8] <> nil then begin
+        if f^.xp[8]^.xl[13] <> 0 then
+          r^.f7 := true;
+      end
+      else
+        r^.f7 := false;
+      if f^.xl[6] <> 0 then
+        r^.f6 := true
+      else
+        r^.f6 := false;
       bytes := 8;
     end;
-    r^.f4 := false;
-    if f^.xp[8] <> nil then begin
-      if f^.xp[8]^.xl[13] <> 0 then
-        r^.f7 := true;
-    end
-    else
-      r^.f7 := false;
-    r^.f6 := f^.xl[6] <> 0;
   end;
   if f^.xl[9] <> 0 then begin
     if (f^.xl[9] >= 0) and then (f^.xl[9] <= 32767) then begin

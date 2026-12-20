@@ -402,6 +402,8 @@ end;
 function dpcmplxtk(
     in re: double;
     im: univ_ptr): il_$node_ptr_t;
+label
+  10;
 var
   pre, pim: token_bits_ptr_t;
   first: boolean;
@@ -413,10 +415,8 @@ begin
   p := token_dcomplex_chain;
   while p <> nil do begin
     if (pre^[1] = p^.bits[1]) and then (pre^[2] = p^.bits[2]) then begin
-      if (pim^[1] = p^.bits[3]) and then (pim^[2] = p^.bits[4]) then begin
-        dpcmplxtk := p;
-        return;
-      end;
+      if (pim^[1] = p^.bits[3]) and then (pim^[2] = p^.bits[4]) then
+        goto 10;
       if (pim^[1] < p^.bits[3]) or else
          ((pim^[1] = p^.bits[3]) and then (pim^[2] < p^.bits[4])) then
         exit;
@@ -434,13 +434,15 @@ begin
     token_dcomplex_chain := t
   else
     prev^.bits_next := t;
-  t^.kind := dpcomplex_ob;
-  t^.bits[1] := pre^[1];
-  t^.bits[2] := pre^[2];
-  t^.bits[3] := pim^[1];
-  t^.bits[4] := pim^[2];
-  t^.bits_unused_8 := 0;
-  dpcmplxtk := t;
+  p := t;
+  p^.kind := dpcomplex_ob;
+  p^.bits[1] := pre^[1];
+  p^.bits[2] := pre^[2];
+  p^.bits[3] := pim^[1];
+  p^.bits[4] := pim^[2];
+  p^.bits_unused_8 := 0;
+10:
+  dpcmplxtk := p;
 end;
 
 { strtk - the string constant node (kind 92) of the len characters s.

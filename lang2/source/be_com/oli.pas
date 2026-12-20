@@ -1877,8 +1877,6 @@ function oli_$compare_memory_references(
     b: instr_ptr_t;
     report: boolean;
     out disp: integer32): integer; options(val_param);
-label
-  99;
 var
   r: integer;
   va: boolean;
@@ -1887,25 +1885,26 @@ var
   sa, sb, d1, d2: integer32;
 begin
   if a = b then begin
-    r := 1;
-    goto 99;
+    oli_$compare_memory_references := 1;
+    return;
   end;
   r := mmt_utils_$addr_compare(a, b, report, disp);
-  if (instruction_attributes[a^.opc].class <> class$store) and then
-     (instruction_attributes[b^.opc].class <> class$store) then
-    goto 99;
-  if oli_mem_dep = 2 then
-    goto 99;
-  if not ((instruction_attributes[a^.opc].class in
+  if not ((instruction_attributes[a^.opc].class = class$store) or
+          (instruction_attributes[b^.opc].class = class$store)) or else
+     (oli_mem_dep = 2) or else
+     not ((instruction_attributes[a^.opc].class in
            [class$load, class$store]) and
           (instruction_attributes[b^.opc].class in
-           [class$load, class$store])) then
-    goto 99;
+           [class$load, class$store])) then begin
+    oli_$compare_memory_references := r;
+    return;
+  end;
   va := mem_ref_via_non_const_induction_variable(a, base_a, disp_a);
   if not (mem_ref_via_non_const_induction_variable(b, base_b, disp_b)
       and va) then begin
+    oli_$compare_memory_references := r;
     oli_mem_dep := 2;
-    goto 99;
+    return;
   end;
   inc_a := induction_increment_of(base_a, disp_a, a);
   inc_b := induction_increment_of(base_b, disp_b, b);
@@ -1928,8 +1927,10 @@ begin
     end;
   if a^.h.b2_7 and then b^.h.b2_7 then
     if not alias_$related(alias_$desc_ptr_t(integer32(a) - 24)^,
-        alias_$desc_ptr_t(integer32(b) - 24)^) then
-      goto 99;
+        alias_$desc_ptr_t(integer32(b) - 24)^) then begin
+      oli_$compare_memory_references := r;
+      return;
+    end;
   oli_mem_dep := 2;
   if (inc_a^.kind = iv_value) and then (inc_b^.kind = iv_value) then
     if gcd_test(inc_a^.value, inc_b^.value, init_a, init_b, sa, sb)
@@ -1939,7 +1940,6 @@ begin
         or else recurrence_test(inc_a^.value, inc_b^.value, init_a, init_b, a,
         b, sa, sb) then
       oli_mem_dep := 1;
-99:
   oli_$compare_memory_references := r;
 end;
 
@@ -3000,22 +3000,22 @@ begin
     while (u^.next <> nil) and then (u^.next^.bb = s^.bb) and then
         not u^.f2.exposed do
       u := u^.next;
-    if all or else not u^.f2.exposed then begin
+    if not all and then u^.f2.exposed then begin
+      r := u^.refs;
+      j := utils_ins_$operands_instruction(r);
+      if instruction_attributes[j^.opc].class <> class$join_bp then begin
+        ticks_to_most_remote_consumer := oli_ii * oli_iters;
+        goto 99;
+      end;
+      d := oli_ii - sl + (oli_iters - it) * oli_ii + oli_slot[j^.num]
+          + (oli_iter[j^.num] - 1) * oli_ii;
+      if r^.h.intend_to_modify and then (j <> i) then
+        d := ticks_to_most_remote_consumer(i, addr(j^.opnds[2]),
+            j^.opnds[2].lts, all) + d;
+      ticks_to_most_remote_consumer := d;
+    end
+    else
       ticks_to_most_remote_consumer := oli_ii - sl + (oli_iters - it) * oli_ii;
-      goto 99;
-    end;
-    r := u^.refs;
-    j := utils_ins_$operands_instruction(r);
-    if instruction_attributes[j^.opc].class <> class$join_bp then begin
-      ticks_to_most_remote_consumer := oli_ii * oli_iters;
-      goto 99;
-    end;
-    d := oli_ii - sl + (oli_iters - it) * oli_ii + oli_slot[j^.num]
-        + (oli_iter[j^.num] - 1) * oli_ii;
-    if r^.h.intend_to_modify and then (j <> i) then
-      d := ticks_to_most_remote_consumer(i, addr(j^.opnds[2]),
-          j^.opnds[2].lts, all) + d;
-    ticks_to_most_remote_consumer := d;
     goto 99;
   end;
   if o = nil then
@@ -3083,7 +3083,7 @@ end;
 
 function schedule: boolean; internal;
 label
-  50, 60, 70, 99;
+  50, 60, 70, 98, 99;
 var
   i: instr_ptr_t;
   s, t: lts_ptr_t;
@@ -3105,10 +3105,8 @@ begin
     find_data_flow_constraints(i, ds, di);
     sl := ds;
     it := di;
-    if not find_open_slot(i, sl, it) then begin
-      schedule := false;
-      goto 99;
-    end;
+    if not find_open_slot(i, sl, it) then
+      goto 98;
     bk := tm_utils_$interaction_distance_backward(i);
     fw := tm_utils_$interaction_distance_forward(i);
     done := false;
@@ -3171,10 +3169,8 @@ begin
         done := true;
       goto 60;
 50:
-      if not ok then begin
-        schedule := false;
-        goto 99;
-      end;
+      if not ok then
+        goto 98;
       if it < di then
         if ds >= sl then begin
           sl := ds;
@@ -3193,6 +3189,9 @@ begin
   build_sched_array;
   reverse_iteration_numbers;
   oli_niters := oli_iters;
+  goto 99;
+98:
+  schedule := false;
 99:
 end;
 
@@ -6128,7 +6127,9 @@ begin
       end;
       j := 0;
       n := 0;
-      while j < oli_iters do begin
+      repeat
+        if j >= oli_iters then
+          exit;
         if j + 1 >= oli_iters then begin
           v^[n] := r^.sums^[j * oli_niters + n];
           n := n + 1;
@@ -6140,7 +6141,7 @@ begin
             lir_$new_live_range_for_kind(oli_red_okind[r^.cls]), r^.cls, at));
         j := j + 2;
         n := n + 1;
-      end;
+      until false;
   10:
       v^[n] := 0;
   20:

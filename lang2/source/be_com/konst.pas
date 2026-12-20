@@ -96,13 +96,19 @@ type
     signed range (a constant's value both); sym (+24) the symbol of an
     address; serial (+28) its number.  The 21 bytes from the kind are
     hashed. }
+  ko_bits_t = record
+    value: integer32;                   { +0 }
+    known: integer32;                   { +4 }
+  end;
+  ko_range_t = record
+    lo: integer32;                      { +0 }
+    hi: integer32;                      { +4 }
+  end;
   ko_dd_t = record
     next: ko_dd_ptr_t;                  { +0: in its bucket }
     k: ko_key_t;                        { +4 }
-    value: integer32;                   { +8 }
-    known: integer32;                   { +12 }
-    lo: integer32;                      { +16 }
-    hi: integer32;                      { +20 }
+    b: ko_bits_t;                       { +8 }
+    r: ko_range_t;                      { +16 }
     sym: univ_ptr;                      { +24 }
     serial: integer32;                  { +28 }
   end;
@@ -251,82 +257,77 @@ begin
       enter_dd_in_hash_table := ko_top;
       return;
       end;
-    4:
-      goto 10;
-    3:
-      goto 20;
+    4: begin
+    10:
+      dd.r.hi := dd.r.lo;
+      dd.b.value := dd.r.lo;
+      dd.b.known := -1;
+    end;
+    3: begin
+    20:
+      if dd.r.lo = dd.r.hi then begin
+        kind := 4;
+        goto 10;
+      end;
+      if dd.r.lo > dd.r.hi then
+        goto 40;
+      d := xor(dd.r.hi, dd.r.lo);
+      if d >= 0 then begin
+        m := 0;
+        bit := 16#80000000;
+        while (d & bit) = 0 do begin
+          m := m ! bit;
+          bit := rshft(bit, 1);
+        end;
+        dd.b.known := dd.b.known ! m;
+      end;
+      dd.b.value := dd.b.value & dd.b.known;
+      t := dd.r.lo ! dd.b.value;
+      inv := (~dd.b.known) ! dd.b.value;
+      dd.r.lo := t & inv;
+      dd.r.hi := (dd.r.hi ! dd.b.value) & inv;
+      if ((dd.r.lo & dd.b.known) <> dd.b.value) or else
+         ((dd.r.hi & dd.b.known) <> dd.b.value) or else
+         ((dd.r.lo & dd.b.known) <> (dd.r.hi & dd.b.known)) then
+        bug_check('KONST_\ENTER_DD_IN_HASH_TABLE -- self-contradictory closed signed range DD%$');
+    end;
     2:
-      if dd.known = 0 then begin
+      if dd.b.known = 0 then begin
         kind := 1;
         goto 30;
       end
-      else if dd.known = -1 then begin
+      else if dd.b.known = -1 then begin
         kind := 4;
-        dd.lo := dd.value;
+        dd.r.lo := dd.b.value;
         goto 10;
       end
-      else if dd.known > 0 then begin
-        dd.lo := 0;
-        dd.hi := 0;
-        dd.value := dd.value & (~dd.known);
+      else if dd.b.known > 0 then begin
+        dd.r.lo := 0;
+        dd.r.hi := 0;
+        dd.b.value := dd.b.value & (~dd.b.known);
       end
       else begin
-        dd.lo := dd.value & dd.known;
-        dd.hi := (~dd.known) ! dd.value;
+        dd.r.lo := dd.b.value & dd.b.known;
+        dd.r.hi := (~dd.b.known) ! dd.b.value;
         kind := 3;
         goto 20;
       end;
-    1:
-      goto 30;
-    0:
-      goto 40;
+    1: begin
+    30:
+      if dd.sym = nil then
+        goto 40;
+      dd.r.lo := 0;
+      dd.r.hi := 0;
+      dd.b.value := 0;
+      dd.b.known := 0;
+    end;
+    0: begin
+    40:
+      enter_dd_in_hash_table := ko_bottom;
+      return;
+    end;
     otherwise
   end;
-  goto 50;
-20:
-  if dd.lo = dd.hi then begin
-    kind := 4;
-    goto 10;
-  end;
-  if dd.lo > dd.hi then
-    goto 40;
-  d := xor(dd.hi, dd.lo);
-  if d >= 0 then begin
-    m := 0;
-    bit := 16#80000000;
-    while (d & bit) = 0 do begin
-      m := m ! bit;
-      bit := rshft(bit, 1);
-    end;
-    dd.known := dd.known ! m;
-  end;
-  dd.value := dd.value & dd.known;
-  t := dd.lo ! dd.value;
-  inv := (~dd.known) ! dd.value;
-  dd.lo := t & inv;
-  dd.hi := (dd.hi ! dd.value) & inv;
-  if ((dd.lo & dd.known) <> dd.value) or else
-     ((dd.hi & dd.known) <> dd.value) or else
-     ((dd.lo & dd.known) <> (dd.hi & dd.known)) then
-    bug_check('KONST_\ENTER_DD_IN_HASH_TABLE -- self-contradictory closed signed range DD%$');
-  goto 50;
-10:
-  dd.hi := dd.lo;
-  dd.value := dd.lo;
-  dd.known := -1;
-  goto 50;
-30:
-  if dd.sym = nil then
-    goto 40;
-  dd.lo := 0;
-  dd.hi := 0;
-  dd.value := 0;
-  dd.known := 0;
-  goto 50;
-40:
-  enter_dd_in_hash_table := ko_bottom;
-  return;
-50:
   dd.k.kind := chr(kind);
   h := htm_$hash_string(dd.k.kind, 21);
   bucket := h & ko_table^.mask;
@@ -334,8 +335,8 @@ begin
   p := ko_dd_ptr_t(ko_table^.buckets[bucket]);
   slot := univ_ptr(addr(ko_table^.buckets[bucket]));
   while p <> nil do begin
-    if (p^.k.key = key) and then (p^.lo = dd.lo) and then (p^.hi = dd.hi) and then
-       (p^.value = dd.value) and then (p^.known = dd.known) and then
+    if (p^.k.key = key) and then (p^.r.lo = dd.r.lo) and then (p^.r.hi = dd.r.hi) and then
+       (p^.b.value = dd.b.value) and then (p^.b.known = dd.b.known) and then
        (p^.sym = dd.sym) then begin
       if ko_dd_ptr_t(ko_table^.buckets[bucket]) = p then begin
         enter_dd_in_hash_table := p;
@@ -350,10 +351,8 @@ begin
   p := mrh_$alloc_fixed(ko_heap);
   ko_count := ko_count + 1;
   p^.k.key := key;
-  p^.lo := dd.lo;
-  p^.hi := dd.hi;
-  p^.value := dd.value;
-  p^.known := dd.known;
+  p^.r := dd.r;
+  p^.b := dd.b;
   p^.sym := dd.sym;
   p^.serial := ko_count;
   htm_$increment_table_entries(ko_table, key, bucket);
@@ -407,44 +406,44 @@ begin
     k := ord(b^.k.kind);
   case k of
     4:
-      if a^.lo <> b^.lo then begin
+      if a^.r.lo <> b^.r.lo then begin
         k := 3;
         goto 10;
       end
       else begin
-        dd.lo := a^.lo;
-        dd.hi := a^.lo;
-        dd.value := a^.lo;
-        dd.known := -1;
+        dd.r.lo := a^.r.lo;
+        dd.r.hi := a^.r.lo;
+        dd.b.value := a^.r.lo;
+        dd.b.known := -1;
       end;
     3:
       goto 10;
     2: begin
-      dd.lo := 16#80000000;
-      dd.hi := 16#7FFFFFFF;
-      x := xor(a^.value, b^.value);
+      dd.r.lo := 16#80000000;
+      dd.r.hi := 16#7FFFFFFF;
+      x := xor(a^.b.value, b^.b.value);
       goto 20;
       end;
     1: begin
-      dd.lo := 16#80000000;
-      dd.hi := 16#7FFFFFFF;
-      dd.value := 0;
-      dd.known := 0;
+      dd.r.lo := 16#80000000;
+      dd.r.hi := 16#7FFFFFFF;
+      dd.b.value := 0;
+      dd.b.known := 0;
       end;
     otherwise
   end;
   goto 30;
 10:
-  dd.lo := a^.lo;
-  if dd.lo > b^.lo then
-    dd.lo := b^.lo;
-  dd.hi := a^.hi;
-  if dd.hi < b^.hi then
-    dd.hi := b^.hi;
-  x := xor(a^.value, b^.value);
+  dd.r.lo := a^.r.lo;
+  if dd.r.lo > b^.r.lo then
+    dd.r.lo := b^.r.lo;
+  dd.r.hi := a^.r.hi;
+  if dd.r.hi < b^.r.hi then
+    dd.r.hi := b^.r.hi;
+  x := xor(a^.b.value, b^.b.value);
 20:
-  dd.value := (~x) & a^.value;
-  dd.known := (~x) & (a^.known & b^.known);
+  dd.b.value := (~x) & a^.b.value;
+  dd.b.known := (~x) & (a^.b.known & b^.b.known);
 30:
   merge_definitions := enter_dd_in_hash_table(k, dd);
 end;
@@ -457,7 +456,7 @@ function dd_for_constant(
 var
   dd: ko_dd_t;
 begin
-  dd.lo := v;
+  dd.r.lo := v;
   dd.sym := nil;
   dd_for_constant := enter_dd_in_hash_table(4, dd);
 end;
@@ -471,9 +470,9 @@ function dd_for_closed_signed_range(
 var
   dd: ko_dd_t;
 begin
-  dd.lo := lo;
-  dd.hi := hi;
-  dd.known := 0;
+  dd.r.lo := lo;
+  dd.r.hi := hi;
+  dd.b.known := 0;
   dd.sym := nil;
   dd_for_closed_signed_range := enter_dd_in_hash_table(3, dd);
 end;
@@ -872,22 +871,22 @@ function ip_rel_to_0_ccs_from_dd(
 var
   cc: ko_dd_t;
 begin
-  if dd^.lo < 0 then
+  if dd^.r.lo < 0 then
     v := v ! 16#80000000;
-  if dd^.known < 0 then
+  if dd^.b.known < 0 then
     mask := mask ! 16#80000000;
-  if dd^.lo = 0 then
+  if dd^.r.lo = 0 then
     v := v ! 16#40000000;
-  if dd^.known = -1 then
+  if dd^.b.known = -1 then
     mask := mask ! 16#40000000;
-  if (dd^.lo & 7) = 0 then
+  if (dd^.r.lo & 7) = 0 then
     v := v ! 16#08000000;
-  if (dd^.known & 7) = 7 then
+  if (dd^.b.known & 7) = 7 then
     mask := mask ! 16#08000000;
-  cc.lo := v;
-  cc.hi := v;
-  cc.value := v;
-  cc.known := mask;
+  cc.r.lo := v;
+  cc.r.hi := v;
+  cc.b.value := v;
+  cc.b.known := mask;
   cc.sym := nil;
   ip_rel_to_0_ccs_from_dd := enter_dd_in_hash_table(2, cc);
 end;
@@ -917,8 +916,8 @@ begin
     can_predict_conditional_branch := true;
     return;
   end;
-  v := dd^.value;
-  m := dd^.known;
+  v := dd^.b.value;
+  m := dd^.b.known;
   known := false;
   case i^.opc of
     ord(opc$bnn): begin
@@ -1184,26 +1183,30 @@ label
   10;
 var
   p: ko_lts_ptr_t;
+  n: ko_lts_ptr_t;
   b: integer32;
+  q: integer32;
 begin
 10:
   ko_queue := 0;
-  while ko_queue <> 5 do begin
+  repeat
     p := ko_first[ko_queue];
     if p <> ko_lts_ptr_t(ko_end) then begin
-      ko_first[ko_queue] := p^.queue;
-      if p^.queue = ko_lts_ptr_t(ko_end) then
+      n := p^.queue;
+      ko_first[ko_queue] := n;
+      if n = ko_lts_ptr_t(ko_end) then
         ko_last[ko_queue] := nil;
       p^.queue := nil;
       propagate_definition(p);
       goto 10;
     end;
     ko_queue := ko_queue + 1;
-  end;
+  until ko_queue = 5;
   b := ko_reach_head;
   if b <> ko_end then begin
-    ko_reach_head := ko_bb_ptr_t(b)^.queue;
-    if ko_reach_head = ko_end then
+    q := ko_bb_ptr_t(b)^.queue;
+    ko_reach_head := q;
+    if q = ko_end then
       ko_reach_tail := 0;
     ko_bb_ptr_t(b)^.queue := 0;
     newly_reachable_bb(bb_ptr_t(b));
@@ -1211,8 +1214,9 @@ begin
   end;
   b := ko_mark_head;
   if b <> ko_end then begin
-    ko_mark_head := ko_bb_ptr_t(b)^.queue;
-    if ko_mark_head = ko_end then
+    q := ko_bb_ptr_t(b)^.queue;
+    ko_mark_head := q;
+    if q = ko_end then
       ko_mark_tail := 0;
     ko_bb_ptr_t(b)^.queue := 0;
     bb_with_marked_instrs(bb_ptr_t(b));
@@ -1317,8 +1321,8 @@ begin
     if n = 0 then
       writeln('--- number_of_relevant_low_order_bits = 0 ---');
     mask := lshft(1, n) - 1;
-    if (dd^.known = -1) or else ((dd^.known & mask) = mask) then begin
-      v := lshft(dd^.value & mask, op^.h.count);
+    if (dd^.b.known = -1) or else ((dd^.b.known & mask) = mask) then begin
+      v := lshft(dd^.b.value & mask, op^.h.count);
       if tm_utils_$can_encode_as_immediate_operand(v, i^.opc,
           op^.h.num) then begin
         utils_$remove_reader_from_lts(op, true);

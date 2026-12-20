@@ -681,16 +681,16 @@ begin
     cursor := nil;
     repeat
       k := lir_utils_$get_next_async_exposed_lr(rtn, lr, cursor);
-      if k <> 0 then begin
-        lr := rtn^.lr_map^[k];
-        if ((lr^.rrp * [rrp$fp_reg, rrp$ip_reg]) <> [])
-           and then (lr <> lr_ptr_t(rtn^.l112)) and then not lr^.f2.physical_register then begin
-          need_all_writes(lr);
-          if lr^.mate <> nil then
-            need_all_writes(lr^.mate);
-        end;
+      if k = 0 then
+        exit;
+      lr := rtn^.lr_map^[k];
+      if ((lr^.rrp * [rrp$fp_reg, rrp$ip_reg]) <> [])
+         and then (lr <> lr_ptr_t(rtn^.l112)) and then not lr^.f2.physical_register then begin
+        need_all_writes(lr);
+        if lr^.mate <> nil then
+          need_all_writes(lr^.mate);
       end;
-    until k = 0;
+    until false;
     instr := instr_ptr_t(lir_main_c44);
     while instr <> nil do begin
       enqueue_instruction(instr);

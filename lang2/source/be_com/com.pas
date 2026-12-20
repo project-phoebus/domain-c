@@ -698,10 +698,10 @@ end;
   16#4048, 126, 16#21012 and 16#2024; the mate's readers relabelled
   from the mate operand itself. }
 
-procedure com_$replace_oprs_value(
+function com_$replace_oprs_value(
     new: opnd_ptr_t;
     old: opnd_ptr_t;
-    at: instr_ptr_t); options(val_param); internal;
+    at: instr_ptr_t): lts_ptr_t; options(val_param); internal;
 var
   nm, om, p: opnd_ptr_t;
   snug, i, mv: instr_ptr_t;
@@ -740,9 +740,7 @@ begin
     i := utils_ins_$operands_instruction(old);
     if i^.opc = ord(opc$call) then begin
       snug := find_calls_snuggle_move(old);
-      if snug = i then
-        snug := nil
-      else begin
+      if snug <> i then begin
         old^.link := nil;
         old := addr(snug^.opnds[2]);
         if om <> nil then begin
@@ -751,7 +749,9 @@ begin
           if om = nil then
             bug_check('COM_$replace_oprs_value:  failed to find mate.%$');
         end;
-      end;
+      end
+      else
+        snug := nil;
     end;
   end;
   if new^.lts^.lr^.f2.physical_register then
@@ -791,6 +791,7 @@ begin
       end;
       om^.link := nil;
     end;
+    com_$replace_oprs_value := new^.lts;
     return;
   end;
   if not notreg and then (new^.lts^.bb <> at^.bb) then begin
@@ -865,7 +866,8 @@ begin
     else
       e2 := nm^.lts;
   end;
-  discard(local_replace_output(e1, e2, old, at, merge, notreg));
+  com_$replace_oprs_value := local_replace_output(e1, e2, old, at, merge,
+      notreg);
   if om <> nil then
     om^.h.kind := operand$none;
   if snug <> nil then begin
@@ -2749,7 +2751,7 @@ begin
   end
   else
     x := nil;
-  com_$replace_oprs_value(addr(st^.opnds[1]), addr(ld^.opnds[3]), ld);
+  discard(com_$replace_oprs_value(addr(st^.opnds[1]), addr(ld^.opnds[3]), ld));
   utils_$excise_instruction_cleanly(ld, true);
   if x <> nil then
     trans_$kill_silly_extract(x);
@@ -3233,13 +3235,13 @@ begin
     goto 9;
   if not utils_$compare_birthpoints(bpa, bpb) then
     goto 9;
-  if st^.h.do_not_delete then
-    if not safe_to_ignore_do_not_delete(st, ld) then begin
-      r := convert_store_to_seq(st);
-      goto 9;
-    end;
-  excise_a_store(st);
-  r := true;
+  if not st^.h.do_not_delete or else
+     safe_to_ignore_do_not_delete(st, ld) then begin
+    excise_a_store(st);
+    r := true;
+  end
+  else
+    r := convert_store_to_seq(st);
 9:
   attempt_store_elimination := r;
 end;
@@ -4042,10 +4044,10 @@ begin
           if c^.h.sets_cc and then (oc.link <> nil)
               and then operand_is_trapcc_input(oc.link) then begin
             t := utils_ins_$operands_instruction(oc.link);
-            com_$replace_oprs_value(addr(t^.opnds[2]), addr(oi), i);
+            discard(com_$replace_oprs_value(addr(t^.opnds[2]), addr(oi), i));
           end
           else
-            com_$replace_oprs_value(addr(oc), addr(oi), i);
+            discard(com_$replace_oprs_value(addr(oc), addr(oi), i));
     end;
   if i^.opc = ord(opc$call) then
     com_hoisted := true;

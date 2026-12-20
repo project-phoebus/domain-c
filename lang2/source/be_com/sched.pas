@@ -708,7 +708,7 @@ procedure enqueue_instruction(
     instr: sc_instr_ptr_t;
     by_height: boolean); options(val_param, internal);
 label
-  10, 99;
+  99;
 var
   p: sc_instr_ptr_t;
   n: sc_instr_ptr_t;
@@ -723,9 +723,11 @@ begin
     goto 99;
   end;
   if by_height then begin
-    if p^.height < instr^.height then
-      goto 10;
-    repeat
+    if p^.height < instr^.height then begin
+      instr^.next := p;
+      q^.head := instr;
+    end
+    else repeat
       n := p^.next;
       if n = p then begin
         instr^.next := instr;
@@ -742,9 +744,11 @@ begin
     until false;
   end
   else begin
-    if p^.height > instr^.height then
-      goto 10;
-    repeat
+    if p^.height > instr^.height then begin
+      instr^.next := p;
+      q^.head := instr;
+    end
+    else repeat
       n := p^.next;
       if n = p then begin
         instr^.next := instr;
@@ -760,9 +764,6 @@ begin
       p := n;
     until false;
   end;
-10:
-  instr^.next := p;
-  q^.head := instr;
 99:
 end;
 
@@ -2614,21 +2615,20 @@ label
   10, 20, 98, 99;
 var
   k: integer32;
-  res: boolean;
   kind: integer;
   d: integer32;
 begin
   if (fp_registers_busy[i^.opc * 2] + sc_fp_reads > sched_3158) or else
      (fp_registers_busy[i^.opc * 2 + 1] + sc_fp_writes + ord(i^.b41) >
       sched_3158) then begin
-    res := false;
-    goto 98;
+    instr_would_fit := false;
+    return;
   end;
   if sc_seq_slot <> nil then begin
-    res := false;
-    goto 98;
+    instr_would_fit := false;
+    return;
   end;
-  res := true;
+  instr_would_fit := true;
   case ord(instruction_attributes[i^.opc].class) of
     class$fp_double, class$fp_single: begin
       if not i^.h.fp_ccs and i^.h.preference and then not i^.h.sets_cc then
@@ -2740,9 +2740,8 @@ begin
       goto 99;
   end;
 99:
-  res := false;
+  instr_would_fit := false;
 98:
-  instr_would_fit := res;
 end;
 
 { fix_even_odd_property - bits (the even-only and odd-only properties)

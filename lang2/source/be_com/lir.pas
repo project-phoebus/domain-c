@@ -2579,9 +2579,10 @@ begin
         else begin
           repeat
             h := exs_$next_exception_handler;
-            if h <> nil then
-              note_entry_to_handler_from_runtime(h);
-          until h = nil;
+            if h = nil then
+              exit;
+            note_entry_to_handler_from_runtime(h);
+          until false;
           exs_$end_exception_handler_enquiry(handled2);
         end;
       end;
@@ -2594,11 +2595,13 @@ begin
       lir_4222 := true;
     end
     else if ((flags & 16#10200) <> 0)
-            or else (((flags & 16#20000) <> 0) and then (lir_41c0 > 0))
-            or else ((flags & 16#80000) <> 0) then begin
-      if ((flags & 16#10200) = 0)
-         and then not (((flags & 16#20000) <> 0) and then (lir_41c0 > 0)) then
-        lir_421e := true;
+            or else (((flags & 16#20000) <> 0) and then (lir_41c0 > 0)) then begin
+      lir_4224 := false;
+      lir_421c := true;
+      lir_4222 := true;
+    end
+    else if (flags & 16#80000) <> 0 then begin
+      lir_421e := true;
       lir_4224 := false;
       lir_421c := true;
       lir_4222 := true;

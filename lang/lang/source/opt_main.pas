@@ -3173,55 +3173,39 @@ function assert_defined_on_entry(
 var
   cls: 0..15;
   t: il_$node_ptr_t;
-  k: il_$vat_t;
 begin
   if blk^.blk_atts.call = call_ftn then begin
     cls := v^.xn[5].n2;
-    if cls = 5 then
-      if opt_main_$var_is_param_of_routine(v, rtn) >= 0 then begin
-        assert_defined_on_entry := true;
-        return;
-      end;
-    if v^.xb[22].b11 then begin
+    if ((cls <> 5) or else
+        (opt_main_$var_is_param_of_routine(v, rtn) < 0)) and then
+       not v^.xb[22].b11 and then
+       (not (cls in [1, 3, 4, 7, 8, 10, 11]) or else
+        ((blk^.kind = program_blk) and then
+         not (2 in cargs_$options.flags_286))) then
+      assert_defined_on_entry := cls in [3, 4, 8, 10, 11]
+    else
       assert_defined_on_entry := true;
-      return;
-    end;
-    if cls in [1, 3, 4, 7, 8, 10, 11] then
-      if (blk^.kind <> program_blk)
-          or else (2 in cargs_$options.flags_286) then begin
-        assert_defined_on_entry := true;
-        return;
-      end;
-    assert_defined_on_entry := cls in [3, 4, 8, 10, 11];
   end
   else if v^.kind = var_name then begin
     t := v^.xp[7];
-    assert_defined_on_entry := true;
-    if t^.kind = procedure_blk then begin
+    if t^.kind = procedure_blk then
+      assert_defined_on_entry := false
+    else if ((v^.vr_vat = param_vat) and then (t^.kind <> param_name)) or else
+            ((t^.kind = param_name) and then
+             ((t^.xw[22] <> 3) or else
+              (((ord(te.c[25]) & 16#40) = 0) and then
+               not ((te.tp^.kind = univ_ptr_type) or (te.tp^.kind = set_type) or
+                    (te.tp^.kind = ptr_type))))) or else
+            ((v^.vr_vat = param_vat) and then (t^.kind = param_name) and then
+             ((ord(te.c[25]) & 16#40) <> 0)) or else
+            (v^.vr_attr * [var_$initialized, var_$uplevel] <> []) or else
+            ((v^.vr_vat in [static_vat, extern_vat, externdef_vat, xstatic_vat,
+                            xextrndef_vat, sect_vat, absolute_vat]) and then
+             (blk^.kind <> program_blk)) or else
+            (t^.kind = univ_ptr_type) then
+      assert_defined_on_entry := true
+    else
       assert_defined_on_entry := false;
-      return;
-    end;
-    if (v^.vr_vat = param_vat) and then (t^.kind <> param_name) then
-      return;
-    if t^.kind = param_name then begin
-      if t^.xw[22] <> 3 then
-        return;
-      if (ord(te.c[25]) & 16#40) = 0 then
-        if not ((te.tp^.kind = univ_ptr_type) or else (te.tp^.kind = set_type) or
-                (te.tp^.kind = ptr_type)) then
-          return;
-    end;
-    if (v^.vr_vat = param_vat) and then (t^.kind = param_name) then
-      if (ord(te.c[25]) & 16#40) <> 0 then
-        return;
-    if v^.vr_attr * [var_$initialized, var_$uplevel] <> [] then
-      return;
-    k := v^.vr_vat;
-    if k in [static_vat, extern_vat, externdef_vat, xstatic_vat, xextrndef_vat,
-             sect_vat, absolute_vat] then
-      if blk^.kind <> program_blk then
-        return;
-    assert_defined_on_entry := t^.kind = univ_ptr_type;
   end
   else
     assert_defined_on_entry := false;

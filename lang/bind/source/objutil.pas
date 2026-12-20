@@ -749,6 +749,7 @@ function objutil_$inlib_lookup_symbol(
     in len: integer;
     in opts: objutil_$lookup_opts_t;
     out kind: integer): boolean;
+label 10;
 var
   kg_opts: loader_$kg_lookup_opts;
   last: objutil_name_ptr_t;
@@ -798,14 +799,14 @@ begin
       return;
     end;
   end;
-  while not inlib_checklist(name, len) do begin
-    if lib_cursor = nil then begin
-      objutil_$inlib_lookup_symbol := false;
-      return;
-    end;
+  goto 10;
+  repeat
     inlib_read_inlib(lib_cursor^.name^, lib_cursor^.len);
     lib_cursor := lib_cursor^.next;
-  end;
+10:
+    if inlib_checklist(name, len) then return;
+  until lib_cursor = nil;
+  objutil_$inlib_lookup_symbol := false;
 end;
 
 { objutil_$inlib_find_section - the libraries only.
@@ -832,6 +833,7 @@ function objutil_$inlib_lookup_section(
     in len: integer;
     in size: integer32;
     in opts: objutil_$lookup_opts_t): boolean;
+label 10;
 var
   last: objutil_sect_ptr_t;
   address: univ_ptr;
@@ -872,14 +874,14 @@ begin
     if [loader_$sym_known, loader_$sym_section] <= flags then return;
   end;
   last := nil;
-  while not inlib_checklist(name, len, size) do begin
-    if lib_cursor = nil then begin
-      objutil_$inlib_lookup_section := false;
-      return;
-    end;
+  goto 10;
+  repeat
     inlib_read_inlib(lib_cursor^.name^, lib_cursor^.len);
     lib_cursor := lib_cursor^.next;
-  end;
+10:
+    if inlib_checklist(name, len, size) then return;
+  until lib_cursor = nil;
+  objutil_$inlib_lookup_section := false;
 end;
 
 { objutil_$inlib_terminate - give back the libraries' entries, and the

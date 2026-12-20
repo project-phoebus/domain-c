@@ -1792,17 +1792,18 @@ generic:
   else
     size := rlen;
   in_reg := false;
-  if s.asnop <> 0 then
-    lim := 9
-  else if size >= 4 then
-    lim := 1
+  if s.asnop = 0 then begin
+    if size < 4 then
+      lim := 65535
+    else
+      lim := 1;
+  end
   else
-    lim := 65535;
+    lim := 9;
   if s.right^.kind in [blogical_ob..char_ob, char16_ob, binteger_ob] then begin
-    skip := false;
-    if (ord(s.right^.xc[11]) = 255) and then (size = 1) then
-      skip := not (phase_devwt in getphase(s.left));
-    if not skip and then not ((size <= 2) and then (s.asnop = 0)) then begin
+    if not ((ord(s.right^.xc[11]) = 255) and then (size = 1) and then
+            not (phase_devwt in getphase(s.left))) and then
+       not ((size <= 2) and then (s.asnop = 0)) then begin
       v := s.right^.xl[2];
       if ((v >= -128) and then (v < 0)) or else ((v >= lim) and then (v <= 127)) then
         in_reg := true

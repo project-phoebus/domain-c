@@ -742,14 +742,16 @@ begin
       vfmt_$write(' loop containing:%/                        %$');
       b := bb_ptr_t(bb^.l74);
       n := 1;
-      while b <> nil do begin
+      repeat
+        if b = nil then
+          exit;
         vfmt_$write(' BB#%3ZWD%$', b^.num);
         b := b^.l78;
         if b <> nil then
           if (n & 15) = 0 then
             vfmt_$write('%/                        %$');
         n := n + 1;
-      end;
+      until false;
       vfmt_$write('%.');
       if bb^.f.multi_level_exits then
         vfmt_$write('    loop contains multi level exit(s)%.');
@@ -779,14 +781,16 @@ begin
                     dmp_ham_ptr_t(bb^.l98)^.exit^.num);
         b := bb^.l102;
         n := 1;
-        while b <> nil do begin
+        repeat
+          if b = nil then
+            exit;
           vfmt_$write(' BB#%3ZWD%$', b^.num);
           b := b^.l106;
           if b <> nil then
             if (n & 15) = 0 then
               vfmt_$write('%/                        %$');
           n := n + 1;
-        end;
+        until false;
         vfmt_$write('%.');
         if bb^.f.hammock_with_loops then
           vfmt_$write('    hammock contains loop(s)%.');

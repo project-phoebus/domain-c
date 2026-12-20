@@ -3807,18 +3807,18 @@ begin
               release(ops);
               get_register(il_$node_ptr_t(n), n^.desc.rlen, opr);
             end;
-            if not (3 in cargs_$options.cpu) and then (ops.f1 = 4) and then
-                ((ops.y + n^.desc.size > 127) or else
-                 (ops.y + n^.desc.size < -128)) then begin
+            if (3 in cargs_$options.cpu) or else (ops.f1 <> 4) or else
+                ((ops.y + n^.desc.size <= 127) and then
+                 (ops.y + n^.desc.size >= -128)) then
+              ops.y := ops.y + n^.desc.size
+            else begin
               unlock(ops);
               get_temp_register(n^.opnd[1], 5, opt);
               emit(22, 4, opt, ops, 0);
               opt.f1 := 2;
               opt.y := ops.y + n^.desc.size;
               ops := opt;
-            end
-            else
-              ops.y := ops.y + n^.desc.size;
+            end;
             emit(0, n^.desc.rlen, opr, ops, n^.desc.rlen);
             unlock(opr);
           end

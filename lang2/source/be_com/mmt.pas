@@ -640,12 +640,12 @@ begin
     state := 0;
     repeat
       k := lir_utils_$get_next_async_exposed_lr(mmt_rtn, lr, state);
-      if k <> 0 then begin
-        t := mmt_token_map^[k];
-        lr := t^.lr;
-        t^.f.async := true;
-      end;
-    until k = 0;
+      if k = 0 then
+        exit;
+      t := mmt_token_map^[k];
+      lr := t^.lr;
+      t^.f.async := true;
+    until false;
     bv_$release_bit_vectors(mmt_rtn);
   end;
 end;

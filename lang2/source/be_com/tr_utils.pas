@@ -1609,7 +1609,6 @@ function adjustable_creation_point(
     no_add: boolean;
     apply: boolean): boolean; options(val_param); internal;
 var
-  result: boolean;
   i, add: instr_ptr_t;
   x: opnd_ptr_t;
   value: integer32;
@@ -1620,20 +1619,20 @@ var
   kind: integer;
   neg: integer32;
 begin
-  result := false;
+  adjustable_creation_point := false;
   i := utils_ins_$operands_instruction(o);
   if instruction_attributes[i^.opc].class in [class$load, class$store] then
     if i^.h.modify = 1 then
       if base_operand(i)^.lts^.lr = o^.lts^.lr then
         if o^.h.rrp * [rrp$modify, rrp$write] <> [] then begin
           if simple then
-            result := true
+            adjustable_creation_point := true
           else begin
             x := index_operand(i);
             if x^.h.kind = operand$immediate then
               if tm_utils_$can_postmodify_base_register_by(x^.value - disp,
                                                            i^.opc) then begin
-                result := true;
+                adjustable_creation_point := true;
                 if apply then
                   x^.value := x^.value - disp;
               end;
@@ -1641,20 +1640,18 @@ begin
         end;
   if i^.h.sets_cc then
     with i^.opnds[i^.h.nopnds]: last do begin
-      if last.lts^.f2.final or else (last.link <> nil) then begin
-        adjustable_creation_point := result;
+      if last.lts^.f2.final or else (last.link <> nil) then
         return;
-      end;
     end;
   case i^.opc of
     ord(opc$join_bp):
-      result := true;
+      adjustable_creation_point := true;
     ord(opc$sub), ord(opc$add):
       if simple
          and then (i^.opnds[2].h.kind
               in [operand$ip_reg..operand$well_behaved_memory])
          and then (i^.opnds[2].lts^.lr = o^.lts^.lr) then
-        result := true
+        adjustable_creation_point := true
       else if addr(i^.opnds[3]) = o then
         with i^.opnds[3]: res do begin
           ok := false;
@@ -1685,7 +1682,7 @@ begin
             end;
           end;
           if ok then begin
-            result := true;
+            adjustable_creation_point := true;
             if apply then
               if value <> 0 then begin
                 utils_$set_instruction_opcode(i, newop);
@@ -1699,7 +1696,7 @@ begin
               neg := -disp;
               if tm_utils_$can_encode_as_immediate_operand(neg, ord(opc$add),
                                                            1) then begin
-                result := true;
+                adjustable_creation_point := true;
                 if apply then begin
                   add := lir_$optimizer_new_instruction(i, ord(opc$add), true);
                   add^.opnds[1].h.num := 1;
@@ -1731,7 +1728,7 @@ begin
         value := i^.opnds[1].value - disp;
         if tm_utils_$can_encode_as_immediate_operand(value, ord(opc$move),
                                                      1) then begin
-          result := true;
+          adjustable_creation_point := true;
           if apply then
             i^.opnds[1].value := value;
         end;
@@ -1739,16 +1736,15 @@ begin
       else if simple
               and then (kind in [1..11])
               and then (i^.opnds[1].lts^.lr = o^.lts^.lr) then
-        result := true
+        adjustable_creation_point := true
       else if not no_add then begin
-        result := true;
+        adjustable_creation_point := true;
         if apply then
           convert_move_to_add(i)^.opnds[1].value := -disp;
       end;
     end;
     otherwise ;
   end;
-  adjustable_creation_point := result;
 end;
 
 { can_preserve_operation - whether o's instruction can keep its effect
@@ -2187,7 +2183,6 @@ function mem_ref_positioned_for_postincrement(
     disp: integer32;
     offset: integer32): boolean; options(val_param); internal;
 var
-  result: boolean;
   ok: boolean;
   base, x, prev, last, r: opnd_ptr_t;
   sum: integer32;
@@ -2196,7 +2191,6 @@ var
   target: instr_ptr_t;
 begin
   mem_ref_positioned_for_postincrement := false;
-  result := false;
   base := base_operand(mem);
   if mem^.h.modify <> 0 then
     return;
@@ -2248,9 +2242,9 @@ begin
       last := prev;
     if last = nil then
       ok := true
+    else if last^.h.intend_to_modify then
+      ok := false
     else begin
-      if last^.h.intend_to_modify then
-        return;
       tr_rtn^.marks := tr_rtn^.marks + 1;
       mark := tr_rtn^.marks;
       target := utils_ins_$operands_instruction(last);
@@ -2258,10 +2252,11 @@ begin
       r := base^.link;
       repeat
         if utils_ins_$operands_instruction(r)^.l16 = mark then begin
-          if not try_pre then
+          if not try_pre or else
+             not can_preserve_operation(r, disp, offset) then begin
+            mem_ref_positioned_for_postincrement := false;
             return;
-          if not can_preserve_operation(r, disp, offset) then
-            return;
+          end;
         end;
         if r = last then
           exit;
@@ -2280,8 +2275,10 @@ begin
       mark := tr_rtn^.marks;
       tr_utils_$mark_dependents(mem, add, mark);
       if utils_ins_$operands_instruction(add^.opnds[1].lts^.refs)^.l16
-         = mark then
+         = mark then begin
+        mem_ref_positioned_for_postincrement := false;
         return;
+      end;
     end;
   mem_ref_positioned_for_postincrement := ok;
 end;
@@ -2356,15 +2353,19 @@ begin
     i := utils_ins_$operands_instruction(r);
     tr_utils_$mark_dependents(i, mem, mark);
     if i^.l16 = mem^.l16 then begin
-      if not try_post then
+      if not try_post then begin
+        mem_ref_positioned_for_preincrement := false;
         return;
+      end;
       if written then
         r := base^.lts^.refs^.link
       else
         r := base^.lts^.refs;
       while r <> base do begin
-        if not can_preserve_operation(r, -disp, offset) then
+        if not can_preserve_operation(r, -disp, offset) then begin
+          mem_ref_positioned_for_preincrement := false;
           return;
+        end;
         r := r^.link;
       end;
       mem_ref_positioned_for_preincrement := true;
@@ -2478,7 +2479,6 @@ function autoindex_within_bb(
     try_both: boolean;
     disp: integer32): boolean; options(val_param); internal;
 var
-  result: boolean;
   r, b, x, o, a2, t: opnd_ptr_t;
   head, p, i: instr_ptr_t;
   pass: integer;
@@ -2490,12 +2490,10 @@ var
   op2: opnd_ptr_t;
   last: opnd_ptr_t;
 begin
-  result := false;
+  autoindex_within_bb := false;
   if not try_both then begin
-    if add^.opc <> ord(opc$add) then begin
-      autoindex_within_bb := false;
+    if add^.opc <> ord(opc$add) then
       return;
-    end;
     disp := 16#80000000;
   end;
   tr_utils_$guarantee_operand_order(add^.opnds[3].lts);
@@ -2527,10 +2525,11 @@ begin
           if pass <> 1 then
             ok := mem_ref_positioned_for_preincrement(p, add, try_both, disp, 0)
           else if x^.h.kind = operand$immediate then begin
-            ok := mem_ref_positioned_for_preincrement(p, add, try_both, disp,
-                                                      -x^.value);
-            if ok then
-              delta := 0
+            if mem_ref_positioned_for_preincrement(p, add, try_both, disp,
+                                                   -x^.value) then begin
+              ok := true;
+              delta := 0;
+            end
             else if try_both then begin
               ok := mem_ref_positioned_for_postincrement(p, add, try_both,
                       disp, -(disp + x^.value));
@@ -2586,10 +2585,8 @@ begin
   if add^.opnds[2].link <> nil then
     bug_check('TR_UTILS_$autoindex_within_bb: intend to modify opr should be last%$');
   op2 := addr(add^.opnds[2]);
-  if a2 = op2 then begin
-    autoindex_within_bb := result;
+  if a2 = op2 then
     return;
-  end;
   while a2^.link <> op2 do
     a2 := a2^.link;
   a2^.link := nil;
@@ -2713,7 +2710,6 @@ begin
   while o^.link <> nil do
     o := o^.link;
   o^.link := op2;
-  autoindex_within_bb := result;
 end;
 
 { autoincrement_solutions_acceptable - whether the solutions' last entry
@@ -2737,7 +2733,6 @@ function autoincrement_solutions_acceptable(
     add: instr_ptr_t;
     disp: integer32): boolean; options(val_param); internal;
 var
-  result: boolean;
   lts, l2: lts_ptr_t;
   r: opnd_ptr_t;
   head, cur, found, p, i: instr_ptr_t;
@@ -2752,14 +2747,12 @@ var
 label
   next_entry, fail;
 begin
-  result := false;
+  autoincrement_solutions_acceptable := false;
   lts := sols^.entries[sols^.count].b;
   sols^.count := sols^.count - 1;
   r := lts^.refs;
-  if r = nil then begin
-    autoincrement_solutions_acceptable := false;
+  if r = nil then
     return;
-  end;
   head := utils_ins_$operands_instruction(r);
   head^.l24 := 0;
   r := r^.link;
@@ -2810,10 +2803,8 @@ begin
       while s <> nil do begin
         for k := 1 to s^.count do begin
           l2 := s^.entries[k].b;
-          if l2^.refs = nil then begin
-            autoincrement_solutions_acceptable := false;
+          if l2^.refs = nil then
             return;
-          end;
           p := utils_ins_$operands_instruction(l2^.refs);
           p^.l24 := 0;
           r := l2^.refs^.link;
@@ -2858,7 +2849,6 @@ begin
     if not retry then
       cur := instr_ptr_t(cur^.l24);
   end;
-  autoincrement_solutions_acceptable := result;
 end;
 
 { apply_autoincrement_solutions - each solution's segment takes add's
@@ -3652,11 +3642,7 @@ var
   mark: integer32;
   k: integer32;
 begin
-  if lts = nil then begin
-    safe_to_move_cc := true;
-    return;
-  end;
-  if lts^.bb <> instr^.bb then begin
+  if (lts = nil) or else (lts^.bb <> instr^.bb) then begin
     safe_to_move_cc := true;
     return;
   end;
@@ -3839,9 +3825,13 @@ begin
       if attr^.b14_0 and then not attr^.b19_7 then
         case op of
           ord(opc$tst):
-            ok := (attr^.log2_size = 2) or else
-                  ((instruction_attributes[i^.opc].class = class$load)
-                   and then n_bit_unconsumed(tst));
+            if attr^.log2_size = 2 then
+              ok := true
+            else if (attr^.class = class$load) and then
+                    n_bit_unconsumed(tst) then
+              ok := true
+            else
+              ok := false;
           ord(opc$tstw): begin
             t := i;
             ok := high_bits_safe(16, t) or (attr^.log2_size = 1);

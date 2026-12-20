@@ -1030,19 +1030,21 @@ begin
       j := 0;
       repeat
         j := bv_$find_next_val(mmt_rtn, rel, j);
-        if j <> 0 then
-          if mu_descs^[j].instr <> nil then begin
-            m := j;
-            repeat
-              m := bv_$find_next_val(mmt_rtn, rel, m);
-              if m <> 0 then
-                if mu_descs^[m].instr <> nil then
-                  if not compared_already(j, m) then
-                    discard(mu_compare^(mu_descs^[j].instr,
-                                        mu_descs^[m].instr, true, disp));
-            until m = 0;
-          end;
-      until j = 0;
+        if j = 0 then
+          exit;
+        if mu_descs^[j].instr <> nil then begin
+          m := j;
+          repeat
+            m := bv_$find_next_val(mmt_rtn, rel, m);
+            if m = 0 then
+              exit;
+            if mu_descs^[m].instr <> nil then
+              if not compared_already(j, m) then
+                discard(mu_compare^(mu_descs^[j].instr,
+                                    mu_descs^[m].instr, true, disp));
+          until false;
+        end;
+      until false;
     end;
 end;
 
@@ -1525,19 +1527,15 @@ begin
           mmt_active := nil;
         end
         else begin
-          if seq <> nil then
-            if not mmt_utils_$can_combine_mmt_seqs(seq, nil, nil) then begin
-              i := mmt_utils_$mmt_seq_emit(i, after);
-              seq := i;
-            end
-            else begin
-              mmt_utils_$mmt_seq_add_tokens_from_instr(seq);
-              i := mmt_utils_$mmt_seq_emit(seq, true);
-              lir_utils_$excise_inst(seq);
-              seq := i;
-            end
-          else begin
+          if (seq = nil) or else
+             not mmt_utils_$can_combine_mmt_seqs(seq, nil, nil) then begin
             i := mmt_utils_$mmt_seq_emit(i, after);
+            seq := i;
+          end
+          else begin
+            mmt_utils_$mmt_seq_add_tokens_from_instr(seq);
+            i := mmt_utils_$mmt_seq_emit(seq, true);
+            lir_utils_$excise_inst(seq);
             seq := i;
           end;
           after := true;

@@ -129,6 +129,8 @@ function open_include_list_sub(
     out path: univ cargs_$chars_t;
     out pathlen: integer;
     out in_first: boolean): boolean;
+label
+  10;
 var
   found: boolean;
   absolute: set of char;
@@ -181,13 +183,12 @@ begin
       else
         in_first := false;
       if open_include_file(path, pathlen, sid, in_first,
-                           searching_flag) then begin
-        open_include_list_sub := found;
-        return;
-      end;
+                           searching_flag) then
+        goto 10;
     end;
     found := false;
   end;
+10:
   open_include_list_sub := found;
 end;
 

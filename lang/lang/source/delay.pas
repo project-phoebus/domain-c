@@ -1705,17 +1705,13 @@ begin
   end;
   case n^.kind of
     tree_node, cmp_tree_node: begin
-      if n^.uses > 1 then begin
-        delay := res;
-        return;
-      end;
+      if n^.uses > 1 then
+        goto 99;
       res := delay_$shrink_tree_node(t, want, maxw, doit);
     end;
     disp_node: begin
-      if n^.uses > 1 then begin
-        delay := res;
-        return;
-      end;
+      if n^.uses > 1 then
+        goto 99;
       if n^.base^.kind = tree_node then
         discard(delay(n^.base, dl_ptr_t(n^.base)^.desc.rlen,
               dl_ptr_t(n^.base)^.desc.rlen, doit))
@@ -1732,10 +1728,8 @@ begin
       end;
     end;
     sym_disp_node: begin
-      if n^.uses > 1 then begin
-        delay := res;
-        return;
-      end;
+      if n^.uses > 1 then
+        goto 99;
       discard(delay(n^.base, 4, 4, doit));
       if (want > maxw) and then (want < 5) and then not (phase_vol in n^.rf_phase) and then
          not (phase_volexpr in n^.rf_phase) then begin
@@ -1757,10 +1751,8 @@ begin
         res := maxw;
       end;
     ptr_node: begin
-      if n^.uses > 1 then begin
-        delay := res;
-        return;
-      end;
+      if n^.uses > 1 then
+        goto 99;
       discard(delay(n^.base, 4, 4, doit));
       if (want > maxw) and then (want < 5) and then not (phase_vol in n^.rf_phase) and then
          not (phase_volexpr in n^.rf_phase) then begin
@@ -1773,10 +1765,8 @@ begin
       end;
     end;
     dindex_node: begin
-      if n^.uses > 1 then begin
-        delay := res;
-        return;
-      end;
+      if n^.uses > 1 then
+        goto 99;
       delay_$propagate_index_long(t);
       if not (phase_indx_lng in n^.rf_phase) then begin
         ph := getphase(n^.index) + getphase(n^.base);
@@ -1853,6 +1843,7 @@ begin
       dl_ptr_t(t)^.regs := res;
       dl_ptr_t(t)^.phase := dl_ptr_t(t)^.phase + [phase_dly];
     end;
+99:
   delay := res;
 end;
 

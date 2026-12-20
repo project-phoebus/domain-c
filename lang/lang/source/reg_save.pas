@@ -840,14 +840,13 @@ var
 begin
   if n = nil then
     bug_check('reg_save\registers_consumed_by_object -- NIL object%$');
+  registers_consumed_by_object := [];
   r := [];
   if n^.kind in [blogical_ob..complex_ob, char_string_ob..char32_string_ob,
                  char16_ob, sb_register..db_register, set_con_ob, addr_con,
                  rec_const_ob, reloc_absolute_addr_con, dpcomplex_ob,
-                 binteger_ob] then begin
-    registers_consumed_by_object := r;
+                 binteger_ob] then
     return;
-  end;
   case n^.kind of
     lib_dsc:
       r := [0..31] - reg_save_$regs_t(n^.xl[1]);

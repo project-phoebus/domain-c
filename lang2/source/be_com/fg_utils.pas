@@ -1879,39 +1879,40 @@ begin
     if not bb^.f.entry then
       repeat
         lr := bv_$find_next(dom_rtn, bb^.live_in, lr);
-        if lr <> nil then begin
-          if bv_$test(bb^.avail_out, lr) then
-            d := bb
-          else begin
-            s := stk_ptr_t(lr^.l60);
-            if s = nil then begin
-              if dfs_level >= 3 then
-                dmp_$whole_routine(dom_rtn, at_backend_switches.sw5, true);
-              bug_check('FG_UTILS_$TRAVERSE: birthpoint stack is NIL, 1, BB %3WZD, LR %3WZD%$',
-                        bb^.num, lr^.num);
-            end;
-            d := s^.bb;
+        if lr = nil then
+          exit;
+        if bv_$test(bb^.avail_out, lr) then
+          d := bb
+        else begin
+          s := stk_ptr_t(lr^.l60);
+          if s = nil then begin
+            if dfs_level >= 3 then
+              dmp_$whole_routine(dom_rtn, at_backend_switches.sw5, true);
+            bug_check('FG_UTILS_$TRAVERSE: birthpoint stack is NIL, 1, BB %3WZD, LR %3WZD%$',
+                      bb^.num, lr^.num);
           end;
-          if bb^.f14.kind <> 2 then
-            if (bb = d)
-               or else (not bv_$test(d^.transparent, lr) and then (d <> dom_rtn^.dfs_first)) then begin
-              discard(fg_utils_$insert_join_birthpoint(lr, bb));
-              bv_$set(bb^.transparent, lr);
-            end;
+          d := s^.bb;
         end;
-      until lr = nil;
+        if bb^.f14.kind <> 2 then
+          if (bb = d)
+             or else (not bv_$test(d^.transparent, lr) and then (d <> dom_rtn^.dfs_first)) then begin
+            discard(fg_utils_$insert_join_birthpoint(lr, bb));
+            bv_$set(bb^.transparent, lr);
+          end;
+      until false;
   lr := nil;
   repeat
     lr := bv_$find_next(dom_rtn, bb^.avail_in, lr);
-    if lr <> nil then
-      if bv_$test(bb^.avail_out, lr) or else bv_$test(bb^.transparent, lr)
-         or else (bb = dom_rtn^.dfs_first) then begin
-        s := mrh_$alloc_fixed(bucket_heap);
-        s^.bb := bb;
-        s^.next := stk_ptr_t(lr^.l60);
-        lr^.l60 := integer32(s);
-      end;
-  until lr = nil;
+    if lr = nil then
+      exit;
+    if bv_$test(bb^.avail_out, lr) or else bv_$test(bb^.transparent, lr)
+       or else (bb = dom_rtn^.dfs_first) then begin
+      s := mrh_$alloc_fixed(bucket_heap);
+      s^.bb := bb;
+      s^.next := stk_ptr_t(lr^.l60);
+      lr^.l60 := integer32(s);
+    end;
+  until false;
   c := bb^.l46;
   while c <> nil do begin
     traverse(c);
@@ -1920,16 +1921,17 @@ begin
   lr := nil;
   repeat
     lr := bv_$find_next(dom_rtn, bb^.avail_in, lr);
-    if lr <> nil then
-      if bv_$test(bb^.avail_out, lr) or else bv_$test(bb^.transparent, lr)
-         or else (bb = dom_rtn^.dfs_first) then begin
-        s := stk_ptr_t(lr^.l60);
-        if s = nil then
-          bug_check('FG_UTILS_$TRAVERSE: birthpoint stack is NIL, 2, BB %3WZD, LR %3WZD%$',
-                    bb^.num, lr^.num);
-        lr^.l60 := integer32(s^.next);
-      end;
-  until lr = nil;
+    if lr = nil then
+      exit;
+    if bv_$test(bb^.avail_out, lr) or else bv_$test(bb^.transparent, lr)
+       or else (bb = dom_rtn^.dfs_first) then begin
+      s := stk_ptr_t(lr^.l60);
+      if s = nil then
+        bug_check('FG_UTILS_$TRAVERSE: birthpoint stack is NIL, 2, BB %3WZD, LR %3WZD%$',
+                  bb^.num, lr^.num);
+      lr^.l60 := integer32(s^.next);
+    end;
+  until false;
 end;
 
 { fg_utils_$add_jbi - lts made an input of the JOIN_BP join: a record

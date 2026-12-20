@@ -2905,7 +2905,9 @@ begin
   end
   else begin
     p := exprs;
-    while p^.node <> t do begin
+    repeat
+      if p^.node = t then
+        exit;
       if p^.next = nil then begin
         new(q);
         if q = nil then
@@ -2916,7 +2918,7 @@ begin
         return;
       end;
       p := p^.next;
-    end;
+    until false;
   end;
 end;
 

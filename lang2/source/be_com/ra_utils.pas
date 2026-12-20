@@ -599,85 +599,87 @@ begin
     lr := nil;
     repeat
       lr := bv_$find_next(ru_rtn, bb^.live_in, lr);
-      if lr <> nil then
-        if not ((rrp$fp_reg_odd_only in lr^.rrp) and then (lr^.mate <> nil) and
-                bv_$test(bb^.live_in, lr^.mate)) then begin
-          spill_the_victims := true;
-          r := ru_remat^[lr^.id];
-          if r <> nil then
-            utils_$complete_copied_instr_at_bb_head(
-                utils_$copy_instr_template_to_bb_head(r, bb))
-          else begin
-            if rrp$ip_reg in lr^.rrp then begin
-              opc := ord(opc$loadl);
-              kind := operand$ip_reg;
-            end
-            else if (lr^.mate = nil) or else not bv_$test(bb^.live_in, lr^.mate) then begin
-              opc := ord(opc$loads);
-              kind := operand$fp_reg;
-            end
-            else begin
-              opc := ord(opc$loadd);
-              kind := operand$fp_reg_pair;
-            end;
-            if tok = nil then
-              tok := get_memory_token;
-            instr := get_instr_and_build_address_mode(lr, bb, opc, true, tok);
-            instr^.opnds[3].h.num := 3;
-            instr^.opnds[3].h.kind := kind;
-            instr^.opnds[3].ptr := lr;
-            instr^.opnds[3].h.rrp := lr^.rrp *
-                [rrp$fp_reg_even_only, rrp$fp_reg_odd_only] + [rrp$write];
-            if opc = ord(opc$loadd) then begin
-              instr^.opnds[4].h.num := 4;
-              instr^.opnds[4].h.kind := kind;
-              instr^.opnds[4].ptr := lr^.mate;
-              instr^.opnds[4].h.rrp := lr^.mate^.rrp *
-                  [rrp$fp_reg_even_only, rrp$fp_reg_odd_only] + [rrp$write];
-            end;
-            utils_$complete_copied_instr_at_bb_head(instr);
-          end;
-        end;
-    until lr = nil;
-    lr := nil;
-    repeat
-      lr := bv_$find_next(ru_rtn, bb^.live_out, lr);
-      if lr <> nil then
-        if not ((rrp$fp_reg_odd_only in lr^.rrp) and then (lr^.mate <> nil) and then
-                bv_$test(bb^.live_out, lr^.mate)) then begin
-          spill_the_victims := true;
-          if ru_remat^[lr^.id] <> nil then
-            bug_check('RA_UTILS_$spill_the_victims:  STORE requested for rematerializable LR%$');
+      if lr = nil then
+        exit;
+      if not ((rrp$fp_reg_odd_only in lr^.rrp) and then (lr^.mate <> nil) and
+              bv_$test(bb^.live_in, lr^.mate)) then begin
+        spill_the_victims := true;
+        r := ru_remat^[lr^.id];
+        if r <> nil then
+          utils_$complete_copied_instr_at_bb_head(
+              utils_$copy_instr_template_to_bb_head(r, bb))
+        else begin
           if rrp$ip_reg in lr^.rrp then begin
-            opc := ord(opc$storel);
+            opc := ord(opc$loadl);
             kind := operand$ip_reg;
           end
-          else if (lr^.mate = nil) or else not bv_$test(bb^.live_out, lr^.mate) then begin
-            opc := ord(opc$stores);
+          else if (lr^.mate = nil) or else not bv_$test(bb^.live_in, lr^.mate) then begin
+            opc := ord(opc$loads);
             kind := operand$fp_reg;
           end
           else begin
-            opc := ord(opc$stored);
+            opc := ord(opc$loadd);
             kind := operand$fp_reg_pair;
           end;
           if tok = nil then
             tok := get_memory_token;
-          instr := get_instr_and_build_address_mode(lr, bb, opc, false, tok);
-          instr^.opnds[1].h.num := 1;
-          instr^.opnds[1].h.kind := kind;
-          instr^.opnds[1].ptr := lr;
-          instr^.opnds[1].h.rrp := lr^.rrp *
-              [rrp$fp_reg_even_only, rrp$fp_reg_odd_only] + [rrp$read];
-          if opc = ord(opc$stored) then begin
+          instr := get_instr_and_build_address_mode(lr, bb, opc, true, tok);
+          instr^.opnds[3].h.num := 3;
+          instr^.opnds[3].h.kind := kind;
+          instr^.opnds[3].ptr := lr;
+          instr^.opnds[3].h.rrp := lr^.rrp *
+              [rrp$fp_reg_even_only, rrp$fp_reg_odd_only] + [rrp$write];
+          if opc = ord(opc$loadd) then begin
             instr^.opnds[4].h.num := 4;
             instr^.opnds[4].h.kind := kind;
             instr^.opnds[4].ptr := lr^.mate;
             instr^.opnds[4].h.rrp := lr^.mate^.rrp *
-                [rrp$fp_reg_even_only, rrp$fp_reg_odd_only] + [rrp$read];
+                [rrp$fp_reg_even_only, rrp$fp_reg_odd_only] + [rrp$write];
           end;
-          utils_$complete_copied_instr(instr);
+          utils_$complete_copied_instr_at_bb_head(instr);
         end;
-    until lr = nil;
+      end;
+    until false;
+    lr := nil;
+    repeat
+      lr := bv_$find_next(ru_rtn, bb^.live_out, lr);
+      if lr = nil then
+        exit;
+      if not ((rrp$fp_reg_odd_only in lr^.rrp) and then (lr^.mate <> nil) and then
+              bv_$test(bb^.live_out, lr^.mate)) then begin
+        spill_the_victims := true;
+        if ru_remat^[lr^.id] <> nil then
+          bug_check('RA_UTILS_$spill_the_victims:  STORE requested for rematerializable LR%$');
+        if rrp$ip_reg in lr^.rrp then begin
+          opc := ord(opc$storel);
+          kind := operand$ip_reg;
+        end
+        else if (lr^.mate = nil) or else not bv_$test(bb^.live_out, lr^.mate) then begin
+          opc := ord(opc$stores);
+          kind := operand$fp_reg;
+        end
+        else begin
+          opc := ord(opc$stored);
+          kind := operand$fp_reg_pair;
+        end;
+        if tok = nil then
+          tok := get_memory_token;
+        instr := get_instr_and_build_address_mode(lr, bb, opc, false, tok);
+        instr^.opnds[1].h.num := 1;
+        instr^.opnds[1].h.kind := kind;
+        instr^.opnds[1].ptr := lr;
+        instr^.opnds[1].h.rrp := lr^.rrp *
+            [rrp$fp_reg_even_only, rrp$fp_reg_odd_only] + [rrp$read];
+        if opc = ord(opc$stored) then begin
+          instr^.opnds[4].h.num := 4;
+          instr^.opnds[4].h.kind := kind;
+          instr^.opnds[4].ptr := lr^.mate;
+          instr^.opnds[4].h.rrp := lr^.mate^.rrp *
+              [rrp$fp_reg_even_only, rrp$fp_reg_odd_only] + [rrp$read];
+        end;
+        utils_$complete_copied_instr(instr);
+      end;
+    until false;
     bb := bb^.next;
   end;
   rws_$release_heap(ru_homes, st);
@@ -2336,7 +2338,7 @@ function choose_store_position(
     pass: integer;
     var ok: boolean): instr_ptr_t; options(val_param); internal;
 label
-  10, 20, 99;
+  10, 20;
 var
   def_i: instr_ptr_t;
   d: integer32;
@@ -2373,10 +2375,14 @@ begin
   while pos^.h.grouped or
         (pos^.h.atomic_update and then (pos^.next <> nil) and then pos^.next^.h.atomic_update) do
     pos := pos^.next;
-  if lir_main_da4 then
-    goto 99;
-  if op^.lts^.lr^.f2.physical_register then
-    goto 99;
+  if lir_main_da4 then begin
+    choose_store_position := pos;
+    return;
+  end;
+  if op^.lts^.lr^.f2.physical_register then begin
+    choose_store_position := pos;
+    return;
+  end;
   k := utils_ins_$operands_instruction(op);
   while k^.prev <> nil do begin
     if not k^.prev^.h.grouped then
@@ -2415,8 +2421,10 @@ begin
             c := ord(ru_instr_ptr_t(x)^.ip_live)
           else
             c := ord(ru_instr_ptr_t(x)^.fp_live);
-          if c > bound then
-            goto 99;
+          if c > bound then begin
+            choose_store_position := pos;
+            return;
+          end;
         end;
         if instruction_attributes[x^.opc].class = class$load then
           mo := addr(x^.opnds[1])
@@ -2426,11 +2434,15 @@ begin
           mo := nil;
         if mo <> nil then
           if mo^.h.kind = new^.opnds[2].h.kind then
-            if mo^.link = new^.opnds[2].link then
-              goto 99;
+            if mo^.link = new^.opnds[2].link then begin
+              choose_store_position := pos;
+              return;
+            end;
       end;
-      if instruction_attributes[x^.opc].class in ru_branchy then
-        goto 99;
+      if instruction_attributes[x^.opc].class in ru_branchy then begin
+        choose_store_position := pos;
+        return;
+      end;
       if d <> 0 then
         w := [rrp$modify, rrp$write, rrp$read]
       else
@@ -2440,23 +2452,16 @@ begin
           if o.h.kind in ru_reg_or_mem then begin
             t := o.lts^.lr;
             h := t^.memory_home;
-            if (m2 <> nil) and (h = m2) then
-              goto 99;
-            if h = src_lr^.memory_home then
-              goto 99;
-            if (m1 <> nil) and (h = m1) then
-              goto 99;
-            if h = lr^.memory_home then
-              goto 99;
-            if t = src_lr^.mate then
-              goto 99;
-            if t = src_lr then
-              goto 99;
-            if t = lr^.mate then
-              goto 99;
-            if o.h.rrp * w <> [] then
-              if t = lr then
-                goto 99;
+            if ((m2 <> nil) and (h = m2)) or else
+               (h = src_lr^.memory_home) or else
+               ((m1 <> nil) and (h = m1)) or else
+               (h = lr^.memory_home) or else
+               (t = src_lr^.mate) or else (t = src_lr) or else
+               (t = lr^.mate) or else
+               ((o.h.rrp * w <> []) and then (t = lr)) then begin
+              choose_store_position := pos;
+              return;
+            end;
           end;
         end;
       if x^.h.grouped or else
@@ -2470,11 +2475,10 @@ begin
       ok := false
     else begin
       if x = nil then
-        goto 99;
+        exit;
       pos := x;
     end;
   end;
-99:
   choose_store_position := pos;
 end;
 

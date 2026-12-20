@@ -2065,8 +2065,11 @@ begin
           if not self_src then begin
             if same or else (r^.opnd[1] <> r^.opnd[2]) then begin
               a := c_tree_ptr_t(r^.opnd[2]);
-              while (a^.kind = tree_node) and then ((a^.op = extend_top) or else (a^.op = f_extend_top)) do
+              repeat
+                if not ((a^.kind = tree_node) and then ((a^.op = extend_top) or else (a^.op = f_extend_top))) then
+                  exit;
                 a := c_tree_ptr_t(a^.opnd[1]);
+              until false;
               if il_$node_ptr_t(a) <> r^.opnd[1] then
                 build_assign(r^);
             end;

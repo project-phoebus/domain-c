@@ -350,9 +350,13 @@ begin
       until x <> 0;
       b := 0;
     end;
-    while (lshft(1, b) & x) = 0 do
+    repeat
+      if (lshft(1, b) & x) <> 0 then begin
+        find_next := i * 32 + b;
+        return;
+      end;
       b := b + 1;
-    find_next := i * 32 + b;
+    until false;
   end;
 end;
 

@@ -439,12 +439,14 @@ begin
               props := op.h.rrp * [rrp$modify, rrp$write, rrp$read];
               if props = [rrp$read] then begin
                 if op.h.intend_to_modify then begin
-                  while not instr^.opnds[j].h.modify do begin
+                  repeat
+                    if instr^.opnds[j].h.modify then
+                      exit;
                     j := j + 1;
                     if j > instr^.h.nopnds then
                       phase_instr_bug_check('[%M12A]_$CHECK_ENTIRE_ROUTINE: intend-to-modify operand not paired with modify: near line %LD%$',
                                             instr^);
-                  end;
+                  until false;
                   if j <= k then
                     phase_instr_bug_check('[%M12A]_$CHECK_ENTIRE_ROUTINE: intend-to-modify operand and modify out of order: near line %LD%$',
                                           instr^);

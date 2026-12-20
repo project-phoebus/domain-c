@@ -1160,25 +1160,26 @@ end;
 function final_$reg_is_killed(
     c: codegen_$cell_ptr_t;
     reg: cg_regnum_t): boolean; options(val_param); internal;
-var
-  r: boolean;
 begin
-  r := (involves(c^.ads1, reg) and then (c^.ads1.f1 in [8, 9]))
-      or else
-       (involves(c^.ads2, reg) and then (c^.ads2.f1 in [1, 8, 9, 14])
-        and then ((c^.ads2.f1 <> 1) or else (c^.kind <> src2_sz_instyp)
-                  or not in_range(ops_102_104_t(c^.op))))
-      or else
-       ((c^.kind = moverm_instyp)
-        and then ((c^.op = 207) or else (c^.op = 206))
-        and then (c^.ads2.f1 = 3)
-        and then (il_$node_ptr_t(c^.ads2.x)^.kind = integer_ob)
-        and then (reg in [0..15])
-        and then odd(il_$node_ptr_t(c^.ads2.x)^.int_value
-                     div fn_regmask[reg]))
-      or else (c^.kind = bsr_instyp)
-      or else ((c^.kind = dest1_instyp) and then (c^.op = 119));
-  final_$reg_is_killed := r;
+  final_$reg_is_killed := true;
+  if involves(c^.ads1, reg) and then (c^.ads1.f1 in [8, 9]) then
+    return;
+  if involves(c^.ads2, reg) and then (c^.ads2.f1 in [1, 8, 9, 14])
+      and then ((c^.ads2.f1 <> 1) or else (c^.kind <> src2_sz_instyp)
+                or else not in_range(ops_102_104_t(c^.op))) then
+    return;
+  if (c^.kind = moverm_instyp)
+      and then ((c^.op = 207) or else (c^.op = 206))
+      and then (c^.ads2.f1 = 3)
+      and then (il_$node_ptr_t(c^.ads2.x)^.kind = integer_ob)
+      and then (reg in [0..15])
+      and then odd(il_$node_ptr_t(c^.ads2.x)^.int_value
+                   div fn_regmask[reg]) then
+    return;
+  if (c^.kind = bsr_instyp) or else
+     ((c^.kind = dest1_instyp) and then (c^.op = 119)) then
+    return;
+  final_$reg_is_killed := false;
 end;
 
 { final_$fp_reg_is_killed - c destroys floating register reg (16..23,
@@ -1192,22 +1193,24 @@ end;
 function final_$fp_reg_is_killed(
     c: codegen_$cell_ptr_t;
     reg: cg_regnum_t): boolean; options(val_param); internal;
-var
-  r: boolean;
 begin
-  if not (reg in [16..23]) then
-    r := false
-  else
-    r := (involves(c^.ads2, reg) and then (c^.ads2.f1 = 13))
-        or else
-         (((c^.kind = m881_moverm_instyp) or else (c^.op in [358..363]))
-          and then (c^.ads2.f1 = 3)
-          and then (il_$node_ptr_t(c^.ads2.x)^.kind = integer_ob)
-          and then odd(il_$node_ptr_t(c^.ads2.x)^.int_value
-                       div fn_regmask[reg]))
-        or else (c^.kind = bsr_instyp)
-        or else ((c^.kind = dest1_instyp) and then (c^.op = 119));
-  final_$fp_reg_is_killed := r;
+  if not (reg in [16..23]) then begin
+    final_$fp_reg_is_killed := false;
+    return;
+  end;
+  final_$fp_reg_is_killed := true;
+  if involves(c^.ads2, reg) and then (c^.ads2.f1 = 13) then
+    return;
+  if ((c^.kind = m881_moverm_instyp) or else (c^.op in [358..363]))
+      and then (c^.ads2.f1 = 3)
+      and then (il_$node_ptr_t(c^.ads2.x)^.kind = integer_ob)
+      and then odd(il_$node_ptr_t(c^.ads2.x)^.int_value
+                   div fn_regmask[reg]) then
+    return;
+  if (c^.kind = bsr_instyp) or else
+     ((c^.kind = dest1_instyp) and then (c^.op = 119)) then
+    return;
+  final_$fp_reg_is_killed := false;
 end;
 
 { final_$reg_is_used - how c uses register reg: 1 its source, 2 its
@@ -1906,10 +1909,8 @@ begin
   c^.visit := fn_32;
   fn_32 := c;
   while c <> fn_sect^.head do begin
-    if (cc_use(c) & mask) <> 0 then begin
-      r := true;
-      goto 9;
-    end;
+    if (cc_use(c) & mask) <> 0 then
+      exit;
     case cc_mod(c) of
       0:
         case c^.kind of
@@ -1922,10 +1923,8 @@ begin
             goto 9;
           end;
           cbr_instyp, fbr_instyp: begin
-            if scancc(nxtcc(c), mask) then begin
-              r := true;
-              goto 9;
-            end;
+            if scancc(nxtcc(c), mask) then
+              exit;
             c := br_target(c);
             goto 1;
           end;
@@ -3349,11 +3348,12 @@ begin
                             in_range(ops_298_303_t(fn_test^.op))) then
                       goto 9;
                 end
-                else begin
-                  if sameaddr(p^.ads1, fn_ads) then
-                    r := ok;
+                else if sameaddr(p^.ads1, fn_ads) then begin
+                  r := ok;
                   goto 9;
-                end;
+                end
+                else
+                  goto 9;
               end;
             end;
             goto 9;
@@ -4025,7 +4025,7 @@ end;
 function optmove(
     c: codegen_$cell_ptr_t): codegen_$cell_ptr_t; options(val_param); internal;
 label
-  5, 7, 9;
+  5, 6, 7, 9;
 var
   p: codegen_$cell_ptr_t;
   pv: codegen_$cell_ptr_t;
@@ -4073,16 +4073,17 @@ begin
   if in_range(ops_0_2_t(c^.op)) and then (c^.ads2.f1 = 9) and then
      (c^.ads2.f2 = 15) then begin
     p := c;
+  6:
     p := nxtlcc(p);
-    while (p^.kind = move_instyp) and then (p^.op = c^.op) and then (p^.ads2.f1 = 9) and then
-          (p^.ads2.f2 = 15) and then (c^.ads1.f2 <> 15) and then (c^.size <> 2) and
-          sameaddr(c^.ads1, p^.ads1) and then
-          not has_untouchable_mem_attrs(c^.ads1) do begin
+    if (p^.kind = move_instyp) and then (p^.op = c^.op) and then (p^.ads2.f1 = 9) and then
+       (p^.ads2.f2 = 15) and then (c^.ads1.f2 <> 15) and then (c^.size <> 2) and then
+       sameaddr(c^.ads1, p^.ads1) and then
+       not has_untouchable_mem_attrs(c^.ads1) then begin
       p^.ads1.f1 := 2;
       p^.ads1.f2 := 15;
       p^.ads1.y := 0;
       p^.size := 2;
-      p := nxtlcc(p);
+      goto 6;
     end;
     if (c^.op = 2) and then (c^.ads1.f1 = 3) then begin
       n := il_$node_ptr_t(c^.ads1.x);

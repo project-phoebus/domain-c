@@ -295,50 +295,44 @@ end;
 procedure il_utils_$adjust_uc(
     t: il_$node_ptr_t;
     delta: integer);
+label 10;
 var
   p: il_$node_ptr_t;
   i: integer;
   on_spine: boolean;
 begin
   p := t;
-  while p <> nil do
+10:
+  if p <> nil then
     case p^.kind of
       assign_node: begin
         il_utils_$adjust_uc(p^.xp[16], delta);
         il_utils_$adjust_uc(p^.xp[17], delta);
         il_utils_$adjust_uc(p^.xp[18], delta);
-        return;
       end;
       eval_node: begin
         for i := p^.xw[25] downto 1 do
           il_utils_$adjust_uc(p^.xp[12 + i], delta);
-        return;
       end;
       nlbranch_node: begin
         il_utils_$adjust_uc(p^.xp[12], delta);
-        return;
       end;
       cbranch_node: begin
         il_utils_$adjust_uc(p^.xp[14], delta);
-        return;
       end;
       return_node: begin
         il_utils_$adjust_uc(p^.xp[12], delta);
-        return;
       end;
       raise_exception: begin
         il_utils_$adjust_uc(p^.xp[12], delta);
-        return;
       end;
       release_dynamic_space: begin
         il_utils_$adjust_uc(p^.xp[12], delta);
-        return;
       end;
       insert_bit_field: begin
         il_utils_$adjust_uc(p^.xp[16], delta);
         il_utils_$adjust_uc(p^.xp[17], delta);
         il_utils_$adjust_uc(p^.xp[18], delta);
-        return;
       end;
       bit_field_assign: begin
         il_utils_$adjust_uc(p^.xp[12], delta);
@@ -346,11 +340,9 @@ begin
         il_utils_$adjust_uc(p^.xp[14], delta);
         il_utils_$adjust_uc(p^.xp[15], delta);
         il_utils_$adjust_uc(p^.xp[16], delta);
-        return;
       end;
       case_node_range_check, case_node_no_range_check: begin
         il_utils_$adjust_uc(p^.xp[12], delta);
-        return;
       end;
       tree_node, gen_tree_node, cmp_tree_node: begin
         p^.xw[8] := p^.xw[8] + delta;
@@ -369,7 +361,6 @@ begin
               il_utils_$adjust_uc(p^.xp[9 + i], 1);
           end;
         end;
-        return;
       end;
       cs_node: begin
         p^.xw[8] := p^.xw[8] + delta;
@@ -381,27 +372,35 @@ begin
           il_utils_$adjust_uc(p^.xp[5], 1);
           il_utils_$adjust_uc(p^.xp[6], 1);
         end;
-        return;
       end;
       dindex_node, ptr_node, disp_node, sym_disp_node: begin
         p^.xw[8] := p^.xw[8] + delta;
         il_utils_$adjust_uc(p^.xp[6], delta);
         if p^.kind = dindex_node then
           il_utils_$adjust_uc(p^.xp[9], delta);
-        return;
       end;
-      pf_call:
+      pf_call: begin
         p := p^.xp[4];
-      cc_call:
+        goto 10;
+      end;
+      cc_call: begin
         p := p^.xp[4];
-      cse_parent_ob:
+        goto 10;
+      end;
+      cse_parent_ob: begin
         p := p^.xp[1];
-      cse_use_ob:
+        goto 10;
+      end;
+      cse_use_ob: begin
         p := p^.xp[5];
-      isc_fetch, isc_convert, isc_share:
+        goto 10;
+      end;
+      isc_fetch, isc_convert, isc_share: begin
         p := p^.xp[1];
+        goto 10;
+      end;
       otherwise
-        return;
+        ;
     end;
 end;
 
