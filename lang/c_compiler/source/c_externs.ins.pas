@@ -317,7 +317,7 @@ function def_arr(
   c_expr_syn, c_stmt_sem and c_syntax pass the name and the declaration
   by address. }
 procedure def_blk_skeleton(
-    kind: il_$kind_t;
+    kind_val: il_$kind_t;
     in name: c_name_t;
     cls: integer;
     in decl: c_decl_t;

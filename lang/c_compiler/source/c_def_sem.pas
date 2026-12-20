@@ -2660,7 +2660,7 @@ var
   rtype: c_type_ptr_t;
   t1, t2: type_exp_t;
   a: c_dattr_t;
-  n, lev: integer;
+  n, level_val: integer;
   fl: il_$att_set_t;
   p: c_parm_ptr_t;
   b, blk, enc: c_blk_ptr_t;
@@ -2670,7 +2670,7 @@ begin
   nm := name;
   s := c_sym_ptr_t(il_178);
   proto := false;
-  if kind = function_blk then begin
+  if kind_val = function_blk then begin
     s := c_sym_ptr_t(fnd_name(nm, false, false));
     type_exp(decl.dtype, addr(t1));
     if t1.base^.kind = cc_func_returning_type then
@@ -2694,7 +2694,7 @@ begin
       if (b^.params = nil) and then (b^.bits.bat = 2) then
         proto := false;
     end;
-  if kind = function_blk then begin
+  if kind_val = function_blk then begin
     type_exp(rtype, addr(t2));
     if (conv <> 4) and then (t2.base^.kind = real_type) and then (t2.base^.len = 6) and then
        not proto then
@@ -2711,24 +2711,24 @@ begin
     n := n + 1;
     p := p^.next;
   end;
-  if kind = module_blk then begin
-    lev := -1;
+  if kind_val = module_blk then begin
+    level_val := -1;
     fl := [];
   end
-  else if kind = inner_blk then begin
-    lev := c_blk_ptr_t(il_180)^.lev.level + 1;
+  else if kind_val = inner_blk then begin
+    level_val := c_blk_ptr_t(il_180)^.lev.level + 1;
     fl := [att_local_name_only];
   end
   else if cls = 2 then begin
-    lev := -2;
+    level_val := -2;
     fl := [];
   end
   else if p28 then begin
-    lev := 1;
+    level_val := 1;
     fl := [att_local_name_only];
   end
   else begin
-    lev := 0;
+    level_val := 0;
     fl := [att_save_db];
   end;
   if (nm.id = cdef_id_setjmp) or else (nm.id = cdef_id_usetjmp) or else
@@ -2772,7 +2772,7 @@ begin
         b^.old_parms := parms;
         b^.bits.bat := cls;
         b^.lev.nparms := n;
-        b^.lev.level := lev;
+        b^.lev.level := level_val;
         b^.name.line := nm.line;
         o := b^.bits.opts;
         b^.bits.opts := o + fl + opts;
@@ -2786,41 +2786,43 @@ begin
       nm.id := il_178;
     end;
   end
-  else if (protos = nil) and then (kind = function_blk)
+  else if (protos = nil) and then (kind_val = function_blk)
       and then cargs_$options.type_opt then
     error1(213, lex_line, nm.id);
   enc := c_blk_ptr_t(il_180);
-  if kind = function_blk then
+  if kind_val = function_blk then
     enc := c_blk_ptr_t(cdef_outer_block);
   if into <> nil then
     blk := into
   else
     blk := gspace(396);
-  blk^.kind := kind;
-  blk^.outer := enc;
-  blk^.name := nm;
-  blk^.old_parms := parms;
-  blk^.bits.bat := cls;
-  blk^.result := rtype;
-  blk^.attr := a;
-  blk^.x88 := -1;
-  blk^.ret_lab := il_178;
-  blk^.lev.level := lev;
-  blk^.lev.nparms := n;
-  blk^.entry_lab := il_178;
-  blk^.b378.sb_display := true;
-  blk^.bits.call := conv;
-  blk^.x84 := -16777216;
-  blk^.bits.opts := fl + opts;
-  blk^.params := protos;
-  attr_compute_routine_options(blk^.ropts, il_180);
-  if lex_inline_state = 1 then
-    blk^.bits.opts := blk^.bits.opts - [att_noinline] + [att_inline]
-  else if lex_inline_state = 2 then
-    blk^.bits.opts := blk^.bits.opts - [att_inline] + [att_noinline];
-  blk^.code_sect := cdef_code_sect;
-  blk^.data_sect := cdef_data_sect;
-  if kind = function_blk then begin
+  with blk^ do begin
+    kind := kind_val;
+    outer := enc;
+    name := nm;
+    old_parms := parms;
+    bits.bat := cls;
+    result := rtype;
+    attr := a;
+    x88 := -1;
+    ret_lab := il_178;
+    lev.level := level_val;
+    lev.nparms := n;
+    entry_lab := il_178;
+    b378.sb_display := true;
+    bits.call := conv;
+    x84 := -16777216;
+    bits.opts := fl + opts;
+    params := protos;
+    attr_compute_routine_options(ropts, il_180);
+    if lex_inline_state = 1 then
+      bits.opts := bits.opts - [att_noinline] + [att_inline]
+    else if lex_inline_state = 2 then
+      bits.opts := bits.opts - [att_inline] + [att_noinline];
+    code_sect := cdef_code_sect;
+    data_sect := cdef_data_sect;
+  end;
+  if kind_val = function_blk then begin
     v := gspace(84);
     v^.kind := var_name;
     v^.var_type := c_type_ptr_t(blk);
