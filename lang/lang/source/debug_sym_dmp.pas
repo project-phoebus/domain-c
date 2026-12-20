@@ -395,7 +395,7 @@ var
   debug_sym_dmp.ins.pas lists them). }
 function obj_alloc(
     in out pos: integer32;
-    size: integer32): integer32; options(val_param); forward;
+    size: integer32): univ_ptr; options(val_param, d0_return); forward;
 function get_record_rep(
     var t: il_$node_ptr_t): univ_ptr; forward;
 function get_enum_rep(
@@ -427,7 +427,7 @@ end;
   (debug_sym_dmp_$init). }
 
 function allocfunc(
-    size: integer32): univ_ptr; options(val_param);
+    size: integer32): univ_ptr; options(val_param, d0_return);
 var
   p: univ_ptr;
 begin
@@ -474,7 +474,7 @@ begin
   pos := pos + size;
   if odd(pos) then
     pos := pos + 1;
-  obj_alloc := integer32(p);
+  obj_alloc := p;
 end;
 
 { add_symbols_section - a .symbols section made (PDS_$CREATE_SYMBOLS_
@@ -486,7 +486,7 @@ end;
   cleared, +54 set; the node returned in D0 through the result slot. }
 
 function add_symbols_section(
-    is_include: boolean): integer32; options(val_param);
+    is_include: boolean): univ_ptr; options(val_param, d0_return);
 var
   s: il_$node_ptr_t;
 begin
@@ -507,7 +507,7 @@ begin
   s^.xl2[12] := 0;
   dsd_$bools_p_t(s)^[54] := true;
   sym_sections := s;
-  add_symbols_section := integer32(s);
+  add_symbols_section := s;
 end;
 
 { add_name_to_symbols_section - the section's name (PDS_$DUMP_SYMBOLS_

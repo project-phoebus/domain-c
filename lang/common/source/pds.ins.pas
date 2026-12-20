@@ -50,12 +50,12 @@ type
     past them), their address returned. }
   pds_$alloc_obj_func_t = ^function(
     in out pos: integer32;
-    size: integer32): integer32; options(val_param);
+    size: integer32): univ_ptr; options(val_param, d0_return);
 
   { A section made (an include file's when is_include), its number
     returned. }
   pds_$create_section_func_t = ^function(
-    is_include: boolean): integer32; options(val_param);
+    is_include: boolean): univ_ptr; options(val_param, d0_return);
 
   { The section's name given (len characters). }
   pds_$add_section_name_func_t = ^procedure(
@@ -66,32 +66,32 @@ type
 { PDS_$MAKE_NAME - a name of len characters (not 0).  0x069C60. }
 function pds_$make_name(
     in chars: univ pds_$chars_t;
-    len: integer): univ_ptr; options(val_param); extern;
+    len: integer): univ_ptr; options(val_param, d0_return); extern;
 
 { PDS_$MAKE_SRC_LOC - a source location: file_index up to 2047, line up
   to 1048575.  0x069CE8. }
 function pds_$make_src_loc(
     file_index: integer;
-    line: integer32): univ_ptr; options(val_param); extern;
+    line: integer32): univ_ptr; options(val_param, d0_return); extern;
 
 { PDS_$MAKE_LOC - a location in the location pool (one pool only;
   offset not negative).  0x069DB4. }
 function pds_$make_loc(
     loc_pool_handle: univ_ptr;
-    offset: integer32): univ_ptr; options(val_param); extern;
+    offset: integer32): univ_ptr; options(val_param, d0_return); extern;
 
 { PDS_$MAKE_TYPE - a type: a standard type's code (0..21) without a
   record, or code 22 with the user defined type's record.  0x069EB4. }
 function pds_$make_type(
     type_code: integer;
-    rec_p: univ_ptr): univ_ptr; options(val_param); extern;
+    rec_p: univ_ptr): univ_ptr; options(val_param, d0_return); extern;
 
 { PDS_$MAKE_POINTER_REC - 0x069FE2.  A nil src_loc_p is line 0 of file
   0, here and in the other record makers. }
 function pds_$make_pointer_rec(
     name_p: univ_ptr;
     src_loc_p: univ_ptr;
-    type_desc_p: univ_ptr): univ_ptr; options(val_param); extern;
+    type_desc_p: univ_ptr): univ_ptr; options(val_param, d0_return); extern;
 
 { PDS_$MAKE_VAR_ATTR - an empty set of variable attributes.  0x06A082. }
 function pds_$make_var_attr: pds_$attrs_p_t; extern;
@@ -108,7 +108,7 @@ function pds_$make_variable_rec(
     loc_p: univ_ptr;
     src_loc_p: univ_ptr;
     type_desc_p: univ_ptr;
-    attr_p: pds_$attrs_p_t): univ_ptr; options(val_param); extern;
+    attr_p: pds_$attrs_p_t): univ_ptr; options(val_param, d0_return); extern;
 
 { PDS_$ADD_VAR_LOC - the variable's location.  0x06A284. }
 procedure pds_$add_var_loc(
@@ -121,7 +121,7 @@ function pds_$make_entry_rec(
     loc_p: univ_ptr;
     src_loc_p: univ_ptr;
     sig_p: univ_ptr;
-    w48: integer): univ_ptr; options(val_param); extern;
+    w48: integer): univ_ptr; options(val_param, d0_return); extern;
 
 { PDS_$ADD_ENTRY_POINT_LOC - the entry's location.  0x06A410. }
 procedure pds_$add_entry_point_loc(
@@ -134,7 +134,7 @@ function pds_$make_signature_rec(
     name_p: univ_ptr;
     src_loc_p: univ_ptr;
     result_p: univ_ptr;
-    nargs_val: integer): univ_ptr; options(val_param); extern;
+    nargs_val: integer): univ_ptr; options(val_param, d0_return); extern;
 
 { PDS_$MAKE_ARG_ATTR - an empty set of argument attributes.  0x06A524. }
 function pds_$make_arg_attr: pds_$attrs_p_t; extern;
@@ -148,7 +148,7 @@ procedure pds_$add_arg_attr(
   0x06A5EA. }
 function pds_$make_arg(
     var_p: univ_ptr;
-    attr_p: pds_$attrs_p_t): univ_ptr; options(val_param); extern;
+    attr_p: pds_$attrs_p_t): univ_ptr; options(val_param, d0_return); extern;
 
 { PDS_$ADD_ARG_TO_SIGNATURE - argument arg_num of the signature.
   0x06A66C. }
@@ -160,7 +160,7 @@ procedure pds_$add_arg_to_signature(
 { PDS_$MAKE_ALIAS_REC - 0x06A7D4. }
 function pds_$make_alias_rec(
     name_p: univ_ptr;
-    src_loc_p: univ_ptr): univ_ptr; options(val_param); extern;
+    src_loc_p: univ_ptr): univ_ptr; options(val_param, d0_return); extern;
 
 { PDS_$ADD_DEPENDENT_TYPE_TO_ALIAS_REC - the alias's type.  0x06A864. }
 procedure pds_$add_dependent_type_to_alias_rec(
@@ -170,12 +170,12 @@ procedure pds_$add_dependent_type_to_alias_rec(
 { PDS_$MAKE_FILE_ENTRY - a file table entry.  0x06A994. }
 function pds_$make_file_entry(
     name_p: univ_ptr;
-    id: integer32): univ_ptr; options(val_param); extern;
+    id: integer32): univ_ptr; options(val_param, d0_return); extern;
 
 { PDS_$MAKE_FILE_TABLE - a table of nfiles entries (not 0).  0x06AA0C. }
 function pds_$make_file_table(
     nfiles: integer;
-    main_index: integer): univ_ptr; options(val_param); extern;
+    main_index: integer): univ_ptr; options(val_param, d0_return); extern;
 
 { PDS_$ADD_FILE_ENTRY - entry index (1..nfiles) of the table.
   0x06AA7C. }
@@ -188,7 +188,7 @@ procedure pds_$add_file_entry(
 function pds_$make_label_rec(
     name_p: univ_ptr;
     loc_p: univ_ptr;
-    src_loc_p: univ_ptr): univ_ptr; options(val_param); extern;
+    src_loc_p: univ_ptr): univ_ptr; options(val_param, d0_return); extern;
 
 { PDS_$ADD_LABEL_LOC - the label's location.  0x06AC84. }
 procedure pds_$add_label_loc(
@@ -199,14 +199,14 @@ procedure pds_$add_label_loc(
   0x06AD2C. }
 function pds_$make_constant_value(
     in bytes: univ pds_$chars_t;
-    len: integer): univ_ptr; options(val_param); extern;
+    len: integer): univ_ptr; options(val_param, d0_return); extern;
 
 { PDS_$MAKE_CONSTANT_REC - 0x06AD80. }
 function pds_$make_constant_rec(
     name_p: univ_ptr;
     src_loc_p: univ_ptr;
     type_desc_p: univ_ptr;
-    value_p: univ_ptr): univ_ptr; options(val_param); extern;
+    value_p: univ_ptr): univ_ptr; options(val_param, d0_return); extern;
 
 { PDS_$MAKE_SET_REC - 0x06AEA8. }
 function pds_$make_set_rec(
@@ -214,7 +214,7 @@ function pds_$make_set_rec(
     src_loc_p: univ_ptr;
     type_desc_p: univ_ptr;
     size: integer;
-    nelements: integer): univ_ptr; options(val_param); extern;
+    nelements: integer): univ_ptr; options(val_param, d0_return); extern;
 
 { PDS_$MAKE_SUBRANGE_REC - 0x06AFC0. }
 function pds_$make_subrange_rec(
@@ -223,13 +223,13 @@ function pds_$make_subrange_rec(
     type_desc_p: univ_ptr;
     l44: integer32;
     l48_val: integer32;
-    size: integer): univ_ptr; options(val_param); extern;
+    size: integer): univ_ptr; options(val_param, d0_return); extern;
 
 { PDS_$MAKE_FILE_REC - 0x06B0B4. }
 function pds_$make_file_rec(
     name_p: univ_ptr;
     src_loc_p: univ_ptr;
-    type_desc_p: univ_ptr): univ_ptr; options(val_param); extern;
+    type_desc_p: univ_ptr): univ_ptr; options(val_param, d0_return); extern;
 
 { PDS_$MAKE_OFFSET_REC - 0x06B154. }
 function pds_$make_offset_rec(
@@ -241,14 +241,14 @@ function pds_$make_offset_rec(
     l52_val: integer32;
     w60_val: integer;
     l56_val: integer32;
-    size: integer): univ_ptr; options(val_param); extern;
+    size: integer): univ_ptr; options(val_param, d0_return); extern;
 
 { PDS_$MAKE_IMPLICIT_ENUM_REC - 0x06B2A8. }
 function pds_$make_implicit_enum_rec(
     name_p: univ_ptr;
     src_loc_p: univ_ptr;
     size: integer;
-    nelements: integer): univ_ptr; options(val_param); extern;
+    nelements: integer): univ_ptr; options(val_param, d0_return); extern;
 
 { PDS_$ADD_IMPLICIT_ENUM_ELEMENT - element enum_pos's name.  0x06B390. }
 procedure pds_$add_implicit_enum_element(
@@ -261,12 +261,12 @@ function pds_$make_explicit_enum_rec(
     name_p: univ_ptr;
     src_loc_p: univ_ptr;
     size: integer;
-    nelements: integer): univ_ptr; options(val_param); extern;
+    nelements: integer): univ_ptr; options(val_param, d0_return); extern;
 
 { PDS_$MAKE_EXPLICIT_ENUM_ELEMENT - a name and its value.  0x06B57C. }
 function pds_$make_explicit_enum_element(
     name_p: univ_ptr;
-    value: integer32): univ_ptr; options(val_param); extern;
+    value: integer32): univ_ptr; options(val_param, d0_return); extern;
 
 { PDS_$ADD_EXPLICIT_ENUM_ELEMENT - element enum_pos.  0x06B600. }
 procedure pds_$add_explicit_enum_element(
@@ -281,13 +281,13 @@ function pds_$make_short_record_rec(
     name_p: univ_ptr;
     src_loc_p: univ_ptr;
     size: integer32;
-    nfields: integer): univ_ptr; options(val_param); extern;
+    nfields: integer): univ_ptr; options(val_param, d0_return); extern;
 
 { PDS_$MAKE_SHORT_FIELD - 0x06B810. }
 function pds_$make_short_field(
     name_p: univ_ptr;
     type_desc_p: univ_ptr;
-    offset: integer32): univ_ptr; options(val_param); extern;
+    offset: integer32): univ_ptr; options(val_param, d0_return); extern;
 
 { PDS_$ADD_SHORT_FIELD - field field_num of the short record.
   0x06B8CA. }
@@ -301,7 +301,7 @@ function pds_$make_record_rec(
     name_p: univ_ptr;
     src_loc_p: univ_ptr;
     size: integer32;
-    nfields: integer): univ_ptr; options(val_param); extern;
+    nfields: integer): univ_ptr; options(val_param, d0_return); extern;
 
 { PDS_$MAKE_FIELD - a field: format 0 at a byte offset; format 1 a bit
   field (nbits up to 63, start_bit_num up to 7).  0x06BADC. }
@@ -312,7 +312,7 @@ function pds_$make_field(
     offset: integer32;
     start_bit_num: integer;
     nbits: integer;
-    flag: boolean): univ_ptr; options(val_param); extern;
+    flag: boolean): univ_ptr; options(val_param, d0_return); extern;
 
 { PDS_$ADD_FIELD - field field_num of the record.  0x06BC7C. }
 procedure pds_$add_field(
@@ -335,7 +335,7 @@ function pds_$make_array_rec(
     b66_val: boolean;
     span_val: integer;
     b70_val: boolean;
-    w72_val: integer): univ_ptr; options(val_param); extern;
+    w72_val: integer): univ_ptr; options(val_param, d0_return); extern;
 
 { PDS_$MAKE_STRING_REC - 0x06BF2E. }
 function pds_$make_string_rec(
@@ -345,51 +345,51 @@ function pds_$make_string_rec(
     indx_type_desc_p: univ_ptr;
     l48_val: integer32;
     l52_val: integer32;
-    l56_val: integer32): univ_ptr; options(val_param); extern;
+    l56_val: integer32): univ_ptr; options(val_param, d0_return); extern;
 
 { The auxiliary records (added to a record by pds_$add_aux_rec). }
 
 { PDS_$MAKE_AUX_REG_VAL_REC - 0x06C02E. }
 function pds_$make_aux_reg_val_rec(
     reg: integer;
-    location_p: univ_ptr): univ_ptr; options(val_param); extern;
+    location_p: univ_ptr): univ_ptr; options(val_param, d0_return); extern;
 
 { PDS_$MAKE_AUX_SIZE_REC - 0x06C0B0. }
 function pds_$make_aux_size_rec(
-    size: integer32): univ_ptr; options(val_param); extern;
+    size: integer32): univ_ptr; options(val_param, d0_return); extern;
 
 { PDS_$MAKE_AUX_FIELD_SIZE_REC - field_num not 0.  0x06C0DC. }
 function pds_$make_aux_field_size_rec(
     field_num: integer;
-    size: integer32): univ_ptr; options(val_param); extern;
+    size: integer32): univ_ptr; options(val_param, d0_return); extern;
 
 { PDS_$MAKE_AUX_ALIGN_REC - 0x06C15C. }
 function pds_$make_aux_align_rec(
-    align: integer): univ_ptr; options(val_param); extern;
+    align: integer): univ_ptr; options(val_param, d0_return); extern;
 
 { PDS_$MAKE_AUX_FIELD_ALIGN_REC - field_num not 0.  0x06C18A. }
 function pds_$make_aux_field_align_rec(
     field_num: integer;
-    align: integer): univ_ptr; options(val_param); extern;
+    align: integer): univ_ptr; options(val_param, d0_return); extern;
 
 { PDS_$MAKE_AUX_VAR_BOUND_REC - bound 0 or 1, and a record.  0x06C20C. }
 function pds_$make_aux_var_bound_rec(
     bound: integer;
-    rec_p: univ_ptr): univ_ptr; options(val_param); extern;
+    rec_p: univ_ptr): univ_ptr; options(val_param, d0_return); extern;
 
 { PDS_$MAKE_AUX_TYPE_DERIV_REC - 0x06C24A. }
 function pds_$make_aux_type_deriv_rec(
     parent_type_desc_p: univ_ptr;
     w24_val: integer;
-    flag: boolean): univ_ptr; options(val_param); extern;
+    flag: boolean): univ_ptr; options(val_param, d0_return); extern;
 
 { PDS_$MAKE_AUX_LIFETIME_REC - 0x06C2D8. }
 function pds_$make_aux_lifetime_rec(
-    loc_p: univ_ptr): univ_ptr; options(val_param); extern;
+    loc_p: univ_ptr): univ_ptr; options(val_param, d0_return); extern;
 
 { PDS_$MAKE_AUX_PTR_BASE_REC - 0x06C346. }
 function pds_$make_aux_ptr_base_rec(
-    var_p: univ_ptr): univ_ptr; options(val_param); extern;
+    var_p: univ_ptr): univ_ptr; options(val_param, d0_return); extern;
 
 { PDS_$ADD_AUX_REC - aux_p appended to the record's auxiliary records.
   0x06C400. }

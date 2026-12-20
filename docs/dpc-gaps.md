@@ -2324,6 +2324,7 @@ an_kind_t(...), '>')', PAS_$WRITE with the run time's name table).
     After an `add' the `bra' to the test stays (0x2252F8).  A loop
     entered at its closing branch does not occur; ours have 18.  Test:
     scratch for-t21/whileentry.pas.
+    **Fixed in a1ff2e9a**.
 
 117. **Equal loops at the ends of two arms are one.**  The images'
     cross-jumping carries a loop along: pool_strings (cc.m68k 0x06DADE)
@@ -2336,6 +2337,7 @@ an_kind_t(...), '>')', PAS_$WRITE with the run time's name table).
     fills and set unions among them (c_syntax 0x06579C, 0x065A82,
     0x065D3A; final 0x0FD896).  dpc's stops at the loop.  Test: scratch
     for-t21/looptail.pas.
+    **Fixed in a1ff2e9a**.
 
 118. **A counted loop without `dbf'.**  Where something stands between
     the count's `subq' and its branch the images close a `for' with
@@ -2377,3 +2379,4 @@ an_kind_t(...), '>')', PAS_$WRITE with the run time's name table).
     obj_alloc (0xA9E5A), the object file's allocator.  Until the type
     can say so, both are declared with an integer32 result.  Test:
     scratch for-t21/d0proctype.pas.
+    **Fixed in a1ff2e9a**: the types and both functions have it now.

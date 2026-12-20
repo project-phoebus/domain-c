@@ -37,7 +37,7 @@ procedure loc_build__init(
     kind: integer); options(val_param); extern;
 
 { LOC_BUILD__OPEN_POOL - a new location pool.  0x086868. }
-function loc_build__open_pool: univ_ptr; extern;
+function loc_build__open_pool: univ_ptr; options(d0_return); extern;
 
 { LOC_BUILD__OPEN_LIST - a list of ranged locations in the pool (base
   the routine's start; flag: debug_sym_dmp passes true when the target
@@ -46,7 +46,7 @@ function loc_build__open_pool: univ_ptr; extern;
 function loc_build__open_list(
     pool: univ_ptr;
     base: integer32;
-    flag: boolean): univ_ptr; options(val_param); extern;
+    flag: boolean): univ_ptr; options(val_param, d0_return); extern;
 
 { LOC_BUILD__DEFAULT - the list's default location.  0x086B92. }
 procedure loc_build__default(
@@ -79,7 +79,7 @@ function loc_build__close_list(
 
 { LOC_BUILD__REGISTER_LOC - the location of a register.  0x087284. }
 function loc_build__register_loc(
-    reg: integer): univ_ptr; options(val_param); extern;
+    reg: integer): univ_ptr; options(val_param, d0_return); extern;
 
 { LOC_BUILD__RELATIVE_LOC - kind (1 a section's, 2 a register's, 4,
   5), register or section, offset, then the addresses of the longwords
@@ -92,4 +92,4 @@ function loc_build__relative_loc(
     offset: integer32;
     ind1: univ_ptr;
     ind2: univ_ptr;
-    ind3: univ_ptr): univ_ptr; options(val_param, variable); extern;
+    ind3: univ_ptr): univ_ptr; options(val_param, variable, d0_return); extern;

@@ -281,7 +281,7 @@ end;
 
 function pds_$make_name(
     in chars: univ pds_$chars_t;
-    len: integer): univ_ptr;
+    len: integer): univ_ptr; options(d0_return);
 var
   n: name_p_t;
   i: 0..65535;
@@ -301,7 +301,7 @@ end;
 
 function pds_$make_src_loc(
     file_index: integer;
-    line: integer32): univ_ptr;
+    line: integer32): univ_ptr; options(d0_return);
 var
   s: src_loc_p_t;
 begin
@@ -320,7 +320,7 @@ end;
 
 function pds_$make_loc(
     loc_pool_handle: univ_ptr;
-    offset: integer32): univ_ptr;
+    offset: integer32): univ_ptr; options(d0_return);
 var
   l: loc_p_t;
 begin
@@ -344,7 +344,7 @@ end;
 
 function pds_$make_type(
     type_code: integer;
-    rec_p: univ_ptr): univ_ptr;
+    rec_p: univ_ptr): univ_ptr; options(d0_return);
 var
   t: type_p_t;
 begin
@@ -368,7 +368,7 @@ end;
 function pds_$make_pointer_rec(
     name_p: univ_ptr;
     src_loc_p: univ_ptr;
-    type_desc_p: univ_ptr): univ_ptr;
+    type_desc_p: univ_ptr): univ_ptr; options(d0_return);
 var
   r: rec_p_t;
   size: integer;
@@ -421,7 +421,7 @@ function pds_$make_variable_rec(
     loc_p: univ_ptr;
     src_loc_p: univ_ptr;
     type_desc_p: univ_ptr;
-    attr_p: pds_$attrs_p_t): univ_ptr;
+    attr_p: pds_$attrs_p_t): univ_ptr; options(d0_return);
 var
   r: rec_p_t;
   size: integer;
@@ -466,7 +466,7 @@ function pds_$make_entry_rec(
     loc_p: univ_ptr;
     src_loc_p: univ_ptr;
     sig_p: univ_ptr;
-    w48: integer): univ_ptr;
+    w48: integer): univ_ptr; options(d0_return);
 var
   r: rec_p_t;
   size: integer;
@@ -510,7 +510,7 @@ function pds_$make_signature_rec(
     name_p: univ_ptr;
     src_loc_p: univ_ptr;
     result_p: univ_ptr;
-    nargs_val: integer): univ_ptr;
+    nargs_val: integer): univ_ptr; options(d0_return);
 var
   r: rec_p_t;
   s: src_loc_p_t;
@@ -557,7 +557,7 @@ end;
 
 function pds_$make_arg(
     var_p: univ_ptr;
-    attr_p: pds_$attrs_p_t): univ_ptr;
+    attr_p: pds_$attrs_p_t): univ_ptr; options(d0_return);
 var
   a: arg_p_t;
 begin
@@ -594,7 +594,7 @@ end;
 
 function pds_$make_alias_rec(
     name_p: univ_ptr;
-    src_loc_p: univ_ptr): univ_ptr;
+    src_loc_p: univ_ptr): univ_ptr; options(d0_return);
 var
   r: rec_p_t;
   size: integer;
@@ -633,7 +633,7 @@ end;
 
 function pds_$make_file_entry(
     name_p: univ_ptr;
-    id: integer32): univ_ptr;
+    id: integer32): univ_ptr; options(d0_return);
 var
   e: file_entry_p_t;
 begin
@@ -650,7 +650,7 @@ end;
 
 function pds_$make_file_table(
     nfiles: integer;
-    main_index: integer): univ_ptr;
+    main_index: integer): univ_ptr; options(d0_return);
 var
   t: file_table_p_t;
 begin
@@ -689,7 +689,7 @@ end;
 function pds_$make_label_rec(
     name_p: univ_ptr;
     loc_p: univ_ptr;
-    src_loc_p: univ_ptr): univ_ptr;
+    src_loc_p: univ_ptr): univ_ptr; options(d0_return);
 var
   r: rec_p_t;
   size: integer;
@@ -726,7 +726,7 @@ end;
 
 function pds_$make_constant_value(
     in bytes: univ pds_$chars_t;
-    len: integer): univ_ptr;
+    len: integer): univ_ptr; options(d0_return);
 var
   v: value_p_t;
   i: 0..65535;
@@ -745,7 +745,7 @@ function pds_$make_constant_rec(
     name_p: univ_ptr;
     src_loc_p: univ_ptr;
     type_desc_p: univ_ptr;
-    value_p: univ_ptr): univ_ptr;
+    value_p: univ_ptr): univ_ptr; options(d0_return);
 var
   r: rec_p_t;
   size: integer;
@@ -777,7 +777,7 @@ function pds_$make_set_rec(
     src_loc_p: univ_ptr;
     type_desc_p: univ_ptr;
     size: integer;
-    nelements: integer): univ_ptr;
+    nelements: integer): univ_ptr; options(d0_return);
 var
   r: rec_p_t;
   rec_size: integer;
@@ -811,7 +811,7 @@ function pds_$make_subrange_rec(
     type_desc_p: univ_ptr;
     l44: integer32;
     l48_val: integer32;
-    size: integer): univ_ptr;
+    size: integer): univ_ptr; options(d0_return);
 var
   r: rec_p_t;
   rec_size: integer;
@@ -840,7 +840,7 @@ end;
 function pds_$make_file_rec(
     name_p: univ_ptr;
     src_loc_p: univ_ptr;
-    type_desc_p: univ_ptr): univ_ptr;
+    type_desc_p: univ_ptr): univ_ptr; options(d0_return);
 var
   r: rec_p_t;
   size: integer;
@@ -872,7 +872,7 @@ function pds_$make_offset_rec(
     l52_val: integer32;
     w60_val: integer;
     l56_val: integer32;
-    size: integer): univ_ptr;
+    size: integer): univ_ptr; options(d0_return);
 var
   r: rec_p_t;
   rec_size: integer;
@@ -909,7 +909,7 @@ function pds_$make_implicit_enum_rec(
     name_p: univ_ptr;
     src_loc_p: univ_ptr;
     size: integer;
-    nelements: integer): univ_ptr;
+    nelements: integer): univ_ptr; options(d0_return);
 var
   r: rec_p_t;
   rec_size: integer;
@@ -959,7 +959,7 @@ function pds_$make_explicit_enum_rec(
     name_p: univ_ptr;
     src_loc_p: univ_ptr;
     size: integer;
-    nelements: integer): univ_ptr;
+    nelements: integer): univ_ptr; options(d0_return);
 var
   r: rec_p_t;
   s: src_loc_p_t;
@@ -985,7 +985,7 @@ end;
 
 function pds_$make_explicit_enum_element(
     name_p: univ_ptr;
-    value: integer32): univ_ptr;
+    value: integer32): univ_ptr; options(d0_return);
 var
   e: element_p_t;
 begin
@@ -1025,7 +1025,7 @@ function pds_$make_short_record_rec(
     name_p: univ_ptr;
     src_loc_p: univ_ptr;
     size: integer32;
-    nfields: integer): univ_ptr;
+    nfields: integer): univ_ptr; options(d0_return);
 var
   r: rec_p_t;
   s: src_loc_p_t;
@@ -1058,7 +1058,7 @@ end;
 function pds_$make_short_field(
     name_p: univ_ptr;
     type_desc_p: univ_ptr;
-    offset: integer32): univ_ptr;
+    offset: integer32): univ_ptr; options(d0_return);
 var
   f: short_field_p_t;
 begin
@@ -1107,7 +1107,7 @@ function pds_$make_record_rec(
     name_p: univ_ptr;
     src_loc_p: univ_ptr;
     size: integer32;
-    nfields: integer): univ_ptr;
+    nfields: integer): univ_ptr; options(d0_return);
 var
   r: rec_p_t;
   s: src_loc_p_t;
@@ -1146,7 +1146,7 @@ function pds_$make_field(
     offset: integer32;
     start_bit_num: integer;
     nbits: integer;
-    flag: boolean): univ_ptr;
+    flag: boolean): univ_ptr; options(d0_return);
 var
   f: field_p_t;
 begin
@@ -1223,7 +1223,7 @@ function pds_$make_array_rec(
     b66_val: boolean;
     span_val: integer;
     b70_val: boolean;
-    w72_val: integer): univ_ptr;
+    w72_val: integer): univ_ptr; options(d0_return);
 var
   r: rec_p_t;
   size: integer;
@@ -1264,7 +1264,7 @@ function pds_$make_string_rec(
     indx_type_desc_p: univ_ptr;
     l48_val: integer32;
     l52_val: integer32;
-    l56_val: integer32): univ_ptr;
+    l56_val: integer32): univ_ptr; options(d0_return);
 var
   r: rec_p_t;
   size: integer;
@@ -1296,7 +1296,7 @@ end;
 
 function pds_$make_aux_reg_val_rec(
     reg: integer;
-    location_p: univ_ptr): univ_ptr;
+    location_p: univ_ptr): univ_ptr; options(d0_return);
 var
   a: aux_p_t;
 begin
@@ -1314,7 +1314,7 @@ end;
   0x18'). }
 
 function pds_$make_aux_size_rec(
-    size: integer32): univ_ptr;
+    size: integer32): univ_ptr; options(d0_return);
 var
   a: aux_p_t;
 begin
@@ -1327,7 +1327,7 @@ end;
 
 function pds_$make_aux_field_size_rec(
     field_num: integer;
-    size: integer32): univ_ptr;
+    size: integer32): univ_ptr; options(d0_return);
 var
   a: aux_p_t;
 begin
@@ -1344,7 +1344,7 @@ end;
 { pds_$make_aux_align_rec - 0x06C15C, 0x2E bytes: (1, 22). }
 
 function pds_$make_aux_align_rec(
-    align: integer): univ_ptr;
+    align: integer): univ_ptr; options(d0_return);
 var
   a: aux_p_t;
 begin
@@ -1357,7 +1357,7 @@ end;
 
 function pds_$make_aux_field_align_rec(
     field_num: integer;
-    align: integer): univ_ptr;
+    align: integer): univ_ptr; options(d0_return);
 var
   a: aux_p_t;
 begin
@@ -1375,7 +1375,7 @@ end;
 
 function pds_$make_aux_var_bound_rec(
     bound: integer;
-    rec_p: univ_ptr): univ_ptr;
+    rec_p: univ_ptr): univ_ptr; options(d0_return);
 var
   a: aux_p_t;
 begin
@@ -1392,7 +1392,7 @@ end;
 function pds_$make_aux_type_deriv_rec(
     parent_type_desc_p: univ_ptr;
     w24_val: integer;
-    flag: boolean): univ_ptr;
+    flag: boolean): univ_ptr; options(d0_return);
 var
   a: aux_p_t;
 begin
@@ -1410,7 +1410,7 @@ end;
 { pds_$make_aux_lifetime_rec - 0x06C2D8, 0x40 bytes: (8, 24). }
 
 function pds_$make_aux_lifetime_rec(
-    loc_p: univ_ptr): univ_ptr;
+    loc_p: univ_ptr): univ_ptr; options(d0_return);
 var
   a: aux_p_t;
 begin
@@ -1424,7 +1424,7 @@ end;
 { pds_$make_aux_ptr_base_rec - 0x06C346, 0x52 bytes: (9, 24). }
 
 function pds_$make_aux_ptr_base_rec(
-    var_p: univ_ptr): univ_ptr;
+    var_p: univ_ptr): univ_ptr; options(d0_return);
 var
   a: aux_p_t;
 begin
@@ -2015,7 +2015,7 @@ function allocate_dst_rec(
     size: integer32): dst_$rec_p_t; options(val_param); internal;
 var
   start: integer32;
-  addr: integer32;
+  addr: univ_ptr;
   written: integer32;
 begin
   if b = nil then
@@ -2028,7 +2028,7 @@ begin
   if b^.first_offset = -1 then
     b^.first_offset := start;
   b^.size := b^.size + written;
-  allocate_dst_rec := dst_$rec_p_t(addr);
+  allocate_dst_rec := addr;
 end;
 
 { hash_it - the low byte of the sum of len bytes, as a char: the callers
@@ -3657,7 +3657,7 @@ begin
   while b <> nil do begin
     if not (on_dfs_list_flag in b^.dfs_flags) then
       bug_check('PDS_$CREATE_SYMBOLS_SECTIONS --- bucket should be marked as on dfs list.%');
-    b^.section := create_section^(b^.is_include);
+    b^.section := integer32(create_section^(b^.is_include));
     b := b^.dfs_prev;
     count := count + 1;
   end;
@@ -3687,7 +3687,7 @@ var
     c1, c2: integer32;
   end;
   block: crc_block_t;
-  addr: integer32;
+  addr: univ_ptr;
   p: ^integer32;                        { A3 }
   c: char;
   nblocks: 0..65535;
@@ -3708,7 +3708,7 @@ begin
     nblocks := rshft(len, 7);
     crc.c1 := -1;
     crc.c2 := -1;
-    p := univ_ptr(addr);
+    p := addr;
     for i := 1 to nblocks do begin
       block.q0 := p^;
       p := univ_ptr(integer32(p) + 4);

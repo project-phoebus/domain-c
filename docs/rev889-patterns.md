@@ -2017,3 +2017,21 @@ cc.m68k unless marked.
     lir_$end_call_or_svc, the pds_$add_* routines, sym).  Of a
     parameter by address (`in') the copy is real, its value loaded once
     at the entry: `n := t' in movenode, varcheck, run_backend.
+263. **A field read again was not in a local.**  Where the image loads
+    `e^.target' again after every call or store through it, the source
+    wrote the path each time (cc.a88k: depth_first_search,
+    compute_successors, utils_$drop_jbi_input).  A value kept in a data
+    register or a slot over a call or a store was a local: `k' in
+    sym_$reformat_literal (D2), `src' in fg_utils_$forward_this_block
+    (slot -20).  Read what happens between: a local that keeps an old
+    value (`first := bb^.first; bb^.first := instr') cannot be written
+    out, though the frame and the score say so.
+264. **A variable passed by address from its own slot.**  A variable or
+    value parameter that lives in a register is stored to its slot
+    just before each call that takes it by `var', once in each arm
+    (mem_$release, cc.a88k: `move.l A3,(-8,FP); pea (-8,FP)' twice).
+    That is the variable itself, not a second local.
+265. **A change of locals is judged without the frame offsets.**  Taking
+    out any local moves the others' offsets, and the plain score rises
+    even when the local was the original's.  Compare with the offsets
+    masked, require the image's frame, and read the image as well.
