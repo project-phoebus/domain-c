@@ -1067,7 +1067,7 @@ end;
   D3; the block A2, the header A3, the jump D2. }
 
 function build_exit(
-    rtn: rtn_ptr_t;
+    var rtn: rtn_t;
     var list: fg_edge_ptr_t): bb_ptr_t; options(val_param, internal);
 var
   nb: bb_ptr_t;
@@ -1170,7 +1170,7 @@ end;
   (16) in D2; the edges A3, the new header A2. }
 
 procedure build_loop_header(
-    rtn: rtn_ptr_t;
+    var rtn: rtn_t;
     hdr: bb_ptr_t;
     mark: integer32); options(val_param, internal);
 var
@@ -1343,7 +1343,7 @@ begin
             if not every_interval_block_exits(list, mark) then
               if n_instrs(list) <= 10 then
                 if not list^.f.hidden_successor_edges then
-                  build_loop_header(rtn, list, mark);
+                  build_loop_header(rtn^, list, mark);
     list := list^.l78;
   end;
 end;
@@ -1887,7 +1887,7 @@ begin
           s := stk_ptr_t(lr^.l60);
           if s = nil then begin
             if dfs_level >= 3 then
-              dmp_$whole_routine(dom_rtn, at_backend_switches.sw5, true);
+              dmp_$whole_routine(dom_rtn^, at_backend_switches.sw5, true);
             bug_check('FG_UTILS_$TRAVERSE: birthpoint stack is NIL, 1, BB %3WZD, LR %3WZD%$',
                       bb^.num, lr^.num);
           end;
@@ -2402,20 +2402,20 @@ end;
   0x23743A, 0x48 bytes. }
 
 procedure fg_utils_$recompute_postnum(
-    rtn: rtn_ptr_t);
+    var rtn: rtn_t);
 var
   n: integer32;
   b: bb_ptr_t;
 begin
   n := 1;
-  b := rtn^.bbs72;
+  b := rtn.bbs72;
   while b <> nil do begin
     b^.order := n & 16#FFFF;
     n := n + 1;
     b := b^.next114;
   end;
   n := 1;
-  b := rtn^.bbs;
+  b := rtn.bbs;
   while b <> nil do begin
     b^.w8 := n;
     n := n + 1;

@@ -583,7 +583,7 @@ end;
   A5. }
 
 procedure make_lr_complex(
-    rtn: rtn_ptr_t;
+    var rtn: rtn_t;
     lr: lr_ptr_t); options(val_param); internal;
 
   { update_attributes - each segment of lr that writes kills lr in its
@@ -610,7 +610,7 @@ procedure make_lr_complex(
   end;
 
 begin
-  bv_$make_live_range_complex(rtn^, lr);
+  bv_$make_live_range_complex(rtn, lr);
   update_attributes(lr);
   if lr^.mate <> nil then
     update_attributes(lr^.mate);
@@ -1069,7 +1069,7 @@ begin
             p^.link := o.link;
           end;
           if lr^.id = 0 then begin
-            make_lr_complex(rtn, lr);
+            make_lr_complex(rtn^, lr);
             f := o.lts;
           end
           else begin
@@ -1506,7 +1506,7 @@ begin
         end
         else if o.h.rrp * [rrp$modify, rrp$write] <> [] then begin
           if lr^.id = 0 then
-            make_lr_complex(rtn, lr);
+            make_lr_complex(rtn^, lr);
           l := o.lts;
           l^.rrp := l^.rrp - [rrp$modify, rrp$write];
           utils_$put_lts_on_exposed_list(o.lts);

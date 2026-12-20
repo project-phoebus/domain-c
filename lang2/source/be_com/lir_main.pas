@@ -692,7 +692,7 @@ end;
   the lengths' arm (5, 6) is never true (kept). }
 
 procedure lir_main_$begin_routine(
-    rtn: rtn_ptr_t);
+    var rtn: rtn_t);
 var
   blk: il_$node_ptr_t;
   conv: call_conv_$ptr_t;
@@ -708,12 +708,12 @@ var
   sym: il_$node_ptr_t;
   p: il_$node_ptr_t;
 begin
-  lir_$reinitialize(rtn^);
+  lir_$reinitialize(rtn);
   isc_user_routines_358 := not ((13 in cargs_$options.flags_286)
                                 or il_180^.blk_atts.no_fp);
   lir_main_c8b := false;
   lm_second_entry := nil;
-  blk := rtn^.node;
+  blk := rtn.node;
   lm_nconvs := 1;
   lm_convs[1] := call_conv_$ptr_t(blk^.xp[32]);
   if (blk^.blk_atts.call = call_ftn)
@@ -832,7 +832,7 @@ begin
       end;
   end;
   lm_mem_formals := false;
-  sym_$initialize_local_symbols(rtn);
+  sym_$initialize_local_symbols(addr(rtn));
 end;
 
 { make_xsb_a_register_candidate - the XSB pointer x's variable (+24)
@@ -1487,7 +1487,7 @@ end;
   counted in D2. }
 
 procedure lir_main_$build_initial_epilog(
-    rtn: rtn_ptr_t);
+    var rtn: rtn_t);
 var
   conv: call_conv_$ptr_t;
   n: integer32;
@@ -1506,14 +1506,14 @@ begin
   zero(addr(lm_fp_ops), 256);
   zero(addr(lm_ip_ops), 256);
   if lm_mem_formals then
-    rtn^.f226.needs_frame := true;
-  conv := rtn^.conv;
+    rtn.f226.needs_frame := true;
+  conv := rtn.conv;
   clean_up_canned_inherited;
   n := lir_41f4;
   n := n + count_registers(conv^.fp_preserved[0]);
   n := n + count_registers(conv^.fp_preserved[1]);
   n := n + count_registers(conv^.ip_preserved);
-  if rtn^.f226.internal_db then
+  if rtn.f226.internal_db then
     if not lir_4090[conv^.w16]^.f2.physical_register_is_no_modify then begin
       lir_$simple_instruction(addr(lir_3b80), ord(opc$move), 0,
                               isc_user_routines_338, lir_3e60[conv^.w16]);
@@ -1541,7 +1541,7 @@ begin
           end;
       end;
   ret := lir_$get_new_instruction_no_exceptions(nil, ord(opc$return), 0, nil, n);
-  rtn^.return_instr := ret;
+  rtn.return_instr := ret;
   lir_$build_operand(addr(ret^.opnds[1]), lir_main_da0,
       instr_attr_view_ptr_t(addr(instruction_attributes[ord(opc$return)]))^.opnds[1]);
   lm_forms[3].num := 2;
@@ -1630,8 +1630,8 @@ begin
           end;
       end;
   end;
-  conv := rtn^.conv;
-  if rrp$read in rtn^.ap_lr^.rrp then begin
+  conv := rtn.conv;
+  if rrp$read in rtn.ap_lr^.rrp then begin
     lm_forms[3].num := 3;
     lir_$build_operand(addr(ret^.opnds[3]), isc_user_routines_33c, lm_forms[3]);
   end;
@@ -1640,7 +1640,7 @@ begin
     if lir_4090[k]^.f2.physical_register_user_declared then
       f := lm_forms[3]
     else if (k & 31) in bv_word_t(conv^.ip_preserved) then begin
-      if (conv^.w16 = k) and then rtn^.f226.internal_db
+      if (conv^.w16 = k) and then rtn.f226.internal_db
          and then not lir_4090[conv^.w16]^.f2.physical_register_is_no_modify then
         f := lm_forms[3]
       else
@@ -1690,16 +1690,16 @@ begin
     end;
   end;
   b2 := lir_41f8;
-  rtn^.nbbs := rtn^.nbbs + 1;
-  rtn^.l188 := rtn^.l188 + 1;
-  b2^.num := rtn^.l188 & 16#FFFF;
+  rtn.nbbs := rtn.nbbs + 1;
+  rtn.l188 := rtn.l188 + 1;
+  b2^.num := rtn.l188 & 16#FFFF;
   b^.l134 := b2;
   b^.next := b2;
   b^.f.hidden_successor_edges := true;
   discard(lir_$add_flow_graph_edge(b, b2));
   mrh_$release_all(lir_3c48);
   mrh_$release_all(lir_3c30);
-  fix_silly_register_candidates(rtn);
+  fix_silly_register_candidates(addr(rtn));
 end;
 
 { pick_register - the first preserved integer register the routine

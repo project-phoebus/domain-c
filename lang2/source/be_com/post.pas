@@ -403,7 +403,7 @@ end;
 function check_register_conflicts(
     instr: instr_ptr_t;
     mode: integer;
-    conf: post_conf_ptr_t;
+    var conf: post_conf_t;
     var flag: boolean): boolean; options(val_param, internal);
 label 9;
 var
@@ -419,7 +419,7 @@ begin
   if mode = 1 then
     c := addr(local)
   else
-    c := conf;
+    c := addr(conf);
   if mode <> 3 then
     clear_conflicts(c);
   first := 1;
@@ -467,13 +467,13 @@ begin
       end;
     end;
   if mode = 1 then
-    check_register_conflicts := (local.reads[0] * conf^.writes[0] + local.reads[1] * conf^.writes[1]
-            + local.reads[2] * conf^.writes[2]
-            + local.reads[3] * conf^.writes[3]
-            + (conf^.reads[0] + conf^.writes[0]) * local.writes[0]
-            + (conf^.reads[1] + conf^.writes[1]) * local.writes[1]
-            + (conf^.reads[2] + conf^.writes[2]) * local.writes[2]
-            + (conf^.reads[3] + conf^.writes[3]) * local.writes[3]) <> [];
+    check_register_conflicts := (local.reads[0] * conf.writes[0] + local.reads[1] * conf.writes[1]
+            + local.reads[2] * conf.writes[2]
+            + local.reads[3] * conf.writes[3]
+            + (conf.reads[0] + conf.writes[0]) * local.writes[0]
+            + (conf.reads[1] + conf.writes[1]) * local.writes[1]
+            + (conf.reads[2] + conf.writes[2]) * local.writes[2]
+            + (conf.reads[3] + conf.writes[3]) * local.writes[3]) <> [];
 9:
 end;
 
@@ -502,14 +502,14 @@ begin
 1:
   if m <> 0 then begin
     flag := false;
-    if check_register_conflicts(i, m, conf, flag) then
+    if check_register_conflicts(i, m, conf^, flag) then
       pass_bundle := true;
     again := flag;
     if m = 2 then
       m := 3;
     if again then
       if m <> 1 then
-        if check_register_conflicts(i, m, conf, flag) then
+        if check_register_conflicts(i, m, conf^, flag) then
           pass_bundle := true;
   end;
   if i^.h.grouped then begin
@@ -1131,12 +1131,12 @@ var
   res, flag: boolean;
 begin
   flag := false;
-  res := check_register_conflicts(instr, mode, addr(conf), flag);
+  res := check_register_conflicts(instr, mode, conf, flag);
   if flag then
     if not (res and then (mode = 1)) then begin
       if mode = 2 then
         mode := 3;
-      res := res or check_register_conflicts(instr, mode, addr(conf), flag);
+      res := res or check_register_conflicts(instr, mode, conf, flag);
     end;
   get_full_conflicts := res;
 end;
@@ -1157,7 +1157,7 @@ end;
 function can_steal_bundle_from_bb(
     bb: bb_ptr_t;
     mode: integer;
-    conf: post_conf_ptr_t;
+    var conf: post_conf_t;
     maxpreds: integer32;
     may_trap: boolean): instr_ptr_t; options(val_param, internal);
 label 1, 3, 9;
@@ -1223,7 +1223,7 @@ begin
   if i^.h.sets_cc then
     if instruction_attributes[i^.opc].class = class$load then
       goto 9;
-  if not get_full_conflicts(i, 1, conf^) then
+  if not get_full_conflicts(i, 1, conf) then
     res := i;
 9:
   can_steal_bundle_from_bb := res;
@@ -1389,7 +1389,7 @@ begin
       nip := nip + 1
     else if instruction_attributes[i^.opc].class = class$fp_branch then
       nfp := nfp + 1;
-    discard(check_register_conflicts(i, 3, conf, flag));
+    discard(check_register_conflicts(i, 3, conf^, flag));
     i := i^.next;
   end;
   count := nfp + nip;
@@ -1570,7 +1570,7 @@ begin
   if pred_bb <> nil then begin
     if not (0 in conf.reads[3]) then begin
       add_exit_active_conflicts(pred_bb, bb, conf2, conf);
-      a2 := can_steal_bundle_from_bb(pred_bb, 2, addr(conf2), 0, false);
+      a2 := can_steal_bundle_from_bb(pred_bb, 2, conf2, 0, false);
       if a2 <> nil then
         if instr_can_be_moved_along_all_edges(a2, pred_bb, bb) then begin
           src_bb := pred_bb;
@@ -1584,7 +1584,7 @@ begin
       e := bb^.succs;
       while e <> nil do begin
         add_exit_active_conflicts(e^.target, bb, conf2, conf);
-        a2 := can_steal_bundle_from_bb(e^.target, 2, addr(conf2), 0, false);
+        a2 := can_steal_bundle_from_bb(e^.target, 2, conf2, 0, false);
         if a2 <> nil then
           if (src_bb = nil) or else (src_bb^.f.depth < e^.target^.f.depth) then
             if instr_can_be_moved_along_all_edges(a2, e^.target, bb) then
@@ -1603,7 +1603,7 @@ begin
       e := bb^.succs;
       while e <> nil do begin
         add_exit_active_conflicts(e^.target, bb, conf2, conf);
-        a2 := can_steal_bundle_from_bb(e^.target, 1, addr(conf2), 0, false);
+        a2 := can_steal_bundle_from_bb(e^.target, 1, conf2, 0, false);
         if a2 <> nil then
           if (src_bb = nil) or else (src_bb^.f.depth < e^.target^.f.depth) then
             if instr_can_be_moved_along_all_edges(a2, e^.target, bb) then
@@ -1679,7 +1679,7 @@ begin
         mode := 1;
       while e2 <> nil do begin
         if e2^.target <> src_bb then begin
-          a2 := can_steal_bundle_from_bb(e2^.target, mode, addr(conf2), 1,
+          a2 := can_steal_bundle_from_bb(e2^.target, mode, conf2, 1,
                                          false);
           if a2 <> nil then
             if instrs_are_identical(steal, a2^) then begin
@@ -1789,7 +1789,7 @@ begin
         if not (instruction_attributes[a2^.opc].class in post_slow) then
         begin
           flag := false;
-          if not check_register_conflicts(a2, 1, addr(conf), flag) then begin
+          if not check_register_conflicts(a2, 1, conf, flag) then begin
             trace_message('Filling trap IPCCNOP');
             a2^.prev^.next := a2^.next;
             a2^.next^.prev := a2^.prev;
@@ -1972,7 +1972,7 @@ var
   i: instr_ptr_t;
 begin
   if from_bb <> nil then begin
-    i := can_steal_bundle_from_bb(from_bb, mode, conf, 2, true);
+    i := can_steal_bundle_from_bb(from_bb, mode, conf^, 2, true);
     if i <> nil then begin
       move_bundle_to_new_bb(from_bb, i, bb, ins, false);
       ins := i;
@@ -2164,7 +2164,7 @@ begin
     if not ((ahead > 0) or else ((val2 = 1) and then (rev = sense))) then begin
       if join = nil then
         goto 5;
-      if can_steal_bundle_from_bb(join, 0, addr(conf), 2, true) = nil then
+      if can_steal_bundle_from_bb(join, 0, conf, 2, true) = nil then
         goto 5;
     end;
     trace_message('Transforming to MFNEXTCC');

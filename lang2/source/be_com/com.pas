@@ -106,6 +106,10 @@ module com;
 %include 'lang/lang/source/at_lib_dsc.ins.pas';
 %include 'lang2/source/be_com/utils.ins.pas';
 
+{ The phase, which com and xtp run too: its module takes a pointer. }
+procedure life_$process_routine(
+    rtn: rtn_ptr_t); options(val_param); extern;
+
 type
   { com's view of a block (fields batch A has not named; backend.ins.pas
     bb_t): l42 (+42) a longword the memory hoisting requires equal in
@@ -4499,7 +4503,7 @@ begin
     if at_backend_switches.sw3 then begin
       vfmt_$write('%/%/DUMP OF ROUTINE "%A" AFTER SNUGGLE MOVE INSERTION%/%.',
                   com_name.body, com_name.length);
-      dmp_$whole_routine(addr(rtn), at_backend_switches.sw5, false);
+      dmp_$whole_routine(rtn, at_backend_switches.sw5, false);
     end;
   end;
   if at_backend_switches.sw15 then
@@ -4514,7 +4518,7 @@ begin
     if com_level >= 4 then begin
       vfmt_$write('%/%/DUMP OF ROUTINE "%A" AFTER FIRST CSE PASS%/%.',
                   com_name.body, com_name.length);
-      dmp_$whole_routine(addr(rtn), at_backend_switches.sw5, true);
+      dmp_$whole_routine(rtn, at_backend_switches.sw5, true);
     end;
     if com_level > 0 then
       vfmt_$write('Enter common optimizer antialiasing phase!!!!!!!!%.');
@@ -4527,7 +4531,7 @@ begin
       if com_level >= 4 then begin
         vfmt_$write('%/%/DUMP OF ROUTINE "%A" AFTER MMT ANTIALIAS ANALYSIS%/%.',
                     com_name.body, com_name.length);
-        dmp_$whole_routine(addr(rtn), at_backend_switches.sw5, true);
+        dmp_$whole_routine(rtn, at_backend_switches.sw5, true);
       end;
     end;
     loop_memory_analysis;
@@ -4536,7 +4540,7 @@ begin
     if com_level >= 4 then begin
       vfmt_$write('%/%/DUMP OF ROUTINE "%A" AFTER FIRST LOOP MEMORY ANALYSIS%/%.',
                   com_name.body, com_name.length);
-      dmp_$whole_routine(addr(rtn), at_backend_switches.sw5, true);
+      dmp_$whole_routine(rtn, at_backend_switches.sw5, true);
     end;
     pass := 2;
     repeat
@@ -4552,13 +4556,13 @@ begin
   if com_level >= 4 then begin
     vfmt_$write('%/%/DUMP OF ROUTINE "%A" BEFORE DF_UTILS:GLOBAL_WALK%/%.',
                 com_name.body, com_name.length);
-    dmp_$whole_routine(addr(rtn), at_backend_switches.sw5, true);
+    dmp_$whole_routine(rtn, at_backend_switches.sw5, true);
   end;
   df_utils_$global_walk(addr(rtn), rtn.l192, 1, com_level);
   if com_level >= 4 then begin
     vfmt_$write('%/%/DUMP OF ROUTINE "%A" AFTER DF_UTILS:GLOBAL_WALK%/%.',
                 com_name.body, com_name.length);
-    dmp_$whole_routine(addr(rtn), at_backend_switches.sw5, true);
+    dmp_$whole_routine(rtn, at_backend_switches.sw5, true);
   end;
   lir_utils_$sanity_check(com_rtn);
   trans_$alpha_motions(addr(rtn));

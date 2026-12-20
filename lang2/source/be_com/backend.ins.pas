@@ -1418,10 +1418,6 @@ var
 
 { asm.pas (cc.a88k). }
 
-{ ASM_$END_ROUTINE - 0x21DCC4, 0x2 bytes (no A5). }
-
-{ ASM_$PROCESS_ROUTINE - 0x21F6D4, 0x19A2 bytes.  Frame 8:al. }
-
 { ASM_$BEGIN_COMPILATION - 0x221848, 0xA8 bytes. }
 procedure asm_$begin_compilation; extern;
 
@@ -1664,15 +1660,7 @@ procedure com_$begin_compilation; extern;
 { COM_$END_COMPILATION - 0x22C064, 0x1C bytes. }
 procedure com_$end_compilation; extern;
 
-{ COM_$END_ROUTINE - 0x22C080, 0x2 bytes (no A5). }
-
-{ COM_$PROCESS_ROUTINE - 0x22C082, 0x33A bytes.  Frame 8:al. }
-
 { dbg_life.pas (cc.a88k). }
-
-{ DBG_LIFE_$PROCESS_ROUTINE - 0x22E2BC, 0x25A bytes.  Frame 8:a. }
-
-{ DBG_LIFE_$END_ROUTINE - 0x22E562, 0x2 bytes (no A5). }
 
 { df_utils.pas (cc.a88k). }
 
@@ -1718,12 +1706,8 @@ procedure df_utils_$global_walk_with_async_protection(
 { DFA_$BEGIN_COMPILATION - 0x22F0A8, 0x2 bytes (no A5). }
 procedure dfa_$begin_compilation; extern;
 
-{ DFA_$END_ROUTINE - 0x22F0AA, 0x2 bytes (no A5). }
-
 { DFA_$END_COMPILATION - 0x22F0AC, 0x2 bytes (no A5). }
 procedure dfa_$end_compilation; extern;
-
-{ DFA_$PROCESS_ROUTINE - 0x22F0AE, 0xDA bytes.  Frame 8:a. }
 
 { dmp.pas (cc.a88k). }
 
@@ -1799,7 +1783,7 @@ function dmp_$three_char_lr_name_from_lr(
   0x23394A, 0x718 bytes; called from at_backend com fg_utils ra
   ra_utils. }
 procedure dmp_$whole_routine(
-    rtn: rtn_ptr_t;
+    var rtn: rtn_t;
     verbose: boolean;
     this_phase: boolean); options(val_param); extern;
 
@@ -1921,7 +1905,7 @@ procedure fg_utils_$drop_old_join_birthpoints(
 { FG_UTILS_$RECOMPUTE_POSTNUM - 0x23743A, 0x48 bytes; called from oli.
   Frame 8:al. }
 procedure fg_utils_$recompute_postnum(
-    rtn: rtn_ptr_t); options(val_param); extern;
+    var rtn: rtn_t); options(val_param); extern;
 
 { FG_UTILS_$RECOMPUTE_DOMINATORS_AND_DFS_LISTS - 0x237482, 0x92 bytes;
   called from hal konst oli xtp.  Frame 8:al; 12:w; 14:l. }
@@ -1945,12 +1929,8 @@ procedure fg_utils_$recompute_ssa_form_for_lr(
 { FGA_$BEGIN_COMPILATION - 0x237A82, 0x2 bytes (no A5). }
 procedure fga_$begin_compilation; extern;
 
-{ FGA_$END_ROUTINE - 0x237A84, 0x2 bytes (no A5). }
-
 { FGA_$END_COMPILATION - 0x237A86, 0x2 bytes (no A5). }
 procedure fga_$end_compilation; extern;
-
-{ FGA_$PROCESS_ROUTINE - 0x23817A, 0x1B8 bytes.  Frame 8:l. }
 
 { hal.pas (cc.a88k). }
 
@@ -1965,10 +1945,6 @@ procedure hal_$begin_compilation; extern;
 { HAL_$END_COMPILATION - 0x238D06, 0x2 bytes (no A5). }
 procedure hal_$end_compilation; extern;
 
-{ HAL_$PROCESS_ROUTINE - 0x238D08, 0x8C bytes.  Frame 8:a. }
-
-{ HAL_$END_ROUTINE - 0x238D94, 0x1C bytes. }
-
 { iv.pas (cc.a88k). }
 
 { IV_$BEGIN_COMPILATION - 0x238DD2, 0xA0 bytes. }
@@ -1976,10 +1952,6 @@ procedure iv_$begin_compilation; extern;
 
 { IV_$END_COMPILATION - 0x238EE0, 0x2 bytes (no A5). }
 procedure iv_$end_compilation; extern;
-
-{ IV_$END_ROUTINE - 0x238EE2, 0x5A bytes. }
-
-{ IV_$PROCESS_ROUTINE - 0x23FF80, 0x1D2 bytes.  Frame 8:al. }
 
 { jbr.pas (cc.a88k). }
 
@@ -1989,10 +1961,6 @@ procedure jbr_$begin_compilation; extern;
 { JBR_$END_COMPILATION - 0x240166, 0x2 bytes (no A5). }
 procedure jbr_$end_compilation; extern;
 
-{ JBR_$PROCESS_ROUTINE - 0x240168, 0x2 bytes (no A5). }
-
-{ JBR_$END_ROUTINE - 0x24016A, 0x2 bytes (no A5). }
-
 { konst.pas (cc.a88k). }
 
 { KONST_$BEGIN_COMPILATION - 0x24018E, 0x2 bytes (no A5). }
@@ -2001,10 +1969,6 @@ procedure konst_$begin_compilation; extern;
 { KONST_$END_COMPILATION - 0x240190, 0x2 bytes (no A5). }
 procedure konst_$end_compilation; extern;
 
-{ KONST_$PROCESS_ROUTINE - 0x241B6C, 0x5A bytes.  Frame 8:a. }
-
-{ KONST_$END_ROUTINE - 0x241BC6, 0x1E bytes. }
-
 { life.pas (cc.a88k). }
 
 { LIFE_$BEGIN_COMPILATION - 0x241C06, 0x2 bytes (no A5). }
@@ -2012,13 +1976,6 @@ procedure life_$begin_compilation; extern;
 
 { LIFE_$END_COMPILATION - 0x241C08, 0x2 bytes (no A5). }
 procedure life_$end_compilation; extern;
-
-{ LIFE_$PROCESS_ROUTINE - 0x24260A, 0x212 bytes; called from com xtp.
-  Frame 8:l. }
-procedure life_$process_routine(
-    rtn: rtn_ptr_t); options(val_param); extern;
-
-{ LIFE_$END_ROUTINE - 0x24281C, 0x2 bytes (no A5). }
 
 { lir.pas (cc.a88k). }
 
@@ -2332,7 +2289,7 @@ procedure lir_main_$reinit_physical_regs(
 
 { LIR_MAIN_$BEGIN_ROUTINE - 0x249288, 0x30A bytes; called from at_backend. }
 procedure lir_main_$begin_routine(
-    rtn: rtn_ptr_t); options(val_param); extern;
+    var rtn: rtn_t); options(val_param); extern;
 
 { LIR_MAIN_$ENTRY - an entry statement's ENTRY and LIMIT instructions
   and the formals' transfers.  0x249610, 0xAC4 bytes; called from
@@ -2348,7 +2305,7 @@ procedure lir_main_$handler_reentry(
 { LIR_MAIN_$BUILD_INITIAL_EPILOG - 0x24A746, 0x74C bytes; called from
   at_backend. }
 procedure lir_main_$build_initial_epilog(
-    rtn: rtn_ptr_t); options(val_param); extern;
+    var rtn: rtn_t); options(val_param); extern;
 
 { LIR_MAIN_$SAVE_AND_RESTORE_CODE - 0x24B618, 0xA20 bytes; called from ra. }
 procedure lir_main_$save_and_restore_code(
@@ -2496,10 +2453,6 @@ procedure lst_$display_table(
 { MMT_$BEGIN_COMPILATION - 0x254F18, 0xB2 bytes. }
 procedure mmt_$begin_compilation; extern;
 
-{ MMT_$PROCESS_ROUTINE - 0x254FFC, 0x1A6 bytes.  Frame 8:al. }
-
-{ MMT_$END_ROUTINE - 0x2551D4, 0x2 bytes (no A5). }
-
 { MMT_$END_COMPILATION - 0x2551D6, 0x2 bytes (no A5). }
 procedure mmt_$end_compilation; extern;
 
@@ -2562,18 +2515,10 @@ procedure oli_$begin_compilation; extern;
 { OLI_$END_COMPILATION - 0x2587C6, 0x2 bytes (no A5). }
 procedure oli_$end_compilation; extern;
 
-{ OLI_$PROCESS_ROUTINE - 0x26118E, 0x112 bytes.  Frame 8:al. }
-
-{ OLI_$END_ROUTINE - 0x2612A0, 0x2 bytes (no A5). }
-
 { post.pas (cc.a88k). }
 
 { POST_$BEGIN_COMPILATION - 0x266AE8, 0x36 bytes. }
 procedure post_$begin_compilation; extern;
-
-{ POST_$PROCESS_ROUTINE - 0x266B34, 0x106 bytes.  Frame 8:l. }
-
-{ POST_$END_ROUTINE - 0x266C3A, 0x1C bytes. }
 
 { POST_$END_COMPILATION - 0x266C56, 0x2 bytes (no A5). }
 procedure post_$end_compilation; extern;
@@ -2585,10 +2530,6 @@ procedure ra_$begin_compilation; extern;
 
 { RA_$END_COMPILATION - 0x266E30, 0x2 bytes (no A5). }
 procedure ra_$end_compilation; extern;
-
-{ RA_$PROCESS_ROUTINE - 0x26D610, 0x6D0 bytes.  Frame 8:l. }
-
-{ RA_$END_ROUTINE - 0x26DF22, 0x2 bytes (no A5). }
 
 { ra_utils.pas (cc.a88k). }
 
@@ -2635,10 +2576,6 @@ procedure sched_$begin_compilation; extern;
 
 { SCHED_$END_COMPILATION - 0x27900C, 0x2 bytes (no A5). }
 procedure sched_$end_compilation; extern;
-
-{ SCHED_$END_ROUTINE - 0x27900E, 0x2 bytes (no A5). }
-
-{ SCHED_$PROCESS_ROUTINE - 0x279010, 0x152 bytes.  Frame 8:al. }
 
 { sched_utils.pas (cc.a88k). }
 
@@ -2978,10 +2915,6 @@ procedure trans_$begin_compilation; extern;
 { TRANS_$END_COMPILATION - 0x2845D2, 0x2 bytes (no A5). }
 procedure trans_$end_compilation; extern;
 
-{ TRANS_$END_ROUTINE - 0x2845D4, 0x2 bytes (no A5). }
-
-{ TRANS_$PROCESS_ROUTINE - 0x2845D6, 0x2F0 bytes.  Frame 8:al. }
-
 { xtp.pas (cc.a88k). }
 
 { XTP_$BEGIN_COMPILATION - 0x287DA8, 0x2 bytes (no A5). }
@@ -2989,10 +2922,6 @@ procedure xtp_$begin_compilation; extern;
 
 { XTP_$END_COMPILATION - 0x287DAA, 0x2 bytes (no A5). }
 procedure xtp_$end_compilation; extern;
-
-{ XTP_$PROCESS_ROUTINE - 0x287DAC, 0x1D2 bytes.  Frame 8:l. }
-
-{ XTP_$END_ROUTINE - 0x287F7E, 0x2 bytes (no A5). }
 
 { zzzzz.pas (cc.a88k). }
 
@@ -3019,7 +2948,3 @@ function zzzzz_$preallocate_case_table(
   from asm: opc (a word) by address; A0. }
 function zzzzz_$new_code_cell(
     in opc: integer): cell_ptr_t; extern;
-
-{ ZZZZZ_$PROCESS_ROUTINE - 0x288214, 0x436 bytes.  Frame 8:a. }
-procedure zzzzz_$process_routine(
-    rtn: rtn_ptr_t); options(val_param); extern;

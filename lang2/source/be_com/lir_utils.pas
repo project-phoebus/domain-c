@@ -597,13 +597,13 @@ end;
   address. }
 
 procedure assign_spill_id(
-    rtn: rtn_ptr_t;
+    var rtn: rtn_t;
     out id: integer); options(val_param); internal;
 begin
-  rtn^.spills := rtn^.spills + 1;
-  if rtn^.spills < 0 then
+  rtn.spills := rtn.spills + 1;
+  if rtn.spills < 0 then
     bug_check('RA_UTILS: ASSIGN_SPILL_ID -- counter overflow.%$');
-  id := rtn^.spills & 16#FFFF;
+  id := rtn.spills & 16#FFFF;
 end;
 
 { lir_utils_$get_new_memory_home - a new temporary for lr's home:
@@ -618,19 +618,19 @@ end;
   size (16) by address in A2; the node in A3, then A0. }
 
 function lir_utils_$get_new_memory_home(
-    lr: lr_ptr_t;
+    var lr: lr_t;
     var name: univ_ptr;
     out size: integer32): il_$node_ptr_t;
 var
   t: il_$node_ptr_t;
   m: il_$node_ptr_t;
 begin
-  if rrp$ip_reg in lr^.rrp then begin
+  if rrp$ip_reg in lr.rrp then begin
     t := make_expression_temporary(122, 32);
     t^.xw[22] := 2;
     size := 4;
   end
-  else if lr^.mate = nil then begin
+  else if lr.mate = nil then begin
     t := make_expression_temporary(123, 32);
     t^.xw[22] := 2;
     size := 4;
@@ -641,7 +641,7 @@ begin
     size := 8;
   end;
   t^.xp[5] := il_180;
-  m := lr^.memory_home;
+  m := lr.memory_home;
   if m <> nil then begin
     t^.xp[7] := m;
     if name = nil then
@@ -703,7 +703,7 @@ begin
     m^.xp[5] := il_180;
     f := m^.vr_attr;
     if not (var_$spilled_to_memory in f) then
-      assign_spill_id(rtn, m^.xw[37]);
+      assign_spill_id(rtn^, m^.xw[37]);
     f := f - [var_$allocated, var_$seen_in_ra] + [var_$spilled_to_memory];
     m^.vr_attr := f;
     if m^.xw[22] < 2 then
@@ -716,7 +716,7 @@ begin
     end;
     f := m^.fs_attr;
     if not (var_$spilled_to_memory in f) then
-      assign_spill_id(rtn, m^.xw[8]);
+      assign_spill_id(rtn^, m^.xw[8]);
     f := f - [var_$allocated, var_$seen_in_ra] + [var_$spilled_to_memory];
     m^.fs_attr := f;
   end
@@ -727,14 +727,14 @@ begin
   return;
 
 10:
-  m := lir_utils_$get_new_memory_home(lr, name, newsz);
+  m := lir_utils_$get_new_memory_home(lr^, name, newsz);
   lr^.memory_home := m;
   if lr^.mate <> nil then
     lr^.mate^.memory_home := m;
   m^.xb[16].b13 := true;
   if static then
     sym_$allocate_static_variable(m, newsz);
-  assign_spill_id(rtn, m^.xw[37]);
+  assign_spill_id(rtn^, m^.xw[37]);
 end;
 
 { add_new_operand - instr's operand k made: cleared, numbered, its rrp

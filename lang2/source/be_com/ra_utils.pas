@@ -3046,6 +3046,6 @@ begin
     lr := lr^.next;
   end;
   if at_backend_switches.sw14 and then at_backend_switches.sw4 then
-    dmp_$whole_routine(rtn, at_backend_switches.sw5, true);
+    dmp_$whole_routine(rtn^, at_backend_switches.sw5, true);
 80:
 end;

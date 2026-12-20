@@ -64,7 +64,7 @@ type
   at_targets_t = set of at_target_t;
   at_compilation_proc_t = ^procedure;
   at_routine_proc_t = ^procedure(
-      rtn: rtn_ptr_t); options(val_param);
+      var rtn: rtn_t); options(val_param);
 
   { A phase (36 bytes): its debug switches' letter (cargs_$debug_switches
     by letter), whether it runs when turned off (+1: MMT, TRANS, LIFE,
@@ -161,79 +161,154 @@ type
 { The ISC's entry points the table names (isc_main; not translated). }
 procedure isc_$begin_compilation; extern;
 procedure isc_$begin_routine(
-    rtn: rtn_ptr_t); options(val_param); extern;
+    var rtn: rtn_t); options(val_param); extern;
 procedure isc_$end_routine(
-    rtn: rtn_ptr_t); options(val_param); extern;
+    var rtn: rtn_t); options(val_param); extern;
 procedure isc_$end_compilation; extern;
 
-{ The phases' routines.  The table calls each with a pointer; a phase
-  that takes the routine by address finds the same longword. }
+{ The phases' routines.  The table hands each the routine by address; a
+  phase that takes a pointer finds the same longword. }
+
+{ ASM_$END_ROUTINE - 0x21DCC4, 0x2 bytes (no A5). }
 procedure asm_$end_routine(
-    rtn: rtn_ptr_t); options(val_param); extern;
+    var rtn: rtn_t); options(val_param); extern;
+
+{ ASM_$PROCESS_ROUTINE - 0x21F6D4, 0x19A2 bytes.  Frame 8:al. }
 procedure asm_$process_routine(
-    rtn: rtn_ptr_t); options(val_param); extern;
+    var rtn: rtn_t); options(val_param); extern;
+
+{ COM_$END_ROUTINE - 0x22C080, 0x2 bytes (no A5). }
 procedure com_$end_routine(
-    rtn: rtn_ptr_t); options(val_param); extern;
+    var rtn: rtn_t); options(val_param); extern;
+
+{ COM_$PROCESS_ROUTINE - 0x22C082, 0x33A bytes.  Frame 8:al. }
 procedure com_$process_routine(
-    rtn: rtn_ptr_t); options(val_param); extern;
+    var rtn: rtn_t); options(val_param); extern;
+
+{ DBG_LIFE_$END_ROUTINE - 0x22E562, 0x2 bytes (no A5). }
 procedure dbg_life_$end_routine(
-    rtn: rtn_ptr_t); options(val_param); extern;
+    var rtn: rtn_t); options(val_param); extern;
+
+{ DBG_LIFE_$PROCESS_ROUTINE - 0x22E2BC, 0x25A bytes.  Frame 8:a. }
 procedure dbg_life_$process_routine(
-    rtn: rtn_ptr_t); options(val_param); extern;
+    var rtn: rtn_t); options(val_param); extern;
+
+{ DFA_$END_ROUTINE - 0x22F0AA, 0x2 bytes (no A5). }
 procedure dfa_$end_routine(
-    rtn: rtn_ptr_t); options(val_param); extern;
+    var rtn: rtn_t); options(val_param); extern;
+
+{ DFA_$PROCESS_ROUTINE - 0x22F0AE, 0xDA bytes.  Frame 8:a. }
 procedure dfa_$process_routine(
-    rtn: rtn_ptr_t); options(val_param); extern;
+    var rtn: rtn_t); options(val_param); extern;
+
+{ FGA_$END_ROUTINE - 0x237A84, 0x2 bytes (no A5). }
 procedure fga_$end_routine(
-    rtn: rtn_ptr_t); options(val_param); extern;
+    var rtn: rtn_t); options(val_param); extern;
+
+{ FGA_$PROCESS_ROUTINE - 0x23817A, 0x1B8 bytes.  Frame 8:l. }
 procedure fga_$process_routine(
-    rtn: rtn_ptr_t); options(val_param); extern;
+    var rtn: rtn_t); options(val_param); extern;
+
+{ HAL_$END_ROUTINE - 0x238D94, 0x1C bytes. }
 procedure hal_$end_routine(
-    rtn: rtn_ptr_t); options(val_param); extern;
+    var rtn: rtn_t); options(val_param); extern;
+
+{ HAL_$PROCESS_ROUTINE - 0x238D08, 0x8C bytes.  Frame 8:a. }
 procedure hal_$process_routine(
-    rtn: rtn_ptr_t); options(val_param); extern;
+    var rtn: rtn_t); options(val_param); extern;
+
+{ IV_$END_ROUTINE - 0x238EE2, 0x5A bytes. }
 procedure iv_$end_routine(
-    rtn: rtn_ptr_t); options(val_param); extern;
+    var rtn: rtn_t); options(val_param); extern;
+
+{ IV_$PROCESS_ROUTINE - 0x23FF80, 0x1D2 bytes.  Frame 8:al. }
 procedure iv_$process_routine(
-    rtn: rtn_ptr_t); options(val_param); extern;
+    var rtn: rtn_t); options(val_param); extern;
+
+{ JBR_$END_ROUTINE - 0x24016A, 0x2 bytes (no A5). }
 procedure jbr_$end_routine(
-    rtn: rtn_ptr_t); options(val_param); extern;
+    var rtn: rtn_t); options(val_param); extern;
+
+{ JBR_$PROCESS_ROUTINE - 0x240168, 0x2 bytes (no A5). }
 procedure jbr_$process_routine(
-    rtn: rtn_ptr_t); options(val_param); extern;
+    var rtn: rtn_t); options(val_param); extern;
+
+{ KONST_$END_ROUTINE - 0x241BC6, 0x1E bytes. }
 procedure konst_$end_routine(
-    rtn: rtn_ptr_t); options(val_param); extern;
+    var rtn: rtn_t); options(val_param); extern;
+
+{ KONST_$PROCESS_ROUTINE - 0x241B6C, 0x5A bytes.  Frame 8:a. }
 procedure konst_$process_routine(
-    rtn: rtn_ptr_t); options(val_param); extern;
+    var rtn: rtn_t); options(val_param); extern;
+
+{ LIFE_$END_ROUTINE - 0x24281C, 0x2 bytes (no A5). }
 procedure life_$end_routine(
-    rtn: rtn_ptr_t); options(val_param); extern;
+    var rtn: rtn_t); options(val_param); extern;
+
+{ MMT_$END_ROUTINE - 0x2551D4, 0x2 bytes (no A5). }
 procedure mmt_$end_routine(
-    rtn: rtn_ptr_t); options(val_param); extern;
+    var rtn: rtn_t); options(val_param); extern;
+
+{ MMT_$PROCESS_ROUTINE - 0x254FFC, 0x1A6 bytes.  Frame 8:al. }
 procedure mmt_$process_routine(
-    rtn: rtn_ptr_t); options(val_param); extern;
+    var rtn: rtn_t); options(val_param); extern;
+
+{ OLI_$END_ROUTINE - 0x2612A0, 0x2 bytes (no A5). }
 procedure oli_$end_routine(
-    rtn: rtn_ptr_t); options(val_param); extern;
+    var rtn: rtn_t); options(val_param); extern;
+
+{ OLI_$PROCESS_ROUTINE - 0x26118E, 0x112 bytes.  Frame 8:al. }
 procedure oli_$process_routine(
-    rtn: rtn_ptr_t); options(val_param); extern;
+    var rtn: rtn_t); options(val_param); extern;
+
+{ POST_$END_ROUTINE - 0x266C3A, 0x1C bytes. }
 procedure post_$end_routine(
-    rtn: rtn_ptr_t); options(val_param); extern;
+    var rtn: rtn_t); options(val_param); extern;
+
+{ POST_$PROCESS_ROUTINE - 0x266B34, 0x106 bytes.  Frame 8:l. }
 procedure post_$process_routine(
-    rtn: rtn_ptr_t); options(val_param); extern;
+    var rtn: rtn_t); options(val_param); extern;
+
+{ RA_$END_ROUTINE - 0x26DF22, 0x2 bytes (no A5). }
 procedure ra_$end_routine(
-    rtn: rtn_ptr_t); options(val_param); extern;
+    var rtn: rtn_t); options(val_param); extern;
+
+{ RA_$PROCESS_ROUTINE - 0x26D610, 0x6D0 bytes.  Frame 8:l. }
 procedure ra_$process_routine(
-    rtn: rtn_ptr_t); options(val_param); extern;
+    var rtn: rtn_t); options(val_param); extern;
+
+{ SCHED_$END_ROUTINE - 0x27900E, 0x2 bytes (no A5). }
 procedure sched_$end_routine(
-    rtn: rtn_ptr_t); options(val_param); extern;
+    var rtn: rtn_t); options(val_param); extern;
+
+{ SCHED_$PROCESS_ROUTINE - 0x279010, 0x152 bytes.  Frame 8:al. }
 procedure sched_$process_routine(
-    rtn: rtn_ptr_t); options(val_param); extern;
+    var rtn: rtn_t); options(val_param); extern;
+
+{ TRANS_$END_ROUTINE - 0x2845D4, 0x2 bytes (no A5). }
 procedure trans_$end_routine(
-    rtn: rtn_ptr_t); options(val_param); extern;
+    var rtn: rtn_t); options(val_param); extern;
+
+{ TRANS_$PROCESS_ROUTINE - 0x2845D6, 0x2F0 bytes.  Frame 8:al. }
 procedure trans_$process_routine(
-    rtn: rtn_ptr_t); options(val_param); extern;
+    var rtn: rtn_t); options(val_param); extern;
+
+{ XTP_$END_ROUTINE - 0x287F7E, 0x2 bytes (no A5). }
 procedure xtp_$end_routine(
-    rtn: rtn_ptr_t); options(val_param); extern;
+    var rtn: rtn_t); options(val_param); extern;
+
+{ XTP_$PROCESS_ROUTINE - 0x287DAC, 0x1D2 bytes.  Frame 8:l. }
 procedure xtp_$process_routine(
-    rtn: rtn_ptr_t); options(val_param); extern;
+    var rtn: rtn_t); options(val_param); extern;
+
+{ LIFE_$PROCESS_ROUTINE - 0x24260A, 0x212 bytes; called from com xtp.
+  Frame 8:l. }
+procedure life_$process_routine(
+    var rtn: rtn_t); options(val_param); extern;
+
+{ ZZZZZ_$PROCESS_ROUTINE - 0x288214, 0x436 bytes.  Frame 8:a. }
+procedure zzzzz_$process_routine(
+    var rtn: rtn_t); options(val_param); extern;
 
 var
   at_phases: array [0..19] of at_phase_t := [
@@ -719,7 +794,7 @@ begin
     n := at_name.length;
     vfmt_$write('%/%/DUMP OF PROCEDURE "%A" PRIOR TO PHASE "%m12a"%/%.',
         at_name.body, n, e^.name);
-    dmp_$whole_routine(rtn, at_backend_switches.sw5, false);
+    dmp_$whole_routine(rtn^, at_backend_switches.sw5, false);
   end;
   if at_backend_switches.sw8 then begin
     n := at_name.length;
@@ -728,11 +803,11 @@ begin
   end;
   perfstart(ord(e^.prf));
   if k = 0 then
-    lir_main_$begin_routine(rtn);
-  e^.process_routine^(rtn);
+    lir_main_$begin_routine(rtn^);
+  e^.process_routine^(rtn^);
   if k = 0 then
     if not at_backend_switches.sw11 then
-      lir_main_$build_initial_epilog(rtn);
+      lir_main_$build_initial_epilog(rtn^);
   perfstop(ord(e^.prf));
   if at_backend_switches.sw8 then begin
     n := at_name.length;
@@ -746,7 +821,7 @@ begin
       n := at_name.length;
       vfmt_$write('%/%/DUMP OF PROCEDURE "%A" SUBSEQUENT TO PHASE "%m12a"%/%.',
           at_name.body, n, e^.name);
-      dmp_$whole_routine(rtn, at_backend_switches.sw5, true);
+      dmp_$whole_routine(rtn^, at_backend_switches.sw5, true);
     end;
 end;
 
@@ -781,7 +856,7 @@ begin
           at_name.body, n);
     end;
     perfstart(ord(e^.prf));
-    e^.end_routine^(rtn);
+    e^.end_routine^(rtn^);
     perfstop(ord(e^.prf));
     if at_backend_switches.sw8 then begin
       n := at_name.length;

@@ -323,7 +323,7 @@ end;
   The operands are copied 12 bytes at a time (three `move.l (A0)+'). }
 
 procedure zzzzz_$process_routine(
-    rtn: rtn_ptr_t);
+    rtn: rtn_ptr_t); options(val_param);
 var
   head: cell_t;
   exp: boolean;

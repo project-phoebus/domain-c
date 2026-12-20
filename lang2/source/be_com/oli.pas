@@ -6534,7 +6534,7 @@ var
 begin
   build_bookkeeping_structures;
   build_bbs_and_fges;
-  fg_utils_$recompute_postnum(oli_rtn);
+  fg_utils_$recompute_postnum(oli_rtn^);
   build_fan_in_seq_instr;
   build_fan_out_seq_instrs;
   generate_jumps;
@@ -6553,7 +6553,7 @@ begin
   add_reduction_partial_sums;
   generate_control_flow_instructions;
   fill_in_tail;
-  fg_utils_$recompute_postnum(oli_rtn);
+  fg_utils_$recompute_postnum(oli_rtn^);
   generate_ltss;
   generate_birthpoints;
   mark_buckets;

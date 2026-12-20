@@ -33,6 +33,10 @@ module xtp;
 %include 'idccclx/be_prism_68k_pool/dseemgrs/apollo/dervobjs/be_com/opcodes.def/h7ecfdfe8.000/opcodes/opcode_enumeration.ins.pas';
 %include 'lang2/source/be_com/utils.ins.pas';
 
+{ The phase, which com and xtp run too: its module takes a pointer. }
+procedure life_$process_routine(
+    rtn: rtn_ptr_t); options(val_param); extern;
+
 type
   { What a live range holds (its sym: an IL node) as xtp reads it: the
     kind (+2), and a longword of flags at +24, at +32 for a VAR_NAME

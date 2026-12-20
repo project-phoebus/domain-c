@@ -607,7 +607,7 @@ end;
   (the lists by block). }
 
 procedure life_$process_routine(
-    rtn: rtn_ptr_t);
+    rtn: rtn_ptr_t); options(val_param);
 var
   last: integer32;
   lr: lr_ptr_t;

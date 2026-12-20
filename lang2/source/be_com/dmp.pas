@@ -1948,60 +1948,60 @@ var
   n: integer;
   set64: dmp_set64_t;
 begin
-  r := dmp_rtn_ptr_t(rtn);
+  r := dmp_rtn_ptr_t(addr(rtn));
   saved_phase := at_backend_phase;
   if (saved_phase <> 0) and then not this_phase then
     at_backend_phase := at_backend_phase - 1;
   vfmt_$write('CONTENTS OF ROUTINE:%.');
   vfmt_$write('    frame size: %LD, SF = R%WD%$', r^.frame_size, r^.sf_reg);
-  if rtn^.f226.contains_call then
+  if rtn.f226.contains_call then
     vfmt_$write(', contains call%$');
-  if rtn^.f226.needs_frame then
+  if rtn.f226.needs_frame then
     vfmt_$write(', needs frame%$');
-  if rtn^.f226.save_rpc then
+  if rtn.f226.save_rpc then
     vfmt_$write(', save rpc%$');
-  if rtn^.f226.save_sl then
+  if rtn.f226.save_sl then
     vfmt_$write(', save sl%$');
-  if rtn^.f226.quad_aligned then
+  if rtn.f226.quad_aligned then
     vfmt_$write(', quad aligned%$');
-  if rtn^.f226.db_never_referenced then
+  if rtn.f226.db_never_referenced then
     vfmt_$write(', db never referenced%$');
-  if rtn^.f226.internal_db then
+  if rtn.f226.internal_db then
     vfmt_$write(', internal db%$');
-  if rtn^.f226.no_return_block then
+  if rtn.f226.no_return_block then
     vfmt_$write(', no return block%$');
-  if rtn^.f226.asynchronous_return then
+  if rtn.f226.asynchronous_return then
     vfmt_$write(', asynchronous return%$');
   vfmt_$write('%/   %$');
-  if rtn^.f226.needs_db then
+  if rtn.f226.needs_db then
     vfmt_$write(' needs_db%$');
-  if rtn^.f226.no_memory_read then
+  if rtn.f226.no_memory_read then
     vfmt_$write(' no_memory_read%$');
-  if rtn^.f226.no_memory_write then
+  if rtn.f226.no_memory_write then
     vfmt_$write(' no_memory_write%$');
-  if rtn^.f226.no_arg_block_read then
+  if rtn.f226.no_arg_block_read then
     vfmt_$write(' no_arg_block_read%$');
-  if rtn^.f226.no_arg_block_write then
+  if rtn.f226.no_arg_block_write then
     vfmt_$write(' no_arg_block_write%$');
-  if rtn^.f228.no_pointer_dereference then
+  if rtn.f228.no_pointer_dereference then
     vfmt_$write(' no_pointer_dereference%$');
-  if rtn^.f226.common_block_untouched then
+  if rtn.f226.common_block_untouched then
     vfmt_$write(' common_block_untouched%$');
-  if rtn^.f228.static_storage_untouched then
+  if rtn.f228.static_storage_untouched then
     vfmt_$write(' static_storage_untouched%$');
-  if rtn^.f228.uplevel_dynamic_storage_untouched then
+  if rtn.f228.uplevel_dynamic_storage_untouched then
     vfmt_$write(' uplevel_dynamic_storage_untouched%$');
-  if rtn^.f228.no_fp_cc_write then
+  if rtn.f228.no_fp_cc_write then
     vfmt_$write(' no_fp_cc_write%$');
-  if rtn^.f228.no_ip_cc_write then
+  if rtn.f228.no_ip_cc_write then
     vfmt_$write(' no_ip_cc_write%$');
-  if rtn^.f226.needs_frame then begin
+  if rtn.f226.needs_frame then begin
     if (r^.save_reg_4 <> 31) and then (r^.save_reg_4 <> -1) then
       vfmt_$write(',%/    save R%WD at [04,SF]%$', r^.save_reg_4);
     if (r^.save_reg_12 <> 31) and then (r^.save_reg_12 <> -1) then
       vfmt_$write(',%/    save R%WD at [12,SF]%$', r^.save_reg_12);
   end
-  else if rtn^.f226.shares_frame then
+  else if rtn.f226.shares_frame then
     vfmt_$write('%/    shares frame with lexical parent%$');
   vfmt_$write('%/    supplied arg block end offset = %LD%$', r^.arg_end);
   if r^.saved_from <> 0 then
@@ -2041,9 +2041,9 @@ begin
       dmp_$reg_set(r^.saved_fp.hi, r^.saved_fp.lo);
     end;
   end;
-  bb := rtn^.bbs;
+  bb := rtn.bbs;
   while bb <> nil do begin
-    dmp_$basic_block_header(rtn, bb);
+    dmp_$basic_block_header(addr(rtn), bb);
     if bb^.exposed <> nil then begin
       vfmt_$write('    EXPOSED SEGMENTS: %$');
       dmp_$print_exposed_lts_list(bb^.exposed);
@@ -2066,7 +2066,7 @@ begin
   end;
   if not at_backend_switches.sw7 then begin
     vfmt_$write('%/%/LIVE RANGES:%/%.');
-    lr := rtn^.lrs;
+    lr := rtn.lrs;
     while lr <> nil do begin
       vfmt_$write('%M4A%$', dmp_$three_char_lr_name_from_lr(lr));
       print_properties(lr^.rrp, lr^.f2.b3_4, lr^.f2.b3_1, 'U%$', false);

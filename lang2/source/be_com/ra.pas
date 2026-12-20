@@ -4355,7 +4355,7 @@ end;
   0x26C640, 0x132 bytes, internal: the opening works on a copy. }
 
 function ra_$try_opening_another_register(
-    rtn: rtn_ptr_t;
+    var rtn: rtn_t;
     var regs: ra_set64_t): boolean; options(val_param); internal;
 var
   t: ra_set64_t;
@@ -4365,8 +4365,8 @@ begin
   t.hi := regs.hi;
   t.lo := regs.lo;
   if ra_final then begin
-    t.lo := t.lo + [lr_ptr_t(rtn^.l112)^.f2.physical_register_number];
-    if not ra_$open_another_ip_register(t, ra_rtn_ptr_t(rtn)^.conv, reg,
+    t.lo := t.lo + [lr_ptr_t(rtn.l112)^.f2.physical_register_number];
+    if not ra_$open_another_ip_register(t, ra_rtn_ptr_t(addr(rtn))^.conv, reg,
         paired) then begin
       ra_$try_opening_another_register := false;
       return;
@@ -4376,7 +4376,7 @@ begin
     regs.lo := regs.lo + [reg & 31];
   end
   else begin
-    if not ra_$open_another_fp_register(t, ra_rtn_ptr_t(rtn)^.conv, reg,
+    if not ra_$open_another_fp_register(t, ra_rtn_ptr_t(addr(rtn))^.conv, reg,
         paired) then begin
       ra_$try_opening_another_register := false;
       return;
@@ -4391,8 +4391,8 @@ begin
     else
       regs.hi := regs.hi + [reg & 31];
   end;
-  if ra_save_bytes + ra_save_ip + ra_rtn_ptr_t(rtn)^.frame_size > 24 then
-    rtn^.f226.needs_frame := true;
+  if ra_save_bytes + ra_save_ip + ra_rtn_ptr_t(addr(rtn))^.frame_size > 24 then
+    rtn.f226.needs_frame := true;
   ra_$try_opening_another_register := true;
 end;
 
@@ -4485,7 +4485,7 @@ begin
       end;
     end;
     if can_open and then (c_hi + c_lo = []) then begin
-      can_open := ra_$try_opening_another_register(rtn, allowed);
+      can_open := ra_$try_opening_another_register(rtn^, allowed);
       c_hi := allowed.hi - lr^.avoid_hi;
       c_lo := allowed.lo - lr^.avoid_lo;
       if can_open and trace then begin
@@ -4607,7 +4607,7 @@ begin
           end;
           if c_hi + c_lo = [] then begin
             if can_open then begin
-              can_open := ra_$try_opening_another_register(rtn, allowed);
+              can_open := ra_$try_opening_another_register(rtn^, allowed);
               if can_open then begin
                 if trace then
                   vfmt_$write('  !! opened another register; rescanning...%.');
@@ -5140,7 +5140,7 @@ begin
         if at_backend_switches.sw4 then begin
           vfmt_$write('RA_$PROCESS_ROUTINE -- no success spilling %m1aP registers, LR %3ZWD%.',
               ra_letters[ra_class], victim^.num);
-          dmp_$whole_routine(rtn, at_backend_switches.sw5, true);
+          dmp_$whole_routine(rtn^, at_backend_switches.sw5, true);
         end;
         bug_check('RA_$PROCESS_ROUTINE -- no success spilling %m1aP registers, LR %3ZWD%$',
             ra_letters[ra_class], victim^.num);
