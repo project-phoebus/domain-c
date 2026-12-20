@@ -1658,11 +1658,8 @@ begin
     trans_bb_v_ptr_t(b)^.unprec := instr_ptr_t(i^.l24)
   else begin
     p := trans_bb_v_ptr_t(b)^.unprec;
-    while p <> nil do begin
-      if instr_ptr_t(p^.l24) = i then
-        exit;
+    while (p <> nil) and then (instr_ptr_t(p^.l24) <> i) do
       p := instr_ptr_t(p^.l24);
-    end;
     if p <> nil then
       p^.l24 := i^.l24;
   end;

@@ -1448,11 +1448,9 @@ begin
   zero(mmt_384, mmt_bytes);
   zero(mmt_380, mmt_bytes);
   i := bb^.first;
-  while i <> nil do begin
-    if (i^.opc <> ord(opc$join_bp)) and then (i^.opc <> ord(opc$label)) then
-      exit;
+  while (i <> nil) and then
+        not ((i^.opc <> ord(opc$join_bp)) and then (i^.opc <> ord(opc$label))) do
     i := i^.next;
-  end;
   seq := nil;
   while i <> nil do begin
     for j := 1 to i^.h.nopnds do
@@ -1783,12 +1781,10 @@ begin
   bb := mmt_rtn^.bbs72;
   while bb <> nil do begin
     i := bb^.last;
-    while i <> nil do begin
-      if not (instruction_attributes[i^.opc].class in
-              [class$branch, class$fp_branch, class$jump, class$return]) then
-        exit;
+    while (i <> nil) and then
+          (instruction_attributes[i^.opc].class in
+              [class$branch, class$fp_branch, class$jump, class$return]) do
       i := i^.prev;
-    end;
     list := nil;
     k := bv_$find_next_val(mmt_rtn, bb^.live_out, 0);
     while k <> 0 do begin

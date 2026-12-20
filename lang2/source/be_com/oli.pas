@@ -1005,10 +1005,9 @@ begin
   else begin
     p := oli_queue;
     q := oli_queue^.next;
-    while q <> nil do begin
-      if oli_instr_v_ptr_t(q^.instr)^.height
-          < oli_instr_v_ptr_t(i)^.height then
-        exit;
+    while (q <> nil) and then
+          (oli_instr_v_ptr_t(q^.instr)^.height
+          >= oli_instr_v_ptr_t(i)^.height) do begin
       p := q;
       q := q^.next;
     end;
@@ -3675,12 +3674,10 @@ begin
     p := p^.next;
   end;
   p := bb^.last;
-  while p^.prev <> nil do begin
-    if not (instruction_attributes[p^.prev^.opc].class in
-        [class$branch, class$fp_branch, class$jump]) then
-      exit;
+  while (p^.prev <> nil) and then
+        (instruction_attributes[p^.prev^.opc].class in
+        [class$branch, class$fp_branch, class$jump]) do
     p := p^.prev;
-  end;
   if p^.prev = nil then begin
     p^.prev := i;
     i^.next := p;
@@ -5207,9 +5204,7 @@ begin
   while s <> nil do begin
     if not s^.f2.exposed then begin
       t := s^.next;
-      while t <> nil do begin
-        if t^.bb^.order >= oli_body^.order then
-          exit;
+      while (t <> nil) and then (t^.bb^.order < oli_body^.order) do begin
         if t^.f2.first_in_bb and then not t^.f2.exposed then begin
           x := s^.l28;
           while x <> nil do begin
@@ -5665,11 +5660,8 @@ begin
         if l = m^.opnd^.lts^.lr then
           oli_rtn^.lrs := l^.next
         else begin
-          while l <> nil do begin
-            if l^.next = m^.opnd^.lts^.lr then
-              exit;
+          while (l <> nil) and then (l^.next <> m^.opnd^.lts^.lr) do
             l := l^.next;
-          end;
           if l^.next = oli_rtn^.lrs_last then
             oli_rtn^.lrs_last := l;
           l^.next := l^.next^.next;
@@ -5712,11 +5704,8 @@ begin
       if l = s^.lr then
         oli_rtn^.lrs := l^.next
       else begin
-        while l <> nil do begin
-          if l^.next = s^.lr then
-            exit;
+        while (l <> nil) and then (l^.next <> s^.lr) do
           l := l^.next;
-        end;
         if l^.next = oli_rtn^.lrs_last then
           oli_rtn^.lrs_last := l;
         l^.next := l^.next^.next;
@@ -5995,12 +5984,10 @@ begin
   v := mrh_$alloc(oli_heap, oli_iters * 4);
   for c := 0 to oli_niters - 1 do begin
     at := oli_tails^[c]^.last;
-    while at <> nil do begin
-      if not (instruction_attributes[at^.opc].class in
-          [class$branch, class$fp_branch, class$jump]) then
-        exit;
+    while (at <> nil) and then
+          (instruction_attributes[at^.opc].class in
+          [class$branch, class$fp_branch, class$jump]) do
       at := at^.prev;
-    end;
     r := oli_reductions;
     while r <> nil do begin
       for k := 0 to oli_iters - 1 do
@@ -6083,9 +6070,8 @@ begin
   else
     k := oli_2e24 + 1 - (oli_iters - 2 + oli_niters);
   n := 1;
-  while oli_sched_list[n] <> nil do begin
-    if oli_iter[oli_sched_list[n]^.num] + oli_2e24 > oli_iters - 1 then
-      exit;
+  while (oli_sched_list[n] <> nil) and then
+        (oli_iter[oli_sched_list[n]^.num] + oli_2e24 <= oli_iters - 1) do begin
     t := oli_sched_list[n];
     x := add_instruction_in_sequence(oli_2e24, t, n, oli_prolog_bb);
     if oli_paired[t^.num] then
@@ -6093,10 +6079,9 @@ begin
     fill_in_live_ranges(x, t, oli_2e24, 0);
     n := n + 1;
   end;
-  while oli_sched_list[n] <> nil do begin
-    if oli_iter[oli_sched_list[n]^.num] + oli_2e24 >
-        oli_iters - 1 + oli_niters then
-      exit;
+  while (oli_sched_list[n] <> nil) and then
+        (oli_iter[oli_sched_list[n]^.num] + oli_2e24 <=
+        oli_iters - 1 + oli_niters) do begin
     t := oli_sched_list[n];
     x := add_instruction_in_sequence(oli_2e24, t, n, oli_body);
     if oli_paired[t^.num] then

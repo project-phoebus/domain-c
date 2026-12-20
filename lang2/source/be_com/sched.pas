@@ -1093,7 +1093,6 @@ begin
     lr_a := nil;
     lr_b := nil;
   end;
-  test_p1_trapcc_lock := false;
   lts := op^.lts;
   if (lts^.rrp * [rrp$modify, rrp$write]) <> [] then begin
     d := sc_instr_ptr_t(utils_ins_$operands_instruction(opnd_ptr_t(lts^.refs)));
@@ -1104,10 +1103,12 @@ begin
       else
         d := nil;
     end;
-    if d <> nil then
-      if instr_ok_as_trapcc_driver(d, lr_a, lr_b) then
-        test_p1_trapcc_lock := true;
+    if (d <> nil) and then not instr_ok_as_trapcc_driver(d, lr_a, lr_b) then begin
+      test_p1_trapcc_lock := true;
+      return;
+    end;
   end;
+  test_p1_trapcc_lock := false;
 end;
 
 { undo_p1_lock_test - what test_p1_lock unlocked put back: the segments

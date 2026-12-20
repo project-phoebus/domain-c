@@ -3007,7 +3007,7 @@ end;
 { create_use_def_ob - a use or definition statement (188, 4 bytes more
   than its kind's) of variable v for statement s: mode 0 and 1 put it
   before s (taking over s's line and block start; mode 0 its +45 from
-  the statement before s), 2 after s, 3 after the 188s of positive
+  the statement before s), 2 after s, 3 after the 188s of no positive
   argument number that follow s; its arg_stmt, arg_call and arg_num
   (num) set, marked quiet (+41 bit 5), its vnum v's number when that is
   not negative.
@@ -3038,7 +3038,7 @@ begin
       p := s;
     3: begin
       p := s^.next;
-      while (p^.kind = use_def_ob) and then (p^.arg_num > 0) do
+      while (p^.kind = use_def_ob) and then (p^.arg_num <= 0) do
         p := p^.next;
       p := p^.prev;
     end;
@@ -3170,18 +3170,18 @@ function opt_main_$var_is_param_of_routine(
     v: il_$node_ptr_t;
     r: il_$node_ptr_t): integer; options(val_param);
 var
-  p: om_params_ptr_t;
   k: integer;
 begin
-  opt_main_$var_is_param_of_routine := -1;
-  if r^.xp[3] <> nil then begin
-    p := om_params_ptr_t(r^.xp[3]);
-    for k := 1 to p^.count do
-      if p^.parm[k].v = v then begin
-        opt_main_$var_is_param_of_routine := k;
-        return;
-      end;
+  if r^.xp[3] = nil then begin
+    opt_main_$var_is_param_of_routine := -1;
+    return;
   end;
+  for k := 1 to om_params_ptr_t(r^.xp[3])^.count do
+    if om_params_ptr_t(r^.xp[3])^.parm[k].v = v then begin
+      opt_main_$var_is_param_of_routine := k;
+      return;
+    end;
+  opt_main_$var_is_param_of_routine := -1;
 end;
 
 { assert_defined_on_entry - variable v of block blk (its type te) may

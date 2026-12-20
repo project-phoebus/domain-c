@@ -1963,7 +1963,9 @@ var
 begin
   here := emit_108.e110.l + 2 - sect_base;
   d := target - here;
-  pc_disp_ok := (d <= 32767) and then (d >= -32768);
+  pc_disp_ok := true;
+  if (d > 32767) or else (d < -32768) then
+    pc_disp_ok := false;
 end;
 
 { gen_ea_bits - the effective address field (mode and register) of

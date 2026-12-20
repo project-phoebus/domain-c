@@ -1398,15 +1398,12 @@ function utils_$copy_instr_template_to_bb_end(
     bb: bb_ptr_t): instr_ptr_t;
 var
   before: instr_ptr_t;
-  cls: instr_class_t;
 begin
   before := bb^.last;
-  while before^.prev <> nil do begin
-    cls := instruction_attributes[before^.prev^.opc].class;
-    if not (cls in [class$branch, class$fp_branch, class$jump]) then
-      exit;
+  while (before^.prev <> nil) and then
+        (instruction_attributes[before^.prev^.opc].class in
+           [class$branch, class$fp_branch, class$jump]) do
     before := before^.prev;
-  end;
   utils_$copy_instr_template_to_bb_end :=
     copy_instr_template_to_bb(template, bb, before);
 end;
@@ -1772,8 +1769,8 @@ begin
   end;
 end;
 
-{ jbi_input_exists - whether lts (an exposed join segment; true for
-  nil) has an input from the join instruction instr.
+{ jbi_input_exists - whether lts (true for nil, false for an exposed
+  segment) has an input from the join instruction instr.
 
   0x286930, 0x38 bytes, internal, no frame: instr at (4,SP), lts at
   (8,SP). }
@@ -1788,7 +1785,7 @@ begin
     jbi_input_exists := true;
     return;
   end;
-  if not lts^.f2.exposed then begin
+  if lts^.f2.exposed then begin
     jbi_input_exists := false;
     return;
   end;

@@ -68,9 +68,9 @@ procedure str_slide(
 
 { STR_LOCATE - the first position, at start or after, at which pattern
   (pattern_len characters) occurs in text (text_len), ignoring case
-  when insensitive; 0 if none.  0x05314C; no caller. }
+  unless case_sensitive; 0 if none.  0x05314C; no caller. }
 function str_locate(
-    insensitive: boolean;
+    case_sensitive: boolean;
     start: integer;
     text_len: integer;
     in text: univ pp_$line_t;

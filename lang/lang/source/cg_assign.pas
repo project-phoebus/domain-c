@@ -287,7 +287,7 @@ begin
 end;
 
 { tleftright - target's flags kept along the path to the destination
-  (keep: n's own flags may stay when both are set) and cleared
+  (keep: n's own flag may stay, unless both are set) and cleared
   elsewhere; a commutative operator (1, 3, 9, 10, 34, 36, 44) whose
   right operand holds the destination has its operands (and their
   classes, desc.w6 and w8) swapped so that it comes first.
@@ -311,7 +311,7 @@ begin
                       dindex_node..disp_node, cs_node, cc_call, pf_call,
                       cse_use_ob, sym_disp_node] then
   begin
-    if not keep or else (n^.xs[1] * [13, 14] <> [13, 14]) then
+    if not keep or else (n^.xs[1] * [13, 14] = [13, 14]) then
       n^.xs[1] := n^.xs[1] - [13, 14];
     case n^.kind of
       cmp_tree_node, tree_node:

@@ -805,6 +805,7 @@ begin
     mmt_utils_$addr_compare := 1;
     return;
   end;
+  mmt_utils_$addr_compare := 0;
   if a^.h.b2_7 and then b^.h.b2_7 then begin
     da := alias_$desc_ptr_t(integer32(a) - 24);
     db := alias_$desc_ptr_t(integer32(b) - 24);
@@ -812,50 +813,37 @@ begin
       mmt_utils_$addr_compare := 3;
       return;
     end;
-    if da^.phase_34 and then db^.phase_34 then begin
-      mmt_utils_$addr_compare := 0;
+    if da^.phase_34 and then db^.phase_34 then
       return;
-    end;
   end;
   ok := get_base_and_index(a, base_a, index_a);
   ok := get_base_and_index(b, base_b, index_b) and ok;
-  if not ok then begin
-    mmt_utils_$addr_compare := 0;
+  if not ok then
     return;
-  end;
-  x := index_a;
   if not disp_known(base_a, base_b, d) then begin
-    if (a^.h.modify <> 0) or else (b^.h.modify <> 0) then begin
-      mmt_utils_$addr_compare := 0;
+    if (a^.h.modify <> 0) or else (b^.h.modify <> 0) then
       return;
-    end;
     x := base_a;
-    if not disp_known(index_a, base_b, d) then begin
-      mmt_utils_$addr_compare := 0;
+    base_a := index_a;
+    index_a := x;
+    if not disp_known(base_a, base_b, d) then
       return;
-    end;
   end;
   if a^.h.modify = 1 then begin
     if b^.h.modify = 1 then
       e := 0
     else if index_b^.h.kind = operand$immediate then
       e := index_b^.value
-    else begin
-      mmt_utils_$addr_compare := 0;
+    else
       return;
-    end;
   end
   else if b^.h.modify = 1 then begin
-    if x^.h.kind <> operand$immediate then begin
-      mmt_utils_$addr_compare := 0;
+    if index_a^.h.kind <> operand$immediate then
       return;
-    end;
-    e := -x^.value;
+    e := -index_a^.value;
   end
-  else if not disp_known(x, index_b, e) then begin
-    mmt_utils_$addr_compare := 0;
+  else if not disp_known(index_a, index_b, e) then
     return;
-  end;
   d := d + e;
   disp := d;
   sa := instruction_attributes[a^.opc].log2_size;
@@ -1516,12 +1504,10 @@ begin
         bv_$clear(mmt_140, mu_descs^[d].lr);
   end;
   i := bb^.last;
-  while i <> nil do begin
-    if not (instruction_attributes[i^.opc].class in
-            [class$branch, class$fp_branch, class$jump, class$return]) then
-      exit;
+  while (i <> nil) and then
+        (instruction_attributes[i^.opc].class in
+            [class$branch, class$fp_branch, class$jump, class$return]) do
     i := i^.prev;
-  end;
   if i <> nil then
     after := true
   else begin
@@ -1720,9 +1706,8 @@ begin
         while rrp$modify in l^.rrp do
           l := l^.next;
         done := false;
-        while not done and then (l^.next <> nil) do begin
-          if l^.next^.bb <> bb then
-            exit;
+        while (not done and then (l^.next <> nil)) and then
+              (l^.next^.bb = bb) do begin
           prev := l;
           l := l^.next;
           while rrp$modify in l^.rrp do

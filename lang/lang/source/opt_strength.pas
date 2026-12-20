@@ -1734,9 +1734,7 @@ begin
   if v > 0 then begin
     while loop <> nil do begin
       s := loop^.first_stmt;
-      while s <> nil do begin
-        if s = loop^.last_tree_ptr^.next then
-          exit;
+      while (s <> nil) and then (s <> loop^.last_tree_ptr^.next) do begin
         if s^.hdr.vnum = v then begin
           opt_str_$is_loop_invariant := false;
           return;

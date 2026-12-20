@@ -1751,9 +1751,7 @@ var
 begin
   prev := nil;
   p := a^.aps;
-  while p <> nil do begin
-    if ord(p^.depth) <= depth then
-      exit;
+  while (p <> nil) and then (ord(p^.depth) > depth) do begin
     prev := p;
     if p^.a = a then
       p := p^.next_a
@@ -1761,9 +1759,7 @@ begin
       p := p^.next_b;
   end;
   other := nil;
-  while p <> nil do begin
-    if ord(p^.depth) <> depth then
-      exit;
+  while (p <> nil) and then (ord(p^.depth) = depth) do begin
     if p^.a = a then begin
       other := p^.b;
       nxt := p^.next_a;
@@ -4046,7 +4042,7 @@ end;
   (ip76) or never allocated, the nested routine's static link register
   (w18) unless a call reads it, and the return address register (w14:
   the routine's +112 live range gets it, or the zero register with
-  save_rpc and needs_frame when chrom is below the registers there are,
+  save_rpc and needs_frame when chrom is not below the registers there are,
   the return address is saved already, there is no return block, or
   the register is written), more registers opened as needed (saving
   bytes in ra_save_ip), the frame needed when the saves with the frame
@@ -4112,7 +4108,7 @@ begin
       if not ((conv^.w18 & 31) in bv_word_t(conv^.ip76)) then
         avail.lo := avail.lo + [conv^.w18 & 31];
     sf := ra_lr_ptr_t(rtn^.l112);
-    if (chrom < nregs) or else rtn^.f226.save_rpc or else
+    if (chrom >= nregs) or else rtn^.f226.save_rpc or else
        rtn^.f226.no_return_block or else ((conv^.w14 & 31) in w_ip) then begin
       sf^.f2.physical_register_number := ra_ip_zero;
       rtn^.f226.save_rpc := true;

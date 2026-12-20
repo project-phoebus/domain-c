@@ -657,11 +657,8 @@ begin
             else
               prev^.next := l^.next;
             l := l^.next;
-            while l^.next <> nil do begin
-              if not l^.next^.f2.b3_2 then
-                exit;
+            while (l^.next <> nil) and then l^.next^.f2.b3_2 do
               l := l^.next;
-            end;
             o.lts^.next := l^.next;
             l^.next := o.lts;
           end;
@@ -1762,8 +1759,8 @@ end;
   index, an ADD's operand 2 with its operand 1, a SUB's operand 2 with
   an immediate operand 1 (yes at once when the SUB's constant
   adjusted, value - new + old, encodes; else as an ADD), a MOVE
-  (yes at once when new - old encodes as an ADD's, unless operand 1 is
-  a register) with its operand 1: that operand must be an immediate
+  (yes at once when new - old encodes as an ADD's and operand 1 is
+  a register or memory) with its operand 1: that operand must be an immediate
   whose adjusted value (+ new - old) can be converted
   (tm_utils_$can_convert_to_immediate_operand) or, for the changed
   opcode, encoded.
@@ -1813,8 +1810,8 @@ begin
     x := addr(i^.opnds[1]);
   end
   else if opc = ord(opc$move) then begin
-    if not (i^.opnds[1].h.kind
-            in [operand$ip_reg..operand$well_behaved_memory]) then
+    if i^.opnds[1].h.kind
+       in [operand$ip_reg..operand$well_behaved_memory] then
       if tm_utils_$can_encode_as_immediate_operand(new - old, ord(opc$add),
                                                    1) then begin
         can_preserve_operation := true;
@@ -3262,13 +3259,10 @@ begin
     p := anchor^.next
   else if at_tail then begin
     p := bb^.last;
-    while p <> nil do begin
-      if not (instruction_attributes[p^.opc].class
-              in [class$branch, class$fp_branch, class$jump, class$return])
-      then
-        exit;
+    while (p <> nil) and then
+          (instruction_attributes[p^.opc].class
+              in [class$branch, class$fp_branch, class$jump, class$return]) do
       p := p^.prev;
-    end;
     if p = nil then
       p := bb^.first
     else
@@ -3276,11 +3270,9 @@ begin
   end
   else begin
     p := bb^.first;
-    while p <> nil do begin
-      if (p^.opc <> ord(opc$join_bp)) and then (p^.opc <> ord(opc$label)) then
-        exit;
+    while (p <> nil) and then
+          not ((p^.opc <> ord(opc$join_bp)) and then (p^.opc <> ord(opc$label))) do
       p := p^.next;
-    end;
   end;
   if p <> nil then begin
     if p^.prev <> nil then
@@ -3797,7 +3789,7 @@ end;
   (+14 bit 0, +19 bit 7 clear) as a TST does (+19 bits 2..0: 2, or a
   load whose N bit is not read: n_bit_unconsumed), a TSTW (1, or the
   high bits safe for 16) or a TSTB (0, or safe for 24); for another
-  test, such an opcode or COPYS / COPYD, of a floating pair for TSTD
+  test, an opcode with both bits set or COPYS / COPYD, of a floating pair for TSTD
   (COPYD made MOVED) and otherwise for TSTS (COPYS made MOVES); in each
   case safe_to_move_cc for the condition codes' live range and after.
   Nil for none.
@@ -3873,7 +3865,7 @@ begin
     end
     else begin
       ok := false;
-      if (attr^.b14_0 and then not attr^.b19_7)
+      if (attr^.b14_0 and then attr^.b19_7)
          or else (i^.opc = ord(opc$copys)) or else (i^.opc = ord(opc$copyd)) then begin
         if l^.refs^.h.kind = operand$fp_reg_pair then begin
           if op = ord(opc$tstd) then

@@ -998,13 +998,11 @@ begin
   while b <> nil do begin
     if first then begin
       j := b^.last;
-      while j^.prev <> nil do begin
-        if not (instruction_attributes[j^.prev^.opc].class in
+      while (j^.prev <> nil) and then
+            (instruction_attributes[j^.prev^.opc].class in
                 [class$branch, class$fp_branch, class$jump,
-                 class$return]) then
-          exit;
+                 class$return]) do
         j := j^.prev;
-      end;
       total := 0;
       p := lrs;
       while p <> nil do begin
@@ -1943,11 +1941,8 @@ begin
   l42 := com_bb_v_ptr_t(b)^.l42;
   repeat
     p := b^.l58;
-    while p <> nil do begin
-      if p^.mark146 <> mark then
-        exit;
-      if p^.f20.b20_2 then
-        exit;
+    while ((p <> nil) and then (p^.mark146 = mark)) and then
+          not p^.f20.b20_2 do begin
       p^.f20.b20_2 := true;
       p := p^.l58;
     end;
@@ -2275,11 +2270,9 @@ begin
           i^.next^.prev := i^.prev;
         e := exits;
         j := e^.first;
-        while j <> nil do begin
-          if (j^.opc <> ord(opc$join_bp)) and then (j^.opc <> ord(opc$label)) then
-            exit;
+        while (j <> nil) and then
+              not ((j^.opc <> ord(opc$join_bp)) and then (j^.opc <> ord(opc$label))) do
           j := j^.next;
-        end;
         p := j^.prev;
         i^.prev := p;
         if p = nil then
@@ -2452,11 +2445,9 @@ begin
     end
     else begin
       p := contents;
-      while com_bb_v_ptr_t(p)^.next142 <> nil do begin
-        if com_bb_v_ptr_t(p)^.next142^.order >= c^.order then
-          exit;
+      while (com_bb_v_ptr_t(p)^.next142 <> nil) and then
+            (com_bb_v_ptr_t(p)^.next142^.order < c^.order) do
         p := com_bb_v_ptr_t(p)^.next142;
-      end;
       com_bb_v_ptr_t(c)^.next142 := com_bb_v_ptr_t(p)^.next142;
       com_bb_v_ptr_t(p)^.next142 := c;
     end;
@@ -2562,11 +2553,8 @@ begin
         if s^.preds^.next_pred <> nil then
           return;
         i := s^.first;
-        while i <> nil do begin
-          if i^.opc <> ord(opc$label) then
-            exit;
+        while (i <> nil) and then (i^.opc = ord(opc$label)) do
           i := i^.next;
-        end;
         if i = nil then
           return;
         if i^.opc <> ord(opc$jump) then
@@ -2575,11 +2563,9 @@ begin
           exits := com_bb_v_ptr_t(e^.source)^.next142
         else begin
           p := exits;
-          while p <> nil do begin
-            if com_bb_v_ptr_t(p)^.next142 = e^.source then
-              exit;
+          while (p <> nil) and then
+                (com_bb_v_ptr_t(p)^.next142 <> e^.source) do
             p := com_bb_v_ptr_t(p)^.next142;
-          end;
           if p = nil then
             return;
           com_bb_v_ptr_t(p)^.next142 := com_bb_v_ptr_t(e^.source)^.next142;

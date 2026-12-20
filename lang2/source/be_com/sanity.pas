@@ -631,11 +631,9 @@ begin
             def := lts^.refs;
             ins := utils_ins_$operands_instruction(def);
             instr := ins^.next;
-            while instr <> nil do begin
-              if instruction_attributes[instr^.opc].class <> class$seq then
-                exit;
+            while (instr <> nil) and then
+                  (instruction_attributes[instr^.opc].class = class$seq) do
               instr := instr^.next;
-            end;
             if instr = nil then
               at_end := true
             else

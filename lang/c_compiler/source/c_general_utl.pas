@@ -222,9 +222,9 @@ end;
 
   0x05314C, 0xF4 bytes; no caller in either binary.  Two 512-byte
   locals: the pattern at (-1024,A6), the text at (-512,A6).  When
-  insensitive (a byte at (8,A6), `bmi'), each is copied with its
-  lower-case letters made upper case (pattern first), else both are
-  copied with str_copy (0x0531D2, 0x0531E2).  Then pos := max(1,
+  case_sensitive (a byte at (8,A6), `bmi') both are copied with
+  str_copy (0x0531D2, 0x0531E2), else each is copied with its
+  lower-case letters made upper case (pattern first).  Then pos := max(1,
   start) (0x0531F2) and a for loop over pos .. text_len -
   (pattern_len - 1) (its trip count kept at (-1036,A6), `subq.w #1;
   bcc'): an inner loop compares the pattern with the text at pos and
@@ -237,7 +237,7 @@ end;
     were written (a goto to the loop's end, return). }
 
 function str_locate(
-    insensitive: boolean;
+    case_sensitive: boolean;
     start: integer;
     text_len: integer;
     in text: univ pp_$line_t;
@@ -252,7 +252,7 @@ var
   c: char;
   pos: integer;
 begin
-  if insensitive then begin
+  if not case_sensitive then begin
     for i := 1 to pattern_len do begin
       c := pattern[i];
       if (c >= 'a') and then (c <= 'z') then

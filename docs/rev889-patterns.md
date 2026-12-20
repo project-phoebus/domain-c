@@ -1887,3 +1887,8 @@ cc.m68k unless marked.
       result in a local and copied it at the end.
     - The same statement in both arms of `if A ... else if B ...' was
       one `if A or else B' (7 routines).
+243. **Two loop forms.**  Both tests at the bottom, `bra' to the first:
+    `while A and then not B do'.  Only A at the bottom and B's branch out
+    of the body at its head: `while A do begin if B then exit; ...'.  The
+    back end units (be_com) have mostly the first, but not only: choose
+    per loop.

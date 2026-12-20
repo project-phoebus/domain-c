@@ -312,6 +312,8 @@ var
 
   function reorder_dest_mem(
       var c: codegen_$cell_ptr_t): codegen_$cell_ptr_t; options(val_param);
+  label
+    1;
   var
     lines: boolean;
     back: boolean;
@@ -321,10 +323,6 @@ var
     n: codegen_$cell_ptr_t;
     m: codegen_$cell_ptr_t;
     p: codegen_$cell_ptr_t;
-    fp: boolean;
-    f2: boolean;
-    f3: boolean;
-    ok: boolean;
   begin
     n := c^.next;
     lines := false;
@@ -341,48 +339,26 @@ var
       p := m^.next;
       while p^.kind = line_no_instyp do
         p := p^.next;
-      ok := not cannot_move(n, m);
-      if ok then
-        ok := not testcc(n, get_mask(n));
-      if ok then
-        ok := not store_to_memory(m);
-      if ok then
-        ok := not (store_to_memory(p) and then (m^.ads2.f1 = 1));
-      if ok then begin
-        fp := is_fp_instr(n);
-        f2 := is_fp_instr(p);
-        f3 := is_fp_instr(m);
-        if not (fp and f2 and not f3) then begin
-          a := m;
-          adjust_links(c, a, b, x, lines, back);
-          reorder_dest_mem := c^.next;
-          return;
-        end;
+      if cannot_move(n, m) or else testcc(n, get_mask(n)) or else
+         store_to_memory(m) or else
+         (store_to_memory(p) and then (m^.ads2.f1 = 1)) or else
+         (is_fp_instr(n) and is_fp_instr(p) and not is_fp_instr(m)) then begin
+        b := c^.prev;
+        while b^.kind = line_no_instyp do
+          b := b^.prev;
+        p := b^.prev;
+        while p^.kind = line_no_instyp do
+          p := p^.prev;
+        if cannot_move(c, b) or else testcc(n, get_mask(n)) or else
+           store_to_memory(b) or else store_to_memory(p) or else
+           (is_fp_instr(b) and is_fp_instr(n) and not is_fp_instr(c)) then
+          goto 1;
+        back := true;
       end;
-      b := c^.prev;
-      while b^.kind = line_no_instyp do
-        b := b^.prev;
-      p := b^.prev;
-      while p^.kind = line_no_instyp do
-        p := p^.prev;
-      ok := not cannot_move(c, b);
-      if ok then
-        ok := not testcc(n, get_mask(n));
-      if ok then
-        ok := not store_to_memory(b);
-      if ok then
-        ok := not store_to_memory(p);
-      if ok then begin
-        fp := is_fp_instr(b);
-        f2 := is_fp_instr(n);
-        f3 := is_fp_instr(c);
-        if not (fp and f2 and not f3) then begin
-          back := true;
-          a := m;
-          adjust_links(c, a, b, x, lines, back);
-        end;
-      end;
+      a := m;
+      adjust_links(c, a, b, x, lines, back);
     end;
+1:
     reorder_dest_mem := c^.next;
   end;
 

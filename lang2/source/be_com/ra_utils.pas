@@ -2496,14 +2496,17 @@ function no_reg_pair_problem(
     op: opnd_ptr_t;
     r: opnd_ptr_t): boolean; options(val_param); internal;
 begin
-  if op^.h.kind in ru_singles then
-    while r <> nil do begin
-      if r^.h.kind in ru_pairs then begin
-        no_reg_pair_problem := false;
-        return;
-      end;
-      r := r^.link;
+  if not (op^.h.kind in ru_singles) then begin
+    no_reg_pair_problem := true;
+    return;
+  end;
+  while r <> nil do begin
+    if r^.h.kind in ru_pairs then begin
+      no_reg_pair_problem := false;
+      return;
     end;
+    r := r^.link;
+  end;
   no_reg_pair_problem := true;
 end;
 

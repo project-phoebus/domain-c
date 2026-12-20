@@ -630,12 +630,20 @@ end;
 
 function find_prev(
     s: g_opt_stmt_ptr_t): integer; options(val_param); internal;
+var
+  p: g_opt_stmt_ptr_t;
 begin
-  if s^.hdr.region = 0 then
+  if s^.hdr.region <> 0 then
+    find_prev := s^.hdr.region
+  else begin
+    p := s;
     repeat
-      s := s^.prev;
-    until (s = nil) or else (s^.hdr.region <> 0);
-  find_prev := s^.hdr.region;
+      if p^.hdr.region <> 0 then
+        exit;
+      p := p^.prev;
+    until p = nil;
+    find_prev := p^.hdr.region;
+  end;
 end;
 
 { reg_alloc - allocate registers for the routine's numbered statements

@@ -1230,12 +1230,11 @@ begin
     mr_$get_expanded_line(len, line, kind);
     if len < 0 then
       return;
-    if (kind = 0) or else (kind = 3) then begin
-      mr_$get_q_only := true;
-      return;
-    end;
+    if (kind = 0) or else (kind = 3) then
+      exit;
     insert_error_q(kind, len, line);
   until false;
+  mr_$get_q_only := true;
 end;
 
 { mr_$get_expanded_line - the next line with its macros expanded.

@@ -465,9 +465,8 @@ begin
     lts := lts^.next_final;
   end;
   i := bb^.last;
-  while i <> nil do begin
-    if not (instruction_attributes[i^.opc].class in su_branches) then
-      exit;
+  while (i <> nil) and then
+        (instruction_attributes[i^.opc].class in su_branches) do begin
     for k := 1 to i^.h.nopnds do
       with i^.opnds[k]: op do
         if op.h.kind in [operand$ip_reg..operand$well_behaved_memory] then

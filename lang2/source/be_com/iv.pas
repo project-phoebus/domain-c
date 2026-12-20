@@ -1919,10 +1919,9 @@ var
 begin
   i := bb^.last;
   p := i^.prev;
-  while p <> nil do begin
-    if not (instruction_attributes[p^.opc].class
-            in [class$branch, class$fp_branch, class$jump]) then
-      exit;
+  while (p <> nil) and then
+        (instruction_attributes[p^.opc].class
+            in [class$branch, class$fp_branch, class$jump]) do begin
     i := p;
     p := p^.prev;
   end;
@@ -3270,11 +3269,9 @@ begin
       nl := create_induction_lts(1, s, v);
       inp := iv_jbi_ptr_t(i^.opnds[3].link);
       first := iv_lts_ptr_t(inp^.lts^.l24);
-      while inp <> nil do begin
-        if not increments_are_equal(first, iv_lts_ptr_t(inp^.lts^.l24)) then
-          exit;
+      while (inp <> nil) and then
+            increments_are_equal(first, iv_lts_ptr_t(inp^.lts^.l24)) do
         inp := inp^.next_op;
-      end;
       if inp <> nil then
         nl^.h.known := false
       else
@@ -3674,9 +3671,7 @@ begin
                 r := l
               else begin
                 y := l;
-                while y <> nil do begin
-                  if y^.lts^.bb <> c then
-                    exit;
+                while (y <> nil) and then (y^.lts^.bb = c) do begin
                   if y = r then begin
                     r := l;
                     exit;
@@ -3778,11 +3773,9 @@ begin
       x := c^.iexprs;
     2: begin
       x := c^.iexprs;
-      while x <> nil do begin
-        if iv_utils_$compare_expressions(e, x^.expr) then
-          exit;
+      while (x <> nil) and then
+            not iv_utils_$compare_expressions(e, x^.expr) do
         x := x^.next;
-      end;
     end;
     otherwise
       x := nil;
@@ -4621,18 +4614,13 @@ begin
     x := iv_utils_$duplicate_expression(e);
   end;
   if not after then begin
-    while at <> nil do begin
-      if not ((at^.opc = 203) or else (at^.opc = 199)) then  { join_bp, label }
-        exit;
+    while (at <> nil) and then ((at^.opc = 203) or else (at^.opc = 199)) do
       at := at^.next;
-    end;
   end
   else
-    while at^.next <> nil do begin
-      if not ((at^.next^.opc = 203) or else (at^.next^.opc = 199)) then
-        exit;
+    while (at^.next <> nil) and then
+          ((at^.next^.opc = 203) or else (at^.next^.opc = 199)) do
       at := at^.next;
-    end;
   i := lir_$optimizer_new_instruction(at, iv_incr_opc[sign, rclass], after);
   for k := 1 to i^.h.nopnds do
     i^.opnds[k].h.num := k;
@@ -4750,11 +4738,9 @@ begin
           end
           else begin
             at := s^.bb^.first;
-            while at <> nil do begin
-              if not ((at^.opc = 199) or else (at^.opc = 203)) then  { label, join_bp }
-                exit;
+            while (at <> nil) and then
+                  ((at^.opc = 199) or else (at^.opc = 203)) do
               at := at^.next;
-            end;
             after := false;
           end;
           lir_utils_$add_lts_to_lr([rrp$write],
@@ -5010,9 +4996,8 @@ begin
       while c^.sec = nil do begin
         a1 := c;
         a0 := c^.next;
-        while (a1^.sec = nil) and then (a0 <> nil) do begin
-          if a0^.lts^.bb <> c^.lts^.bb then
-            exit;
+        while ((a1^.sec = nil) and then (a0 <> nil)) and then
+              (a0^.lts^.bb = c^.lts^.bb) do begin
           a1 := a0;
           a0 := a0^.next;
         end;
@@ -5436,9 +5421,7 @@ var
 begin
   b := bb;
   i := b^.first;
-  while i <> nil do begin
-    if (i^.opc <> 203) and then (i^.opc <> 199) then   { join_bp, label }
-      exit;
+  while (i <> nil) and then not ((i^.opc <> 203) and then (i^.opc <> 199)) do begin
     if i^.opc = 203 then
       if i^.h.b2_6 then begin
         l := iv_lts_ptr_t(i^.opnds[1].lts^.l24);

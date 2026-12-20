@@ -1452,18 +1452,22 @@ begin
 1:
   tree_is_a_constant := true;
   if not (n^.kind in [blogical_ob..char_ob, char16_ob, binteger_ob]) then begin
-    if n^.kind = cse_parent_ob then begin
-      n := rw_ptr_t(isc_node_ptr_t(n)^.cp_tree);
-      goto 1;
-    end
-    else if n^.kind = cse_use_ob then begin
-      n := rw_ptr_t(isc_node_ptr_t(n)^.cu_tree);
-      goto 1;
-    end
-    else if (n^.kind = tree_node) and then (n^.op in [0, 7, 8, 17, 18,
-                                                 63]) then begin
-      n := n^.opnd[1];
-      goto 1;
+    case n^.kind of
+      cse_parent_ob: begin
+        n := rw_ptr_t(isc_node_ptr_t(n)^.cp_tree);
+        goto 1;
+      end;
+      cse_use_ob: begin
+        n := rw_ptr_t(isc_node_ptr_t(n)^.cu_tree);
+        goto 1;
+      end;
+      tree_node:
+        if n^.op in [0, 7, 8, 17, 18, 63] then begin
+          n := n^.opnd[1];
+          goto 1;
+        end;
+      otherwise
+        ;
     end;
     tree_is_a_constant := false;
   end;
