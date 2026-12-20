@@ -1856,9 +1856,11 @@ var
   s: c_sym_ptr_t;
 begin
   s := gspace(40);
-  s^.kind := const_name;
-  s^.con_type := ctype;
-  s^.con_value := value;
+  with s^ do begin
+    kind := const_name;
+    con_type := ctype;
+    con_value := value;
+  end;
   def_name(name, s, c_blk_ptr_t(il_180));
   def_conn := s;
 end;
@@ -2000,10 +2002,12 @@ var
   t: c_type_ptr_t;
 begin
   t := gspace(16);
-  t^.kind := subr_type;
-  t^.sub_base := low.ctype;
-  t^.sub_low := low.value;
-  t^.sub_high := high.value;
+  with t^ do begin
+    kind := subr_type;
+    sub_base := low.ctype;
+    sub_low := low.value;
+    sub_high := high.value;
+  end;
   d.dtype := t;
 end;
 
@@ -2057,8 +2061,10 @@ begin
     p^.ptr_to := c_type_ptr_t(d.tag)
   else
     p^.ptr_to := d.dtype;
-  p^.ptr_fwd_next := cdef_fwd_ptrs;
-  p^.ptr_line := d.line;
+  with p^ do begin
+    ptr_fwd_next := cdef_fwd_ptrs;
+    ptr_line := d.line;
+  end;
   cdef_fwd_ptrs := p;
   def_fwd_ptr := p;
 end;
@@ -2161,13 +2167,15 @@ begin
     f := into
   else
     f := gspace(26);
-  f^.kind := cc_func_returning_type;
-  f^.fn_result := d.dtype;
-  f^.fn_conv := conv;
-  f^.fn_opts := opts;
-  f^.fn_params := params;
-  f^.fn_unused_16 := x16;
-  f^.fn_unused_20 := x20;
+  with f^ do begin
+    kind := cc_func_returning_type;
+    fn_result := d.dtype;
+    fn_conv := conv;
+    fn_opts := opts;
+    fn_params := params;
+    fn_unused_16 := x16;
+    fn_unused_20 := x20;
+  end;
   r := def_drop_tnames(f^.fn_result);
   if (f^.fn_conv <> 4) and then (f^.fn_params = nil) and then (r^.kind = real_type) and then
      (r^.len = 6) then

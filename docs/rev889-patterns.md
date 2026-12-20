@@ -1994,3 +1994,15 @@ cc.m68k unless marked.
     subrange by `clr.l; move.w' (and then `bhi', `bls', `bcc', `bcs'
     when both sides are unsigned).  Two words compared with `bhi' and
     its like are both unsigned subranges (docs/dpc-gaps.md 119).
+259. **A `with' statement's pointer is a copy.**  `moveal a0,a1', stores
+    through one of the two, the other used afterwards: `with r^ do
+    begin f := ...; g := ... end'.  Stores through the variable's own
+    register, with no copy: `r^.f := ...'.  Each `with' makes its own
+    copy, and takes an address register from the routine's other
+    pointers: a parameter in a data register there says nothing about
+    its type.  dpc makes the copy with `--with-pointer-slots'.
+260. **One `with' for each operand.**  In oli and in
+    lir_utils_$create_preference_move an instruction's operands are
+    each filled in under their own `with i^.opnds[k] do' (the copy is of
+    i, the element's offset folded into the displacements).  Names used
+    inside must not be fields of opnd_t (lr, ptr, link, value, rrp ...).

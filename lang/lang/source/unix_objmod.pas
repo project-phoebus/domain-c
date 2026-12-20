@@ -3111,9 +3111,11 @@ var
       if uobj_reloc_tail^.sect = sect then begin
         nrels.l := nrels.l + 1;
         r := putobj(uobj_obj_pos, 10);
-        r^.r_vaddr := base + uobj_reloc_tail^.vaddr + uobj_addr_bias;
-        r^.r_symndx := uobj_reloc_tail^.symndx;
-        r^.r_type := unix_objmod_$r_dir32;
+        with r^ do begin
+          r_vaddr := base + uobj_reloc_tail^.vaddr + uobj_addr_bias;
+          r_symndx := uobj_reloc_tail^.symndx;
+          r_type := unix_objmod_$r_dir32;
+        end;
         uobj_obj_pos := uobj_obj_pos + 10;
         freeobj(r);
       end;
@@ -3455,18 +3457,22 @@ var
     i := 0;
     if uobj_ntvs.l >= 65535 then begin
       r := putobj(uobj_obj_pos, 10);
-      r^.r_vaddr := uobj_ntvs.l + 1;
-      r^.r_symndx := i;
-      r^.r_type := unix_objmod_$r_count;
+      with r^ do begin
+        r_vaddr := uobj_ntvs.l + 1;
+        r_symndx := i;
+        r_type := unix_objmod_$r_count;
+      end;
       uobj_obj_pos := uobj_obj_pos + 10;
       freeobj(r);
     end;
     t := il_128;
     while t <> nil do begin
       r := putobj(uobj_obj_pos, 10);
-      r^.r_vaddr := tv_start + uobj_addr_bias + i * 6 + data_5c54 + 2;
-      r^.r_symndx := get_reloc_symndx(t^.xp[2], 0);
-      r^.r_type := unix_objmod_$r_dir32;
+      with r^ do begin
+        r_vaddr := tv_start + uobj_addr_bias + i * 6 + data_5c54 + 2;
+        r_symndx := get_reloc_symndx(t^.xp[2], 0);
+        r_type := unix_objmod_$r_dir32;
+      end;
       i := i + 1;
       uobj_obj_pos := uobj_obj_pos + 10;
       freeobj(r);

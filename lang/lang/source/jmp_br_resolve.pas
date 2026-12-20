@@ -798,9 +798,11 @@ var
                   hole.cell^.next^.prev := n;
                   hole.cell^.next := n;
                   node := gspace(12);
-                  node^.kind := inline_constant;
-                  node^.xp[1] := il_$node_ptr_t(sect);
-                  node^.xp[2] := il_$node_ptr_t(n);
+                  with node^ do begin
+                    kind := inline_constant;
+                    xp[1] := il_$node_ptr_t(sect);
+                    xp[2] := il_$node_ptr_t(n);
+                  end;
                   update_refs_from_here_forward(c, k, node);
                   update_const_approximate_pcs(hole.cell, hole.pc);
                   if hole.pc < pc then

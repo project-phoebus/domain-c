@@ -801,56 +801,72 @@ end;
 function get_dp_zero: lr_ptr_t; internal;
 var
   i: instr_ptr_t;
-  lr: lr_ptr_t;
+  nlr: lr_ptr_t;
 begin
   if oli_dp_zero <> nil then begin
     i := add_instr_end_of_prolog_inits(161);    { copyd }
     i^.h.preference := true;
-    i^.opnds[1].h.rrp := [rrp$fp_reg_even_only, rrp$read];
-    i^.opnds[1].h.kind := operand$fp_reg_pair;
-    i^.opnds[1].h.num := 1;
-    i^.opnds[1].ptr := oli_dp_zero;
-    i^.opnds[2].h.rrp := [rrp$fp_reg_even_only, rrp$write];
-    i^.opnds[2].h.kind := operand$fp_reg_pair;
-    lr := lir_$new_live_range_for_kind(3);
-    i^.opnds[2].ptr := lr;
-    bv_$make_live_range_complex(oli_rtn, lr);
-    i^.opnds[2].h.num := 2;
-    oli_sp_zero := i^.opnds[2].ptr;
-    i^.opnds[3].h.rrp := [rrp$fp_reg_odd_only, rrp$read];
-    i^.opnds[3].h.kind := operand$fp_reg_pair;
-    i^.opnds[3].h.num := 3;
-    i^.opnds[3].ptr := oli_dp_zero^.mate;
-    i^.opnds[4].h.rrp := [rrp$fp_reg_odd_only, rrp$write];
-    i^.opnds[4].h.kind := operand$fp_reg_pair;
-    i^.opnds[4].ptr := lr_ptr_t(i^.opnds[2].ptr)^.mate;
+    with i^.opnds[1] do begin
+      h.rrp := [rrp$fp_reg_even_only, rrp$read];
+      h.kind := operand$fp_reg_pair;
+      h.num := 1;
+      ptr := oli_dp_zero;
+    end;
+    with i^.opnds[2] do begin
+      h.rrp := [rrp$fp_reg_even_only, rrp$write];
+      h.kind := operand$fp_reg_pair;
+      nlr := lir_$new_live_range_for_kind(3);
+      ptr := nlr;
+      bv_$make_live_range_complex(oli_rtn, nlr);
+      h.num := 2;
+      oli_sp_zero := ptr;
+    end;
+    with i^.opnds[3] do begin
+      h.rrp := [rrp$fp_reg_odd_only, rrp$read];
+      h.kind := operand$fp_reg_pair;
+      h.num := 3;
+      ptr := oli_dp_zero^.mate;
+    end;
+    with i^.opnds[4] do begin
+      h.rrp := [rrp$fp_reg_odd_only, rrp$write];
+      h.kind := operand$fp_reg_pair;
+      ptr := lr_ptr_t(i^.opnds[2].ptr)^.mate;
+    end;
   end
   else begin
     i := add_instr_end_of_prolog_inits(109);    { loadd }
     discard(sym_$reformat_literal_operand(dpcontk(0.0), 4, 0,
         addr(i^.opnds[1])));
-    i^.opnds[1].h.rrp := [rrp$read];
-    i^.opnds[1].h.kind := operand$displacement_literal_pool;
-    i^.opnds[1].h.bytes := 4;
-    i^.opnds[1].h.num := 1;
-    i^.opnds[2].h.rrp := [rrp$read];
-    i^.opnds[2].h.kind := operand$ip_reg_like;
-    i^.opnds[2].lts := lir_main_c48;
-    i^.opnds[2].h.num := 2;
-    i^.opnds[3].h.rrp := [rrp$fp_reg_even_only, rrp$write];
-    i^.opnds[3].h.kind := operand$fp_reg_pair;
-    i^.opnds[3].ptr := lir_$new_live_range_fp_reg_pair;
-    bv_$make_live_range_complex(oli_rtn, i^.opnds[3].ptr);
-    i^.opnds[3].h.num := 3;
-    oli_dp_zero := i^.opnds[3].ptr;
-    lr := oli_dp_zero;
-    i^.opnds[4].h.rrp := [rrp$fp_reg_odd_only, rrp$write];
-    i^.opnds[4].h.kind := operand$fp_reg_pair;
-    i^.opnds[4].ptr := lr_ptr_t(i^.opnds[3].ptr)^.mate;
+    with i^.opnds[1] do begin
+      h.rrp := [rrp$read];
+      h.kind := operand$displacement_literal_pool;
+      h.bytes := 4;
+      h.num := 1;
+    end;
+    with i^.opnds[2] do begin
+      h.rrp := [rrp$read];
+      h.kind := operand$ip_reg_like;
+      lts := lir_main_c48;
+      h.num := 2;
+    end;
+    with i^.opnds[3] do begin
+      h.rrp := [rrp$fp_reg_even_only, rrp$write];
+      h.kind := operand$fp_reg_pair;
+      ptr := lir_$new_live_range_fp_reg_pair;
+      bv_$make_live_range_complex(oli_rtn, ptr);
+      h.num := 3;
+      oli_dp_zero := ptr;
+    end;
+    nlr := oli_dp_zero;
+    with i^.opnds[4] do begin
+      h.rrp := [rrp$fp_reg_odd_only, rrp$write];
+      h.kind := operand$fp_reg_pair;
+      ptr := lr_ptr_t(i^.opnds[3].ptr)^.mate;
+    end;
   end;
   i^.opnds[4].h.num := 4;
   i^.h.may_generate_an_exception := false;
-  get_dp_zero := lr;
+  get_dp_zero := nlr;
 end;
 
 { get_sp_zero - a floating register holding 0.0: a moves of
@@ -860,44 +876,54 @@ end;
 function get_sp_zero: lr_ptr_t; internal;
 var
   i: instr_ptr_t;
-  lr: lr_ptr_t;
+  nlr: lr_ptr_t;
 begin
   if oli_sp_zero <> nil then begin
     i := add_instr_end_of_prolog_inits(146);    { moves }
     i^.h.preference := true;
-    i^.opnds[1].h.rrp := [rrp$read];
-    i^.opnds[1].h.kind := operand$fp_reg;
-    i^.opnds[1].h.num := 1;
-    i^.opnds[1].ptr := oli_sp_zero;
-    i^.opnds[2].h.rrp := [rrp$write];
-    i^.opnds[2].h.kind := operand$fp_reg;
-    i^.opnds[2].ptr := lir_$new_live_range_for_kind(2);
-    lr := i^.opnds[2].ptr;
-    bv_$make_live_range_complex(oli_rtn, lr);
-    i^.opnds[2].h.num := 2;
+    with i^.opnds[1] do begin
+      h.rrp := [rrp$read];
+      h.kind := operand$fp_reg;
+      h.num := 1;
+      ptr := oli_sp_zero;
+    end;
+    with i^.opnds[2] do begin
+      h.rrp := [rrp$write];
+      h.kind := operand$fp_reg;
+      ptr := lir_$new_live_range_for_kind(2);
+      nlr := ptr;
+      bv_$make_live_range_complex(oli_rtn, nlr);
+      h.num := 2;
+    end;
   end
   else begin
     i := add_instr_end_of_prolog_inits(106);    { loads }
     discard(sym_$reformat_literal_operand(rlcontk(0.0), 4, 0,
         addr(i^.opnds[1])));
-    i^.opnds[1].h.rrp := [rrp$read];
-    i^.opnds[1].h.kind := operand$displacement_literal_pool;
-    i^.opnds[1].h.bytes := 4;
-    i^.opnds[1].h.num := 1;
-    i^.opnds[2].h.rrp := [rrp$read];
-    i^.opnds[2].h.kind := operand$ip_reg_like;
-    i^.opnds[2].lts := lir_main_c48;
-    i^.opnds[2].h.num := 2;
-    i^.opnds[3].h.rrp := [rrp$write];
-    i^.opnds[3].h.kind := operand$fp_reg;
-    i^.opnds[3].ptr := lir_$new_live_range_for_kind(2);
-    lr := i^.opnds[3].ptr;
-    bv_$make_live_range_complex(oli_rtn, lr);
-    i^.opnds[3].h.num := 3;
-    oli_sp_zero := i^.opnds[3].ptr;
+    with i^.opnds[1] do begin
+      h.rrp := [rrp$read];
+      h.kind := operand$displacement_literal_pool;
+      h.bytes := 4;
+      h.num := 1;
+    end;
+    with i^.opnds[2] do begin
+      h.rrp := [rrp$read];
+      h.kind := operand$ip_reg_like;
+      lts := lir_main_c48;
+      h.num := 2;
+    end;
+    with i^.opnds[3] do begin
+      h.rrp := [rrp$write];
+      h.kind := operand$fp_reg;
+      ptr := lir_$new_live_range_for_kind(2);
+      nlr := ptr;
+      bv_$make_live_range_complex(oli_rtn, nlr);
+      h.num := 3;
+      oli_sp_zero := ptr;
+    end;
   end;
   i^.h.may_generate_an_exception := false;
-  get_sp_zero := lr;
+  get_sp_zero := nlr;
 end;
 
 { get_ip_zero - an integer register holding 0: a move of oli_ip_zero
@@ -909,43 +935,53 @@ end;
 function get_ip_zero: lr_ptr_t; internal;
 var
   i: instr_ptr_t;
-  lr: lr_ptr_t;
+  nlr: lr_ptr_t;
 begin
   if oli_ip_zero <> nil then begin
     i := add_instr_end_of_prolog_inits(75);     { move }
     i^.h.preference := true;
-    i^.opnds[1].h.rrp := [rrp$read];
-    i^.opnds[1].h.kind := operand$ip_reg;
-    i^.opnds[1].h.num := 1;
-    i^.opnds[1].ptr := oli_ip_zero;
-    i^.opnds[2].h.rrp := [rrp$write];
-    i^.opnds[2].h.kind := operand$ip_reg;
-    i^.opnds[2].ptr := lir_$new_live_range_for_kind(1);
-    lr := i^.opnds[2].ptr;
-    bv_$make_live_range_complex(oli_rtn, lr);
-    i^.opnds[2].h.num := 2;
+    with i^.opnds[1] do begin
+      h.rrp := [rrp$read];
+      h.kind := operand$ip_reg;
+      h.num := 1;
+      ptr := oli_ip_zero;
+    end;
+    with i^.opnds[2] do begin
+      h.rrp := [rrp$write];
+      h.kind := operand$ip_reg;
+      ptr := lir_$new_live_range_for_kind(1);
+      nlr := ptr;
+      bv_$make_live_range_complex(oli_rtn, nlr);
+      h.num := 2;
+    end;
   end
   else begin
     i := lir_$optimizer_new_instruction(oli_prolog_bb^.first, 79, false);
     i^.num := 0;                                { add }
-    i^.opnds[1].h.rrp := [rrp$read];
-    i^.opnds[1].h.kind := operand$ip_reg_like;
-    i^.opnds[1].value := lir_main_c4c;
-    i^.opnds[1].h.num := 1;
-    i^.opnds[2].h.rrp := [rrp$read];
-    i^.opnds[2].h.kind := operand$ip_reg_like;
-    i^.opnds[2].value := lir_main_c4c;
-    i^.opnds[2].h.num := 2;
-    i^.opnds[3].h.rrp := [rrp$write];
-    i^.opnds[3].h.kind := operand$ip_reg;
-    i^.opnds[3].ptr := lir_$new_live_range_for_kind(1);
-    lr := i^.opnds[3].ptr;
-    bv_$make_live_range_complex(oli_rtn, lr);
-    i^.opnds[3].h.num := 3;
-    oli_ip_zero := i^.opnds[3].ptr;
+    with i^.opnds[1] do begin
+      h.rrp := [rrp$read];
+      h.kind := operand$ip_reg_like;
+      value := lir_main_c4c;
+      h.num := 1;
+    end;
+    with i^.opnds[2] do begin
+      h.rrp := [rrp$read];
+      h.kind := operand$ip_reg_like;
+      value := lir_main_c4c;
+      h.num := 2;
+    end;
+    with i^.opnds[3] do begin
+      h.rrp := [rrp$write];
+      h.kind := operand$ip_reg;
+      ptr := lir_$new_live_range_for_kind(1);
+      nlr := ptr;
+      bv_$make_live_range_complex(oli_rtn, nlr);
+      h.num := 3;
+      oli_ip_zero := ptr;
+    end;
   end;
   i^.h.may_generate_an_exception := false;
-  get_ip_zero := lr;
+  get_ip_zero := nlr;
 end;
 
 { init_sched - the schedule emptied: the flags, the queue (its nodes
@@ -3323,7 +3359,7 @@ label
 var
   p, n: oli_fpconst_ptr_t;
   i: instr_ptr_t;
-  lr: lr_ptr_t;
+  nlr: lr_ptr_t;
   k: integer32;
 begin
   p := oli_fp_consts;
@@ -3355,31 +3391,41 @@ begin
   i := add_instr_end_of_prolog_inits(79);       { add }
   for k := 1 to i^.h.nopnds do
     i^.opnds[k].h.num := k;
-  i^.opnds[1].value := v;
-  i^.opnds[1].h.rrp := [rrp$read];
-  i^.opnds[1].h.kind := operand$immediate;
-  i^.opnds[1].link := nil;
-  i^.opnds[1].h.bytes := 4;
-  i^.opnds[1].h.count := 0;
-  i^.opnds[2].value := lir_main_c4c;
-  i^.opnds[2].h.rrp := [rrp$read];
-  i^.opnds[2].h.kind := operand$ip_reg_like;
-  lr := lir_$new_live_range_for_kind(1);
-  i^.opnds[3].ptr := lr;
-  i^.opnds[3].h.rrp := [rrp$write];
-  i^.opnds[3].h.kind := operand$ip_reg;
+  with i^.opnds[1] do begin
+    value := v;
+    h.rrp := [rrp$read];
+    h.kind := operand$immediate;
+    link := nil;
+    h.bytes := 4;
+    h.count := 0;
+  end;
+  with i^.opnds[2] do begin
+    value := lir_main_c4c;
+    h.rrp := [rrp$read];
+    h.kind := operand$ip_reg_like;
+  end;
+  nlr := lir_$new_live_range_for_kind(1);
+  with i^.opnds[3] do begin
+    ptr := nlr;
+    h.rrp := [rrp$write];
+    h.kind := operand$ip_reg;
+  end;
   i := add_instr_end_of_prolog_inits(126);      { mtfp }
-  i^.opnds[1].h.num := 1;
-  i^.opnds[1].ptr := lr;
-  i^.opnds[1].h.rrp := [rrp$read];
-  i^.opnds[1].h.kind := operand$ip_reg;
-  i^.opnds[2].h.num := 2;
-  lr := lir_$new_live_range_for_kind(2);
-  i^.opnds[2].ptr := lr;
-  i^.opnds[2].h.rrp := [rrp$write];
-  i^.opnds[2].h.kind := operand$fp_reg;
-  n^.lr := lr;
-  int_const_in_fp_reg := lr;
+  with i^.opnds[1] do begin
+    h.num := 1;
+    ptr := nlr;
+    h.rrp := [rrp$read];
+    h.kind := operand$ip_reg;
+  end;
+  with i^.opnds[2] do begin
+    h.num := 2;
+    nlr := lir_$new_live_range_for_kind(2);
+    ptr := nlr;
+    h.rrp := [rrp$write];
+    h.kind := operand$fp_reg;
+  end;
+  n^.lr := nlr;
+  int_const_in_fp_reg := nlr;
 99:
 end;
 
@@ -3530,7 +3576,7 @@ var
   k: integer32;
   kind, opc: integer;
   tmp: opnd_t;
-  lr: lr_ptr_t;
+  nlr: lr_ptr_t;
 begin
   s := o^.lts;
   if s^.f2.exposed then
@@ -3592,17 +3638,21 @@ begin
     i^.opnds[k].h.num := k;
   i^.opnds[1] := tmp;
   i^.opnds[1].h.num := 1;
-  i^.opnds[2].ptr := p^.lr;
-  i^.opnds[2].h.rrp := [rrp$read];
-  i^.opnds[2].h.kind := e^.refs^.h.kind;
-  i^.opnds[3].h.kind := e^.refs^.h.kind;
-  lr := lir_$new_live_range_for_kind(ord(i^.opnds[3].h.kind));
-  i^.opnds[3].ptr := lr;
-  bv_$make_live_range_complex(oli_rtn, lr);
-  i^.opnds[3].h.rrp := [rrp$write];
-  p^.lr := lr;
+  with i^.opnds[2] do begin
+    ptr := p^.lr;
+    h.rrp := [rrp$read];
+    h.kind := e^.refs^.h.kind;
+  end;
+  with i^.opnds[3] do begin
+    h.kind := e^.refs^.h.kind;
+    nlr := lir_$new_live_range_for_kind(ord(h.kind));
+    ptr := nlr;
+    bv_$make_live_range_complex(oli_rtn, nlr);
+    h.rrp := [rrp$write];
+  end;
+  p^.lr := nlr;
   p^.it := it;
-  get_materialized_in_re_duction_lr := lr;
+  get_materialized_in_re_duction_lr := nlr;
 99:
 end;
 
@@ -4124,27 +4174,35 @@ begin
       i := lir_$optimizer_new_instruction(p, 161, after);   { copyd }
     opnd_bytes_ptr_t(addr(i^.opnds[1]))^.b3 :=
         (opnd_bytes_ptr_t(addr(i^.opnds[1]))^.b3 & 16#E0) ! kind;
-    i^.opnds[1].h.rrp := [rrp$read];
-    i^.opnds[1].h.num := 1;
-    i^.opnds[1].ptr := a;
+    with i^.opnds[1] do begin
+      h.rrp := [rrp$read];
+      h.num := 1;
+      ptr := a;
+    end;
     opnd_bytes_ptr_t(addr(i^.opnds[2]))^.b3 :=
         (opnd_bytes_ptr_t(addr(i^.opnds[2]))^.b3 & 16#E0) ! kind;
-    i^.opnds[2].h.rrp := [rrp$write];
-    i^.opnds[2].h.num := 2;
-    i^.opnds[2].ptr := b;
+    with i^.opnds[2] do begin
+      h.rrp := [rrp$write];
+      h.num := 2;
+      ptr := b;
+    end;
     if kind = 3 then begin
       i^.opnds[1].h.rrp := [rrp$fp_reg_even_only, rrp$read];
       i^.opnds[2].h.rrp := [rrp$fp_reg_even_only, rrp$write];
       opnd_bytes_ptr_t(addr(i^.opnds[3]))^.b3 :=
           (opnd_bytes_ptr_t(addr(i^.opnds[3]))^.b3 & 16#E0) ! kind;
-      i^.opnds[3].h.rrp := [rrp$fp_reg_odd_only, rrp$read];
-      i^.opnds[3].h.num := 3;
-      i^.opnds[3].ptr := a^.mate;
+      with i^.opnds[3] do begin
+        h.rrp := [rrp$fp_reg_odd_only, rrp$read];
+        h.num := 3;
+        ptr := a^.mate;
+      end;
       opnd_bytes_ptr_t(addr(i^.opnds[4]))^.b3 :=
           (opnd_bytes_ptr_t(addr(i^.opnds[4]))^.b3 & 16#E0) ! kind;
-      i^.opnds[4].h.rrp := [rrp$fp_reg_odd_only, rrp$write];
-      i^.opnds[4].h.num := 4;
-      i^.opnds[4].ptr := b^.mate;
+      with i^.opnds[4] do begin
+        h.rrp := [rrp$fp_reg_odd_only, rrp$write];
+        h.num := 4;
+        ptr := b^.mate;
+      end;
     end;
   end
   else begin
@@ -4158,8 +4216,10 @@ begin
     i^.opnds[1].h.num := 1;
     opnd_bytes_ptr_t(addr(i^.opnds[2]))^.b3 :=
         (opnd_bytes_ptr_t(addr(i^.opnds[2]))^.b3 & 16#E0) ! kind;
-    i^.opnds[2].h.num := 2;
-    i^.opnds[2].ptr := a;
+    with i^.opnds[2] do begin
+      h.num := 2;
+      ptr := a;
+    end;
     if a = b then begin
       i^.opnds[2].h.rrp := [rrp$read, rrp$intend_to_modify];
       i^.opnds[3].h.rrp := [rrp$modify];
@@ -4170,8 +4230,10 @@ begin
     end;
     opnd_bytes_ptr_t(addr(i^.opnds[3]))^.b3 :=
         (opnd_bytes_ptr_t(addr(i^.opnds[3]))^.b3 & 16#E0) ! kind;
-    i^.opnds[3].h.num := 3;
-    i^.opnds[3].ptr := b;
+    with i^.opnds[3] do begin
+      h.num := 3;
+      ptr := b;
+    end;
   end;
 end;
 
@@ -4395,19 +4457,23 @@ end;
 procedure copys_in_prolog(
     a: lr_ptr_t;
     b: lr_ptr_t;
-    rrp: rrp$set_t); options(val_param); internal;
+    props: rrp$set_t); options(val_param); internal;
 var
   i: instr_ptr_t;
 begin
   i := add_instr_end_of_prolog_inits(144);      { copys }
-  i^.opnds[1].h.rrp := [rrp$read];
-  i^.opnds[1].h.kind := operand$fp_reg;
-  i^.opnds[1].h.num := 1;
-  i^.opnds[1].ptr := a;
-  i^.opnds[2].h.rrp := rrp + [rrp$write];
-  i^.opnds[2].h.kind := operand$fp_reg;
-  i^.opnds[2].h.num := 2;
-  i^.opnds[2].ptr := b;
+  with i^.opnds[1] do begin
+    h.rrp := [rrp$read];
+    h.kind := operand$fp_reg;
+    h.num := 1;
+    ptr := a;
+  end;
+  with i^.opnds[2] do begin
+    h.rrp := props + [rrp$write];
+    h.kind := operand$fp_reg;
+    h.num := 2;
+    ptr := b;
+  end;
 end;
 
 { get_exposed_operand - the value an operand o that reads a value from
@@ -4986,21 +5052,29 @@ begin
   i^.h.sets_cc := true;
   for m := 1 to i^.h.nopnds do
     i^.opnds[m].h.num := m;
-  i^.opnds[1].h.rrp := [rrp$read];
-  i^.opnds[1].h.kind := operand$immediate;
-  i^.opnds[1].value := -(oli_iters + oli_niters - 1);
-  i^.opnds[1].link := nil;
-  i^.opnds[1].h.bytes := 4;
-  i^.opnds[1].h.count := 0;
-  i^.opnds[2].ptr := oli_decr^.opnds[2].lts^.lr;
-  i^.opnds[2].h.rrp := [rrp$read];
-  i^.opnds[2].h.kind := operand$ip_reg;
-  i^.opnds[3].value := lir_main_c4c;
-  i^.opnds[3].h.rrp := [rrp$read];
-  i^.opnds[3].h.kind := operand$ip_reg_like;
-  i^.opnds[4].ptr := oli_rtn_v_ptr_t(oli_rtn)^.ip_cc;
-  i^.opnds[4].h.rrp := [rrp$write];
-  i^.opnds[4].h.kind := operand$ip_condition_codes;
+  with i^.opnds[1] do begin
+    h.rrp := [rrp$read];
+    h.kind := operand$immediate;
+    value := -(oli_iters + oli_niters - 1);
+    link := nil;
+    h.bytes := 4;
+    h.count := 0;
+  end;
+  with i^.opnds[2] do begin
+    ptr := oli_decr^.opnds[2].lts^.lr;
+    h.rrp := [rrp$read];
+    h.kind := operand$ip_reg;
+  end;
+  with i^.opnds[3] do begin
+    value := lir_main_c4c;
+    h.rrp := [rrp$read];
+    h.kind := operand$ip_reg_like;
+  end;
+  with i^.opnds[4] do begin
+    ptr := oli_rtn_v_ptr_t(oli_rtn)^.ip_cc;
+    h.rrp := [rrp$write];
+    h.kind := operand$ip_condition_codes;
+  end;
   i := lir_$optimizer_new_instruction(i, 14, true);    { blo }
   i^.h.b3_7 := true;
   i^.h.b3_6 := false;
@@ -5009,27 +5083,37 @@ begin
   e := oli_preheader^.succs;
   while e^.target <> oli_bb do
     e := e^.next_succ;
-  i^.opnds[1].ptr := e;
-  i^.opnds[1].h.kind := operand$flow_graph_edge;
-  i^.opnds[2].ptr := oli_rtn_v_ptr_t(oli_rtn)^.ip_cc;
-  i^.opnds[2].h.rrp := [rrp$read];
-  i^.opnds[2].h.kind := operand$ip_condition_codes;
+  with i^.opnds[1] do begin
+    ptr := e;
+    h.kind := operand$flow_graph_edge;
+  end;
+  with i^.opnds[2] do begin
+    ptr := oli_rtn_v_ptr_t(oli_rtn)^.ip_cc;
+    h.rrp := [rrp$read];
+    h.kind := operand$ip_condition_codes;
+  end;
 
   i := lir_$optimizer_new_instruction(oli_prolog_bb^.first, 81, false);  { sub }
   for m := 1 to i^.h.nopnds do
     i^.opnds[m].h.num := m;
-  i^.opnds[1].h.rrp := [rrp$read];
-  i^.opnds[1].h.kind := operand$immediate;
-  i^.opnds[1].value := oli_iters + oli_niters - 2;
-  i^.opnds[1].link := nil;
-  i^.opnds[1].h.bytes := 4;
-  i^.opnds[1].h.count := 0;
-  i^.opnds[2].ptr := oli_decr^.opnds[2].lts^.lr;
-  i^.opnds[2].h.rrp := [rrp$read, rrp$intend_to_modify];
-  i^.opnds[2].h.kind := operand$ip_reg;
-  i^.opnds[3].ptr := oli_decr^.opnds[2].lts^.lr;
-  i^.opnds[3].h.rrp := [rrp$modify];
-  i^.opnds[3].h.kind := operand$ip_reg;
+  with i^.opnds[1] do begin
+    h.rrp := [rrp$read];
+    h.kind := operand$immediate;
+    value := oli_iters + oli_niters - 2;
+    link := nil;
+    h.bytes := 4;
+    h.count := 0;
+  end;
+  with i^.opnds[2] do begin
+    ptr := oli_decr^.opnds[2].lts^.lr;
+    h.rrp := [rrp$read, rrp$intend_to_modify];
+    h.kind := operand$ip_reg;
+  end;
+  with i^.opnds[3] do begin
+    ptr := oli_decr^.opnds[2].lts^.lr;
+    h.rrp := [rrp$modify];
+    h.kind := operand$ip_reg;
+  end;
 
   n := new_seq_num(oli_iters - 1, oli_instr_v_ptr_t(oli_decr)^.unum,
       oli_decr^.opc);
@@ -5047,21 +5131,29 @@ begin
   i^.num := n;
   for m := 1 to i^.h.nopnds do
     i^.opnds[m].h.num := m;
-  i^.opnds[1].h.rrp := [rrp$read];
-  i^.opnds[1].h.kind := operand$immediate;
-  i^.opnds[1].value := oli_niters;
-  i^.opnds[1].link := nil;
-  i^.opnds[1].h.bytes := 4;
-  i^.opnds[1].h.count := 0;
-  i^.opnds[2].ptr := oli_decr^.opnds[2].lts^.lr;
-  i^.opnds[2].h.rrp := [rrp$read, rrp$intend_to_modify];
-  i^.opnds[2].h.kind := operand$ip_reg;
-  i^.opnds[3].ptr := oli_decr^.opnds[2].lts^.lr;
-  i^.opnds[3].h.rrp := [rrp$modify];
-  i^.opnds[3].h.kind := operand$ip_reg;
-  i^.opnds[4].ptr := oli_rtn_v_ptr_t(oli_rtn)^.ip_cc;
-  i^.opnds[4].h.rrp := [rrp$write];
-  i^.opnds[4].h.kind := operand$ip_condition_codes;
+  with i^.opnds[1] do begin
+    h.rrp := [rrp$read];
+    h.kind := operand$immediate;
+    value := oli_niters;
+    link := nil;
+    h.bytes := 4;
+    h.count := 0;
+  end;
+  with i^.opnds[2] do begin
+    ptr := oli_decr^.opnds[2].lts^.lr;
+    h.rrp := [rrp$read, rrp$intend_to_modify];
+    h.kind := operand$ip_reg;
+  end;
+  with i^.opnds[3] do begin
+    ptr := oli_decr^.opnds[2].lts^.lr;
+    h.rrp := [rrp$modify];
+    h.kind := operand$ip_reg;
+  end;
+  with i^.opnds[4] do begin
+    ptr := oli_rtn_v_ptr_t(oli_rtn)^.ip_cc;
+    h.rrp := [rrp$write];
+    h.kind := operand$ip_condition_codes;
+  end;
 
   n := new_seq_num(oli_iters - 1, oli_instr_v_ptr_t(oli_branch)^.unum,
       oli_branch^.opc);
@@ -5079,32 +5171,44 @@ begin
   e := oli_body^.succs;
   while e^.target <> oli_body_tail do
     e := e^.next_succ;
-  i^.opnds[1].ptr := e;
-  i^.opnds[1].h.kind := operand$flow_graph_edge;
-  i^.opnds[2].ptr := oli_rtn_v_ptr_t(oli_rtn)^.ip_cc;
-  i^.opnds[2].h.rrp := [rrp$read];
-  i^.opnds[2].h.kind := operand$ip_condition_codes;
+  with i^.opnds[1] do begin
+    ptr := e;
+    h.kind := operand$flow_graph_edge;
+  end;
+  with i^.opnds[2] do begin
+    ptr := oli_rtn_v_ptr_t(oli_rtn)^.ip_cc;
+    h.rrp := [rrp$read];
+    h.kind := operand$ip_condition_codes;
+  end;
 
   for k := 1 to oli_niters - 1 do begin
     i := lir_$optimizer_new_instruction(oli_epilog^[k - 1]^.last, 79, false);
     i^.h.sets_cc := true;               { add }
     for m := 1 to i^.h.nopnds do
       i^.opnds[m].h.num := m;
-    i^.opnds[1].h.rrp := [rrp$read];
-    i^.opnds[1].h.kind := operand$immediate;
-    i^.opnds[1].value := oli_niters + 1 - k;
-    i^.opnds[1].link := nil;
-    i^.opnds[1].h.bytes := 4;
-    i^.opnds[1].h.count := 0;
-    i^.opnds[2].ptr := oli_decr^.opnds[2].lts^.lr;
-    i^.opnds[2].h.rrp := [rrp$read];
-    i^.opnds[2].h.kind := operand$ip_reg;
-    i^.opnds[3].value := lir_main_c4c;
-    i^.opnds[3].h.rrp := [rrp$write];
-    i^.opnds[3].h.kind := operand$ip_reg_like;
-    i^.opnds[4].ptr := oli_rtn_v_ptr_t(oli_rtn)^.ip_cc;
-    i^.opnds[4].h.rrp := [rrp$write];
-    i^.opnds[4].h.kind := operand$ip_condition_codes;
+    with i^.opnds[1] do begin
+      h.rrp := [rrp$read];
+      h.kind := operand$immediate;
+      value := oli_niters + 1 - k;
+      link := nil;
+      h.bytes := 4;
+      h.count := 0;
+    end;
+    with i^.opnds[2] do begin
+      ptr := oli_decr^.opnds[2].lts^.lr;
+      h.rrp := [rrp$read];
+      h.kind := operand$ip_reg;
+    end;
+    with i^.opnds[3] do begin
+      value := lir_main_c4c;
+      h.rrp := [rrp$write];
+      h.kind := operand$ip_reg_like;
+    end;
+    with i^.opnds[4] do begin
+      ptr := oli_rtn_v_ptr_t(oli_rtn)^.ip_cc;
+      h.rrp := [rrp$write];
+      h.kind := operand$ip_condition_codes;
+    end;
   end;
   for k := 1 to oli_niters - 1 do begin
     i := lir_$optimizer_new_instruction(oli_epilog^[k - 1]^.first, 19, true);
@@ -5115,11 +5219,15 @@ begin
     e := oli_epilog^[k - 1]^.succs;
     while e^.target <> oli_tails^[k - 1] do
       e := e^.next_succ;
-    i^.opnds[1].ptr := e;
-    i^.opnds[1].h.kind := operand$flow_graph_edge;
-    i^.opnds[2].ptr := oli_rtn_v_ptr_t(oli_rtn)^.ip_cc;
-    i^.opnds[2].h.rrp := [rrp$read];
-    i^.opnds[2].h.kind := operand$ip_condition_codes;
+    with i^.opnds[1] do begin
+      ptr := e;
+      h.kind := operand$flow_graph_edge;
+    end;
+    with i^.opnds[2] do begin
+      ptr := oli_rtn_v_ptr_t(oli_rtn)^.ip_cc;
+      h.rrp := [rrp$read];
+      h.kind := operand$ip_condition_codes;
+    end;
   end;
 end;
 
@@ -5983,17 +6091,23 @@ begin
   case cls of
     0: begin
       i := lir_$optimizer_new_instruction(at, 79, true);   { add }
-      i^.opnds[1].h.num := 1;
-      i^.opnds[1].h.kind := operand$ip_reg;
-      i^.opnds[1].h.rrp := [rrp$read];
-      i^.opnds[1].ptr := a;
-      i^.opnds[2].h.num := 2;
-      i^.opnds[2].h.kind := operand$ip_reg;
-      i^.opnds[2].h.rrp := [rrp$read];
-      i^.opnds[2].ptr := b;
-      i^.opnds[3].h.num := 3;
-      i^.opnds[3].h.kind := operand$ip_reg;
-      i^.opnds[3].h.rrp := [rrp$write];
+      with i^.opnds[1] do begin
+        h.num := 1;
+        h.kind := operand$ip_reg;
+        h.rrp := [rrp$read];
+        ptr := a;
+      end;
+      with i^.opnds[2] do begin
+        h.num := 2;
+        h.kind := operand$ip_reg;
+        h.rrp := [rrp$read];
+        ptr := b;
+      end;
+      with i^.opnds[3] do begin
+        h.num := 3;
+        h.kind := operand$ip_reg;
+        h.rrp := [rrp$write];
+      end;
       if dst = nil then
         i^.opnds[3].ptr := lir_$new_live_range_for_kind(1)
       else begin
@@ -6011,17 +6125,23 @@ begin
     end;
     1: begin
       i := lir_$optimizer_new_instruction(at, 154, true);  { adds }
-      i^.opnds[1].h.num := 1;
-      i^.opnds[1].h.kind := operand$fp_reg;
-      i^.opnds[1].h.rrp := [rrp$read];
-      i^.opnds[1].ptr := a;
-      i^.opnds[2].h.num := 2;
-      i^.opnds[2].h.kind := operand$fp_reg;
-      i^.opnds[2].h.rrp := [rrp$read];
-      i^.opnds[2].ptr := b;
-      i^.opnds[3].h.num := 3;
-      i^.opnds[3].h.kind := operand$fp_reg;
-      i^.opnds[3].h.rrp := [rrp$write];
+      with i^.opnds[1] do begin
+        h.num := 1;
+        h.kind := operand$fp_reg;
+        h.rrp := [rrp$read];
+        ptr := a;
+      end;
+      with i^.opnds[2] do begin
+        h.num := 2;
+        h.kind := operand$fp_reg;
+        h.rrp := [rrp$read];
+        ptr := b;
+      end;
+      with i^.opnds[3] do begin
+        h.num := 3;
+        h.kind := operand$fp_reg;
+        h.rrp := [rrp$write];
+      end;
       if dst = nil then
         i^.opnds[3].ptr := lir_$new_live_range_for_kind(2)
       else begin
@@ -6039,33 +6159,45 @@ begin
     end;
     2: begin
       i := lir_$optimizer_new_instruction(at, 171, true);  { addd }
-      i^.opnds[1].h.num := 1;
-      i^.opnds[1].h.kind := operand$fp_reg_pair;
-      i^.opnds[1].h.rrp := [rrp$fp_reg_even_only, rrp$read];
-      i^.opnds[1].ptr := a;
-      i^.opnds[2].h.num := 2;
-      i^.opnds[2].h.kind := operand$fp_reg_pair;
-      i^.opnds[2].h.rrp := [rrp$fp_reg_even_only, rrp$read];
-      i^.opnds[2].ptr := b;
-      i^.opnds[3].h.num := 3;
-      i^.opnds[3].h.kind := operand$fp_reg_pair;
-      i^.opnds[3].h.rrp := [rrp$fp_reg_even_only, rrp$write];
+      with i^.opnds[1] do begin
+        h.num := 1;
+        h.kind := operand$fp_reg_pair;
+        h.rrp := [rrp$fp_reg_even_only, rrp$read];
+        ptr := a;
+      end;
+      with i^.opnds[2] do begin
+        h.num := 2;
+        h.kind := operand$fp_reg_pair;
+        h.rrp := [rrp$fp_reg_even_only, rrp$read];
+        ptr := b;
+      end;
+      with i^.opnds[3] do begin
+        h.num := 3;
+        h.kind := operand$fp_reg_pair;
+        h.rrp := [rrp$fp_reg_even_only, rrp$write];
+      end;
       if dst = nil then
         i^.opnds[3].ptr := lir_$new_live_range_fp_reg_pair
       else
         i^.opnds[3].ptr := dst;
-      i^.opnds[4].h.num := 4;
-      i^.opnds[4].h.kind := operand$fp_reg_pair;
-      i^.opnds[4].h.rrp := [rrp$fp_reg_odd_only, rrp$read];
-      i^.opnds[4].ptr := a^.mate;
-      i^.opnds[5].h.num := 5;
-      i^.opnds[5].h.kind := operand$fp_reg_pair;
-      i^.opnds[5].h.rrp := [rrp$fp_reg_odd_only, rrp$read];
-      i^.opnds[5].ptr := b^.mate;
-      i^.opnds[6].h.num := 6;
-      i^.opnds[6].h.kind := operand$fp_reg_pair;
-      i^.opnds[6].h.rrp := [rrp$fp_reg_odd_only, rrp$write];
-      i^.opnds[6].ptr := lr_ptr_t(i^.opnds[3].ptr)^.mate;
+      with i^.opnds[4] do begin
+        h.num := 4;
+        h.kind := operand$fp_reg_pair;
+        h.rrp := [rrp$fp_reg_odd_only, rrp$read];
+        ptr := a^.mate;
+      end;
+      with i^.opnds[5] do begin
+        h.num := 5;
+        h.kind := operand$fp_reg_pair;
+        h.rrp := [rrp$fp_reg_odd_only, rrp$read];
+        ptr := b^.mate;
+      end;
+      with i^.opnds[6] do begin
+        h.num := 6;
+        h.kind := operand$fp_reg_pair;
+        h.rrp := [rrp$fp_reg_odd_only, rrp$write];
+        ptr := lr_ptr_t(i^.opnds[3].ptr)^.mate;
+      end;
       if dst <> nil then
         if (dst = a) or else (dst = b) then begin
           if dst = a then begin
@@ -6076,10 +6208,14 @@ begin
             i^.opnds[2].h.intend_to_modify := true;
             i^.opnds[5].h.intend_to_modify := true;
           end;
-          i^.opnds[3].h.rrp :=
-              i^.opnds[3].h.rrp - [rrp$write] + [rrp$modify];
-          i^.opnds[6].h.rrp :=
-              i^.opnds[6].h.rrp - [rrp$write] + [rrp$modify];
+          with i^.opnds[3] do begin
+            h.rrp :=
+                h.rrp - [rrp$write] + [rrp$modify];
+          end;
+          with i^.opnds[6] do begin
+            h.rrp :=
+                h.rrp - [rrp$write] + [rrp$modify];
+          end;
         end;
       reduce_partial_sums := i^.opnds[3].ptr;
     end;

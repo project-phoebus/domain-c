@@ -379,9 +379,11 @@ begin
     src_loc_p := pds_$make_src_loc(0, 0);
   size := 44;
   r := alloc_rec(pointer_kind, size);
-  r^.name := name_p;
-  r^.src_loc := src_loc_p;
-  r^.type_p := type_desc_p;
+  with r^ do begin
+    name := name_p;
+    src_loc := src_loc_p;
+    type_p := type_desc_p;
+  end;
   pds_$make_pointer_rec := r;
 end;
 
@@ -435,11 +437,13 @@ begin
     src_loc_p := pds_$make_src_loc(0, 0);
   size := 52;
   r := alloc_rec(variable_kind, size);
-  r^.name := name_p;
-  r^.loc := loc_p;
-  r^.obj_src_loc := src_loc_p;
-  r^.var_type := type_desc_p;
-  r^.var_attrs := attr_p;
+  with r^ do begin
+    name := name_p;
+    loc := loc_p;
+    obj_src_loc := src_loc_p;
+    var_type := type_desc_p;
+    var_attrs := attr_p;
+  end;
   pds_$make_variable_rec := r;
 end;
 
@@ -481,11 +485,13 @@ begin
     src_loc_p := pds_$make_src_loc(0, 0);
   size := 50;
   r := alloc_rec(entry_kind, size);
-  r^.name := name_p;
-  r^.loc := loc_p;
-  r^.obj_src_loc := src_loc_p;
-  r^.signature := sig_p;
-  r^.entry_w48 := w48;
+  with r^ do begin
+    name := name_p;
+    loc := loc_p;
+    obj_src_loc := src_loc_p;
+    signature := sig_p;
+    entry_w48 := w48;
+  end;
   pds_$make_entry_rec := r;
 end;
 
@@ -513,7 +519,7 @@ function pds_$make_signature_rec(
     name_p: univ_ptr;
     src_loc_p: univ_ptr;
     result_p: univ_ptr;
-    nargs: integer): univ_ptr;
+    nargs_val: integer): univ_ptr;
 var
   r: rec_p_t;
   s: src_loc_p_t;
@@ -523,12 +529,14 @@ begin
     s := pds_$make_src_loc(0, 0)
   else
     s := src_loc_p;
-  size := nargs * 4 + 46;
+  size := nargs_val * 4 + 46;
   r := alloc_rec(signature_kind, size);
-  r^.name := name_p;
-  r^.sig_src_loc := s;
-  r^.sig_result := result_p;
-  r^.nargs := nargs;
+  with r^ do begin
+    name := name_p;
+    sig_src_loc := s;
+    sig_result := result_p;
+    nargs := nargs_val;
+  end;
   pds_$make_signature_rec := r;
 end;
 
@@ -565,8 +573,10 @@ begin
   if attr_p = nil then
     bug_check('PDS_$MAKE_ARG -- arg must have attribute.%$');
   a := mem_$alloc(general_pool, 8);
-  a^.var_rec := var_p;
-  a^.attrs := attr_p;
+  with a^ do begin
+    var_rec := var_p;
+    attrs := attr_p;
+  end;
   pds_$make_arg := a;
 end;
 
@@ -607,8 +617,10 @@ begin
     src_loc_p := pds_$make_src_loc(0, 0);
   size := 44;
   r := alloc_rec(alias_kind, size);
-  r^.name := name_p;
-  r^.src_loc := src_loc_p;
+  with r^ do begin
+    name := name_p;
+    src_loc := src_loc_p;
+  end;
   pds_$make_alias_rec := r;
 end;
 
@@ -706,9 +718,11 @@ begin
     src_loc_p := pds_$make_src_loc(0, 0);
   size := 44;
   r := alloc_rec(label_kind, size);
-  r^.name := name_p;
-  r^.loc := loc_p;
-  r^.obj_src_loc := src_loc_p;
+  with r^ do begin
+    name := name_p;
+    loc := loc_p;
+    obj_src_loc := src_loc_p;
+  end;
   pds_$make_label_rec := r;
 end;
 
@@ -767,10 +781,12 @@ begin
     src_loc_p := pds_$make_src_loc(0, 0);
   size := 48;
   r := alloc_rec(constant_kind, size);
-  r^.name := name_p;
-  r^.src_loc := src_loc_p;
-  r^.type_p := type_desc_p;
-  r^.value := value_p;
+  with r^ do begin
+    name := name_p;
+    src_loc := src_loc_p;
+    type_p := type_desc_p;
+    value := value_p;
+  end;
   pds_$make_constant_rec := r;
 end;
 
@@ -797,11 +813,13 @@ begin
     src_loc_p := pds_$make_src_loc(0, 0);
   rec_size := 48;
   r := alloc_rec(set_kind, rec_size);
-  r^.name := name_p;
-  r^.src_loc := src_loc_p;
-  r^.type_p := type_desc_p;
-  r^.set_nelements := nelements;
-  r^.set_size := size;
+  with r^ do begin
+    name := name_p;
+    src_loc := src_loc_p;
+    type_p := type_desc_p;
+    set_nelements := nelements;
+    set_size := size;
+  end;
   pds_$make_set_rec := r;
 end;
 
@@ -813,7 +831,7 @@ function pds_$make_subrange_rec(
     src_loc_p: univ_ptr;
     type_desc_p: univ_ptr;
     l44: integer32;
-    l48: integer32;
+    l48_val: integer32;
     size: integer): univ_ptr;
 var
   r: rec_p_t;
@@ -827,12 +845,14 @@ begin
     src_loc_p := pds_$make_src_loc(0, 0);
   rec_size := 54;
   r := alloc_rec(subrange_kind, rec_size);
-  r^.name := name_p;
-  r^.src_loc := src_loc_p;
-  r^.type_p := type_desc_p;
-  r^.sub_l44 := l44;
-  r^.sub_l48 := l48;
-  r^.sub_size := size;
+  with r^ do begin
+    name := name_p;
+    src_loc := src_loc_p;
+    type_p := type_desc_p;
+    sub_l44 := l44;
+    sub_l48 := l48_val;
+    sub_size := size;
+  end;
   pds_$make_subrange_rec := r;
 end;
 
@@ -852,9 +872,11 @@ begin
     src_loc_p := pds_$make_src_loc(0, 0);
   size := 44;
   r := alloc_rec(file_kind, size);
-  r^.name := name_p;
-  r^.src_loc := src_loc_p;
-  r^.type_p := type_desc_p;
+  with r^ do begin
+    name := name_p;
+    src_loc := src_loc_p;
+    type_p := type_desc_p;
+  end;
   pds_$make_file_rec := r;
 end;
 
@@ -867,10 +889,10 @@ function pds_$make_offset_rec(
     src_loc_p: univ_ptr;
     area_type_desc_p: univ_ptr;
     base_type_desc_p: univ_ptr;
-    l48: integer32;
-    l52: integer32;
-    w60: integer;
-    l56: integer32;
+    l48_val: integer32;
+    l52_val: integer32;
+    w60_val: integer;
+    l56_val: integer32;
     size: integer): univ_ptr;
 var
   r: rec_p_t;
@@ -886,15 +908,17 @@ begin
     src_loc_p := pds_$make_src_loc(0, 0);
   rec_size := 64;
   r := alloc_rec(offset_kind, rec_size);
-  r^.name := name_p;
-  r^.src_loc := src_loc_p;
-  r^.type_p := area_type_desc_p;
-  r^.type2 := base_type_desc_p;
-  r^.l48 := l48;
-  r^.l52 := l52;
-  r^.l56 := l56;
-  r^.w60 := w60;
-  r^.w62 := size;
+  with r^ do begin
+    name := name_p;
+    src_loc := src_loc_p;
+    type_p := area_type_desc_p;
+    type2 := base_type_desc_p;
+    l48 := l48_val;
+    l52 := l52_val;
+    l56 := l56_val;
+    w60 := w60_val;
+    w62 := size;
+  end;
   pds_$make_offset_rec := r;
 end;
 
@@ -919,10 +943,12 @@ begin
     src_loc_p := pds_$make_src_loc(0, 0);
   rec_size := nelements * 4 + 44;
   r := alloc_rec(implicit_enum_kind, rec_size);
-  r^.name := name_p;
-  r^.agg_src_loc := src_loc_p;
-  r^.enum_nelements := nelements;
-  r^.enum_size := size;
+  with r^ do begin
+    name := name_p;
+    agg_src_loc := src_loc_p;
+    enum_nelements := nelements;
+    enum_size := size;
+  end;
   pds_$make_implicit_enum_rec := r;
 end;
 
@@ -969,10 +995,12 @@ begin
     s := src_loc_p;
   rec_size := nelements * 8 + 44;
   r := alloc_rec(explicit_enum_kind, rec_size);
-  r^.name := name_p;
-  r^.agg_src_loc := s;
-  r^.enum_nelements := nelements;
-  r^.enum_size := size;
+  with r^ do begin
+    name := name_p;
+    agg_src_loc := s;
+    enum_nelements := nelements;
+    enum_size := size;
+  end;
   pds_$make_explicit_enum_rec := r;
 end;
 
@@ -1037,10 +1065,12 @@ begin
     s := src_loc_p;
   rec_size := nfields * 4 + 44;
   r := alloc_rec(short_record_kind, rec_size);
-  r^.name := name_p;
-  r^.agg_src_loc := s;
-  r^.rec_size := size;
-  r^.rec_nfields := nfields;
+  with r^ do begin
+    name := name_p;
+    agg_src_loc := s;
+    rec_size := size;
+    rec_nfields := nfields;
+  end;
   if size > 65535 then begin
     aux := pds_$make_aux_size_rec(size);
     pds_$add_aux_rec(r, aux);
@@ -1121,10 +1151,12 @@ begin
     s := src_loc_p;
   rec_size := nfields * 4 + 44;
   r := alloc_rec(record_kind, rec_size);
-  r^.name := name_p;
-  r^.agg_src_loc := s;
-  r^.rec_size := size;
-  r^.rec_nfields := nfields;
+  with r^ do begin
+    name := name_p;
+    agg_src_loc := s;
+    rec_size := size;
+    rec_nfields := nfields;
+  end;
   if size > 65535 then begin
     aux := pds_$make_aux_size_rec(size);
     pds_$add_aux_rec(r, aux);
@@ -1217,16 +1249,16 @@ function pds_$make_array_rec(
     src_loc_p: univ_ptr;
     elem_type_desc_p: univ_ptr;
     indx_type_desc_p: univ_ptr;
-    l48: integer32;
-    l52: integer32;
-    l56: integer32;
-    l60: integer32;
-    b64: boolean;
-    b65: boolean;
-    b66: boolean;
-    span: integer;
-    b70: boolean;
-    w72: integer): univ_ptr;
+    l48_val: integer32;
+    l52_val: integer32;
+    l56_val: integer32;
+    l60_val: integer32;
+    b64_val: boolean;
+    b65_val: boolean;
+    b66_val: boolean;
+    span_val: integer;
+    b70_val: boolean;
+    w72_val: integer): univ_ptr;
 var
   r: rec_p_t;
   size: integer;
@@ -1239,20 +1271,22 @@ begin
     src_loc_p := pds_$make_src_loc(0, 0);
   size := 74;
   r := alloc_rec(array_kind, size);
-  r^.name := name_p;
-  r^.src_loc := src_loc_p;
-  r^.type_p := elem_type_desc_p;
-  r^.type2 := indx_type_desc_p;
-  r^.l48 := l48;
-  r^.l52 := l52;
-  r^.l56 := l56;
-  r^.l60 := l60;
-  r^.b64 := b64;
-  r^.b65 := b65;
-  r^.b66 := b66;
-  r^.span := span;
-  r^.b70 := b70;
-  r^.w72 := w72;
+  with r^ do begin
+    name := name_p;
+    src_loc := src_loc_p;
+    type_p := elem_type_desc_p;
+    type2 := indx_type_desc_p;
+    l48 := l48_val;
+    l52 := l52_val;
+    l56 := l56_val;
+    l60 := l60_val;
+    b64 := b64_val;
+    b65 := b65_val;
+    b66 := b66_val;
+    span := span_val;
+    b70 := b70_val;
+    w72 := w72_val;
+  end;
   pds_$make_array_rec := r;
 end;
 
@@ -1263,9 +1297,9 @@ function pds_$make_string_rec(
     src_loc_p: univ_ptr;
     elem_type_desc_p: univ_ptr;
     indx_type_desc_p: univ_ptr;
-    l48: integer32;
-    l52: integer32;
-    l56: integer32): univ_ptr;
+    l48_val: integer32;
+    l52_val: integer32;
+    l56_val: integer32): univ_ptr;
 var
   r: rec_p_t;
   size: integer;
@@ -1278,13 +1312,15 @@ begin
     src_loc_p := pds_$make_src_loc(0, 0);
   size := 60;
   r := alloc_rec(string_kind, size);
-  r^.name := name_p;
-  r^.src_loc := src_loc_p;
-  r^.type_p := elem_type_desc_p;
-  r^.type2 := indx_type_desc_p;
-  r^.l48 := l48;
-  r^.l52 := l52;
-  r^.l56 := l56;
+  with r^ do begin
+    name := name_p;
+    src_loc := src_loc_p;
+    type_p := elem_type_desc_p;
+    type2 := indx_type_desc_p;
+    l48 := l48_val;
+    l52 := l52_val;
+    l56 := l56_val;
+  end;
   pds_$make_string_rec := r;
 end;
 
@@ -1302,8 +1338,10 @@ begin
   if location_p = nil then
     bug_check('PDS_$MAKE_AUX_REG_VAL_REC -- location_p is NIL.%$');
   a := alloc_aux_rec(aux_reg_val, 26);
-  a^.w20 := reg;
-  a^.p22 := location_p;
+  with a^ do begin
+    w20 := reg;
+    p22 := location_p;
+  end;
   pds_$make_aux_reg_val_rec := a;
 end;
 
@@ -1331,8 +1369,10 @@ begin
   if field_num = 0 then
     bug_check('PDS_$MAKE_AUX_FIELD_SIZE_REC -- field num is zero.%$');
   a := alloc_aux_rec(aux_field_size, 26);
-  a^.w20 := field_num;
-  a^.l22 := size;
+  with a^ do begin
+    w20 := field_num;
+    l22 := size;
+  end;
   pds_$make_aux_field_size_rec := a;
 end;
 
@@ -1359,8 +1399,10 @@ begin
   if field_num = 0 then
     bug_check('PDS_$MAKE_AUX_FIELD_ALIGN_REC -- field num is zero.%$');
   a := alloc_aux_rec(aux_field_align, 24);
-  a^.w20 := field_num;
-  a^.w22 := align;
+  with a^ do begin
+    w20 := field_num;
+    w22 := align;
+  end;
   pds_$make_aux_field_align_rec := a;
 end;
 
@@ -1373,8 +1415,10 @@ var
   a: aux_p_t;
 begin
   a := alloc_aux_rec(aux_var_bound, 26);
-  a^.w20 := bound;
-  a^.p22 := rec_p;
+  with a^ do begin
+    w20 := bound;
+    p22 := rec_p;
+  end;
   pds_$make_aux_var_bound_rec := a;
 end;
 
@@ -1382,7 +1426,7 @@ end;
 
 function pds_$make_aux_type_deriv_rec(
     parent_type_desc_p: univ_ptr;
-    w24: integer;
+    w24_val: integer;
     flag: boolean): univ_ptr;
 var
   a: aux_p_t;
@@ -1390,9 +1434,11 @@ begin
   if parent_type_desc_p = nil then
     bug_check('PDS_$MAKE_AUX_TYPE_DERIV_REC -- parent_type_desc_p is NIL.%$');
   a := alloc_aux_rec(aux_type_deriv, 28);
-  a^.p20 := parent_type_desc_p;
-  a^.w24 := w24;
-  a^.b26 := flag;
+  with a^ do begin
+    p20 := parent_type_desc_p;
+    w24 := w24_val;
+    b26 := flag;
+  end;
   pds_$make_aux_type_deriv_rec := a;
 end;
 

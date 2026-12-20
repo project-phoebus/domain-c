@@ -156,20 +156,28 @@ begin
         ;
     end;
   end;
-  instr^.opnds[1].h.kind := kind;
-  instr^.opnds[1].h.rrp := [rrp$read];
-  instr^.opnds[1].h.num := 1;
-  instr^.opnds[2].h.kind := kind2;
-  instr^.opnds[2].h.rrp := [rrp$write];
-  instr^.opnds[2].h.num := 2;
+  with instr^.opnds[1] do begin
+    h.kind := kind;
+    h.rrp := [rrp$read];
+    h.num := 1;
+  end;
+  with instr^.opnds[2] do begin
+    h.kind := kind2;
+    h.rrp := [rrp$write];
+    h.num := 2;
+  end;
   if kind in [operand$fp_reg_pair, operand$fp_reg_pair_physical,
               operand$fp_reg_pair_like] then begin
-    instr^.opnds[3].h.kind := kind;
-    instr^.opnds[3].h.rrp := [rrp$fp_reg_odd_only, rrp$read];
-    instr^.opnds[3].h.num := 3;
-    instr^.opnds[4].h.kind := kind2;
-    instr^.opnds[4].h.rrp := [rrp$fp_reg_odd_only, rrp$write];
-    instr^.opnds[4].h.num := 4;
+    with instr^.opnds[3] do begin
+      h.kind := kind;
+      h.rrp := [rrp$fp_reg_odd_only, rrp$read];
+      h.num := 3;
+    end;
+    with instr^.opnds[4] do begin
+      h.kind := kind2;
+      h.rrp := [rrp$fp_reg_odd_only, rrp$write];
+      h.num := 4;
+    end;
     instr^.opnds[1].h.rrp := [rrp$fp_reg_even_only, rrp$read];
     instr^.opnds[2].h.rrp := [rrp$fp_reg_even_only, rrp$write];
   end;

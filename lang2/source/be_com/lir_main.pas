@@ -1767,8 +1767,10 @@ begin
     lts^.rrp := lts^.rrp + [rrp$write, rrp$read];
     o.lts := lts;
     lts^.refs := addr(o);
-    bb^.mem := lts;
-    bb^.last := addr(o);
+    with bb^ do begin
+      mem := lts;
+      last := addr(o);
+    end;
   end;
   instr^.bb := bb_ptr_t(bb);
   bb^.ins^.next := instr;

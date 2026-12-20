@@ -721,12 +721,14 @@ var
             nq^.node := t
           else
             nq^.node := nil;
-          nq^.loc.reg := reg;
-          nq^.count := 1;
-          nq^.start.cnt := cnt1;
-          nq^.start.line := ln1;
-          nq^.stop.cnt := cnt2;
-          nq^.stop.line := ln2;
+          with nq^ do begin
+            loc.reg := reg;
+            count := 1;
+            start.cnt := cnt1;
+            start.line := ln1;
+            stop.cnt := cnt2;
+            stop.line := ln2;
+          end;
           if t^.kind = var_name then begin
             nq^.next := rv_lr_ptr_t(t^.xp[17]);
             t^.xp[17] := il_$node_ptr_t(nq);

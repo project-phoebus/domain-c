@@ -434,9 +434,11 @@ begin
       p := p^.next
     else begin
       if p^.len + cur^.len < mu_$text_max then begin
-        str_copy(p^.len, p^.text, cur^.text[cur^.len + 1]);
-        cur^.len := cur^.len + p^.len;
-        cur^.next := p^.next;
+        with cur^ do begin
+          str_copy(p^.len, p^.text, text[len + 1]);
+          len := len + p^.len;
+          next := p^.next;
+        end;
       end
       else begin
         prev := cur;

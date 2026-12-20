@@ -318,12 +318,14 @@ var
   n: il_$node_ptr_t;
 begin
   n := gspace(84);
-  n^.kind := label_node;
-  n^.xc[72] := chr(ord(n^.xc[72]) & 16#01 ! 28);
-  n^.xw[24] := il_146[14];
-  il_146[14] := il_146[14] + 1;
-  n^.xl[14] := -1;
-  n^.xl[16] := 0;
-  n^.xp[20] := nil;
+  with n^ do begin
+    kind := label_node;
+    xc[72] := chr(ord(xc[72]) & 16#01 ! 28);
+    xw[24] := il_146[14];
+    il_146[14] := il_146[14] + 1;
+    xl[14] := -1;
+    xl[16] := 0;
+    xp[20] := nil;
+  end;
   create_temp_label := n;
 end;

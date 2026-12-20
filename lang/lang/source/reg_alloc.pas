@@ -246,8 +246,10 @@ begin
   p := mem_$alloc(opt_main_24, 32776);
   if p = nil then
     cgerr_no_source(9, 0);
-  p^.next := reg_pool;
-  p^.free := 32768;
+  with p^ do begin
+    next := reg_pool;
+    free := 32768;
+  end;
   reg_pool := p;
 end;
 

@@ -573,10 +573,12 @@ begin
       p := p^.set_next;
     end;
     t := gspace(len + 18);
-    t^.kind := set_con_ob;
-    t^.set_next := token_set_chains[h];
-    t^.set_unused_8 := 0;
-    t^.set_len := len;
+    with t^ do begin
+      kind := set_con_ob;
+      set_next := token_set_chains[h];
+      set_unused_8 := 0;
+      set_len := len;
+    end;
     for i := 1 to n do
       t^.set_words[i] := bits[w + i - 1];
     token_set_chains[h] := t;

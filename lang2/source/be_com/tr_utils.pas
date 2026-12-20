@@ -1571,7 +1571,9 @@ begin
   if instr^.h.sets_cc then
     with add^.opnds[add^.h.nopnds]: o do begin
       o.h.num := add^.h.nopnds;
-      move_operand(addr(instr^.opnds[instr^.h.nopnds]), addr(o));
+      with instr^ do begin
+        move_operand(addr(opnds[h.nopnds]), addr(o));
+      end;
       add^.h.sets_cc := true;
     end;
   add^.num := instr^.num;

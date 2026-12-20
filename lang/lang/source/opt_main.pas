@@ -1402,15 +1402,17 @@ begin
   s := g_opt_stmt_ptr_t(il_d4);
   while s <> nil do begin
     opt_4009c[k] := s;
-    s^.hdr.region := k;
-    s^.hdr.vnum := 0;
-    s^.hdr.num := 0;
-    if s^.vset <> nil then
-      s^.vset^ := [];
-    s^.block := nil;
-    s^.vars := nil;
-    s^.cses := nil;
-    s^.regs := [0..12, 16..31];
+    with s^ do begin
+      hdr.region := k;
+      hdr.vnum := 0;
+      hdr.num := 0;
+      if vset <> nil then
+        vset^ := [];
+      block := nil;
+      vars := nil;
+      cses := nil;
+      regs := [0..12, 16..31];
+    end;
     k := k + 1;
     if k >= 65000 then
       cgerr_no_source(17, 0);

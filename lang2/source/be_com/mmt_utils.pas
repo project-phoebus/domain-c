@@ -1186,9 +1186,11 @@ begin
               else begin
                 while rrp$modify in f^.rrp do
                   f := f^.next;
-                if not (rrp$write in f^.rrp) then
-                  bug_check('MMT_UTILS_$discover_relationships: expected pure write%$');
-                ii := utils_ins_$operands_instruction(f^.refs);
+                with f^ do begin
+                  if not (rrp$write in rrp) then
+                    bug_check('MMT_UTILS_$discover_relationships: expected pure write%$');
+                  ii := utils_ins_$operands_instruction(refs);
+                end;
                 r := nil;
                 for jj := 1 to ii^.h.nopnds do
                   if ii^.opnds[jj].h.read then

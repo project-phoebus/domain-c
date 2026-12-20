@@ -618,9 +618,11 @@ begin
     mark := rws_alloc(p^.rws, p^.name, sizeof(mark_t))
   else
     mark := rws_alloc(p^.big_rws, p^.name, sizeof(mark_t));
-  mark^.pool := p;
-  if not p^.use_rws then
-    mark^.mrh := mrh_mark(p^.mrh, p^.name);
+  with mark^ do begin
+    pool := p;
+    if not p^.use_rws then
+      mrh := mrh_mark(p^.mrh, p^.name);
+  end;
   mem_$mark := mark;
 end;
 

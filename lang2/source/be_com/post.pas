@@ -2231,9 +2231,11 @@ begin
                                           addr(conf), last);
       a2^.opnds[2] := mv^.opnds[2];
       a2^.opnds[3] := mv^.opnds[2];
-      a2^.opnds[1].h.kind := operand$immediate;
-      a2^.opnds[1].h.rrp := [rrp$read];
-      a2^.opnds[1].value := 1;
+      with a2^.opnds[1] do begin
+        h.kind := operand$immediate;
+        h.rrp := [rrp$read];
+        value := 1;
+      end;
     end;
     delete_instruction(mv, bb);
     delete_instruction(mv2, other);

@@ -121,14 +121,16 @@ begin
   n^.u_hdr := g_opt_cse_ptr_t(orig)^.u_hdr;
   g_opt_tree_ptr_t(n)^.flags := g_opt_tree_ptr_t(n)^.flags + [phase_cse];
   g_opt_tree_ptr_t(n)^.stmt := idx;
-  n^.u_next := nil;
-  n^.u_parent := p;
-  n^.u_tree := orig;
-  n^.u_x := x;
-  n^.u_ent := opt_4009c[r];
-  n^.u_next := nil;
-  n^.u_x := nil;
-  n^.u_next := p^.p_uses;
+  with n^ do begin
+    u_next := nil;
+    u_parent := p;
+    u_tree := orig;
+    u_x := x;
+    u_ent := opt_4009c[r];
+    u_next := nil;
+    u_x := nil;
+    u_next := p^.p_uses;
+  end;
   p^.p_uses := n;
   make_cse_use := il_$node_ptr_t(n);
 end;

@@ -134,7 +134,7 @@ function pds_$make_signature_rec(
     name_p: univ_ptr;
     src_loc_p: univ_ptr;
     result_p: univ_ptr;
-    nargs: integer): univ_ptr; options(val_param); extern;
+    nargs_val: integer): univ_ptr; options(val_param); extern;
 
 { PDS_$MAKE_ARG_ATTR - an empty set of argument attributes.  0x06A524. }
 function pds_$make_arg_attr: pds_$attrs_p_t; extern;
@@ -222,7 +222,7 @@ function pds_$make_subrange_rec(
     src_loc_p: univ_ptr;
     type_desc_p: univ_ptr;
     l44: integer32;
-    l48: integer32;
+    l48_val: integer32;
     size: integer): univ_ptr; options(val_param); extern;
 
 { PDS_$MAKE_FILE_REC - 0x06B0B4. }
@@ -237,10 +237,10 @@ function pds_$make_offset_rec(
     src_loc_p: univ_ptr;
     area_type_desc_p: univ_ptr;
     base_type_desc_p: univ_ptr;
-    l48: integer32;
-    l52: integer32;
-    w60: integer;
-    l56: integer32;
+    l48_val: integer32;
+    l52_val: integer32;
+    w60_val: integer;
+    l56_val: integer32;
     size: integer): univ_ptr; options(val_param); extern;
 
 { PDS_$MAKE_IMPLICIT_ENUM_REC - 0x06B2A8. }
@@ -326,16 +326,16 @@ function pds_$make_array_rec(
     src_loc_p: univ_ptr;
     elem_type_desc_p: univ_ptr;
     indx_type_desc_p: univ_ptr;
-    l48: integer32;
-    l52: integer32;
-    l56: integer32;
-    l60: integer32;
-    b64: boolean;
-    b65: boolean;
-    b66: boolean;
-    span: integer;
-    b70: boolean;
-    w72: integer): univ_ptr; options(val_param); extern;
+    l48_val: integer32;
+    l52_val: integer32;
+    l56_val: integer32;
+    l60_val: integer32;
+    b64_val: boolean;
+    b65_val: boolean;
+    b66_val: boolean;
+    span_val: integer;
+    b70_val: boolean;
+    w72_val: integer): univ_ptr; options(val_param); extern;
 
 { PDS_$MAKE_STRING_REC - 0x06BF2E. }
 function pds_$make_string_rec(
@@ -343,9 +343,9 @@ function pds_$make_string_rec(
     src_loc_p: univ_ptr;
     elem_type_desc_p: univ_ptr;
     indx_type_desc_p: univ_ptr;
-    l48: integer32;
-    l52: integer32;
-    l56: integer32): univ_ptr; options(val_param); extern;
+    l48_val: integer32;
+    l52_val: integer32;
+    l56_val: integer32): univ_ptr; options(val_param); extern;
 
 { The auxiliary records (added to a record by pds_$add_aux_rec). }
 
@@ -380,7 +380,7 @@ function pds_$make_aux_var_bound_rec(
 { PDS_$MAKE_AUX_TYPE_DERIV_REC - 0x06C24A. }
 function pds_$make_aux_type_deriv_rec(
     parent_type_desc_p: univ_ptr;
-    w24: integer;
+    w24_val: integer;
     flag: boolean): univ_ptr; options(val_param); extern;
 
 { PDS_$MAKE_AUX_LIFETIME_REC - 0x06C2D8. }

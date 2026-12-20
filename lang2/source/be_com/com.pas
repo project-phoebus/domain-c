@@ -2661,24 +2661,30 @@ begin
     end;
 1:
   x := lir_$optimizer_new_instruction(ld, ord(opc$extractu), true);
-  x^.h.width := width;
-  x^.opnds[2].h.num := 2;
-  x^.opnds[2].h.rrp := [rrp$read];
-  x^.opnds[2].h.kind := operand$immediate;
-  x^.opnds[2].value := shift;
-  x^.opnds[3].h.num := 3;
-  x^.opnds[3].h.write := true;
-  x^.opnds[3].h.kind := ld^.opnds[3].h.kind;
-  x^.opnds[3].link := ld^.opnds[3].link;
-  x^.opnds[3].lts := ld^.opnds[3].lts;
+  with x^ do begin
+    h.width := width;
+    opnds[2].h.num := 2;
+    opnds[2].h.rrp := [rrp$read];
+    opnds[2].h.kind := operand$immediate;
+    opnds[2].value := shift;
+    opnds[3].h.num := 3;
+    opnds[3].h.write := true;
+    opnds[3].h.kind := ld^.opnds[3].h.kind;
+    opnds[3].link := ld^.opnds[3].link;
+    opnds[3].lts := ld^.opnds[3].lts;
+  end;
   x^.opnds[3].lts^.refs := addr(x^.opnds[3]);
-  x^.opnds[1].h.num := 1;
-  x^.opnds[1].h.read := true;
-  x^.opnds[1].h.kind := ld^.opnds[3].h.kind;
+  with x^ do begin
+    opnds[1].h.num := 1;
+    opnds[1].h.read := true;
+    opnds[1].h.kind := ld^.opnds[3].h.kind;
+  end;
   nlr := lir_$new_live_range_ip_reg;
   lir_utils_$add_lts_to_lr([rrp$write, rrp$read], nlr, x^.bb, x^.opnds[1].lts);
-  ld^.opnds[3].lts := x^.opnds[1].lts;
-  ld^.opnds[3].link := addr(x^.opnds[1]);
+  with ld^.opnds[3] do begin
+    lts := x^.opnds[1].lts;
+    link := addr(x^.opnds[1]);
+  end;
   x^.opnds[1].lts^.refs := addr(ld^.opnds[3]);
   cvt_short_load_to_32_bits := x;
 end;
@@ -3832,17 +3838,21 @@ begin
   if db^.refs = nil then
     db^.refs := addr(n^.opnds[2])
   else begin
-    n^.opnds[2].link := db^.refs^.link;
-    db^.refs^.link := addr(n^.opnds[2]);
+    with n^ do begin
+      opnds[2].link := db^.refs^.link;
+      db^.refs^.link := addr(opnds[2]);
+    end;
   end;
-  n^.opnds[3].h.num := 3;
-  n^.opnds[3].h.kind := operand$ip_reg;
-  n^.opnds[3].h.rrp := [rrp$write];
-  lir_utils_$add_lts_to_lr([rrp$write, rrp$read], lir_$new_live_range_ip_reg,
-      a^.bb, l);
-  n^.opnds[3].lts := l;
-  l^.refs := addr(n^.opnds[3]);
-  n^.opnds[3].link := o1;
+  with n^ do begin
+    opnds[3].h.num := 3;
+    opnds[3].h.kind := operand$ip_reg;
+    opnds[3].h.rrp := [rrp$write];
+    lir_utils_$add_lts_to_lr([rrp$write, rrp$read], lir_$new_live_range_ip_reg,
+        a^.bb, l);
+    opnds[3].lts := l;
+    l^.refs := addr(opnds[3]);
+    opnds[3].link := o1;
+  end;
   a^.opnds[1].link := nil;
   a^.opnds[1].lts := l;
 8:
