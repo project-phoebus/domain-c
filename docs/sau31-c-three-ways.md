@@ -129,7 +129,7 @@ outside the reconstructed tree, and domain-c's gate goes on checking the rest.
 | Apollo's dialect and messages                                          | found case by case                         | there, as far as our reading is right       | as M                                |
 | needed to build SAU31                                                  | dpc                                        | dpc, the m68k tools, the emulator           | as M                                |
 
-For scale: dpc's Pascal parser and semantic phase are about 15,500 lines without
+For scale: dpc's Pascal parser and semantic phase are about 13,500 lines without
 comments. C's need not be as large.
 
 The main risk of N is the undocumented habits of old C. The main risk of M is
