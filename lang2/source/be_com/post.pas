@@ -1368,7 +1368,7 @@ procedure get_insertion_point_and_conflicts(
     var ins: instr_ptr_t;
     conf: post_conf_ptr_t;
     var count: integer32); options(val_param, internal);
-label 1, 2;
+label 2;
 var
   nfp, nip: integer32;
   flag: boolean;
@@ -1399,12 +1399,8 @@ begin
   if p <> nil then begin
     i := p^.prev;
     if i <> nil then begin
-      while i^.prev <> nil do begin
-        if not i^.prev^.h.grouped then
-          goto 1;
+      while (i^.prev <> nil) and then i^.prev^.h.grouped do
         i := i^.prev;
-      end;
-1:
       if (i^.opc = ord(opc$ipccnop))
          or else (instruction_attributes[i^.opc].class in post_fp_ops) then begin
         p := i;

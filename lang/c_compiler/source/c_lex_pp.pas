@@ -777,11 +777,12 @@ var
         return;
       end;
       lex_module_seen := true;
-      if not more_data_on_line then begin
+      if more_data_on_line then
+        get
+      else begin
         error1(185, lex_line, lex_token);
         goto 9;
       end;
-      get;
       if token_kind <> ctk_identifier then begin
         error1(5, lex_line, lex_token);
         goto 9;
@@ -794,41 +795,47 @@ var
           b^.mod_name := mod_name;
       if more_data_on_line then begin
         get;
-        if token_kind <> ctk_comma then begin
-          error1(185, lex_line, lex_token);
-          goto 9;
-        end;
-        if not more_data_on_line then begin
-          error1(185, lex_line, lex_token);
-          goto 9;
-        end;
-        sect_id;
-        if token_kind = ctk_identifier then begin
-          code_name := lex_token;
+        if token_kind = ctk_comma then
           if more_data_on_line then begin
-            get;
-            if token_kind <> ctk_comma then begin
-              error1(184, lex_line, lex_token);
-              goto 9;
+            sect_id;
+            if token_kind = ctk_identifier then begin
+              code_name := lex_token;
+              if more_data_on_line then begin
+                get;
+                if token_kind <> ctk_comma then begin
+                  error1(184, lex_line, lex_token);
+                  goto 9;
+                end;
+              end;
             end;
-          end;
-        end;
-        if token_kind = ctk_comma then begin
-          if not more_data_on_line then begin
+            if token_kind = ctk_comma then begin
+              if more_data_on_line then
+                sect_id
+              else begin
+                error1(185, lex_line, lex_token);
+                goto 9;
+              end;
+              if token_kind = ctk_identifier then begin
+                data_name := lex_token;
+                if more_data_on_line then begin
+                  get;
+                  error1(189, lex_line, lex_token);
+                  goto 9;
+                end;
+              end
+              else begin
+                error1(184, lex_line, lex_token);
+                goto 9;
+              end;
+            end;
+          end
+          else begin
             error1(185, lex_line, lex_token);
             goto 9;
-          end;
-          sect_id;
-          if token_kind <> ctk_identifier then begin
-            error1(184, lex_line, lex_token);
-            goto 9;
-          end;
-          data_name := lex_token;
-          if more_data_on_line then begin
-            get;
-            error1(189, lex_line, lex_token);
-            goto 9;
-          end;
+          end
+        else begin
+          error1(185, lex_line, lex_token);
+          goto 9;
         end;
       end;
       b := lex_block_ptr_t(cdef_outer_block);
@@ -870,60 +877,67 @@ var
       end;
       psect := cdef_code_sect;
       dsect := cdef_data_sect;
-      if not more_data_on_line then begin
+      if more_data_on_line then
+        get
+      else begin
         error1(185, lex_line, lex_token);
         goto 9;
       end;
-      get;
       if token_kind <> ctk_lparen then begin
         error1(165, lex_line, lex_token);
         goto 9;
       end;
-      if not more_data_on_line then begin
+      if more_data_on_line then
+        sect_id
+      else begin
         error1(185, lex_line, lex_token);
         goto 9;
       end;
-      sect_id;
       if token_kind = ctk_identifier then begin
         psect := add_psect(lex_token);
         if psect = nil then begin
           error1(187, lex_line, lex_token);
           goto 9;
         end;
-        if not more_data_on_line then begin
+        if more_data_on_line then
+          get
+        else begin
           error1(185, lex_line, lex_token);
           goto 9;
         end;
-        get;
       end
       else if token_kind <> ctk_comma then begin
         error1(117, lex_line, lex_token);
         goto 9;
       end;
       if token_kind = ctk_comma then begin
-        if not more_data_on_line then begin
+        if more_data_on_line then
+          sect_id
+        else begin
           error1(185, lex_line, lex_token);
           goto 9;
         end;
-        sect_id;
-        if token_kind <> ctk_identifier then begin
+        if token_kind = ctk_identifier then begin
+          dsect := add_dsect(lex_token);
+          if dsect = nil then begin
+            error1(188, lex_line, lex_token);
+            goto 9;
+          end;
+          if dsect^.kind = common_block_name then begin
+            error1(194, lex_line, lex_token);
+            goto 9;
+          end;
+        end
+        else begin
           error1(117, lex_line, lex_token);
           goto 9;
         end;
-        dsect := add_dsect(lex_token);
-        if dsect = nil then begin
-          error1(188, lex_line, lex_token);
-          goto 9;
-        end;
-        if dsect^.kind = common_block_name then begin
-          error1(194, lex_line, lex_token);
-          goto 9;
-        end;
-        if not more_data_on_line then begin
+        if more_data_on_line then
+          get
+        else begin
           error1(185, lex_line, lex_token);
           goto 9;
         end;
-        get;
       end;
       if token_kind <> ctk_rparen then begin
         error1(166, lex_line, lex_token);

@@ -824,8 +824,45 @@ begin
     r := r^.xp[7];
   if r^.kind = pf_call then
     r := r^.xp[5];
-  if (il_180^.blk_atts.call = call_ftn)
-      and then (r^.kind <> lib_dsc) then begin
+  if (il_180^.blk_atts.call <> call_ftn) or else (r^.kind = lib_dsc) then begin
+    if not (r^.kind in [procedure_blk, function_blk, lib_dsc, entry_blk,
+                        cc_call, proc__type, func__type]) then
+      return;
+    k := 1;
+    for j := 1 to n - 1 do begin
+      case r^.kind of
+        lib_dsc: begin
+          cls := r^.lib_parm[k].class;
+          if not r^.lib_parm[k].repeats then
+            k := k + 1;
+        end;
+        entry_blk, function_blk, procedure_blk:
+          if r^.blk_atts.call = call_c_std then
+            cls := 9
+          else
+            cls := r^.blk_parm_class[j];
+        func__type, proc__type:
+          cls := r^.rt_parm_class[j];
+        otherwise
+          cls := 9;
+      end;
+      if cls > 6 then begin
+        v := get_referenced_symbol(t^.xp[10 + j]);
+        if v <> nil then
+          if v^.kind = var_name then begin
+            v^.xb[17].b13 := true;
+            if r^.kind <> lib_dsc then
+              s^.st_flags.b42_6 := true;
+          end
+          else if v^.kind = fortran_symbol then begin
+            v^.xb[13].b13 := true;
+            if r^.kind <> lib_dsc then
+              s^.st_flags.b42_6 := true;
+          end;
+      end;
+    end;
+  end
+  else
     for j := 1 to n - 1 do begin
       v := get_referenced_symbol(t^.xp[10 + j]);
       if v <> nil then
@@ -838,44 +875,6 @@ begin
           s^.st_flags.b42_6 := true;
         end;
     end;
-    return;
-  end;
-  if not (r^.kind in [procedure_blk, function_blk, lib_dsc, entry_blk, cc_call,
-                      proc__type, func__type]) then
-    return;
-  k := 1;
-  for j := 1 to n - 1 do begin
-    case r^.kind of
-      lib_dsc: begin
-        cls := r^.lib_parm[k].class;
-        if not r^.lib_parm[k].repeats then
-          k := k + 1;
-      end;
-      entry_blk, function_blk, procedure_blk:
-        if r^.blk_atts.call = call_c_std then
-          cls := 9
-        else
-          cls := r^.blk_parm_class[j];
-      func__type, proc__type:
-        cls := r^.rt_parm_class[j];
-      otherwise
-        cls := 9;
-    end;
-    if cls > 6 then begin
-      v := get_referenced_symbol(t^.xp[10 + j]);
-      if v <> nil then
-        if v^.kind = var_name then begin
-          v^.xb[17].b13 := true;
-          if r^.kind <> lib_dsc then
-            s^.st_flags.b42_6 := true;
-        end
-        else if v^.kind = fortran_symbol then begin
-          v^.xb[13].b13 := true;
-          if r^.kind <> lib_dsc then
-            s^.st_flags.b42_6 := true;
-        end;
-    end;
-  end;
 end;
 
 { function_return - the variable routine block b's result is kept in:

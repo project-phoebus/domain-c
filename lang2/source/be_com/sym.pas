@@ -873,60 +873,70 @@ var
 begin
   node := nd;
   k := node^.kind;
-  if (k = char_ob) or else (k = llogical_ob) or else (k = blogical_ob)
-      or else (k = slogical_ob) or else (k = ulinteger_ob) or else (k = ubinteger_ob)
-     or else (k = usinteger_ob) or else (k = uinteger_ob) or else (k = linteger_ob)
-         or else (k = binteger_ob) or else (k = sinteger_ob)
-     or else (k = integer_ob) then begin
-    pas_$new(l, 12);
-    if k = integer_ob then lk := 0
-    else if k = sinteger_ob then lk := 1
-    else if k = binteger_ob then lk := 2
-    else if k = linteger_ob then lk := 3
-    else if k = uinteger_ob then lk := 4
-    else if k = usinteger_ob then lk := 5
-    else if k = ubinteger_ob then lk := 6
-    else if k = ulinteger_ob then lk := 7
-    else if k = slogical_ob then lk := 8
-    else if k = blogical_ob then lk := 9
-    else if k = llogical_ob then lk := 10
-    else if k = char_ob then lk := 11;
-    l^.value := node^.xl[2];
-  end
-  else if (k = real_ob) or else (k = dpreal_ob) or else (k = complex_ob) then begin
-    pas_$new(l, 16);
-    if k = real_ob then
-      lk := 12
-    else if k = dpreal_ob then
-      lk := 13
-    else
+  case k of
+    char_ob, llogical_ob, blogical_ob, slogical_ob, ulinteger_ob, ubinteger_ob,
+        usinteger_ob, uinteger_ob, linteger_ob, binteger_ob, sinteger_ob,
+        integer_ob: begin
+      pas_$new(l, 12);
+      case k of
+        integer_ob: lk := 0;
+        sinteger_ob: lk := 1;
+        binteger_ob: lk := 2;
+        linteger_ob: lk := 3;
+        uinteger_ob: lk := 4;
+        usinteger_ob: lk := 5;
+        ubinteger_ob: lk := 6;
+        ulinteger_ob: lk := 7;
+        slogical_ob: lk := 8;
+        blogical_ob: lk := 9;
+        llogical_ob: lk := 10;
+        char_ob: lk := 11;
+        otherwise
+      end;
+      l^.value := node^.xl[2];
+    end;
+    real_ob: begin
+      pas_$new(l, 16);
+      lk := 12;
+      l^.value := node^.xl[3];
+      l^.l12 := node^.xl[4];
+    end;
+    dpreal_ob: begin
+      pas_$new(l, 16);
+      lk := 13;
+      l^.value := node^.xl[3];
+      l^.l12 := node^.xl[4];
+    end;
+    complex_ob: begin
+      pas_$new(l, 16);
       lk := 14;
-    l^.value := node^.xl[3];
-    l^.l12 := node^.xl[4];
-  end
-  else if k = dpcomplex_ob then begin
-    pas_$new(l, 24);
-    lk := 15;
-    l^.value := node^.xl[3];
-    l^.l12 := node^.xl[4];
-    l^.l16 := node^.xl[5];
-    l^.l20 := node^.xl[6];
-  end
-  else if k = char_string_ob then begin
-    l := make_properly_sized_copy(node);
-    lk := 19;
-  end
-  else if k = set_con_ob then begin
-    l := make_properly_sized_copy(node);
-    lk := 20;
-  end
-  else if k = namelist_constant_ob then begin
-    pas_$new(l, 6);
-    lk := 16;
-  end
-  else begin
-    sym_$reformat_literal := nil;
-    return;
+      l^.value := node^.xl[3];
+      l^.l12 := node^.xl[4];
+    end;
+    dpcomplex_ob: begin
+      pas_$new(l, 24);
+      lk := 15;
+      l^.value := node^.xl[3];
+      l^.l12 := node^.xl[4];
+      l^.l16 := node^.xl[5];
+      l^.l20 := node^.xl[6];
+    end;
+    char_string_ob: begin
+      l := make_properly_sized_copy(node);
+      lk := 19;
+    end;
+    set_con_ob: begin
+      l := make_properly_sized_copy(node);
+      lk := 20;
+    end;
+    namelist_constant_ob: begin
+      pas_$new(l, 6);
+      lk := 16;
+    end;
+    otherwise begin
+      sym_$reformat_literal := nil;
+      return;
+    end;
   end;
   l^.kind := lk;
   l^.p0 := node;

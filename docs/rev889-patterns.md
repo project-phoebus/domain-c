@@ -1892,3 +1892,13 @@ cc.m68k unless marked.
     of the body at its head: `while A do begin if B then exit; ...'.  The
     back end units (be_com) have mostly the first, but not only: choose
     per loop.
+244. **Which parameters are held in a register.**  Rev 8.89 decides as our
+    own allocator does (domain-pascal docs/register-model.md, part C),
+    but for a parameter with one use outside loops, which DOMAIN C would
+    leave in its slot:
+    - a value parameter that is only pushed as an argument stays there,
+      `move.l (12,A6),-(SP)' (cc.a88k: 279 sites, 13 held);
+    - one passed by address and passed on is held (161, 6 not);
+    - any other use holds it (0x04CEE2 `move.b (16,A6),D2').
+    So where the image holds a value parameter that ours only pushes,
+    look for another use in the original.
