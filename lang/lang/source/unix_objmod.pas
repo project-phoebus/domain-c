@@ -1218,7 +1218,6 @@ var
       repeat_count: integer32;
       line: integer); options(val_param);
   var
-    r: integer;
     pos: integer32;
     c: unix_objmod_$rec_addr_ptr_t;
     t: il_$node_ptr_t;
@@ -1226,6 +1225,7 @@ var
     w: integer;
     single: real;
     l: unix_objmod_$long_bytes_t;
+    r: integer;
   begin
     case p^.kind of
       char_string_ob:

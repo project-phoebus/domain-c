@@ -1064,8 +1064,8 @@ label
   1;
 var
   ph: add_node_$phase_t;
-  i: integer;
   n: integer32;
+  i: integer;
 begin
   if t = nil then begin
     print_object_ptr(t, true);

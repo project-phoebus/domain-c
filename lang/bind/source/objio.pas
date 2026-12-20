@@ -1967,10 +1967,10 @@ var
   mod_off: integer32;
   off: integer32;
   n: integer32;
-  i: integer;
-  j: integer;
   nm: obj_$name_t;
   nm_len: integer32;
+  i: integer;
+  j: integer;
 begin
   search_apollo_global_tables := true;
   glob_p := obj_$get(chan, 0, sizeof(obj_$file_hdr_t), status);

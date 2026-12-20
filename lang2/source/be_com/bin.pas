@@ -773,7 +773,6 @@ procedure emit_a_pc_to_exception_correlation(
     cell: cell_ptr_t); options(val_param); internal;
 var
   k: integer32;
-  v: exc_value_ptr_t;
 begin
   if cell^.h.b0_5 then begin
     k := 1;
@@ -782,8 +781,9 @@ begin
         exit;
       k := k + 1;
     until false;
-    v := addr(cell^.opnds[k].value);
-    gen_debug_$exception_site(cell^.l8, v^.w, v^.b);
+    gen_debug_$exception_site(cell^.l8,
+        exc_value_ptr_t(addr(cell^.opnds[k].value))^.w,
+        exc_value_ptr_t(addr(cell^.opnds[k].value))^.b);
   end;
 end;
 

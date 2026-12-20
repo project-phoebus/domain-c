@@ -1528,16 +1528,15 @@ end;
 procedure opt_vec_$process_routine;
 var
   s: il_$node_ptr_t;
-  r: il_$node_ptr_t;
 begin
   if 19 in cargs_$options.opt_on then begin
     s := il_d4;
     while s <> nil do begin
       if s^.kind = block_entry_node then begin
-        r := ov_stmt_ptr_t(s)^.x48;
-        if not ((r^.kind = inner_blk) or (r^.kind = entry_blk)) then begin
-          il_180 := r;
-          if r^.blk_atts.call <> call_ftn then
+        if not ((ov_stmt_ptr_t(s)^.x48^.kind = inner_blk)
+                or (ov_stmt_ptr_t(s)^.x48^.kind = entry_blk)) then begin
+          il_180 := ov_stmt_ptr_t(s)^.x48;
+          if ov_stmt_ptr_t(s)^.x48^.blk_atts.call <> call_ftn then
             return;
         end;
       end;

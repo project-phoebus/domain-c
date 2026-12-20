@@ -1672,15 +1672,15 @@ procedure allocate_local_var(
     e: oi_edge_ptr_t;
     v: il_$node_ptr_t); options(val_param); internal;
 var
-  d: add_node_$desc_t;
-  static: boolean;
-  n: integer;
-  class: integer;
-  offset: integer32;
-  size: integer32;
-  low: integer32;
-  s: integer32;
   w: il_$node_ptr_t;
+  s: integer32;
+  low: integer32;
+  size: integer32;
+  offset: integer32;
+  class: integer;
+  n: integer;
+  static: boolean;
+  d: add_node_$desc_t;
 begin
   static := false;
   get_size_rlen(v, d);
@@ -3460,11 +3460,11 @@ var
   v: il_$node_ptr_t;
   ed: oi_edge_ptr_t;
   size: integer32;
-  k: oi_argno_t;
   w: integer;
   m: integer;
   d: add_node_$desc_t;
   found: boolean;
+  k: oi_argno_t;
 begin
   cal := e^.callee;
   call_status := 27;
@@ -3643,10 +3643,10 @@ procedure dfs_walk(
 label
   10;
 var
-  ed: oi_edge_ptr_t;
-  x: oi_call_t;
-  l: oi_site_list_ptr_t;
   expanded: boolean;
+  l: oi_site_list_ptr_t;
+  x: oi_call_t;
+  ed: oi_edge_ptr_t;
 begin
   if b = nil then
     return;
@@ -3718,8 +3718,8 @@ end;
 
 procedure check_call_sites_and_expand; internal;
 var
-  i: integer;
   b: il_$node_ptr_t;
+  i: integer;
 begin
   mrh_$initialize(heap, 0, 0, 'opt_inline%');
   for i := 0 to 1008 do begin

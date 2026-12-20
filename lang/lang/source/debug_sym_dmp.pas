@@ -2373,7 +2373,7 @@ end;
 function get_src_loc(
     position: integer): integer32; options(val_param); internal;
 var
-  file_index, line: integer;
+  line, file_index: integer;
   r: dsd_$src_loc_t;
 begin
   get_include_file_index(position, file_index, line);

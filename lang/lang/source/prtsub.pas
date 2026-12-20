@@ -186,13 +186,9 @@ end;
 procedure prttab(
     in out s: univ prtsub_$line_t;
     column: integer);
-var
-  target: 0..65535;
 begin
-  target := column - 1;
-  if target > prtsub_$max_line then
-    target := prtsub_$max_line;
-  while target > s.length do begin
+  column := min(column - 1, prtsub_$max_line);
+  while column > s.length do begin
     s.length := s.length + 1;
     s.body[s.length] := ' ';
   end;

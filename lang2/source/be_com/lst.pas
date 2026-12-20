@@ -705,17 +705,13 @@ procedure lst_$set_data_section(
     sect: univ_ptr);
 var
   n: integer32;
-  col: integer32;
 begin
   line.length := 0;
   tab_to_column(col_opcode);
   add_string('SECT', 4);
   tab_to_column(col_operand);
   prtobj(line, lst_sect_ptr_t(sect)^.name);
-  col := line.length + 1;
-  if col < col_comment then
-    col := col_comment;
-  tab_to_column(col);
+  tab_to_column(max(line.length + 1, col_comment));
   add_string('; size = ', 9);
   add_hex(lst_sect_ptr_t(sect)^.size + lst_sect_ptr_t(sect)^.size_2);
   add_string(' = ', 3);

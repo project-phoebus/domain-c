@@ -762,8 +762,6 @@ end;
 function ra_$process_operand_on_this_pass(
     op: opnd_ptr_t;
     classes: ra_classes_t): boolean; options(val_param); internal;
-var
-  lr: ra_lr_ptr_t;
 begin
   ra_$process_operand_on_this_pass := true;
   if (ra_ip in classes) and then (op^.h.kind = operand$ip_reg) then
@@ -775,11 +773,11 @@ begin
     if not (op^.h.kind in [operand$fp_reg, operand$fp_reg_pair]) then
       ra_$process_operand_on_this_pass := false
     else if (op^.h.kind <> operand$fp_reg_pair) and then
-            not (op^.h.fp_reg_odd_only or else op^.h.fp_reg_even_only) then begin
-      lr := ra_lts_ptr_t(op^.lts)^.lr;
-      if lr^.rrp * [rrp$fp_reg_even_only, rrp$fp_reg_odd_only] = [] then
-        ra_$process_operand_on_this_pass := lr^.f2.physical_register;
-    end;
+            not (op^.h.fp_reg_odd_only or else op^.h.fp_reg_even_only) then
+      if ra_lts_ptr_t(op^.lts)^.lr^.rrp *
+         [rrp$fp_reg_even_only, rrp$fp_reg_odd_only] = [] then
+        ra_$process_operand_on_this_pass :=
+            ra_lts_ptr_t(op^.lts)^.lr^.f2.physical_register;
   end
   else
     ra_$process_operand_on_this_pass := false;
@@ -967,12 +965,12 @@ var
   bbdepth: integer32;
   i: instr_ptr_t;
   attr: instr_attr_ptr_t;
-  k: integer;
   lts: ra_lts_ptr_t;
   lr: ra_lr_ptr_t;
   rtn: rtn_ptr_t;
   v: ra_var_ptr_t;
   fs: ra_fsym_ptr_t;
+  k: integer;
 begin
   ra_$clean_bb_and_init_bit_vectors(bb, [ra_class], true);
   depth := bb^.f.depth;
@@ -1340,13 +1338,13 @@ label
   20;
 var
   phys: ra_phys_ptr_t;
-  k: integer;
   n: integer32;
   v: ra_var_ptr_t;
   bb: bb_ptr_t;
   lr, m, ap: ra_lr_ptr_t;
   conv: call_conv_$ptr_t;
   ret, i: instr_ptr_t;
+  k: integer;
 begin
   if dmp_3c2.level > 1 then begin
     vfmt_$write('%/%/TRACE OF RA_$INITIALIZE_ROUTINE -- %$');
@@ -1987,15 +1985,13 @@ function ra_$call_or_svc_ip_clobbers(
     live: ra_lr_ptr_t): integer32; options(val_param); internal;
 var
   count, n, r: integer32;
-  phys: ra_phys_ptr_t;
   regs: ra_phys_t;
 begin
   count := 0;
   n := 0;
-  phys := univ_ptr(addr(lir_4090));
   for r := 0 to 29 do
     if (r & 31) in s then begin
-      regs[n] := phys^[r];
+      regs[n] := ra_phys_ptr_t(addr(lir_4090))^[r];
       count := count + 1;
       n := n + 1;
     end;
@@ -2525,32 +2521,32 @@ const
       class$load, class$svc, class$store, class$mfpr, class$mtpr,
       class$return, class$trap_cond];   { 0x9F1CE94 }
 var
-  ip, fp: boolean;
-  bb: bb_ptr_t;
-  bbx: ra_bb_ptr_t;
-  num: integer32;
-  nip, nfp: integer32;
-  peak_ip, peak_fp, instr_ip, instr_fp: integer32;
-  live_in: bv_ptr_t;
-  lr, m, src, p: ra_lr_ptr_t;
-  s: rrp$set_t;
-  complex_moves, local_moves, call, i, instr0: instr_ptr_t;
-  nreads, nwrites, k, j, d, kind, stall, cs_rows, nbytes, n, g: integer32;
-  continued: boolean;
-  weight, t: ra_real_t;
-  op: opnd_ptr_t;
-  lts: ra_lts_ptr_t;
-  reg: integer;
-  bit: bv_word_t;
-  conv: call_conv_$ptr_t;
-  clob_ip, clob_hi, clob_lo: bv_word_t;
-  pl: ra_pend_ptr_t;
-  depth: integer32;
-  mismatch: boolean;
-  hdr: ra_lr_ptr_t;
-  live: ra_lr_t;
-  reads: array [0..255] of ra_read_t;
   writes: array [0..255] of ra_write_t;
+  reads: array [0..255] of ra_read_t;
+  live: ra_lr_t;
+  hdr: ra_lr_ptr_t;
+  mismatch: boolean;
+  depth: integer32;
+  pl: ra_pend_ptr_t;
+  clob_lo, clob_hi, clob_ip: bv_word_t;
+  conv: call_conv_$ptr_t;
+  bit: bv_word_t;
+  reg: integer;
+  lts: ra_lts_ptr_t;
+  op: opnd_ptr_t;
+  t, weight: ra_real_t;
+  continued: boolean;
+  g, n, nbytes, cs_rows, stall, kind, d, j, k, nwrites, nreads: integer32;
+  instr0, i, call, local_moves, complex_moves: instr_ptr_t;
+  s: rrp$set_t;
+  p, src, m, lr: ra_lr_ptr_t;
+  live_in: bv_ptr_t;
+  instr_fp, instr_ip, peak_fp, peak_ip: integer32;
+  nfp, nip: integer32;
+  num: integer32;
+  bbx: ra_bb_ptr_t;
+  bb: bb_ptr_t;
+  fp, ip: boolean;
 begin
   ra_no_clobbers := count_only;
   ip := ra_ip in classes;
@@ -4296,9 +4292,9 @@ function ra_$pick_spill_lr(
     lr: ra_lr_ptr_t;
     out victim: ra_lr_ptr_t): boolean; options(val_param); internal;
 var
-  cheaper: boolean;
-  c: ra_conf_ptr_t;
   other: ra_lr_ptr_t;
+  c: ra_conf_ptr_t;
+  cheaper: boolean;
 begin
   ra_$pick_spill_lr := false;
   victim := nil;

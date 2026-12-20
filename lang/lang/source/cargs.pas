@@ -176,16 +176,12 @@ procedure set_name(
     out name: cargs_$name_t;
     arg: cargs_arg_ptr_t); options(val_param); internal;
 var
-  n: integer;
   i: integer;
 begin
   if (arg <> nil) and then (arg^.len > 0) then begin
     name.body := ' ';
-    n := arg^.len;
-    if n > 1024 then
-      n := 1024;
-    name.length := n;
-    for i := 1 to n do
+    name.length := min(arg^.len, 1024);
+    for i := 1 to name.length do
       name.body[i] := arg^.chars[i];
     if name.length < 1024 then
       name.body[name.length + 1] := chr(0);

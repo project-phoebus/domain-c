@@ -132,12 +132,12 @@ function open_include_list_sub(
 label
   10;
 var
-  found: boolean;
-  absolute: set of char;
-  first: integer;
-  i, j: integer;
-  len: integer;
   dir: inc_list_$name_ptr_t;
+  len: integer;
+  j, i: integer;
+  first: integer;
+  absolute: set of char;
+  found: boolean;
 begin
   found := true;
   in_first := false;
@@ -215,8 +215,9 @@ procedure open_inlib_list_sub(
 var
   lib: inc_list_$name_ptr_t;
   kind: integer;
-  j, k: integer;
+  j: integer;
   buf: cargs_$chars_t;
+  k: integer;
 begin
   lib := inc_list_inlibs[i];
   kind := 1;

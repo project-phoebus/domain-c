@@ -725,10 +725,10 @@ procedure case_con;
 label
   10;
 var
-  bad: boolean;
-  v: integer32;
-  prev, p, n: c_caselist_ptr_t;
   name: c_name_t;
+  n, p, prev: c_caselist_ptr_t;
+  v: integer32;
+  bad: boolean;
 begin
   bad := true;
   if (cx.sym <> il_178) and then (il_$node_ptr_t(c.typ.base) <> il_178) then begin
@@ -829,10 +829,10 @@ end;
 
 procedure case_default;
 var
-  save_last, first, nxt: il_$node_ptr_t;
-  save_line: integer;
-  lab: il_$node_ptr_t;
   name: c_name_t;
+  lab: il_$node_ptr_t;
+  save_line: integer;
+  nxt, first, save_last: il_$node_ptr_t;
 begin
   save_last := il_d8;
   first := c.first;
@@ -1076,10 +1076,10 @@ var
 
   procedure setup_profiling;
   var
-    hm, mc: c_name_t;
-    decl, d2: c_decl_t;
-    tt: type_exp_t;
     v: c_sym_ptr_t;
+    tt: type_exp_t;
+    d2, decl: c_decl_t;
+    mc, hm: c_name_t;
   begin
     hm.id := idntk(id_ob, '<hidden_mcount>', 15);
     hm.line := lex_line;
@@ -1907,9 +1907,9 @@ end;
 procedure fix_post_id(
     t: il_$node_ptr_t); options(val_param); internal;
 var
-  i: integer;
   a, v: il_$node_ptr_t;
   p: post_ptr_t;
+  i: integer;
 begin
   with post_tab[post_depth] do begin
     if total <= 0 then

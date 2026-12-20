@@ -476,8 +476,8 @@ end;
 function sum_sect_buffers(
     sect: sect_num_t): integer32; options(val_param); internal;
 var
-  i: 0..15;
   total: integer32;
+  i: 0..15;
 begin
   total := 0;
   for i := 7 downto 0 do

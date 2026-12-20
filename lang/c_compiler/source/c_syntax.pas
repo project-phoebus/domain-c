@@ -4074,9 +4074,9 @@ end;
 
 procedure cc_walk_it;
 var
-  i: integer;
   t1: il_$node_ptr_t;
   v: integer32;
+  i: integer;
 begin
   if t = nil then
     return;
@@ -4450,10 +4450,10 @@ end;
 
 procedure init_refvar;
 var
-  nm: c_name_t;
-  te: type_exp_t;
-  rlen: integer;
   v: il_$node_ptr_t;
+  rlen: integer;
+  te: type_exp_t;
+  nm: c_name_t;
 begin
   nm.line := lex_line;
   type_exp(t^.ptr_to, addr(te));

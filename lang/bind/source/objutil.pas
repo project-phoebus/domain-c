@@ -338,7 +338,6 @@ var
   strtab_size: linteger;
   count_ptr: ^integer32;
   count: integer32;
-  i: integer;
   entry: coff_$inlib_entry_ptr_t;
   str: objutil_string_ptr_t;
   str_len: integer;
@@ -347,6 +346,7 @@ var
   s: objutil_sect_ptr_t;
   sym: coff_$syment_ptr_t;
   n: objutil_name_ptr_t;
+  i: integer;
 begin
   offset := 0;
   hdr := obj_$get(chan, offset, coff_$filhsz, status);

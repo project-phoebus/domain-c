@@ -613,8 +613,8 @@ var
   procedure fix_array_decl(
       a: c_type_ptr_t); options(val_param);
   var
+    ti, te: type_exp_t;
     el: c_type_ptr_t;
-    te, ti: type_exp_t;
   begin
     el := a^.arr_elem;
     if (el^.kind = array_type) or else (el^.kind = char_array_type) then

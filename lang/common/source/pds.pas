@@ -2279,9 +2279,9 @@ procedure pool_crc_entries(
     b: bucket_p_t;
     r: rec_p_t); options(val_param); internal;
 var
-  i: 0..65535;
   other: bucket_p_t;
   offset: split_t;
+  i: 0..65535;
 begin
   if not cargs_$options.cd then
     return;

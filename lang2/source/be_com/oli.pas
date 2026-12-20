@@ -1215,9 +1215,9 @@ function mem_ref_via_non_const_induction_variable(
 label
   99;
 var
-  cls: instr_class_t;
-  o: opnd_ptr_t;
   l: iv_lts_ptr_t;
+  o: opnd_ptr_t;
+  cls: instr_class_t;
 begin
   mem_ref_via_non_const_induction_variable := false;
   cls := instruction_attributes[i^.opc].class;

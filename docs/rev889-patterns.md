@@ -2060,12 +2060,23 @@ cc.m68k unless marked.
     (-4,A6), never read).  life_$equivalence_class_parent 0.550 to 0.976
     (no local at all: the parameter moves up the chain),
     next_contained_block 0.505 to 0.824, ra_$calc_canonical_desc_bit
-    0.568 to 0.811.  Functions whose local is read as well (spill_something's
-    count, sum_sect_buffers's total, ra_$close_live_range_preferences's
+    0.568 to 0.811.  Functions whose local is read as well (sum_sect_buffers's
+    total, ra_$close_live_range_preferences's
     last) have the same missing longword; how they were written is open,
     a function's name cannot be read.
 
-269. **A printed line is a record.**  prtsub_$line_t is an unsigned length
-    word and 256 characters (258 bytes), not a varying [256] of char
+269. **A printed line is a record.**  prtsub_$line_t is a length word,
+    0..32767, and 256 characters (258 bytes), not a varying [256] of char
     (262): the frames of list_tree's print_integer, print_hex and
     print_object_ptr and c_lex_pp's put_es_line.
+
+270. **The order of the declarations shows in the frame.**  A `for' index
+    declared before a pointer costs dpc a longword more than one declared
+    after it, when the loop is counted (dbf): strtk, print_con and others
+    have the image's frame with the index last.  spill_something has it
+    with its declarations reversed (0.970 to 0.994).  So a frame 4 bytes
+    too large need not mean an extra local.  The order is accepted
+    only where the code with its frame offsets comes nearer as well;
+    where an offset is known from the image, that decides (fix_array_decl
+    0.736 to 0.923, cat_time_info 0.469 to 0.566, both in the reverse of
+    the order first written).

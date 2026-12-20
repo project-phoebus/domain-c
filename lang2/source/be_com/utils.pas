@@ -231,14 +231,14 @@ procedure utils_$excise_instruction_cleanly(
     var instr: instr_t;
     cascade: boolean);
 var
-  was: boolean;
-  k: integer32;
-  lts: lts_ptr_t;
-  p: opnd_ptr_t;
-  r: opnd_ptr_t;
-  j: ut_jbi_ptr_t;
-  q: ut_jbi_ptr_t;
   jl: lts_ptr_t;
+  q: ut_jbi_ptr_t;
+  j: ut_jbi_ptr_t;
+  r: opnd_ptr_t;
+  p: opnd_ptr_t;
+  lts: lts_ptr_t;
+  k: integer32;
+  was: boolean;
 begin
   was := excising;
   excising := true;

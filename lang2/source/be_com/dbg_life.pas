@@ -591,11 +591,11 @@ var
     n: integer32;
     size: integer32;
     p: dbg_word_ptr_t;
-    i: integer;
     r: integer32;
     lr: lr_ptr_t;
     ip_phys: dbg_phys_ptr_t;
     fp_phys: dbg_phys_ptr_t;
+    i: integer;
   begin
     n := rshft(rtn^.l192 + 32, 5);
     size := n * 504;

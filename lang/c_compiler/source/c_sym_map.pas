@@ -131,9 +131,9 @@ var
       t: c_type_ptr_t;
       c: il_$node_ptr_t); options(val_param);
   var
-    i: integer;
     v: integer32;
     e: il_$node_ptr_t;
+    i: integer;
   begin
     if t^.kind = enum_type then begin
       v := c^.int_value;

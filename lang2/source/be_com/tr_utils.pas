@@ -366,10 +366,10 @@ function tr_utils_$relative_instr_position(
     a: instr_ptr_t;
     b: instr_ptr_t): integer32;
 var
-  direction: integer;
-  pass: integer32;
-  p: instr_ptr_t;
   n: integer32;
+  p: instr_ptr_t;
+  pass: integer32;
+  direction: integer;
 begin
   if a = b then begin
     tr_utils_$relative_instr_position := 0;
@@ -2492,13 +2492,13 @@ var
   r, b, x, o, a2, t: opnd_ptr_t;
   head, p, i: instr_ptr_t;
   pass: integer;
-  k: integer32;
   ok: boolean;
   delta: integer32;
   mode: integer;
   lts, l3: lts_ptr_t;
   op2: opnd_ptr_t;
   last: opnd_ptr_t;
+  k: integer32;
 begin
   autoindex_within_bb := false;
   if not try_both then begin

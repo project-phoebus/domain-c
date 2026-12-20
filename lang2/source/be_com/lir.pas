@@ -2101,11 +2101,9 @@ function no_associated_modify_operand(
     op: opnd_ptr_t): boolean; options(val_param, internal);
 var
   k: integer32;
-  n: integer32;
 begin
   k := op^.h.num;
-  n := instr^.h.nopnds;
-  while k < n do begin
+  while k < instr^.h.nopnds do begin
     k := k + 1;
     if instr^.opnds[k].h.modify then
       if instr^.opnds[k].lr = op^.lr then begin

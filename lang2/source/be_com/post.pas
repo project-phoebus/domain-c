@@ -651,15 +651,13 @@ function droppable_jump_addr(
     instr: instr_ptr_t;
     bb: bb_ptr_t): boolean; options(val_param, internal);
 var
-  e: fg_edge_ptr_t;
   next, t: bb_ptr_t;
 begin
   if instr^.opnds[1].h.kind <> operand$flow_graph_edge then
     droppable_jump_addr := false
   else begin
-    e := instr^.opnds[1].ptr;
     next := bb^.next;
-    t := e^.target;
+    t := fg_edge_ptr_t(instr^.opnds[1].ptr)^.target;
     if not t^.f.forwarded then
       if not ((next <> nil) and then next^.f.forwarded) then
         droppable_jump_addr := next = t

@@ -433,8 +433,8 @@ procedure detect_fortran_param_scalarity_mismatches(
     call: il_$node_ptr_t;
     callee: il_$node_ptr_t); options(val_param); internal;
 var
-  i: integer;
   a: il_$node_ptr_t;
+  i: integer;
 begin
   if not assert_is_a_call_node(call) then
     bug_check('\\runbackend\detect_fortran_param_scalarity_mismatches -- call_tree not a call node%$');

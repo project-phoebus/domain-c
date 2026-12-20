@@ -455,8 +455,8 @@ label
 var
   first: boolean;
   c: integer;
-  i: integer;
   p, prev, t: il_$node_ptr_t;
+  i: integer;
 begin
   first := true;
   p := token_string_chain;

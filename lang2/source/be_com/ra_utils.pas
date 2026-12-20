@@ -966,8 +966,8 @@ function spill_something(
 label
   10;
 var
-  k: integer;
   lr: lr_ptr_t;
+  k: integer;
 begin
   bv_$and_to(ru_bits, h^.pass, v, ru_work);
   bv_$subtract(ru_bits, h^.spilled, ru_work);

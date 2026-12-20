@@ -501,15 +501,12 @@ var
 
     procedure set_ecb_bit(
         bit: integer); options(val_param);
-    var
-      b: lex_block_ptr_t;
     begin
-      b := lex_block_ptr_t(il_180);
-      if (b = nil) or else not ((b^.kind = function_blk)
-                                or (b^.kind = procedure_blk)) then
+      if (il_180 = nil) or else not ((lex_block_ptr_t(il_180)^.kind = function_blk)
+                                or (lex_block_ptr_t(il_180)^.kind = procedure_blk)) then
         error0(156, lex_line)
       else
-        b^.ecb.bits := b^.ecb.bits ! lshft(1, bit);
+        lex_block_ptr_t(il_180)^.ecb.bits := lex_block_ptr_t(il_180)^.ecb.bits ! lshft(1, bit);
     end;
 
     { open_file_to_get_info - the full path name and dtm of the file a

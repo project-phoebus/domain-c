@@ -63,14 +63,14 @@ procedure cat_time_info(
 type
   day_names_t = array [0..6] of array [1..4] of char;
 var
-  clock: time_$clock_t;
-  tz: cal_$timezone_rec_t;
-  td: cal_$timedate_rec_t;
-  len: integer;
-  text: array [1..256] of char;
-  names: day_names_t;
+  three, four: integer32;
   wd: cal_$weekday_t;
-  four, three: integer32;
+  names: day_names_t;
+  text: array [1..256] of char;
+  len: integer;
+  td: cal_$timedate_rec_t;
+  tz: cal_$timezone_rec_t;
+  clock: time_$clock_t;
 begin
   names[0] := 'Sun ';
   names[1] := 'Mon ';

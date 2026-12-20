@@ -1296,9 +1296,9 @@ end;
 procedure compute_variable_type_descriptors(
     var types: g_opt_vtypes_ptr_t); internal;
 var
-  v: integer;
   e: g_opt_stmt_ptr_t;
   n: il_$node_ptr_t;
+  v: integer;
 begin
   pas_$new(types, il_180^.xw[145] * 28 + 28);
   if types = nil then
@@ -2173,9 +2173,9 @@ end;
 procedure recover(
     t: il_$node_ptr_t); options(val_param); internal;
 var
-  k: integer;
   a: g_opt_tree_ptr_t;
   c: il_$node_ptr_t;
+  k: integer;
 begin
   if t = nil then
     return;
@@ -3702,15 +3702,15 @@ var
         sgn: boolean;
         var t: il_$node_ptr_t;
         var size: integer);
-    var
-      a: g_opt_tree_ptr_t;
     begin
       if size = 4 then begin
-        a := g_opt_tree_ptr_t(t);
-        if (a^.kind = tree_node) and then (a^.op = extend_top) and then (a^.uses = 1) and then
-           (a^.dflags.signed = sgn) and then (a^.w26 = 2) then begin
+        if (g_opt_tree_ptr_t(t)^.kind = tree_node) and then
+           (g_opt_tree_ptr_t(t)^.op = extend_top) and then
+           (g_opt_tree_ptr_t(t)^.uses = 1) and then
+           (g_opt_tree_ptr_t(t)^.dflags.signed = sgn) and then
+           (g_opt_tree_ptr_t(t)^.w26 = 2) then begin
           size := 2;
-          t := a^.opnd[1];
+          t := g_opt_tree_ptr_t(t)^.opnd[1];
         end;
       end;
     end;

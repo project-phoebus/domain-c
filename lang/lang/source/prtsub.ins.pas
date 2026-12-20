@@ -19,7 +19,7 @@ const
 
 type
   prtsub_$line_t = record
-    length: 0..65535;
+    length: 0..32767;
     body: array [1..256] of char;
   end;
   prtsub_$chars_t = array [1..256] of char;

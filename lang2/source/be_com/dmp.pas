@@ -1002,15 +1002,15 @@ var
   opc: opc$w_t;
   h: dmp_ihdr_t;
   attr: instr_attr_view_ptr_t;
-  k: 0..65535;
   op: dmp_opnd_ptr_t;
   sep: char;
-  j: integer;
   rv: dmp_rrp_view_t;
   lr: lr_ptr_t;
   sym: univ_ptr;
   mode: integer;
   kind: 0..31;
+  k: 0..65535;
+  j: integer;
 begin
   opc := instr^.opc;
   vfmt_$write('%/%4ld) %za%$', dmp_$get_line_number(instr),
