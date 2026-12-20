@@ -490,7 +490,6 @@ procedure fill_arg_desc_using_ptt(
     in n: il_$node_ptr_t);
 var
   mode: integer;
-  size: integer32;
   rl: integer;
   sz: integer32;
   a: il_$node_ptr_t;

@@ -410,7 +410,6 @@ procedure float_operand(
     k: integer;
     t: c_type_ptr_t); options(val_param); internal;
 var
-  tmp: double;                          { -52 }
   len: integer;                         { -38 }
   desc: c_desc_t;                       { -32 }
   r: double;                            { -16 }

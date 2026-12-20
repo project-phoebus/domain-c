@@ -1733,7 +1733,7 @@ function ipccnop_shuffle_trapcc(
     bb: bb_ptr_t): instr_ptr_t; options(val_param, internal);
 label 1, 8, 9;
 var
-  res, trap, a2, b, last, a0: instr_ptr_t;
+  res, trap, a2, b, last: instr_ptr_t;
   conf: post_conf_t;
   kind: operand$t;
   k, kk: integer32;
@@ -2056,7 +2056,6 @@ var
   val2: integer32;
   bropc: integer;
   newopc: integer;
-  cls: integer;
 begin
   trace_pass_start('POST_$SPRINKLE_MFCCNOP', 22);
   bb := post_rtn^.bbs72;
@@ -2918,7 +2917,6 @@ var
   i, first, last, shadow, shlast, d6, d7, a2, c, new, a3: instr_ptr_t;
   e, enext, prevedge, ed, se: fg_edge_ptr_t;
   keep: boolean;
-  dpth: integer;
   size, k: integer32;
   dst, srcp: ^longs_t;
 begin

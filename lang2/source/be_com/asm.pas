@@ -1302,7 +1302,7 @@ var
   bb, nb, tb: bb_ptr_t;
   i, prev, scan, pend, entry, n, first: instr_ptr_t;
   pend_bb: bb_ptr_t;
-  scope_base, state, size, t, j, v, lim: integer32;
+  scope_base, state, size, t, j, v: integer32;
   k: integer32;
   cls, scls: instr_class_t;
   kind, depth, field, mask: integer32;

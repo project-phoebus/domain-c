@@ -2542,7 +2542,7 @@ var
   live_in: bv_ptr_t;
   lr, m, src, p: ra_lr_ptr_t;
   s: rrp$set_t;
-  complex_moves, local_moves, call, i, instr0, mv: instr_ptr_t;
+  complex_moves, local_moves, call, i, instr0: instr_ptr_t;
   nreads, nwrites, k, j, d, kind, stall, cs_rows, nbytes, n, g: integer32;
   continued: boolean;
   weight, t: ra_real_t;

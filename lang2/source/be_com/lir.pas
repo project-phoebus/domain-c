@@ -524,7 +524,6 @@ var
   name: lir_name_t;
   k: integer32;
   q: integer;
-  sol: solution_ptr_t;
 begin
   name := '    ';
   for k := 0 to 63 do begin

@@ -366,7 +366,7 @@ function tr_utils_$relative_instr_position(
     a: instr_ptr_t;
     b: instr_ptr_t): integer32;
 var
-  backward: boolean;
+  direction: integer;
   pass: integer32;
   p: instr_ptr_t;
   n: integer32;
@@ -375,9 +375,12 @@ begin
     tr_utils_$relative_instr_position := 0;
     return;
   end;
-  backward := a^.num >= b^.num;
+  if a^.num < b^.num then
+    direction := 0
+  else
+    direction := 1;
   for pass := 1 to 2 do begin
-    if not backward then begin
+    if direction = 0 then begin
       p := a^.next;
       if p = nil then
         n := 0
@@ -411,7 +414,10 @@ begin
     end;
     if n <> 0 then
       exit;
-    backward := not backward;
+    if direction = 0 then
+      direction := 1
+    else
+      direction := 0;
   end;
   if n = 0 then
     bug_check('TR_UTILS_$relative_instr_position: instrs not in same bb%$');
@@ -1068,7 +1074,7 @@ procedure copy$simple_complex(
     instr: instr_ptr_t); options(val_param); internal;
 var
   k, j: integer32;
-  o2, r: opnd_ptr_t;
+  r: opnd_ptr_t;
   lts, nxt, src: lts_ptr_t;
   i: instr_ptr_t;
   lr: lr_ptr_t;

@@ -249,7 +249,7 @@ label
 var
   d, m, bit, t, inv: integer32;
   h, key, bucket: integer32;
-  p, prev: ko_dd_ptr_t;
+  p: ko_dd_ptr_t;
   slot: ^ko_dd_ptr_t;
 begin
   case kind of

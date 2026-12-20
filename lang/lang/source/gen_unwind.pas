@@ -944,14 +944,12 @@ var
   procedure write_padding(
       n: integer); options(val_param);
   var
-    rem: integer;
     pad: integer32;
     k: integer;
     i: integer;
     r: gen_unwind_rec_ptr_t;
   begin
-    rem := n mod 8;
-    k := 8 - rem;
+    k := 8 - n mod 8;
     if odd(k) then begin
       pad := k;
       ass_$precondition_fail(

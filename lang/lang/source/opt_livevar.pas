@@ -538,7 +538,6 @@ var
   vi: g_opt_var_ptr_t;
   n: il_$node_ptr_t;
   f: 0..15;
-  k: integer;
   ph: add_node_$phase_t;
   x: il_$node_ptr_t;
   rr: g_opt_num_t;

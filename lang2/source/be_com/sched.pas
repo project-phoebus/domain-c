@@ -2472,7 +2472,6 @@ var
   tail: sc_link_ptr_t;
   tail2: sc_link_ptr_t;
   ok: boolean;
-  pp: sc_link_ptr_t;
 begin
   f.existing_rmw := false;
   case mul of

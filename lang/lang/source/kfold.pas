@@ -458,7 +458,6 @@ label
   1;
 var
   w: 0..65535;
-  i: integer;
   j: 0..65535;
   rg: g_opt_block_ptr_t;
 begin
@@ -474,16 +473,11 @@ begin
     w := s^.st42.stmt;
   if w <> 0 then begin
     rg := opt_4009c[w]^.block;
-    if rg^.last >= rg^.first then begin
-      j := rg^.first;
-      for i := 0 to rg^.last - rg^.first do begin
-        if kf_nodes_ptr_t(il_120)^[j] = s then begin
-          node_number := j;
-          goto 1;
-        end;
-        j := j + 1;
+    for j := rg^.first to rg^.last do
+      if kf_nodes_ptr_t(il_120)^[j] = s then begin
+        node_number := j;
+        goto 1;
       end;
-    end;
   end;
 1:
 end;

@@ -481,7 +481,6 @@ procedure fresh_ln(
     n: integer); internal; options(val_param);
 var
   len: integer32;
-  n2: integer;
   i: integer32;
 begin
   if line.length <> indent then begin
@@ -494,10 +493,7 @@ begin
     end;
   end;
   line.length := 0;
-  n2 := n;
-  if n2 > 246 then
-    n2 := 246;
-  for i := 1 to n2 do begin
+  for i := 1 to min(n, 246) do begin
     line.length := line.length + 1;
     line.body[line.length] := ' ';
   end;
@@ -2177,7 +2173,6 @@ var
   printed: boolean;
   sep: char;
   i: integer32;
-  j: 0..8;
   k: integer32;
   e: lt_ptr_t;
   act: il_$reg_act_t;

@@ -4095,7 +4095,6 @@ end;
 function anything_to_expand: boolean; internal;
 var
   any: boolean;
-  s: il_$node_ptr_t;
   b: il_$node_ptr_t;
 begin
   any := false;
