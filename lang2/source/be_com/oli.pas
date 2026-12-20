@@ -2214,6 +2214,7 @@ end;
 
 function iteration_interval: integer32; internal;
 var
+  result: integer32;
   i: instr_ptr_t;
   cls: instr_class_t;
   a, b, ii, r: integer32;
@@ -2288,7 +2289,8 @@ begin
   end
   else
     r := ii;
-  iteration_interval := r;
+  result := r;
+  iteration_interval := result;
 end;
 
 { assign_enable_counts - the counts the scheduler releases by: an

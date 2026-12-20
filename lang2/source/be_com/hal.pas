@@ -232,6 +232,7 @@ procedure build_work_list(
     nbytes: integer32;
     var list: bb_ptr_t); options(val_param); internal;
 var
+  j: integer32;
   child: bb_ptr_t;
   v: bv_ptr_t;
   from, into: ^integer32;
@@ -257,7 +258,8 @@ begin
       n := n - 1;
     until n = 0;
     k := bb^.order;
-    v^[rshft(k, 5)] := v^[rshft(k, 5)] + [k & 31];
+    j := rshft(k, 5);
+    v^[j] := v^[j] + [k & 31];
     repeat
       build_work_list(child, v^, nbytes, list);
       child := child^.l50;

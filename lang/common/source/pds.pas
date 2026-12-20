@@ -728,6 +728,7 @@ function pds_$make_constant_value(
     in bytes: univ pds_$chars_t;
     len: integer): univ_ptr; options(d0_return);
 var
+  result: univ_ptr;
   v: value_p_t;
   i: 0..65535;
 begin
@@ -735,7 +736,8 @@ begin
   v^.len := len;
   for i := 1 to v^.len do
     v^.bytes[i] := bytes[i];
-  pds_$make_constant_value := v;
+  result := v;
+  pds_$make_constant_value := result;
 end;
 
 { pds_$make_constant_rec - 0x06AD80, 0x92 bytes: alloc_rec(13, 48); +40
@@ -1503,6 +1505,7 @@ end;
 function get_bucket(
     index: integer): bucket_p_t; options(val_param); internal;
 var
+  result: bucket_p_t;
   b: bucket_p_t;
 begin
   if bucket_table^[index] <> nil then
@@ -1515,7 +1518,8 @@ begin
     b^.first_offset := -1;
     bucket_table^[index] := b;
   end;
-  get_bucket := b;
+  result := b;
+  get_bucket := result;
 end;
 
 { make_incl_start_scope_rec - an include file's scope (its bucket's
@@ -2040,13 +2044,15 @@ function hash_it(
     in s: univ pds_$chars_t;
     len: integer): char; options(val_param); internal;
 var
+  result: char;
   sum: integer;
   i: 0..65535;
 begin
   sum := 0;
   for i := 1 to len do
     sum := sum + ord(s[i]);
-  hash_it := chr(sum);
+  result := chr(sum);
+  hash_it := result;
 end;
 
 { downcase_string - 0x06D9A6, 0x44 bytes: 'A'..'Z' (unsigned compares)
@@ -3584,6 +3590,7 @@ end;
 
 function build_dependency_graph: bucket_p_t; internal;
 var
+  result: bucket_p_t;
   node, e: bucket_list_p_t;
   b, other, root: bucket_p_t;
   i: integer;
@@ -3609,7 +3616,8 @@ begin
       root := b;
     node := node^.next;
   end;
-  build_dependency_graph := root;
+  result := root;
+  build_dependency_graph := result;
 end;
 
 { construct_a_dag - the visit numbers and the stack (nfiles words

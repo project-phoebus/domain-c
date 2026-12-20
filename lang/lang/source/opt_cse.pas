@@ -98,6 +98,7 @@ function make_cse_use(
     idx: g_opt_num_t;
     x: il_$node_ptr_t): il_$node_ptr_t; options(val_param);
 var
+  result: il_$node_ptr_t;
   p: g_opt_cse_ptr_t;
   orig: il_$node_ptr_t;
   n: g_opt_cse_ptr_t;
@@ -132,7 +133,8 @@ begin
     u_next := p^.p_uses;
   end;
   p^.p_uses := n;
-  make_cse_use := il_$node_ptr_t(n);
+  result := il_$node_ptr_t(n);
+  make_cse_use := result;
 end;
 
 { make_cse_parent - the parent (190) of node idx, put in its place in

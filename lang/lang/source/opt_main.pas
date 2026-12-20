@@ -1562,6 +1562,7 @@ end;
 function assert_is_call_to_abnormal_routine(
     n: il_$node_ptr_t): boolean; options(val_param); internal;
 var
+  result: boolean;
   call: boolean;
   r: boolean;
   p: il_$node_ptr_t;
@@ -1591,7 +1592,8 @@ begin
         r := false;
     end;
   end;
-  assert_is_call_to_abnormal_routine := r and call;
+  result := r and call;
+  assert_is_call_to_abnormal_routine := result;
 end;
 
 { compute_abnormality_due_to_proc_calls - for each node of block b
@@ -2409,23 +2411,25 @@ var
       size: integer;
       sgn: boolean): rlens_t; options(val_param);
   var
+    result: rlens_t;
     k: integer32;
   begin
     if t^.kind in [blogical_ob..char_ob, char16_ob, binteger_ob] then begin
       if (t^.int_value >= -32768) and then (t^.int_value <= 32767) then
-        possible_rlens_of_operand := [2, 4]
+        result := [2, 4]
       else
-        possible_rlens_of_operand := [4];
+        result := [4];
     end
     else if (t^.kind = disp_node) and then (t^.xl[8] = 2) and then (t^.xw[8] = 1) and then
             ((t^.xp[6]^.kind = fortran_symbol) or else (t^.xp[6]^.kind = var_name))
                 and then
             (opt_str_$opmod_of_operand(t^.xp[6], 2, true) = 4) then
-      possible_rlens_of_operand := [2, 4]
+      result := [2, 4]
     else begin
       k := opt_str_$opmod_of_operand(t, size, sgn);
-      possible_rlens_of_operand := [k];
+      result := [k];
     end;
+    possible_rlens_of_operand := result;
   end;
 
   { crush_disp_2 - operand t (by address) used at 4 bytes: a constant

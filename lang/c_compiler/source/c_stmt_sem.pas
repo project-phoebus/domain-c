@@ -580,10 +580,11 @@ end;
 function dcl_labl(
     in name: c_name_t): il_$node_ptr_t; internal;
 var
+  result: il_$node_ptr_t;
   s: c_sym_ptr_t;
 begin
   if name.id = il_178 then
-    dcl_labl := il_178
+    result := il_178
   else begin
     s := gspace(40);
     s^.kind := label_name;
@@ -597,8 +598,9 @@ begin
     s^.block := il_$node_ptr_t(cdef_50);
     s^.blk_next := il_$node_ptr_t(cdef_50^.labels);
     cdef_50^.labels := s;
-    dcl_labl := il_$node_ptr_t(s);
+    result := il_$node_ptr_t(s);
   end;
+  dcl_labl := result;
 end;
 
 { def_labl - see c_externs.ins.pas: 23 when no symbol can be made, 57

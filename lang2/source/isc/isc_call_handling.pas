@@ -249,8 +249,11 @@ end;
 
 function pass_1_isc_call_addr_of_temp(
     node: isc_node_ptr_t): isc_solution_ptr_t; options(val_param);
+var
+  result: isc_solution_ptr_t;
 begin
-  pass_1_isc_call_addr_of_temp := node^.cl_temp_solution;
+  result := node^.cl_temp_solution;
+  pass_1_isc_call_addr_of_temp := result;
 end;
 
 { pass_2_isc_call - pass 2 of the call tree node: the inputs, the

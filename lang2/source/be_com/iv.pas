@@ -2804,6 +2804,7 @@ function iv_utils_$locate_definition(
     lr: lr_ptr_t;
     bb: bb_ptr_t): lts_ptr_t; options(val_param); internal;
 var
+  result: lts_ptr_t;
   yes, no: integer32;
   s: lts_ptr_t;
   b: bb_ptr_t;
@@ -2824,9 +2825,10 @@ begin
     s := s^.next;
   end;
   if find_definition(lr, bb, yes, no) then
-    iv_utils_$locate_definition := bb^.l134
+    result := bb^.l134
   else
-    iv_utils_$locate_definition := nil;
+    result := nil;
+  iv_utils_$locate_definition := result;
 end;
 
 { iv_utils_$create_expression_from_lts - the expression segment s (or the

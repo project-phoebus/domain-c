@@ -469,6 +469,7 @@ end;
 
 function def_incomplete_su;
 var
+  result: boolean;
   r: boolean;
 begin
   r := false;
@@ -493,7 +494,8 @@ begin
     otherwise
       error0(284, lex_line);
   end;
-  def_incomplete_su := r;
+  result := r;
+  def_incomplete_su := result;
 end;
 
 { add_incomplete_type - append n (a variable, typedef or array) to the
@@ -1730,6 +1732,7 @@ end;
 
 function def_su;
 var
+  result: c_tag_ptr_t;
   t: c_tag_ptr_t;
 begin
   t := gspace(28);
@@ -1737,7 +1740,8 @@ begin
   t^.body.name := name;
   t^.body.stype := c_type_ptr_t(il_178);
   t^.body.block := c_blk_ptr_t(il_180);
-  def_su := t;
+  result := t;
+  def_su := result;
 end;
 
 { create_and_link_data_rec - add the constant con at offset of v to

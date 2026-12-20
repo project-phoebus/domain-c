@@ -401,6 +401,7 @@ var
   function arg_option_parameter_numeric(
       required: boolean): integer; options(val_param);
   var
+    result: integer;
     p: cargs_arg_ptr_t;
     value: integer;
     j: integer;
@@ -414,7 +415,7 @@ var
           arg^.chars, arg^.len);
         option_error;
       end;
-      arg_option_parameter_numeric := -1;
+      result := -1;
     end
     else begin
       value := 0;
@@ -427,8 +428,9 @@ var
         end;
         value := value * 10 + (ord(c) - ord('0'));
       end;
-      arg_option_parameter_numeric := value;
+      result := value;
     end;
+    arg_option_parameter_numeric := result;
   end;
 
   { fill_array_with_args - add the option's parameters to a list, while

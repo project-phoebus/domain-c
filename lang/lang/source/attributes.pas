@@ -125,11 +125,12 @@ var (attr_al_stk)
 function find_conflict(
     var s: attr_bits_t): il_$node_ptr_t; internal;
 var
+  result: il_$node_ptr_t;
   k: attr_code_t;
   mask: integer32;
 begin
   if s = [] then
-    find_conflict := il_178
+    result := il_178
   else begin
     mask := 1;
     k := 0;
@@ -139,28 +140,29 @@ begin
     end;
     s := s - [k];
     case k of
-      0: find_conflict := id_volatile;
-      1: find_conflict := id_physical;
-      2: find_conflict := id_atomic;
-      3: find_conflict := idntk(id_ob, 'DEVICE(READ)', 12);
-      4: find_conflict := idntk(id_ob, 'DEVICE(WRITE)', 13);
-      5: find_conflict := id_address;
-      6: find_conflict := id_immediate;
-      7: find_conflict := id_reference;
-      8: find_conflict := id_processor_register;
-      9: find_conflict := id_fp_internal_register;
-      10: find_conflict := id_register;
-      11: find_conflict := id_size;
-      12: find_conflict := id_aligned;
-      13: find_conflict := id_natural;
-      14: find_conflict := id_no_fp;
-      15: find_conflict := id_save_db;
-      16: find_conflict := id_section;
-      17: find_conflict := id_resident_procedure;
+      0: result := id_volatile;
+      1: result := id_physical;
+      2: result := id_atomic;
+      3: result := idntk(id_ob, 'DEVICE(READ)', 12);
+      4: result := idntk(id_ob, 'DEVICE(WRITE)', 13);
+      5: result := id_address;
+      6: result := id_immediate;
+      7: result := id_reference;
+      8: result := id_processor_register;
+      9: result := id_fp_internal_register;
+      10: result := id_register;
+      11: result := id_size;
+      12: result := id_aligned;
+      13: result := id_natural;
+      14: result := id_no_fp;
+      15: result := id_save_db;
+      16: result := id_section;
+      17: result := id_resident_procedure;
       otherwise
-        find_conflict := il_178;
+        result := il_178;
     end;
   end;
+  find_conflict := result;
 end;
 
 { attr_align_messages - whether attr_check_align warns.
@@ -211,6 +213,7 @@ end;
 function attr_natural_align_from_bytes(
     bytes: integer32): integer;
 var
+  result: integer;
   n: integer;
 begin
   n := -1;
@@ -218,7 +221,8 @@ begin
     bytes := rshft(bytes, 1);
     n := n + 1;
   until (bytes = 0) or else (n = 3);
-  attr_natural_align_from_bytes := n;
+  result := n;
+  attr_natural_align_from_bytes := result;
 end;
 
 { attr_calc_align - the natural alignment of node's type of bytes

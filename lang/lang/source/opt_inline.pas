@@ -3748,6 +3748,7 @@ end;
 function assert_is_symbolically_opaque_address(
     t: il_$node_ptr_t): boolean; options(val_param); internal;
 var
+  result: boolean;
   r: boolean;
 begin
   r := false;
@@ -3761,7 +3762,8 @@ begin
       end
       else
         r := false;
-  assert_is_symbolically_opaque_address := r;
+  result := r;
+  assert_is_symbolically_opaque_address := result;
 end;
 
 { assert_contains_symbolically_opaque_addressing - tree t holds a

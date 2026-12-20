@@ -1376,6 +1376,7 @@ end;
 function ip_mem_reference(
     i: instr_ptr_t): boolean; options(val_param); internal;
 var
+  result: boolean;
   o: opnd_ptr_t;
 begin
   if instruction_attributes[i^.opc].class = class$load then
@@ -1384,9 +1385,10 @@ begin
     o := addr(i^.opnds[1])
   else
     bug_check('COM_$ip_mem_reference: not mem reference%$');
-  ip_mem_reference := o^.h.kind in [operand$ip_reg, operand$ip_reg_physical,
-                                    operand$ip_reg_like,
-                                    operand$case_jump_base];
+  result := o^.h.kind in [operand$ip_reg, operand$ip_reg_physical,
+                          operand$ip_reg_like,
+                          operand$case_jump_base];
+  ip_mem_reference := result;
 end;
 
 { analyze_candidates - c (the first of cands, the loop invariant loads

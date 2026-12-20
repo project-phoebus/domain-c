@@ -126,6 +126,7 @@ function select_block_list(
     first: g_opt_num_t;
     stop: g_opt_num_t): g_opt_block_ptr_t;
 var
+  result: g_opt_block_ptr_t;
   b: g_opt_block_ptr_t;
   x: g_opt_block_ptr_t;
   head: g_opt_block_ptr_t;
@@ -151,7 +152,7 @@ begin
       tail := x;
       k := k + 1;
     until tail^.flags.last;
-    select_block_list := g_opt_blocks_ptr_t(il_11c)^[first];
+    result := g_opt_blocks_ptr_t(il_11c)^[first];
   end
   else begin
     head := nil;
@@ -177,8 +178,9 @@ begin
       else
         b := b^.link;
     until b = nil;
-    select_block_list := head;
+    result := head;
   end;
+  select_block_list := result;
 end;
 
 { select_loop - the blocks of the natural loop headed by block h: h,
@@ -191,6 +193,7 @@ end;
 function select_loop(
     h: g_opt_num_t): g_opt_block_ptr_t;
 var
+  result: g_opt_block_ptr_t;
   head: g_opt_block_ptr_t;
   tail: g_opt_block_ptr_t;
   p: g_opt_block_ptr_t;
@@ -219,7 +222,8 @@ begin
       end;
     p := p^.link;
   until p = nil;
-  select_loop := head;
+  result := head;
+  select_loop := result;
 end;
 
 { new_block - statement t starts a basic block: a label (144), an

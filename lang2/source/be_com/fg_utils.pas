@@ -976,6 +976,7 @@ function fg_utils_$separate_loop_header_edges(
     head: bb_ptr_t;
     p3: boolean): fg_edge_ptr_t;
 var
+  result: fg_edge_ptr_t;
   moved: fg_edge_ptr_t;
   prev: fg_edge_ptr_t;
   e: fg_edge_ptr_t;
@@ -1015,7 +1016,8 @@ begin
       e := n;
     end;
   end;
-  fg_utils_$separate_loop_header_edges := moved;
+  result := moved;
+  fg_utils_$separate_loop_header_edges := result;
 end;
 
 { an_exit_has_multiple_successors - whether a source of the edges on

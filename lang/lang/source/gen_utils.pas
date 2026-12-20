@@ -889,6 +889,7 @@ function gen_utils_$alloc_new_addr_con(
     value: integer32;
     sect: il_$node_ptr_t): il_$node_ptr_t;
 var
+  result: il_$node_ptr_t;
   t: il_$node_ptr_t;
 begin
   if not (kind in [1..6, 8..11]) then
@@ -907,5 +908,6 @@ begin
   t^.xl[4] := sect^.xl[4];
   if sect^.xl[4] < target_properties.p_60 then
     cgerr_no_source(11, integer32(sym));
-  gen_utils_$alloc_new_addr_con := t;
+  result := t;
+  gen_utils_$alloc_new_addr_con := result;
 end;

@@ -576,6 +576,7 @@ function gen_debug_$range_open(
     p2: integer32;
     pc: integer32): gen_debug_$range_ptr_t;
 var
+  result: gen_debug_$range_ptr_t;
   r: range_p_t;
 begin
   if cur_range <> nil then
@@ -607,7 +608,8 @@ begin
   end;
   ranges_open := ranges_open + 1;
   r := cur_range;
-  gen_debug_$range_open := r;
+  result := r;
+  gen_debug_$range_open := result;
 end;
 
 { gen_debug_$range_close - 0x079B44, 0xE2 bytes: the range's end packet

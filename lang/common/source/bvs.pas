@@ -283,10 +283,13 @@ end;
 function bvs_$test_and_set(
     v: bvs_$t;
     bit: bvs_$bit_t): boolean;
+var
+  k: integer32;
 begin
   check(v, bit);
   bvs_$test_and_set := (bit & 31) in v^.words[bit div 32];
-  v^.words[bit div 32] := v^.words[bit div 32] + [bit & 31];
+  k := bit div 32;
+  v^.words[k] := v^.words[k] + [bit & 31];
 end;
 
 { bvs_$test_and_clear - bit's value, then bit cleared (`not.l; and.l').
@@ -295,10 +298,13 @@ end;
 function bvs_$test_and_clear(
     v: bvs_$t;
     bit: bvs_$bit_t): boolean;
+var
+  k: integer32;
 begin
   check(v, bit);
   bvs_$test_and_clear := (bit & 31) in v^.words[bit div 32];
-  v^.words[bit div 32] := v^.words[bit div 32] - [bit & 31];
+  k := bit div 32;
+  v^.words[k] := v^.words[k] - [bit & 31];
 end;
 
 { bvs_$set - bit set.  0x068004, 0x3E bytes. }
@@ -306,9 +312,12 @@ end;
 procedure bvs_$set(
     v: bvs_$t;
     bit: bvs_$bit_t);
+var
+  k: integer32;
 begin
   check(v, bit);
-  v^.words[bit div 32] := v^.words[bit div 32] + [bit & 31];
+  k := bit div 32;
+  v^.words[k] := v^.words[k] + [bit & 31];
 end;
 
 { bvs_$clear - bit cleared.  0x068042, 0x40 bytes. }
@@ -316,9 +325,12 @@ end;
 procedure bvs_$clear(
     v: bvs_$t;
     bit: bvs_$bit_t);
+var
+  k: integer32;
 begin
   check(v, bit);
-  v^.words[bit div 32] := v^.words[bit div 32] - [bit & 31];
+  k := bit div 32;
+  v^.words[k] := v^.words[k] - [bit & 31];
 end;
 
 { bvs_$copy - dst := src.  0x068082, 0x4A bytes: check_same_size

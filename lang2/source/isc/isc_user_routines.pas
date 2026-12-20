@@ -326,27 +326,39 @@ end;
   address); new_solution's result left in A0. }
 
 function local_create_soln_for_ip_reg;
+var
+  result: isc_solution_ptr_t;
 begin
-  local_create_soln_for_ip_reg := new_solution(heap, solution$ip_reg, 0, nil,
-                                               nil, il_none);
+  result := new_solution(heap, solution$ip_reg, 0, nil,
+                         nil, il_none);
+  local_create_soln_for_ip_reg := result;
 end;
 
 function local_create_soln_for_fp_reg;
+var
+  result: isc_solution_ptr_t;
 begin
-  local_create_soln_for_fp_reg := new_solution(heap, solution$fp_reg, 0, nil,
-                                               nil, il_none);
+  result := new_solution(heap, solution$fp_reg, 0, nil,
+                         nil, il_none);
+  local_create_soln_for_fp_reg := result;
 end;
 
 function local_create_soln_for_fp_reg_pair;
+var
+  result: isc_solution_ptr_t;
 begin
-  local_create_soln_for_fp_reg_pair := new_solution(heap, solution$fp_reg_pair, 0, nil,
-                                                    nil, il_none);
+  result := new_solution(heap, solution$fp_reg_pair, 0, nil,
+                         nil, il_none);
+  local_create_soln_for_fp_reg_pair := result;
 end;
 
 function local_create_soln_for_fp_reg_quad;
+var
+  result: isc_solution_ptr_t;
 begin
-  local_create_soln_for_fp_reg_quad := new_solution(heap, solution$fp_reg_quad, 0, nil,
-                                                    nil, il_none);
+  result := new_solution(heap, solution$fp_reg_quad, 0, nil,
+                         nil, il_none);
+  local_create_soln_for_fp_reg_quad := result;
 end;
 
 { local_initialize_symbol - a symbol's home solution made (once): the
@@ -997,11 +1009,14 @@ end;
   0x210B06, 0x30 bytes: sol 8; D0. }
 
 function available_precision_function;
+var
+  result: integer32;
 begin
   if sol^.kind = solution$ip_reg_field then
-    available_precision_function := sol^.f76.field_precision
+    result := sol^.f76.field_precision
   else
-    available_precision_function := sol^.inherited_attributes^.fetch_precision;
+    result := sol^.inherited_attributes^.fetch_precision;
+  available_precision_function := result;
 end;
 
 { is_all_zeroes - whether node is a set constant (156) whose words are
@@ -1313,11 +1328,14 @@ end;
   0x21213C, 0x40 bytes: sym 8, x 12, both passed on by address. }
 
 function bits_trusted_of_symbol;
+var
+  result: integer32;
 begin
   if sym^.kind = var_name then
-    bits_trusted_of_symbol := bits_trusted_of_var_name(sym, x)
+    result := bits_trusted_of_var_name(sym, x)
   else
-    bits_trusted_of_symbol := bits_trusted_of_fortran_symbol(sym, x);
+    result := bits_trusted_of_fortran_symbol(sym, x);
+  bits_trusted_of_symbol := result;
 end;
 
 { get_kind_of_home_solution - the kind of sym's home solution
@@ -1377,15 +1395,18 @@ end;
   0x212260, 0x74 bytes: node 8; the case as il_node_has_integer_value's. }
 
 function il_node_to_integer_value;
+var
+  result: integer32;
 begin
   case node^.kind of
     integer_ob, uinteger_ob, ulinteger_ob, linteger_ob, usinteger_ob,
         sinteger_ob, ubinteger_ob, binteger_ob, llogical_ob, slogical_ob,
         blogical_ob:
-      il_node_to_integer_value := il_$node_ptr_t(node)^.int_value;
-    char_ob: il_node_to_integer_value := il_$node_ptr_t(node)^.int_value;
-    otherwise il_node_to_integer_value := 0;
+      result := il_$node_ptr_t(node)^.int_value;
+    char_ob: result := il_$node_ptr_t(node)^.int_value;
+    otherwise result := 0;
   end;
+  il_node_to_integer_value := result;
 end;
 
 { assert_kind_is_label_node - node, reported (or bug_check'ed) unless it
@@ -1412,10 +1433,13 @@ end;
   0x2123D0, 0x40 bytes: node 8; A0. }
 
 function cs_temp_to_var_name;
+var
+  result: univ_ptr;
 begin
   if node^.xp[6] = nil then
     node^.xp[6] := make_expression_temporary(122, node^.xw[11] * 8);
-  cs_temp_to_var_name := node^.xp[6];
+  result := node^.xp[6];
+  cs_temp_to_var_name := result;
 end;
 
 { legal_evaluation_orders - the orders (bit 0 left to right, bit 1
@@ -1610,13 +1634,14 @@ end;
 
 function is_sequence_of_ones;
 var
+  result: boolean;
   state: integer;
   i: integer;
 begin
   if x = 0 then
-    is_sequence_of_ones := false
+    result := false
   else if x = -1 then
-    is_sequence_of_ones := true
+    result := true
   else begin
     state := 0;
     for i := 0 to 31 do
@@ -1635,10 +1660,11 @@ begin
           3: state := 3;
         end;
     if state = 3 then
-      is_sequence_of_ones := false
+      result := false
     else
-      is_sequence_of_ones := true;
+      result := true;
   end;
+  is_sequence_of_ones := result;
 end;
 
 { is_sequence_of_ones_right_justified - whether x is one run of ones
@@ -1649,13 +1675,14 @@ end;
 
 function is_sequence_of_ones_right_justified;
 var
+  result: boolean;
   state: integer;
   i: integer;
 begin
   if x = 0 then
-    is_sequence_of_ones_right_justified := false
+    result := false
   else if x = -1 then
-    is_sequence_of_ones_right_justified := true
+    result := true
   else begin
     state := 0;
     for i := 31 downto 0 do
@@ -1674,10 +1701,11 @@ begin
           3: state := 3;
         end;
     if state = 1 then
-      is_sequence_of_ones_right_justified := true
+      result := true
     else
-      is_sequence_of_ones_right_justified := false;
+      result := false;
   end;
+  is_sequence_of_ones_right_justified := result;
 end;
 
 { is_sequence_of_zeroes - whether x's zero bits are one run (true for
@@ -1688,13 +1716,14 @@ end;
 
 function is_sequence_of_zeroes;
 var
+  result: boolean;
   state: integer;
   i: integer;
 begin
   if x = 0 then
-    is_sequence_of_zeroes := true
+    result := true
   else if x = -1 then
-    is_sequence_of_zeroes := false
+    result := false
   else begin
     state := 0;
     for i := 0 to 31 do
@@ -1713,10 +1742,11 @@ begin
           3: state := 3;
         end;
     if state = 3 then
-      is_sequence_of_zeroes := false
+      result := false
     else
-      is_sequence_of_zeroes := true;
+      result := true;
   end;
+  is_sequence_of_zeroes := result;
 end;
 
 { length_of_sequence_of_ones - the one bits of x (0 for 0), counted
@@ -1938,6 +1968,7 @@ end;
 
 function integer32_from_char_string_ob;
 var
+  result: integer32;
   r: integer32;
   n: integer32;
   i: integer32;
@@ -1949,7 +1980,8 @@ begin
   if n < 4 then
     if rshft(r, validate_shift_count(n * 8 - 1)) = 1 then
       r := r ! make_bit_mask_2(31, n * 8);
-  integer32_from_char_string_ob := r;
+  result := r;
+  integer32_from_char_string_ob := result;
 end;
 
 { get_uparrow_dot_kind - node's kind.
@@ -1991,21 +2023,23 @@ end;
 
 function number_of_leftmost_zeroes;
 var
+  result: integer32;
   i: integer32;
   found: boolean;
 begin
-  number_of_leftmost_zeroes := 0;
+  result := 0;
   if x = 0 then
-    number_of_leftmost_zeroes := 32
+    result := 32
   else begin
     found := false;
     for i := 0 to 31 do
       if not found then
         if odd(rshft(x, 31 - i)) then begin
           found := true;
-          number_of_leftmost_zeroes := i;
+          result := i;
         end;
   end;
+  number_of_leftmost_zeroes := result;
 end;
 
 { number_of_leftmost_ones - the one bits above x's highest zero (0 for
@@ -2037,21 +2071,23 @@ end;
 
 function number_of_rightmost_zeroes;
 var
+  result: integer32;
   i: integer32;
   found: boolean;
 begin
-  number_of_rightmost_zeroes := 0;
+  result := 0;
   if x = 0 then
-    number_of_rightmost_zeroes := 32
+    result := 32
   else begin
     found := false;
     for i := 0 to 31 do
       if not found then
         if odd(rshft(x, i)) then begin
           found := true;
-          number_of_rightmost_zeroes := i;
+          result := i;
         end;
   end;
+  number_of_rightmost_zeroes := result;
 end;
 
 { number_of_rightmost_ones - the one bits below x's lowest zero (0 for
@@ -2106,11 +2142,14 @@ end;
   v; A0. }
 
 function find_well_known_literal_solution;
+var
+  result: isc_solution_ptr_t;
 begin
   if is_in_range(v, -1, 32) then
-    find_well_known_literal_solution := isc_solution_ptr_t(isc_literal_solutions[v])
+    result := isc_solution_ptr_t(isc_literal_solutions[v])
   else
-    find_well_known_literal_solution := create_solution_for_literal_32_bits(v);
+    result := create_solution_for_literal_32_bits(v);
+  find_well_known_literal_solution := result;
 end;
 
 { initialize_symbol, isc_$initialize_symbol - sym's home solution made
@@ -2505,9 +2544,12 @@ end;
   parameters; A0. }
 
 function create_solution_for_address_mode;
+var
+  result: isc_solution_ptr_t;
 begin
-  create_solution_for_address_mode := new_solution(isc_heap, solution$address_mode, 0, nil,
-                                                   nil, il_none);
+  result := new_solution(isc_heap, solution$address_mode, 0, nil,
+                         nil, il_none);
+  create_solution_for_address_mode := result;
 end;
 
 { create_solution_for_case_jump_base - a case jump's base (kind 1),
@@ -2525,9 +2567,12 @@ begin
 end;
 
 function create_solution_for_ip_reg;
+var
+  result: isc_solution_ptr_t;
 begin
-  create_solution_for_ip_reg := new_solution(isc_heap, solution$ip_reg, 0, nil,
-                                             nil, il_none);
+  result := new_solution(isc_heap, solution$ip_reg, 0, nil,
+                         nil, il_none);
+  create_solution_for_ip_reg := result;
 end;
 
 function create_solution_for_ip_reg_scaled;
@@ -2540,9 +2585,12 @@ begin
 end;
 
 function create_solution_for_fp_reg;
+var
+  result: isc_solution_ptr_t;
 begin
-  create_solution_for_fp_reg := new_solution(isc_heap, solution$fp_reg, 0, nil,
-                                             nil, il_none);
+  result := new_solution(isc_heap, solution$fp_reg, 0, nil,
+                         nil, il_none);
+  create_solution_for_fp_reg := result;
 end;
 
 { create_solution_for_fp_reg_physical - a floating register's solution
@@ -2565,9 +2613,12 @@ begin
 end;
 
 function create_solution_for_fp_reg_pair;
+var
+  result: isc_solution_ptr_t;
 begin
-  create_solution_for_fp_reg_pair := new_solution(isc_heap, solution$fp_reg_pair, 0, nil,
-                                                  nil, il_none);
+  result := new_solution(isc_heap, solution$fp_reg_pair, 0, nil,
+                         nil, il_none);
+  create_solution_for_fp_reg_pair := result;
 end;
 
 { create_solution_for_fp_reg_pair_physical - likewise a pair's (kind
@@ -2589,9 +2640,12 @@ begin
 end;
 
 function create_solution_for_fp_reg_quad;
+var
+  result: isc_solution_ptr_t;
 begin
-  create_solution_for_fp_reg_quad := new_solution(isc_heap, solution$fp_reg_quad, 0, nil,
-                                                  nil, il_none);
+  result := new_solution(isc_heap, solution$fp_reg_quad, 0, nil,
+                         nil, il_none);
+  create_solution_for_fp_reg_quad := result;
 end;
 
 { create_solution_for_literal_32_bits - a literal solution (kind 14) of
@@ -3046,12 +3100,15 @@ end;
   12; A0. }
 
 function possibly_make_expression_temporary;
+var
+  result: univ_ptr;
 begin
   if ((tkind = 122) and (bits > 32)) or else (skind = 12) or else (skind = 11)
      or else (skind = 8) then
-    possibly_make_expression_temporary := make_expression_temporary(tkind, bits)
+    result := make_expression_temporary(tkind, bits)
   else
-    possibly_make_expression_temporary := nil;
+    result := nil;
+  possibly_make_expression_temporary := result;
 end;
 
 { verify_bits - whether the field of width bits at bit position, all
@@ -3650,15 +3707,18 @@ end;
   0x2166F8, 0x3E bytes: n 8. }
 
 function pc_relative_literal_size_to_bits_trusted;
+var
+  result: integer32;
 begin
   if n <= 1 then
-    pc_relative_literal_size_to_bits_trusted := 0
+    result := 0
   else if n <= 2 then
-    pc_relative_literal_size_to_bits_trusted := 1
+    result := 1
   else if n <= 4 then
-    pc_relative_literal_size_to_bits_trusted := 3
+    result := 3
   else
-    pc_relative_literal_size_to_bits_trusted := 7;
+    result := 7;
+  pc_relative_literal_size_to_bits_trusted := result;
 end;
 
 { set_isc_is_cse_on_live_range_if_local_cse - lr marked a CSE's (+10
@@ -4719,6 +4779,8 @@ end;
   written through the alignment arm's last `jsr'. }
 
 function vatt_rec_to_string;
+var
+  result: char;
 begin
   if var_$strength_reduction in v^.vn_attr then begin
     write('<');
@@ -4737,7 +4799,8 @@ begin
     write(v^.vn_w46:1);
   end;
   write('>');
-  vatt_rec_to_string := ' ';
+  result := ' ';
+  vatt_rec_to_string := result;
 end;
 
 { vatt_set_to_string - a variable's attribute bits by name, in the

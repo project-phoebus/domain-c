@@ -1045,6 +1045,7 @@ end;
 
 function get_basic_block: bb_ptr_t; options(internal);
 var
+  result: bb_ptr_t;
   cur: bb_ptr_t;
   bb: bb_ptr_t;
   j: instr_ptr_t;
@@ -1087,7 +1088,8 @@ begin
       vfmt_$write('%/ --- BB#%3ZWD ---%.', bb^.num);
   end;
   lir_2f58.opc := 0;
-  get_basic_block := cur;
+  result := cur;
+  get_basic_block := result;
 end;
 
 { add_fge_to_labeled_basic_block - an edge from the current block to

@@ -86,6 +86,7 @@ end;
 function gspace32(
     n: integer32): univ_ptr;
 var
+  result: univ_ptr;
   align: integer32;
   size: integer32;
   p: gspace_chunk_ptr_t;
@@ -135,8 +136,9 @@ begin
   prf_gspace_in_use := prf_gspace_in_use + n;
   if prf_gspace_in_use > prf_gspace_peak then
     prf_gspace_peak := prf_gspace_in_use;
-  gspace32 := univ_ptr(next_free);
+  result := univ_ptr(next_free);
   next_free := next_free + n;
+  gspace32 := result;
 end;
 
 { gspace_$mark - where the next allocation will be.

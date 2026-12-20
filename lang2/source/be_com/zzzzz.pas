@@ -165,6 +165,7 @@ end;
 function zzzzz_$preallocate_case_table(
     in n: integer32): cell_ptr_t;
 var
+  result: cell_ptr_t;
   size: integer32;
   cell: cell_ptr_t;
   code: zz_code_ptr_t;
@@ -177,7 +178,8 @@ begin
   code := zz_node_ptr_t(il_180)^.code;
   cell^.next := code^.tables;
   code^.tables := cell;
-  zzzzz_$preallocate_case_table := cell;
+  result := cell;
+  zzzzz_$preallocate_case_table := result;
 end;
 
 { zzzzz_$new_code_cell - an empty code cell of opcode opc.
@@ -221,6 +223,7 @@ end;
 function basic_block_label(
     bb: bb_ptr_t): instr_ptr_t; options(val_param); internal;
 var
+  result: instr_ptr_t;
   instr: instr_ptr_t;
 begin
   instr := bb^.first;
@@ -234,7 +237,8 @@ begin
     bb^.first := instr;
   end;
   cell_ptr_t(instr)^.h.opc := instr^.opc;
-  basic_block_label := instr;
+  result := instr;
+  basic_block_label := result;
 end;
 
 { mark_start_of_epilogue - an EPILOGUE code cell put after pending (the

@@ -638,8 +638,11 @@ var
 
   function get_section_hdr(
       n: integer32): unix_objmod_$scnhdr_ptr_t; options(val_param);
+  var
+    result: unix_objmod_$scnhdr_ptr_t;
   begin
-    get_section_hdr := getobj((n - 1) * 40 + 64, 40);
+    result := getobj((n - 1) * 40 + 64, 40);
+    get_section_hdr := result;
   end;
 
   { map_name - the len characters of s folded to lower case, in place.

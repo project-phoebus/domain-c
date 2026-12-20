@@ -351,10 +351,11 @@ function is_spill_instruction(
     out var_sym: dbg_sym_ptr_t;
     out slot: integer): boolean; options(val_param); internal;
 var
+  result: boolean;
   s, v: dbg_sym_ptr_t;
   c: instr_class_t;
 begin
-  is_spill_instruction := false;
+  result := false;
   c := instruction_attributes[instr^.opc].class;
   if (c = class$load) and then
      (instr^.opnds[2].h.kind = operand$ip_reg_like) and then
@@ -379,7 +380,7 @@ begin
       if s^.kind = var_name then begin
         if 29 in s^.vflags then
           if (s = v) or else (s^.var_of = v) then begin
-            is_spill_instruction := true;
+            result := true;
             sym := s;
             var_sym := v;
             slot := s^.vslot;
@@ -395,11 +396,12 @@ begin
       else if s^.kind = fortran_symbol then
         if s = v then
           if 29 in s^.fflags then begin
-            is_spill_instruction := true;
+            result := true;
             sym := v;
             var_sym := v;
             slot := v^.fslot;
           end;
+  is_spill_instruction := result;
 end;
 
 { underlying_spill_location - the spill slots' records of lr's
@@ -554,6 +556,7 @@ var
       all: boolean;
       var arr: dbg_vecs_t): dbg_word_ptr_t; options(val_param);
   var
+    result: dbg_word_ptr_t;
     i: integer32;
     j: integer32;
   begin
@@ -569,7 +572,8 @@ var
           j := j - 1;
         end;
       end;
-    initialize_not_killed_array := p;
+    result := p;
+    initialize_not_killed_array := result;
   end;
 
   { fill_not_killed_sets - the not-killed vectors by register: 30
