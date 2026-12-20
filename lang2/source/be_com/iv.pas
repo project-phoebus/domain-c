@@ -371,7 +371,7 @@ end;
   cleared).  0x238EE2, 0x5A bytes. }
 
 procedure iv_$end_routine(
-    rtn: rtn_ptr_t);
+    rtn: rtn_ptr_t); options(val_param);
 begin
   mrh_$release_all(iv_expr_heap);
   mrh_$release_all(iv_var_heap);
@@ -2134,7 +2134,7 @@ begin
         s^.refs := r;
       end
       else begin
-        bv_$make_live_range_complex(iv_rtn, lr);
+        bv_$make_live_range_complex(iv_rtn^, lr);
         f := utils_$get_final_lts(lr, code_bb, created);
         s := utils_$get_exposed_lts(lr, use_bb, created);
         o^.lts := s;
@@ -4558,7 +4558,7 @@ begin
         u := t
       else begin
         if t^.lr^.id = 0 then begin
-          bv_$make_live_range_complex(iv_rtn, t^.lr);
+          bv_$make_live_range_complex(iv_rtn^, t^.lr);
           utils_$put_lts_on_final_list(t);
         end;
         u := utils_$get_exposed_lts(t^.lr, bb, created);
@@ -4936,7 +4936,7 @@ begin
   nv^.f48.known := pv^.f48.known;
   nv^.f48.final := true;
   lr := lir_$new_live_range_for_kind(kind);
-  bv_$make_live_range_complex(iv_rtn, lr);
+  bv_$make_live_range_complex(iv_rtn^, lr);
   l := pv^.ltss;
   while l <> nil do begin
     l^.sec := nil;
@@ -5495,16 +5495,16 @@ end;
   placed after the routine (0x240152..). }
 
 procedure iv_$process_routine(
-    rtn: rtn_ptr_t);
+    var rtn: rtn_t); options(val_param);
 var
   b, t: bb_ptr_t;
   i: instr_ptr_t;
 begin
-  lir_utils_$sanity_check(rtn);
+  lir_utils_$sanity_check(addr(rtn));
   if at_backend_switches.sw15 then
     return;
-  iv_rtn := rtn;
-  iv_bb80 := rtn^.bb80;
+  iv_rtn := addr(rtn);
+  iv_bb80 := rtn.bb80;
   iv_changed := false;
   iv_7b4 := 1;
   iv_7b6 := 1;
@@ -5520,7 +5520,7 @@ begin
   iv_free_iexpr := nil;
   iv_free_lts := nil;
   iv_zero := iv_utils_$create_value_expression(0);
-  iv_$build_nested_reverse_postorder_lists(rtn);
+  iv_$build_nested_reverse_postorder_lists(addr(rtn));
   b := iv_intervals;
   while b <> nil do begin
     if b^.f.distinguished_entry then begin
@@ -5535,20 +5535,20 @@ begin
   if iv_changed then begin
     if not at_backend_switches.sw14 then begin
       com_$compute_cses(rtn, 0);
-      b := rtn^.bbs72;
+      b := rtn.bbs72;
       while b <> nil do begin
         i := b^.first;
         while i <> nil do begin
           if instruction_attributes[i^.opc].b6_0 then
-            tr_utils_$attempt_copy_elimination(rtn, i)
+            tr_utils_$attempt_copy_elimination(addr(rtn), i)
           else if (i^.opc = 79) or else (i^.opc = 81) then   { add, sub }
-            discard(tr_utils_$attempt_autoincrement(rtn, i));
+            discard(tr_utils_$attempt_autoincrement(addr(rtn), i));
           i := i^.next;
         end;
         b := b^.next114;
       end;
     end;
-    df_utils_$global_walk(rtn, rtn^.l192, 0, 0);
+    df_utils_$global_walk(addr(rtn), rtn.l192, 0, 0);
     b := iv_intervals;
     while b <> nil do begin
       if b^.f.distinguished_entry then begin

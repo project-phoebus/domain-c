@@ -389,7 +389,7 @@ var
 { ASM_$END_ROUTINE - nothing.  0x21DCC4, 0x2 bytes: `rts'. }
 
 procedure asm_$end_routine(
-    rtn: rtn_ptr_t);
+    rtn: rtn_ptr_t); options(val_param);
 begin
 end;
 
@@ -489,7 +489,7 @@ end;
 function add_literal_to_literal_pool(
     lit: lit_ptr_t;
     size: integer32;
-    pool: asm_pool_ptr_t;
+    var pool: asm_pool_t;
     var unique: boolean): lpe_ptr_t; options(val_param); internal;
 label
   9;
@@ -509,7 +509,7 @@ begin
     otherwise
       align := 8;
   end;
-  e := pool^.heads[align];
+  e := pool.heads[align];
   while e <> nil do begin
     if (e^.lit^.p0 = lit^.p0) and then (size = e^.size) then begin
       unique := false;
@@ -520,17 +520,17 @@ begin
   e := mrh_$alloc_fixed(entries_heap);
   e^.lit := lit;
   e^.size := size;
-  if pool^.lo < 0 then
-    pool^.lo := location_counter;
-  pool^.hi := location_counter;
-  pool^.size := pool^.size + ((size + align - 1) & (-align));
-  pool^.tails[align]^.next := e;
-  pool^.tails[align] := e;
+  if pool.lo < 0 then
+    pool.lo := location_counter;
+  pool.hi := location_counter;
+  pool.size := pool.size + ((size + align - 1) & (-align));
+  pool.tails[align]^.next := e;
+  pool.tails[align] := e;
 9:
   if at_backend_switches.sw10 then begin
     n := ord(unique) & 1;
     vfmt_$write('add_literal_to_literal_pool():  literal = %8ZLH    kind = %6ld    size = %8ld      pool = %8ZLH     unique_entry = %2ld      pool_size = %8ld%.',
-                lit, lit^.kind, size, pool^.lo, n, pool^.size);
+                lit, lit^.kind, size, pool.lo, n, pool.size);
   end;
   add_literal_to_literal_pool := e;
 end;
@@ -541,21 +541,21 @@ end;
   0x21DFE8, 0x62 bytes, internal: unique read as the byte's sign. }
 
 procedure asm_$operand_in_literal_pool(
-    op: opnd_ptr_t;
+    var op: opnd_t;
     pool: asm_pool_ptr_t); options(val_param); internal;
 var
   size: integer32;
   e: lpe_ptr_t;
   unique: boolean;
 begin
-  size := asm_$size_of_direct_literal(op);
-  e := add_literal_to_literal_pool(univ_ptr(op^.link), size, pool, unique);
+  size := asm_$size_of_direct_literal(addr(op));
+  e := add_literal_to_literal_pool(univ_ptr(op.link), size, pool^, unique);
   if unique then
-    e^.refs := op
+    e^.refs := addr(op)
   else
-    e^.last_ref^.link := op;
-  e^.last_ref := op;
-  op^.link := nil;
+    e^.last_ref^.link := addr(op);
+  e^.last_ref := addr(op);
+  op.link := nil;
 end;
 
 { combine_literal_pools - src's entries moved to dst: an entry whose
@@ -568,8 +568,8 @@ end;
   trace is printed for lo < 0. }
 
 procedure combine_literal_pools(
-    dst: asm_pool_ptr_t;
-    src: asm_pool_ptr_t); options(val_param); internal;
+    var dst: asm_pool_t;
+    var src: asm_pool_t); options(val_param); internal;
 label
   5;
 var
@@ -579,29 +579,29 @@ var
 begin
   if at_backend_switches.sw10 then begin
     vfmt_$write('%/combine_literal_pools():%.');
-    if dst^.lo < 0 then
+    if dst.lo < 0 then
       vfmt_$write('    committed:  POOL IS EMPTY!%.')
     else
       vfmt_$write('    committed:  lo_inst = %8ZLH   hi_inst = %8ZLH  size = %8ZLH location = %8ZLH%.',
-                  dst^.lo, dst^.hi, dst^.size, dst^.location);
-    if src^.lo < 0 then
+                  dst.lo, dst.hi, dst.size, dst.location);
+    if src.lo < 0 then
       vfmt_$write('    pending  :  POOL IS EMPTY!%.')
     else
       vfmt_$write('    pending  :  lo_inst = %8ZLH   hi_inst = %8ZLH  size = %8ZLH location = %8ZLH%.',
-                  src^.lo, src^.hi, src^.size, src^.location);
+                  src.lo, src.hi, src.size, src.location);
   end;
-  if dst^.lo < 0 then
-    dst^.lo := src^.lo
-  else if src^.lo >= 0 then
-    if src^.lo < dst^.lo then
-      dst^.lo := src^.lo;
-  if dst^.hi < src^.hi then
-    dst^.hi := src^.hi;
+  if dst.lo < 0 then
+    dst.lo := src.lo
+  else if src.lo >= 0 then
+    if src.lo < dst.lo then
+      dst.lo := src.lo;
+  if dst.hi < src.hi then
+    dst.hi := src.hi;
   for align := 1 to 8 do begin
-    e := src^.heads[align];
+    e := src.heads[align];
     while e <> nil do begin
       next_e := e^.next;
-      d := dst^.heads[align];
+      d := dst.heads[align];
       while d <> nil do begin
         if e^.lit^.p0 = d^.lit^.p0 then begin
           if at_backend_switches.sw10 then
@@ -612,12 +612,12 @@ begin
         d := d^.next;
       end;
       d := e;
-      dst^.tails[align]^.next := e;
-      dst^.tails[align] := e;
-      dst^.size := dst^.size + ((align - 1 + e^.size) & (-align));
+      dst.tails[align]^.next := e;
+      dst.tails[align] := e;
+      dst.size := dst.size + ((align - 1 + e^.size) & (-align));
       if at_backend_switches.sw10 then
         vfmt_$write('    promote: entry = %8ZLH   object = %8ZLH   entry_size = %4ZLH  pool_size = %6ZLH%.',
-                    e, e^.lit, e^.size, dst^.size);
+                    e, e^.lit, e^.size, dst.size);
       e^.next := nil;
 5:
       r := e^.refs;
@@ -921,7 +921,7 @@ begin
                 pending^.lo, pending^.hi, pending^.size, pending^.location);
   end;
   if (strategy & 1) <> 0 then begin
-    combine_literal_pools(committed, pending);
+    combine_literal_pools(committed^, pending^);
     clear_literal_pool(pending);
   end;
   if (strategy & 2) <> 0 then begin
@@ -987,7 +987,7 @@ begin
   location_counter := location_counter + pool_end;
   ltorg_cand[-1].inst := nil;
   if (strategy & 8) <> 0 then begin
-    combine_literal_pools(committed, pending);
+    combine_literal_pools(committed^, pending^);
     clear_literal_pool(pending);
   end;
 end;
@@ -1289,7 +1289,7 @@ end;
   keeps (the pools at -80 and -160, pool_begin) are named by use. }
 
 procedure asm_$process_routine(
-    rtn: rtn_ptr_t);
+    rtn: rtn_ptr_t); options(val_param);
 label
   1, 2, 3, 5, 10, 13, 14, 15, 18, 20, 30;
 var
@@ -1496,7 +1496,7 @@ begin
       if scope_base < 0 then
         scope_base := location_counter;
     end;
-    asm_$operand_in_literal_pool(addr(i^.opnds[1]), addr(pending));
+    asm_$operand_in_literal_pool(i^.opnds[1], addr(pending));
   end
   else if (i^.opc = ord(opc$loadl)) and then (i^.opnds[1].h.kind = operand$immediate)
           and then (i^.opnds[1].link <> nil) then begin
@@ -1504,7 +1504,7 @@ begin
     if (sym^.kind = addr_con) and then (sym^.b20 = chr(12)) then begin
       lit := sym_$reformat_literal(sym^.l8);
       size := asm_$size_of_indirect_literal(lit);
-      discard(add_literal_to_literal_pool(lit, size, addr(pool2), unique));
+      discard(add_literal_to_literal_pool(lit, size, pool2, unique));
     end;
   end;
 
@@ -1708,12 +1708,12 @@ begin
        or else (committed^.lo + target_properties.p_5c
            > committed^.size + location_counter + pending.size) then begin
       if pending.lo >= 0 then
-        combine_literal_pools(committed, addr(pending));
+        combine_literal_pools(committed^, pending);
     end
     else if committed^.lo + target_properties.p_5c
             > committed^.size + scope_base + pending.size then begin
       if pending.lo >= 0 then
-        combine_literal_pools(committed, addr(pending));
+        combine_literal_pools(committed^, pending);
       t := append_literal_pool__code_cell(sect, committed, routine_start);
       t := (t - ltorg_cand[-1].loc + 7) & (-8);
       bump_locations(ltorg_cand[-1].target, t, nil, ltorg_cand[-1].inst <> nil);
@@ -1729,7 +1729,7 @@ begin
         clear_literal_pool(committed);
       end;
       if pending.lo >= 0 then
-        combine_literal_pools(committed, addr(pending));
+        combine_literal_pools(committed^, pending);
     end;
   end
   else begin
@@ -1740,7 +1740,7 @@ begin
       vfmt_$write('%/end of routine:  location_counter = %8ZLH%.', location_counter);
       vfmt_$write('    short literal pool size = %8ld%.', pending.size);
     end;
-    combine_literal_pools(committed, addr(pending));
+    combine_literal_pools(committed^, pending);
     first := rtn^.bbs^.next^.first;
     t := insert_literal_pool__instruction(sect, addr(pending), first, routine_start, 1);
     t := (t - routine_start + 7) & (-8);
@@ -1750,7 +1750,7 @@ begin
     clear_literal_pool(committed);
     if at_backend_switches.sw10 then
       vfmt_$write('    long literal pool size = %8ld%.', pool2.size);
-    combine_literal_pools(sect^.pool2, addr(pool2));
+    combine_literal_pools(sect^.pool2^, pool2);
   end;
   location_counter := (location_counter + 7) & (-8);
   r^.size := location_counter - routine_start;

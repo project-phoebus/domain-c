@@ -282,7 +282,7 @@ end;
   pair's move was built by a routine of its own (it is inline here). }
 
 procedure lir_utils_$trans_insert_move(
-    op: opnd_ptr_t);
+    var op: opnd_t);
 var
   instr: instr_ptr_t;
   mi: instr_ptr_t;
@@ -302,30 +302,30 @@ var
   k: integer32;
   n: integer32;
 begin
-  if op^.h.read then begin
-    lr := op^.lts^.lr;
-    instr := instr_ptr_t(integer32(op) - 32 - 12 * op^.h.num);
+  if op.h.read then begin
+    lr := op.lts^.lr;
+    instr := instr_ptr_t(integer32(addr(op)) - 32 - 12 * op.h.num);
     if at_backend_switches.level >= 4 then
       vfmt_$write('Enter LIR_UTILS_$TRANS_INSERT_MOVE (read) for instruction %3ZWD%.',
                   instr^.num);
-    def := op^.lts^.refs;
-    if (def^.h.read and then (def <> op))
-       or else (not def^.h.read and then (def^.link <> op))
-       or else (op^.link <> nil) then begin
-      n := op^.lts^.f2.num;
+    def := op.lts^.refs;
+    if (def^.h.read and then (def <> addr(op)))
+       or else (not def^.h.read and then (def^.link <> addr(op)))
+       or else (op.link <> nil) then begin
+      n := op.lts^.f2.num;
       instr_bug_check('LIR_UTILS_$TRANS_INSERT_MOVE: physical LTS has multiple consumers: near line %LD, LTS %3ZWD.%2ZLD, inst %3ZWD:%3ZWD%$',
-                      instr, op^.lts^.lr^.num, n, instr^.bb^.num, instr^.num);
+                      instr, op.lts^.lr^.num, n, instr^.bb^.num, instr^.num);
     end;
-    rrp := op^.lts^.rrp - [rrp$fp_reg_even_only, rrp$fp_reg_odd_only,
+    rrp := op.lts^.rrp - [rrp$fp_reg_even_only, rrp$fp_reg_odd_only,
         rrp$modify, rrp$intend_to_modify, rrp$unconsumed, rrp$spare_1,
         rrp$true_write] + [rrp$write, rrp$read];
-    pair := op^.h.kind in [operand$fp_reg_pair, operand$fp_reg_pair_physical,
+    pair := op.h.kind in [operand$fp_reg_pair, operand$fp_reg_pair_physical,
                            operand$fp_reg_pair_like];
     if (lr^.mate <> nil)
-       and then (op^.h.kind in [operand$fp_reg_pair,
+       and then (op.h.kind in [operand$fp_reg_pair,
                            operand$fp_reg_pair_physical,
                            operand$fp_reg_pair_like]) then begin
-      if rrp$fp_reg_even_only in op^.lts^.rrp then begin
+      if rrp$fp_reg_even_only in op.lts^.rrp then begin
         k := 1;
         nlr := lir_$new_live_range_fp_reg_pair;
         olr := nlr^.mate;
@@ -341,28 +341,28 @@ begin
       end;
       olr^.rrp := orrp;
       if pair then
-        lir_utils_$add_lts_to_lr(orrp, olr, op^.lts^.bb, other_lts);
+        lir_utils_$add_lts_to_lr(orrp, olr, op.lts^.bb, other_lts);
     end
-    else if op^.h.kind in [operand$fp_reg, operand$fp_reg_physical,
+    else if op.h.kind in [operand$fp_reg, operand$fp_reg_physical,
                            operand$fp_reg_like] then
       nlr := lir_$new_live_range_fp_reg
-    else if op^.h.kind in [operand$ip_reg, operand$ip_reg_physical,
+    else if op.h.kind in [operand$ip_reg, operand$ip_reg_physical,
                            operand$ip_reg_like,
                            operand$case_jump_base] then
       nlr := lir_$new_live_range_ip_reg
     else
       nlr := lir_$new_live_range;
     nlr^.rrp := rrp;
-    lir_utils_$add_lts_to_lr(rrp, nlr, op^.lts^.bb, new_lts);
+    lir_utils_$add_lts_to_lr(rrp, nlr, op.lts^.bb, new_lts);
     if pair then begin
       mi := lir_$optimizer_new_instruction(instr,
               move_opcode[operand$fp_reg_pair], false);
       with mi^.opnds[k + 1]: d do begin
-        d.h.kind := op^.h.kind;
+        d.h.kind := op.h.kind;
         d.h.rrp := [rrp$write] + rrp *
             [rrp$fp_reg_even_only, rrp$fp_reg_odd_only];
         d.lts := new_lts;
-        d.link := op;
+        d.link := addr(op);
         new_lts^.refs := addr(d);
         d.h.num := k + 1;
       end;
@@ -370,31 +370,31 @@ begin
         s.h.kind := def^.h.kind;
         s.h.rrp := [rrp$read] + rrp *
             [rrp$fp_reg_even_only, rrp$fp_reg_odd_only];
-        s.lts := op^.lts;
+        s.lts := op.lts;
         s.link := nil;
         s.h.num := k;
-        if def = op then
-          op^.lts^.refs := addr(s)
+        if def = addr(op) then
+          op.lts^.refs := addr(s)
         else
           def^.link := addr(s);
       end;
-      op^.lts := new_lts;
-      if op^.h.kind = operand$fp_reg_pair then begin
+      op.lts := new_lts;
+      if op.h.kind = operand$fp_reg_pair then begin
         mop := utils_$find_mate_operand(op);
         mdef := mop^.lts^.refs;
         if mop^.lts^.lr^.mate <> lr then begin
-          n := op^.lts^.f2.num;
+          n := op.lts^.f2.num;
           instr_bug_check('LIR_UTILS_$TRANS_INSERT_MOVE 1 -- found operand but LRs are not mated: near line %LD, LTS %3ZWD.%2ZLD, inst %3ZWD:%3ZWD%$',
-                          instr, op^.lts^.lr^.num, n, instr^.bb^.num, instr^.num);
+                          instr, op.lts^.lr^.num, n, instr^.bb^.num, instr^.num);
         end;
       end
       else begin
-        mdef := utils_$find_mate_operand(def);
+        mdef := utils_$find_mate_operand(def^);
         mop := mdef^.link;
         if mdef^.lts^.lr^.mate <> lr then begin
-          n := op^.lts^.f2.num;
+          n := op.lts^.f2.num;
           instr_bug_check('LIR_UTILS_$TRANS_INSERT_MOVE 2 -- found operand but LRs are not mated: near line %LD, LTS %3ZWD.%2ZLD, inst %3ZWD:%3ZWD%$',
-                          instr, op^.lts^.lr^.num, n, instr^.bb^.num, instr^.num);
+                          instr, op.lts^.lr^.num, n, instr^.bb^.num, instr^.num);
         end;
       end;
       with mi^.opnds[5 - k]: d do begin
@@ -425,49 +425,49 @@ begin
         mop^.lts := other_lts;
     end
     else begin
-      pm := lir_utils_$create_preference_move(op^.h.kind, instr, false);
+      pm := lir_utils_$create_preference_move(op.h.kind, instr, false);
       pm^.opnds[2].h.rrp := def^.h.rrp * [rrp$unconsumed] + [rrp$write];
       if (instr^.opc = ord(opc$divi)) or else (new_lts^.lr^.mate <> nil) then
         pm^.opnds[2].h.rrp := pm^.opnds[2].h.rrp + def^.h.rrp *
             [rrp$fp_reg_even_only, rrp$fp_reg_odd_only]
       else
-        op^.h.rrp := op^.h.rrp - [rrp$fp_reg_even_only, rrp$fp_reg_odd_only];
+        op.h.rrp := op.h.rrp - [rrp$fp_reg_even_only, rrp$fp_reg_odd_only];
       pm^.opnds[2].lts := new_lts;
-      pm^.opnds[2].link := op;
+      pm^.opnds[2].link := addr(op);
       new_lts^.refs := addr(pm^.opnds[2]);
-      pm^.opnds[1].lts := op^.lts;
+      pm^.opnds[1].lts := op.lts;
       pm^.opnds[1].link := nil;
-      if def = op then
-        op^.lts^.refs := addr(pm^.opnds[1])
+      if def = addr(op) then
+        op.lts^.refs := addr(pm^.opnds[1])
       else
         def^.link := addr(pm^.opnds[1]);
-      op^.lts := new_lts;
+      op.lts := new_lts;
     end;
   end
   else begin
-    rd := op^.link;
+    rd := op.link;
     if rd = nil then
       return;
     if rd^.link <> nil then begin
-      n := op^.lts^.f2.num;
+      n := op.lts^.f2.num;
       instr_bug_check('LIR_UTILS_$TRANS_INSERT_MOVE: Multiple physical outputs: near line %LD, LTS %3ZWD.%2ZLD, inst %3ZWD:%3ZWD%$',
-                      mi, op^.lts^.lr^.num, n, mi^.bb^.num, mi^.num);
+                      mi, op.lts^.lr^.num, n, mi^.bb^.num, mi^.num);
     end;
-    lr := op^.lts^.lr;
-    instr := instr_ptr_t(integer32(op) - 32 - 12 * op^.h.num);
+    lr := op.lts^.lr;
+    instr := instr_ptr_t(integer32(addr(op)) - 32 - 12 * op.h.num);
     if at_backend_switches.level >= 4 then
       vfmt_$write('Enter lir_utils_$trans_insert_move (write) for instruction %3ZWD%.',
                   instr^.num);
-    rrp := op^.lts^.rrp - [rrp$fp_reg_even_only, rrp$fp_reg_odd_only,
+    rrp := op.lts^.rrp - [rrp$fp_reg_even_only, rrp$fp_reg_odd_only,
         rrp$modify, rrp$intend_to_modify, rrp$unconsumed, rrp$spare_1,
         rrp$true_write] + [rrp$write, rrp$read];
-    pair := op^.h.kind in [operand$fp_reg_pair, operand$fp_reg_pair_physical,
+    pair := op.h.kind in [operand$fp_reg_pair, operand$fp_reg_pair_physical,
                            operand$fp_reg_pair_like];
     if (lr^.mate <> nil)
-       and then (op^.h.kind in [operand$fp_reg_pair,
+       and then (op.h.kind in [operand$fp_reg_pair,
                            operand$fp_reg_pair_physical,
                            operand$fp_reg_pair_like]) then begin
-      if rrp$fp_reg_even_only in op^.lts^.rrp then begin
+      if rrp$fp_reg_even_only in op.lts^.rrp then begin
         k := 1;
         nlr := lir_$new_live_range_fp_reg_pair;
         olr := nlr^.mate;
@@ -483,27 +483,27 @@ begin
       end;
       olr^.rrp := orrp;
       if pair then
-        lir_utils_$add_lts_to_lr(orrp, olr, op^.lts^.bb, other_lts);
+        lir_utils_$add_lts_to_lr(orrp, olr, op.lts^.bb, other_lts);
     end
-    else if op^.h.kind in [operand$fp_reg, operand$fp_reg_physical,
+    else if op.h.kind in [operand$fp_reg, operand$fp_reg_physical,
                            operand$fp_reg_like] then
       nlr := lir_$new_live_range_fp_reg
-    else if op^.h.kind in [operand$ip_reg, operand$ip_reg_physical,
+    else if op.h.kind in [operand$ip_reg, operand$ip_reg_physical,
                            operand$ip_reg_like,
                            operand$case_jump_base] then
       nlr := lir_$new_live_range_ip_reg
     else
       nlr := lir_$new_live_range;
     nlr^.rrp := rrp;
-    lir_utils_$add_lts_to_lr(rrp, nlr, op^.lts^.bb, new_lts);
+    lir_utils_$add_lts_to_lr(rrp, nlr, op.lts^.bb, new_lts);
     if pair then begin
       mi := lir_$optimizer_new_instruction(instr,
               move_opcode[operand$fp_reg_pair], true);
       with mi^.opnds[k + 1]: d do begin
-        d.h := op^.h;
+        d.h := op.h;
         d.h.kind := rd^.h.kind;
-        d.lts := op^.lts;
-        d.link := op^.link;
+        d.lts := op.lts;
+        d.link := op.link;
         d.lts^.refs := addr(d);
         d.h.rrp := d.h.rrp - [rrp$modify, rrp$spare_1] + [rrp$write];
         d.h.num := k + 1;
@@ -511,33 +511,33 @@ begin
       end;
       with mi^.opnds[k]: s do begin
         s.h := rd^.h;
-        s.h.kind := op^.h.kind;
+        s.h.kind := op.h.kind;
         s.h.rrp := s.h.rrp - [rrp$modify, rrp$write, rrp$intend_to_modify,
             rrp$unconsumed, rrp$spare_1] + [rrp$read];
         s.h.count := 0;
         s.h.num := k;
         s.lts := new_lts;
         s.link := nil;
-        op^.link := addr(s);
+        op.link := addr(s);
       end;
-      new_lts^.refs := op;
-      op^.lts := new_lts;
-      if op^.h.kind = operand$fp_reg_pair then begin
+      new_lts^.refs := addr(op);
+      op.lts := new_lts;
+      if op.h.kind = operand$fp_reg_pair then begin
         mdef := utils_$find_mate_operand(op);
         mop := mdef^.link;
         if mdef^.lts^.lr^.mate <> lr then begin
-          n := op^.lts^.f2.num;
+          n := op.lts^.f2.num;
           instr_bug_check('LIR_UTILS_$TRANS_INSERT_MOVE 3 -- found operand but LRs are not mated: near line %LD, LTS %3ZWD.%2ZLD, inst %3ZWD:%3ZWD%$',
-                          instr, op^.lts^.lr^.num, n, instr^.bb^.num, instr^.num);
+                          instr, op.lts^.lr^.num, n, instr^.bb^.num, instr^.num);
         end;
       end
       else begin
-        mop := utils_$find_mate_operand(rd);
+        mop := utils_$find_mate_operand(rd^);
         mdef := mop^.lts^.refs;
         if mop^.lts^.lr^.mate <> lr then begin
-          n := op^.lts^.f2.num;
+          n := op.lts^.f2.num;
           instr_bug_check('LIR_UTILS_$TRANS_INSERT_MOVE 4 -- found operand but LRs are not mated: near line %LD, LTS %3ZWD.%2ZLD, inst %3ZWD:%3ZWD%$',
-                          instr, op^.lts^.lr^.num, n, instr^.bb^.num, instr^.num);
+                          instr, op.lts^.lr^.num, n, instr^.bb^.num, instr^.num);
         end;
       end;
       if mop <> nil then begin
@@ -574,18 +574,18 @@ begin
       end;
     end
     else begin
-      pm := lir_utils_$create_preference_move(op^.h.kind, instr, true);
-      pm^.opnds[2].lts := op^.lts;
-      pm^.opnds[2].link := op^.link;
+      pm := lir_utils_$create_preference_move(op.h.kind, instr, true);
+      pm^.opnds[2].lts := op.lts;
+      pm^.opnds[2].link := op.link;
       pm^.opnds[2].lts^.refs := addr(pm^.opnds[2]);
-      pm^.opnds[2].h.rrp := pm^.opnds[2].h.rrp + op^.h.rrp *
+      pm^.opnds[2].h.rrp := pm^.opnds[2].h.rrp + op.h.rrp *
           [rrp$fp_reg_even_only, rrp$fp_reg_odd_only, rrp$unconsumed];
       pm^.opnds[1].lts := new_lts;
       pm^.opnds[1].link := nil;
-      op^.link := addr(pm^.opnds[1]);
-      new_lts^.refs := op;
-      op^.lts := new_lts;
-      op^.h.rrp := op^.h.rrp - [rrp$fp_reg_even_only, rrp$fp_reg_odd_only];
+      op.link := addr(pm^.opnds[1]);
+      new_lts^.refs := addr(op);
+      op.lts := new_lts;
+      op.h.rrp := op.h.rrp - [rrp$fp_reg_even_only, rrp$fp_reg_odd_only];
     end;
   end;
 end;
@@ -924,7 +924,7 @@ end;
   in A3; the block in A2. }
 
 function lir_utils_$get_next_async_exposed_lr(
-    rtn: rtn_ptr_t;
+    var rtn: rtn_t;
     lr: lr_ptr_t;
     var edge: univ fg_edge_ptr_t): integer32;
 label
@@ -936,7 +936,7 @@ var
   k: integer32;
 begin
   if edge = nil then begin
-    edge := rtn^.bbs^.succs;
+    edge := rtn.bbs^.succs;
     if edge = nil then
       goto 20;
     if edge^.source^.f14.kind <> 1 then
@@ -963,7 +963,7 @@ begin
         k := 0
       else
         k := lr^.id;
-      k := bv_$find_next_val(rtn, b^.live_in, k);
+      k := bv_$find_next_val(addr(rtn), b^.live_in, k);
       if k <> 0 then begin
         lir_utils_$get_next_async_exposed_lr := k;
         return;
@@ -1173,7 +1173,7 @@ begin
   lr := nil;
   edge := nil;
   repeat
-    k := lir_utils_$get_next_async_exposed_lr(rtn, lr, edge);
+    k := lir_utils_$get_next_async_exposed_lr(rtn^, lr, edge);
     if k = 0 then
       exit;
     lr := rtn^.lr_map^[k];
@@ -1413,7 +1413,7 @@ begin
             if op.h.kind <> operand$fp_reg_pair then
               e2 := nil
             else
-              e2 := utils_$find_mate_operand(addr(op))^.lts;
+              e2 := utils_$find_mate_operand(op)^.lts;
             lir_utils_$flesh_out_new_load_or_store(addr(ni^.opnds[1]),
               addr(ni^.opnds[4]), addr(ni^.opnds[2]), addr(ni^.opnds[3]),
               lr^.memory_home, e1, e2, desc, ni, instr, db_lts, db_last,
@@ -1524,5 +1524,5 @@ end;
 function lir_utils_$find_mate_operand(
     op: opnd_ptr_t): opnd_ptr_t;
 begin
-  lir_utils_$find_mate_operand := utils_$find_mate_operand(op);
+  lir_utils_$find_mate_operand := utils_$find_mate_operand(op^);
 end;

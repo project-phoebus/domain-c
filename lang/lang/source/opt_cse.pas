@@ -926,7 +926,7 @@ begin
               else
                 extra := 0;
               for m := 1 to nopnds + extra do
-                if alias_$related_call(descs[m].d, x) then
+                if alias_$related_call(descs[m].d, x^) then
                   stop := true;
               goto 20;
             end;

@@ -182,30 +182,30 @@ end;
   bytes, no A5. }
 
 procedure copy_operand(
-    dst: opnd_ptr_t;
-    src: opnd_ptr_t;
+    var dst: opnd_t;
+    var src: opnd_t;
     link: boolean); options(val_param); internal;
 var
   n: integer;
   p: opnd_ptr_ptr_t;
   q: opnd_ptr_t;
 begin
-  if dst^.h.kind in [operand$ip_reg..operand$well_behaved_memory] then
-    drop_operand_from_lts(dst, dst^.lts);
-  n := dst^.h.num;
+  if dst.h.kind in [operand$ip_reg..operand$well_behaved_memory] then
+    drop_operand_from_lts(addr(dst), dst.lts);
+  n := dst.h.num;
   if n = 0 then
     bug_check('TRANS_$ copy_operand: bad operand number%.');
-  dst^ := src^;
-  dst^.h.num := n;
-  if src^.h.kind <> operand$immediate then
+  dst := src;
+  dst.h.num := n;
+  if src.h.kind <> operand$immediate then
     if link then
-      src^.link := dst
+      src.link := addr(dst)
     else begin
-      q := src^.lts^.refs;
-      p := addr(src^.lts^.refs);
+      q := src.lts^.refs;
+      p := addr(src.lts^.refs);
       while q <> nil do
-        if q = src then begin
-          p^ := dst;
+        if q = addr(src) then begin
+          p^ := addr(dst);
           q := nil;
         end
         else begin
@@ -221,15 +221,15 @@ end;
   stack (the `unlk' pops them). }
 
 procedure make_immediate_operand(
-    o: opnd_ptr_t;
+    var o: opnd_t;
     v: integer32); options(val_param); internal;
 begin
-  if o^.h.kind in [operand$ip_reg..operand$well_behaved_memory] then
-    utils_$remove_reader_from_lts(o, true);
-  o^.h.kind := operand$immediate;
-  o^.value := v;
-  o^.link := nil;
-  o^.h.count := 0;
+  if o.h.kind in [operand$ip_reg..operand$well_behaved_memory] then
+    utils_$remove_reader_from_lts(addr(o), true);
+  o.h.kind := operand$immediate;
+  o.value := v;
+  o.link := nil;
+  o.h.count := 0;
 end;
 
 { immedify - whether operand o is (or can be made) an immediate: an
@@ -243,7 +243,7 @@ end;
   third argument the constant 1 (`pea 0x1'). }
 
 function immedify(
-    o: opnd_ptr_t): boolean; options(val_param); internal;
+    var o: opnd_t): boolean; options(val_param); internal;
 var
   r, ok: boolean;
   i, d: instr_ptr_t;
@@ -251,12 +251,12 @@ var
   v: integer32;
 begin
   r := false;
-  case o^.h.kind of
+  case o.h.kind of
   operand$immediate:
     r := true;
   operand$ip_reg: begin
-    i := utils_ins_$operands_instruction(o);
-    utils_$get_canonical_birthpoint(o^.lts, 3, bp);
+    i := utils_ins_$operands_instruction(addr(o));
+    utils_$get_canonical_birthpoint(o.lts, 3, bp);
     if bp.has_base then begin
       ok := true;
       v := bp.base;
@@ -308,8 +308,8 @@ procedure convert_compare_to_test(
 begin
   utils_$set_instruction_opcode(i, ord(opc$tst));
   i^.h.nopnds := 2;
-  copy_operand(addr(i^.opnds[1]), addr(i^.opnds[2]), false);
-  copy_operand(addr(i^.opnds[2]), o, false);
+  copy_operand(i^.opnds[1], i^.opnds[2], false);
+  copy_operand(i^.opnds[2], o^, false);
 end;
 
 { trans_branches - bb's branch (the first instruction of the branch
@@ -389,7 +389,7 @@ begin
       return;
   end;
 10:
-  if not immedify(addr(d^.opnds[1])) then
+  if not immedify(d^.opnds[1]) then
     return;
   v := d^.opnds[1].value;
   if d^.opc = ord(opc$add) then
@@ -413,8 +413,8 @@ begin
         e^.h.sets_cc := true;
         e^.h.nopnds := 4;
         e^.opnds[4].h.num := 4;
-        copy_operand(addr(e^.opnds[4]), addr(ccop), false);
-        utils_$excise_instruction_cleanly(d, true);
+        copy_operand(e^.opnds[4], ccop, false);
+        utils_$excise_instruction_cleanly(d^, true);
         if i^.opc = ord(opc$bne) then
           utils_$set_instruction_opcode(i, ord(opc$bhs))
         else
@@ -464,7 +464,7 @@ end;
   shifted right (`lsr.l #1') counted by `dbf'. }
 
 function oprs_high_bits_known(
-    o: opnd_ptr_t;
+    var o: opnd_t;
     out bits: integer32): integer32; options(val_param); internal;
 var
   bp: utils_$birthpoint_t;
@@ -472,13 +472,13 @@ var
   n1, n2, lo, k: integer32;
   b1, b2, mask: integer32;
 begin
-  if o^.h.kind = operand$immediate then begin
-    bits := o^.value;
+  if o.h.kind = operand$immediate then begin
+    bits := o.value;
     oprs_high_bits_known := 32;
     return;
   end;
-  if o^.h.kind in [operand$ip_reg..operand$well_behaved_memory] then begin
-    utils_$get_canonical_birthpoint(o^.lts, 0, bp);
+  if o.h.kind in [operand$ip_reg..operand$well_behaved_memory] then begin
+    utils_$get_canonical_birthpoint(o.lts, 0, bp);
     if bp.lts = nil then begin
       oprs_high_bits_known := 0;
       return;
@@ -494,10 +494,10 @@ begin
         oprs_high_bits_known := 16;
       end;
       ord(opc$move):
-        oprs_high_bits_known := oprs_high_bits_known(addr(d^.opnds[1]), bits);
+        oprs_high_bits_known := oprs_high_bits_known(d^.opnds[1], bits);
       ord(opc$or): begin
-        n1 := oprs_high_bits_known(addr(d^.opnds[1]), b1);
-        n2 := oprs_high_bits_known(addr(d^.opnds[2]), b2);
+        n1 := oprs_high_bits_known(d^.opnds[1], b1);
+        n2 := oprs_high_bits_known(d^.opnds[2], b2);
         bits := b1 ! b2;
         lo := n1;
         if lo > n2 then
@@ -517,16 +517,16 @@ begin
         oprs_high_bits_known := lo;
       end;
       ord(opc$xor): begin
-        n1 := oprs_high_bits_known(addr(d^.opnds[1]), b1);
-        n2 := oprs_high_bits_known(addr(d^.opnds[2]), b2);
+        n1 := oprs_high_bits_known(d^.opnds[1], b1);
+        n2 := oprs_high_bits_known(d^.opnds[2], b2);
         if n2 > n1 then
           n2 := n1;
         bits := xor(b1, b2);
         oprs_high_bits_known := n2;
       end;
       ord(opc$and): begin
-        n1 := oprs_high_bits_known(addr(d^.opnds[1]), b1);
-        n2 := oprs_high_bits_known(addr(d^.opnds[2]), b2);
+        n1 := oprs_high_bits_known(d^.opnds[1], b1);
+        n2 := oprs_high_bits_known(d^.opnds[2], b2);
         bits := b1 & b2;
         lo := n1;
         if lo > n2 then
@@ -566,7 +566,7 @@ function n_zero_high_bits(
 var
   n, k, bits, mask: integer32;
 begin
-  n := oprs_high_bits_known(o, bits);
+  n := oprs_high_bits_known(o^, bits);
   mask := lshft(1, 31);
   for k := 0 to n - 1 do begin
     if (bits & mask) <> 0 then begin
@@ -610,7 +610,7 @@ procedure make_lr_complex(
   end;
 
 begin
-  bv_$make_live_range_complex(rtn, lr);
+  bv_$make_live_range_complex(rtn^, lr);
   update_attributes(lr);
   if lr^.mate <> nil then
     update_attributes(lr^.mate);
@@ -988,7 +988,7 @@ begin
       if m = nil then
         bug_check('TRANS_$merge_mate_lr: can''t find mate%$');
       split_lts_for_merge(m^.lts, rest);
-      tr_utils_$merge_lrs(lr, m^.lts^.lr, nil, false, true);
+      tr_utils_$merge_lrs(lr, m^.lts^.lr^, nil, false, true);
       reattach_split_lts(rest);
       if m^.h.rrp * [rrp$modify, rrp$write] <> [] then
         bv_$set(l^.bb^.transparent, lr);
@@ -1128,7 +1128,7 @@ begin
               l^.rrp := l^.rrp - [rrp$modify, rrp$write];
               l^.refs := l^.refs^.link;
               jb^.opnds[3].h.kind := operand$none;
-              utils_$excise_instruction_cleanly(jb, false);
+              utils_$excise_instruction_cleanly(jb^, false);
             end
             else
               utils_$remove_lts_from_exposed_list(l);
@@ -1195,7 +1195,7 @@ begin
                   merge_mate_lr(o.lts, blr);
             o.lts^.f2.final := true;
             split_lts_for_merge(o.lts, rest);
-            tr_utils_$merge_lrs(blr, o.lts^.lr, nil, false, true);
+            tr_utils_$merge_lrs(blr, o.lts^.lr^, nil, false, true);
             reattach_split_lts(rest);
             f := o.lts;
             bv_$set(bb^.transparent, blr);
@@ -1227,7 +1227,7 @@ begin
       end;
     end;
   utils_$maybe_merge_source_statements(base, instr);
-  utils_$excise_instruction_cleanly(instr, false);
+  utils_$excise_instruction_cleanly(instr^, false);
 end;
 
 { add_successors_to_work_list - bb's successors not on the work list
@@ -1592,7 +1592,7 @@ begin
                 if lr^.mate <> nil then
                   merge_mate_lr(o.lts, blr);
             split_lts_for_merge(o.lts, rest);
-            tr_utils_$merge_lrs(blr, lr, base^.bb, false, true);
+            tr_utils_$merge_lrs(blr, lr^, base^.bb, false, true);
             reattach_split_lts(rest);
             lr := blr;
           end
@@ -1611,7 +1611,7 @@ begin
         end;
     end;
   utils_$maybe_merge_source_statements(base, instr);
-  utils_$excise_instruction_cleanly(instr, false);
+  utils_$excise_instruction_cleanly(instr^, false);
 end;
 
 { collect_unprecedented_instrs - unless from_bb's list of them is made
@@ -1979,11 +1979,11 @@ begin
   if d^.opc = ord(opc$extractu) then
     d^.h.width := 0
   else
-    copy_operand(addr(d^.opnds[1]), addr(d^.opnds[2]), false);
-  copy_operand(addr(d^.opnds[2]), addr(d^.opnds[d^.h.nopnds]), false);
+    copy_operand(d^.opnds[1], d^.opnds[2], false);
+  copy_operand(d^.opnds[2], d^.opnds[d^.h.nopnds], false);
   d^.h.nopnds := 2;
   utils_$set_instruction_opcode(d, ord(opc$tst));
-  tr_utils_$attempt_test_elimination(trans_0, d);
+  tr_utils_$attempt_test_elimination(trans_0^, d);
 end;
 
 { massage_xor_to_tst - an XOR of 0 that sets the condition codes (four
@@ -2013,12 +2013,12 @@ begin
   if l^.lr^.id <> 0 then
     return;
   utils_$set_instruction_opcode(x, ord(opc$tst));
-  copy_operand(addr(x^.opnds[1]), addr(x^.opnds[2]), false);
-  copy_operand(addr(x^.opnds[2]), addr(x^.opnds[3]), false);
-  copy_operand(addr(x^.opnds[3]), addr(x^.opnds[4]), false);
+  copy_operand(x^.opnds[1], x^.opnds[2], false);
+  copy_operand(x^.opnds[2], x^.opnds[3], false);
+  copy_operand(x^.opnds[3], x^.opnds[4], false);
   x^.opnds[4].h.num := 0;
   x^.h.nopnds := 3;
-  tr_utils_$attempt_test_elimination(trans_0, x);
+  tr_utils_$attempt_test_elimination(trans_0^, x);
 end;
 
 { trans_$kill_silly_extract - an EXTRACTU at 0 (four operands) of a
@@ -2045,9 +2045,9 @@ begin
   if n_zero_high_bits(addr(x^.opnds[1])) < 32 - x^.h.width then
     return;
   utils_$set_instruction_opcode(x, ord(opc$move));
-  copy_operand(addr(x^.opnds[2]), addr(x^.opnds[3]), false);
+  copy_operand(x^.opnds[2], x^.opnds[3], false);
   if x^.opnds[4].h.kind <> operand$none then begin
-    copy_operand(addr(x^.opnds[3]), addr(x^.opnds[4]), false);
+    copy_operand(x^.opnds[3], x^.opnds[4], false);
     x^.opnds[4].h.kind := operand$none;
     x^.opnds[4].h.num := 0;
   end
@@ -2055,7 +2055,7 @@ begin
     x^.opnds[3] := x^.opnds[4];
   x^.h.nopnds := 3;
   if x^.h.sets_cc then
-    tr_utils_$attempt_test_elimination(trans_0, x)
+    tr_utils_$attempt_test_elimination(trans_0^, x)
   else
     x^.h.preference := true;
 end;
@@ -2066,18 +2066,18 @@ end;
   process_routine: sets trans_0. }
 
 procedure trans_$copy_elimination(
-    rtn: rtn_ptr_t);
+    var rtn: rtn_t);
 var
   b: bb_ptr_t;
   i: instr_ptr_t;
 begin
-  trans_0 := rtn;
-  b := rtn^.bbs72;
+  trans_0 := addr(rtn);
+  b := rtn.bbs72;
   while b <> nil do begin
     i := b^.first;
     while i <> nil do begin
       if instruction_attributes[i^.opc].b6_0 then
-        tr_utils_$attempt_copy_elimination(rtn, i);
+        tr_utils_$attempt_copy_elimination(addr(rtn), i);
       i := i^.next;
     end;
     b := b^.next114;
@@ -2099,7 +2099,7 @@ end;
 { trans_$end_routine - nothing.  0x2845D4, 2 bytes. }
 
 procedure trans_$end_routine(
-    rtn: rtn_ptr_t);
+    rtn: rtn_ptr_t); options(val_param);
 begin
 end;
 
@@ -2126,7 +2126,7 @@ end;
   register kinds `btst' in 384; try_twiddling_disp's result dropped. }
 
 procedure trans_$process_routine(
-    rtn: rtn_ptr_t);
+    var rtn: rtn_t); options(val_param);
 var
   b: bb_ptr_t;
   pass: integer;
@@ -2135,8 +2135,8 @@ var
   o: opnd_ptr_t;
   i: instr_ptr_t;
 begin
-  trans_0 := rtn;
-  lir_utils_$sanity_check(rtn);
+  trans_0 := addr(rtn);
+  lir_utils_$sanity_check(addr(rtn));
   lir_main_c8d := false;
   if at_backend_switches.sw15 then
     return;
@@ -2145,18 +2145,18 @@ begin
   if at_backend_switches.level <> 0 then
     vfmt_$write('Enter graph transformation phase!!!!!!!!%.');
   lir_main_c84 := 4;
-  b := rtn^.bbs72;
+  b := rtn.bbs72;
   while b <> nil do begin
     if not b^.f.atomic then
       trans_branches(b);
     b := b^.next114;
   end;
-  trans_$alpha_motions(rtn);
-  trans_$omega_motions(rtn);
+  trans_$alpha_motions(addr(rtn));
+  trans_$omega_motions(addr(rtn));
   bv_$release_bit_vectors(rtn);
-  utils_$guarantee_instr_sequence(rtn);
+  utils_$guarantee_instr_sequence(addr(rtn));
   for pass := 1 downto 0 do begin
-    lr := rtn^.lrs;
+    lr := rtn.lrs;
     while lr <> nil do begin
       l := lr^.ltss;
       while l <> nil do begin
@@ -2187,7 +2187,7 @@ begin
                                      operand$fp_condition_codes] then
                       tr_utils_$attempt_test_elimination(rtn, i);
                   81, 79:               { sub, add }
-                    if not tr_utils_$attempt_autoincrement(rtn, i) then
+                    if not tr_utils_$attempt_autoincrement(addr(rtn), i) then
                       discard(tr_utils_$try_twiddling_disp(i, 0, true, true))
                     else begin
                       l := lr^.ltss;
@@ -2203,7 +2203,7 @@ begin
     end;
     trans_$copy_elimination(rtn);
   end;
-  lr := rtn^.lrs;
+  lr := rtn.lrs;
   while lr <> nil do begin
     if lr^.rrp * [rrp$fp_reg, rrp$ip_reg] = [] then
       if (lr^.f2.physical_register_number = 30) or else (lr^.f2.physical_register_number = 31) then begin
@@ -2228,7 +2228,7 @@ begin
     lr := lr^.next;
   end;
   if not at_backend_switches.sw13 then
-    df_utils_$global_walk(rtn, rtn^.l192, 1, 0);
+    df_utils_$global_walk(addr(rtn), rtn.l192, 1, 0);
   if at_backend_switches.level <> 0 then
     vfmt_$write('End of graph transformation phase!!!!!!!!%.');
 end;

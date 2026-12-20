@@ -269,7 +269,7 @@ end;
 function local_replace_output(
     l: lts_ptr_t;
     l2: lts_ptr_t;
-    o: opnd_ptr_t;
+    var o: opnd_t;
     at: instr_ptr_t;
     may_merge: boolean;
     replace: boolean): lts_ptr_t; options(val_param); internal;
@@ -287,22 +287,22 @@ begin
     res2 := l2
   else
     res2 := res;
-  if o^.h.kind in [operand$fp_reg_pair, operand$fp_reg_pair_physical,
+  if o.h.kind in [operand$fp_reg_pair, operand$fp_reg_pair_physical,
                    operand$fp_reg_pair_like] then begin
-    m := lir_utils_$find_mate_operand(o);
+    m := lir_utils_$find_mate_operand(addr(o));
     if (l2 = nil) or else (m = nil) or else (rrp$fp_reg_odd_only in res^.rrp)
-        or else (rrp$fp_reg_even_only in res2^.rrp) or else o^.h.fp_reg_odd_only
+        or else (rrp$fp_reg_even_only in res2^.rrp) or else o.h.fp_reg_odd_only
         or else m^.h.fp_reg_even_only then
       bug_check('COM_$local_replace_output: unreasonable reg_pair requirements.%$');
     eo := [];
   end
-  else if o^.h.kind in [operand$fp_reg, operand$fp_reg_physical,
+  else if o.h.kind in [operand$fp_reg, operand$fp_reg_physical,
                         operand$fp_reg_like] then begin
-    if o^.lts^.f2.final then
-      eo := o^.h.rrp * [rrp$fp_reg_even_only, rrp$fp_reg_odd_only]
+    if o.lts^.f2.final then
+      eo := o.h.rrp * [rrp$fp_reg_even_only, rrp$fp_reg_odd_only]
     else begin
       eo := [];
-      p := o^.link;
+      p := o.link;
       while p <> nil do begin
         eo := eo + p^.h.rrp * [rrp$fp_reg_even_only, rrp$fp_reg_odd_only];
         p := p^.link;
@@ -310,10 +310,10 @@ begin
       if eo = [rrp$fp_reg_even_only, rrp$fp_reg_odd_only] then
         bug_check('COM_$local_replace_output: unreasonable fp_reg requirements.%$');
     end;
-    m := o;
+    m := addr(o);
   end
   else begin
-    m := o;
+    m := addr(o);
     eo := [];
   end;
   while true do begin
@@ -325,36 +325,36 @@ begin
         (may_merge and res^.lr^.f2.b3_1)) and then
        ((res2^.lr^.id = 0) or replace or else
         (may_merge and then res2^.lr^.f2.b3_1)) then begin
-      if o^.h.kind in [operand$fp_reg, operand$fp_reg_physical,
+      if o.h.kind in [operand$fp_reg, operand$fp_reg_physical,
                        operand$fp_reg_like] then
-        ok := o^.lts^.lr^.mate <> nil
+        ok := o.lts^.lr^.mate <> nil
       else
         ok := false;
-      lr := o^.lts^.lr;
+      lr := o.lts^.lr;
       if not ok and then not lr^.f2.physical_register and then not replace
           and then not (rrp$intend_to_modify in m^.lts^.rrp)
-          and then not (rrp$intend_to_modify in o^.lts^.rrp)
-          and then not o^.lts^.f2.final and then not m^.lts^.f2.final then begin
+          and then not (rrp$intend_to_modify in o.lts^.rrp)
+          and then not o.lts^.f2.final and then not m^.lts^.f2.final then begin
         { o's readers join l's }
         p := res^.refs;
         if p = nil then begin
-          res^.refs := o^.link;
-          p := o^.link;
+          res^.refs := o.link;
+          p := o.link;
         end
         else begin
           while p^.link <> nil do
             p := p^.link;
-          p^.link := o^.link;
+          p^.link := o.link;
         end;
         rrp := res^.rrp * [rrp$fp_reg_even_only, rrp$fp_reg_odd_only];
-        o^.link := nil;
+        o.link := nil;
         while p <> nil do begin
           p^.lts := res;
           p^.h.rrp := p^.h.rrp - [rrp$fp_reg_even_only,
               rrp$fp_reg_odd_only] + rrp;
           p := p^.link;
         end;
-        if o <> m then begin
+        if addr(o) <> m then begin
           p := res2^.refs;
           if p = nil then begin
             res2^.refs := m^.link;
@@ -374,7 +374,7 @@ begin
       end
       else begin
         { a preference move copies l into o's segment }
-        mv := lir_utils_$create_preference_move(o^.h.kind, at, false);
+        mv := lir_utils_$create_preference_move(o.h.kind, at, false);
         mv^.opnds[1].lts := res;
         if not replace then begin
           p := res^.refs;
@@ -386,15 +386,15 @@ begin
           end;
         end
         else begin
-          k := operand_reg_like_kind(o^.h.kind);
+          k := operand_reg_like_kind(o.h.kind);
           mv^.opnds[1].h.kind := k;
           mv^.h.preference := false;
         end;
         mv^.opnds[2].h.rrp := mv^.opnds[2].h.rrp + eo;
-        mv^.opnds[2].link := o^.link;
-        mv^.opnds[2].lts := o^.lts;
-        o^.lts^.refs := addr(mv^.opnds[2]);
-        if o <> m then begin
+        mv^.opnds[2].link := o.link;
+        mv^.opnds[2].lts := o.lts;
+        o.lts^.refs := addr(mv^.opnds[2]);
+        if addr(o) <> m then begin
           mv^.opnds[3].lts := res2;
           if not replace then begin
             p := res2^.refs;
@@ -406,7 +406,7 @@ begin
             end;
           end
           else begin
-            k := operand_reg_like_kind(o^.h.kind);
+            k := operand_reg_like_kind(o.h.kind);
             mv^.opnds[3].h.kind := k;
           end;
           mv^.opnds[4].link := m^.link;
@@ -447,7 +447,7 @@ begin
       end
       else
         after := true;
-      mv := lir_utils_$create_preference_move(o^.h.kind, a, after);
+      mv := lir_utils_$create_preference_move(o.h.kind, a, after);
       if (def = nil) or else (def^.h.rrp * [rrp$modify, rrp$write] = []) then begin
         mv^.opnds[1].link := def;
         res^.refs := addr(mv^.opnds[1]);
@@ -470,18 +470,18 @@ begin
       end;
       if res <> res2 then
         nlr := lir_$new_live_range_fp_reg_pair
-      else if o^.h.kind in [operand$ip_reg, operand$ip_reg_physical,
+      else if o.h.kind in [operand$ip_reg, operand$ip_reg_physical,
                             operand$ip_reg_like, operand$case_jump_base] then
         nlr := lir_$new_live_range_ip_reg
-      else if o^.h.kind in [operand$fp_reg, operand$fp_reg_physical,
+      else if o.h.kind in [operand$fp_reg, operand$fp_reg_physical,
                             operand$fp_reg_like] then
         nlr := lir_$new_live_range_fp_reg
       else
         nlr := lir_$new_live_range;
-      lir_utils_$add_lts_to_lr([rrp$write, rrp$read], nlr, o^.lts^.bb, nl);
+      lir_utils_$add_lts_to_lr([rrp$write, rrp$read], nlr, o.lts^.bb, nl);
       if nlr^.mate <> nil then
         lir_utils_$add_lts_to_lr([rrp$write, rrp$read], nlr^.mate,
-            o^.lts^.bb, nl2);
+            o.lts^.bb, nl2);
       mv^.opnds[2].link := nil;
       mv^.opnds[2].h.rrp := mv^.opnds[2].h.rrp + eo;
       mv^.opnds[2].lts := nl;
@@ -545,7 +545,7 @@ begin
   if not (rrp$modify in lr2^.rrp) and then (lr2^.id = 0) then begin
     lr := o^.lts^.lr;
     if (lr^.id = 0) and then not (rrp$modify in lr^.rrp) then begin
-      bv_$make_live_range_complex(com_rtn, lr);
+      bv_$make_live_range_complex(com_rtn^, lr);
       i := utils_ins_$operands_instruction(o);
       b := i^.bb;
       l := o^.lts;
@@ -676,7 +676,7 @@ begin
     find_calls_snuggle_move := i;
     return;
   end;
-  lir_utils_$trans_insert_move(o^.link);
+  lir_utils_$trans_insert_move(o^.link^);
   i := utils_ins_$operands_instruction(o^.link);
   if not i^.h.preference then
     bug_check('COM_$find_calls_snuggle_move:  failed to find snuggle move.%$');
@@ -816,7 +816,7 @@ begin
       lir_utils_$add_lts_to_lr([rrp$write], nlr, new^.lts^.bb, nl);
       if nlr^.mate <> nil then
         lir_utils_$add_lts_to_lr([rrp$write], nlr^.mate, new^.lts^.bb, nl2);
-      bv_$make_live_range_complex(com_rtn, nlr);
+      bv_$make_live_range_complex(com_rtn^, nlr);
       nl^.f2.first_in_bb := true;
       nlr^.f2.b3_1 := true;
       nl^.f2.final := true;
@@ -866,7 +866,7 @@ begin
     else
       e2 := nm^.lts;
   end;
-  com_$replace_oprs_value := local_replace_output(e1, e2, old, at, merge,
+  com_$replace_oprs_value := local_replace_output(e1, e2, old^, at, merge,
       notreg);
   if om <> nil then
     om^.h.kind := operand$none;
@@ -951,7 +951,7 @@ begin
   else
     kind := instrs^.opnds[1].h.kind;
   nlr := lir_$new_live_range_for_kind(ord(no_reg_like_kinds(kind)));
-  bv_$make_live_range_complex(com_rtn, nlr);
+  bv_$make_live_range_complex(com_rtn^, nlr);
   res := nlr;
   i := instrs;
   while i <> nil do begin
@@ -977,7 +977,7 @@ begin
   if (nlr^.mate = nil) or else (ld = nil) then
     mate_num := 0
   else
-    mate_num := utils_$find_mate_operand(addr(ld^.opnds[3]))^.h.num;
+    mate_num := utils_$find_mate_operand(ld^.opnds[3])^.h.num;
   b := entries;
   while b <> nil do begin
     if first then begin
@@ -1111,7 +1111,7 @@ begin
   if (nlr^.mate = nil) or else (st = nil) then
     mate_num := 0
   else
-    mate_num := utils_$find_mate_operand(addr(st^.opnds[1]))^.h.num;
+    mate_num := utils_$find_mate_operand(st^.opnds[1])^.h.num;
   b := exits;
   while b <> nil do begin
     if first then begin
@@ -1224,7 +1224,7 @@ begin
         mv^.opnds[2].lts^.refs := addr(mv^.opnds[2]);
         if nlr^.mate <> nil then begin
           mv^.opnds[3].lts := lts_ptr_t(nlr^.mate);
-          m2 := utils_$find_mate_operand(addr(i^.opnds[3]));
+          m2 := utils_$find_mate_operand(i^.opnds[3]);
           mv^.opnds[4].link := m2^.link;
           mv^.opnds[4].lts := m2^.lts;
           mv^.opnds[4].lts^.refs := addr(mv^.opnds[4]);
@@ -1257,7 +1257,7 @@ begin
           mv^.h.preference := false;
         if nlr^.mate <> nil then begin
           mv^.opnds[4].lts := lts_ptr_t(nlr^.mate);
-          m2 := utils_$find_mate_operand(addr(i^.opnds[1]));
+          m2 := utils_$find_mate_operand(i^.opnds[1]);
           mv^.opnds[3].h.kind := m2^.h.kind;
           mv^.opnds[3].link := m2^.link;
           mv^.opnds[3].lts := m2^.lts;
@@ -1296,7 +1296,7 @@ begin
               exit;
             end;
         end;
-      utils_$excise_instruction_cleanly(i, true);
+      utils_$excise_instruction_cleanly(i^, true);
     end;
     i := nx;
   end;
@@ -1863,11 +1863,15 @@ end;
 
 function is_join_bp(
     in o: opnd_ptr_t): boolean;
+var
+  i: instr_ptr_t;
 begin
   if o = nil then
     is_join_bp := false
-  else
-    is_join_bp := utils_ins_$operands_instruction(o)^.opc = ord(opc$join_bp);
+  else begin
+    i := utils_ins_$operands_instruction(o);
+    is_join_bp := i^.opc = ord(opc$join_bp);
+  end;
 end;
 
 { worth_hoisting - the class (chained at l24) has a load, or a
@@ -2027,7 +2031,7 @@ begin
               if o.h.rrp * [rrp$modify, rrp$write] <> [] then
                 utils_$excise_lts_cleanly(o.lts, true);
           end;
-        utils_$excise_instruction_cleanly(i, true);
+        utils_$excise_instruction_cleanly(i^, true);
       end;
     end;
     i := nx;
@@ -2274,7 +2278,7 @@ begin
             if o.h.kind in [operand$ip_reg..operand$well_behaved_memory] then begin
               lr := o.lts^.lr;
               if lr^.id = 0 then
-                bv_$make_live_range_complex(com_rtn, lr);
+                bv_$make_live_range_complex(com_rtn^, lr);
               ex := utils_$find_exposed_lts(lr, exits);
               if o.h.read then begin
                 s := o.lts;
@@ -2652,7 +2656,7 @@ begin
     if not ld^.opnds[3].lts^.f2.final then begin
       p := ld^.opnds[3].link;
       while p <> nil do begin
-        if sem_utils_$number_of_relevant_low_order_bits(p) > width then
+        if sem_utils_$number_of_relevant_low_order_bits(p^) > width then
           goto 1;
         p := p^.link;
       end;
@@ -2736,7 +2740,7 @@ begin
     t^.opnds[1].link := ld^.opnds[3].link;
     ld^.opnds[3].link := addr(t^.opnds[1]);
     if op = ord(opc$tstd) then begin
-      m := utils_$find_mate_operand(addr(ld^.opnds[3]));
+      m := utils_$find_mate_operand(ld^.opnds[3]);
       t^.opnds[2].h.num := 2;
       t^.opnds[2].h.kind := m^.h.kind;
       t^.opnds[2].h.rrp := m^.h.rrp - [rrp$write] + [rrp$read];
@@ -2758,11 +2762,11 @@ begin
   else
     x := nil;
   discard(com_$replace_oprs_value(addr(st^.opnds[1]), addr(ld^.opnds[3]), ld));
-  utils_$excise_instruction_cleanly(ld, true);
+  utils_$excise_instruction_cleanly(ld^, true);
   if x <> nil then
     trans_$kill_silly_extract(x);
   if t <> nil then
-    tr_utils_$attempt_test_elimination(com_rtn, t);
+    tr_utils_$attempt_test_elimination(com_rtn^, t);
 end;
 
 { attempt_load_elimination - ld (a load whose memory operands all
@@ -2887,7 +2891,7 @@ begin
   end
   else
     utils_$excise_lts_cleanly(o^.lts, false);
-  utils_$excise_instruction_cleanly(st, true);
+  utils_$excise_instruction_cleanly(st^, true);
 end;
 
 { simple_mmt_seq_input - for an MMT_SEQ with one operand that reads and
@@ -3084,7 +3088,7 @@ begin
     goto 9;
   if st^.opnds[1].h.kind in [operand$fp_reg_pair, operand$fp_reg_pair_physical,
                              operand$fp_reg_pair_like] then begin
-    m := utils_$find_mate_operand(addr(st^.opnds[1]));
+    m := utils_$find_mate_operand(st^.opnds[1]);
     if utils_ins_$operands_instruction(m^.lts^.refs) <> ld then
       goto 9;
   end;
@@ -3227,9 +3231,9 @@ begin
     goto 9;
   if st^.opnds[1].h.kind in [operand$fp_reg_pair, operand$fp_reg_pair_physical,
                              operand$fp_reg_pair_like] then begin
-    m := utils_$find_mate_operand(addr(st^.opnds[1]));
+    m := utils_$find_mate_operand(st^.opnds[1]);
     utils_$get_canonical_birthpoint(m^.lts, 0, bp2);
-    m2 := utils_$find_mate_operand(bp.lts^.refs);
+    m2 := utils_$find_mate_operand(bp.lts^.refs^);
     if bp2.lts = nil then
       goto 9;
     if bp2.lts^.refs <> m2 then
@@ -3601,7 +3605,7 @@ begin
         else if o.h.write then begin
           lr := s^.lr;
           if lr^.id = 0 then
-            bv_$make_live_range_complex(com_rtn, lr);
+            bv_$make_live_range_complex(com_rtn^, lr);
           f := utils_$get_final_lts(lr, tgt, created);
           f^.rrp := f^.rrp + s^.rrp *
               [rrp$fp_reg_even_only, rrp$fp_reg_odd_only] + [rrp$write];
@@ -3823,7 +3827,7 @@ begin
               exit;
             end;
     if ok then
-      utils_$excise_instruction_cleanly(di, true);
+      utils_$excise_instruction_cleanly(di^, true);
   end;
   n := lir_$optimizer_new_instruction(a, ord(opc$loadl), false);
   n^.opnds[1].h.num := 1;
@@ -3864,7 +3868,7 @@ begin
             bug_check('COM_$call_cossin -- consumed operand remains on dying instruction%$');
           utils_$excise_lts_cleanly(o.lts, false);
         end;
-  utils_$excise_instruction_cleanly(b, true);
+  utils_$excise_instruction_cleanly(b^, true);
 end;
 
 { safe_cc_write - a condition code result o may be taken over by another
@@ -4032,7 +4036,7 @@ begin
                     lr^.rrp := lr^.rrp - [rrp$modify, rrp$intend_to_modify];
                 end;
               end;
-            utils_$excise_instruction_cleanly(t, true);
+            utils_$excise_instruction_cleanly(t^, true);
           end;
           if exposed then begin
             s := oi.lts;
@@ -4062,7 +4066,7 @@ begin
   if i^.opc = ord(opc$call) then
     com_hoisted := true;
   if i^.h.b2_6 then
-    utils_$excise_instruction_cleanly(i, true);
+    utils_$excise_instruction_cleanly(i^, true);
 end;
 
 { process_instruction - i looked up in the hash tables of its block and
@@ -4430,17 +4434,17 @@ end;
   com_hoisted cleared first.  0x22BFD2, 0x58 bytes (iv calls it). }
 
 procedure com_$compute_cses(
-    rtn: rtn_ptr_t;
+    var rtn: rtn_t;
     level: integer32);
 var
   m: mrh_$mark_t;
 begin
-  com_rtn := rtn;
+  com_rtn := addr(rtn);
   com_level := level;
   com_saw_do_not_delete := false;
   m := mrh_$mark(com_heap);
   com_hoisted := false;
-  optimize_block(rtn^.bbs, nil);
+  optimize_block(rtn.bbs, nil);
   mrh_$release_to_mark(com_heap, m);
 end;
 
@@ -4463,7 +4467,7 @@ end;
 { com_$end_routine - nothing.  0x22C080, 2 bytes. }
 
 procedure com_$end_routine(
-    rtn: rtn_ptr_t);
+    rtn: rtn_ptr_t); options(val_param);
 begin
 end;
 
@@ -4480,22 +4484,22 @@ end;
   pass number counted from 2 in a register, written by address. }
 
 procedure com_$process_routine(
-    rtn: rtn_ptr_t);
+    var rtn: rtn_t); options(val_param);
 var
   pass: integer32;
 begin
-  com_rtn := rtn;
+  com_rtn := addr(rtn);
   sym_$fully_qualified_routine_name(addr(com_name), com_rtn^.node, true);
   com_level := at_backend_switches.level;
   lir_utils_$sanity_check(com_rtn);
   com_284 := 100;
   if not at_backend_switches.sw15 or else (cargs_$debug_switches['s'] >= 0) then begin
-    sched_utils_$insert_snuggle_moves(rtn);
+    sched_utils_$insert_snuggle_moves(addr(rtn));
     lir_utils_$repair_lts_properties(com_rtn);
     if at_backend_switches.sw3 then begin
       vfmt_$write('%/%/DUMP OF ROUTINE "%A" AFTER SNUGGLE MOVE INSERTION%/%.',
                   com_name.body, com_name.length);
-      dmp_$whole_routine(rtn, at_backend_switches.sw5, false);
+      dmp_$whole_routine(addr(rtn), at_backend_switches.sw5, false);
     end;
   end;
   if at_backend_switches.sw15 then
@@ -4505,12 +4509,12 @@ begin
   if com_level > 0 then
     vfmt_$write('Enter common optimizer phase!!!!!!!!%.');
   com_$compute_cses(rtn, com_level);
-  clean_up_this_mess_right_now_young_man(rtn);
+  clean_up_this_mess_right_now_young_man(addr(rtn));
   if not at_backend_switches.sw12 then begin
     if com_level >= 4 then begin
       vfmt_$write('%/%/DUMP OF ROUTINE "%A" AFTER FIRST CSE PASS%/%.',
                   com_name.body, com_name.length);
-      dmp_$whole_routine(rtn, at_backend_switches.sw5, true);
+      dmp_$whole_routine(addr(rtn), at_backend_switches.sw5, true);
     end;
     if com_level > 0 then
       vfmt_$write('Enter common optimizer antialiasing phase!!!!!!!!%.');
@@ -4523,7 +4527,7 @@ begin
       if com_level >= 4 then begin
         vfmt_$write('%/%/DUMP OF ROUTINE "%A" AFTER MMT ANTIALIAS ANALYSIS%/%.',
                     com_name.body, com_name.length);
-        dmp_$whole_routine(rtn, at_backend_switches.sw5, true);
+        dmp_$whole_routine(addr(rtn), at_backend_switches.sw5, true);
       end;
     end;
     loop_memory_analysis;
@@ -4532,7 +4536,7 @@ begin
     if com_level >= 4 then begin
       vfmt_$write('%/%/DUMP OF ROUTINE "%A" AFTER FIRST LOOP MEMORY ANALYSIS%/%.',
                   com_name.body, com_name.length);
-      dmp_$whole_routine(rtn, at_backend_switches.sw5, true);
+      dmp_$whole_routine(addr(rtn), at_backend_switches.sw5, true);
     end;
     pass := 2;
     repeat
@@ -4548,19 +4552,19 @@ begin
   if com_level >= 4 then begin
     vfmt_$write('%/%/DUMP OF ROUTINE "%A" BEFORE DF_UTILS:GLOBAL_WALK%/%.',
                 com_name.body, com_name.length);
-    dmp_$whole_routine(rtn, at_backend_switches.sw5, true);
+    dmp_$whole_routine(addr(rtn), at_backend_switches.sw5, true);
   end;
-  df_utils_$global_walk(rtn, rtn^.l192, 1, com_level);
+  df_utils_$global_walk(addr(rtn), rtn.l192, 1, com_level);
   if com_level >= 4 then begin
     vfmt_$write('%/%/DUMP OF ROUTINE "%A" AFTER DF_UTILS:GLOBAL_WALK%/%.',
                 com_name.body, com_name.length);
-    dmp_$whole_routine(rtn, at_backend_switches.sw5, true);
+    dmp_$whole_routine(addr(rtn), at_backend_switches.sw5, true);
   end;
   lir_utils_$sanity_check(com_rtn);
-  trans_$alpha_motions(rtn);
-  trans_$omega_motions(rtn);
+  trans_$alpha_motions(addr(rtn));
+  trans_$omega_motions(addr(rtn));
   replace_zero_valued_lrs;
-  life_$process_routine(rtn);
+  life_$process_routine(addr(rtn));
   trans_$copy_elimination(rtn);
   if com_level > 0 then
     vfmt_$write('End of common optimizer phase!!!!!!!!%.');

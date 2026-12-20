@@ -44,13 +44,13 @@ end;
 { jbr_$process_routine - nothing.  0x240168, 2 bytes. }
 
 procedure jbr_$process_routine(
-    rtn: rtn_ptr_t);
+    rtn: rtn_ptr_t); options(val_param);
 begin
 end;
 
 { jbr_$end_routine - nothing.  0x24016A, 2 bytes. }
 
 procedure jbr_$end_routine(
-    rtn: rtn_ptr_t);
+    rtn: rtn_ptr_t); options(val_param);
 begin
 end;

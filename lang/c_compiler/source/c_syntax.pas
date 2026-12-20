@@ -3178,7 +3178,8 @@ var
     if v^.kind <> var_name then
       error0(294, lex_line)
     else
-      c_sym_ptr_t(v)^.var_flags := c_sym_ptr_t(v)^.var_flags + [12];
+      with c_sym_ptr_t(v)^ do
+        var_flags := var_flags + [12];
   end;
 
   { varn_from_addr_con - the variable an address constant (163: +8;

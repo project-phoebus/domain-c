@@ -228,7 +228,7 @@ end;
 
 procedure build_work_list(
     bb: bb_ptr_t;
-    vec: bv_ptr_t;
+    var vec: bv_t;
     nbytes: integer32;
     var list: bb_ptr_t); options(val_param); internal;
 var
@@ -238,7 +238,7 @@ var
   n: integer32;
   k: integer32;
 begin
-  bb^.avail_out := vec;
+  bb^.avail_out := addr(vec);
   child := bb^.l46;
   if child <> nil then begin
     if not bb^.f.additional_entry and then not bb^.f.loop_exit then
@@ -249,7 +249,7 @@ begin
     v := mrh_$alloc_fixed(dom_heap);
     into := univ_ptr(v);
     n := rshft(nbytes + 3, 2);
-    from := univ_ptr(vec);
+    from := univ_ptr(addr(vec));
     repeat
       into^ := from^;
       from := univ_ptr(integer32(from) + 4);
@@ -259,7 +259,7 @@ begin
     k := bb^.order;
     v^[rshft(k, 5)] := v^[rshft(k, 5)] + [k & 31];
     repeat
-      build_work_list(child, v, nbytes, list);
+      build_work_list(child, v^, nbytes, list);
       child := child^.l50;
     until child = nil;
   end;
@@ -457,7 +457,7 @@ begin
   v := mrh_$alloc_fixed(dom_heap);
   zero(v, nbytes);
   list := nil;
-  build_work_list(rtn^.bbs, v, nbytes, list);
+  build_work_list(rtn^.bbs, v^, nbytes, list);
   head := list;
   while head <> nil do begin
     tail := head^.l58;
@@ -729,15 +729,15 @@ end;
   the previous call's argument left: rev889-patterns 51). }
 
 procedure hal_$process_routine(
-    rtn: rtn_ptr_t);
+    rtn: rtn_ptr_t); options(val_param);
 begin
   lir_utils_$sanity_check(rtn);
   if not at_backend_switches.sw15 then begin
     if not lir_main_da4 then begin
-      discard(fg_utils_$forward_empty_blocks(rtn));
+      discard(fg_utils_$forward_empty_blocks(rtn^));
       if fg_utils_$end_senseless_loops(rtn) then
-        discard(fg_utils_$forward_empty_blocks(rtn));
-      bv_$release_bit_vectors(rtn);
+        discard(fg_utils_$forward_empty_blocks(rtn^));
+      bv_$release_bit_vectors(rtn^);
       hal_$insert_loop_headers(rtn);
       hal_$insert_loop_tails(rtn);
       fg_utils_$recompute_dominators_and_dfs_lists(rtn, 2, 0);
@@ -749,7 +749,7 @@ end;
 { hal_$end_routine - the hammock heap emptied.  0x238D94, 0x1C bytes. }
 
 procedure hal_$end_routine(
-    rtn: rtn_ptr_t);
+    rtn: rtn_ptr_t); options(val_param);
 begin
   mrh_$release_all(hammock_heap);
 end;

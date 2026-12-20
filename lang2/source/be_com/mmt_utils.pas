@@ -1772,7 +1772,7 @@ end;
   2 * bytes * n (M$MIS$LLL). }
 
 procedure mmt_utils_$analyze_one_bb(
-    rtn: rtn_ptr_t;
+    var rtn: rtn_t;
     bb: bb_ptr_t;
     level: integer32);
 var
@@ -1784,12 +1784,12 @@ var
   ok: boolean;
   st: status_$t;
 begin
-  mmt_rtn := rtn;
+  mmt_rtn := addr(rtn);
   mmt_level := level;
   if lir_main_c86 <> 0 then
     bug_check('MMT_UTILS_$ANALYZE_ONE_BB:  can''t cope%$');
   if not mu_122 then begin
-    lr := rtn^.lrs;
+    lr := rtn.lrs;
     while lr <> nil do begin
       nxt := lr^.next;
       lr^.l40 := 0;
@@ -1807,11 +1807,11 @@ begin
         end
         else begin
           if prev = nil then
-            rtn^.lrs := nxt
+            rtn.lrs := nxt
           else
             prev^.next := nxt;
           if nxt = nil then
-            rtn^.lrs_last := prev;
+            rtn.lrs_last := prev;
           mmt_utils_$save_mem_lr(lr);
         end;
       end
@@ -1906,18 +1906,18 @@ end;
   0x257CEC, 0x74 bytes. }
 
 procedure mmt_utils_$analyze_blocks(
-    rtn: rtn_ptr_t;
+    var rtn: rtn_t;
     level: integer32);
 var
   saved: boolean;
   bb: bb_ptr_t;
 begin
-  mmt_rtn := rtn;
+  mmt_rtn := addr(rtn);
   mmt_level := level;
   saved := lir_main_c8d;
   if not saved then
-    utils_$initialize_lts_hint_pointers(rtn);
-  bb := rtn^.bbs;
+    utils_$initialize_lts_hint_pointers(addr(rtn));
+  bb := rtn.bbs;
   while bb <> nil do begin
     mmt_utils_$analyze_one_bb(rtn, bb, level);
     mu_122 := true;

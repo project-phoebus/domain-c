@@ -166,6 +166,75 @@ procedure isc_$end_routine(
     rtn: rtn_ptr_t); options(val_param); extern;
 procedure isc_$end_compilation; extern;
 
+{ The phases' routines.  The table calls each with a pointer; a phase
+  that takes the routine by address finds the same longword. }
+procedure asm_$end_routine(
+    rtn: rtn_ptr_t); options(val_param); extern;
+procedure asm_$process_routine(
+    rtn: rtn_ptr_t); options(val_param); extern;
+procedure com_$end_routine(
+    rtn: rtn_ptr_t); options(val_param); extern;
+procedure com_$process_routine(
+    rtn: rtn_ptr_t); options(val_param); extern;
+procedure dbg_life_$end_routine(
+    rtn: rtn_ptr_t); options(val_param); extern;
+procedure dbg_life_$process_routine(
+    rtn: rtn_ptr_t); options(val_param); extern;
+procedure dfa_$end_routine(
+    rtn: rtn_ptr_t); options(val_param); extern;
+procedure dfa_$process_routine(
+    rtn: rtn_ptr_t); options(val_param); extern;
+procedure fga_$end_routine(
+    rtn: rtn_ptr_t); options(val_param); extern;
+procedure fga_$process_routine(
+    rtn: rtn_ptr_t); options(val_param); extern;
+procedure hal_$end_routine(
+    rtn: rtn_ptr_t); options(val_param); extern;
+procedure hal_$process_routine(
+    rtn: rtn_ptr_t); options(val_param); extern;
+procedure iv_$end_routine(
+    rtn: rtn_ptr_t); options(val_param); extern;
+procedure iv_$process_routine(
+    rtn: rtn_ptr_t); options(val_param); extern;
+procedure jbr_$end_routine(
+    rtn: rtn_ptr_t); options(val_param); extern;
+procedure jbr_$process_routine(
+    rtn: rtn_ptr_t); options(val_param); extern;
+procedure konst_$end_routine(
+    rtn: rtn_ptr_t); options(val_param); extern;
+procedure konst_$process_routine(
+    rtn: rtn_ptr_t); options(val_param); extern;
+procedure life_$end_routine(
+    rtn: rtn_ptr_t); options(val_param); extern;
+procedure mmt_$end_routine(
+    rtn: rtn_ptr_t); options(val_param); extern;
+procedure mmt_$process_routine(
+    rtn: rtn_ptr_t); options(val_param); extern;
+procedure oli_$end_routine(
+    rtn: rtn_ptr_t); options(val_param); extern;
+procedure oli_$process_routine(
+    rtn: rtn_ptr_t); options(val_param); extern;
+procedure post_$end_routine(
+    rtn: rtn_ptr_t); options(val_param); extern;
+procedure post_$process_routine(
+    rtn: rtn_ptr_t); options(val_param); extern;
+procedure ra_$end_routine(
+    rtn: rtn_ptr_t); options(val_param); extern;
+procedure ra_$process_routine(
+    rtn: rtn_ptr_t); options(val_param); extern;
+procedure sched_$end_routine(
+    rtn: rtn_ptr_t); options(val_param); extern;
+procedure sched_$process_routine(
+    rtn: rtn_ptr_t); options(val_param); extern;
+procedure trans_$end_routine(
+    rtn: rtn_ptr_t); options(val_param); extern;
+procedure trans_$process_routine(
+    rtn: rtn_ptr_t); options(val_param); extern;
+procedure xtp_$end_routine(
+    rtn: rtn_ptr_t); options(val_param); extern;
+procedure xtp_$process_routine(
+    rtn: rtn_ptr_t); options(val_param); extern;
+
 var
   at_phases: array [0..19] of at_phase_t := [
       ['i', false, false, chr(255), 0, chr(22), chr(0),
@@ -270,15 +339,13 @@ end;
 procedure instr_bug_check;
 var
   line: integer32;
-  i: instr_ptr_t;
 begin
   line := 0;
-  i := instr;
-  if i <> nil then begin
-    if i^.h.b0_1 then
-      line := at_words_ptr_t(univ_ptr(i^.l32))^[2]
+  if instr <> nil then begin
+    if instr_ptr_t(instr)^.h.b0_1 then
+      line := at_words_ptr_t(univ_ptr(instr_ptr_t(instr)^.l32))^[2]
     else
-      line := at_words_ptr_t(univ_ptr(addr(i^.l32)))^[0];
+      line := at_words_ptr_t(univ_ptr(addr(instr_ptr_t(instr)^.l32)))^[0];
     if lst_13c <> nil then
       line := at_words_ptr_t(lst_13c)^[line]
     else
@@ -302,15 +369,13 @@ end;
 procedure phase_instr_bug_check;
 var
   line: integer32;
-  i: instr_ptr_t;
 begin
   line := 0;
-  i := instr;
-  if i <> nil then begin
-    if i^.h.b0_1 then
-      line := at_words_ptr_t(univ_ptr(i^.l32))^[2]
+  if instr <> nil then begin
+    if instr_ptr_t(instr)^.h.b0_1 then
+      line := at_words_ptr_t(univ_ptr(instr_ptr_t(instr)^.l32))^[2]
     else
-      line := at_words_ptr_t(univ_ptr(addr(i^.l32)))^[0];
+      line := at_words_ptr_t(univ_ptr(addr(instr_ptr_t(instr)^.l32)))^[0];
     if lst_13c <> nil then
       line := at_words_ptr_t(lst_13c)^[line]
     else

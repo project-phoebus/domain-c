@@ -524,10 +524,10 @@ var
   col, cnt: integer;
 begin
   if at_backend_phase >= phase$dbg_life then
-    n := ((dmp_rtn_ptr_t(rtn)^.ncomplex + 31) & (-32))
-         + dmp_rtn_ptr_t(rtn)^.ncomplex2
+    n := ((dmp_rtn_ptr_t(addr(rtn))^.ncomplex + 31) & (-32))
+         + dmp_rtn_ptr_t(addr(rtn))^.ncomplex2
   else
-    n := dmp_rtn_ptr_t(rtn)^.ncomplex;
+    n := dmp_rtn_ptr_t(addr(rtn))^.ncomplex;
   if n <= 99 then
     vfmt_$write('    %$');
   first := true;
@@ -629,7 +629,7 @@ end;
   (bb +126, +122, +130); from RA the register counts.  0x22F87C, 0x15A
   bytes, no A5. }
 procedure dmp_$bit_vectors_for_basic_block(
-    rtn: rtn_ptr_t;
+    var rtn: rtn_t;
     bb: bb_ptr_t); options(val_param, internal);
 begin
   if at_backend_phase >= phase$dfa then begin
@@ -836,7 +836,7 @@ begin
     vfmt_$write('    successors are:     %$');
     dmp_$flow_graph_edge_list(bb^.succs, true);
     vfmt_$write('%.');
-    dmp_$bit_vectors_for_basic_block(rtn, bb);
+    dmp_$bit_vectors_for_basic_block(rtn^, bb);
     vfmt_$write('%.');
   end;
 end;

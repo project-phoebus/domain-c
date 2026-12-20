@@ -147,4 +147,4 @@ function alias_$descriptors_are_identical(
   use_def_proc, ...). }
 function alias_$related_call(
     var d: alias_$desc_t;
-    n: il_$node_ptr_t): boolean; options(val_param); extern;
+    var n: il_$node_t): boolean; options(val_param); extern;

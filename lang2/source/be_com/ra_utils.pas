@@ -1252,19 +1252,19 @@ var
   st: status_$t;
 begin
   ra_utils_$spill_pass_through_lrs := false;
-  ru_rtn := rtn;
+  ru_rtn := addr(rtn);
   ru_ham_space := nil;
-  bv_$initialize_bit_vectors(rtn, rtn^.l192 + 1, 7, true);
+  bv_$initialize_bit_vectors(addr(rtn), rtn.l192 + 1, 7, true);
   ra_650 := at_backend_switches.level;
   ru_remat := nil;
-  bb := rtn^.bbs;
+  bb := rtn.bbs;
   while bb <> nil do begin
     ra_$clean_bb_and_init_bit_vectors(bb, [1..3], false);
     bb := bb^.next;
   end;
   ru_bytes := rshft(ru_rtn^.l192 + 32, 5) * 4;
   ru_bits := ru_bytes * 8;
-  ra_utils_$compute_complex_lifetimes(rtn);
+  ra_utils_$compute_complex_lifetimes(addr(rtn));
   ru_pass := rws_alloc(ru_bytes + ru_bytes);
   ru_single_def := bv_ptr_t(integer32(ru_pass) + ru_bytes);
   init(ru_single_def, ru_bytes, -1);
@@ -1279,9 +1279,9 @@ begin
     end;
     bb := bb^.next114;
   end;
-  bv_$release_availability_bit_vectors(rtn);
-  ra_$build_conflict_graph(rtn, [1..3], true);
-  lr := rtn^.lrs;
+  bv_$release_availability_bit_vectors(addr(rtn));
+  ra_$build_conflict_graph(addr(rtn), [1..3], true);
+  lr := rtn.lrs;
   while lr <> nil do begin
     lr^.rrp := lr^.rrp - [rrp$ra_marked];
     s := lr^.ltss;
@@ -1529,7 +1529,7 @@ function rematerialize_result(
     reader: instr_ptr_t;
     bb: bb_ptr_t;
     lts: lts_ptr_t;
-    mlts: lts_ptr_t;
+    var mlts: lts_t;
     var first: opnd_ptr_t;
     var second: opnd_ptr_t): instr_ptr_t; options(val_param); internal;
 label
@@ -1540,7 +1540,7 @@ var
   k: integer32;
   s: lts_ptr_t;
 begin
-  if mlts <> nil then
+  if addr(mlts) <> nil then
     x := lir_$get_new_instruction_no_exceptions(addr(lir_3b80),
         tmpl^.opc, 0)
   else if tmpl^.opc = ord(opc$loadd) then
@@ -1609,8 +1609,8 @@ begin
         if integer32(lts) = lir_main_c4c then
           o.h.kind := operand$ip_reg_like;
         if o.h.kind = operand$fp_reg_pair then
-          if mlts <> nil then
-            lts := mlts
+          if addr(mlts) <> nil then
+            lts := addr(mlts)
           else begin
             o.h.kind := operand$fp_reg;
             if rrp$fp_reg_odd_only in lts^.rrp then begin
@@ -2070,7 +2070,7 @@ begin
         vfmt_$write('  Splitting LR# %3ZWD%.', lr^.num);
       traced := true;
       nl := get_new_spill_lr(lr);
-      bv_$make_live_range_complex(rtn, nl);
+      bv_$make_live_range_complex(rtn^, nl);
       attach_lts_list_to_new_lr(nl, list60);
       if list44 <> nil then
         attach_lts_list_to_new_lr(nl^.mate, list44);
@@ -2148,7 +2148,7 @@ begin
   if traced then begin
     ru_lr_ptr_t(lr)^.remat := remat;
     nl := get_new_spill_lr(lr);
-    bv_$make_live_range_complex(rtn, nl);
+    bv_$make_live_range_complex(rtn^, nl);
     if trace then
       vfmt_$write('    Replacing backbone with LR # %3ZWD%.', nl^.num);
     nl^.f2.b3_0 := true;
@@ -2193,19 +2193,19 @@ end;
   bug check). }
 
 function find_modify_opr(
-    op: opnd_ptr_t): opnd_ptr_t; options(val_param); internal;
+    var op: opnd_t): opnd_ptr_t; options(val_param); internal;
 var
   i: instr_ptr_t;
   k: integer32;
 begin
-  if not op^.h.modify then
+  if not op.h.modify then
     bug_check('RA_UTILS_$find_modify_opr: expected modify%$');
-  i := utils_ins_$operands_instruction(op);
+  i := utils_ins_$operands_instruction(addr(op));
   for k := 1 to i^.h.nopnds do
     with i^.opnds[k]: o do
       if o.h.intend_to_modify then
         if (o.h.rrp * [rrp$fp_reg_even_only, rrp$fp_reg_odd_only]) =
-            (op^.h.rrp * [rrp$fp_reg_even_only, rrp$fp_reg_odd_only]) then begin
+            (op.h.rrp * [rrp$fp_reg_even_only, rrp$fp_reg_odd_only]) then begin
           find_modify_opr := addr(o);
           return;
         end;
@@ -2829,10 +2829,10 @@ begin
                 if mlts = nil then
                   mop := nil
                 else
-                  mop := utils_$find_mate_operand(addr(op))^.link;
+                  mop := utils_$find_mate_operand(op)^.link;
               end;
               if remat <> nil then begin
-                ni := rematerialize_result(remat, i, bb, d7, mlts, first, second);
+                ni := rematerialize_result(remat, i, bb, d7, mlts^, first, second);
               end
               else begin
                 if integer32(d7) = lir_main_c4c then
@@ -2903,7 +2903,7 @@ begin
             if op.h.modify then begin
               if remat <> nil then
                 bug_check('RA_UTILS_$ADD_SPILL_CODE: modify of rematerialize victim.%$');
-              mo := find_modify_opr(addr(op));
+              mo := find_modify_opr(op);
               fl.f.new_lr := true;
               d7 := get_new_spill_lts(mo^.lts^.lr);
               goto 50;
@@ -2948,7 +2948,7 @@ begin
               if op.h.kind <> operand$fp_reg_pair then
                 ml := nil
               else
-                ml := utils_$find_mate_operand(addr(op))^.link;
+                ml := utils_$find_mate_operand(op)^.link;
             end;
             if not fl.f.keep and then (op.h.kind = operand$fp_reg_pair) and then
                not fl.f.new_lr then

@@ -581,9 +581,9 @@ begin
     nlr^.rrp := nlr^.rrp + lts^.rrp;
     if lts^.f2.exposed then begin
       nlr^.f2.b3_4 := true;
-      bv_$make_live_range_complex(rtn, nlr);
+      bv_$make_live_range_complex(rtn^, nlr);
       if nlr^.mate <> nil then
-        bv_$make_live_range_complex(rtn, nlr^.mate);
+        bv_$make_live_range_complex(rtn^, nlr^.mate);
     end;
     lts := nx;
   end;
@@ -618,7 +618,7 @@ var
   bb: bb_ptr_t;
 begin
   lir_utils_$sanity_check(rtn);
-  bv_$release_bit_vectors(rtn);
+  bv_$release_bit_vectors(rtn^);
   utils_$strip_extraneous_modifies(rtn);
   insert_modifies_for_memory(rtn);
   rtn^.l192 := 0;
@@ -681,13 +681,13 @@ begin
         lts := lts^.next;
       end;
     if lr^.f2.physical_register or else lr^.f2.b3_4 then
-      bv_$make_live_range_complex(rtn, lr);
+      bv_$make_live_range_complex(rtn^, lr);
     lr := lr^.next;
   end;
-  bv_$make_live_range_complex(rtn, rtn^.memory_lr);
-  bv_$make_live_range_complex(rtn, rtn^.ap_lr);
-  bv_$make_live_range_complex(rtn, rtn^.db_lr);
-  bv_$make_live_range_complex(rtn, lr_ptr_t(rtn^.l112));
+  bv_$make_live_range_complex(rtn^, rtn^.memory_lr);
+  bv_$make_live_range_complex(rtn^, rtn^.ap_lr);
+  bv_$make_live_range_complex(rtn^, rtn^.db_lr);
+  bv_$make_live_range_complex(rtn^, lr_ptr_t(rtn^.l112));
   create_intend_modifies(rtn);
   lir_main_c86 := 0;
 end;
@@ -695,6 +695,6 @@ end;
 { life_$end_routine - nothing.  0x24281C, 2 bytes. }
 
 procedure life_$end_routine(
-    rtn: rtn_ptr_t);
+    rtn: rtn_ptr_t); options(val_param);
 begin
 end;

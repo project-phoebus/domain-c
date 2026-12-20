@@ -131,17 +131,17 @@ end;
   5.  Last o's count (+2 bits 5..4, `and.b #48; lsr.l #4') subtracted. }
 
 function sem_utils_$number_of_relevant_low_order_bits(
-    o: opnd_ptr_t): integer32; options(val_param);
+    var o: opnd_t): integer32; options(val_param);
 var
   k: integer32;
   instr: instr_ptr_t;
   opc: opc$w_t;
   n: integer32;
 begin
-  k := o^.h.num;
-  instr := instr_ptr_t(integer32(o) - 32 - k * 12);
+  k := o.h.num;
+  instr := instr_ptr_t(integer32(addr(o)) - 32 - k * 12);
   opc := instr^.opc;
-  if not o^.h.read then
+  if not o.h.read then
     bug_check('SEM_UTILS_$NUMBER_OF_RELEVANT_LOW_ORDER_BITS -- operand is not an input%$');
   n := 32;
   if k = 1 then begin
@@ -190,5 +190,5 @@ begin
         4: if b16 = 16 then n := 5;
       end;
     end;
-  sem_utils_$number_of_relevant_low_order_bits := n - o^.h.count;
+  sem_utils_$number_of_relevant_low_order_bits := n - o.h.count;
 end;

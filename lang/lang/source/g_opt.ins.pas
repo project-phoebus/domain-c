@@ -572,7 +572,7 @@ function paramclass(
   statement (139) whose value is not used (opt_main's general_opts,
   opt_livevar's assign_elim). }
 procedure opt_gen_$prune_eval_operands(
-    s: g_opt_stmt_ptr_t); options(val_param); extern;
+    var s: g_opt_stmt_t); options(val_param); extern;
 
 { IS_SCALE_CANDIDATE - a real multiplication or division by a power of
   two (opt_loop's walkt, cg_tree). }

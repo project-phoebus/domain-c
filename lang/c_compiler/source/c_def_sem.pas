@@ -829,9 +829,9 @@ end;
 function promote_type(
     t: c_type_ptr_t): c_type_ptr_t; options(val_param); internal;
 var
-  r, u: c_type_ptr_t;
+  u: c_type_ptr_t;
 begin
-  r := t;
+  promote_type := t;
   if t = nil then
     error0(298, lex_line)
   else begin
@@ -841,11 +841,11 @@ begin
         if u^.kind = enum_type then
           u := u^.enum_int;
         if (u^.len = 1) or else (u^.len = 2) then
-          r := int_type;
+          promote_type := int_type;
       end;
       real_type:
         if u^.len = 6 then
-          r := double_type;
+          promote_type := double_type;
       ptr_type, record_type, char_array_type, array_type, error_ob, void_type,
           function_blk, cc_func_returning_type:
         ;
@@ -853,7 +853,6 @@ begin
         error0(298, lex_line);
     end;
   end;
-  promote_type := r;
 end;
 
 { all_promoted_types - every type of the list (to an ellipsis) is its

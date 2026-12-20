@@ -162,12 +162,16 @@ type
 
   { The registers an instruction (or a bundle) reads and writes, by the
     numbers above: four longwords of 32 each. }
+  post_regs_t = set of 0..127;
+  post_regs_ptr_t = ^post_regs_t;
   post_conf_ptr_t = ^post_conf_t;
   post_conf_t = record
     case integer of
       1: (reads: array [0..3] of bv_word_t;     { +0 }
           writes: array [0..3] of bv_word_t);   { +16 }
       2: (all: array [0..7] of bv_word_t);
+      3: (read_set: post_regs_t;                { +0: as whole sets }
+          write_set: post_regs_t);              { +16 }
   end;
 
   { A block as post uses it: ctl (+138) its first control transfer
@@ -356,17 +360,17 @@ end;
   0x2613DE, 0x74 bytes: the two halves each `sne', or-ed. }
 
 function check_conflicts_for_interaction(
-    a: post_conf_ptr_t;
-    b: post_conf_ptr_t): boolean; options(val_param, internal);
+    var a: post_conf_t;
+    var b: post_conf_t): boolean; options(val_param, internal);
 begin
   check_conflicts_for_interaction :=
-      (((b^.reads[0] + b^.writes[0]) * a^.writes[0]
-        + (b^.reads[1] + b^.writes[1]) * a^.writes[1]
-        + (b^.reads[2] + b^.writes[2]) * a^.writes[2]
-        + (b^.reads[3] + b^.writes[3]) * a^.writes[3]) <> [])
-      or ((b^.writes[0] * a^.reads[0] + b^.writes[1] * a^.reads[1]
-           + b^.writes[2] * a^.reads[2]
-           + b^.writes[3] * a^.reads[3]) <> []);
+      (((b.reads[0] + b.writes[0]) * a.writes[0]
+        + (b.reads[1] + b.writes[1]) * a.writes[1]
+        + (b.reads[2] + b.writes[2]) * a.writes[2]
+        + (b.reads[3] + b.writes[3]) * a.writes[3]) <> [])
+      or ((b.writes[0] * a.reads[0] + b.writes[1] * a.reads[1]
+           + b.writes[2] * a.reads[2]
+           + b.writes[3] * a.reads[3]) <> []);
 end;
 
 { clear_conflicts - c emptied.
@@ -767,21 +771,21 @@ end;
 
 function instrs_are_identical(
     a: instr_ptr_t;
-    b: instr_ptr_t): boolean; options(val_param, internal);
+    var b: instr_t): boolean; options(val_param, internal);
 label 9;
 var
   res: boolean;
   k: integer32;
 begin
   res := false;
-  if a^.h.width <> b^.h.width then
+  if a^.h.width <> b.h.width then
     goto 9;
-  if a^.h.nopnds <> b^.h.nopnds then
+  if a^.h.nopnds <> b.h.nopnds then
     goto 9;
-  if a^.opc <> b^.opc then
+  if a^.opc <> b.opc then
     goto 9;
   for k := 1 to a^.h.nopnds do
-    with a^.opnds[k]: oa, b^.opnds[k]: ob do begin
+    with a^.opnds[k]: oa, b.opnds[k]: ob do begin
       if oa.h.rrp <> ob.h.rrp then
         goto 9;
       if oa.h.kind <> ob.h.kind then
@@ -1122,17 +1126,17 @@ end;
 function get_full_conflicts(
     instr: instr_ptr_t;
     mode: integer;
-    conf: post_conf_ptr_t): boolean; options(val_param, internal);
+    var conf: post_conf_t): boolean; options(val_param, internal);
 var
   res, flag: boolean;
 begin
   flag := false;
-  res := check_register_conflicts(instr, mode, conf, flag);
+  res := check_register_conflicts(instr, mode, addr(conf), flag);
   if flag then
     if not (res and then (mode = 1)) then begin
       if mode = 2 then
         mode := 3;
-      res := res or check_register_conflicts(instr, mode, conf, flag);
+      res := res or check_register_conflicts(instr, mode, addr(conf), flag);
     end;
   get_full_conflicts := res;
 end;
@@ -1219,7 +1223,7 @@ begin
   if i^.h.sets_cc then
     if instruction_attributes[i^.opc].class = class$load then
       goto 9;
-  if not get_full_conflicts(i, 1, conf) then
+  if not get_full_conflicts(i, 1, conf^) then
     res := i;
 9:
   can_steal_bundle_from_bb := res;
@@ -1330,22 +1334,22 @@ end;
 procedure add_exit_active_conflicts(
     skip: bb_ptr_t;
     bb: bb_ptr_t;
-    dst: post_conf_ptr_t;
-    src: post_conf_ptr_t); options(val_param, internal);
+    var dst: post_conf_t;
+    var src: post_conf_t); options(val_param, internal);
 var
   e: fg_edge_ptr_t;
   v: bv_ptr_t;
 begin
-  if dst <> src then
-    dst^ := src^;
+  if addr(dst) <> addr(src) then
+    dst := src;
   e := bb^.succs;
   while e <> nil do begin
     if e^.target <> skip then begin
       v := e^.target^.live_in;
-      dst^.reads[0] := dst^.reads[0] + v^[0];
-      dst^.reads[1] := dst^.reads[1] + v^[1];
-      dst^.reads[2] := dst^.reads[2] + v^[2];
-      dst^.reads[3] := dst^.reads[3] + v^[3];
+      dst.reads[0] := dst.reads[0] + v^[0];
+      dst.reads[1] := dst.reads[1] + v^[1];
+      dst.reads[2] := dst.reads[2] + v^[2];
+      dst.reads[3] := dst.reads[3] + v^[3];
     end;
     e := e^.next_succ;
   end;
@@ -1416,7 +1420,7 @@ begin
   else
     ins := bb^.first;
   if skip <> nil then
-    add_exit_active_conflicts(skip, bb, conf, conf);
+    add_exit_active_conflicts(skip, bb, conf^, conf^);
   if p <> nil then begin
     p := get_prev_needed_inst(p^.prev);
     if p <> nil then begin
@@ -1429,7 +1433,7 @@ begin
         end;
       if p <> nil then
         if instruction_attributes[p^.opc].class in post_slow then begin
-          discard(get_full_conflicts(p, 2, addr(local)));
+          discard(get_full_conflicts(p, 2, local));
           conf^.writes[0] := conf^.writes[0] + local.writes[0];
           conf^.writes[1] := conf^.writes[1] + local.writes[1];
           conf^.writes[2] := conf^.writes[2] + local.writes[2];
@@ -1457,23 +1461,16 @@ function need_copy_in_this_bb(
     conf: post_conf_ptr_t): boolean; options(val_param, internal);
 var
   local: post_conf_t;
-  e: fg_edge_ptr_t;
 begin
   need_copy_in_this_bb := true;
-  e := bb^.preds;
-  if e <> nil then
-    if e^.next_pred = nil then
-      if e^.source = from then begin
-        local.reads[0] := [];
-        local.reads[1] := [];
-        local.reads[2] := [];
-        local.reads[3] := [];
-        local.writes[0] := [0..31] - bb^.transparent^[0];
-        local.writes[1] := [0..31] - bb^.transparent^[1];
-        local.writes[2] := [0..31] - bb^.transparent^[2];
-        local.writes[3] := [0..31] - bb^.transparent^[3];
-        add_exit_active_conflicts(skip, bb, addr(local), addr(local));
-        need_copy_in_this_bb := check_conflicts_for_interaction(addr(local), conf);
+  if bb^.preds <> nil then
+    if bb^.preds^.next_pred = nil then
+      if bb^.preds^.source = from then begin
+        local.read_set := [];
+        local.write_set := [0..127] -
+            post_regs_ptr_t(bb^.transparent)^;
+        add_exit_active_conflicts(skip, bb, local, local);
+        need_copy_in_this_bb := check_conflicts_for_interaction(local, conf^);
       end;
 end;
 
@@ -1506,7 +1503,7 @@ begin
         get_insertion_point_and_conflicts(bb, e^.source, ins, addr(conf2),
                                           count);
         if (ins = nil) or else
-            check_conflicts_for_interaction(addr(conf), addr(conf2)) then begin
+            check_conflicts_for_interaction(conf, conf2) then begin
           instr_can_be_moved_along_all_edges := false;
           return;
         end;
@@ -1572,7 +1569,7 @@ begin
   cand := nil;
   if pred_bb <> nil then begin
     if not (0 in conf.reads[3]) then begin
-      add_exit_active_conflicts(pred_bb, bb, addr(conf2), addr(conf));
+      add_exit_active_conflicts(pred_bb, bb, conf2, conf);
       a2 := can_steal_bundle_from_bb(pred_bb, 2, addr(conf2), 0, false);
       if a2 <> nil then
         if instr_can_be_moved_along_all_edges(a2, pred_bb, bb) then begin
@@ -1586,7 +1583,7 @@ begin
     if not (0 in conf.reads[3]) then begin
       e := bb^.succs;
       while e <> nil do begin
-        add_exit_active_conflicts(e^.target, bb, addr(conf2), addr(conf));
+        add_exit_active_conflicts(e^.target, bb, conf2, conf);
         a2 := can_steal_bundle_from_bb(e^.target, 2, addr(conf2), 0, false);
         if a2 <> nil then
           if (src_bb = nil) or else (src_bb^.f.depth < e^.target^.f.depth) then
@@ -1605,7 +1602,7 @@ begin
     else begin
       e := bb^.succs;
       while e <> nil do begin
-        add_exit_active_conflicts(e^.target, bb, addr(conf2), addr(conf));
+        add_exit_active_conflicts(e^.target, bb, conf2, conf);
         a2 := can_steal_bundle_from_bb(e^.target, 1, addr(conf2), 0, false);
         if a2 <> nil then
           if (src_bb = nil) or else (src_bb^.f.depth < e^.target^.f.depth) then
@@ -1685,7 +1682,7 @@ begin
           a2 := can_steal_bundle_from_bb(e2^.target, mode, addr(conf2), 1,
                                          false);
           if a2 <> nil then
-            if instrs_are_identical(steal, a2) then begin
+            if instrs_are_identical(steal, a2^) then begin
               delete_instruction(a2, e2^.target);
               if all_copied and sets_cc then
                 if a2^.next <> nil then
@@ -1732,7 +1729,7 @@ end;
   (`andi.w #-32; or.b'). }
 
 function ipccnop_shuffle_trapcc(
-    ipcc: instr_ptr_t;
+    var ipcc: instr_t;
     bb: bb_ptr_t): instr_ptr_t; options(val_param, internal);
 label 1, 8, 9;
 var
@@ -1742,11 +1739,11 @@ var
   k, kk: integer32;
   flag: boolean;
 begin
-  if ipcc^.opc <> ord(opc$ipccnop) then
+  if ipcc.opc <> ord(opc$ipccnop) then
     goto 9;
-  if ipcc^.h.grouped then
+  if ipcc.h.grouped then
     goto 9;
-  trap := get_needed_inst(ipcc^.next);
+  trap := get_needed_inst(ipcc.next);
   res := trap;
   if trap = nil then
     goto 8;
@@ -1796,13 +1793,13 @@ begin
             trace_message('Filling trap IPCCNOP');
             a2^.prev^.next := a2^.next;
             a2^.next^.prev := a2^.prev;
-            if ipcc^.prev = nil then
+            if ipcc.prev = nil then
               bb^.first := a2
             else
-              ipcc^.prev^.next := a2;
-            a2^.prev := ipcc^.prev;
-            a2^.next := ipcc;
-            ipcc^.prev := a2;
+              ipcc.prev^.next := a2;
+            a2^.prev := ipcc.prev;
+            a2^.next := addr(ipcc);
+            ipcc.prev := a2;
             a2^.h.grouped := true;
             a2 := get_needed_inst(trap^.next);
             if a2 <> nil then
@@ -1873,7 +1870,7 @@ begin
           i := b;
         end
         else
-          i := ipccnop_shuffle_trapcc(i, bb);
+          i := ipccnop_shuffle_trapcc(i^, bb);
       end;
     end;
 1:
@@ -2108,7 +2105,7 @@ begin
       goto 1;
     if br^.opnds[1].h.kind <> operand$flow_graph_edge then
       goto 1;
-    discard(get_full_conflicts(mv, 2, addr(conf)));
+    discard(get_full_conflicts(mv, 2, conf));
     first_conf := nil;
     a2 := get_prev_needed_inst(br^.prev);
     ahead := 0;
@@ -2120,7 +2117,7 @@ begin
       if first_conf = nil then begin
         if not a2^.h.grouped then
           ahead := ahead + 1;
-        if get_full_conflicts(a2, 1, addr(conf)) then
+        if get_full_conflicts(a2, 1, conf) then
           first_conf := a2;
       end;
       a2 := get_prev_needed_inst(a2^.prev);
@@ -2132,9 +2129,9 @@ begin
     a2 := get_prev_needed_inst(ipcc^.prev);
     while a2 <> nil do begin
       if first_conf = nil then
-        if get_full_conflicts(a2, 1, addr(conf)) then
+        if get_full_conflicts(a2, 1, conf) then
           first_conf := a2;
-      discard(get_full_conflicts(a2, 2, addr(conf2)));
+      discard(get_full_conflicts(a2, 2, conf2));
       if 0 in conf2.writes[3] then begin
         if a2^.h.grouped then
           ahead := ahead - 1;
@@ -2386,7 +2383,7 @@ begin
             else if rel = 0 then
               prevconf.writes[3] := prevconf.writes[3] - [2];
           end;
-        if check_conflicts_for_interaction(addr(curconf), addr(prevconf)) then
+        if check_conflicts_for_interaction(curconf, prevconf) then
           goto 1;
         trace_message('Moving LOAD to prevent a stall');
         moved := true;
@@ -3934,26 +3931,26 @@ end;
   `btst' in the constant 32); the switches' level stored, never read. }
 
 procedure post_$process_routine(
-    rtn: rtn_ptr_t);
+    var rtn: rtn_t); options(val_param);
 var
   avail, found: boolean;
 begin
-  post_rtn := rtn;
+  post_rtn := addr(rtn);
   post_minimal := at_backend_switches.sw15;
   post_level := at_backend_switches.level;
   if il_$nibble_t(runbackend_14) in [5] then begin
-    bv_$initialize_bit_vectors(rtn, post_nregs, 7, true);
+    bv_$initialize_bit_vectors(addr(rtn), post_nregs, 7, true);
     avail := true;
   end
   else begin
-    bv_$initialize_bit_vectors(rtn, post_nregs, 4, true);
+    bv_$initialize_bit_vectors(addr(rtn), post_nregs, 4, true);
     avail := false;
   end;
   post_$initialize(avail, found);
   if found then
     post_$sprinkle_fpquiesce;
   if avail then
-    bv_$release_availability_bit_vectors(rtn);
+    bv_$release_availability_bit_vectors(addr(rtn));
   if not post_minimal then begin
     post_$reschedule_spill_loads;
     post_$sprinkle_mfnextcc;
@@ -3984,7 +3981,7 @@ end;
   0x266C3A, 0x1C bytes. }
 
 procedure post_$end_routine(
-    rtn: rtn_ptr_t);
+    rtn: rtn_ptr_t); options(val_param);
 begin
   mrh_$release_all(post_heap);
 end;

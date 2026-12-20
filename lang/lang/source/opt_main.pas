@@ -3358,7 +3358,7 @@ begin
   else if s^.arg_num = 0 then begin
     if e^.hdr.vnum <> v then begin
       alias_$basic_alias_desc(opt_4009c[opt_region]^.vars^[v]^.node, d);
-      if alias_$related_call(d, s^.arg_call) then
+      if alias_$related_call(d, s^.arg_call^) then
         e^.hdr.vnum := v;
     end;
   end
@@ -4024,7 +4024,7 @@ var
           count_interior_nodes_for_postorder_node_list(cur^.asg_x, cur);
         end;
         eval_node: begin
-          opt_gen_$prune_eval_operands(cur);
+          opt_gen_$prune_eval_operands(cur^);
           for k := 1 to cur^.eval_count do
             count_interior_nodes_for_postorder_node_list(
               cur^.eval_opnd[k], cur);

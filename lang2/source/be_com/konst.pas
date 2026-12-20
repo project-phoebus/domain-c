@@ -1317,7 +1317,7 @@ var
 begin
   while op <> nil do begin
     i := utils_ins_$operands_instruction(op);
-    n := sem_utils_$number_of_relevant_low_order_bits(op);
+    n := sem_utils_$number_of_relevant_low_order_bits(op^);
     if n = 0 then
       writeln('--- number_of_relevant_low_order_bits = 0 ---');
     mask := lshft(1, n) - 1;
@@ -1434,7 +1434,7 @@ begin
     op := find_fge_operand(i);
     if op <> nil then
       if (op^.ptr = target) or else (fg_edge_ptr_t(op^.ptr)^.source = nil) then
-        utils_$excise_instruction_cleanly(i, true);
+        utils_$excise_instruction_cleanly(i^, true);
     i := i^.prev;
   end;
 end;
@@ -1490,7 +1490,7 @@ begin
       i := bb^.first;
       while i <> nil do begin
         nxt := i^.next;
-        utils_$excise_instruction_cleanly(i, true);
+        utils_$excise_instruction_cleanly(i^, true);
         i := nxt;
       end;
     end;
@@ -1529,7 +1529,8 @@ end;
   0x241B6C, 0x5A bytes (A5): the level `and.b #7' of +0x501; the flow
   graph's result dropped. }
 
-procedure konst_$process_routine;
+procedure konst_$process_routine(
+    rtn: rtn_ptr_t); options(val_param);
 begin
   if at_backend_switches.level <> 0 then begin
     ko_level := at_backend_switches.level;
@@ -1544,7 +1545,8 @@ end;
 { KONST_$END_ROUTINE - the DD heap released.  0x241BC6, 0x1E bytes
   (A5). }
 
-procedure konst_$end_routine;
+procedure konst_$end_routine(
+    rtn: rtn_ptr_t); options(val_param);
 begin
   mrh_$release_all(ko_heap);
 end;

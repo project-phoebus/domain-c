@@ -1407,7 +1407,7 @@ begin
             if not seen^[v] or else (value^[v] <> nil) then begin
               alias_$basic_alias_desc(opt_4009c[opt_region]^.vars^[v]^.node, d);
               if (opt_4009c[cur]^.hdr.vnum = v) or
-                 alias_$related_call(d, t) then begin
+                 alias_$related_call(d, t^) then begin
                 seen^[v] := true;
                 value^[v] := nil;
               end;

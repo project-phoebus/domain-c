@@ -460,7 +460,7 @@ end;
   0x222E10, 0x11A bytes, internal. }
 
 procedure bin_$put_cc_long_to_pure_text(
-    cell: cell_ptr_t); options(val_param); internal;
+    var cell: cell_t); options(val_param); internal;
 type
   frame_t = record
     unused_0: array [0..11] of char;    { +0 }
@@ -472,22 +472,22 @@ var
   frame: ^frame_t;
   p: ^integer32;
 begin
-  if exceptions and then cell^.h.b0_5 then begin
+  if exceptions and then cell.h.b0_5 then begin
     k := 1;
     repeat
-      if cell^.opnds[k].h.kind = operand$exception_information then
+      if cell.opnds[k].h.kind = operand$exception_information then
         exit;
       k := k + 1;
     until false;
     if cur_frame = nil then begin
-      cur_frame := cell^.opnds[k].link;
-      range_start := cell^.l8;
+      cur_frame := cell.opnds[k].link;
+      range_start := cell.l8;
     end
-    else if cur_frame <> univ_ptr(cell^.opnds[k].link) then begin
+    else if cur_frame <> univ_ptr(cell.opnds[k].link) then begin
       add_exception_table_entry(range_start, last_end - range_start,
                                 cur_frame);
-      cur_frame := cell^.opnds[k].link;
-      range_start := cell^.l8;
+      cur_frame := cell.opnds[k].link;
+      range_start := cell.l8;
     end;
   end;
   if exceptions and then (cur_frame <> nil) then begin
@@ -498,8 +498,8 @@ begin
       cur_frame := nil;
     end;
   end;
-  last_end := cell^.l8 + 4;
-  w := cell^.l12;
+  last_end := cell.l8 + 4;
+  w := cell.l12;
   bin_$check_window;
   if (win_off & 3) <> 0 then
     bug_check('BIN_$PUT_CC_LONG_TO_PURE_TEXT -- proc_g.offset_counter is not longword aligned%$');
@@ -1270,7 +1270,7 @@ begin
       cell_1.h.b0_1 := e^.from_list;
       cell_1.l16 := e^.pos;
       cell_1.l8 := e^.loc;
-      bin_$put_cc_long_to_pure_text(addr(cell_1));
+      bin_$put_cc_long_to_pure_text(cell_1);
       if debug and then (lst_13c <> nil) then
         emit_dot_lines_for_cc(addr(cell_1));
       e^.loc := e^.loc + 4;
@@ -1295,7 +1295,7 @@ begin
       h.l := 16#20820000;
     end;
     cell_2.h := h.h;
-    bin_$put_cc_long_to_pure_text(addr(cell_2));
+    bin_$put_cc_long_to_pure_text(cell_2);
     if debug and then (lst_13c <> nil) then
       emit_dot_lines_for_cc(addr(cell_2));
     e^.loc := e^.loc + 4;
@@ -1570,7 +1570,7 @@ begin
               lst_$display_code_cell(addr(cell_nop));
             end;
             if emitting then
-              bin_$put_cc_long_to_pure_text(addr(cell_nop));
+              bin_$put_cc_long_to_pure_text(cell_nop);
           end;
           k := 0;
           if cell^.h.b0_6 and then
@@ -1633,7 +1633,7 @@ begin
             lst_$display_code_cell(cell);
           if emitting then
             if not instruction_assembly[opc].no_hex then
-              bin_$put_cc_long_to_pure_text(cell);
+              bin_$put_cc_long_to_pure_text(cell^);
           if cls = class$fp_control then begin
             cell^.l12 := (cell^.l12 & 4095) ! 16#E40000;
             saved := cell^.h.opc;
@@ -1641,7 +1641,7 @@ begin
             if listing then
               lst_$display_code_cell(cell);
             if emitting then
-              bin_$put_cc_long_to_pure_text(cell);
+              bin_$put_cc_long_to_pure_text(cell^);
             cell^.h.opc := saved;
           end
           else if cell^.h.continued and then
@@ -1655,7 +1655,7 @@ begin
               lst_$display_code_cell(addr(cell_fnop));
             end;
             if emitting then
-              bin_$put_cc_long_to_pure_text(addr(cell_fnop));
+              bin_$put_cc_long_to_pure_text(cell_fnop);
           end;
         end;
         if debug and then (lst_13c <> nil) then

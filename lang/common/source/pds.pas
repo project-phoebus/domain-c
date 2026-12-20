@@ -1589,9 +1589,11 @@ end;
 function make_incl_end_scope_rec: rec_p_t; internal;
 var
   size: integer;
+  r: rec_p_t;
 begin
   size := 32;
-  make_incl_end_scope_rec := alloc_rec(incl_end_scope_kind, size);
+  r := alloc_rec(incl_end_scope_kind, size);
+  make_incl_end_scope_rec := r;
 end;
 
 { make_end_scope_rec - 0x06C986, 0x1A bytes: alloc_rec(20, 32). }
@@ -1599,9 +1601,11 @@ end;
 function make_end_scope_rec: rec_p_t; internal;
 var
   size: integer;
+  r: rec_p_t;
 begin
   size := 32;
-  make_end_scope_rec := alloc_rec(end_scope_kind, size);
+  r := alloc_rec(end_scope_kind, size);
+  make_end_scope_rec := r;
 end;
 
 { pds_$initialize - 0x06C9A0, 0x92 bytes: MEM_$OPEN_POOL three times

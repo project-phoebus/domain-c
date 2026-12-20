@@ -211,7 +211,7 @@ end;
   +0x264: `tst.b; bmi'). }
 
 procedure xtp_$process_routine(
-    rtn: rtn_ptr_t);
+    rtn: rtn_ptr_t); options(val_param);
 var
   lr: lr_ptr_t;
   sym: xtp_sym_ptr_t;
@@ -236,7 +236,7 @@ begin
     lr := lr^.next;
   end;
   if not at_backend_switches.sw10 then
-    if ra_utils_$spill_pass_through_lrs(rtn, at_backend_switches.level)
+    if ra_utils_$spill_pass_through_lrs(rtn^, at_backend_switches.level)
     then begin
       lir_main_c86 := 1;
       fg_utils_$recompute_dominators_and_dfs_lists(rtn, 2, 0);
@@ -250,13 +250,13 @@ begin
       df_utils_$global_walk(rtn, rtn^.l192, 0, 0);
       lir_utils_$sanity_check(rtn);
     end;
-    changed := fg_utils_$forward_empty_blocks(rtn);
+    changed := fg_utils_$forward_empty_blocks(rtn^);
     if changed then
       fg_utils_$recompute_dominators_and_dfs_lists(rtn, 1, 0);
     if fg_utils_$end_senseless_loops(rtn) then begin
       if changed then
         lir_utils_$sanity_check(rtn);
-      discard(fg_utils_$forward_empty_blocks(rtn));
+      discard(fg_utils_$forward_empty_blocks(rtn^));
       fg_utils_$recompute_dominators_and_dfs_lists(rtn, 1, 0);
       changed := true;
     end;
@@ -265,7 +265,7 @@ begin
       hal_$find_hammocks(rtn);
     end;
   end;
-  bv_$release_bit_vectors(rtn);
+  bv_$release_bit_vectors(rtn^);
   bb := rtn^.bbs;
   while bb <> nil do begin
     instr := bb^.first;
@@ -284,6 +284,6 @@ end;
 { xtp_$end_routine - nothing.  0x287F7E, 2 bytes. }
 
 procedure xtp_$end_routine(
-    rtn: rtn_ptr_t);
+    rtn: rtn_ptr_t); options(val_param);
 begin
 end;

@@ -142,22 +142,22 @@ end;
   is given s's frame slot (`pea (8,A6)'), adjust_uc -1. }
 
 procedure opt_gen_$prune_eval_operands(
-    s: g_opt_stmt_ptr_t);
+    var s: g_opt_stmt_t);
 var
   j: integer;
 begin
-  if not s^.hdr.contains_cse then
-    for j := 1 to s^.eval_count do
+  if not s.hdr.contains_cse then
+    for j := 1 to s.eval_count do
       if not assert_is_explicitly_useless_object(
-             g_opt_tree_ptr_t(s^.eval_opnd[j])) then begin
-        kfold(il_$node_ptr_t(s), s^.eval_opnd[j]);
-        if assert_is_useless_under_eval(s^.eval_opnd[j]) then begin
-          adjust_uc(s^.eval_opnd[j], -1);
-          squash_this_eval_operand(s^.eval_opnd[j]);
+             g_opt_tree_ptr_t(s.eval_opnd[j])) then begin
+        kfold(il_$node_ptr_t(addr(s)), s.eval_opnd[j]);
+        if assert_is_useless_under_eval(s.eval_opnd[j]) then begin
+          adjust_uc(s.eval_opnd[j], -1);
+          squash_this_eval_operand(s.eval_opnd[j]);
         end;
       end
       else
-        squash_this_eval_operand(s^.eval_opnd[j]);
+        squash_this_eval_operand(s.eval_opnd[j]);
 end;
 
 { is_scale_candidate - t multiplies or divides a real (single or
@@ -413,7 +413,7 @@ begin
         end;
       end;
       eval_node:
-        opt_gen_$prune_eval_operands(g_opt_stmt_ptr_t(t));
+        opt_gen_$prune_eval_operands(g_opt_stmt_ptr_t(t)^);
       otherwise ;
     end;
   end;

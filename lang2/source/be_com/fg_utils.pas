@@ -1377,7 +1377,7 @@ end;
   reference); the set 16#1104266 of classes. }
 
 function fg_utils_$forward_empty_blocks(
-    rtn: rtn_ptr_t): boolean;
+    var rtn: rtn_t): boolean;
 label
   1;
 var
@@ -1393,7 +1393,7 @@ var
 begin
   changed := false;
 1:
-  b := rtn^.bbs72;
+  b := rtn.bbs72;
   while b <> nil do begin
     nxt := b^.next114;
     i := b^.first;
@@ -1401,14 +1401,14 @@ begin
       while i^.opc = ord(opc$label) do
         i := i^.next;
       if i^.opc = ord(opc$jump) then begin
-        fg_utils_$forward_this_block(rtn, b, i);
+        fg_utils_$forward_this_block(addr(rtn), b, i);
         changed := true;
       end;
     end;
     b := nxt;
   end;
   again := false;
-  b := rtn^.bbs72;
+  b := rtn.bbs72;
   while b <> nil do begin
     j := b^.last;
     if j <> nil then
@@ -1425,7 +1425,7 @@ begin
                                             operand$fp_condition_codes] then
                     if c^.opnds[2].lts^.rrp * [rrp$modify, rrp$write] <> [] then
                       d := utils_ins_$operands_instruction(c^.opnds[2].lts^.refs);
-                  utils_$excise_instruction_cleanly(c, true);
+                  utils_$excise_instruction_cleanly(c^, true);
                   again := true;
                   changed := again;
                   if d <> nil then
@@ -1464,7 +1464,7 @@ begin
   if again then
     goto 1;
   if changed then
-    fg_utils_$intervals(rtn);
+    fg_utils_$intervals(addr(rtn));
   fg_utils_$forward_empty_blocks := changed;
 end;
 
@@ -1527,7 +1527,7 @@ begin
                     line := dmp_$get_line_number(br);
                     if line <> 0 then
                       cgerr(53, line, nil);
-                    utils_$excise_instruction_cleanly(br, true);
+                    utils_$excise_instruction_cleanly(br^, true);
                     b^.last^.opnds[1].ptr := out_e;
                     b^.succs := out_e;
                     out_e^.next_succ := nil;
@@ -2016,7 +2016,7 @@ end;
   block D3, the block walked D4. }
 
 procedure fg_utils_$dominators(
-    rtn: rtn_ptr_t;
+    var rtn: rtn_t;
     ssa: boolean;
     level: integer32);
 type
@@ -2046,17 +2046,17 @@ var
   f: lts_ptr_t;
   i: instr_ptr_t;
 begin
-  dom_rtn := rtn;
+  dom_rtn := addr(rtn);
   dfs_level := level;
-  first := rtn^.dfs_first;
+  first := rtn.dfs_first;
   mrh_$initialize(bucket_heap, 0, 16, 'dominator bucket heap%');
-  b := rtn^.dfs_last;
+  b := rtn.dfs_last;
   while b <> first do begin
     if b^.f.b19_2 then
-      bv_$copy(rtn^.l192 + 1, b^.transparent, b^.avail_in);
+      bv_$copy(rtn.l192 + 1, b^.transparent, b^.avail_in);
     b := b^.l102;
   end;
-  w := rtn^.dfs_last;
+  w := rtn.dfs_last;
   while w <> first do begin
     e := w^.preds;
     while e <> nil do begin
@@ -2065,15 +2065,15 @@ begin
         w^.members := u^.members;
       dv := evaldef(e^.source);
       if dv <> nil then
-        bv_$or(rtn^.l192 + 1, dv, w^.avail_in);
+        bv_$or(rtn.l192 + 1, dv, w^.avail_in);
       e := e^.next_pred;
     end;
     ent := mrh_$alloc_fixed(bucket_heap);
     ent^.b0 := w;
     ent^.n12 := ent_ptr_t(w^.members^.next142);
     w^.members^.next142 := bb_ptr_t(ent);
-    bv_$copy(rtn^.l192 + 1, w^.avail_in, w^.avail_gen);
-    bv_$or(rtn^.l192 + 1, w^.transparent, w^.avail_gen);
+    bv_$copy(rtn.l192 + 1, w^.avail_in, w^.avail_gen);
+    bv_$or(rtn.l192 + 1, w^.transparent, w^.avail_gen);
     w^.mark146 := integer32(w^.l106);
     while w^.l106^.next142 <> nil do begin
       p := w^.l106;
@@ -2085,10 +2085,10 @@ begin
         v^.l54 := u
       else
         v^.l54 := w^.l106;
-      bv_$copy(rtn^.l192 + 1, v^.avail_in, v^.avail_out);
+      bv_$copy(rtn.l192 + 1, v^.avail_in, v^.avail_out);
       dv := evaldef(v^.l106);
       if dv <> nil then
-        bv_$or(rtn^.l192 + 1, dv, v^.avail_out);
+        bv_$or(rtn.l192 + 1, dv, v^.avail_out);
     end;
     w := w^.l102;
   end;
@@ -2100,7 +2100,7 @@ begin
   w := bb_ptr_t(first^.l98);
   while w <> nil do begin
     if w^.l54 <> w^.members then begin
-      bv_$or(rtn^.l192 + 1, w^.l54^.avail_out, w^.avail_out);
+      bv_$or(rtn.l192 + 1, w^.l54^.avail_out, w^.avail_out);
       w^.l54 := w^.l54^.l54;
     end;
     w^.l106 := nil;
@@ -2124,7 +2124,7 @@ begin
   mrh_$release_all(bucket_heap);
   rdfs_first := nil;
   rdfs_last := nil;
-  b := rtn^.bbs;
+  b := rtn.bbs;
   while b <> nil do begin
     b^.l98 := nil;
     b^.l102 := nil;
@@ -2132,7 +2132,7 @@ begin
   end;
   first^.l98 := nil;
   first^.l102 := nil;
-  first := rtn^.bb80;
+  first := rtn.bb80;
   reverse_depth_first_search(first);
   w := rdfs_last;
   while w <> first do begin
@@ -2169,7 +2169,7 @@ begin
     w := bb_ptr_t(w^.l98);
   end;
   n := 0;
-  b := rtn^.bbs;
+  b := rtn.bbs;
   while b <> nil do begin
     n := n + 1;
     b^.w8 := n;
@@ -2179,7 +2179,7 @@ begin
     lir_main_c8e := true;
     if lir_main_c86 <> 1 then
       bug_check('FG_UTILS: dominators -- exposed LTSs not attached to LRs%$');
-    lr := rtn^.lrs;
+    lr := rtn.lrs;
     while lr <> nil do begin
       s := lr^.finals;
       while s <> nil do begin
@@ -2194,8 +2194,8 @@ begin
         nx := x^.next_exposed;
         i := utils_ins_$operands_instruction(x^.refs);
         if i^.opc = ord(opc$join_bp) then begin
-          rtn^.marks := rtn^.marks + 1;
-          add_join_birthpoint_inputs(i, rtn^.marks, lr, x^.bb);
+          rtn.marks := rtn.marks + 1;
+          add_join_birthpoint_inputs(i, rtn.marks, lr, x^.bb);
         end
         else begin
           d := x^.bb^.l54;
@@ -2446,7 +2446,7 @@ begin
   lir_main_c8d := true;
   if (how & 1) <> 0 then
     fg_utils_$intervals(rtn);
-  fg_utils_$dominators(rtn, (how & 2) <> 0, level);
+  fg_utils_$dominators(rtn^, (how & 2) <> 0, level);
   lir_main_c8d := save;
 end;
 
@@ -2688,7 +2688,7 @@ begin
             f^.refs := f^.refs^.link;
             f^.rrp := f^.rrp - [rrp$modify, rrp$write];
             j^.opnds[3].link := nil;
-            utils_$excise_instruction_cleanly(j, false);
+            utils_$excise_instruction_cleanly(j^, false);
             if f^.refs = nil then
               utils_$excise_lts_cleanly(f, false)
             else

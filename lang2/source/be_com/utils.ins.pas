@@ -74,7 +74,7 @@ procedure utils_$end_compilation; extern;
   0x2849C2, 0x18E bytes; called from com fg_utils konst sanity tr_utils
   trans. }
 procedure utils_$excise_instruction_cleanly(
-    instr: instr_ptr_t;
+    var instr: instr_t;
     cascade: boolean); options(val_param); extern;
 
 { UTILS_$EXCISE_INSTRUCTION_IF_UNCONSUMED - excised (true) when nothing
@@ -272,7 +272,7 @@ function utils_$apply_func_to_all_uses(
 { UTILS_$FIND_MATE_OPERAND - the other half of an fp_reg_pair operand.
   0x28733A, 0x182 bytes; called from com lir_utils ra_utils tm_utils. }
 function utils_$find_mate_operand(
-    op: opnd_ptr_t): opnd_ptr_t; options(val_param); extern;
+    var op: opnd_t): opnd_ptr_t; options(val_param); extern;
 
 { UTILS_$INSTR_IS_REF_TO_ARGUMENT_BLOCK - 0x287608, 0x34 bytes; called
   from lir. }

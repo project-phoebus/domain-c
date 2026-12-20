@@ -3687,7 +3687,8 @@ end;
 
 procedure side_effect_set_var_$address_exposed;
 begin
-  sym^.vn_attr := sym^.vn_attr + [var_$address_exposed];
+  with sym^ do
+    vn_attr := vn_attr + [var_$address_exposed];
 end;
 
 { side_effect_fortran_symbol_fill_in_size - a FORTRAN symbol's class

@@ -240,7 +240,7 @@ end;
   stride from +40; the masks 40 and 3 of the action words. }
 
 procedure add_actions(
-    r: reg_range_ptr_t;
+    var r: reg_range_t;
     s: g_opt_stmt_ptr_t;
     a: il_$reg_acts_t); options(val_param); internal;
 var
@@ -250,15 +250,15 @@ var
 begin
   for k := 1 to s^.act_count do
     if s^.acts[k].node <> nil then
-      if s^.acts[k].node = r^.node then
-        if s^.acts[k].reg = r^.reg then
+      if s^.acts[k].node = r.node then
+        if s^.acts[k].reg = r.reg then
           if a = s^.acts[k].action then
             return;
   if s^.act_count = 8 then begin
     alloc_stmt(8, n);
     if a * [act_store, act_invalidate] <> [] then begin
       for k := 1 to s^.act_count do begin
-        if (s^.acts[k].node = r^.node) and then (s^.acts[k].reg = r^.reg) and then
+        if (s^.acts[k].node = r.node) and then (s^.acts[k].reg = r.reg) and then
            (s^.acts[k].action * [act_bind, act_load] <> []) then begin
           insert_stmt(s, n);
           exit;
@@ -275,17 +275,17 @@ begin
   if s^.act_count > 0 then
     if a * [act_store, act_invalidate] <> [] then
       for k := 1 to s^.act_count do
-        if (s^.acts[k].node = r^.node) and then (s^.acts[k].reg = r^.reg) and then
+        if (s^.acts[k].node = r.node) and then (s^.acts[k].reg = r.reg) and then
            (s^.acts[k].action * [act_bind, act_load] <> []) then begin
           s^.acts[s^.act_count + 1] := s^.acts[k];
           pos := k;
           exit;
         end;
   s^.act_count := s^.act_count + 1;
-  s^.acts[pos].node := r^.node;
-  s^.acts[pos].reg := r^.reg;
-  s^.acts[pos].reg2 := r^.w24;
-  s^.acts[pos].rlen := r^.rlen;
+  s^.acts[pos].node := r.node;
+  s^.acts[pos].reg := r.reg;
+  s^.acts[pos].reg2 := r.w24;
+  s^.acts[pos].rlen := r.rlen;
   s^.acts[pos].action := a;
 end;
 
@@ -316,7 +316,7 @@ begin
       end;
     insert_stmt(t, s);
   end;
-  add_actions(r, s, a);
+  add_actions(r^, s, a);
 end;
 
 { mechanism - how argument k of the call c passes to the routine t: 7
@@ -500,7 +500,7 @@ var
             insert_stmt(s, n);
           end;
         end;
-        add_actions(r, x, [act_store]);
+        add_actions(r^, x, [act_store]);
         how := how - [act_store];
       end;
       x := b^.first_stmt;
@@ -514,7 +514,7 @@ var
       end
       else
         n := x^.prev;
-      add_actions(r, n, how);
+      add_actions(r^, n, how);
     end;
 
   begin

@@ -1926,7 +1926,7 @@ end;
 procedure ra_$enter_conflicts(
     op: opnd_ptr_t;
     lr: ra_lr_ptr_t;
-    live: ra_lr_ptr_t); options(val_param); internal;
+    var live: ra_lr_t); options(val_param); internal;
 var
   src, dst, p, q: ra_lr_ptr_t;
   home: integer32;
@@ -1936,8 +1936,8 @@ begin
   home := integer32(dst^.home_lr);
   if (home = 0) or else not (rrp$unique_value in dst^.rrp) then
     home := -1;
-  q := live^.x52.lr;
-  while q <> live do begin
+  q := live.x52.lr;
+  while q <> addr(live) do begin
     p := get_lr_equivalence_class_parent(q);
     if p <> src then
       if integer32(q^.home_lr) <> home then
@@ -1965,15 +1965,15 @@ end;
   longword count's high word (`clr.w; subq.l #1; bcc'). }
 
 procedure process_call_or_svc_clobbers(
-    live: ra_lr_ptr_t;
+    var live: ra_lr_t;
     in regs: ra_phys_t;
     n: integer32); options(val_param); internal;
 var
   q, p: ra_lr_ptr_t;
   k: integer32;
 begin
-  q := live^.x52.lr;
-  while q <> live do begin
+  q := live.x52.lr;
+  while q <> addr(live) do begin
     if not q^.f2.physical_register then begin
       p := get_lr_equivalence_class_parent(q);
       for k := 0 to n - 1 do
@@ -2008,7 +2008,7 @@ begin
       n := n + 1;
     end;
   if not ra_no_clobbers then
-    process_call_or_svc_clobbers(live, regs, n);
+    process_call_or_svc_clobbers(live^, regs, n);
   ra_$call_or_svc_ip_clobbers := count;
 end;
 
@@ -2070,7 +2070,7 @@ begin
     r := r + step;
   until r = 64;
   if not ra_no_clobbers then
-    process_call_or_svc_clobbers(live, regs, n);
+    process_call_or_svc_clobbers(live^, regs, n);
   ra_$call_or_svc_fp_clobbers := count;
 end;
 
@@ -2866,7 +2866,7 @@ begin
                 j := j - 1;
               end;
             end;
-            ra_$enter_conflicts(op, writes[nwrites].src, hdr);
+            ra_$enter_conflicts(op, writes[nwrites].src, hdr^);
           end;
           { Its live range goes live. }
           lts := ra_lts_ptr_t(op^.lts);
@@ -4879,7 +4879,7 @@ end;
   mask 0x100004 (bit 4 modulo 8: pattern 148). }
 
 procedure ra_$accumulate_true_writes(
-    rtn: rtn_ptr_t); options(val_param); internal;
+    var rtn: rtn_t); options(val_param); internal;
 label
   10;
 var
@@ -4890,16 +4890,16 @@ var
   r: 0..255;
   bits: bv_word_t;
 begin
-  bb := rtn^.bbs;
+  bb := rtn.bbs;
   while bb <> nil do begin
     i := bb^.first;
     while i <> nil do begin
       attr := addr(instruction_attributes[i^.opc]);
       if attr^.class in [class$call, class$svc] then
         with i^.opnds[i^.h.nopnds + 1]: clob do begin
-          rtn^.written_ip := rtn^.written_ip ! integer32(clob.ip);
-          rtn^.written_fp[0] := rtn^.written_fp[0] ! integer32(clob.fp_hi);
-          rtn^.written_fp[1] := rtn^.written_fp[1] ! integer32(clob.fp_lo);
+          rtn.written_ip := rtn.written_ip ! integer32(clob.ip);
+          rtn.written_fp[0] := rtn.written_fp[0] ! integer32(clob.fp_hi);
+          rtn.written_fp[1] := rtn.written_fp[1] ! integer32(clob.fp_lo);
         end;
       if attr^.b6_0 and then
          (i^.opnds[1].h.kind in [operand$ip_reg ..
@@ -4920,11 +4920,11 @@ begin
                 if op.h.kind = operand$fp_reg_pair then
                   bits := bits + [xor(r, 1) & 31];
                 if op.h.kind = operand$ip_reg then
-                  rtn^.written_ip := rtn^.written_ip ! integer32(bits)
+                  rtn.written_ip := rtn.written_ip ! integer32(bits)
                 else if r <= 31 then
-                  rtn^.written_fp[1] := rtn^.written_fp[1] ! integer32(bits)
+                  rtn.written_fp[1] := rtn.written_fp[1] ! integer32(bits)
                 else
-                  rtn^.written_fp[0] := rtn^.written_fp[0] ! integer32(bits);
+                  rtn.written_fp[0] := rtn.written_fp[0] ! integer32(bits);
               end;
 10:
       i := i^.next;
@@ -5013,7 +5013,8 @@ end;
   combine_with_sf's second argument already pushed (pattern 103); the
   node's +374 field `lsr.l #11' with bit 8 replaced. }
 
-procedure ra_$process_routine;
+procedure ra_$process_routine(
+    rtn: rtn_ptr_t); options(val_param);
 label
   10;
 var
@@ -5057,7 +5058,7 @@ begin
 10:
     ra_$initialize_routine(rtn);
     if ra_$spill_zero_cost_lrs(rtn) then begin
-      bv_$release_bit_vectors(rtn);
+      bv_$release_bit_vectors(rtn^);
       ra_$initialize_routine(rtn);
     end;
     if at_backend_switches.sw9 then begin
@@ -5083,7 +5084,7 @@ begin
           ra_titles[ra_class], ra_title_len[ra_class]);
       dmp_$all_basic_block_headers(rtn);
     end;
-    bv_$release_bit_vectors(rtn);
+    bv_$release_bit_vectors(rtn^);
     chrom := ra_$collapse_conflict_graph(n, cheap, flushed, order,
         at_backend_switches.sw12);
     lr := flushed;
@@ -5183,10 +5184,10 @@ begin
   if conv^.needs_db then
     atts := atts + [att_use_db];
   il_$node_ptr_t(rtn^.node)^.blk_set.atts := atts;
-  ra_$accumulate_true_writes(rtn);
+  ra_$accumulate_true_writes(rtn^);
   lir_main_$save_and_restore_code(rtn);
   ra_$relocate_automatic_storage(rtn);
-  bv_$release_bit_vectors(rtn);
+  bv_$release_bit_vectors(rtn^);
   mrh_$release_all(ra_conf_heaps[0]);
   mrh_$release_all(ra_conf_heaps[1]);
   mrh_$release_all(ra_conf_heaps[2]);
@@ -5208,6 +5209,7 @@ end;
 
 { RA_$END_ROUTINE - nothing.  0x26DF22, 2 bytes (no A5). }
 
-procedure ra_$end_routine;
+procedure ra_$end_routine(
+    rtn: rtn_ptr_t); options(val_param);
 begin
 end;

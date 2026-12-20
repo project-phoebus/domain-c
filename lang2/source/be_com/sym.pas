@@ -203,7 +203,7 @@ end;
 
 function sym_$initialize_this_local_symbol(
     rtn: rtn_ptr_t;
-    node: il_$node_ptr_t): il_$node_ptr_t;
+    var node: il_$node_t): il_$node_ptr_t;
 const
   { The attributes the back end sets itself: cleared here. }
   sym_set_later = [var_$allocated, var_$already_seen_this_formal,
@@ -220,45 +220,45 @@ var
   ln: il_$node_ptr_t;
   lab: sym_label_ptr_t;
 begin
-  case node^.kind of
+  case node.kind of
     fortran_symbol: begin
-      if node^.xn[22].n0 <> 1 then
-        node^.xp[10] := rtn^.node;
-      case node^.xn[22].n0 of
+      if node.xn[22].n0 <> 1 then
+        node.xp[10] := rtn^.node;
+      case node.xn[22].n0 of
         3: begin
-          f := node^.fs_attr - sym_set_later;
+          f := node.fs_attr - sym_set_later;
           if var_$wasbound in f then
-            node^.fs_attr := f
+            node.fs_attr := f
           else begin
             f := f + [var_$wasbound];
-            node^.fs_attr := f;
-            b3 := node^.xb[22].b11;
+            node.fs_attr := f;
+            b3 := node.xb[22].b11;
             if not (var_$passed_by_reference in f) and then
-               (node^.xl[7] = 0) and then not b3 then
-              if node^.xb[22].b10
+               (node.xl[7] = 0) and then not b3 then
+              if node.xb[22].b10
                  or else (il_180^.blk_atts.never_entered_recursively
-                     and then (node^.xn[5].n2 = 1)) then begin
-                node^.xb[22].b10 := true;
-                vat := node^.xn[5].n2;
-                node^.xn[5].n2 := 2;
-                node^.xb[22].b11 := false;
-                node^.fs_attr := f - [var_$initialized];
-                lr := isc_$get_il_live_range(node);
+                     and then (node.xn[5].n2 = 1)) then begin
+                node.xb[22].b10 := true;
+                vat := node.xn[5].n2;
+                node.xn[5].n2 := 2;
+                node.xb[22].b11 := false;
+                node.fs_attr := f - [var_$initialized];
+                lr := isc_$get_il_live_range(addr(node));
                 if lr = nil then
-                  copy := node
+                  copy := addr(node)
                 else begin
                   lir_main_c8c := true;
-                  n := (node^.xu[35] + 75) & 16#FFFFFFFC;
+                  n := (node.xu[35] + 75) & 16#FFFFFFFC;
                   copy := gspace(n);
                   lr^.memory_home := copy;
                   k := 1;
                   repeat
-                    copy^.xl[k - 1] := node^.xl[k - 1];
+                    copy^.xl[k - 1] := node.xl[k - 1];
                     k := k + 1;
                     n := n - 4;
                   until n <= 0;
                   copy^.xp[1] := nil;
-                  copy^.xl[3] := node^.xl[3] & 16#FFFFFFFC;
+                  copy^.xl[3] := node.xl[3] & 16#FFFFFFFC;
                   copy^.xl[7] := 0;
                   copy^.xl[9] := 0;
                   copy^.xw[29] := 0;
@@ -276,25 +276,25 @@ begin
                                  + [var_$force_to_memory];
               end;
             if var_$uplevel in f then
-              if (node^.xn[5].n2 = 2)
-                 or else (var_$local_copy in node^.fs_attr) then begin
-                sym_n66_ptr_t(node)^.next66 := rtn^.l12;
-                rtn^.l12 := node;
+              if (node.xn[5].n2 = 2)
+                 or else (var_$local_copy in node.fs_attr) then begin
+                sym_n66_ptr_t(addr(node))^.next66 := rtn^.l12;
+                rtn^.l12 := addr(node);
               end;
           end;
         end;
         6: begin
-          ln := node^.xp[12];
+          ln := node.xp[12];
           if ln^.kind = label_node then begin
-            lab := attach_label(node, ln);
+            lab := attach_label(addr(node), ln);
             if not lab^.f10.required then
-              if node^.xb[22].b6 then begin
+              if node.xb[22].b6 then begin
                 lab^.next := rtn^.l4;
                 rtn^.l4 := lab;
                 cell_head_ptr_t(lab^.instr)^.b3_7 := true;
                 lab^.f10.required := true;
               end
-              else if node^.xb[22].b8 then begin
+              else if node.xb[22].b8 then begin
                 lab^.next := rtn^.l8;
                 rtn^.l8 := lab;
                 cell_head_ptr_t(lab^.instr)^.b3_7 := true;
@@ -305,37 +305,37 @@ begin
         otherwise
           ;
       end;
-      sym_$initialize_this_local_symbol := node^.xp[1];
+      sym_$initialize_this_local_symbol := node.xp[1];
     end;
     var_name: begin
-      f := node^.vr_attr - sym_set_later;
+      f := node.vr_attr - sym_set_later;
       if var_$wasbound in f then
-        node^.vr_attr := f
+        node.vr_attr := f
       else begin
-        node^.vr_attr := f + [var_$wasbound];
-        if (var_$uplevel in f) and then (node^.vr_vat = dynm_vat)
+        node.vr_attr := f + [var_$wasbound];
+        if (var_$uplevel in f) and then (node.vr_vat = dynm_vat)
            and then not (var_$is_formal_parameter in f) then begin
-          node^.xp[19] := rtn^.l12;
-          rtn^.l12 := node;
-          if node^.xw[22] > 3 then
+          node.xp[19] := rtn^.l12;
+          rtn^.l12 := addr(node);
+          if node.xw[22] > 3 then
             bug_check('SYM_$VARS_UPLEVEL_REFERENCED -- alignment greater than quadword%$');
         end;
       end;
-      sym_$initialize_this_local_symbol := node^.xp[4];
+      sym_$initialize_this_local_symbol := node.xp[4];
     end;
     label_name: begin
-      lab := attach_label(node, node^.xp[7]);
-      if node^.xb[18].b6 then
+      lab := attach_label(addr(node), node.xp[7]);
+      if node.xb[18].b6 then
         if not lab^.f10.required then begin
           lab^.next := rtn^.l8;
           rtn^.l8 := lab;
           cell_head_ptr_t(lab^.instr)^.b3_7 := true;
           lab^.f10.required := true;
         end;
-      sym_$initialize_this_local_symbol := node^.xp[4];
+      sym_$initialize_this_local_symbol := node.xp[4];
     end;
     otherwise
-      sym_$initialize_this_local_symbol := node^.xp[4];
+      sym_$initialize_this_local_symbol := node.xp[4];
   end;
 end;
 
@@ -357,13 +357,13 @@ begin
   blk := rtn^.node;
   s := blk^.xp[45];
   while s <> nil do begin
-    discard(sym_$initialize_this_local_symbol(rtn, s^.xp[6]));
+    discard(sym_$initialize_this_local_symbol(rtn, s^.xp[6]^));
     s := s^.xp[1];
   end;
   repeat
     s := blk^.xp[4];
     while s <> nil do
-      s := sym_$initialize_this_local_symbol(rtn, s);
+      s := sym_$initialize_this_local_symbol(rtn, s^);
     blk := blk^.xp[1];
   until (blk = nil) or else (blk^.kind <> inner_blk);
 end;

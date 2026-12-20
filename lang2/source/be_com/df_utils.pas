@@ -271,7 +271,7 @@ end;
   gap 24 avoided). }
 
 procedure df_utils_$canonicalize_lr_lts_lists(
-    rtn: rtn_ptr_t); options(val_param); internal;
+    var rtn: rtn_t); options(val_param); internal;
 var
   bb: bb_ptr_t;
   lr: lr_ptr_t;
@@ -288,7 +288,7 @@ var
   complex: boolean;
   keep: boolean;
 begin
-  bb := rtn^.bbs;
+  bb := rtn.bbs;
   while bb <> nil do begin
     bb^.exposed := nil;
     bb^.finals := nil;
@@ -297,7 +297,7 @@ begin
   end;
 
   if not first_walk then begin
-    lr := rtn^.lrs;
+    lr := rtn.lrs;
     while lr <> nil do begin
       writes := 0;
       exposed_use := false;
@@ -371,11 +371,11 @@ begin
 
   zero_init := (il_180^.blk_atts.never_entered_recursively or lir_main_c8c)
                and (2 in cargs_$options.flags_286);
-  lr := rtn^.lrs;
+  lr := rtn.lrs;
   while lr <> nil do begin
     lts := lr^.ltss;
-    if lr^.f2.physical_register or else (lr = rtn^.lr140) or else (lr = rtn^.memory_lr)
-       or else (lr = rtn^.db_lr) then
+    if lr^.f2.physical_register or else (lr = rtn.lr140) or else (lr = rtn.memory_lr)
+       or else (lr = rtn.db_lr) then
       complex := true
     else if lts <> nil then
       if lr^.f2.b3_4 and then (zero_init or else (lts^.next <> nil)) then
@@ -432,7 +432,7 @@ begin
     lr := lr^.next;
   end;
 
-  bb := rtn^.bbs;
+  bb := rtn.bbs;
   while bb <> nil do begin
     lts := lts_ptr_t(bb^.l134);
     bb^.l134 := nil;
@@ -465,7 +465,7 @@ begin
     bb := bb^.next;
   end;
 
-  bb := rtn^.bbs72;
+  bb := rtn.bbs72;
   while bb <> nil do begin
     lts := bb^.exposed;
     bb^.exposed := nil;
@@ -626,7 +626,7 @@ end;
   backend.ins.pas's l112, which zzzzz compares with a segment). }
 
 procedure do_global_walk(
-    rtn: rtn_ptr_t;
+    var rtn: rtn_t;
     nlrs: integer32;
     how: integer;
     async: boolean); options(val_param); internal;
@@ -645,23 +645,23 @@ var
   r1: boolean;
   r2: boolean;
 begin
-  rtn^.l192 := nlrs;
+  rtn.l192 := nlrs;
   bv_$create_dfa_bit_vectors(rtn);
   df_utils_$canonicalize_lr_lts_lists(rtn);
   saved_c8d := lir_main_c8d;
   lir_main_c8d := true;
-  bv_$make_live_range_complex(rtn, rtn^.ap_lr);
-  bv_$make_live_range_complex(rtn, lr_ptr_t(rtn^.l112));
+  bv_$make_live_range_complex(rtn, rtn.ap_lr);
+  bv_$make_live_range_complex(rtn, lr_ptr_t(rtn.l112));
   first_walk := false;
-  rtn^.marks := rtn^.marks + 1;
-  mark := rtn^.marks;
+  rtn.marks := rtn.marks + 1;
+  mark := rtn.marks;
   head := nil;
   tail := nil;
-  if rtn^.memory_lr^.id = 0 then
+  if rtn.memory_lr^.id = 0 then
     bug_check('DF_UTILS_$DO_GLOBAL_WALK: Memory LR is not complex%$');
-  mark_tail(rtn^.memory_lr, rtn^.bb80);
-  rtn^.memory_lr^.f2.b3_4 := true;
-  bb := rtn^.bbs72;
+  mark_tail(rtn.memory_lr, rtn.bb80);
+  rtn.memory_lr^.f2.b3_4 := true;
+  bb := rtn.bbs72;
   while bb <> nil do begin
     instr := bb^.first;
     while instr <> nil do begin
@@ -683,9 +683,9 @@ begin
       k := lir_utils_$get_next_async_exposed_lr(rtn, lr, cursor);
       if k = 0 then
         exit;
-      lr := rtn^.lr_map^[k];
+      lr := rtn.lr_map^[k];
       if ((lr^.rrp * [rrp$fp_reg, rrp$ip_reg]) <> [])
-         and then (lr <> lr_ptr_t(rtn^.l112)) and then not lr^.f2.physical_register then begin
+         and then (lr <> lr_ptr_t(rtn.l112)) and then not lr^.f2.physical_register then begin
         need_all_writes(lr);
         if lr^.mate <> nil then
           need_all_writes(lr^.mate);
@@ -704,7 +704,7 @@ begin
 
   lir_main_c86 := how;
   if how = 1 then begin
-    lr := rtn^.lrs;
+    lr := rtn.lrs;
     while lr <> nil do begin
       l := nil;
       lts := lr^.finals;
@@ -727,14 +727,14 @@ begin
     end;
   end
   else begin
-    lr := rtn^.lrs;
+    lr := rtn.lrs;
     while lr <> nil do begin
       mate := lr^.mate;
       if mate = nil then begin
         if not rebuild_bb_exposed_and_final_lists(lr) then begin
           lr^.f2.b3_4 := false;
           if ((lr^.rrp * [rrp$fp_reg, rrp$ip_reg]) <> [])
-             and then not lr^.f2.physical_register and then (lr <> rtn^.db_lr) then
+             and then not lr^.f2.physical_register and then (lr <> rtn.db_lr) then
             lr^.id := 0;
         end;
       end
@@ -774,7 +774,7 @@ procedure df_utils_$global_walk(
     level: integer32);
 begin
   walk_level := level;
-  do_global_walk(rtn, nlrs, how, false);
+  do_global_walk(rtn^, nlrs, how, false);
 end;
 
 { df_utils_$global_walk_with_async_protection - the walk with the
@@ -788,5 +788,5 @@ procedure df_utils_$global_walk_with_async_protection(
     level: integer32);
 begin
   walk_level := level;
-  do_global_walk(rtn, nlrs, how, true);
+  do_global_walk(rtn^, nlrs, how, true);
 end;

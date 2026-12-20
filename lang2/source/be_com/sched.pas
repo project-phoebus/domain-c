@@ -2793,34 +2793,34 @@ procedure canonicalize_existing_rmw(
     without a static link, rev889-patterns 128): a, b by value. }
 
   procedure swap_operands(
-      a: sc_opnd_ptr_t;
-      b: sc_opnd_ptr_t); options(val_param);
+      var a: sc_opnd_t;
+      var b: sc_opnd_t); options(val_param);
   var
     t: sc_opnd_t;
     p: sc_opnd_ptr_t;
   begin
-    t := a^;
-    a^ := b^;
-    a^.h.num := t.h.num;
-    t.h.num := b^.h.num;
-    b^ := t;
-    if a^.h.kind in sc_regs_and_memory then
-      if a^.lts^.refs = b then
-        a^.lts^.refs := a
+    t := a;
+    a := b;
+    a.h.num := t.h.num;
+    t.h.num := b.h.num;
+    b := t;
+    if a.h.kind in sc_regs_and_memory then
+      if a.lts^.refs = addr(b) then
+        a.lts^.refs := addr(a)
       else begin
-        p := a^.lts^.refs;
-        while p^.link <> b do
+        p := a.lts^.refs;
+        while p^.link <> addr(b) do
           p := p^.link;
-        p^.link := a;
+        p^.link := addr(a);
       end;
-    if b^.h.kind in sc_regs_and_memory then
-      if b^.lts^.refs = a then
-        b^.lts^.refs := b
+    if b.h.kind in sc_regs_and_memory then
+      if b.lts^.refs = addr(a) then
+        b.lts^.refs := addr(b)
       else begin
-        p := b^.lts^.refs;
-        while p^.link <> a do
+        p := b.lts^.refs;
+        while p^.link <> addr(a) do
           p := p^.link;
-        p^.link := b;
+        p^.link := addr(b);
       end;
   end;
 
@@ -2828,14 +2828,14 @@ begin
   if not i^.opnds[3].h.modify then
     bug_check('SCHED_$canonicalize_existing_rmw: not a modify access.%.');
   if i^.opnds[1].h.intend_to_modify then
-    swap_operands(addr(i^.opnds[1]), addr(i^.opnds[2]))
+    swap_operands(i^.opnds[1], i^.opnds[2])
   else if not i^.opnds[2].h.intend_to_modify then
     bug_check('SCHED_$canonicalize_existing_rmw: can''t find intend access.%.');
   if i^.opnds[1].h.kind in sc_pairs then begin
     if not i^.opnds[6].h.modify then
       bug_check('SCHED_$canonicalize_existing_rmw: not a modify access.%.');
     if i^.opnds[4].h.intend_to_modify then
-      swap_operands(addr(i^.opnds[4]), addr(i^.opnds[5]))
+      swap_operands(i^.opnds[4], i^.opnds[5])
     else if not i^.opnds[5].h.intend_to_modify then
       bug_check('SCHED_$canonicalize_existing_rmw: can''t find intend access.%.');
   end;
@@ -3677,7 +3677,8 @@ procedure sched_$end_compilation;
 begin
 end;
 
-procedure sched_$end_routine;
+procedure sched_$end_routine(
+    rtn: rtn_ptr_t); options(val_param);
 begin
 end;
 
@@ -3695,12 +3696,13 @@ end;
   value (frame 8).  `clr.l (28,A1)' clears the height and enable count
   at once.  The cc-clobbering counts must be 0 after pass 2. }
 
-procedure sched_$process_routine;
+procedure sched_$process_routine(
+    var rtn: rtn_t); options(val_param);
 var
   bb: sc_bb_ptr_t;
   i: sc_instr_ptr_t;
 begin
-  sc_rtn := rtn;
+  sc_rtn := addr(rtn);
   lir_utils_$sanity_check(sc_rtn);
   sched_$collect_memory_and_cc_properties(sc_rtn);
   bb := sc_bb_ptr_t(sc_rtn^.bbs72);
@@ -3715,9 +3717,9 @@ begin
   end;
   if at_backend_switches.sw15 then
     return;
-  rtn^.marks := (rtn^.marks + 4) & 16#FFFFFFFC;
-  sc_marks := rtn^.marks;
-  sc_bb := sc_bb_ptr_t(rtn^.bbs72);
+  rtn.marks := (rtn.marks + 4) & 16#FFFFFFFC;
+  sc_marks := rtn.marks;
+  sc_bb := sc_bb_ptr_t(rtn.bbs72);
   while sc_bb <> nil do begin
     if sc_bb^.f.atomic or else sc_bb^.f.b17_5 then
       drop_unneeded_instructions
@@ -3743,5 +3745,5 @@ begin
     fix_instr_prev_ptrs(sc_bb);
     sc_bb := sc_bb^.next114;
   end;
-  rtn^.marks := rtn^.marks + 3;
+  rtn.marks := rtn.marks + 3;
 end;

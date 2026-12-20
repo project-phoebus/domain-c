@@ -226,27 +226,27 @@ end;
   of +2 (the kind, +3 bits 4..0); `move.l #0' of +8. }
 
 procedure move_operand(
-    src: opnd_ptr_t;
-    dst: opnd_ptr_t); options(val_param); internal;
+    var src: opnd_t;
+    var dst: opnd_t); options(val_param); internal;
 var
   num: integer32;
   o: opnd_ptr_t;
 begin
-  num := dst^.h.num;
-  dst^ := src^;
-  dst^.h.num := num;
-  if src^.h.kind in [operand$ip_reg..operand$well_behaved_memory] then begin
-    if src^.lts^.refs = src then
-      src^.lts^.refs := dst
+  num := dst.h.num;
+  dst := src;
+  dst.h.num := num;
+  if src.h.kind in [operand$ip_reg..operand$well_behaved_memory] then begin
+    if src.lts^.refs = addr(src) then
+      src.lts^.refs := addr(dst)
     else begin
-      o := src^.lts^.refs;
-      while o^.link <> src do
+      o := src.lts^.refs;
+      while o^.link <> addr(src) do
         o := o^.link;
-      o^.link := dst;
+      o^.link := addr(dst);
     end;
   end;
-  src^.h.kind := operand$none;
-  src^.value := 0;
+  src.h.kind := operand$none;
+  src.value := 0;
 end;
 
 { make_copy - dst made a copy of src: when src is a register or memory
@@ -267,22 +267,22 @@ end;
   (docs/rev889-patterns.md 63). }
 
 procedure make_copy(
-    src: opnd_ptr_t;
-    dst: opnd_ptr_t); options(val_param); internal;
+    var src: opnd_t;
+    var dst: opnd_t); options(val_param); internal;
 var
   instr: instr_ptr_t;
   mv: instr_ptr_t;
   count: integer32;
   lts: lts_ptr_t;
 begin
-  if src^.h.kind in [operand$ip_reg..operand$well_behaved_memory] then begin
-    instr := utils_ins_$operands_instruction(src);
+  if src.h.kind in [operand$ip_reg..operand$well_behaved_memory] then begin
+    instr := utils_ins_$operands_instruction(addr(src));
     mv := lir_$optimizer_new_instruction(instr, ord(opc$move), true);
     mv^.h.preference := true;
     mv^.opnds[1].h.num := 1;
-    count := src^.h.count;
-    src^.h.count := 0;
-    move_operand(src, addr(mv^.opnds[1]));
+    count := src.h.count;
+    src.h.count := 0;
+    move_operand(src, mv^.opnds[1]);
     lir_utils_$add_lts_to_lr([rrp$write, rrp$read],
         lir_$new_live_range_ip_reg, mv^.bb, lts);
     lts^.refs := addr(mv^.opnds[2]);
@@ -290,12 +290,12 @@ begin
     mv^.opnds[2].h.rrp := [rrp$write];
     mv^.opnds[2].h.kind := operand$ip_reg;
     mv^.opnds[2].lts := lts;
-    mv^.opnds[2].link := dst;
-    dst^.h.rrp := [rrp$read];
-    dst^.h.kind := operand$ip_reg;
-    dst^.lts := lts;
-    dst^.link := nil;
-    dst^.h.count := count;
+    mv^.opnds[2].link := addr(dst);
+    dst.h.rrp := [rrp$read];
+    dst.h.kind := operand$ip_reg;
+    dst.lts := lts;
+    dst.link := nil;
+    dst.h.count := count;
     tr_utils_$attempt_copy_elimination(tr_rtn, mv);
   end
   else
@@ -755,7 +755,7 @@ end;
 
 procedure tr_utils_$merge_lrs(
     lr: lr_ptr_t;
-    src: lr_ptr_t;
+    var src: lr_t;
     bb: bb_ptr_t;
     with_mates: boolean;
     set_bits: boolean);
@@ -782,7 +782,7 @@ begin
       bug_check('TR_UTILS_$merge_lrs:  can''t find birthpoint LTS%$');
   end;
   passed := false;
-  l := src^.ltss;
+  l := src.ltss;
   while (tail^ <> nil) and then (l <> nil) do begin
     l^.lr := lr;
     n0 := tail^^.bb^.order;
@@ -852,14 +852,14 @@ begin
     l := l^.next;
   end;
   lr^.w56 := count;
-  src^.ltss := nil;
-  src^.exposed := nil;
-  src^.finals := nil;
-  if with_mates and then (src^.mate <> nil) then begin
+  src.ltss := nil;
+  src.exposed := nil;
+  src.finals := nil;
+  if with_mates and then (src.mate <> nil) then begin
     if lr^.mate = nil then
       bug_check('TR_UTILS_$merge_lrs:  incompatible mates%$');
-    if src^.mate^.ltss <> nil then
-      tr_utils_$merge_lrs(lr^.mate, src^.mate, bb, false, false);
+    if src.mate^.ltss <> nil then
+      tr_utils_$merge_lrs(lr^.mate, src.mate^, bb, false, false);
   end;
 end;
 
@@ -892,7 +892,7 @@ begin
     end;
   end
   else
-    utils_$excise_instruction_cleanly(instr, true);
+    utils_$excise_instruction_cleanly(instr^, true);
 end;
 
 { simple_ends_before_next_complex - whether the last reader of simple
@@ -957,7 +957,7 @@ end;
   and k + 1); the set 126 (kinds 1..6) and 4094 by `btst'. }
 
 procedure copy$simple_dest(
-    instr: instr_ptr_t); options(val_param); internal;
+    var instr: instr_t); options(val_param); internal;
 var
   k, j: integer32;
   r: opnd_ptr_t;
@@ -966,8 +966,8 @@ var
   l: lts_ptr_t;
   i: instr_ptr_t;
 begin
-  for k := 1 to instr^.h.nopnds do
-    with instr^.opnds[k]: o do begin
+  for k := 1 to instr.h.nopnds do
+    with instr.opnds[k]: o do begin
       if o.h.kind in [operand$ip_reg..operand$fp_reg_pair_physical] then begin
         lts := o.lts;
         lr := lts^.lr;
@@ -976,12 +976,12 @@ begin
         if not lts^.f2.first_in_bb and then (lr^.ltss <> lts) then begin
           if lr^.id = 0 then begin
             l := lr^.ltss;
-            while l^.bb <> instr^.bb do
+            while l^.bb <> instr.bb do
               l := l^.next;
             if l <> o.lts then
               return;
           end
-          else if not simple_ends_before_next_complex(instr^.opnds[k + 1].lts,
+          else if not simple_ends_before_next_complex(instr.opnds[k + 1].lts,
                                                       lts) then
             return;
         end;
@@ -990,10 +990,10 @@ begin
             return;
           i := utils_ins_$operands_instruction(o.link);
           if (o.link^.link = nil) and then i^.h.preference
-             and then (instr^.opnds[k - 1].h.kind
+             and then (instr.opnds[k - 1].h.kind
                   in [operand$ip_reg..operand$well_behaved_memory])
-             and then ((rrp$intend_to_modify in instr^.opnds[k - 1].lts^.rrp)
-                  or else (instr^.opnds[k - 1].lts^.lr^.id <> 0)) then
+             and then ((rrp$intend_to_modify in instr.opnds[k - 1].lts^.rrp)
+                  or else (instr.opnds[k - 1].lts^.lr^.id <> 0)) then
             with i^.opnds[o.link^.h.num]: o3 do begin
               if o3.h.kind in [operand$ip_reg..operand$well_behaved_memory] then
                 if o3.lts^.lr^.f2.physical_register then
@@ -1002,19 +1002,19 @@ begin
         end;
       end;
     end;
-  for k := 1 to instr^.h.nopnds do
-    with instr^.opnds[k]: o do begin
+  for k := 1 to instr.h.nopnds do
+    with instr.opnds[k]: o do begin
       if (o.h.kind in [operand$ip_reg..operand$fp_reg_pair_physical])
          and then o.h.write then begin
-        src := instr^.opnds[k - 1].lts;
+        src := instr.opnds[k - 1].lts;
         r := addr(o);
         repeat
           r := r^.link;
           r^.lts := src;
           src^.rrp := src^.rrp + r^.h.rrp;
         until r^.link = nil;
-        r^.link := instr^.opnds[k - 1].link;
-        instr^.opnds[k - 1].link := o.link;
+        r^.link := instr.opnds[k - 1].link;
+        instr.opnds[k - 1].link := o.link;
         lr := src^.lr;
         lr^.rrp := lr^.rrp + src^.rrp;
         if lr^.node20 = nil then
@@ -1042,7 +1042,7 @@ begin
           end;
       end;
     end;
-  write_cc_or_delete_instr(instr);
+  write_cc_or_delete_instr(addr(instr));
 end;
 
 { copy$simple_complex - a copy eliminated whose source's live range is
@@ -1185,7 +1185,7 @@ begin
     bb := lts_ptr_t(lts^.l44)^.bb
   else
     bb := nil;
-  tr_utils_$merge_lrs(lts^.lr, instr^.opnds[2].lts^.lr, bb, true, false);
+  tr_utils_$merge_lrs(lts^.lr, instr^.opnds[2].lts^.lr^, bb, true, false);
   write_cc_or_delete_instr(instr);
 end;
 
@@ -1219,12 +1219,12 @@ begin
     end;
     if instr^.opnds[1].lts^.lr^.id = 0 then begin
       if instr^.opnds[2].lts^.lr^.id = 0 then
-        copy$simple_dest(instr)
+        copy$simple_dest(instr^)
       else
         copy$simple_complex(instr);
     end
     else if instr^.opnds[2].lts^.lr^.id = 0 then
-      copy$simple_dest(instr)
+      copy$simple_dest(instr^)
     else
       copy$complex_complex(instr);
   end;
@@ -1263,11 +1263,13 @@ end;
 
 function just_join_bp(
     lts: lts_ptr_t): boolean; options(val_param); internal;
+var
+  i: instr_ptr_t;
 begin
   if lts^.refs <> nil then
     if (lts^.refs^.link = nil) and then lts^.refs^.h.modify then begin
-      just_join_bp :=
-        utils_ins_$operands_instruction(lts^.refs)^.opc = ord(opc$join_bp);
+      i := utils_ins_$operands_instruction(lts^.refs);
+      just_join_bp := i^.opc = ord(opc$join_bp);
       return;
     end;
   just_join_bp := false;
@@ -1306,8 +1308,8 @@ end;
 
 function find_complex_driving_ltss(
     start: lts_ptr_t;
-    lr1: lr_ptr_t;
-    lr2: lr_ptr_t;
+    var lr1: lr_t;
+    var lr2: lr_t;
     bb: bb_ptr_t;
     valid: tr_valid_t;
     ok: tr_valid_t;
@@ -1325,7 +1327,7 @@ var
   prev: lts_ptr_t;
   yes: boolean;
 begin
-  if (lr1^.id = 0) or else (lr2^.id = 0) then
+  if (lr1.id = 0) or else (lr2.id = 0) then
     goto 20;
   if start <> nil then begin
     if start^.refs = nil then
@@ -1338,7 +1340,7 @@ begin
     tr_24 := bb_interval(bb);
     tr_rtn^.marks := tr_rtn^.marks + 2;
     serial := tr_rtn^.marks;
-    fg_utils_$compute_lr_lifetime(lr1);
+    fg_utils_$compute_lr_lifetime(addr(lr1));
   end
   else begin
     if bb^.mark146 = serial then begin
@@ -1356,11 +1358,11 @@ begin
     bb^.mark146 := m;
     if (bb = tr_28) or else not bb^.f20.b20_3 then
       goto 20;
-    l := utils_$find_final_lts(lr1, bb);
+    l := utils_$find_final_lts(addr(lr1), bb);
     if l <> nil then
       if l^.refs <> nil then
         if not just_join_bp(l) then begin
-          if lr1 = lr2 then
+          if addr(lr1) = addr(lr2) then
             if bb_interval(bb) <> tr_24 then
               goto 20;
           r := valid^(l, bb, arg, pair);
@@ -1373,7 +1375,7 @@ begin
           end;
           bug_check('TR_UTILS_$find_complex_driving_ltss:  Huh?!?%$');
         end;
-    start := utils_$find_last_lts_in_bb(lr2, bb, prev);
+    start := utils_$find_last_lts_in_bb(addr(lr2), bb, prev);
     if start <> nil then
       if (start^.refs = nil) or else (start^.refs^.link <> nil)
          or else (utils_ins_$operands_instruction(start^.refs)^.opc
@@ -1524,8 +1526,8 @@ begin
   if instr^.opnds[1].h.kind
      in [operand$ip_reg..operand$well_behaved_memory] then
     drop_operand_from_lts(addr(instr^.opnds[1]));
-  move_operand(addr(instr^.opnds[2]), addr(instr^.opnds[1]));
-  move_operand(addr(instr^.opnds[3]), addr(instr^.opnds[2]));
+  move_operand(instr^.opnds[2], instr^.opnds[1]);
+  move_operand(instr^.opnds[3], instr^.opnds[2]);
   if instr^.h.nopnds = 3 then begin
     instr^.opnds[3].h.kind := operand$none;
     instr^.opnds[3].h.num := 0;
@@ -1534,7 +1536,7 @@ begin
     instr^.h.nopnds := 2;
   end
   else begin
-    move_operand(addr(instr^.opnds[4]), addr(instr^.opnds[3]));
+    move_operand(instr^.opnds[4], instr^.opnds[3]);
     if instr^.opnds[3].h.kind = operand$none then begin
       instr^.opnds[3].h.num := 0;
       instr^.h.preference := instr^.opnds[1].h.kind
@@ -1565,15 +1567,15 @@ begin
   add^.opnds[2].h.num := 2;
   add^.opnds[3].h.num := 3;
   with add^ do begin
-    move_operand(addr(instr^.opnds[1]), addr(opnds[2]));
-    move_operand(addr(instr^.opnds[2]), addr(opnds[3]));
+    move_operand(instr^.opnds[1], opnds[2]);
+    move_operand(instr^.opnds[2], opnds[3]);
     opnds[1].h.kind := operand$immediate;
     opnds[1].h.rrp := [rrp$read];
   end;
   if instr^.h.sets_cc then
     with add^.opnds[add^.h.nopnds]: o do begin
       o.h.num := add^.h.nopnds;
-      move_operand(addr(instr^.opnds[instr^.h.nopnds]), addr(o));
+      move_operand(instr^.opnds[instr^.h.nopnds], o);
       add^.h.sets_cc := true;
     end;
   add^.num := instr^.num;
@@ -1704,7 +1706,7 @@ begin
                   add^.opnds[1].h.num := 1;
                   add^.opnds[2].h.num := 2;
                   add^.opnds[3].h.num := 3;
-                  move_operand(addr(res), addr(add^.opnds[3]));
+                  move_operand(res, add^.opnds[3]);
                   add^.opnds[1].h.kind := operand$immediate;
                   add^.opnds[1].value := neg;
                   add^.opnds[1].h.rrp := [rrp$read];
@@ -2135,9 +2137,9 @@ var
   n: opnd_ptr_t;
 begin
   drop_operand_from_lts(o);
-  move_operand(addr(add^.opnds[2]), o);
+  move_operand(add^.opnds[2], o^);
   drop_operand_from_lts(x);
-  make_copy(addr(add^.opnds[1]), x);
+  make_copy(add^.opnds[1], x^);
   utils_$maybe_merge_source_statements(mem, add);
   if add^.opc = ord(opc$sub) then
     x^.value := -x^.value;
@@ -2150,7 +2152,7 @@ begin
   end
   else begin
     n := find_operand_of_kind(mem, 0, []);
-    move_operand(addr(add^.opnds[3]), n);
+    move_operand(add^.opnds[3], n^);
     n^.h.write := false;
     n^.h.modify := true;
     n^.lts^.rrp := n^.lts^.rrp - [rrp$write] + [rrp$modify];
@@ -2179,7 +2181,7 @@ end;
   disp parameter's register reused for the answer (D2). }
 
 function mem_ref_positioned_for_postincrement(
-    mem: instr_ptr_t;
+    var mem: instr_t;
     add: instr_ptr_t;
     try_pre: boolean;
     disp: integer32;
@@ -2193,24 +2195,24 @@ var
   target: instr_ptr_t;
 begin
   mem_ref_positioned_for_postincrement := false;
-  base := base_operand(mem);
-  if mem^.h.modify <> 0 then
+  base := base_operand(addr(mem));
+  if mem.h.modify <> 0 then
     return;
   if base = nil then
     return;
   if not (base^.h.kind in [operand$ip_reg..operand$well_behaved_memory])
   then
     return;
-  x := index_operand(mem);
+  x := index_operand(addr(mem));
   if x = nil then
     return;
   if x^.h.kind <> operand$immediate then
     return;
   sum := offset + x^.value;
   if try_pre then begin
-    if not (tm_utils_$can_postmodify_base_register_by(disp, mem^.opc)
+    if not (tm_utils_$can_postmodify_base_register_by(disp, mem.opc)
             and then (sum = 0)) then
-      if not tm_utils_$can_premodify_base_register_by(disp, mem^.opc)
+      if not tm_utils_$can_premodify_base_register_by(disp, mem.opc)
          or else (disp <> sum) then
         return;
   end
@@ -2219,13 +2221,13 @@ begin
       return;
     if (add^.opnds[1].lts^.rrp * [rrp$modify, rrp$write]) <> [] then begin
       def := utils_ins_$operands_instruction(add^.opnds[1].lts^.refs);
-      if tr_utils_$relative_instr_position(mem, def) > 0 then begin
+      if tr_utils_$relative_instr_position(addr(mem), def) > 0 then begin
         tr_rtn^.marks := tr_rtn^.marks + 1;
         mark := tr_rtn^.marks;
-        tr_utils_$mark_dependents(mem, def, mark);
-        if mem^.l16 = def^.l16 then
+        tr_utils_$mark_dependents(addr(mem), def, mark);
+        if mem.l16 = def^.l16 then
           return;
-        tr_utils_$separate_partitions(mem, def);
+        tr_utils_$separate_partitions(addr(mem), def);
         tr_utils_$guarantee_operand_order(add^.opnds[1].lts);
       end;
     end;
@@ -2250,7 +2252,7 @@ begin
       tr_rtn^.marks := tr_rtn^.marks + 1;
       mark := tr_rtn^.marks;
       target := utils_ins_$operands_instruction(last);
-      tr_utils_$mark_dependents(mem, target, mark);
+      tr_utils_$mark_dependents(addr(mem), target, mark);
       r := base^.link;
       repeat
         if utils_ins_$operands_instruction(r)^.l16 = mark then begin
@@ -2264,7 +2266,7 @@ begin
           exit;
         r := r^.link;
       until false;
-      tr_utils_$separate_partitions(mem, target);
+      tr_utils_$separate_partitions(addr(mem), target);
       tr_utils_$guarantee_operand_order(base^.lts);
       ok := true;
     end;
@@ -2275,7 +2277,7 @@ begin
        and then ((add^.opnds[1].lts^.rrp * [rrp$modify, rrp$write]) <> []) then begin
       tr_rtn^.marks := tr_rtn^.marks + 1;
       mark := tr_rtn^.marks;
-      tr_utils_$mark_dependents(mem, add, mark);
+      tr_utils_$mark_dependents(addr(mem), add, mark);
       if utils_ins_$operands_instruction(add^.opnds[1].lts^.refs)^.l16
          = mark then begin
         mem_ref_positioned_for_postincrement := false;
@@ -2533,7 +2535,7 @@ begin
               delta := 0;
             end
             else if try_both then begin
-              ok := mem_ref_positioned_for_postincrement(p, add, try_both,
+              ok := mem_ref_positioned_for_postincrement(p^, add, try_both,
                       disp, -(disp + x^.value));
               delta := -disp;
             end
@@ -2625,16 +2627,16 @@ begin
         if (x <> nil) and then (b <> nil) then
           if b^.lts = add^.opnds[2].lts then begin
             if pass <> 1 then
-              ok := mem_ref_positioned_for_postincrement(p, add, try_both,
+              ok := mem_ref_positioned_for_postincrement(p^, add, try_both,
                                                          disp, 0)
             else if x^.h.kind = operand$immediate then begin
-              if mem_ref_positioned_for_postincrement(p, add, try_both, disp,
+              if mem_ref_positioned_for_postincrement(p^, add, try_both, disp,
                                                       -x^.value) then begin
                 ok := true;
                 delta := 0;
               end
               else if try_both then begin
-                ok := mem_ref_positioned_for_postincrement(p, add, try_both,
+                ok := mem_ref_positioned_for_postincrement(p^, add, try_both,
                         disp, disp - x^.value);
                 delta := disp;
               end;
@@ -2692,7 +2694,7 @@ begin
           end
           else
             utils_$excise_lts_cleanly(l3, false);
-          utils_$excise_instruction_cleanly(add, true);
+          utils_$excise_instruction_cleanly(add^, true);
           autoindex_within_bb := true;
           return;
         end;
@@ -2785,7 +2787,7 @@ begin
         if (b^.lts = lts) and then (x^.h.kind = operand$immediate) then begin
           offset := -x^.value;
           if not retry and mem_ref_positioned_for_postincrement(
-                               cur, nil, true, disp, offset) then begin
+                               cur^, nil, true, disp, offset) then begin
             ok := true;
             twiddle := offset <> 0;
             retry := true;
@@ -2794,7 +2796,7 @@ begin
             offset := disp - x^.value;
             tdisp := disp;
             twiddle := tdisp <> x^.value;
-            ok := mem_ref_positioned_for_postincrement(cur, nil, true, disp,
+            ok := mem_ref_positioned_for_postincrement(cur^, nil, true, disp,
                                                        offset);
             retry := false;
           end;
@@ -2827,7 +2829,7 @@ begin
             x := index_operand(p);
             if (b <> nil) and then (x <> nil) then
               if (b^.lts = l2) and then (x^.h.kind = operand$immediate) then
-                if mem_ref_positioned_for_postincrement(p, nil, true, disp,
+                if mem_ref_positioned_for_postincrement(p^, nil, true, disp,
                                                         offset) then begin
                   s^.entries[k].a := p;
                   goto next_entry;
@@ -3077,7 +3079,7 @@ begin
   sols := nil;
   lr := lts^.lr;
   lrv := lr;
-  if not find_complex_driving_ltss(lts, lr, lr, lts^.bb,
+  if not find_complex_driving_ltss(lts, lr^, lr^, lts^.bb,
                                    addr(validate_lts_for_auto),
                                    addr(ok_to_add_auto), serial, addr(lrv),
                                    sols) then
@@ -3109,7 +3111,7 @@ begin
   l3^.refs^.link := nil;
   utils_$excise_lts_cleanly(l3, false);
   lts^.l44 := nil;
-  utils_$excise_instruction_cleanly(add, false);
+  utils_$excise_instruction_cleanly(add^, false);
   fg_utils_$recompute_ssa_form_for_lr(lr);
   try_autoincrement := true;
 end;
@@ -3904,7 +3906,7 @@ begin
     instr^.h.fp_ccs := false;
   end
   else
-    utils_$excise_instruction_cleanly(instr, true);
+    utils_$excise_instruction_cleanly(instr^, true);
 end;
 
 { br_consuming_tst_ccs_involves_v_bit - whether a reader of instr's
@@ -3976,7 +3978,7 @@ begin
       return;
   n := d^.h.nopnds;
   d^.opnds[n].h.num := n;
-  move_operand(addr(tst^.opnds[tst^.h.nopnds]), addr(d^.opnds[n]));
+  move_operand(tst^.opnds[tst^.h.nopnds], d^.opnds[n]);
   if tst^.h.sets_cc then
     d^.h.sets_cc := true
   else
@@ -4301,7 +4303,7 @@ end;
   pops 6 of its 8 bytes. }
 
 procedure tr_utils_$attempt_test_elimination(
-    rtn: rtn_ptr_t;
+    var rtn: rtn_t;
     tst: instr_ptr_t);
 var
   o1: opnd_ptr_t;
@@ -4316,7 +4318,7 @@ var
   k: integer32;
   r: opnd_ptr_t;
 begin
-  tr_rtn := rtn;
+  tr_rtn := addr(rtn);
   o1 := addr(tst^.opnds[1]);
   if not (o1^.h.kind in [operand$ip_reg..operand$well_behaved_memory]) then
     return;
@@ -4357,7 +4359,7 @@ begin
   arg.lr := cc^.lr;
   arg.lr0 := drv^.lr;
   arg.v_bit := br_consuming_tst_ccs_involves_v_bit(tst);
-  if find_complex_driving_ltss(drv, drv^.lr, cc^.lr, drv^.bb,
+  if find_complex_driving_ltss(drv, drv^.lr^, cc^.lr^, drv^.bb,
                                addr(validate_lts_for_tst),
                                addr(ok_to_add_tst), serial, addr(arg),
                                sols) then begin

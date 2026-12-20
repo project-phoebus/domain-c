@@ -1419,12 +1419,8 @@ var
 { asm.pas (cc.a88k). }
 
 { ASM_$END_ROUTINE - 0x21DCC4, 0x2 bytes (no A5). }
-procedure asm_$end_routine(
-    rtn: rtn_ptr_t); options(val_param); extern;
 
 { ASM_$PROCESS_ROUTINE - 0x21F6D4, 0x19A2 bytes.  Frame 8:al. }
-procedure asm_$process_routine(
-    rtn: rtn_ptr_t); options(val_param); extern;
 
 { ASM_$BEGIN_COMPILATION - 0x221848, 0xA8 bytes. }
 procedure asm_$begin_compilation; extern;
@@ -1608,13 +1604,13 @@ function bv_$find_next(
   0x225370, 0x214 bytes; called from com df_utils iv life oli ra_utils
   trans. }
 procedure bv_$make_live_range_complex(
-    rtn: rtn_ptr_t;
+    var rtn: rtn_t;
     lr: lr_ptr_t); options(val_param); extern;
 
 { BV_$CREATE_DFA_BIT_VECTORS - 0x225846, 0xA8 bytes; called from
   df_utils. }
 procedure bv_$create_dfa_bit_vectors(
-    rtn: rtn_ptr_t); options(val_param); extern;
+    var rtn: rtn_t); options(val_param); extern;
 
 { BV_$INITIALIZE_BIT_VECTORS - the lifetime vectors (nvectors 4) or the
   lifetime and availability vectors (7) for n bits, any_path saying how
@@ -1642,7 +1638,7 @@ procedure bv_$propagate_availability(
 { BV_$RELEASE_BIT_VECTORS - 0x225D1C, 0x5C bytes; called from dbg_life dfa
   hal life mmt oli post ra ra_utils trans xtp. }
 procedure bv_$release_bit_vectors(
-    rtn: rtn_ptr_t); options(val_param); extern;
+    var rtn: rtn_t); options(val_param); extern;
 
 { BV_$RELEASE_AVAILABILITY_BIT_VECTORS - 0x225D78, 0x4C bytes; called from
   post ra ra_utils. }
@@ -1651,7 +1647,7 @@ procedure bv_$release_availability_bit_vectors(
 
 { BV_$RELEASE_LR_MAP - 0x225DC4, 0x2E bytes; called from lir. }
 procedure bv_$release_lr_map(
-    rtn: rtn_ptr_t); options(val_param); extern;
+    var rtn: rtn_t); options(val_param); extern;
 
 { com.pas (cc.a88k). }
 
@@ -1659,7 +1655,7 @@ procedure bv_$release_lr_map(
   rtn at the debug level.  0x22BFD2, 0x58 bytes; called from iv.  Frame
   8:al; 12:l.  (batch C: narrowed from com.pas.) }
 procedure com_$compute_cses(
-    rtn: rtn_ptr_t;
+    var rtn: rtn_t;
     level: integer32); options(val_param); extern;
 
 { COM_$BEGIN_COMPILATION - 0x22C02A, 0x26 bytes. }
@@ -1669,22 +1665,14 @@ procedure com_$begin_compilation; extern;
 procedure com_$end_compilation; extern;
 
 { COM_$END_ROUTINE - 0x22C080, 0x2 bytes (no A5). }
-procedure com_$end_routine(
-    rtn: rtn_ptr_t); options(val_param); extern;
 
 { COM_$PROCESS_ROUTINE - 0x22C082, 0x33A bytes.  Frame 8:al. }
-procedure com_$process_routine(
-    rtn: rtn_ptr_t); options(val_param); extern;
 
 { dbg_life.pas (cc.a88k). }
 
 { DBG_LIFE_$PROCESS_ROUTINE - 0x22E2BC, 0x25A bytes.  Frame 8:a. }
-procedure dbg_life_$process_routine(
-    rtn: rtn_ptr_t); options(val_param); extern;
 
 { DBG_LIFE_$END_ROUTINE - 0x22E562, 0x2 bytes (no A5). }
-procedure dbg_life_$end_routine(
-    rtn: rtn_ptr_t); options(val_param); extern;
 
 { df_utils.pas (cc.a88k). }
 
@@ -1731,15 +1719,11 @@ procedure df_utils_$global_walk_with_async_protection(
 procedure dfa_$begin_compilation; extern;
 
 { DFA_$END_ROUTINE - 0x22F0AA, 0x2 bytes (no A5). }
-procedure dfa_$end_routine(
-    rtn: rtn_ptr_t); options(val_param); extern;
 
 { DFA_$END_COMPILATION - 0x22F0AC, 0x2 bytes (no A5). }
 procedure dfa_$end_compilation; extern;
 
 { DFA_$PROCESS_ROUTINE - 0x22F0AE, 0xDA bytes.  Frame 8:a. }
-procedure dfa_$process_routine(
-    rtn: rtn_ptr_t); options(val_param); extern;
 
 { dmp.pas (cc.a88k). }
 
@@ -1761,7 +1745,7 @@ procedure dmp_$note_label(
 { DMP_$COMPLEX_LR_BIT_VECTOR_HEADER - 0x22F374, 0x2A bytes; called from
   dbg_life mmt.  Frame 8:al.  (batch C: narrowed from mmt's calls.) }
 procedure dmp_$complex_lr_bit_vector_header(
-    rtn: rtn_ptr_t); options(val_param); extern;
+    var rtn: rtn_t); options(val_param); extern;
 
 { batch C: a line of text dmp_$complex_lr_bit_vector prints before a
   vector (mmt passes constants and a 128-character buffer). }
@@ -1777,7 +1761,7 @@ type
   mmt.  Frame 8:al; 12:a; 16:alp; 20:al.  (batch C: narrowed from mmt's
   calls: the text by address, its length by value, the vector.) }
 procedure dmp_$complex_lr_bit_vector(
-    rtn: rtn_ptr_t;
+    var rtn: rtn_t;
     in text: univ dmp_$text_t;
     len: integer32;
     v: bv_ptr_t); options(val_param); extern;
@@ -1897,7 +1881,7 @@ procedure fg_utils_$make_loops_unconditional(
 { FG_UTILS_$FORWARD_EMPTY_BLOCKS - 0x235F34, 0x238 bytes; called from hal
   xtp.  Frame 8:al.  Result: D0 (callers: D0b1). }
 function fg_utils_$forward_empty_blocks(
-    rtn: rtn_ptr_t): boolean; options(val_param); extern;
+    var rtn: rtn_t): boolean; options(val_param); extern;
 
 { FG_UTILS_$END_SENSELESS_LOOPS - 0x23619E, 0x1BC bytes; called from hal
   xtp.  Frame 8:al.  Result: D0 (callers: D0b2). }
@@ -1925,7 +1909,7 @@ procedure fg_utils_$add_jbi(
 { FG_UTILS_$DOMINATORS - 0x236C4A, 0x4D6 bytes; called from dfa.  Frame
   8:al; 12:b; 14:l. }
 procedure fg_utils_$dominators(
-    rtn: rtn_ptr_t;
+    var rtn: rtn_t;
     ssa: boolean;
     level: integer32); options(val_param); extern;
 
@@ -1962,15 +1946,11 @@ procedure fg_utils_$recompute_ssa_form_for_lr(
 procedure fga_$begin_compilation; extern;
 
 { FGA_$END_ROUTINE - 0x237A84, 0x2 bytes (no A5). }
-procedure fga_$end_routine(
-    rtn: rtn_ptr_t); options(val_param); extern;
 
 { FGA_$END_COMPILATION - 0x237A86, 0x2 bytes (no A5). }
 procedure fga_$end_compilation; extern;
 
 { FGA_$PROCESS_ROUTINE - 0x23817A, 0x1B8 bytes.  Frame 8:l. }
-procedure fga_$process_routine(
-    rtn: rtn_ptr_t); options(val_param); extern;
 
 { hal.pas (cc.a88k). }
 
@@ -1986,12 +1966,8 @@ procedure hal_$begin_compilation; extern;
 procedure hal_$end_compilation; extern;
 
 { HAL_$PROCESS_ROUTINE - 0x238D08, 0x8C bytes.  Frame 8:a. }
-procedure hal_$process_routine(
-    rtn: rtn_ptr_t); options(val_param); extern;
 
 { HAL_$END_ROUTINE - 0x238D94, 0x1C bytes. }
-procedure hal_$end_routine(
-    rtn: rtn_ptr_t); options(val_param); extern;
 
 { iv.pas (cc.a88k). }
 
@@ -2002,12 +1978,8 @@ procedure iv_$begin_compilation; extern;
 procedure iv_$end_compilation; extern;
 
 { IV_$END_ROUTINE - 0x238EE2, 0x5A bytes. }
-procedure iv_$end_routine(
-    rtn: rtn_ptr_t); options(val_param); extern;
 
 { IV_$PROCESS_ROUTINE - 0x23FF80, 0x1D2 bytes.  Frame 8:al. }
-procedure iv_$process_routine(
-    rtn: rtn_ptr_t); options(val_param); extern;
 
 { jbr.pas (cc.a88k). }
 
@@ -2018,12 +1990,8 @@ procedure jbr_$begin_compilation; extern;
 procedure jbr_$end_compilation; extern;
 
 { JBR_$PROCESS_ROUTINE - 0x240168, 0x2 bytes (no A5). }
-procedure jbr_$process_routine(
-    rtn: rtn_ptr_t); options(val_param); extern;
 
 { JBR_$END_ROUTINE - 0x24016A, 0x2 bytes (no A5). }
-procedure jbr_$end_routine(
-    rtn: rtn_ptr_t); options(val_param); extern;
 
 { konst.pas (cc.a88k). }
 
@@ -2034,12 +2002,8 @@ procedure konst_$begin_compilation; extern;
 procedure konst_$end_compilation; extern;
 
 { KONST_$PROCESS_ROUTINE - 0x241B6C, 0x5A bytes.  Frame 8:a. }
-procedure konst_$process_routine(
-    rtn: rtn_ptr_t); options(val_param); extern;
 
 { KONST_$END_ROUTINE - 0x241BC6, 0x1E bytes. }
-procedure konst_$end_routine(
-    rtn: rtn_ptr_t); options(val_param); extern;
 
 { life.pas (cc.a88k). }
 
@@ -2055,8 +2019,6 @@ procedure life_$process_routine(
     rtn: rtn_ptr_t); options(val_param); extern;
 
 { LIFE_$END_ROUTINE - 0x24281C, 0x2 bytes (no A5). }
-procedure life_$end_routine(
-    rtn: rtn_ptr_t); options(val_param); extern;
 
 { lir.pas (cc.a88k). }
 
@@ -2337,7 +2299,7 @@ procedure lir_$end_call_or_svc(
 { LIR_$REINITIALIZE - 0x2482CE, 0x6DC bytes; called from lir_main.  Frame
   8:al. }
 procedure lir_$reinitialize(
-    rtn: rtn_ptr_t); options(val_param); extern;
+    var rtn: rtn_t); options(val_param); extern;
 
 { LIR_$END_ROUTINE - 0x2489AA, 0xB6 bytes; called from at_backend. }
 procedure lir_$end_routine; extern;
@@ -2436,7 +2398,7 @@ function lir_utils_$add_lts_after_lts(
   read, after it for a write).  0x24C312, 0x912 bytes; called from com
   sched_utils.  Frame 8:al.  No result (batch A, PA4: p1 narrowed). }
 procedure lir_utils_$trans_insert_move(
-    op: opnd_ptr_t); options(val_param); extern;
+    var op: opnd_t); options(val_param); extern;
 
 { LIR_UTILS_$ADD_MEMORY_HOME - lr (or its even mate) given a memory
   home with a spill id: its old one kept when big enough, else a new
@@ -2457,7 +2419,7 @@ procedure lir_utils_$add_memory_home(
   end.  0x24D65A, 0xF4 bytes; called from df_utils mmt.  Frame 8:l;
   12:al; 16:a.  Result: D0. }
 function lir_utils_$get_next_async_exposed_lr(
-    rtn: rtn_ptr_t;
+    var rtn: rtn_t;
     lr: lr_ptr_t;
     var edge: univ fg_edge_ptr_t): integer32; options(val_param); extern;
 
@@ -2535,12 +2497,8 @@ procedure lst_$display_table(
 procedure mmt_$begin_compilation; extern;
 
 { MMT_$PROCESS_ROUTINE - 0x254FFC, 0x1A6 bytes.  Frame 8:al. }
-procedure mmt_$process_routine(
-    rtn: rtn_ptr_t); options(val_param); extern;
 
 { MMT_$END_ROUTINE - 0x2551D4, 0x2 bytes (no A5). }
-procedure mmt_$end_routine(
-    rtn: rtn_ptr_t); options(val_param); extern;
 
 { MMT_$END_COMPILATION - 0x2551D6, 0x2 bytes (no A5). }
 procedure mmt_$end_compilation; extern;
@@ -2586,14 +2544,14 @@ procedure mmt_utils_$set_address_comparison_function(
   MMT_SEQ tokens.  0x25789E, 0x3CE bytes; called from oli.  Frame 8:al;
   12:al; 16:l. }
 procedure mmt_utils_$analyze_one_bb(
-    rtn: rtn_ptr_t;
+    var rtn: rtn_t;
     bb: bb_ptr_t;
     level: integer32); options(val_param); extern;
 
 { MMT_UTILS_$ANALYZE_BLOCKS - analyze_one_bb for each block of rtn.
   0x257CEC, 0x74 bytes; called from com.  Frame 8:al; 12:l. }
 procedure mmt_utils_$analyze_blocks(
-    rtn: rtn_ptr_t;
+    var rtn: rtn_t;
     level: integer32); options(val_param); extern;
 
 { oli.pas (cc.a88k). }
@@ -2605,12 +2563,8 @@ procedure oli_$begin_compilation; extern;
 procedure oli_$end_compilation; extern;
 
 { OLI_$PROCESS_ROUTINE - 0x26118E, 0x112 bytes.  Frame 8:al. }
-procedure oli_$process_routine(
-    rtn: rtn_ptr_t); options(val_param); extern;
 
 { OLI_$END_ROUTINE - 0x2612A0, 0x2 bytes (no A5). }
-procedure oli_$end_routine(
-    rtn: rtn_ptr_t); options(val_param); extern;
 
 { post.pas (cc.a88k). }
 
@@ -2618,12 +2572,8 @@ procedure oli_$end_routine(
 procedure post_$begin_compilation; extern;
 
 { POST_$PROCESS_ROUTINE - 0x266B34, 0x106 bytes.  Frame 8:l. }
-procedure post_$process_routine(
-    rtn: rtn_ptr_t); options(val_param); extern;
 
 { POST_$END_ROUTINE - 0x266C3A, 0x1C bytes. }
-procedure post_$end_routine(
-    rtn: rtn_ptr_t); options(val_param); extern;
 
 { POST_$END_COMPILATION - 0x266C56, 0x2 bytes (no A5). }
 procedure post_$end_compilation; extern;
@@ -2637,12 +2587,8 @@ procedure ra_$begin_compilation; extern;
 procedure ra_$end_compilation; extern;
 
 { RA_$PROCESS_ROUTINE - 0x26D610, 0x6D0 bytes.  Frame 8:l. }
-procedure ra_$process_routine(
-    rtn: rtn_ptr_t); options(val_param); extern;
 
 { RA_$END_ROUTINE - 0x26DF22, 0x2 bytes (no A5). }
-procedure ra_$end_routine(
-    rtn: rtn_ptr_t); options(val_param); extern;
 
 { ra_utils.pas (cc.a88k). }
 
@@ -2667,7 +2613,7 @@ procedure ra_utils_$end_compilation; extern;
 { RA_UTILS_$SPILL_PASS_THROUGH_LRS - 0x26F488, 0x266 bytes; called from
   xtp.  Frame 8:al; 12:l.  Result: D0 (callers: D0b1). }
 function ra_utils_$spill_pass_through_lrs(
-    rtn: rtn_ptr_t;
+    var rtn: rtn_t;
     level: integer32): boolean; options(val_param); extern;
 
 { sanity.pas (cc.a88k). }
@@ -2691,12 +2637,8 @@ procedure sched_$begin_compilation; extern;
 procedure sched_$end_compilation; extern;
 
 { SCHED_$END_ROUTINE - 0x27900E, 0x2 bytes (no A5). }
-procedure sched_$end_routine(
-    rtn: rtn_ptr_t); options(val_param); extern;
 
 { SCHED_$PROCESS_ROUTINE - 0x279010, 0x152 bytes.  Frame 8:al. }
-procedure sched_$process_routine(
-    rtn: rtn_ptr_t); options(val_param); extern;
 
 { sched_utils.pas (cc.a88k). }
 
@@ -2775,7 +2717,7 @@ procedure sem_utils_$end_compilation; extern;
   input operand o its instruction reads.  0x27A47E, 0x1B8 bytes; called
   from com, konst; D0. }
 function sem_utils_$number_of_relevant_low_order_bits(
-    o: opnd_ptr_t): integer32; options(val_param); extern;
+    var o: opnd_t): integer32; options(val_param); extern;
 
 { sym.pas (cc.a88k).  batch A (PA4): the headings named from sym.pas's
   bodies (IL nodes univ_ptr: callers pass operands' links and nodes). }
@@ -2935,7 +2877,7 @@ function tm_utils_$interaction_distance_forward(
 { TM_UTILS_$MINIMUM_DISTANCE - 0x27BED0, 0x294 bytes; called from oli.
   Frame 8:a; 12:l.  Result: D0 (callers: D0l2). }
 function tm_utils_$minimum_distance(
-    a: instr_ptr_t;
+    var a: instr_t;
     b: instr_ptr_t): integer32; options(val_param); extern;
 
 { LIR_$CAN_ENCODE_AS_IMMEDIATE_OPERAND - tm_utils_$can_encode_as_
@@ -2977,7 +2919,7 @@ function tr_utils_$relative_instr_position(
   8:al; 12:al; 16:l; 20:b; 22:b. }
 procedure tr_utils_$merge_lrs(
     lr: lr_ptr_t;
-    src: lr_ptr_t;
+    var src: lr_t;
     bb: bb_ptr_t;
     with_mates: boolean;
     set_bits: boolean); options(val_param); extern;
@@ -3005,7 +2947,7 @@ function tr_utils_$attempt_autoincrement(
 { TR_UTILS_$ATTEMPT_TEST_ELIMINATION - 0x28163E, 0x2C8 bytes; called from
   com trans.  Frame 8:l; 12:al. }
 procedure tr_utils_$attempt_test_elimination(
-    rtn: rtn_ptr_t;
+    var rtn: rtn_t;
     tst: instr_ptr_t); options(val_param); extern;
 
 { trans.pas (cc.a88k). }
@@ -3028,7 +2970,7 @@ procedure trans_$kill_silly_extract(
 { TRANS_$COPY_ELIMINATION - 0x284560, 0x70 bytes; called from com.  Frame
   8:al. }
 procedure trans_$copy_elimination(
-    rtn: rtn_ptr_t); options(val_param); extern;
+    var rtn: rtn_t); options(val_param); extern;
 
 { TRANS_$BEGIN_COMPILATION - 0x2845D0, 0x2 bytes (no A5). }
 procedure trans_$begin_compilation; extern;
@@ -3037,12 +2979,8 @@ procedure trans_$begin_compilation; extern;
 procedure trans_$end_compilation; extern;
 
 { TRANS_$END_ROUTINE - 0x2845D4, 0x2 bytes (no A5). }
-procedure trans_$end_routine(
-    rtn: rtn_ptr_t); options(val_param); extern;
 
 { TRANS_$PROCESS_ROUTINE - 0x2845D6, 0x2F0 bytes.  Frame 8:al. }
-procedure trans_$process_routine(
-    rtn: rtn_ptr_t); options(val_param); extern;
 
 { xtp.pas (cc.a88k). }
 
@@ -3053,12 +2991,8 @@ procedure xtp_$begin_compilation; extern;
 procedure xtp_$end_compilation; extern;
 
 { XTP_$PROCESS_ROUTINE - 0x287DAC, 0x1D2 bytes.  Frame 8:l. }
-procedure xtp_$process_routine(
-    rtn: rtn_ptr_t); options(val_param); extern;
 
 { XTP_$END_ROUTINE - 0x287F7E, 0x2 bytes (no A5). }
-procedure xtp_$end_routine(
-    rtn: rtn_ptr_t); options(val_param); extern;
 
 { zzzzz.pas (cc.a88k). }
 

@@ -1009,7 +1009,7 @@ end;
 
 procedure get_hash_info(
     e: oi_edge_ptr_t;
-    n: il_$node_ptr_t;
+    var n: il_$node_t;
     out val: il_$node_ptr_t;
     out flags: oi_flags_t;
     out info: oi_info_t); options(val_param); internal;
@@ -1017,16 +1017,16 @@ var
   h: integer;
   p: oi_hash_ptr_t;
 begin
-  if n = nil then begin
+  if addr(n) = nil then begin
     val := nil;
     flags := [];
     info := empty_info;
     return;
   end;
-  h := rshft(integer32(n), 3) mod 1009;
+  h := rshft(integer32(addr(n)), 3) mod 1009;
   p := addr(hash[h]);
   repeat
-    if (p^.node = n) and then (p^.ctx = e^.caller) then
+    if (p^.node = addr(n)) and then (p^.ctx = e^.caller) then
       exit;
     p := p^.next;
   until p = nil;
@@ -1056,7 +1056,7 @@ end;
 
 procedure put_hash_info(
     e: oi_edge_ptr_t;
-    n: il_$node_ptr_t;
+    var n: il_$node_t;
     val: il_$node_ptr_t;
     flags: oi_flags_t;
     in info: oi_info_t); options(val_param); internal;
@@ -1066,15 +1066,15 @@ var
   p: oi_hash_ptr_t;
   new: boolean;
 begin
-  if n = nil then
+  if addr(n) = nil then
     return;
-  h := rshft(integer32(n), 3) mod 1009;
+  h := rshft(integer32(addr(n)), 3) mod 1009;
   head := addr(hash[h]);
   p := head;
   repeat
     if p^.node = nil then
       exit;
-    if (p^.node = n) and then (p^.ctx = e^.caller) then
+    if (p^.node = addr(n)) and then (p^.ctx = e^.caller) then
       exit;
     p := p^.next;
   until p = nil;
@@ -1087,11 +1087,11 @@ begin
   else
     new := false;
   if new or (p^.node = nil) or else not (4 in flags) then begin
-    p^.node := n;
+    p^.node := addr(n);
     p^.ctx := e^.caller;
     p^.val := val;
     p^.flags := flags;
-    if (info.node = n) or else (info.ind <> nil) then begin
+    if (info.node = addr(n)) or else (info.ind <> nil) then begin
       p^.info := mrh_$alloc(heap, 24);
       p^.info^ := info;
     end
@@ -1311,7 +1311,7 @@ begin
       e^.stmt^.xp[1]^.xp[2] := e^.stmt;
     end
     else begin
-      get_hash_info(e, x.result, val, flags, info);
+      get_hash_info(e, x.result^, val, flags, info);
       v := val;
       if (flags * [1, 2]) <> [] then
         v := v^.xp[10];
@@ -1347,8 +1347,8 @@ begin
   end;
   b := caller_blk;
   repeat
-    get_hash_info(e, b^.xp[25], b^.xp[25], flags, info);
-    get_hash_info(e, b^.xp[26], b^.xp[26], flags, info);
+    get_hash_info(e, b^.xp[25]^, b^.xp[25], flags, info);
+    get_hash_info(e, b^.xp[26]^, b^.xp[26], flags, info);
     b := next_contained_block(caller_blk, b);
   until b = nil;
   caller_blk^.xp[25] := stream_head^.xp[2];
@@ -2173,7 +2173,7 @@ begin
     end;
     nil_out_dispinfo(info);
     info.ind := ind;
-    put_hash_info(e, f, val, fl, info);
+    put_hash_info(e, f^, val, fl, info);
     if language <> 2 then
       p := p^.xp[1];
   end;
@@ -2201,7 +2201,7 @@ begin
       ops3 := v;
       v := buildtreenode(addr_top, d.d, ops3, 1);
     end;
-    put_hash_info(e, f, v, fl, empty_info);
+    put_hash_info(e, f^, v, fl, empty_info);
   end;
 end;
 
@@ -2232,7 +2232,7 @@ begin
     if a <> nil then begin
       b := e^.caller^.xp[60];
       if b <> nil then
-        put_hash_info(e, a, b, [], empty_info)
+        put_hash_info(e, a^, b, [], empty_info)
       else
         cgerr_no_source(28, integer32(strtk('unexpected IL encountered', 25)));
     end;
@@ -2253,7 +2253,7 @@ begin
             q := q^.xp[3];
           end;
           if (q <> nil) and then (q^.xp[1] = d^.xp[1]) then
-            put_hash_info(e, d, q, [], empty_info)
+            put_hash_info(e, d^, q, [], empty_info)
           else begin
             v := copy_var(e, d);
             put_on_bct(e, e^.caller, v);
@@ -2267,7 +2267,7 @@ begin
               e^.caller^.xp[60] := v;
             end;
             prev := v^.xp[3];
-            put_hash_info(e, d, v, [], empty_info);
+            put_hash_info(e, d^, v, [], empty_info);
           end;
         end;
         d := d^.xp[3];
@@ -2315,7 +2315,7 @@ begin
   repeat
     v := b^.xp[4];
     while v <> nil do begin
-      get_hash_info(e, v, nv, fl, info);
+      get_hash_info(e, v^, nv, fl, info);
       if 3 in fl then begin
         if cb^.xp[5] = nil then
           cb^.xp[4] := nv
@@ -2323,18 +2323,18 @@ begin
           cb^.xp[5]^.xp[1] := nv
         else
           cb^.xp[5]^.xp[4] := nv;
-        get_hash_info(e, cb^.xp[5], b^.xp[5], fl, info);
+        get_hash_info(e, cb^.xp[5]^, b^.xp[5], fl, info);
         exit;
       end
       else if language = 2 then begin
         if (nv = nil) and then (v^.kind = fortran_symbol) and then
            (v^.xn[22].n0 = 6) then begin
-          get_hash_info(e, v^.xp[12], x, fl, info);
+          get_hash_info(e, v^.xp[12]^, x, fl, info);
           if x <> nil then begin
             nv := copy_var(e, v);
             put_on_bct(e, cb, nv);
             nv^.xp[12] := x;
-            put_hash_info(e, v, nv, [], empty_info);
+            put_hash_info(e, v^, nv, [], empty_info);
           end;
         end
         else if (nv = nil) and then (v^.kind = fortran_symbol) and then
@@ -2357,12 +2357,12 @@ begin
           end;
           if v^.xn[5].n2 in [2, 6] then
             allocate_local_var(e, nv);
-          put_hash_info(e, v, nv, [], empty_info);
+          put_hash_info(e, v^, nv, [], empty_info);
           if v^.xp[7] <> nil then begin
             w := v^.xp[7];
             c := nv^.xp[7];
             while w <> v do begin
-              put_hash_info(e, w, c, [], empty_info);
+              put_hash_info(e, w^, c, [], empty_info);
               w := w^.xp[7];
               c := c^.xp[7];
             end;
@@ -2374,7 +2374,7 @@ begin
         if v^.kind = const_name then begin
           nv := copy_const(cb, v);
           put_on_bct(e, cb, nv);
-          put_hash_info(e, v, nv, [3], empty_info);
+          put_hash_info(e, v^, nv, [3], empty_info);
         end
         else if (nv = nil) and then (v^.kind = var_name) then
           if v^.vr_vat in [static_vat, dynm_vat, xdynm_vat, xstatic_vat] then
@@ -2383,7 +2383,7 @@ begin
               put_on_bct(e, cb, nv);
               if v^.vr_vat in [dynm_vat, xdynm_vat] then
                 allocate_local_var(e, nv);
-              put_hash_info(e, v, nv, [3], empty_info);
+              put_hash_info(e, v^, nv, [3], empty_info);
             end;
         v := v^.xp[4];
       end;
@@ -2391,16 +2391,16 @@ begin
     if language = 2 then begin
       w := b^.xp[4];
       while w <> nil do begin
-        get_hash_info(e, w, nv, fl, info);
+        get_hash_info(e, w^, nv, fl, info);
         if 3 in fl then
           exit;
         if (nv <> nil) and then (fl = []) then
-          put_hash_info(e, w, nv, [3], empty_info);
+          put_hash_info(e, w^, nv, [3], empty_info);
         w := w^.xp[1];
       end;
     end;
     b := next_contained_block(e^.callee, b);
-    get_hash_info(e, b, cb, fl, info);
+    get_hash_info(e, b^, cb, fl, info);
   until cb = nil;
 end;
 
@@ -2424,7 +2424,7 @@ begin
       e^.caller^.xw[136] := e^.caller^.xw[136] + 1;
       n := gspace(84);
       lib_$data_move(s, n, 84);
-      put_hash_info(e, s, n, [], empty_info);
+      put_hash_info(e, s^, n, [], empty_info);
     end;
     s := s^.xp[2];
   until (s^.kind = blk_end_node) and then (s^.xp[12] = e^.callee);
@@ -2566,7 +2566,7 @@ var
       info: oi_info_t;
       s: il_$node_ptr_t;
     begin
-      get_hash_info(e, n, val, flags, info);
+      get_hash_info(e, n^, val, flags, info);
       if (flags * [0, 1, 2]) <> [] then
         ctx.subst := true;
       if 1 in flags then
@@ -2667,7 +2667,7 @@ var
       end;
     end;
     if n <> nil then begin
-      put_hash_info(e, n, t, [], info);
+      put_hash_info(e, n^, t, [], info);
       nil_out_dispinfo(info);
     end;
   end;
@@ -2852,7 +2852,7 @@ var
     p: il_$node_ptr_t;
     n: il_$node_ptr_t;
   begin
-    get_hash_info(e, sym, val, flags, info);
+    get_hash_info(e, sym^, val, flags, info);
     if info.ind <> nil then
       sym := info.ind;
     case t^.kind of
@@ -2897,7 +2897,7 @@ var
         cls := sub.v^.xn[5].n2
       else
         cls := ord(sub.v^.vr_vat);
-      get_hash_info(e, base, val, flags, info);
+      get_hash_info(e, base^, val, flags, info);
       if (flags * [0, 1, 2]) <> [] then
         ctx.subst := true;
       done := false;
@@ -3018,7 +3018,7 @@ begin
       otherwise
         ;
     end;
-  get_hash_info(e, t, val, flags, info);
+  get_hash_info(e, t^, val, flags, info);
   if (flags * [0, 1, 2]) <> [] then
     ctx.subst := true;
   orig := t;
@@ -3041,7 +3041,7 @@ begin
       n := gspace(52);
       lib_$data_move(orig, n, 52);
       t := n;
-      get_hash_info(e, orig^.xp[12], n^.xp[12], flags2, info);
+      get_hash_info(e, orig^.xp[12]^, n^.xp[12], flags2, info);
     end;
     blk_end_node: begin
       if x.blk^.xp[19] <> nil then
@@ -3052,7 +3052,7 @@ begin
       n := gspace(52);
       lib_$data_move(orig, n, 52);
       t := n;
-      get_hash_info(e, orig^.xp[12], n^.xp[12], flags2, info);
+      get_hash_info(e, orig^.xp[12]^, n^.xp[12], flags2, info);
     end;
     assign_node:
       if (orig^.xp[16]^.kind = fortran_symbol) and then
@@ -3060,7 +3060,7 @@ begin
         t := nil
       else if (t^.xp[17]^.kind = display_register) and then
               not inline_$is_fortran_asf(e^.caller) then begin
-        put_hash_info(e, t^.xp[16], il_node_153, [], empty_info);
+        put_hash_info(e, t^.xp[16]^, il_node_153, [], empty_info);
         t := nil;
       end
       else begin
@@ -3074,7 +3074,7 @@ begin
         process_operand(e, x, t^.xp[18], ctx, r);
       end;
     label_node:
-      get_hash_info(e, orig, t, flags2, info);
+      get_hash_info(e, orig^, t, flags2, info);
     eval_node: begin
       e^.caller^.xw[136] := e^.caller^.xw[136] + 1;
       if t^.xw[25] = 0 then
@@ -3094,7 +3094,7 @@ begin
       lib_$data_move(orig, n, 56);
       t := n;
       cur_stmt := n;
-      get_hash_info(e, orig^.xp[12], val2, flags2, info);
+      get_hash_info(e, orig^.xp[12]^, val2, flags2, info);
       if val2 <> nil then
         t^.xp[12] := val2;
     end;
@@ -3105,7 +3105,7 @@ begin
       t := n;
       cur_stmt := n;
       process_operand(e, x, t^.xp[14], ctx, r);
-      get_hash_info(e, orig^.xp[12], val2, flags2, info);
+      get_hash_info(e, orig^.xp[12]^, val2, flags2, info);
       if val2 <> nil then
         t^.xp[12] := val2;
     end;
@@ -3151,7 +3151,7 @@ begin
       if r.node = orig then
         apply_disp(e, orig, ctx, r, t)
       else
-        put_hash_info(e, orig, t, [], empty_info);
+        put_hash_info(e, orig^, t, [], empty_info);
       if ctx.base = orig then
         ctx.base := nil;
     end;
@@ -3169,7 +3169,7 @@ begin
       if r.node = orig then
         apply_disp(e, orig, ctx, r, t)
       else
-        put_hash_info(e, orig, t, [], empty_info);
+        put_hash_info(e, orig^, t, [], empty_info);
     end;
     dindex_node: begin
       e^.caller^.xw[136] := e^.caller^.xw[136] + 1;
@@ -3185,7 +3185,7 @@ begin
       if r.node = orig then
         apply_disp(e, orig, ctx, r, t)
       else
-        put_hash_info(e, orig, t, [], empty_info);
+        put_hash_info(e, orig^, t, [], empty_info);
       if ctx.base = orig then
         ctx.base := nil;
     end;
@@ -3202,7 +3202,7 @@ begin
         t^.xw[8] := ctx.uses;
       ctx.dnode := t;
       process_opr_ind(e, x, t, t^.xp[6], t^.xp[7], ctx, r, orig);
-      put_hash_info(e, orig, t, [], empty_info);
+      put_hash_info(e, orig^, t, [], empty_info);
       if r.disp <> 0 then begin
         apply_disp(e, nil, ctx, r, t);
         nil_out_dispinfo(r);
@@ -3225,7 +3225,7 @@ begin
       process_opr_ind(e, x, t, t^.xp[6], t^.xp[7], ctx, r, orig);
       if t^.xp[8] = nil then
         t := t^.xp[6];
-      put_hash_info(e, orig, t, [], empty_info);
+      put_hash_info(e, orig^, t, [], empty_info);
     end;
     pf_call: begin
       e^.caller^.xw[136] := e^.caller^.xw[136] + 1;
@@ -3252,7 +3252,7 @@ begin
         t^.xw[8] := ctx.uses;
       process_operand(e, x, t^.xp[5], ctx, r);
       process_operand(e, x, t^.xp[6], ctx, r);
-      put_hash_info(e, orig, t, [], empty_info);
+      put_hash_info(e, orig^, t, [], empty_info);
     end;
     cs_temp: begin
       e^.caller^.xw[136] := e^.caller^.xw[136] + 1;
@@ -3261,13 +3261,13 @@ begin
       t := n;
       t^.xp[2] := e^.caller;
       allocate_space(e, t^.xw[11], 1, false, t^.xw[10], t^.xl[4]);
-      put_hash_info(e, orig, t, [], empty_info);
+      put_hash_info(e, orig^, t, [], empty_info);
     end;
     otherwise
       ;
   end;
   if 4 in flags then
-    put_hash_info(e, orig, t, flags - [4], info);
+    put_hash_info(e, orig^, t, flags - [4], info);
 end;
 
 { process_statements - the callee's statements, from its first (+100)
@@ -3364,9 +3364,9 @@ begin
   caller_blk^.slevel := cal^.slevel;
   caller_blk^.xp[25] := cal^.xp[25];
   caller_blk^.xp[26] := cal^.xp[26];
-  put_hash_info(e, cal, caller_blk, [], empty_info);
-  put_hash_info(e, cal^.xp[25], stream_head, [], empty_info);
-  put_hash_info(e, cal^.xp[26], nil, [4], empty_info);
+  put_hash_info(e, cal^, caller_blk, [], empty_info);
+  put_hash_info(e, cal^.xp[25]^, stream_head, [], empty_info);
+  put_hash_info(e, cal^.xp[26]^, nil, [4], empty_info);
   dl := e^.scope^.slevel + 1 - cal^.slevel;
   b := next_contained_block(e^.callee, e^.callee);
   while b <> nil do begin
@@ -3383,9 +3383,9 @@ begin
     lib_$data_move(b, n, len);
     n^.xp[4] := nil;
     n^.xp[5] := nil;
-    put_hash_info(e, b, n, [], empty_info);
-    put_hash_info(e, b^.xp[25], nil, [4], empty_info);
-    put_hash_info(e, b^.xp[26], nil, [4], empty_info);
+    put_hash_info(e, b^, n, [], empty_info);
+    put_hash_info(e, b^.xp[25]^, nil, [4], empty_info);
+    put_hash_info(e, b^.xp[26]^, nil, [4], empty_info);
     b := next_contained_block(e^.callee, b);
   end;
   save := e^.scope^.xp[1];
@@ -3396,12 +3396,12 @@ begin
   p := caller_blk;
   b := next_contained_block(e^.callee, e^.callee);
   while b <> nil do begin
-    get_hash_info(e, b, last, fl, info);
+    get_hash_info(e, b^, last, fl, info);
     p^.xp[1] := last;
     if b^.xp[2] = e^.callee then
       last^.xp[2] := caller_blk
     else
-      get_hash_info(e, b^.xp[2], last^.xp[2], fl, info);
+      get_hash_info(e, b^.xp[2]^, last^.xp[2], fl, info);
     last^.slevel := last^.slevel + dl;
     p := p^.xp[1];
     b := next_contained_block(e^.callee, b);

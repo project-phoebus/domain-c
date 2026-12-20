@@ -708,7 +708,7 @@ var
   sym: il_$node_ptr_t;
   p: il_$node_ptr_t;
 begin
-  lir_$reinitialize(rtn);
+  lir_$reinitialize(rtn^);
   isc_user_routines_358 := not ((13 in cargs_$options.flags_286)
                                 or il_180^.blk_atts.no_fp);
   lir_main_c8b := false;
@@ -1921,7 +1921,7 @@ end;
 
 procedure add_epilog_register_write(
     use: opnd_ptr_t;
-    op: opnd_ptr_t); options(val_param, internal);
+    var op: opnd_t); options(val_param, internal);
 var
   lts: lts_ptr_t;
   lr: lr_ptr_t;
@@ -1935,7 +1935,7 @@ begin
       opnd_bytes_ptr_t(use)^.b2 := 0;
       opnd_bytes_ptr_t(use)^.b3 := 0;
       lir_$build_operand(use, lir_3e60[lr^.f2.physical_register_number], lm_forms[3]);
-      lir_$build_operand(op, lir_3e60[lr^.f2.physical_register_number], lm_forms[0]);
+      lir_$build_operand(addr(op), lir_3e60[lr^.f2.physical_register_number], lm_forms[0]);
       return;
     end;
     use^.h.kind := operand$ip_reg;
@@ -1947,19 +1947,19 @@ begin
       opnd_bytes_ptr_t(use)^.b2 := 0;
       opnd_bytes_ptr_t(use)^.b3 := 0;
       lir_$build_operand(use, lir_3d60[lr^.f2.physical_register_number], lm_forms[3]);
-      lir_$build_operand(op, lir_3d60[lr^.f2.physical_register_number], lm_forms[0]);
+      lir_$build_operand(addr(op), lir_3d60[lr^.f2.physical_register_number], lm_forms[0]);
       return;
     end;
     use^.h.kind := operand$fp_reg;
   end;
-  op^.h := use^.h;
-  op^.h.rrp := use^.h.rrp - [rrp$read] + [rrp$write];
-  op^.lts := lts;
-  op^.link := use;
+  op.h := use^.h;
+  op.h.rrp := use^.h.rrp - [rrp$read] + [rrp$write];
+  op.lts := lts;
+  op.link := use;
   use^.h.rrp := use^.h.rrp - [rrp$write] + [rrp$read];
   lts^.rrp := lts^.rrp + [rrp$write];
   lr^.rrp := lr^.rrp + [rrp$write];
-  lts^.refs := op;
+  lts^.refs := addr(op);
 end;
 
 { epilog_load_pair_instruction - unless the routine has no RETURN, a
@@ -1982,9 +1982,9 @@ begin
     ins^.h.width := disp;
     lir_$build_operand(addr(ins^.opnds[1]), isc_user_routines_340,
         instr_attr_view_ptr_t(addr(instruction_attributes[ord(opc$load_pair)]))^.opnds[1]);
-    add_epilog_register_write(use, addr(ins^.opnds[2]));
+    add_epilog_register_write(use, ins^.opnds[2]);
     ins^.opnds[2].h.num := 2;
-    add_epilog_register_write(use2, addr(ins^.opnds[3]));
+    add_epilog_register_write(use2, ins^.opnds[3]);
     ins^.opnds[3].h.num := 3;
     complete_epilog_load(ins);
   end;
@@ -2020,11 +2020,11 @@ begin
     lir_main_760.literal_32_bits_value := disp;
     lir_$build_operand(addr(ins^.opnds[1]), addr(lir_main_760), attr^.opnds[1]);
     lir_$build_operand(addr(ins^.opnds[2]), isc_user_routines_340, attr^.opnds[2]);
-    add_epilog_register_write(use, addr(ins^.opnds[3]));
+    add_epilog_register_write(use, ins^.opnds[3]);
     ins^.opnds[3].h.num := 3;
     if opc = ord(opc$loadd) then begin
       ins^.opnds[3].h.kind := operand$fp_reg_pair;
-      add_epilog_register_write(use2, addr(ins^.opnds[4]));
+      add_epilog_register_write(use2, ins^.opnds[4]);
       ins^.opnds[4].h.num := 4;
       ins^.opnds[4].h.kind := operand$fp_reg_pair;
     end;

@@ -600,7 +600,7 @@ begin
                 r := utils_ins_$operands_instruction(op.link);
                 if r^.h.b2_6 then
                   if instruction_attributes[r^.opc].class in su_calls then
-                    lir_utils_$trans_insert_move(addr(op))
+                    lir_utils_$trans_insert_move(op)
                   else if instr^.opc <> ord(opc$join_bp) then
                     instr_bug_check('COM_$PRESCAN_INST: Anomalous physical output: near line %LD%$',
                                     instr);
@@ -669,7 +669,7 @@ begin
             if (op.lts^.refs = addr(op)) or else
                (instruction_attributes[d^.opc].class in su_calls) or else
                (d^.opc = ord(opc$join_bp)) then
-              lir_utils_$trans_insert_move(addr(op))
+              lir_utils_$trans_insert_move(op)
             else if d^.opc <> ord(opc$join_bp) then
               instr_bug_check('COM_$PRESCAN_INST: Anomalous physical input: near line %LD%$',
                               instr);

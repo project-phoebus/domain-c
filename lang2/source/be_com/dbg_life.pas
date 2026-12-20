@@ -859,15 +859,15 @@ begin
     bb := rtn^.bbs;
     while bb <> nil do begin
       vfmt_$write(' BB#%3ZWD%$', bb^.num);
-      dmp_$complex_lr_bit_vector_header(rtn);
+      dmp_$complex_lr_bit_vector_header(rtn^);
       vfmt_$write('%.');
-      dmp_$complex_lr_bit_vector(rtn, 'EXPOSED_USE', 11, bb^.live_gen);
-      dmp_$complex_lr_bit_vector(rtn, 'LIVE_ON_ENTRY', 13, bb^.live_in);
-      dmp_$complex_lr_bit_vector(rtn, 'NOT_KILLED', 10, bb^.transparent);
-      dmp_$complex_lr_bit_vector(rtn, 'LIVE_ON_EXIT', 12, bb^.live_out);
-      dmp_$complex_lr_bit_vector(rtn, 'GEN_LOCAL', 9, bb^.avail_gen);
-      dmp_$complex_lr_bit_vector(rtn, 'AVAIL_ON_ENTRY', 14, bb^.avail_in);
-      dmp_$complex_lr_bit_vector(rtn, 'AVAIL_ON_EXIT', 13, bb^.avail_out);
+      dmp_$complex_lr_bit_vector(rtn^, 'EXPOSED_USE', 11, bb^.live_gen);
+      dmp_$complex_lr_bit_vector(rtn^, 'LIVE_ON_ENTRY', 13, bb^.live_in);
+      dmp_$complex_lr_bit_vector(rtn^, 'NOT_KILLED', 10, bb^.transparent);
+      dmp_$complex_lr_bit_vector(rtn^, 'LIVE_ON_EXIT', 12, bb^.live_out);
+      dmp_$complex_lr_bit_vector(rtn^, 'GEN_LOCAL', 9, bb^.avail_gen);
+      dmp_$complex_lr_bit_vector(rtn^, 'AVAIL_ON_ENTRY', 14, bb^.avail_in);
+      dmp_$complex_lr_bit_vector(rtn^, 'AVAIL_ON_EXIT', 13, bb^.avail_out);
       vfmt_$write('%.');
       bb := bb^.next;
     end;
@@ -1591,7 +1591,8 @@ end;
   reads its high half), the bit as a longword (-24); rws_$release_heap
   takes A5+40 by address and a status at -4. }
 
-procedure dbg_life_$process_routine;
+procedure dbg_life_$process_routine(
+    rtn: rtn_ptr_t); options(val_param);
 var
   size: integer32;
   i: integer;
@@ -1643,7 +1644,7 @@ begin
           vfmt_$write('%.');
         end;
     end;
-    bv_$release_bit_vectors(rtn);
+    bv_$release_bit_vectors(rtn^);
     mrh_$release_all(dl_heap);
     if dl_spills <> nil then
       rws_$release_heap(dl_spills, status);
@@ -1652,6 +1653,7 @@ end;
 
 { DBG_LIFE_$END_ROUTINE - nothing.  0x22E562, 0x2 bytes (no A5). }
 
-procedure dbg_life_$end_routine;
+procedure dbg_life_$end_routine(
+    rtn: rtn_ptr_t); options(val_param);
 begin
 end;

@@ -313,11 +313,9 @@ end;
 
 procedure check_fdata(
     d: il_$node_ptr_t); options(val_param); internal;
-var
-  dummy: boolean;
 begin
   while d <> nil do begin
-    dummy := is_routine_reference_addr_con(d^.xp[4]);
+    discard(is_routine_reference_addr_con(d^.xp[4]));
     d := d^.xp[1];
   end;
 end;

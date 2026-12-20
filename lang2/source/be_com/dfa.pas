@@ -39,7 +39,7 @@ end;
 { dfa_$end_routine - nothing.  0x22F0AA, 2 bytes. }
 
 procedure dfa_$end_routine(
-    rtn: rtn_ptr_t);
+    rtn: rtn_ptr_t); options(val_param);
 begin
 end;
 
@@ -63,7 +63,7 @@ end;
   by `st', the switches' level read again; a 2-byte pad pushed first). }
 
 procedure dfa_$process_routine(
-    rtn: rtn_ptr_t);
+    rtn: rtn_ptr_t); options(val_param);
 var
   lr: lr_ptr_t;
   lts: lts_ptr_t;
@@ -81,11 +81,11 @@ begin
   end;
   fg_utils_$intervals(rtn);
   if not lir_main_da4 and then not at_backend_switches.sw9 then begin
-    bv_$release_bit_vectors(rtn);
+    bv_$release_bit_vectors(rtn^);
     fg_utils_$make_loops_unconditional(rtn);
     fg_utils_$compute_dfs_lists(rtn, level, at_backend_switches.sw3);
     fg_utils_$intervals(rtn);
     df_utils_$global_walk(rtn, rtn^.l192, 1, level);
   end;
-  fg_utils_$dominators(rtn, true, at_backend_switches.level);
+  fg_utils_$dominators(rtn^, true, at_backend_switches.level);
 end;

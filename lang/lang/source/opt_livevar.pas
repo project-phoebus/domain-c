@@ -686,7 +686,7 @@ begin
         if t <> nil then
           if t^.kind = eval_node then begin
             stmtwalk(t^.eval_opnd[1], t, s);
-            opt_gen_$prune_eval_operands(t);
+            opt_gen_$prune_eval_operands(t^);
             if t^.eval_opnd[1] <> nil then
               if t^.eval_opnd[1]^.kind = integer_ob then
                 if t^.eval_opnd[1]^.int_value = 0 then begin

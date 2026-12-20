@@ -92,7 +92,7 @@ end;
 { fga_$end_routine - nothing.  0x237A84, 2 bytes. }
 
 procedure fga_$end_routine(
-    rtn: rtn_ptr_t);
+    rtn: rtn_ptr_t); options(val_param);
 begin
 end;
 
@@ -546,7 +546,7 @@ end;
   plain walk (how 1). }
 
 procedure fga_$process_routine(
-    rtn: rtn_ptr_t);
+    rtn: rtn_ptr_t); options(val_param);
 var
   bb: bb_ptr_t;
   nx: bb_ptr_t;

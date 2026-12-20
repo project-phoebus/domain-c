@@ -906,9 +906,12 @@ function lir_$get_new_instruction(
     flags: integer32;
     home: univ_ptr;
     nopnds: integer32): instr_ptr_t; options(val_param, internal, variable);
+var
+  i: instr_ptr_t;
 begin
   begin_instruction(attrs, opc, flags, home, nopnds);
-  lir_$get_new_instruction := copy_build_instruction;
+  i := copy_build_instruction;
+  lir_$get_new_instruction := i;
 end;
 
 { LIR_$GET_NEW_INSTRUCTION_NO_EXCEPTIONS - likewise, with its
@@ -1550,7 +1553,7 @@ end;
   0x243F24, 0x10A bytes, internal. }
 
 procedure build_non_register_reference(
-    op: opnd_ptr_t;
+    var op: opnd_t;
     kind: integer;
     num: integer;
     rrp: rrp$set_t;
@@ -1560,12 +1563,12 @@ var
   r: rtn_ptr_t;
   s: lts_ptr_t;
 begin
-  if ord(op^.h.kind) <> 0 then begin
-    n := op^.h.num;
+  if ord(op.h.kind) <> 0 then begin
+    n := op.h.num;
     bug_check('LIR: BUILD_NON_REGISTER_REFERENCE -- operand slot %ld is already in use.%$', n);
   end;
-  op^.h.kind := operand$t(kind);
-  op^.h.num := num;
+  op.h.kind := operand$t(kind);
+  op.h.num := num;
   if not lr^.f2.b3_3 then begin
     r := lir_41e0;
     if r^.lrs_last = nil then
@@ -1580,14 +1583,14 @@ begin
     lr^.f2.b3_3 := true;
   end;
   s := get_lts_in_current_bb(lr, rrp);
-  op^.h.rrp := op^.h.rrp + rrp;
-  op^.lts := s;
-  op^.link := nil;
+  op.h.rrp := op.h.rrp + rrp;
+  op.lts := s;
+  op.link := nil;
   if s^.l40 <> 0 then
-    opnd_ptr_t(s^.l40)^.link := op
+    opnd_ptr_t(s^.l40)^.link := addr(op)
   else
-    s^.refs := op;
-  s^.l40 := integer32(op);
+    s^.refs := addr(op);
+  s^.l40 := integer32(addr(op));
 end;
 
 { convert_to_intend_to_modify - op's properties (its +1 byte and the
@@ -2256,7 +2259,7 @@ begin
             if lr <> nil then
               if lr^.f2.b3_4 then begin
                 lr^.f2.b3_4 := false;
-                build_non_register_reference(addr(ni^.opnds[j]), 9, j,
+                build_non_register_reference(ni^.opnds[j], 9, j,
                                              [rrp$read], lr);
                 j := j - 1;
               end;
@@ -2411,15 +2414,15 @@ begin
       if a.b14_0 or else hw.h.sets_cc then
         d2 := d2 - 1;
       if a.b19_7 then
-        build_non_register_reference(addr(i^.opnds[d2]), 8, d2, [rrp$read],
+        build_non_register_reference(i^.opnds[d2], 8, d2, [rrp$read],
                                      addr(lir_de0))
       else
-        build_non_register_reference(addr(i^.opnds[d2]), 7, d2, [rrp$read],
+        build_non_register_reference(i^.opnds[d2], 7, d2, [rrp$read],
                                      addr(lir_d88));
     end;
     if hw.h.fp_ccs then begin
       lir_4212 := lir_4214;
-      build_non_register_reference(addr(i^.opnds[hw.h.nopnds]), 8,
+      build_non_register_reference(i^.opnds[hw.h.nopnds], 8,
                                    hw.h.nopnds, [rrp$write], addr(lir_de0));
     end;
     if hw.h.sets_cc then begin
@@ -2427,7 +2430,7 @@ begin
       d2 := hw.h.nopnds;
       if hw.h.fp_ccs then
         d2 := d2 - 1;
-      build_non_register_reference(addr(i^.opnds[d2]), 7, d2, [rrp$write],
+      build_non_register_reference(i^.opnds[d2], 7, d2, [rrp$write],
                                    addr(lir_d88));
     end;
     if a.fp_ccs and then a.sets_cc then begin
@@ -2439,9 +2442,9 @@ begin
       utils_$strip_may_gen_exception(i);
       hw.h.may_generate_an_exception := i^.h.may_generate_an_exception;
       if (i^.opc = 202) and then (ord(i^.opnds[1].h.kind) = 0) then begin
-        build_non_register_reference(addr(i^.opnds[1]), 9, 1, [rrp$read],
+        build_non_register_reference(i^.opnds[1], 9, 1, [rrp$read],
             i^.opnds[1].lr);
-        build_non_register_reference(addr(i^.opnds[2]), 9, 2, [rrp$write],
+        build_non_register_reference(i^.opnds[2], 9, 2, [rrp$write],
             i^.opnds[2].lr);
         lir_4218 := true;
       end;
@@ -2488,7 +2491,7 @@ begin
       end;
       keep := d4;
       if (props = nil) or else not props^.no_memory_read or else props^.b29 then
-        build_non_register_reference(addr(i^.opnds[d4]), mkind, d4, [rrp$read],
+        build_non_register_reference(i^.opnds[d4], mkind, d4, [rrp$read],
                                      lr);
       if memw then begin
         if not (i^.h.b2_2 and then (mkind = 9) and then (a.class = class$store)) then
@@ -2515,7 +2518,7 @@ begin
           if lr = addr(lir_e38) then
             lir_4218 := true;
           d4 := d4 + 1;
-          build_non_register_reference(addr(i^.opnds[d4]), mkind, d4,
+          build_non_register_reference(i^.opnds[d4], mkind, d4,
                                        [rrp$write], lr);
         end;
       end;
@@ -2537,9 +2540,9 @@ begin
         end;
       if flag then begin
         if memw then
-          build_non_register_reference(addr(i^.opnds[d2 - 1]), 9, d2 - 1,
+          build_non_register_reference(i^.opnds[d2 - 1], 9, d2 - 1,
                                        [rrp$read], addr(lir_e38));
-        build_non_register_reference(addr(i^.opnds[d2]), 9, d2, [rrp$write],
+        build_non_register_reference(i^.opnds[d2], 9, d2, [rrp$write],
                                      addr(lir_e38));
         lir_4218 := false;
       end;
@@ -3129,7 +3132,7 @@ begin
   if not (rrp$read in lir_41d8^.rrp) or else not (rrp$read in lir_41d4^.rrp) then
     bug_check('LIR_$COMMON_LHS_RHS_TOKEN -- MMT_SEQ was pointless -- no consumers%$');
   i := lir_$get_new_instruction(attrs, ord(opc$mmt_seq), 0, nil, 3);
-  build_non_register_reference(addr(i^.opnds[1]), 10, 1, [rrp$read], lir_41d8);
+  build_non_register_reference(i^.opnds[1], 10, 1, [rrp$read], lir_41d8);
   lir_41d8 := m;
   lir_41d4 := m;
   lir_$complete_instruction(i);
@@ -3174,9 +3177,9 @@ begin
     bug_check('LIR_$DISJOINT_LHS_AND_RHS_TOKENS -- nested disjoint tokens unsupported%$');
   i := lir_$get_new_instruction(attrs, ord(opc$mmt_seq), 0, nil, 4);
   rd := lir_$new_live_range;
-  build_non_register_reference(addr(i^.opnds[1]), 10, 1, [rrp$write], rd);
+  build_non_register_reference(i^.opnds[1], 10, 1, [rrp$write], rd);
   wr := lir_$new_live_range;
-  build_non_register_reference(addr(i^.opnds[2]), 10, 2, [rrp$write], wr);
+  build_non_register_reference(i^.opnds[2], 10, 2, [rrp$write], wr);
   lir_$complete_instruction(i);
   lir_41d8 := wr;
   lir_41d4 := rd;
@@ -3624,7 +3627,7 @@ end;
   longword (`bset' with the computed byte). }
 
 procedure lir_$reinitialize(
-    rtn: rtn_ptr_t);
+    var rtn: rtn_t);
 type
   decl_list_ptr_t = ^decl_list_t;
   decl_list_t = record
@@ -3646,7 +3649,7 @@ var
   sol: solution_ptr_t;
   reg: integer32;
 begin
-  lir_41e0 := rtn;
+  lir_41e0 := addr(rtn);
   zero(addr(lir_main_c40), 16#128);
   lir_main_heap := addr(lir_ef0);
   lir_4228 := false;
@@ -3691,26 +3694,26 @@ begin
   lir_41f8 := mrh_$alloc_fixed(lir_f20);
   lir_41f8^.f14.kind := 2;
   lir_41f8^.f14.path_to := 2;
-  rtn^.bb80 := lir_41f8;
-  rtn^.ip_cc_lr := addr(lir_d88);
-  rtn^.fp_cc_lr := addr(lir_de0);
-  rtn^.lr140 := m;
-  rtn^.memory_lr := m;
-  rtn^.argblock_lr := addr(lir_e38);
+  rtn.bb80 := lir_41f8;
+  rtn.ip_cc_lr := addr(lir_d88);
+  rtn.fp_cc_lr := addr(lir_de0);
+  rtn.lr140 := m;
+  rtn.memory_lr := m;
+  rtn.argblock_lr := addr(lir_e38);
   lir_4218 := false;
-  conv := rtn^.conv;
-  rtn^.w208 := conv^.w20;
+  conv := rtn.conv;
+  rtn.w208 := conv^.w20;
   conv^.ip76 := integer32(bv_word_t(conv^.ip76) + [conv^.w20 & 31]);
-  node := rtn^.node;
-  rtn^.f226.internal_db := not node^.blk_atts.local_call_different_db and
+  node := rtn.node;
+  rtn.f226.internal_db := not node^.blk_atts.local_call_different_db and
                            conv^.nested;
   zero(addr(lir_3b80), 40);
   stmt := node^.xp[25];
   lir_3b80.exception_frame := integer32(stmt^.xp[3]);
   lir_3b80.stmt_number := (ord(stmt^.xc[43]) * 256) ! ord(stmt^.xc[44]);
-  lir_main_$reinit_physical_regs(rtn, conv, 0);
-  lir_main_$reinit_physical_regs(rtn, conv, 1);
-  lir_main_$reinit_physical_regs(rtn, conv, -1);
+  lir_main_$reinit_physical_regs(addr(rtn), conv, 0);
+  lir_main_$reinit_physical_regs(addr(rtn), conv, 1);
+  lir_main_$reinit_physical_regs(addr(rtn), conv, -1);
   lir_41a8 := 0;
   if target_properties.p_14[1] >= 0 then begin
     lir_41a8 := integer32(mrh_$alloc_fixed(lir_3c00));
@@ -3731,17 +3734,17 @@ begin
     lir_4090[30]^.rrp := lir_4090[30]^.rrp + [rrp$unique_value];
   end;
   lir_main_c4c := lir_4200;
-  rtn^.ap_lr := lir_main_$add_live_range(isc_user_routines_33c, -1);
-  rtn^.ap_lr^.memory_home := rtn^.ap_lr^.node20;
-  node^.xp[12] := rtn^.ap_lr^.node20;
-  rtn^.l124 := lir_main_$add_live_range(isc_user_routines_328, -1);
-  rtn^.l124^.memory_home := rtn^.l124^.node20;
-  node^.xp[16] := rtn^.l124^.node20;
-  rtn^.l128 := lir_main_$add_live_range(isc_user_routines_334, -1);
-  rtn^.l128^.memory_home := rtn^.l128^.node20;
-  node^.xp[17] := rtn^.l128^.node20;
-  rtn^.l112 := lts_ptr_t(lir_main_$add_live_range(lir_main_da0, -1));
-  lr_ptr_t(rtn^.l112)^.memory_home := lr_ptr_t(rtn^.l112)^.node20;
+  rtn.ap_lr := lir_main_$add_live_range(isc_user_routines_33c, -1);
+  rtn.ap_lr^.memory_home := rtn.ap_lr^.node20;
+  node^.xp[12] := rtn.ap_lr^.node20;
+  rtn.l124 := lir_main_$add_live_range(isc_user_routines_328, -1);
+  rtn.l124^.memory_home := rtn.l124^.node20;
+  node^.xp[16] := rtn.l124^.node20;
+  rtn.l128 := lir_main_$add_live_range(isc_user_routines_334, -1);
+  rtn.l128^.memory_home := rtn.l128^.node20;
+  node^.xp[17] := rtn.l128^.node20;
+  rtn.l112 := lts_ptr_t(lir_main_$add_live_range(lir_main_da0, -1));
+  lr_ptr_t(rtn.l112)^.memory_home := lr_ptr_t(rtn.l112)^.node20;
   if lir_41b0 <> nil then begin
     r := lir_41b0^.f78.physical_register_number;
     lir_41b0^.live_range := lir_4090[r];
@@ -3796,9 +3799,9 @@ begin
     p := p^.next;
   end;
   isc_user_routines_340^.object_with_name := lir_41ac;
-  rtn^.frame_lr := lir_main_$add_ip_reg_physical_lr(isc_user_routines_340,
+  rtn.frame_lr := lir_main_$add_ip_reg_physical_lr(isc_user_routines_340,
                                                     conv^.w20);
-  lr := rtn^.frame_lr;
+  lr := rtn.frame_lr;
   node^.xp[14] := lr^.node20;
   isc_user_routines_340^.f78.physical_register_is_no_modify := lr^.f2.physical_register_is_no_modify;
   isc_user_routines_340^.f78.physical_register_user_declared := lr^.f2.physical_register_user_declared;
@@ -3809,7 +3812,7 @@ begin
     lr := lir_main_$add_ip_reg_physical_lr(isc_user_routines_338, conv^.w16)
   else
     lr := lir_main_$add_live_range(isc_user_routines_338, -1);
-  rtn^.db_lr := lr;
+  rtn.db_lr := lr;
   node^.xp[13] := lr^.node20;
   isc_user_routines_338^.f78.physical_register := lr^.f2.physical_register;
   isc_user_routines_338^.f78.physical_register_is_no_modify := lr^.f2.physical_register_is_no_modify;
@@ -3817,7 +3820,7 @@ begin
     isc_user_routines_32c^.live_range := isc_user_routines_33c^.live_range
   else
     isc_user_routines_32c^.live_range := lir_main_$add_live_range(isc_user_routines_32c, -1);
-  rtn^.l120 := isc_user_routines_32c^.live_range;
+  rtn.l120 := isc_user_routines_32c^.live_range;
   node^.xp[15] := isc_user_routines_32c^.live_range^.node20;
   lir_4090[30] := addr(lir_d88);
   lir_4090[31] := addr(lir_de0);
@@ -3830,7 +3833,7 @@ end;
 
 procedure lir_$end_routine;
 begin
-  bv_$release_lr_map(lir_41e0);
+  bv_$release_lr_map(lir_41e0^);
   mrh_$release_to_mark(lir_3c00, lir_41b4);
   mrh_$release_to_mark(lir_ea8, lir_41c8);
   mrh_$release_to_mark(lir_e90, lir_41c4);

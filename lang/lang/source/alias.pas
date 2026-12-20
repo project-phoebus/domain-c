@@ -1173,7 +1173,7 @@ begin
     return;
   end;
   alias_$related_call := true;
-  f := n^.xp[10];
+  f := n.xp[10];
   if not (d.class in [7..11, 15, 16]) and then (f^.kind <> lib_dsc) then
     if not (d.class in [3..11, 14..16]) or else (il_180^.kind <> program_blk) then
       return;
@@ -1204,11 +1204,11 @@ begin
         end;
       end;
       p := f^.xp[3];
-      for i := 0 to n^.xw[19] - n^.xu[13] - 2 do begin
+      for i := 0 to n.xw[19] - n.xu[13] - 2 do begin
         if (p = nil) or else (p^.kind <> param_name) then
           goto 10;
         if alias_$argclass_t(p^.xw[22]) in [1, 3, 4] then begin
-          alias_$basic_alias_desc(n^.xp[11 + i], t);
+          alias_$basic_alias_desc(n.xp[11 + i], t);
           t.inexact := true;
           if alias_$related(d, t) then
             return;
@@ -1225,11 +1225,11 @@ begin
       if att_abnorm in f^.rt_set.atts then
         return;
       p := f^.xp[1];
-      for i := 0 to n^.xw[19] - n^.xu[13] - 2 do begin
+      for i := 0 to n.xw[19] - n.xu[13] - 2 do begin
         if (p = nil) or else (p^.kind <> param_name) then
           goto 10;
         if alias_$argclass_t(p^.xw[22]) in [1, 3, 4] then begin
-          alias_$basic_alias_desc(n^.xp[11 + i], t);
+          alias_$basic_alias_desc(n.xp[11 + i], t);
           t.inexact := true;
           if alias_$related(d, t) then
             return;
@@ -1240,7 +1240,7 @@ begin
     end;
     lib_dsc: begin
       j := 0;
-      for i := 0 to n^.xw[19] - n^.xu[13] - 2 do begin
+      for i := 0 to n.xw[19] - n.xu[13] - 2 do begin
         j := j + 1;
         if alias_sig_ptr_t(f)^.count < j then begin
           j := alias_sig_ptr_t(f)^.count;
@@ -1251,7 +1251,7 @@ begin
           end;
         end;
         if alias_sig_ptr_t(f)^.args[j].mode in [10, 11] then begin
-          alias_$basic_alias_desc(n^.xp[11 + i], t);
+          alias_$basic_alias_desc(n.xp[11 + i], t);
           t.inexact := true;
           if alias_$related(d, t) then
             return;
@@ -1264,8 +1264,8 @@ begin
       if ((r^.kind = function_blk) or else (r^.kind = procedure_blk)) and then
           r^.blk_atts.abnorm then
         return;
-      for i := 0 to n^.xw[19] - n^.xu[13] - 2 do begin
-        a := n^.xp[11 + i];
+      for i := 0 to n.xw[19] - n.xu[13] - 2 do begin
+        a := n.xp[11 + i];
 15:
         case a^.kind of
           cse_parent_ob: begin
@@ -1291,8 +1291,8 @@ begin
     otherwise
   end;
 10:
-  for i := 0 to n^.xw[19] - n^.xu[13] - 2 do begin
-    alias_$basic_alias_desc(n^.xp[11 + i], t);
+  for i := 0 to n.xw[19] - n.xu[13] - 2 do begin
+    alias_$basic_alias_desc(n.xp[11 + i], t);
     if t.class <> alias_never_invalidated then begin
       t.inexact := true;
       if alias_$related(d, t) then

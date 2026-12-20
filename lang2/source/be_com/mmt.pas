@@ -217,7 +217,7 @@ var
   v: bv_ptr_t;
 begin
   vfmt_$write(title);
-  dmp_$complex_lr_bit_vector_header(mmt_rtn);
+  dmp_$complex_lr_bit_vector_header(mmt_rtn^);
   for k := 1 to mmt_count do begin
     t := mmt_token_map^[k];
     if k = 1 then begin
@@ -280,7 +280,7 @@ begin
         v := t^.compared;
       otherwise ;
     end;
-    dmp_$complex_lr_bit_vector(mmt_rtn, out, outlen, v);
+    dmp_$complex_lr_bit_vector(mmt_rtn^, out, outlen, v);
   end;
 end;
 
@@ -295,14 +295,14 @@ begin
   bb := mmt_rtn^.bbs;
   while bb <> nil do begin
     vfmt_$write('%/BB#%3ZWD%.', bb^.num);
-    dmp_$complex_lr_bit_vector_header(rtn);
-    dmp_$complex_lr_bit_vector(rtn, 'EXPOSED_USE', 11, bb^.live_gen);
-    dmp_$complex_lr_bit_vector(rtn, 'LIVE_ON_ENTRY', 13, bb^.live_in);
-    dmp_$complex_lr_bit_vector(rtn, 'NOT_KILLED', 10, bb^.transparent);
-    dmp_$complex_lr_bit_vector(rtn, 'LIVE_ON_EXIT', 12, bb^.live_out);
-    dmp_$complex_lr_bit_vector(rtn, 'GEN_LOCAL', 9, bb^.avail_gen);
-    dmp_$complex_lr_bit_vector(rtn, 'AVAIL_ON_ENTRY', 14, bb^.avail_in);
-    dmp_$complex_lr_bit_vector(rtn, 'AVAIL_ON_EXIT', 13, bb^.avail_out);
+    dmp_$complex_lr_bit_vector_header(rtn^);
+    dmp_$complex_lr_bit_vector(rtn^, 'EXPOSED_USE', 11, bb^.live_gen);
+    dmp_$complex_lr_bit_vector(rtn^, 'LIVE_ON_ENTRY', 13, bb^.live_in);
+    dmp_$complex_lr_bit_vector(rtn^, 'NOT_KILLED', 10, bb^.transparent);
+    dmp_$complex_lr_bit_vector(rtn^, 'LIVE_ON_EXIT', 12, bb^.live_out);
+    dmp_$complex_lr_bit_vector(rtn^, 'GEN_LOCAL', 9, bb^.avail_gen);
+    dmp_$complex_lr_bit_vector(rtn^, 'AVAIL_ON_ENTRY', 14, bb^.avail_in);
+    dmp_$complex_lr_bit_vector(rtn^, 'AVAIL_ON_EXIT', 13, bb^.avail_out);
     bb := bb^.next;
   end;
   vfmt_$write('%.');
@@ -640,14 +640,14 @@ begin
     lr := nil;
     state := 0;
     repeat
-      k := lir_utils_$get_next_async_exposed_lr(mmt_rtn, lr, state);
+      k := lir_utils_$get_next_async_exposed_lr(mmt_rtn^, lr, state);
       if k = 0 then
         exit;
       t := mmt_token_map^[k];
       lr := t^.lr;
       t^.f.async := true;
     until false;
-    bv_$release_bit_vectors(mmt_rtn);
+    bv_$release_bit_vectors(mmt_rtn^);
   end;
 end;
 
@@ -2070,17 +2070,17 @@ end;
   call (pattern 51). }
 
 procedure mmt_$process_routine(
-    rtn: rtn_ptr_t);
+    var rtn: rtn_t); options(val_param);
 var
   saved, k: integer32;
   st: status_$t;
 begin
   if not at_backend_switches.sw15 and then not at_backend_switches.sw14 then begin
     mmt_level := at_backend_switches.level;
-    lir_utils_$sanity_check(rtn);
-    mmt_rtn := rtn;
-    mmt_mem_lr := mmt_rtn_v_ptr_t(rtn)^.mem_lr;
-    saved := rtn^.l192;
+    lir_utils_$sanity_check(addr(rtn));
+    mmt_rtn := addr(rtn);
+    mmt_mem_lr := mmt_rtn_v_ptr_t(addr(rtn))^.mem_lr;
+    saved := rtn.l192;
     mmt_stats[11] := 0;
     mmt_stats[9] := 0;
     mmt_stats[7] := 0;
@@ -2101,7 +2101,7 @@ begin
     mmt_stats[4] := mmt_stats[4] + mmt_stats[5];
     mmt_stats[2] := mmt_stats[2] + mmt_stats[3];
     mmt_stats[0] := mmt_stats[0] + mmt_stats[1];
-    rtn^.l192 := saved;
+    rtn.l192 := saved;
     for k := 1 to mmt_count do
       mmt_token_map^[k]^.lr^.id := 0;
     bv_$release_bit_vectors(rtn);
@@ -2110,9 +2110,9 @@ begin
     mrh_$release_all(mmt_seq_heap);
     mrh_$release_all(mmt_token_heap);
     if not at_backend_switches.sw11 then begin
-      utils_$guarantee_instr_sequence(rtn);
-      df_utils_$global_walk(rtn, rtn^.l192, 1, 0);
-      lir_utils_$sanity_check(rtn);
+      utils_$guarantee_instr_sequence(addr(rtn));
+      df_utils_$global_walk(addr(rtn), rtn.l192, 1, 0);
+      lir_utils_$sanity_check(addr(rtn));
     end;
   end;
 end;
@@ -2120,7 +2120,7 @@ end;
 { mmt_$end_routine - nothing.  0x2551D4, 2 bytes. }
 
 procedure mmt_$end_routine(
-    rtn: rtn_ptr_t);
+    rtn: rtn_ptr_t); options(val_param);
 begin
 end;
 

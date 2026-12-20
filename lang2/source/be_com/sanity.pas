@@ -51,7 +51,7 @@ module sanity;
   range's number. }
 
 procedure sanity_$repair_lts_properties(
-    rtn: rtn_ptr_t); options(val_param);
+    var rtn: rtn_t); options(val_param);
 var
   lr: lr_ptr_t;
   count: integer32;
@@ -61,7 +61,7 @@ var
   op: opnd_ptr_t;
   bits: rrp$set_t;
 begin
-  lr := rtn^.lrs;
+  lr := rtn.lrs;
   while lr <> nil do begin
     count := 0;
     acc := [];
@@ -217,7 +217,7 @@ end;
   left their loops (`repeat ... until false' with `exit' here). }
 
 procedure sanity_$check_entire_routine(
-    rtn: rtn_ptr_t); options(val_param);
+    var rtn: rtn_t); options(val_param);
 const
   ip_forms = [of$ip_reg_or_long_pc_disp, of$ip_reg_or_basic_block,
               of$ip_compare_a_operand, of$ip_reg_or_s_immed11,
@@ -293,7 +293,7 @@ var
   at_end: boolean;
 begin
   { 1. The instructions the last walk did not mark excised. }
-  bb := rtn^.bbs72;
+  bb := rtn.bbs72;
   while bb <> nil do begin
     instr := bb^.first;
     while instr <> nil do begin
@@ -303,7 +303,7 @@ begin
     instr := bb^.last;
     while instr <> nil do begin
       if not instr^.h.b0_0 then
-        utils_$excise_instruction_cleanly(instr, false);
+        utils_$excise_instruction_cleanly(instr^, false);
       instr := instr^.prev;
     end;
     bb^.f.b19_1 := false;
@@ -311,7 +311,7 @@ begin
   end;
 
   { 2. Each instruction and its operands. }
-  bb := rtn^.bbs72;
+  bb := rtn.bbs72;
   while bb <> nil do begin
     instr := bb^.first;
     while instr <> nil do begin
@@ -464,7 +464,7 @@ begin
                   lts := op.lts;
                   if lts^.f2.final then begin
                     if (lts^.l44 = nil) and then (lts^.l28 = nil)
-                       and then (lts^.lr <> rtn^.memory_lr) then begin
+                       and then (lts^.lr <> rtn.memory_lr) then begin
                       n := lts^.f2.num;
                       phase_bug_check('[%M12A]_$CHECK_ENTIRE_ROUTINE: Active-on-exit LTS has no down-stream consumers: %3ZWD.%2ZLD%$',
                                       lts^.lr^.num, n);
@@ -556,8 +556,8 @@ begin
   end;
 
   { 3. The exposed segments, by block or by live range. }
-  bb := rtn^.bbs72;
-  lr := rtn^.lrs;
+  bb := rtn.bbs72;
+  lr := rtn.lrs;
   repeat
     if lir_main_c86 = 0 then begin
       if bb = nil then
@@ -591,8 +591,8 @@ begin
   until false;
 
   { 4. The final segments, by block or by live range. }
-  bb := rtn^.bbs72;
-  lr := rtn^.lrs;
+  bb := rtn.bbs72;
+  lr := rtn.lrs;
   repeat
     if lir_main_c86 = 0 then begin
       if bb = nil then
@@ -663,7 +663,7 @@ begin
 
   { 5. The segments the register and memory operands read marked; the
     live ranges' segments not marked excised. }
-  bb := rtn^.bbs72;
+  bb := rtn.bbs72;
   while bb <> nil do begin
     instr := bb^.first;
     while instr <> nil do begin
@@ -677,7 +677,7 @@ begin
     end;
     bb := bb^.next114;
   end;
-  lr := rtn^.lrs;
+  lr := rtn.lrs;
   while lr <> nil do begin
     if (lr^.rrp * [rrp$fp_reg_even_only, rrp$fp_reg_odd_only])
        = [rrp$fp_reg_even_only, rrp$fp_reg_odd_only] then
@@ -711,7 +711,7 @@ end;
 procedure lir_utils_$repair_lts_properties(
     rtn: rtn_ptr_t);
 begin
-  sanity_$repair_lts_properties(rtn);
+  sanity_$repair_lts_properties(rtn^);
 end;
 
 { lir_utils_$sanity_check - sanity_$check_entire_routine.  0x273C6A,
@@ -720,5 +720,5 @@ end;
 procedure lir_utils_$sanity_check(
     rtn: rtn_ptr_t);
 begin
-  sanity_$check_entire_routine(rtn);
+  sanity_$check_entire_routine(rtn^);
 end;

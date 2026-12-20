@@ -228,7 +228,7 @@ end;
   #4094; the join's inputs (kind 27) along their +4. }
 
 procedure utils_$excise_instruction_cleanly(
-    instr: instr_ptr_t;
+    var instr: instr_t;
     cascade: boolean);
 var
   was: boolean;
@@ -242,9 +242,9 @@ var
 begin
   was := excising;
   excising := true;
-  instr^.h.b2_6 := false;
-  for k := 1 to instr^.h.nopnds do
-    with instr^.opnds[k]: op do begin
+  instr.h.b2_6 := false;
+  for k := 1 to instr.h.nopnds do
+    with instr.opnds[k]: op do begin
       if op.h.kind in [operand$ip_reg..operand$well_behaved_memory] then begin
         if op.h.read then begin
           lts := op.lts;
@@ -292,7 +292,7 @@ begin
         end;
       end;
     end;
-  lir_utils_$excise_inst(instr);
+  lir_utils_$excise_inst(addr(instr));
   excising := was;
 end;
 
@@ -317,7 +317,7 @@ begin
           return;
     end;
   if instr^.h.b2_6 then begin
-    utils_$excise_instruction_cleanly(instr, cascade);
+    utils_$excise_instruction_cleanly(instr^, cascade);
     utils_$excise_instruction_if_unconsumed := true;
   end;
 end;
@@ -1587,7 +1587,7 @@ begin
               if j^.opc = 203 then begin
                 l := j^.opnds[2].lts;
                 l^.refs := j^.opnds[2].link;
-                utils_$excise_instruction_cleanly(j, false);
+                utils_$excise_instruction_cleanly(j^, false);
                 l^.rrp := l^.rrp - [rrp$modify, rrp$write];
                 goto 10;
               end;
@@ -1841,7 +1841,7 @@ begin
     if q^.next_op = nil then begin
       l := i^.opnds[2].lts;
       input := q^.lts;
-      utils_$excise_instruction_cleanly(i, false);
+      utils_$excise_instruction_cleanly(i^, false);
       l^.refs := l^.refs^.link;
       l^.rrp := l^.rrp - [rrp$modify, rrp$write];
       utils_$move_definition(l, input, true);
@@ -2360,7 +2360,7 @@ end;
   numbers (+0) against nopnds. }
 
 function utils_$find_mate_operand(
-    op: opnd_ptr_t): opnd_ptr_t;
+    var op: opnd_t): opnd_ptr_t;
 label
   10, 20;
 var
@@ -2371,11 +2371,11 @@ var
   res: opnd_ptr_t;
   ln: integer32;
 begin
-  if op^.h.kind <> operand$fp_reg_pair then begin
+  if op.h.kind <> operand$fp_reg_pair then begin
     utils_$find_mate_operand := nil;
     return;
   end;
-  i := utils_ins_$operands_instruction(op);
+  i := utils_ins_$operands_instruction(addr(op));
   n := i^.h.nopnds;
   a := addr(i^.opnds[1]);
   b := a;
@@ -2384,33 +2384,33 @@ begin
       while b^.h.num < n do begin
         b := opnd_ptr_t(integer32(b) + 12);
         if (b^.h.kind = operand$fp_reg_pair) and then b^.h.fp_reg_odd_only then begin
-          if a = op then begin
+          if a = addr(op) then begin
             res := b;
             goto 10;
           end;
-          if b = op then begin
+          if b = addr(op) then begin
             res := a;
             goto 10;
           end;
           goto 20;
         end;
       end;
-      ln := op^.lts^.f2.num;
+      ln := op.lts^.f2.num;
       instr_bug_check('UTILS_$FIND_MATE_OPERAND -- fp_reg_pair odd_only operand not found: near line %LD, LTS %3ZWD.%2ZLD, inst %3ZWD:%3ZWD%$',
-                      i, op^.lts^.lr^.num, ln, i^.bb^.num, i^.num);
+                      i, op.lts^.lr^.num, ln, i^.bb^.num, i^.num);
     end;
 20:
     a := opnd_ptr_t(integer32(a) + 12);
   end;
-  ln := op^.lts^.f2.num;
+  ln := op.lts^.f2.num;
   instr_bug_check('UTILS_$FIND_MATE_OPERAND -- search failed: near line %LD, LTS %3ZWD.%2ZLD, inst %3ZWD:%3ZWD%$',
-                  i, op^.lts^.lr^.num, ln, i^.bb^.num, i^.num);
+                  i, op.lts^.lr^.num, ln, i^.bb^.num, i^.num);
 10:
   if a^.h.rrp * [rrp$modify, rrp$write, rrp$read, rrp$intend_to_modify] <>
       b^.h.rrp * [rrp$modify, rrp$write, rrp$read, rrp$intend_to_modify] then begin
-    ln := op^.lts^.f2.num;
+    ln := op.lts^.f2.num;
     instr_bug_check('UTILS_$FIND_MATE_OPERAND -- found operand but properties don''t match: near line %LD, LTS %3ZWD.%2ZLD, inst %3ZWD:%3ZWD%$',
-                    i, op^.lts^.lr^.num, ln, i^.bb^.num, i^.num);
+                    i, op.lts^.lr^.num, ln, i^.bb^.num, i^.num);
   end;
   utils_$find_mate_operand := res;
 end;

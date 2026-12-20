@@ -604,7 +604,7 @@ var
 
 
   procedure reg_list_proc(
-      n: il_$node_ptr_t); options(val_param);
+      var n: il_$node_t); options(val_param);
   var
     a: codegen_$uads_t;                 { -24 }
     v: codegen_$uads_t;                 { -48 }
@@ -617,8 +617,8 @@ var
     obj: il_$node_ptr_t;
     keep: boolean;
   begin
-    for i := 1 to n^.rl_count do
-      with n^.rl_acts[i]: e do begin
+    for i := 1 to n.rl_count do
+      with n.rl_acts[i]: e do begin
         reg := e.reg;
         if reg = 31 then
           exit;
@@ -647,9 +647,9 @@ var
         end;
       end;
     live := false;
-    nx := skip_reg_list(n);
-    for i := 1 to n^.rl_count do
-      with n^.rl_acts[i]: r do begin
+    nx := skip_reg_list(addr(n));
+    for i := 1 to n.rl_count do
+      with n.rl_acts[i]: r do begin
         reg := r.reg;
         if reg = 31 then
           exit;
@@ -815,7 +815,7 @@ var
     repeat
       q := q^.xp[2];
       if q^.kind = reg_list_ob then
-        reg_list_proc(q);
+        reg_list_proc(q^);
     until q^.xp[2] = nx;
     is_goto := nx^.kind = branch_node;
     if is_goto then begin
@@ -1801,7 +1801,7 @@ begin
         if cg_stmt^.st_flags.begins_basic_block and then (il_11c <> nil) then
           basicblock;
         case cg_stmt^.kind of
-          reg_list_ob: reg_list_proc(cg_stmt);
+          reg_list_ob: reg_list_proc(cg_stmt^);
           assign_node: assign_proc(cg_stmt^.xp[1]);
           eval_node: begin
             if (cg_stmt^.xp[2]^.kind = blk_end_node) and then

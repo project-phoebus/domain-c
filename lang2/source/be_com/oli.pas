@@ -817,7 +817,7 @@ begin
       h.kind := operand$fp_reg_pair;
       nlr := lir_$new_live_range_for_kind(3);
       ptr := nlr;
-      bv_$make_live_range_complex(oli_rtn, nlr);
+      bv_$make_live_range_complex(oli_rtn^, nlr);
       h.num := 2;
       oli_sp_zero := ptr;
     end;
@@ -853,7 +853,7 @@ begin
       h.rrp := [rrp$fp_reg_even_only, rrp$write];
       h.kind := operand$fp_reg_pair;
       ptr := lir_$new_live_range_fp_reg_pair;
-      bv_$make_live_range_complex(oli_rtn, ptr);
+      bv_$make_live_range_complex(oli_rtn^, ptr);
       h.num := 3;
       oli_dp_zero := ptr;
     end;
@@ -892,7 +892,7 @@ begin
       h.kind := operand$fp_reg;
       ptr := lir_$new_live_range_for_kind(2);
       nlr := ptr;
-      bv_$make_live_range_complex(oli_rtn, nlr);
+      bv_$make_live_range_complex(oli_rtn^, nlr);
       h.num := 2;
     end;
   end
@@ -917,7 +917,7 @@ begin
       h.kind := operand$fp_reg;
       ptr := lir_$new_live_range_for_kind(2);
       nlr := ptr;
-      bv_$make_live_range_complex(oli_rtn, nlr);
+      bv_$make_live_range_complex(oli_rtn^, nlr);
       h.num := 3;
       oli_sp_zero := ptr;
     end;
@@ -951,7 +951,7 @@ begin
       h.kind := operand$ip_reg;
       ptr := lir_$new_live_range_for_kind(1);
       nlr := ptr;
-      bv_$make_live_range_complex(oli_rtn, nlr);
+      bv_$make_live_range_complex(oli_rtn^, nlr);
       h.num := 2;
     end;
   end
@@ -975,7 +975,7 @@ begin
       h.kind := operand$ip_reg;
       ptr := lir_$new_live_range_for_kind(1);
       nlr := ptr;
-      bv_$make_live_range_complex(oli_rtn, nlr);
+      bv_$make_live_range_complex(oli_rtn^, nlr);
       h.num := 3;
       oli_ip_zero := ptr;
     end;
@@ -1986,7 +1986,7 @@ end;
 function analyze_memory_references(
     bb: bb_ptr_t): integer; options(val_param); internal;
 begin
-  mmt_utils_$analyze_one_bb(oli_rtn, bb, 0);
+  mmt_utils_$analyze_one_bb(oli_rtn^, bb, 0);
   analyze_memory_references := oli_mem_dep;
 end;
 
@@ -2400,10 +2400,12 @@ end;
 procedure decrement_lenable_count(
     var s: lts_ptr_t);
 begin
-  oli_lts_v_ptr_t(s)^.enable := oli_lts_v_ptr_t(s)^.enable - 1;
-  if oli_lts_v_ptr_t(s)^.enable = 0 then
-    if not s^.f2.exposed then
-      decrement_ienable_count(utils_ins_$operands_instruction(s^.refs));
+  with oli_lts_v_ptr_t(s)^ do begin
+    enable := enable - 1;
+    if enable = 0 then
+      if not s^.f2.exposed then
+        decrement_ienable_count(utils_ins_$operands_instruction(s^.refs));
+  end;
 end;
 
 { swap_inputs - i's operands 1 and 2 exchanged (renumbered); for an
@@ -2459,7 +2461,7 @@ end;
   0x25A44A, 0x86E bytes: truncdi's last search does not step (kept). }
 
 function find_open_slot(
-    i: instr_ptr_t;
+    var i: instr_t;
     var slot: integer32;
     var iter: integer32): boolean; options(val_param); internal;
 label
@@ -2471,7 +2473,7 @@ var
 begin
   s := slot;
   it := iter;
-  cls := instruction_attributes[i^.opc].class;
+  cls := instruction_attributes[i.opc].class;
   if cls = class$fp_control then begin
     repeat
       if oli_sched[s, 1] = nil then
@@ -2488,9 +2490,9 @@ begin
   end;
   if cls in oli_markers then
     goto 10;
-  case i^.opc of
+  case i.opc of
     181: begin                          { muls }
-      if not i^.h.fp_ccs then
+      if not i.h.fp_ccs then
         if oli_fp_budget > 0 then
           if oli_2e20 > 0 then begin
             lim := s - (oli_ii * oli_2e20) div oli_n5s;
@@ -2518,7 +2520,7 @@ begin
       repeat
         if oli_sched[s, 1] = nil then
           if oli_sched[s, 2] = nil then begin
-            if not i^.h.fp_ccs then
+            if not i.h.fp_ccs then
               oli_2e18 := oli_2e18 + 1;
             goto 10;
           end;
@@ -2531,7 +2533,7 @@ begin
       goto 90;
     end;
     184: begin                          { muld }
-      if not i^.h.fp_ccs then
+      if not i.h.fp_ccs then
         if oli_fp_budget > 0 then
           if oli_2e1c > 0 then begin
             lim := s - (oli_ii * oli_2e1c) div oli_n5d;
@@ -2559,7 +2561,7 @@ begin
       repeat
         if oli_sched[s, 1] = nil then
           if oli_sched[s, 2] = nil then begin
-            if not i^.h.fp_ccs then
+            if not i.h.fp_ccs then
               oli_2e14 := oli_2e14 + 1;
             goto 10;
           end;
@@ -2572,10 +2574,10 @@ begin
       goto 90;
     end;
     154: begin                          { adds }
-      if oli_5op[i^.num] then
+      if oli_5op[i.num] then
         if oli_fp_budget > 0 then
           if oli_2e18 > 0 then
-            if is_5op_candidate(i) then begin
+            if is_5op_candidate(addr(i)) then begin
               lim := slot - (oli_ii * oli_2e18) div oli_nmuls;
               if lim <= 0 then
                 lim := lim + oli_ii;
@@ -2599,8 +2601,8 @@ begin
       repeat
         if oli_sched[s, 1] = nil then
           if oli_sched[s, 2] = nil then begin
-            if oli_5op[i^.num] then
-              if is_5op_candidate(i) then
+            if oli_5op[i.num] then
+              if is_5op_candidate(addr(i)) then
                 oli_2e20 := oli_2e20 + 1;
             goto 10;
           end;
@@ -2613,10 +2615,10 @@ begin
       goto 90;
     end;
     171: begin                          { addd }
-      if oli_5op[i^.num] then
+      if oli_5op[i.num] then
         if oli_fp_budget > 0 then
           if oli_2e14 > 0 then
-            if is_5op_candidate(i) then begin
+            if is_5op_candidate(addr(i)) then begin
               lim := slot - (oli_ii * oli_2e14) div oli_nmuld;
               if lim <= 0 then
                 lim := lim + oli_ii;
@@ -2640,8 +2642,8 @@ begin
       repeat
         if oli_sched[s, 1] = nil then
           if oli_sched[s, 2] = nil then begin
-            if oli_5op[i^.num] then
-              if is_5op_candidate(i) then
+            if oli_5op[i.num] then
+              if is_5op_candidate(addr(i)) then
                 oli_2e1c := oli_2e1c + 1;
             goto 10;
           end;
@@ -2654,10 +2656,10 @@ begin
       goto 90;
     end;
     155: begin                          { subs }
-      if oli_5op[i^.num] then
+      if oli_5op[i.num] then
         if oli_fp_budget > 0 then
           if oli_2e18 > 0 then
-            if is_5op_candidate(i) then begin
+            if is_5op_candidate(addr(i)) then begin
               lim := slot - (oli_ii * oli_2e18) div oli_nmuls;
               if lim <= 0 then
                 lim := lim + oli_ii;
@@ -2681,8 +2683,8 @@ begin
       repeat
         if oli_sched[s, 1] = nil then
           if oli_sched[s, 2] = nil then begin
-            if oli_5op[i^.num] then
-              if is_5op_candidate(i) then
+            if oli_5op[i.num] then
+              if is_5op_candidate(addr(i)) then
                 oli_2e20 := oli_2e20 + 1;
             goto 10;
           end;
@@ -2695,10 +2697,10 @@ begin
       goto 90;
     end;
     172: begin                          { subd }
-      if oli_5op[i^.num] then
+      if oli_5op[i.num] then
         if oli_fp_budget > 0 then
           if oli_2e14 > 0 then
-            if is_5op_candidate(i) then begin
+            if is_5op_candidate(addr(i)) then begin
               lim := slot - (oli_ii * oli_2e14) div oli_nmuld;
               if lim <= 0 then
                 lim := lim + oli_ii;
@@ -2722,8 +2724,8 @@ begin
       repeat
         if oli_sched[s, 1] = nil then
           if oli_sched[s, 2] = nil then begin
-            if oli_5op[i^.num] then
-              if is_5op_candidate(i) then
+            if oli_5op[i.num] then
+              if is_5op_candidate(addr(i)) then
                 oli_2e1c := oli_2e1c + 1;
             goto 10;
           end;
@@ -3141,7 +3143,7 @@ begin
     find_data_flow_constraints(i, ds, di);
     sl := ds;
     it := di;
-    if not find_open_slot(i, sl, it) then
+    if not find_open_slot(i^, sl, it) then
       goto 98;
     bk := tm_utils_$interaction_distance_backward(i);
     fw := tm_utils_$interaction_distance_forward(i);
@@ -3156,7 +3158,7 @@ begin
           for u := 0 to 3 do
             if oli_sched[cyc, u] <> nil then
               if u <> 3 then begin
-                d := tm_utils_$minimum_distance(i, oli_sched[cyc, u]);
+                d := tm_utils_$minimum_distance(i^, oli_sched[cyc, u]);
                 if m < d then
                   m := d;
               end;
@@ -3169,7 +3171,7 @@ begin
               it := it + 1;
             end;
             sl := d;
-            ok := find_open_slot(i, sl, it);
+            ok := find_open_slot(i^, sl, it);
             goto 50;
           end;
         end;
@@ -3182,7 +3184,7 @@ begin
           for u := 0 to 3 do
             if oli_sched[cyc, u] <> nil then
               if u <> 3 then begin
-                d := tm_utils_$minimum_distance(i, oli_sched[cyc, u]);
+                d := tm_utils_$minimum_distance(i^, oli_sched[cyc, u]);
                 if m < d then
                   m := d;
               end;
@@ -3195,7 +3197,7 @@ begin
               it := it + 1;
             end;
             sl := d;
-            ok := find_open_slot(i, sl, it);
+            ok := find_open_slot(i^, sl, it);
             goto 50;
           end;
         end;
@@ -3647,7 +3649,7 @@ begin
     h.kind := e^.refs^.h.kind;
     nlr := lir_$new_live_range_for_kind(ord(h.kind));
     ptr := nlr;
-    bv_$make_live_range_complex(oli_rtn, nlr);
+    bv_$make_live_range_complex(oli_rtn^, nlr);
     h.rrp := [rrp$write];
   end;
   p^.lr := nlr;
@@ -3740,7 +3742,7 @@ begin
     s := s^.next_exposed;
   end;
   oli_mem_lr := lir_$new_live_range;
-  bv_$make_live_range_complex(oli_rtn, oli_mem_lr);
+  bv_$make_live_range_complex(oli_rtn^, oli_mem_lr);
   with i^.opnds[k]: o do begin
     o.ptr := oli_mem_lr;
     o.h.rrp := [rrp$write];
@@ -4051,7 +4053,7 @@ begin
     nl := lir_$new_live_range_ip_reg;
   p^.new := nl;
   p^.new^.rrp := lr^.rrp;
-  bv_$make_live_range_complex(oli_rtn, nl);
+  bv_$make_live_range_complex(oli_rtn^, nl);
   get_live_exposed_lr := nl;
 99:
 end;
@@ -4362,7 +4364,7 @@ begin
     end;
     lr := lir_$new_live_range_for_kind(ord(o^.h.kind));
     i^.opnds[3].ptr := lr;
-    bv_$make_live_range_complex(oli_rtn, lr);
+    bv_$make_live_range_complex(oli_rtn^, lr);
     i^.opnds[3].h.rrp := [rrp$write];
     i^.opnds[3].h.kind := o^.h.kind;
     m^.mv.ptr := lr;
@@ -4428,13 +4430,13 @@ begin
           t^.opnds[2].h.num := 2;
           lr := lir_$new_live_range_for_kind(2);
           t^.opnds[2].ptr := lr;
-          bv_$make_live_range_complex(oli_rtn, lr);
+          bv_$make_live_range_complex(oli_rtn^, lr);
           t^.opnds[2].h.rrp := [rrp$write];
           t^.opnds[2].h.kind := operand$fp_reg;
           lr := t^.opnds[2].ptr;
         end;
       end;
-      bv_$make_live_range_complex(oli_rtn, lr);
+      bv_$make_live_range_complex(oli_rtn^, lr);
       m^.mv.kind := 1;
       m^.mv.ptr := lr;
       r.ptr := lr;
@@ -4822,7 +4824,7 @@ begin
   else
     lr := get_live_exposed_lr(c, o^.lts^.lr);
 30:
-  bv_$make_live_range_complex(oli_rtn, lr);
+  bv_$make_live_range_complex(oli_rtn^, lr);
   if (b - it >= oli_iters) or else o^.lts^.f2.first_in_bb then
     record_final_lr_in_column(lr, o^.lts^.lr, k);
   get_write_lr := lr;
@@ -6797,7 +6799,7 @@ begin
 20:
   if oli_iters > 1 then begin
     if not oli_cfg_changed then begin
-      bv_$release_bit_vectors(oli_rtn);
+      bv_$release_bit_vectors(oli_rtn^);
       oli_cfg_changed := true;
     end;
     build_pipelined_loop;
@@ -6861,7 +6863,7 @@ end;
   taken back.  0x26118E, 0x112 bytes. }
 
 procedure oli_$process_routine(
-    rtn: rtn_ptr_t);
+    var rtn: rtn_t); options(val_param);
 var
   bb, l: bb_ptr_t;
 begin
@@ -6873,9 +6875,9 @@ begin
     return;
   mmt_utils_$set_address_comparison_function(
       addr(oli_$compare_memory_references), true);
-  lir_utils_$sanity_check(rtn);
-  oli_rtn := rtn;
-  bb := rtn^.bbs;
+  lir_utils_$sanity_check(addr(rtn));
+  oli_rtn := addr(rtn);
+  bb := rtn.bbs;
   oli_cfg_changed := false;
   while bb <> nil do begin
     if bb^.f.distinguished_entry then
@@ -6890,7 +6892,7 @@ begin
     bb := bb^.next;
   end;
   if oli_cfg_changed then begin
-    fg_utils_$recompute_dominators_and_dfs_lists(rtn, 1, 0);
+    fg_utils_$recompute_dominators_and_dfs_lists(addr(rtn), 1, 0);
     hal_$find_hammocks(oli_rtn);
   end;
   mrh_$release_all(oli_heap);
@@ -6900,6 +6902,6 @@ end;
 { oli_$end_routine - nothing.  0x2612A0, 2 bytes (no A5). }
 
 procedure oli_$end_routine(
-    rtn: rtn_ptr_t);
+    rtn: rtn_ptr_t); options(val_param);
 begin
 end;

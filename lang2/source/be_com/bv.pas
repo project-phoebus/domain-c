@@ -504,7 +504,7 @@ end;
   bgt'). }
 
 procedure bv_$enlarge_complex_id_to_lr_map(
-    rtn: rtn_ptr_t;
+    var rtn: rtn_t;
     n: integer32); options(val_param); internal;
 var
   size: integer32;
@@ -516,8 +516,8 @@ begin
   size := n + 1;
   if size > lr_map_size then begin
     new := bv_$allocate_rws_space(size * 4);
-    q := univ_ptr(rtn^.lr_map);
-    m := rtn^.l192 + 1;
+    q := univ_ptr(rtn.lr_map);
+    m := rtn.l192 + 1;
     if m > lr_map_size then
       m := lr_map_size;
     p := univ_ptr(new);
@@ -535,7 +535,7 @@ begin
       m := m - 1;
     end;
     bv_$release_lr_map(rtn);
-    rtn^.lr_map := new;
+    rtn.lr_map := new;
     lr_map_size := size;
   end;
 end;
@@ -596,7 +596,7 @@ end;
   id the low word of l192 (`move.w (194,A3),(4,A0)'). }
 
 procedure bv_$make_live_range_complex(
-    rtn: rtn_ptr_t;
+    var rtn: rtn_t;
     lr: lr_ptr_t);
 var
   n: integer32;
@@ -607,26 +607,26 @@ var
   bytes: integer32;
   bb: bb_ptr_t;
 begin
-  if rtn^.lr_map = nil then
+  if rtn.lr_map = nil then
     bug_check('BV_$MAKE_LIVE_RANGE_COMPLEX -- LR map has been reclaimed.%$');
   if lr^.id = 0 then begin
-    rtn^.l192 := rtn^.l192 + 1;
-    if rtn^.l192 > 65535 then
+    rtn.l192 := rtn.l192 + 1;
+    if rtn.l192 > 65535 then
       cgerr_no_source(24, integer32(idntk(id_ob, 'too many complex IDs', 20)));
-    if rtn^.l192 >= lir_main_c80 then begin
+    if rtn.l192 >= lir_main_c80 then begin
       n := lir_main_c80 + lir_main_c80;
       if n > 2147483647 then
         n := 2147483647;
-      if rtn^.l192 >= n then
+      if rtn.l192 >= n then
         cgerr_no_source(24,
           integer32(idntk(id_ob, 'too many complex live ranges', 28)));
       bv_$enlarge_complex_id_to_lr_map(rtn, n);
       if lir_main_c78 <> nil then begin
         words := rshft(n + 32, 5);
-        size := rtn^.nbbs * lir_main_c84 * 4 * words;
+        size := rtn.nbbs * lir_main_c84 * 4 * words;
         space := bv_$allocate_rws_space(size);
         p := integer32(space);
-        bb := rtn^.bbs;
+        bb := rtn.bbs;
         bytes := words * 4;
         old_words := rshft(lir_main_c80 + 32, 5);
         fill_words := words - old_words;
@@ -655,8 +655,8 @@ begin
       end;
       lir_main_c80 := n;
     end;
-    lr^.id := rtn^.l192;
-    rtn^.lr_map^[lr^.id] := lr;
+    lr^.id := rtn.l192;
+    rtn.lr_map^[lr^.id] := lr;
   end;
   if lr^.mate <> nil then
     if lr^.mate^.id = 0 then
@@ -674,7 +674,7 @@ end;
   (M$MIS$LLL); zero(space, size). }
 
 procedure bv_$allocate_availability_bit_vectors(
-    rtn: rtn_ptr_t;
+    var rtn: rtn_t;
     n: integer32;
     zero_them: boolean); options(val_param); internal;
 var
@@ -687,13 +687,13 @@ begin
   bv_$enlarge_complex_id_to_lr_map(rtn, n);
   lir_main_c80 := n;
   words := rshft(n + 31, 5);
-  size := rtn^.nbbs * 12 * words;
+  size := rtn.nbbs * 12 * words;
   space := bv_$allocate_rws_space(size);
   lir_main_c7c := space;
   if zero_them then
     zero(space, size);
   p := integer32(space);
-  bb := rtn^.bbs;
+  bb := rtn.bbs;
   while bb <> nil do begin
     bb^.avail_in := bv_ptr_t(p);
     bb^.avail_out := bv_ptr_t(p + words * 4);
@@ -723,7 +723,7 @@ var
   bb: bb_ptr_t;
   i: word_index_t;
 begin
-  bv_$allocate_availability_bit_vectors(rtn, n, false);
+  bv_$allocate_availability_bit_vectors(rtn^, n, false);
   if any_path then
     fill := []
   else
@@ -755,7 +755,7 @@ end;
   of each block from 0 to the last (`cmp.l; ble', signed). }
 
 procedure bv_$initialize_lifetimes_bit_vectors(
-    rtn: rtn_ptr_t;
+    var rtn: rtn_t;
     n: integer32;
     zero_them: boolean); options(val_param); internal;
 var
@@ -770,13 +770,13 @@ begin
   bv_$enlarge_complex_id_to_lr_map(rtn, n);
   lir_main_c80 := n;
   words := rshft(n + 31, 5);
-  size := rtn^.nbbs * 16 * words;
+  size := rtn.nbbs * 16 * words;
   space := bv_$allocate_rws_space(size);
   lir_main_c78 := space;
   if zero_them then
     zero(space, size);
   p := integer32(space);
-  bb := rtn^.bbs;
+  bb := rtn.bbs;
   while bb <> nil do begin
     bb^.live_in := bv_ptr_t(p);
     bb^.live_gen := bv_ptr_t(p + words * 4);
@@ -811,7 +811,7 @@ end;
   `clr.l (A0)+' counting down; the fills `move.l #0'. }
 
 procedure bv_$create_dfa_bit_vectors(
-    rtn: rtn_ptr_t);
+    var rtn: rtn_t);
 var
   n: integer32;
   k: integer32;
@@ -819,15 +819,15 @@ var
 begin
   bv_$release_bit_vectors(rtn);
   bv_$release_lr_map(rtn);
-  n := rtn^.l192 + rtn^.l192;
+  n := rtn.l192 + rtn.l192;
   if n > 2147483647 then
     n := 2147483647;
-  rtn^.l192 := 0;
+  rtn.l192 := 0;
   n := (n + 32) & ~31;
   lir_main_c80 := n;
   lr_map_size := n;
-  rtn^.lr_map := bv_$allocate_rws_space(n * 4);
-  p := univ_ptr(rtn^.lr_map);
+  rtn.lr_map := bv_$allocate_rws_space(n * 4);
+  p := univ_ptr(rtn.lr_map);
   k := n;
   while k > 0 do begin
     p^ := nil;
@@ -853,9 +853,9 @@ procedure bv_$initialize_bit_vectors(
     any_path: boolean);
 begin
   if nvectors = 4 then
-    bv_$initialize_lifetimes_bit_vectors(rtn, n, false)
+    bv_$initialize_lifetimes_bit_vectors(rtn^, n, false)
   else if nvectors = 7 then begin
-    bv_$initialize_lifetimes_bit_vectors(rtn, n, false);
+    bv_$initialize_lifetimes_bit_vectors(rtn^, n, false);
     bv_$initialize_availability_bit_vectors(rtn, n, any_path);
   end
   else
@@ -1046,13 +1046,13 @@ end;
   c7c (`pea 0x48C024'); the blocks' +90, +94, +110, +86. }
 
 procedure bv_$release_bit_vectors(
-    rtn: rtn_ptr_t);
+    var rtn: rtn_t);
 var
   bb: bb_ptr_t;
 begin
   bv_$release_rws_allocation(lir_main_c78);
   bv_$release_rws_allocation(lir_main_c7c);
-  bb := rtn^.bbs;
+  bb := rtn.bbs;
   while bb <> nil do begin
     bb^.live_gen := nil;
     bb^.live_in := nil;
@@ -1090,8 +1090,8 @@ end;
   0x225DC4, 0x2E bytes: `pea (60,A2)'; `move.l #0,(4,A5)'. }
 
 procedure bv_$release_lr_map(
-    rtn: rtn_ptr_t);
+    var rtn: rtn_t);
 begin
-  bv_$release_rws_allocation(rtn^.lr_map);
+  bv_$release_rws_allocation(rtn.lr_map);
   lr_map_size := 0;
 end;

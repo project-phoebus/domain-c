@@ -990,7 +990,7 @@ begin
                 cg_addr_cache[r].live then
               cg_call_$kill_any_param_alias(n, d,
                   cg_addr_cache[r].live, obj)
-            else if alias_$related_call(d, n) then
+            else if alias_$related_call(d, n^) then
               obj := nil;
           end;
         if (obj2 <> nil) and then (obj2 <> il_178) then
@@ -1002,7 +1002,7 @@ begin
                 cg_addr_cache[r].live then
               cg_call_$kill_any_param_alias(n, d,
                   cg_addr_cache[r].live, obj2)
-            else if alias_$related_call(d, n) then
+            else if alias_$related_call(d, n^) then
               obj2 := nil;
           end;
       end;

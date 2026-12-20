@@ -283,7 +283,7 @@ end;
 
 function tm_utils_$can_increase_scale_by(
     by: integer32;
-    op: opnd_ptr_t): boolean;
+    var op: opnd_t): boolean;
 label
   10;
 var
@@ -291,8 +291,8 @@ var
   k: integer32;
   form: integer;
 begin
-  k := op^.h.num;
-  instr := instr_ptr_t(integer32(op) - 32 - 12 * k);
+  k := op.h.num;
+  instr := instr_ptr_t(integer32(addr(op)) - 32 - 12 * k);
   if by <> 0 then begin
     if instruction_attributes[instr^.opc].nresults < k then
       goto 10;
@@ -301,16 +301,16 @@ begin
     form := instr_attr_view_ptr_t(addr(instruction_attributes[instr^.opc]))^.opnds[k].form;
     case form of
       42:
-        if op^.h.count + by <> 1 then
+        if op.h.count + by <> 1 then
           goto 10;
       36, 34:
-        if op^.h.count + by <> 2 then
+        if op.h.count + by <> 2 then
           goto 10;
       39, 33:
-        if op^.h.count + by <> 3 then
+        if op.h.count + by <> 3 then
           goto 10;
       21, 10, 7, 3:
-        if op^.h.count + by > 3 then
+        if op.h.count + by > 3 then
           goto 10;
       otherwise
         goto 10;
@@ -454,7 +454,7 @@ end;
   at -16); the loops `dbf' over the operands from 1. }
 
 function tm_utils_$minimum_distance(
-    a: instr_ptr_t;
+    var a: instr_t;
     b: instr_ptr_t): integer32;
 var
   ca: instr_interaction_t;
@@ -467,13 +467,13 @@ var
   d: integer32;
 begin
   d := 0;
-  ca := instruction_attributes[a^.opc].interaction;
+  ca := instruction_attributes[a.opc].interaction;
   cb := instruction_attributes[b^.opc].interaction;
   if ca in [7, 13, 14] then begin
     if cb = 15 then
       d := 1
     else if cb = 1 then begin
-      lr := a^.opnds[1].lts^.lr;
+      lr := a.opnds[1].lts^.lr;
       if at_backend_phase < phase$ra then begin
         for j := 1 to b^.h.nopnds do
           with b^.opnds[j]: op do begin
@@ -513,7 +513,7 @@ begin
       else begin
         lr := b^.opnds[3].lts^.lr;
         if b^.opc = ord(opc$loadd) then begin
-          lr2 := utils_$find_mate_operand(addr(b^.opnds[3]))^.lts^.lr;
+          lr2 := utils_$find_mate_operand(b^.opnds[3])^.lts^.lr;
           reg2 := lr2^.f2.physical_register_number;
         end
         else begin
@@ -523,8 +523,8 @@ begin
       end;
       reg := lr^.f2.physical_register_number;
       if at_backend_phase < phase$ra then begin
-        for j := 1 to a^.h.nopnds do
-          with a^.opnds[j]: op do begin
+        for j := 1 to a.h.nopnds do
+          with a.opnds[j]: op do begin
             if op.h.read then
               if op.h.kind in [operand$fp_reg, operand$fp_reg_pair,
                                operand$fp_reg_physical,
@@ -538,8 +538,8 @@ begin
           end;
       end
       else begin
-        for j := 1 to a^.h.nopnds do
-          with a^.opnds[j]: op do begin
+        for j := 1 to a.h.nopnds do
+          with a.opnds[j]: op do begin
             if op.h.read then
               if op.h.kind in [operand$fp_reg, operand$fp_reg_pair,
                                operand$fp_reg_physical,
