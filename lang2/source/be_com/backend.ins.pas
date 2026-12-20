@@ -2086,7 +2086,7 @@ function lir_$get_new_instruction_no_exceptions(
     opc: opc$w_t;
     flags: integer32;
     home: univ_ptr;
-    nopnds: integer32): instr_ptr_t; options(val_param); extern;
+    nopnds: integer32): instr_ptr_t; options(val_param, variable); extern;
 
 { LIR_$ADD_FLOW_GRAPH_EDGE - 0x243402, 0x68 bytes; called from asm
   fg_utils fga hal lir_main oli post utils.  Frame 8:al; 12:al.  Result:
@@ -2229,7 +2229,7 @@ procedure lir_$simple_instruction(
     sol1: solution_ptr_t;
     sol2: solution_ptr_t;
     sol3: solution_ptr_t;
-    sol4: solution_ptr_t); options(val_param); extern;
+    sol4: solution_ptr_t); options(val_param, variable); extern;
 
 { LIR_$FIELD_INSTRUCTION - 0x246FAE, 0xDC bytes; called from isc_to_lir.
   Frame 8:l; 12:w; 14:l; 18:lp; 22:l; 26:l; 30:l. }
@@ -2340,8 +2340,7 @@ procedure lir_$reinitialize(
     rtn: rtn_ptr_t); options(val_param); extern;
 
 { LIR_$END_ROUTINE - 0x2489AA, 0xB6 bytes; called from at_backend. }
-procedure lir_$end_routine(
-    rtn: rtn_ptr_t); options(val_param); extern;
+procedure lir_$end_routine; extern;
 
 { lir_main.pas (cc.a88k). }
 

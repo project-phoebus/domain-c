@@ -732,7 +732,7 @@ procedure begin_instruction(
     opc: opc$w_t;
     flags: integer32;
     home: univ_ptr;
-    nopnds: integer32); options(val_param, internal);
+    nopnds: integer32); options(val_param, internal, variable);
 var
   a: instr_attr_ptr_t;
   line: integer32;
@@ -905,7 +905,7 @@ function lir_$get_new_instruction(
     opc: opc$w_t;
     flags: integer32;
     home: univ_ptr;
-    nopnds: integer32): instr_ptr_t; options(val_param, internal);
+    nopnds: integer32): instr_ptr_t; options(val_param, internal, variable);
 begin
   begin_instruction(attrs, opc, flags, home, nopnds);
   lir_$get_new_instruction := copy_build_instruction;
@@ -1075,8 +1075,7 @@ begin
       cur^.next := bb;
       if lir_421c then begin
         lir_421c := false;
-        j := lir_$get_new_instruction_no_exceptions(nil, ord(opc$jump), 0,
-                                                    nil, 0);
+        j := lir_$get_new_instruction_no_exceptions(nil, ord(opc$jump), 0);
         j^.opnds[1].h.kind := operand$flow_graph_edge;
         j^.opnds[1].h.num := 1;
         j^.opnds[1].link := nil;
@@ -2652,7 +2651,7 @@ begin
   if opc <> ord(opc$dispatch) then
     bug_check('LIR_$DISPATCH_INSTRUCTION -- illegal opcode: %a%$',
               instruction_mnemonic[opc], 12);
-  i := lir_$get_new_instruction(attrs, ord(opc$jump), flags, nil, 0);
+  i := lir_$get_new_instruction(attrs, ord(opc$jump), flags);
   lir_$build_operand(addr(i^.opnds[1]), sol,
       instr_attr_view_ptr_t(addr(instruction_attributes[ord(opc$jump)]))^.opnds[1]);
   if (flags & 16#40000) <> 0 then begin
@@ -2840,7 +2839,7 @@ begin
     lir_$branch_instruction(attrs, lab, nopc, flags);
   end
   else begin
-    begin_instruction(attrs, opc, flags, nil, 0);
+    begin_instruction(attrs, opc, flags);
     if instruction_attributes[opc].nresults <> 0 then begin
       lir_$build_operand(addr(lir_2f58.opnds[1]), sol, a^.opnds[1]);
       if lir_2f58.opnds[1].h.kind = operand$fp_reg_pair then
@@ -2901,7 +2900,7 @@ begin
       else if sol2^.live_range <> nil then
         if sol2^.live_range = sol1^.live_range then
           goto 99;
-  begin_instruction(attrs, opc, flags, nil, 0);
+  begin_instruction(attrs, opc, flags);
   n := instruction_attributes[opc].nresults;
   if n <> 0 then begin
     lir_$build_operand(addr(lir_2f58.opnds[1]), sol1, a^.opnds[1]);
@@ -2942,7 +2941,7 @@ begin
   if not odd(instruction_attributes[opc].b14_7_1) then
     bug_check('LIR_$FIELD_INSTRUCTION -- illegal opcode: %a%$',
               instruction_mnemonic[opc], 12);
-  begin_instruction(attrs, opc, flags, nil, 0);
+  begin_instruction(attrs, opc, flags);
   if (width <= 0) or else (width > 32) then
     bug_check('LIR_$FIELD_INSTRUCTION -- illegal field width: %D%$', width);
   lir_2f58.h.width := width;
@@ -2994,7 +2993,7 @@ begin
     lir_4222 := true;
     lir_421c := true;
     if not il_180^.blk_atts.resident_proc then begin
-      begin_instruction(attrs, ord(opc$and), 0, nil, 0);
+      begin_instruction(attrs, ord(opc$and), 0);
       lir_main_760.literal_32_bits_value := -4;
       lir_$build_operand(addr(lir_2f58.opnds[1]), addr(lir_main_760),
           instr_attr_view_ptr_t(addr(instruction_attributes[ord(opc$and)]))^.opnds[1]);
@@ -3033,7 +3032,7 @@ begin
   end
   else
     save := 0;
-  begin_instruction(attrs, opc, flags, home, 0);
+  begin_instruction(attrs, opc, flags, home);
   if lir_2f58.h.b2_7 then begin
     d := save + disp;
     if d <> 0 then
@@ -3078,7 +3077,7 @@ begin
               instruction_mnemonic[opc], 12);
   if home <> nil then
     flags := flags ! 16#2000;
-  begin_instruction(attrs, opc, flags, home, 0);
+  begin_instruction(attrs, opc, flags, home);
   lir_$build_operand(addr(lir_2f58.opnds[1]), sol1, a^.opnds[1]);
   lir_$build_operand(addr(lir_2f58.opnds[2]), sol2, a^.opnds[2]);
   lir_$build_operand(addr(lir_2f58.opnds[3]), sol3, a^.opnds[3]);
@@ -3220,7 +3219,7 @@ begin
   end
   else
     save := 0;
-  begin_instruction(attrs, opc, flags, home, 0);
+  begin_instruction(attrs, opc, flags, home);
   if lir_2f58.h.b2_7 then begin
     d := save + disp;
     if d <> 0 then
@@ -3266,7 +3265,7 @@ begin
               instruction_mnemonic[opc], 12);
   if home <> nil then
     flags := flags ! 16#2000;
-  begin_instruction(attrs, opc, flags, home, 0);
+  begin_instruction(attrs, opc, flags, home);
   lir_$build_operand(addr(lir_2f58.opnds[1]), sol1, a^.opnds[1]);
   lir_$build_operand(addr(lir_2f58.opnds[2]), sol2, a^.opnds[2]);
   lir_$build_operand(addr(lir_2f58.opnds[3]), sol3, a^.opnds[3]);
@@ -3801,12 +3800,9 @@ end;
 { LIR_$END_ROUTINE - the routine's map and heaps released (the segment
   and live range heaps to their marks).
 
-  0x2489AA, 0xB6 bytes: the routine passed is the one kept (lir_41e0),
-  not a parameter (at_backend passes none: pattern 132; the heading
-  keeps rtn). }
+  0x2489AA, 0xB6 bytes: the routine is the one kept (lir_41e0). }
 
-procedure lir_$end_routine(
-    rtn: rtn_ptr_t);
+procedure lir_$end_routine;
 begin
   bv_$release_lr_map(lir_41e0);
   mrh_$release_to_mark(lir_3c00, lir_41b4);

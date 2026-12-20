@@ -494,7 +494,7 @@ begin
     end;
   end;
   home := ru_homes^[lr^.id];
-  instr := lir_$get_new_instruction_no_exceptions(nil, opc, 16#2000, home, 0);
+  instr := lir_$get_new_instruction_no_exceptions(nil, opc, 16#2000, home);
   instr^.bb := bb;
   instr^.h.b2_6 := true;
   if at_head then begin
@@ -1531,20 +1531,19 @@ var
   n: integer32;
   k: integer32;
   s: lts_ptr_t;
-  l: lr_ptr_t;
 begin
   if mlts <> nil then
     x := lir_$get_new_instruction_no_exceptions(addr(lir_3b80),
-        tmpl^.opc, 0, nil, 0)
+        tmpl^.opc, 0)
   else if tmpl^.opc = ord(opc$loadd) then
     x := lir_$get_new_instruction_no_exceptions(addr(lir_3b80),
-        ord(opc$loads), 0, nil, 0)
+        ord(opc$loads), 0)
   else if tmpl^.opc = ord(opc$copyd) then
     x := lir_$get_new_instruction_no_exceptions(addr(lir_3b80),
-        ord(opc$copys), 0, nil, 0)
+        ord(opc$copys), 0)
   else if instruction_attributes[tmpl^.opc].class <> class$fp_double then
     x := lir_$get_new_instruction_no_exceptions(addr(lir_3b80),
-        tmpl^.opc, 0, nil, 0)
+        tmpl^.opc, 0)
   else
     bug_check('RA_UTILS: REMATERIALIZE_RESULT - unexpected DP instruction without 2nd LTS%$');
   first := nil;
@@ -1567,12 +1566,9 @@ begin
       end;
       o.h.num := k;
       if o.h.read and then not (o.h.kind in ru_not_reg) then begin
-        if o.h.kind in ru_regs then begin
-          l := o.lts^.lr;
-          if not (rrp$unique_value in l^.rrp) or else (l^.id = 0) then
-            bug_check('RA_UTILS: REMATERIALIZE_RESULT - illegal read operand%$');
-        end
-        else
+        if not (o.h.kind in ru_regs) or else
+           not (rrp$unique_value in o.lts^.lr^.rrp) or else
+           (o.lts^.lr^.id = 0) then
           bug_check('RA_UTILS: REMATERIALIZE_RESULT - illegal read operand%$');
         s := o.lts^.lr^.ltss;
         while s <> nil do begin
@@ -2834,7 +2830,7 @@ begin
                 form := pick_instruction(kind, fl.w, addr(op), d7,
                     addr(spill_instr_forms.load_ptrs), v^.memory_home);
                 ni := lir_$get_new_instruction_no_exceptions(
-                    addr(lir_3b80), form^.opc, 16#2000, v^.memory_home, 0);
+                    addr(lir_3b80), form^.opc, 16#2000, v^.memory_home);
                 spill_instr_forms.forms[3].num := 1;
                 spill_instr_forms.forms[1].num := 2;
                 tmp88 := nil;
@@ -2957,7 +2953,7 @@ begin
             form := pick_instruction(kind, 0, addr(op), d7,
                 addr(spill_instr_forms.store_ptrs), v^.memory_home);
             ni := lir_$get_new_instruction_no_exceptions(
-                addr(lir_3b80), form^.opc, 16#2000, v^.memory_home, 0);
+                addr(lir_3b80), form^.opc, 16#2000, v^.memory_home);
             spill_instr_forms.forms[3].num := 2;
             spill_instr_forms.forms[1].num := 3;
             tmp88 := nil;

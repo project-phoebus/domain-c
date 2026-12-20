@@ -737,8 +737,7 @@ end;
   phase left at 19.
 
   0x222756, 0x3E6 bytes (A5): every phase's call written out (no
-  loop); lir_$end_routine called with no argument (pattern 132; rtn
-  passed here). }
+  loop). }
 
 procedure codegen;
 var
@@ -826,7 +825,7 @@ begin
     df_utils_$end_routine(rtn);
   end;
   end_phase(rtn, trace, 0);
-  lir_$end_routine(rtn);
+  lir_$end_routine;
   exs_$end_current_subprogram;
   at_backend_phase := 19;
 end;

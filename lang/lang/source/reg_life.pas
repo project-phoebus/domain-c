@@ -544,7 +544,7 @@ end;
   use before s), the whole block when uses are in other blocks too; in
   a use's block, from its start to the last use (to its end when a
   successor is on the list), unless another use's block dominates it;
-  other blocks whole.
+  then, and the other blocks, whole.
 
   0x0C7688, 0x83A bytes, link #-68: the parents from s's +26 through
   +8 (-16), the range's end at -68 (reg_ranges + 64 * reg_nranges),
@@ -621,6 +621,10 @@ begin
         if ub <> bn then
           cross := true;
         while v <> nil do begin
+          if v = u then
+            v := v^.u_next;
+          if v = nil then
+            exit;
           vb := opt_4009c[v^.u_ent^.hdr.region]^.block^.num;
           if ub <> vb then
             if dom(g_opt_blocks_ptr_t(il_11c)^[ub],
@@ -635,12 +639,13 @@ begin
                 exit;
               end;
           v := v^.u_next;
-          if v = u then
-            v := v^.u_next;
         end;
-        if not found then
+        if found then
+          u := u^.u_next
+        else begin
           csepath(bn, ub, reg_nranges);
-        u := u^.u_next;
+          u := u^.u_next;
+        end;
       end;
       b := rr.blocks;
       while b <> nil do begin
@@ -725,10 +730,9 @@ begin
               v := p^.p_uses;
               fb := opt_4009c[v^.u_ent^.hdr.region]^.block^.num;
               while v <> nil do begin
-                if v = u then
-                  v := v^.u_next
-                else if opt_4009c[v^.u_ent^.hdr.region]^.block =
-                        opt_4009c[u^.u_ent^.hdr.region]^.block then
+                if (v = u) or else
+                   (opt_4009c[v^.u_ent^.hdr.region]^.block =
+                    opt_4009c[u^.u_ent^.hdr.region]^.block) then
                   v := v^.u_next
                 else begin
                   if dom(g_opt_blocks_ptr_t(il_11c)^[fb],
@@ -755,7 +759,7 @@ begin
               upto := blk^.last_tree_ptr^.hdr.region * 2 + 1;
             mark_stmts(from, upto, addr(rr));
           end
-          else if not (inb and then domd) then begin
+          else if not inb or else (inb and domd) then begin
             k := blk^.first_stmt^.hdr.region;
             if k = 0 then
               k := find_prev_numbered_stmt(blk^.first_stmt);

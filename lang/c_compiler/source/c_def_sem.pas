@@ -2610,7 +2610,8 @@ end;
   declared must be a function of the same convention and a compatible
   result and prototypes (old-style ones checked against an old-style
   definition), else 258 or 24 (the name then il_178 and a new block
-  made); a definition after declarations updates the existing block.
+  made; the image has the error twice); a definition after declarations
+  updates the existing block, its parameters' count too.
   The new block (396 bytes) gets its enclosing block, name,
   parameters, class, result, attributes, nesting, options (setjmp and
   the like 4) and sections; a function gets a variable of its block's
@@ -2627,11 +2628,12 @@ end;
 
 procedure def_blk_skeleton;
 label
-  7, 8;
+  6, 7, 8;
 var
   nm: c_name_t;
   s: c_sym_ptr_t;
   proto: boolean;
+  ok: boolean;
   rtype: c_type_ptr_t;
   t1, t2: type_exp_t;
   a: c_dattr_t;
@@ -2711,51 +2713,55 @@ begin
     fl := fl + [att_abnorm];
   if s <> c_sym_ptr_t(il_178) then begin
     b := c_blk_ptr_t(s^.var_type);
-    if b^.kind <> function_blk then
-      goto 8;
-    blk := b;
-    if b^.bits.call <> conv then
-      goto 8;
-    if not check_types(b^.result, rtype, false) then
-      goto 8;
-    if (protos <> nil) or else (b^.params <> nil) then
-      if b^.params = nil then begin
-        if b^.bits.bat = 0 then begin
-          if not check_oldef_proto(nm.id, protos, b^.old_parms,
-                                   b^.lev.nparms) then
-            goto 8;
-        end
-        else if not check_protos(b^.params, protos) then
-          goto 8;
-      end
-      else if protos = nil then begin
-        if cls = 2 then
-          if not check_protos(b^.params, protos) then
-            goto 8;
-      end
-      else if not check_protos(b^.params, protos) then
-        goto 8;
-    if cls = 2 then
-      return;
-    if (b^.bits.bat <> 0) or else (cls <> 0) then begin
-      b^.old_parms := parms;
-      b^.bits.bat := cls;
-      if proto then
-        b^.lev.nparms := 255
+    if b^.kind <> function_blk then begin
+      if cargs_$options.usrch then
+        error1(258, nm.line, nm.id)
       else
-        b^.lev.nparms := 0;
-      b^.lev.level := lev;
-      b^.name.line := nm.line;
-      o := b^.bits.opts;
-      b^.bits.opts := o + fl + opts;
-      goto 7;
-    end;
+        error2(24, nm.line, nm.id, smcontk(integer_ob, s^.line));
+      nm.id := il_178;
+    end
+    else begin
+      blk := b;
+      if b^.bits.call <> conv then
+        goto 8;
+      if not check_types(b^.result, rtype, false) then
+        goto 8;
+      if (protos <> nil) or else (b^.params <> nil) then begin
+        if b^.params = nil then
+          if b^.bits.bat = 0 then
+            ok := check_oldef_proto(nm.id, protos, b^.old_parms, b^.lev.nparms)
+          else
+            ok := check_protos(b^.params, protos)
+        else if protos = nil then begin
+          if cls <> 2 then
+            goto 6;
+          ok := check_protos(b^.params, protos);
+        end
+        else
+          ok := check_protos(b^.params, protos);
+        if not ok then
+          goto 8;
+      end;
+6:
+      if cls = 2 then
+        return;
+      if (b^.bits.bat <> 0) or else (cls <> 0) then begin
+        b^.old_parms := parms;
+        b^.bits.bat := cls;
+        b^.lev.nparms := n;
+        b^.lev.level := lev;
+        b^.name.line := nm.line;
+        o := b^.bits.opts;
+        b^.bits.opts := o + fl + opts;
+        goto 7;
+      end;
 8:
-    if cargs_$options.usrch then
-      error1(258, nm.line, nm.id)
-    else
-      error2(24, nm.line, nm.id, smcontk(integer_ob, s^.line));
-    nm.id := il_178;
+      if cargs_$options.usrch then
+        error1(258, nm.line, nm.id)
+      else
+        error2(24, nm.line, nm.id, smcontk(integer_ob, s^.line));
+      nm.id := il_178;
+    end;
   end
   else if (protos = nil) and then (kind = function_blk)
       and then cargs_$options.type_opt then
@@ -2777,10 +2783,7 @@ begin
   blk^.x88 := -1;
   blk^.ret_lab := il_178;
   blk^.lev.level := lev;
-  if proto then
-    blk^.lev.nparms := 255
-  else
-    blk^.lev.nparms := 0;
+  blk^.lev.nparms := n;
   blk^.entry_lab := il_178;
   blk^.b378.sb_display := true;
   blk^.bits.call := conv;

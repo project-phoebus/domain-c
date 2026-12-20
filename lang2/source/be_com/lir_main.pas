@@ -970,13 +970,13 @@ begin
     lir_$complete_instruction(ins2);
     lir_4216 := [rrp$true_write];
     lir_$simple_instruction(inh, ord(opc$move), 16#2000000, lir_3e60[1],
-                            isc_user_routines_33c, nil, nil);
+                            isc_user_routines_33c);
     if not rtn^.db_lr^.f2.physical_register_is_no_modify then
       lir_$simple_instruction(inh, ord(opc$move), 16#2000000,
-                              lir_3e60[conv^.w16], isc_user_routines_338, nil, nil);
+                              lir_3e60[conv^.w16], isc_user_routines_338);
     if not conv^.b30 then
       lir_$simple_instruction(inh, ord(opc$move), 0, lir_3e60[conv^.w12],
-                              isc_user_routines_32c, nil, nil);
+                              isc_user_routines_32c);
     for j := 1 to conv^.nargs do
       with conv^.args[j]: arg do begin
         if not arg.by_value or else (arg.num <> 0) then begin
@@ -1045,7 +1045,7 @@ begin
             end;
             5: begin
               lir_$simple_instruction(inh, ord(opc$copyd), 0, addr(lir_main_5b0),
-                                      addr(lir_main_400), nil, nil);
+                                      addr(lir_main_400));
               lir_main_400.kind := 2;
               lir_$store_instruction(inh, ord(opc$stores), 0, addr(lir_main_400),
                                      addr(lir_main_250), isc_user_routines_33c,
@@ -1061,10 +1061,10 @@ begin
             end;
             7:
               lir_$simple_instruction(inh, lm_prolog_xfer.opc, 0, addr(lir_main_5b0),
-                                      lm_prolog_xfer.sol, nil, nil);
+                                      lm_prolog_xfer.sol);
             8: begin
               lir_$simple_instruction(inh, ord(opc$mtfp), 0, addr(lir_main_5b0),
-                                      addr(lir_main_400), nil, nil);
+                                      addr(lir_main_400));
               if (lm_prolog_xfer.sol^.kind = 9) and then (arg.w6 = 0) and
                   then (arg.size <= 4) then
                 if conv^.args[j + 1].f18.loc <> 4 then
@@ -1133,7 +1133,7 @@ begin
           if d <= 32767 then begin
             lir_main_760.literal_32_bits_value := d;
             lir_$simple_instruction(inh, ord(opc$add), 0, addr(lir_main_760),
-                                    prev_sol, sol, nil);
+                                    prev_sol, sol);
             if first then
               lir_41fc^.last^.opnds[1].h.kind := operand$displacement_XSB_base;
           end
@@ -1156,12 +1156,12 @@ begin
             end;
             lir_main_760.literal_32_bits_value := rshft(d, sh);
             lir_$simple_instruction(inh, ord(opc$move), 0, addr(lir_main_400),
-                                    addr(lir_main_760), nil, nil);
+                                    addr(lir_main_760));
             lir_main_400.kind := 13;
             lir_main_400.f78.scale := sh;
 10:
             lir_$simple_instruction(inh, ord(opc$add), 0, addr(lir_main_400),
-                                    prev_sol, sol, nil);
+                                    prev_sol, sol);
             lir_main_400.kind := 11;
             lir_main_400.f78.scale := 0;
           end;
@@ -1220,7 +1220,7 @@ begin
   lm_line_ptr_t(li)^.line := nd^.st42.stmt;
   lir_$label(nd^.xp[15]);
   lir_$simple_instruction(top_level_inherited_attributes(nd), ord(opc$move), 0,
-                          lir_3e60[0], isc_user_routines_328, nil, nil);
+                          lir_3e60[0], isc_user_routines_328);
   lir_main_760.il := nil;
   clean_up_canned_inherited;
   if nd^.xp[16] = nil then
@@ -1429,7 +1429,7 @@ begin
       lir_main_760.il := v;
       lir_main_760.literal_32_bits_value := v^.xl[14];
       lir_$simple_instruction(inh, ord(opc$add), 0, addr(lir_main_760),
-                              isc_user_routines_338, isc_user_routines_328, nil);
+                              isc_user_routines_338, isc_user_routines_328);
     end
     else
       bug_check('LIR_MAIN_\BY_BRANCH_PROLOGS_FOR_HANDLER -- exception has unexpected .vat%$');
@@ -1513,7 +1513,7 @@ begin
   if rtn^.f226.internal_db then
     if not lir_4090[conv^.w16]^.f2.physical_register_is_no_modify then begin
       lir_$simple_instruction(addr(lir_3b80), ord(opc$move), 0,
-                              isc_user_routines_338, lir_3e60[conv^.w16], nil, nil);
+                              isc_user_routines_338, lir_3e60[conv^.w16]);
       n := n + 1;
     end;
   n := n + 4;
@@ -1586,14 +1586,14 @@ begin
                 end;
                 7: begin
                   lir_$simple_instruction(addr(lir_3b80), lm_epilog_xfer.opc, 0,
-                                          lm_epilog_xfer.sol, addr(lir_main_5b0), nil, nil);
+                                          lm_epilog_xfer.sol, addr(lir_main_5b0));
                   if lm_epilog_xfer.quad then begin
                     lir_main_5b0.f78.physical_register_number :=
                         lir_main_5b0.f78.physical_register_number + 2;
                     lir_main_5b0.live_range := nil;
                     lir_main_400.live_range := lir_main_400.live_range_of_imaginary_part;
                     lir_$simple_instruction(addr(lir_3b80), lm_epilog_xfer.opc, 0,
-                                            addr(lir_main_400), addr(lir_main_5b0), nil, nil);
+                                            addr(lir_main_400), addr(lir_main_5b0));
                   end;
                 end;
                 otherwise
@@ -1812,15 +1812,15 @@ end;
   0, its +3 bits 3..1 disp's low three bits).
 
   0x24B0B4, 0x1A6 bytes, no A5: opc (8) a word in D3, disp (10) in D4,
-  k (14), k2 (18) in D6; lir_$get_new_instruction_no_exceptions given
-  three of its arguments (pattern 132); the constant 12 at 0x24B294
+  k (14), k2 (18) in D6, given only for STORED (options variable:
+  docs/rev889-patterns.md 132); the constant 12 at 0x24B294
   (pattern 116). }
 
 procedure prolog_store_instruction(
     opc: opc$w_t;
     disp: integer32;
     k: integer32;
-    k2: integer32); options(val_param, internal);
+    k2: integer32); options(val_param, internal, variable);
 var
   attr: instr_attr_view_ptr_t;
   num: integer32;
@@ -1839,7 +1839,7 @@ begin
   while e <> nil do begin
     b := e^.target;
     if b^.f.entry then begin
-      ins := lir_$get_new_instruction_no_exceptions(nil, opc, 0, nil, 0);
+      ins := lir_$get_new_instruction_no_exceptions(nil, opc, 0);
       ins^.h.b2_6 := true;
       ins^.h.low_bits := disp;
       ins^.h.b2_1 := true;
@@ -1972,7 +1972,7 @@ var
   ins: instr_ptr_t;
 begin
   if not lm_no_return then begin
-    ins := lir_$get_new_instruction_no_exceptions(nil, ord(opc$load_pair), 0, nil, 0);
+    ins := lir_$get_new_instruction_no_exceptions(nil, ord(opc$load_pair), 0);
     ins^.h.b2_6 := true;
     ins^.h.width := disp;
     lir_$build_operand(addr(ins^.opnds[1]), isc_user_routines_340,
@@ -1991,13 +1991,13 @@ end;
   for LOADD); marked as prolog_store_instruction's stores.
 
   0x24B4BE, 0x120 bytes, no A5: opc (8) a word in D3, disp (10) in D2,
-  use (14), use2 (18). }
+  use (14), use2 (18), given only for LOADD (options variable). }
 
 procedure epilog_load_instruction(
     opc: opc$w_t;
     disp: integer32;
     use: opnd_ptr_t;
-    use2: opnd_ptr_t); options(val_param, internal);
+    use2: opnd_ptr_t); options(val_param, internal, variable);
 var
   attr: instr_attr_view_ptr_t;
   ins: instr_ptr_t;
@@ -2007,7 +2007,7 @@ begin
     if instruction_attributes[opc].class <> class$load then
       bug_check('LIR_MAIN: EPILOG_LOAD_INSTRUCTION -- illegal opcode: %a%$',
                 instruction_mnemonic[opc], 12);
-    ins := lir_$get_new_instruction_no_exceptions(nil, opc, 0, nil, 0);
+    ins := lir_$get_new_instruction_no_exceptions(nil, opc, 0);
     ins^.h.b2_6 := true;
     ins^.h.low_bits := disp;
     ins^.h.b2_1 := true;
@@ -2052,6 +2052,8 @@ end;
 
 procedure lir_main_$save_and_restore_code(
     rtn: rtn_ptr_t);
+label
+  10;
 var
   conv: call_conv_$ptr_t;
   blk: il_$node_ptr_t;
@@ -2060,8 +2062,8 @@ var
   nregs: integer32;
   r: integer32;
   r2: integer32;
-  ev: boolean;
-  od: boolean;
+  ev: integer32;
+  od: integer32;
   sl: boolean;
   size: integer32;
   dyn: integer32;
@@ -2076,8 +2078,6 @@ var
   ret: instr_ptr_t;
   k: integer32;
   j: integer32;
-  found: boolean;
-  s: integer32;
 begin
   lm_opnd_num := 0;
   lm_no_return := rtn^.f226.no_return_block;
@@ -2094,16 +2094,16 @@ begin
   r := 30;
   r2 := 31;
   repeat
-    ev := (r & 31) in bv_word_t(rtn^.saved_fp[0]);
-    od := (r2 & 31) in bv_word_t(rtn^.saved_fp[0]);
-    npairs := npairs + ord(ev and od);
-    if not (ev and then od) then
-      nsingles := nsingles + ord(ev or od);
-    ev := (r & 31) in bv_word_t(rtn^.saved_fp[1]);
-    od := (r2 & 31) in bv_word_t(rtn^.saved_fp[1]);
-    npairs := npairs + ord(ev and od);
-    if not (ev and then od) then
-      nsingles := nsingles + ord(ev or od);
+    ev := ord((r & 31) in bv_word_t(rtn^.saved_fp[0]));
+    od := ord((r2 & 31) in bv_word_t(rtn^.saved_fp[0]));
+    npairs := npairs + (ev & od);
+    if (ev & od) = 0 then
+      nsingles := nsingles + (ev ! od);
+    ev := ord((r & 31) in bv_word_t(rtn^.saved_fp[1]));
+    od := ord((r2 & 31) in bv_word_t(rtn^.saved_fp[1]));
+    npairs := npairs + (ev & od);
+    if (ev & od) = 0 then
+      nsingles := nsingles + (ev ! od);
     nregs := nregs + ord((r & 31) in bv_word_t(rtn^.saved_ip))
                    + ord((r2 & 31) in bv_word_t(rtn^.saved_ip));
     r := r - 2;
@@ -2165,7 +2165,6 @@ begin
   end;
   nregs := nregs - ord(rtn^.w222 >= 0) - ord(rtn^.w224 >= 0);
   save_end := nregs * 4 + base;
-  fsize := 0;
   if size < 0 then
     bug_check('LIR_MAIN_$SAVE_AND_RESTORE_CODE -- negative stack space requirement%$')
   else if (size = 0) and then not rtn^.f226.needs_frame then
@@ -2223,78 +2222,78 @@ begin
     end;
     lm_ret_bb := b;
   end;
-  r := rtn^.w222;
-  if r > 0 then
-    if r < 32 then
-      prolog_store_instruction(ord(opc$storel), 4, r + 3, 0)
+  if rtn^.w222 > 0 then
+    if rtn^.w222 < 32 then
+      prolog_store_instruction(ord(opc$storel), 4, rtn^.w222 + 3)
     else
-      prolog_store_instruction(ord(opc$stores), 4, r + 1, 0);
+      prolog_store_instruction(ord(opc$stores), 4, rtn^.w222 + 1);
   if save_rpc then begin
-    prolog_store_instruction(ord(opc$storel), 8, 2, 0);
+    prolog_store_instruction(ord(opc$storel), 8, 2);
     rtn^.saved_ip := integer32(bv_word_t(rtn^.saved_ip) - [conv^.w14 & 31]);
   end;
-  r := rtn^.w224;
-  if r < 0 then begin
+  if rtn^.w224 < 0 then begin
     if save_rpc then
-      epilog_load_instruction(ord(opc$loadl), 8, addr(ret^.opnds[1]), nil);
+      epilog_load_instruction(ord(opc$loadl), 8, addr(ret^.opnds[1]));
   end
-  else if r >= 32 then begin
-    prolog_store_instruction(ord(opc$stores), 12, r + 1, 0);
+  else if rtn^.w224 >= 32 then begin
+    prolog_store_instruction(ord(opc$stores), 12, rtn^.w224 + 1);
     if save_rpc then
-      epilog_load_instruction(ord(opc$loadl), 8, addr(ret^.opnds[1]), nil);
-    epilog_load_instruction(ord(opc$loads), 12, lm_fp_ops[r - 32], nil);
+      epilog_load_instruction(ord(opc$loadl), 8, addr(ret^.opnds[1]));
+    epilog_load_instruction(ord(opc$loads), 12, lm_fp_ops[rtn^.w224 - 32]);
   end
   else begin
-    prolog_store_instruction(ord(opc$storel), 12, r + 3, 0);
+    prolog_store_instruction(ord(opc$storel), 12, rtn^.w224 + 3);
     if save_rpc then
-      epilog_load_pair_instruction(8, addr(ret^.opnds[1]), lm_ip_ops[r])
+      epilog_load_pair_instruction(8, addr(ret^.opnds[1]), lm_ip_ops[rtn^.w224])
     else
-      epilog_load_instruction(ord(opc$loadl), 12, lm_ip_ops[r], nil);
+      epilog_load_instruction(ord(opc$loadl), 12, lm_ip_ops[rtn^.w224]);
   end;
   k := 0;
   while k < 30 do begin
     if (k & 31) in bv_word_t(rtn^.saved_ip) then begin
-      prolog_store_instruction(ord(opc$storel), base, k + 3, 0);
+      prolog_store_instruction(ord(opc$storel), base, k + 3);
       j := k + 1;
-      found := false;
       while j < 30 do begin
-        if found then
-          exit;
         if (j & 31) in bv_word_t(rtn^.saved_ip) then begin
-          prolog_store_instruction(ord(opc$storel), base + 4, j + 3, 0);
+          prolog_store_instruction(ord(opc$storel), base + 4, j + 3);
           if base <= 127 then
             epilog_load_pair_instruction(base, lm_ip_ops[k], lm_ip_ops[j])
           else begin
-            epilog_load_instruction(ord(opc$loadl), base, lm_ip_ops[k], nil);
-            epilog_load_instruction(ord(opc$loadl), base + 4, lm_ip_ops[j], nil);
+            epilog_load_instruction(ord(opc$loadl), base, lm_ip_ops[k]);
+            epilog_load_instruction(ord(opc$loadl), base + 4, lm_ip_ops[j]);
           end;
           j := j + 1;
           base := base + 8;
           k := j;
-          found := true;
-        end
-        else
-          j := j + 1;
+          goto 10;
+        end;
+        j := j + 1;
       end;
-      if not found then begin
-        epilog_load_instruction(ord(opc$loadl), base, lm_ip_ops[k], nil);
-        base := base + 4;
-        k := k + 1;
-      end;
-    end
-    else
-      k := k + 1;
+      epilog_load_instruction(ord(opc$loadl), base, lm_ip_ops[k]);
+      base := base + 4;
+    end;
+    k := k + 1;
+10:
   end;
   if npairs <> 0 then begin
     base := (base + 7) & ~7;
     r := 0;
     r2 := 1;
     repeat
-      if r < 32 then
-        s := rtn^.saved_fp[1]
-      else
-        s := rtn^.saved_fp[0];
-      if ((r & 31) in bv_word_t(s)) and then ((r2 & 31) in bv_word_t(s)) then begin
+      ev := ord((r & 31) in bv_word_t(rtn^.saved_fp[1]));
+      od := ord((r2 & 31) in bv_word_t(rtn^.saved_fp[1]));
+      if (ev & od) <> 0 then begin
+        prolog_store_instruction(ord(opc$stored), base, r + 33, r2 + 33);
+        epilog_load_instruction(ord(opc$loadd), base, lm_fp_ops[r], lm_fp_ops[r2]);
+        base := base + 8;
+      end;
+      r := r + 2;
+      r2 := r2 + 2;
+    until r >= 32;
+    repeat
+      ev := ord((r & 31) in bv_word_t(rtn^.saved_fp[0]));
+      od := ord((r2 & 31) in bv_word_t(rtn^.saved_fp[0]));
+      if (ev & od) <> 0 then begin
         prolog_store_instruction(ord(opc$stored), base, r + 33, r2 + 33);
         epilog_load_instruction(ord(opc$loadd), base, lm_fp_ops[r], lm_fp_ops[r2]);
         base := base + 8;
@@ -2306,17 +2305,27 @@ begin
   r := 0;
   r2 := 1;
   repeat
-    if r < 32 then
-      s := rtn^.saved_fp[1]
-    else
-      s := rtn^.saved_fp[0];
-    ev := (r & 31) in bv_word_t(s);
-    od := (r2 & 31) in bv_word_t(s);
-    if ev <> od then begin
-      j := ord(od) + r;
+    ev := ord((r & 31) in bv_word_t(rtn^.saved_fp[1]));
+    od := ord((r2 & 31) in bv_word_t(rtn^.saved_fp[1]));
+    if xor(ev, od) <> 0 then begin
+      j := od + r;
       if j <> -1 then begin
-        prolog_store_instruction(ord(opc$stores), base, j + 33, 0);
-        epilog_load_instruction(ord(opc$loads), base, lm_fp_ops[j], nil);
+        prolog_store_instruction(ord(opc$stores), base, j + 33);
+        epilog_load_instruction(ord(opc$loads), base, lm_fp_ops[j]);
+        base := base + 4;
+      end;
+    end;
+    r := r + 2;
+    r2 := r2 + 2;
+  until r >= 32;
+  repeat
+    ev := ord((r & 31) in bv_word_t(rtn^.saved_fp[0]));
+    od := ord((r2 & 31) in bv_word_t(rtn^.saved_fp[0]));
+    if xor(ev, od) <> 0 then begin
+      j := od + r;
+      if j <> -1 then begin
+        prolog_store_instruction(ord(opc$stores), base, j + 33);
+        epilog_load_instruction(ord(opc$loads), base, lm_fp_ops[j]);
         base := base + 4;
       end;
     end;
@@ -2340,7 +2349,7 @@ begin
     else begin
       ret^.h.modify := 3;
       if rtn^.w222 < 0 then
-        epilog_load_instruction(ord(opc$loadl), 0, addr(ret^.opnds[2]), nil)
+        epilog_load_instruction(ord(opc$loadl), 0, addr(ret^.opnds[2]))
       else
         epilog_load_pair_instruction(0, addr(ret^.opnds[2]), lm_ip_ops[rtn^.w222]);
     end;

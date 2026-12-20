@@ -485,8 +485,7 @@ begin
         14: lir_$simple_instruction(q^.inh, q^.opc, q^.requests,
                 solution_ptr_t(q^.op1), solution_ptr_t(q^.op2), solution_ptr_t(q^.op3), solution_ptr_t(q^.op4));
         15: lir_$simple_instruction(q^.inh, q^.opc, q^.requests,
-                solution_ptr_t(q^.op1), solution_ptr_t(q^.op2), solution_ptr_t(q^.op3), nil);
-                                        { the image pushes six arguments }
+                solution_ptr_t(q^.op1), solution_ptr_t(q^.op2), solution_ptr_t(q^.op3));
         16: lir_$store_instruction(q^.inh, q^.opc, q^.requests,
                 solution_ptr_t(q^.source), solution_ptr_t(q^.index), solution_ptr_t(q^.base), q^.tree,
                 q^.disp_off_tree, q^.bits_known, q^.bits_trusted);
