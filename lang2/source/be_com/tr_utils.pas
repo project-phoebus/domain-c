@@ -1646,105 +1646,107 @@ begin
         return;
       end;
     end;
-  if i^.opc = ord(opc$join_bp) then
-    result := true
-  else if (i^.opc = ord(opc$sub)) or else (i^.opc = ord(opc$add)) then begin
-    if simple
-       and then (i^.opnds[2].h.kind
-            in [operand$ip_reg..operand$well_behaved_memory])
-       and then (i^.opnds[2].lts^.lr = o^.lts^.lr) then
-      result := true
-    else if addr(i^.opnds[3]) = o then
-      with i^.opnds[3]: res do begin
-        ok := false;
-        if i^.opnds[1].h.kind = operand$immediate then begin
-          if i^.opc = ord(opc$add) then begin
-            value := i^.opnds[1].value - disp;
-            if tm_utils_$can_encode_as_immediate_operand(value, ord(opc$add),
-                                                         1) then
-              ok := true;
-            newop := ord(opc$add);
-          end
-          else begin
-            value := disp + i^.opnds[1].value;
-            if tm_utils_$can_encode_as_immediate_operand(value, ord(opc$sub),
-                                                         1) then begin
-              newop := ord(opc$sub);
-              ok := true;
+  case i^.opc of
+    ord(opc$join_bp):
+      result := true;
+    ord(opc$sub), ord(opc$add):
+      if simple
+         and then (i^.opnds[2].h.kind
+              in [operand$ip_reg..operand$well_behaved_memory])
+         and then (i^.opnds[2].lts^.lr = o^.lts^.lr) then
+        result := true
+      else if addr(i^.opnds[3]) = o then
+        with i^.opnds[3]: res do begin
+          ok := false;
+          if i^.opnds[1].h.kind = operand$immediate then begin
+            if i^.opc = ord(opc$add) then begin
+              value := i^.opnds[1].value - disp;
+              if tm_utils_$can_encode_as_immediate_operand(value, ord(opc$add),
+                                                           1) then
+                ok := true;
+              newop := ord(opc$add);
             end
             else begin
-              neg := -value;
+              value := disp + i^.opnds[1].value;
+              if tm_utils_$can_encode_as_immediate_operand(value, ord(opc$sub),
+                                                           1) then begin
+                newop := ord(opc$sub);
+                ok := true;
+              end
+              else begin
+                neg := -value;
+                if tm_utils_$can_encode_as_immediate_operand(neg, ord(opc$add),
+                                                             1) then begin
+                  newop := ord(opc$add);
+                  value := neg;
+                  ok := true;
+                end;
+              end;
+            end;
+          end;
+          if ok then begin
+            result := true;
+            if apply then
+              if value <> 0 then begin
+                utils_$set_instruction_opcode(i, newop);
+                i^.opnds[1].value := value;
+              end
+              else
+                convert_add_to_move(i);
+          end
+          else if creator <> nil then
+            if i^.bb^.f.depth < creator^.bb^.f.depth then begin
+              neg := -disp;
               if tm_utils_$can_encode_as_immediate_operand(neg, ord(opc$add),
                                                            1) then begin
-                newop := ord(opc$add);
-                value := neg;
-                ok := true;
+                result := true;
+                if apply then begin
+                  add := lir_$optimizer_new_instruction(i, ord(opc$add), true);
+                  add^.opnds[1].h.num := 1;
+                  add^.opnds[2].h.num := 2;
+                  add^.opnds[3].h.num := 3;
+                  move_operand(addr(res), addr(add^.opnds[3]));
+                  add^.opnds[1].h.kind := operand$immediate;
+                  add^.opnds[1].value := neg;
+                  add^.opnds[1].h.rrp := [rrp$read];
+                  lr := lir_$new_live_range_ip_reg;
+                  lir_utils_$add_lts_to_lr([rrp$write, rrp$read], lr, i^.bb, lts);
+                  lts^.refs := addr(res);
+                  i^.opnds[3].h.kind := operand$ip_reg;
+                  i^.opnds[3].lts := lts;
+                  i^.opnds[3].link := addr(add^.opnds[2]);
+                  i^.opnds[3].h.rrp := [rrp$write];
+                  i^.opnds[2].h.intend_to_modify := false;
+                  i^.opnds[1].h.intend_to_modify := false;
+                  add^.opnds[2].h.kind := operand$ip_reg;
+                  add^.opnds[2].lts := lts;
+                  add^.opnds[2].h.rrp := [rrp$read];
+                end;
               end;
             end;
-          end;
         end;
-        if ok then begin
+    ord(opc$move): begin
+      kind := ord(i^.opnds[1].h.kind);
+      if kind = ord(operand$immediate) then begin
+        value := i^.opnds[1].value - disp;
+        if tm_utils_$can_encode_as_immediate_operand(value, ord(opc$move),
+                                                     1) then begin
           result := true;
           if apply then
-            if value <> 0 then begin
-              utils_$set_instruction_opcode(i, newop);
-              i^.opnds[1].value := value;
-            end
-            else
-              convert_add_to_move(i);
-        end
-        else if creator <> nil then
-          if i^.bb^.f.depth < creator^.bb^.f.depth then begin
-            neg := -disp;
-            if tm_utils_$can_encode_as_immediate_operand(neg, ord(opc$add),
-                                                         1) then begin
-              result := true;
-              if apply then begin
-                add := lir_$optimizer_new_instruction(i, ord(opc$add), true);
-                add^.opnds[1].h.num := 1;
-                add^.opnds[2].h.num := 2;
-                add^.opnds[3].h.num := 3;
-                move_operand(addr(res), addr(add^.opnds[3]));
-                add^.opnds[1].h.kind := operand$immediate;
-                add^.opnds[1].value := neg;
-                add^.opnds[1].h.rrp := [rrp$read];
-                lr := lir_$new_live_range_ip_reg;
-                lir_utils_$add_lts_to_lr([rrp$write, rrp$read], lr, i^.bb, lts);
-                lts^.refs := addr(res);
-                i^.opnds[3].h.kind := operand$ip_reg;
-                i^.opnds[3].lts := lts;
-                i^.opnds[3].link := addr(add^.opnds[2]);
-                i^.opnds[3].h.rrp := [rrp$write];
-                i^.opnds[2].h.intend_to_modify := false;
-                i^.opnds[1].h.intend_to_modify := false;
-                add^.opnds[2].h.kind := operand$ip_reg;
-                add^.opnds[2].lts := lts;
-                add^.opnds[2].h.rrp := [rrp$read];
-              end;
-            end;
-          end;
-      end;
-  end
-  else if i^.opc = ord(opc$move) then begin
-    kind := ord(i^.opnds[1].h.kind);
-    if kind = ord(operand$immediate) then begin
-      value := i^.opnds[1].value - disp;
-      if tm_utils_$can_encode_as_immediate_operand(value, ord(opc$move),
-                                                   1) then begin
+            i^.opnds[1].value := value;
+        end;
+      end
+      else if simple
+              and then (kind in [1..11])
+              and then (i^.opnds[1].lts^.lr = o^.lts^.lr) then
+        result := true
+      else if not no_add then begin
         result := true;
         if apply then
-          i^.opnds[1].value := value;
+          convert_move_to_add(i)^.opnds[1].value := -disp;
       end;
-    end
-    else if simple
-            and then (kind in [1..11])
-            and then (i^.opnds[1].lts^.lr = o^.lts^.lr) then
-      result := true
-    else if not no_add then begin
-      result := true;
-      if apply then
-        convert_move_to_add(i)^.opnds[1].value := -disp;
     end;
+    otherwise ;
   end;
   adjustable_creation_point := result;
 end;
@@ -3530,12 +3532,14 @@ begin
   if add^.h.sets_cc then
     return;
   if add^.opnds[1].h.kind = operand$immediate then begin
-    if add^.opc = ord(opc$add) then
-      disp := add^.opnds[1].value
-    else if add^.opc = ord(opc$sub) then
-      disp := -add^.opnds[1].value
-    else
-      bug_check('TR_UTILS_$try_autoincrement:  expected ADD or SUB%$');
+    case add^.opc of
+      ord(opc$add):
+        disp := add^.opnds[1].value;
+      ord(opc$sub):
+        disp := -add^.opnds[1].value;
+      otherwise
+        bug_check('TR_UTILS_$try_autoincrement:  expected ADD or SUB%$');
+    end;
     try_both := true;
   end
   else

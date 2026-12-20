@@ -3162,13 +3162,16 @@ begin
   end
   else
     sc_int_pair := i;
-  if sc_int_slot^.opc = ord(opc$loads) then begin
-    sc_int_slot^.opc := ord(opc$loadse);
-    sc_int_pair^.opc := ord(opc$loadso);
-  end
-  else if sc_int_slot^.opc = ord(opc$stores) then begin
-    sc_int_slot^.opc := ord(opc$storese);
-    sc_int_pair^.opc := ord(opc$storeso);
+  case sc_int_slot^.opc of
+    ord(opc$loads): begin
+      sc_int_slot^.opc := ord(opc$loadse);
+      sc_int_pair^.opc := ord(opc$loadso);
+    end;
+    ord(opc$stores): begin
+      sc_int_slot^.opc := ord(opc$storese);
+      sc_int_pair^.opc := ord(opc$storeso);
+    end;
+    otherwise ;
   end;
   goto 99;
 

@@ -2289,3 +2289,18 @@ an_kind_t(...), '>')', PAS_$WRITE with the run time's name table).
     more.  dpc checks neither ("unguarded", after an SR10 binary).  The
     code is right where the member is in range.  Test: scratch
     for-t21/inwide.pas.
+
+115. **A pointer function's value shares A0 with the local it comes
+    from.**  With no call after it the value is in A0 from the start,
+    and so is a local or parameter that becomes it: skip_reg_list
+    (cc.m68k 0x0FBC4C) is `movea.l (4,SP),A0; movea.l (8,A0),A0;
+    cmpi.w #191,(2,A0); beq; rts'.  dpc puts the value in A1 and ends
+    `movea.l A0,A1; movea.l A1,A0' (a best effort by its own warning, "a
+    pointer result variable held in a register that no call follows").
+    The same in cspe 0x0F467E, csetotree 0x0FC70C, skip_zero_disps
+    0x0F87FC, def_drop_tnames 0x045622 and findlooptail 0x0DA406; from
+    cells, with one load into A0 per arm, templabel 0x0F9BC8 and
+    find_conflict 0x0A4D48.  In a search the `return' is then only the
+    branch: `cmpa.l A2,A1; beq <end>; ...; suba.l A0,A0; <end>:'
+    (find_ac_dsect 0x07CE7A, make_abs_addr_con 0x07C5C6), where dpc has
+    `bne; movea.l A0,A1; bra'.  Test: scratch for-t21/resultreg.pas.

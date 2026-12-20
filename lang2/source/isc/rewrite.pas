@@ -1431,10 +1431,13 @@ function common_piece_of_tree(
     n: rw_ptr_t): rw_ptr_t; options(val_param, internal);
 begin
   if n <> nil then
-    if n^.kind = cse_parent_ob then
-      n := rw_ptr_t(isc_node_ptr_t(n)^.cp_tree)
-    else if n^.kind = cse_use_ob then
-      n := rw_ptr_t(isc_node_ptr_t(n)^.cu_tree);
+    case n^.kind of
+      cse_parent_ob:
+        n := rw_ptr_t(isc_node_ptr_t(n)^.cp_tree);
+      cse_use_ob:
+        n := rw_ptr_t(isc_node_ptr_t(n)^.cu_tree);
+      otherwise ;
+    end;
   common_piece_of_tree := n;
 end;
 

@@ -1041,18 +1041,20 @@ begin
         bug_check('LST_$DISPLAY_OPERAND -- unable to display label operand%$');
       end;
     operand$immediate:
-      if format = 0 then begin
-        attr := addr(instruction_attributes[cell^.h.opc]);
-        if (16 in cargs_$options.flags_286) and then
-           (attr^.opnds[k].form = ord(of$ip_compare_a_operand)) then
-          add_integer(-cell^.opnds[k].value)
-        else
-          add_integer(cell^.opnds[k].value);
-      end
-      else if format = 2 then
-        add_hex(cell^.opnds[k].value)
-      else
-        bug_check('LST_$DISPLAY_OPERAND -- unable to display immediate value%$');
+      case format of
+        0: begin
+          attr := addr(instruction_attributes[cell^.h.opc]);
+          if (16 in cargs_$options.flags_286) and then
+             (attr^.opnds[k].form = ord(of$ip_compare_a_operand)) then
+            add_integer(-cell^.opnds[k].value)
+          else
+            add_integer(cell^.opnds[k].value);
+        end;
+        2:
+          add_hex(cell^.opnds[k].value);
+        otherwise
+          bug_check('LST_$DISPLAY_OPERAND -- unable to display immediate value%$');
+      end;
     operand$displacement_routine:
       if not sym_$append_symbol_print_name(addr(line), cell^.opnds[k].link) then
         bug_check('LST_$DISPLAY_OPERAND -- unable to display routine name%$');

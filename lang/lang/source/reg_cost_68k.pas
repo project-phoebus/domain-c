@@ -195,30 +195,33 @@ begin
       if il_utils_$is_strength_reduction_temp(t) then
         only_calls := false;
       assigned := false;
-      if t^.kind = var_name then begin
-        cls := ord(t^.vr_vat);
-        if (cls = 2) or else ((cls = 1) and then (il_180^.kind = program_blk))
-            or else (cls = 5) then
-          assigned := false
-        else
-          for s := rr.first to rr.last do
-            if (opt_4009c[s]^.hdr.vnum = v)
-                and then (opt_4009c[s]^.kind <> use_def_ob) then begin
-              assigned := true;
-              exit;
-            end;
-      end
-      else if t^.kind = fortran_symbol then begin
-        cls := t^.xn[5].n2;
-        if (cls in [0, 2]) or else ((cls = 1) and then (il_180^.kind = program_blk)) then
-          assigned := false
-        else
-          for s := rr.first to rr.last do
-            if (opt_4009c[s]^.hdr.vnum = v)
-                and then (opt_4009c[s]^.kind <> use_def_ob) then begin
-              assigned := true;
-              exit;
-            end;
+      case t^.kind of
+        var_name: begin
+          cls := ord(t^.vr_vat);
+          if (cls = 2) or else ((cls = 1) and then (il_180^.kind = program_blk))
+              or else (cls = 5) then
+            assigned := false
+          else
+            for s := rr.first to rr.last do
+              if (opt_4009c[s]^.hdr.vnum = v)
+                  and then (opt_4009c[s]^.kind <> use_def_ob) then begin
+                assigned := true;
+                exit;
+              end;
+        end;
+        fortran_symbol: begin
+          cls := t^.xn[5].n2;
+          if (cls in [0, 2]) or else ((cls = 1) and then (il_180^.kind = program_blk)) then
+            assigned := false
+          else
+            for s := rr.first to rr.last do
+              if (opt_4009c[s]^.hdr.vnum = v)
+                  and then (opt_4009c[s]^.kind <> use_def_ob) then begin
+                assigned := true;
+                exit;
+              end;
+        end;
+        otherwise ;
       end;
 
       if b = nil then begin

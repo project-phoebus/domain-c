@@ -2884,6 +2884,8 @@ procedure struct_init(
     t: c_type_ptr_t;
     base: integer32;
     var last: integer); options(val_param); internal;
+label
+  10, 20, 30;
 type
   body_t = array [1..23] of integer;    { a field from +4 to +49 }
   body_ptr_t = ^body_t;
@@ -2933,9 +2935,9 @@ begin
     ft := f^.ftype;
     while ft^.kind = type_name do
       ft := c_sym_ptr_t(ft)^.td_type;
-    cur := f;
-    if f^.kind = field_name then
-      if ft^.kind in [array_type, char_array_type] then begin
+    if f^.kind = field_name then begin
+      cur := f;
+      if (ft^.kind = array_type) or else (ft^.kind = char_array_type) then begin
         if ft^.arr_elsize <> 0 then
           count := ft^.arr_size div ft^.arr_elsize
         else begin
@@ -2954,12 +2956,20 @@ begin
         fake.bits.width := 0;
         fake.bits.at := 8;
         f := addr(fake);
+        goto 10;
       end
       else begin
         get_constant(s, cur^.name, ft, c);
         def_data(v, off, c);
+        goto 20;
       end;
-    if f^.kind <> field_name then begin
+      if last = ctk_comma then
+        goto 30
+      else
+        goto 20;
+    end;
+  10:
+    begin
       curpos := f^.bits.width;
       bf_off := f^.offset;
       while f^.kind = pfield_name do begin
@@ -3017,8 +3027,8 @@ begin
       else if (f <> nil) and then (f^.kind = pfield_name)
           and then (f^.offset - bf_off = 2) and then
               (nbits <> 16) and then
-              not ((token_kind = ctk_eof) or (token_kind = ctk_semicolon) or
-                   (token_kind = ctk_rbrace)) then begin
+              not ((token_kind = ctk_rbrace) or (token_kind = ctk_semicolon) or
+                   (token_kind = ctk_eof)) then begin
         c := smcontk(sinteger_ob, bits.w);
         bits.l := lshft(bits.l, 16);
         nbits := nbits - 16;
@@ -3032,20 +3042,17 @@ begin
         nbits := 0;
       end;
       def_data(v, off, c);
-    end
-    else begin
-      if not ((cur^.kind = field_name) and then ((ft^.kind in [array_type,
-          char_array_type]) or else
-                                     (ft^.kind = record_type)) and then
-              (last = ctk_comma)) then
-        if token_kind = ctk_comma then begin
-          last := token_kind;
-          get;
-        end
-        else
-          pend := true;
-      f := cur^.next;
+      next;
     end;
+  20:
+    if token_kind = ctk_comma then begin
+      last := token_kind;
+      get;
+    end
+    else
+      pend := true;
+  30:
+    f := cur^.next;
   end;
   if braced = 1 then
     if token_kind = ctk_rbrace then begin

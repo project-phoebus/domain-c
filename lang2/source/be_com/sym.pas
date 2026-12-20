@@ -737,41 +737,41 @@ var
   e: integer32;
 begin
   node := nd;
-  if node^.kind = var_name then begin
-    if node^.vr_vat = param_vat then
-      sym_$allocation_size_in_bytes := 4
-    else if var_$strength_reduction in node^.vr_attr then
-      sym_$allocation_size_in_bytes := 4
-    else begin
-      a := lshft(1, node^.xw[22]) - 1;
-      sym_$allocation_size_in_bytes :=
-        (rshft(node^.xl[9] + 7, 3) + a) & ~a;
-    end;
-  end
-  else if node^.kind = fortran_symbol then begin
-    if node^.xn[5].n2 = 5 then
-      sym_$allocation_size_in_bytes := 4
-    else if var_$strength_reduction in node^.fs_attr then
-      sym_$allocation_size_in_bytes := 4
-    else if node^.xp[7] = nil then
-      sym_$allocation_size_in_bytes := sz_fsym(node)
-    else begin
-      lo := node^.xl[3];
-      hi := sz_fsym(node) + node^.xl[3];
-      m := node^.xp[7];
-      while m <> node do begin
-        if lo > m^.xl[3] then
-          lo := m^.xl[3];
-        e := sz_fsym(m) + m^.xl[3];
-        if hi < e then
-          hi := e;
-        m := m^.xp[7];
+  case node^.kind of
+    var_name:
+      if node^.vr_vat = param_vat then
+        sym_$allocation_size_in_bytes := 4
+      else if var_$strength_reduction in node^.vr_attr then
+        sym_$allocation_size_in_bytes := 4
+      else begin
+        a := lshft(1, node^.xw[22]) - 1;
+        sym_$allocation_size_in_bytes :=
+          (rshft(node^.xl[9] + 7, 3) + a) & ~a;
       end;
-      sym_$allocation_size_in_bytes := hi - lo;
-    end;
-  end
-  else
-    bug_check('SYM_$ALLOCATION_SIZE_IN_BYTES -- unknown object type%$');
+    fortran_symbol:
+      if node^.xn[5].n2 = 5 then
+        sym_$allocation_size_in_bytes := 4
+      else if var_$strength_reduction in node^.fs_attr then
+        sym_$allocation_size_in_bytes := 4
+      else if node^.xp[7] = nil then
+        sym_$allocation_size_in_bytes := sz_fsym(node)
+      else begin
+        lo := node^.xl[3];
+        hi := sz_fsym(node) + node^.xl[3];
+        m := node^.xp[7];
+        while m <> node do begin
+          if lo > m^.xl[3] then
+            lo := m^.xl[3];
+          e := sz_fsym(m) + m^.xl[3];
+          if hi < e then
+            hi := e;
+          m := m^.xp[7];
+        end;
+        sym_$allocation_size_in_bytes := hi - lo;
+      end;
+    otherwise
+      bug_check('SYM_$ALLOCATION_SIZE_IN_BYTES -- unknown object type%$');
+  end;
 end;
 
 { sym_$allocate_static_variable - sym (a variable or common member not

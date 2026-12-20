@@ -556,10 +556,13 @@ begin
     cg_fp_result := v
   else if 1 in cargs_$options.cpu then
     cg_fp_last_store := v;
-  if v^.kind = cse_parent_ob then
-    v := v^.xp[1]
-  else if v^.kind = cse_use_ob then
-    v := v^.xp[5];
+  case v^.kind of
+    cse_parent_ob:
+      v := v^.xp[1];
+    cse_use_ob:
+      v := v^.xp[5];
+    otherwise ;
+  end;
   if v^.xw[9] < 0 then
     if at_backend_506 then begin
       v^.kind := gen_tree_node;

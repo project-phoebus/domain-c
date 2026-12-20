@@ -1311,10 +1311,13 @@ var
   m: il_$node_ptr_t;
 begin
   m := n;
-  if m^.kind = cse_parent_ob then
-    m := m^.xp[1]
-  else if m^.kind = cse_use_ob then
-    m := m^.xp[5];
+  case m^.kind of
+    cse_parent_ob:
+      m := m^.xp[1];
+    cse_use_ob:
+      m := m^.xp[5];
+    otherwise ;
+  end;
   if (cg_tree_ptr_t(m)^.w18 < 0) and then at_backend_506 then begin
     m^.kind := gen_tree_node;
     if t^.kind <> alloc_temp then begin

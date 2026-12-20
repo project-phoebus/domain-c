@@ -1609,24 +1609,26 @@ begin
   n := nxtlcc(c);
   if in_range(ops_107_109_t(c^.op)) and then (n^.kind = cbr_instyp) then begin
     ok := true;
-    if il_$node_ptr_t(c^.ads1.x)^.int_value = 1 then
-      case n^.op of
-        150: n^.op := 152;
-        151: n^.op := 153;
-        142: n^.op := 144;
-        143: n^.op := 145;
-        otherwise
-          ok := false;
-      end
-    else if il_$node_ptr_t(c^.ads1.x)^.int_value = -1 then
-      case n^.op of
-        152: n^.op := 148;
-        153: n^.op := 149;
-        otherwise
-          ok := false;
-      end
-    else
-      ok := false;
+    case il_$node_ptr_t(c^.ads1.x)^.int_value of
+      1:
+        case n^.op of
+          150: n^.op := 152;
+          151: n^.op := 153;
+          142: n^.op := 144;
+          143: n^.op := 145;
+          otherwise
+            ok := false;
+        end;
+      -1:
+        case n^.op of
+          152: n^.op := 148;
+          153: n^.op := 149;
+          otherwise
+            ok := false;
+        end;
+      otherwise
+        ok := false;
+    end;
     if ok then begin
       c^.op := c^.op + 6;
       c^.kind := dest1_sz_instyp;
@@ -5602,12 +5604,12 @@ var
                     goto 1;
                 end;
               -1:
-                if q^.op = 152 then
-                  q^.op := 148
-                else if q^.op = 153 then
-                  q^.op := 149
-                else
-                  goto 1;
+                case q^.op of
+                  152: q^.op := 148;
+                  153: q^.op := 149;
+                  otherwise
+                    goto 1;
+                end;
               otherwise
                 goto 1;
             end;

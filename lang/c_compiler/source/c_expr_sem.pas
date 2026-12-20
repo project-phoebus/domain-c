@@ -504,12 +504,15 @@ begin
   with cexs_stack[top] do begin
     if not (node^.kind in [sinteger_ob..ubinteger_ob, binteger_ob]) then begin
       desc.w6 := typ.size;
-      if typ.base^.kind = enum_type then
-        desc.flags.b6 := typ.base^.enum_int^.signed
-      else if typ.base^.kind = integer_type then
-        desc.flags.b6 := typ.base^.signed
-      else if typ.base^.kind = ptr_type then
-        desc.flags.b6 := false;
+      case typ.base^.kind of
+        enum_type:
+          desc.flags.b6 := typ.base^.enum_int^.signed;
+        integer_type:
+          desc.flags.b6 := typ.base^.signed;
+        ptr_type:
+          desc.flags.b6 := false;
+        otherwise ;
+      end;
       op := extend_top;
     end;
     ok := true;
@@ -570,12 +573,15 @@ begin
         typ.size := t.size
       else begin
         desc.w6 := typ.size;
-        if typ.base^.kind = enum_type then
-          desc.flags.b6 := typ.base^.enum_int^.signed
-        else if typ.base^.kind = integer_type then
-          desc.flags.b6 := typ.base^.signed
-        else if typ.base^.kind = ptr_type then
-          desc.flags.b6 := false;
+        case typ.base^.kind of
+          enum_type:
+            desc.flags.b6 := typ.base^.enum_int^.signed;
+          integer_type:
+            desc.flags.b6 := typ.base^.signed;
+          ptr_type:
+            desc.flags.b6 := false;
+          otherwise ;
+        end;
         op := extend_top;
       end;
     ok := true;
@@ -670,39 +676,41 @@ var
   subsys: integer;
 begin
   with cexs_stack[top] do begin
-    if node^.kind = dpreal_ob then begin
-      overflow := false;
-      status := pfm_$cleanup(crec);
-      if status.all <> pfm_$cleanup_set then begin
-        subsys := status.subsys;
-        if (subsys = 5) or else (subsys = 0) then begin
-          pfm_$enable;
-          cgerr(19, cexs_stack[top].line, cexs_stack[top].node);
-          error_$print_format(status, 2, '?', 'compiler', 8, '%$');
-          overflow := true;
+    case node^.kind of
+      dpreal_ob: begin
+        overflow := false;
+        status := pfm_$cleanup(crec);
+        if status.all <> pfm_$cleanup_set then begin
+          subsys := status.subsys;
+          if (subsys = 5) or else (subsys = 0) then begin
+            pfm_$enable;
+            cgerr(19, cexs_stack[top].line, cexs_stack[top].node);
+            error_$print_format(status, 2, '?', 'compiler', 8, '%$');
+            overflow := true;
+          end
+          else
+            pfm_$signal(status);
+        end;
+        if overflow then begin
+          op := f_extend_top;
+          desc.w6 := get_rlen(typ);
+          desc.flags.b6 := true;
         end
-        else
-          pfm_$signal(status);
+        else begin
+          r := node^.real_value;
+          pfm_$rls_cleanup(crec, status);
+          d := r;
+          node := rlcontk(d);
+          ok := true;
+        end;
       end;
-      if overflow then begin
+      real_ob:
+        node := dpcontk(node^.real_value);
+      otherwise begin
         op := f_extend_top;
         desc.w6 := get_rlen(typ);
         desc.flags.b6 := true;
-      end
-      else begin
-        r := node^.real_value;
-        pfm_$rls_cleanup(crec, status);
-        d := r;
-        node := rlcontk(d);
-        ok := true;
       end;
-    end
-    else if node^.kind = real_ob then
-      node := dpcontk(node^.real_value)
-    else begin
-      op := f_extend_top;
-      desc.w6 := get_rlen(typ);
-      desc.flags.b6 := true;
     end;
     typ := t;
     ok := true;
@@ -2399,24 +2407,29 @@ var
   tt: type_exp_t;                       { -40 }
 begin
   s := nil;
-  if n^.kind = tree_node then begin
-    if c_tree_ptr_t(n)^.op = addr_top then
-      get_number_of_elements(c_tree_ptr_t(n)^.opnd[1], count, s, true)
-    else
-      count := 2147483647;
-  end
-  else if n^.kind = var_name then begin
-    type_exp(c_sym_ptr_t(n)^.var_type, addr(tt));
-    if (size <= 0) or else (tt.base^.kind = char_array_type) or else
-       ((tt.base^.kind = ptr_type) and not under_addr) or else
-       (tt.base^.kind = array_type) then
-      count := 2147483647
-    else
-      count := tt.bytes div size;
-    s := n;
-  end
-  else
-    count := 2147483647;
+  case n^.kind of
+    tree_node:
+      case c_tree_ptr_t(n)^.op of
+        addr_top: begin
+          get_number_of_elements(c_tree_ptr_t(n)^.opnd[1], count, s, true);
+          return;
+        end;
+        otherwise ;
+      end;
+    var_name: begin
+      type_exp(c_sym_ptr_t(n)^.var_type, addr(tt));
+      if (size <= 0) or else (tt.base^.kind = char_array_type) or else
+         ((tt.base^.kind = ptr_type) and not under_addr) or else
+         (tt.base^.kind = array_type) then
+        count := 2147483647
+      else
+        count := tt.bytes div size;
+      s := n;
+      return;
+    end;
+    otherwise ;
+  end;
+  count := 2147483647;
 end;
 
 begin { check_for_out_of_bounds }
@@ -2772,24 +2785,26 @@ begin { expr_op }
     { Complement. }
     46:
       with cexs_stack[cexs_23bc] do
-        if typ.base^.kind = integer_type then begin
-          if cargs_$options.xansi then
-            if (typ.size = 1) or else (typ.size = 2) then begin
+        case typ.base^.kind of
+          integer_type:
+            if cargs_$options.xansi then
+              if (typ.size = 1) or else (typ.size = 2) then begin
+                type_exp(int_type, addr(it));
+                discard(coerce(it, cexs_23bc, true));
+                init_aux(desc, it);
+              end
+              else if not typ.base^.signed then begin
+                typ.high := 2147483647;
+                typ.low := 0;
+              end;
+          enum_type:
+            if cargs_$options.xansi then begin
               type_exp(int_type, addr(it));
               discard(coerce(it, cexs_23bc, true));
               init_aux(desc, it);
-            end
-            else if not typ.base^.signed then begin
-              typ.high := 2147483647;
-              typ.low := 0;
             end;
-        end
-        else if typ.base^.kind = enum_type then
-          if cargs_$options.xansi then begin
-            type_exp(int_type, addr(it));
-            discard(coerce(it, cexs_23bc, true));
-            init_aux(desc, it);
-          end;
+          otherwise ;
+        end;
 
     { Calls and builtins. }
     18, 32, 37, 38, 39, 40, 41, 42, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60,
@@ -3588,22 +3603,24 @@ var
   tt: type_exp_t;                       { -32 }
 begin
   with cexs_stack[cexs_23bc] do
-    if typ.base^.kind = integer_type then begin
-      if conv then
-        adjust_length(cexs_23bc, 1, 4);
-    end
-    else if typ.base^.kind = real_type then begin
-      if conv and then (typ.size <> 8) then begin
-        type_exp(double_type, addr(tt));
-        discard(coerce(tt, cexs_23bc, true));
-      end;
-    end
-    else if typ.base^.kind = enum_type then
-      if conv and then (typ.size <> 4) then
-        if node^.kind in [sinteger_ob..linteger_ob] then
-          typ.size := 4
-        else
+    case typ.base^.kind of
+      integer_type:
+        if conv then
           adjust_length(cexs_23bc, 1, 4);
+      real_type:
+        if conv and then (typ.size <> 8) then begin
+          type_exp(double_type, addr(tt));
+          discard(coerce(tt, cexs_23bc, true));
+        end;
+      enum_type:
+        if conv and then (typ.size <> 4) then
+          if (node^.kind = sinteger_ob) or else (node^.kind = linteger_ob) or else
+             (node^.kind = integer_ob) then
+            typ.size := 4
+          else
+            adjust_length(cexs_23bc, 1, 4);
+      otherwise ;
+    end;
 end;
 
 { test_ne_zero - the top entry becomes the boolean `operand != 0':

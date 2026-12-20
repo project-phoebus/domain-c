@@ -529,31 +529,33 @@ var
       until b = nil;
 
     { Whether the value must be stored back. }
-    if r^.node^.kind = var_name then begin
-      if (r^.node^.vr_vat = dynm_vat) or else
-         ((r^.node^.vr_vat = static_vat) and then (il_180^.kind = program_blk)) or else
-         (r^.node^.vr_vat = param_vat) then
-        store := false
-      else
-        store := 8 in r^.flags;
-      if r^.node^.vr_vat = static_vat then
-        if il_180^.kind <> program_blk then
-          store := true;
-    end
-    else if r^.node^.kind = fortran_symbol then begin
-      cls := r^.node^.xn[5].n2;
-      if (cls in [0, 2]) or else
-         ((r^.node^.xn[5].n2 = 1) and then
-          (il_180^.kind = program_blk)) then
-        store := false
-      else
-        store := 8 in r^.flags;
-      if r^.node^.xn[5].n2 = 1 then
-        if il_180^.kind <> program_blk then
-          store := true;
-    end
-    else
-      store := false;
+    case r^.node^.kind of
+      var_name: begin
+        if (r^.node^.vr_vat = dynm_vat) or else
+           ((r^.node^.vr_vat = static_vat) and then (il_180^.kind = program_blk)) or else
+           (r^.node^.vr_vat = param_vat) then
+          store := false
+        else
+          store := 8 in r^.flags;
+        if r^.node^.vr_vat = static_vat then
+          if il_180^.kind <> program_blk then
+            store := true;
+      end;
+      fortran_symbol: begin
+        cls := r^.node^.xn[5].n2;
+        if (cls in [0, 2]) or else
+           ((r^.node^.xn[5].n2 = 1) and then
+            (il_180^.kind = program_blk)) then
+          store := false
+        else
+          store := 8 in r^.flags;
+        if r^.node^.xn[5].n2 = 1 then
+          if il_180^.kind <> program_blk then
+            store := true;
+      end;
+      otherwise
+        store := false;
+    end;
 
     b := r^.blocks;
     if b = nil then begin
@@ -788,33 +790,35 @@ begin
                 end;
             end;
       end
-      else if rr.node^.kind = var_name then begin
-        do_register_actions(addr(rr), rr.node^.xw[37]);
-        rr.node^.xb[16].b2 := true;
-      end
-      else if rr.node^.kind = fortran_symbol then begin
-        do_register_actions(addr(rr), rr.node^.xw[8]);
-        rr.node^.xb[12].b2 := true;
-      end
-      else if (rr.node^.kind = dindex_node) or else (rr.node^.kind = ptr_node) or else
-              (rr.node^.kind = disp_node) then begin
-        if opt_4009c[rr.first]^.kind = eval_node then
-          if opt_4009c[rr.first]^.block^.flags.latch then begin
-            st := opt_4009c[rr.first];
-            if (rr.node^.kind = dindex_node) or else
-               (il_180^.blk_atts.call <> call_ftn) or else
-               (2 in rr.flags) then begin
-              desc.rlen := rr.rlen;
-              rr.node := buildtreenode(addr_top, desc, rr, 1);
-              g_opt_cse_ptr_t(rr.node)^.u_hdr := g_opt_cse_ptr_t(rr.node)^.u_hdr;
-              for j := 1 to st^.eval_count do
-                if g_opt_tree_ptr_t(rr.node)^.opnd[1] = st^.eval_opnd[j] then
-                  st^.eval_opnd[j] := rr.node;
-            end;
-          end;
-        do_register_actions(addr(rr), 0);
-      end
       else
-        do_register_actions(addr(rr), 0);
+        case rr.node^.kind of
+          var_name: begin
+            do_register_actions(addr(rr), rr.node^.xw[37]);
+            rr.node^.xb[16].b2 := true;
+          end;
+          fortran_symbol: begin
+            do_register_actions(addr(rr), rr.node^.xw[8]);
+            rr.node^.xb[12].b2 := true;
+          end;
+          dindex_node, ptr_node, disp_node: begin
+            if opt_4009c[rr.first]^.kind = eval_node then
+              if opt_4009c[rr.first]^.block^.flags.latch then begin
+                st := opt_4009c[rr.first];
+                if (rr.node^.kind = dindex_node) or else
+                   (il_180^.blk_atts.call <> call_ftn) or else
+                   (2 in rr.flags) then begin
+                  desc.rlen := rr.rlen;
+                  rr.node := buildtreenode(addr_top, desc, rr, 1);
+                  g_opt_cse_ptr_t(rr.node)^.u_hdr := g_opt_cse_ptr_t(rr.node)^.u_hdr;
+                  for j := 1 to st^.eval_count do
+                    if g_opt_tree_ptr_t(rr.node)^.opnd[1] = st^.eval_opnd[j] then
+                      st^.eval_opnd[j] := rr.node;
+                end;
+              end;
+            do_register_actions(addr(rr), 0);
+          end;
+          otherwise
+            do_register_actions(addr(rr), 0);
+        end;
     end;
 end;

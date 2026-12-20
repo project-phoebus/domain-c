@@ -381,10 +381,14 @@ begin
     ld := utils_ins_$operands_instruction(call^.opnds[1].lts^.refs);
     if ld^.opc <> ord(opc$loadl) then
       goto 99;
-    if not (ld^.opnds[1].h.kind in [operand$immediate,
-                                    operand$bind_time_immediate]) then
-      goto 99;
-    n := fga_node_ptr_t(ld^.opnds[1].link);
+    case ld^.opnds[1].h.kind of
+      operand$immediate:
+        n := fga_node_ptr_t(ld^.opnds[1].link);
+      operand$bind_time_immediate:
+        n := fga_node_ptr_t(ld^.opnds[1].link);
+      otherwise
+        goto 99;
+    end;
     if n^.kind = addr_con then begin
       count := ord(n^.b20);
       sym := n^.sym8;

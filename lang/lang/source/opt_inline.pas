@@ -2060,10 +2060,13 @@ begin
           else begin
             if (language = 1) and then (a^.kind = integer_ob) then begin
               get_size_rlen(f, d3);
-              if d3.rlen = rlen_byte then
-                a := smcontk(binteger_ob, a^.xl[2])
-              else if d3.rlen = rlen_word then
-                a := smcontk(sinteger_ob, a^.xl[2]);
+              case d3.rlen of
+                rlen_byte:
+                  a := smcontk(binteger_ob, a^.xl[2]);
+                rlen_word:
+                  a := smcontk(sinteger_ob, a^.xl[2]);
+                otherwise ;
+              end;
             end;
             ops2 := a;
             d.d.size := 4;

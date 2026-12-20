@@ -683,16 +683,18 @@ begin
         else begin
           paint(x, pickcolor(x));
           t := x^.node;
-          if t^.kind = cse_parent_ob then
-            t^.xp[1]^.tr_rlen := rlen_long
-          else if t^.kind = fortran_symbol then begin
-            if var_$strength_reduction in t^.fs_attr then
-              t^.xn[5].n1 := 3;
-          end
-          else if t^.kind = tree_node then
-            t^.tr_rlen := rlen_long
-          else if t^.kind = cse_use_ob then
-            t^.xp[5]^.tr_rlen := rlen_long;
+          case t^.kind of
+            cse_parent_ob:
+              t^.xp[1]^.tr_rlen := rlen_long;
+            fortran_symbol:
+              if var_$strength_reduction in t^.fs_attr then
+                t^.xn[5].n1 := 3;
+            tree_node:
+              t^.tr_rlen := rlen_long;
+            cse_use_ob:
+              t^.xp[5]^.tr_rlen := rlen_long;
+            otherwise ;
+          end;
           x^.rlen := rlen_long;
         end;
       end;

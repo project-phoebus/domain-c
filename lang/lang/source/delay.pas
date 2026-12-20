@@ -1054,20 +1054,23 @@ var
 begin { delay_$propagate_index_long }
   if is_indexer(n) then
     if phase_indx_lng in getphase(n) then
-      if n^.kind = dindex_node then begin
-        if is_indexer(dl_ptr_t(n)^.base) then
-          dl_ptr_t(dl_ptr_t(n)^.base)^.phase :=
-              dl_ptr_t(dl_ptr_t(n)^.base)^.phase + [phase_indx_lng];
-        if is_indexer(dl_ptr_t(n)^.index) then
-          dl_ptr_t(dl_ptr_t(n)^.index)^.phase :=
-              dl_ptr_t(dl_ptr_t(n)^.index)^.phase + [phase_indx_lng];
-      end
-      else if n^.kind = tree_node then
-        if dl_ptr_t(n)^.op = index_top then
-          for i := 1 to dl_ptr_t(n)^.count do
-            if is_indexer(dl_ptr_t(n)^.opnd[i]) then
-              dl_ptr_t(dl_ptr_t(n)^.opnd[i])^.phase :=
-                  dl_ptr_t(dl_ptr_t(n)^.opnd[i])^.phase + [phase_indx_lng];
+      case n^.kind of
+        dindex_node: begin
+          if is_indexer(dl_ptr_t(n)^.base) then
+            dl_ptr_t(dl_ptr_t(n)^.base)^.phase :=
+                dl_ptr_t(dl_ptr_t(n)^.base)^.phase + [phase_indx_lng];
+          if is_indexer(dl_ptr_t(n)^.index) then
+            dl_ptr_t(dl_ptr_t(n)^.index)^.phase :=
+                dl_ptr_t(dl_ptr_t(n)^.index)^.phase + [phase_indx_lng];
+        end;
+        tree_node:
+          if dl_ptr_t(n)^.op = index_top then
+            for i := 1 to dl_ptr_t(n)^.count do
+              if is_indexer(dl_ptr_t(n)^.opnd[i]) then
+                dl_ptr_t(dl_ptr_t(n)^.opnd[i])^.phase :=
+                    dl_ptr_t(dl_ptr_t(n)^.opnd[i])^.phase + [phase_indx_lng];
+        otherwise ;
+      end;
 end;
 
 { delay_$shrink_tree_node - delay for a tree node: the class the

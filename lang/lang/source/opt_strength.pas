@@ -1672,17 +1672,16 @@ begin
               v := find_var(x^.opnd[1]);
               if x^.opnd[1]^.kind = var_name then begin
                 if v > 0 then begin
-                  if opt_var_types^[v].base^.kind <> ptr_type then
-                    check_tree_node := true;
+                  if opt_var_types^[v].base^.kind = ptr_type then
+                    return;
                 end
                 else begin
                   type_exp(x^.opnd[1], addr(te));
-                  if te.base^.kind <> ptr_type then
-                    check_tree_node := true;
+                  if te.base^.kind = ptr_type then
+                    return;
                 end;
-              end
-              else
-                check_tree_node := true;
+              end;
+              check_tree_node := true;
             end;
 end;
 

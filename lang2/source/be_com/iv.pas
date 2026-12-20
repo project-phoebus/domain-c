@@ -568,8 +568,9 @@ var
 begin
   d := a^.kind - b^.kind;
   if d = 0 then
-    if a^.kind <> iv_value then
-      if a^.kind = iv_operand then begin
+    case a^.kind of
+      iv_value: ;
+      iv_operand: begin
         d := ord(a^.opnd.h.kind) - ord(b^.opnd.h.kind);
         if d = 0 then
           case a^.opnd.h.kind of
@@ -585,8 +586,8 @@ begin
             otherwise
               d := 1;
           end;
-      end
-      else if a^.kind = iv_lts then begin
+      end;
+      iv_lts:
         if a^.lts = b^.lts then
           d := 0
         else begin
@@ -612,9 +613,9 @@ begin
             end;
           end;
         end;
-      end
-      else
+      otherwise
         d := 1;
+    end;
   order_expressions := d;
 end;
 
@@ -1893,21 +1894,23 @@ var
 begin
   r := elaborate_expression(e, rclass, true);
   p := pos;
-  if r^.kind = iv_value then begin
-    if not lir_$can_encode_as_immediate_operand(r^.value, opc, p) then
-      if not lir_$can_encode_as_immediate_operand(r^.value, ord(opc$move),
-                                              1) then
-        r^.kind := iv_load
-      else begin
+  case r^.kind of
+    iv_value:
+      if not lir_$can_encode_as_immediate_operand(r^.value, opc, p) then
+        if not lir_$can_encode_as_immediate_operand(r^.value, ord(opc$move),
+                                                1) then
+          r^.kind := iv_load
+        else begin
+          r := create_move_expression(r);
+          r^.rclass := 1;
+        end;
+    iv_operand:
+      if not can_encode_as_register(r) then begin
         r := create_move_expression(r);
         r^.rclass := 1;
       end;
-  end
-  else if r^.kind = iv_operand then
-    if not can_encode_as_register(r) then begin
-      r := create_move_expression(r);
-      r^.rclass := 1;
-    end;
+    otherwise ;
+  end;
   iv_utils_$elaborate_expression := r;
 end;
 

@@ -695,201 +695,204 @@ var
     contiguous: boolean;
     fr: gen_unwind_fr64_t;
   begin
-    if form = 0 then begin
-      vaddr := offset;
-      kind := unwind_record_kind_sr10_0(p^.scope);
-      case kind of
-        2: begin
-          r := allocate(offset, 32);
-          r^.o2_gregs := p^.scope.a_gregs;
-          r^.o2_fregs1 := p^.scope.a_fregs1;
-          r^.o2_fregs2 := p^.scope.a_fregs2;
-          r^.o0_gregs := rshft(p^.scope.a_gregs, 10);
-          r^.o0_frame_pushed := p^.scope.a_frame_pushed;
-          r^.o0_b43 := p^.scope.a_b43;
-          r^.o0_sf := p^.scope.a_sf_offset div 4;
-          r^.o0_fregs := rshft(p^.scope.a_fregs2, 4);
-          r^.o0_sf4_reg := p^.scope.a_sf4_reg;
-          r^.o0_sf12_reg := p^.scope.a_sf12_reg;
-          r^.o0_rp_reg := p^.scope.a_rp_reg;
-          r^.o0_rp_saved := p^.scope.a_rp_saved;
-          r^.o0_b44 := p^.scope.a_b44;
-          r^.o0_regs_pc := p^.scope.a_regs_pc div 4;
-          r^.o0_frame_pc := p^.scope.a_frame_pc div 4;
-          r^.len := p^.len div 2;
-          if (p^.scope.a_sf_offset > 16380) or else (p^.scope.a_regs_pc > 1020) or else
-             (p^.scope.a_frame_pc > 60) then
+    case form of
+      0: begin
+        vaddr := offset;
+        kind := unwind_record_kind_sr10_0(p^.scope);
+        case kind of
+          2: begin
+            r := allocate(offset, 32);
+            r^.o2_gregs := p^.scope.a_gregs;
+            r^.o2_fregs1 := p^.scope.a_fregs1;
+            r^.o2_fregs2 := p^.scope.a_fregs2;
+            r^.o0_gregs := rshft(p^.scope.a_gregs, 10);
+            r^.o0_frame_pushed := p^.scope.a_frame_pushed;
+            r^.o0_b43 := p^.scope.a_b43;
+            r^.o0_sf := p^.scope.a_sf_offset div 4;
+            r^.o0_fregs := rshft(p^.scope.a_fregs2, 4);
+            r^.o0_sf4_reg := p^.scope.a_sf4_reg;
+            r^.o0_sf12_reg := p^.scope.a_sf12_reg;
+            r^.o0_rp_reg := p^.scope.a_rp_reg;
+            r^.o0_rp_saved := p^.scope.a_rp_saved;
+            r^.o0_b44 := p^.scope.a_b44;
+            r^.o0_regs_pc := p^.scope.a_regs_pc div 4;
+            r^.o0_frame_pc := p^.scope.a_frame_pc div 4;
+            r^.len := p^.len div 2;
+            if (p^.scope.a_sf_offset > 16380) or else (p^.scope.a_regs_pc > 1020) or else
+               (p^.scope.a_frame_pc > 60) then
+              ass_$precondition_fail(
+                  'GEN_UNWIND_\WRITE_UNWIND_INFO_REC -- max offset exceeded%$');
+          end;
+          0: begin
+            r := allocate(offset, 16);
+            r^.o0_gregs := rshft(p^.scope.a_gregs, 10);
+            r^.o0_frame_pushed := p^.scope.a_frame_pushed;
+            r^.o0_b43 := p^.scope.a_b43;
+            r^.o0_sf := p^.scope.a_sf_offset div 4;
+            r^.o0_fregs := rshft(p^.scope.a_fregs2, 4);
+            r^.o0_sf4_reg := p^.scope.a_sf4_reg;
+            r^.o0_sf12_reg := p^.scope.a_sf12_reg;
+            r^.o0_rp_reg := p^.scope.a_rp_reg;
+            r^.o0_rp_saved := p^.scope.a_rp_saved;
+            r^.o0_b44 := p^.scope.a_b44;
+            r^.o0_regs_pc := p^.scope.a_regs_pc div 4;
+            r^.o0_frame_pc := p^.scope.a_frame_pc div 4;
+            r^.len := p^.len div 2;
+            if (p^.scope.a_sf_offset > 16380) or else (p^.scope.a_regs_pc > 1020) or else
+               (p^.scope.a_frame_pc > 60) then
+              ass_$precondition_fail(
+                  'GEN_UNWIND_\WRITE_UNWIND_INFO_REC -- max offset exceeded%$');
+          end;
+          3: begin
+            r := allocate(offset, 24);
+            r^.o3_b22 := p^.scope.b22;
+            r^.o3_b23 := p^.scope.b23;
+            r^.o3_b24 := p^.scope.b24;
+            r^.o3_x12 := p^.scope.x12;
+            r^.o1_aregs := p^.scope.aregs;
+            r^.o1_dregs := p^.scope.dregs;
+            r^.o1_fregs := p^.scope.fregs;
+            r^.o1_x8 := p^.scope.x8;
+            r^.len := p^.len;
+          end;
+          1: begin
+            r := allocate(offset, 16);
+            r^.o1_aregs := p^.scope.aregs;
+            r^.o1_dregs := p^.scope.dregs;
+            r^.o1_fregs := p^.scope.fregs;
+            r^.o1_x8 := p^.scope.x8;
+            r^.len := p^.len;
+          end;
+          otherwise
             ass_$precondition_fail(
-                'GEN_UNWIND_\WRITE_UNWIND_INFO_REC -- max offset exceeded%$');
+                'GEN_UNWIND_\WRITE_UNWIND_INFO_REC -- can''t get here%$');
         end;
-        0: begin
-          r := allocate(offset, 16);
-          r^.o0_gregs := rshft(p^.scope.a_gregs, 10);
-          r^.o0_frame_pushed := p^.scope.a_frame_pushed;
-          r^.o0_b43 := p^.scope.a_b43;
-          r^.o0_sf := p^.scope.a_sf_offset div 4;
-          r^.o0_fregs := rshft(p^.scope.a_fregs2, 4);
-          r^.o0_sf4_reg := p^.scope.a_sf4_reg;
-          r^.o0_sf12_reg := p^.scope.a_sf12_reg;
-          r^.o0_rp_reg := p^.scope.a_rp_reg;
-          r^.o0_rp_saved := p^.scope.a_rp_saved;
-          r^.o0_b44 := p^.scope.a_b44;
-          r^.o0_regs_pc := p^.scope.a_regs_pc div 4;
-          r^.o0_frame_pc := p^.scope.a_frame_pc div 4;
-          r^.len := p^.len div 2;
-          if (p^.scope.a_sf_offset > 16380) or else (p^.scope.a_regs_pc > 1020) or else
-             (p^.scope.a_frame_pc > 60) then
-            ass_$precondition_fail(
-                'GEN_UNWIND_\WRITE_UNWIND_INFO_REC -- max offset exceeded%$');
-        end;
-        3: begin
-          r := allocate(offset, 24);
-          r^.o3_b22 := p^.scope.b22;
-          r^.o3_b23 := p^.scope.b23;
-          r^.o3_b24 := p^.scope.b24;
-          r^.o3_x12 := p^.scope.x12;
-          r^.o1_aregs := p^.scope.aregs;
-          r^.o1_dregs := p^.scope.dregs;
-          r^.o1_fregs := p^.scope.fregs;
-          r^.o1_x8 := p^.scope.x8;
-          r^.len := p^.len;
-        end;
-        1: begin
-          r := allocate(offset, 16);
-          r^.o1_aregs := p^.scope.aregs;
-          r^.o1_dregs := p^.scope.dregs;
-          r^.o1_fregs := p^.scope.fregs;
-          r^.o1_x8 := p^.scope.x8;
-          r^.len := p^.len;
-        end;
-        otherwise
-          ass_$precondition_fail(
-              'GEN_UNWIND_\WRITE_UNWIND_INFO_REC -- can''t get here%$');
+        add_reloc(vaddr, section, symndx, nil);
+        r^.start := base + p^.start;
+        r^.kind := kind;
       end;
-      add_reloc(vaddr, section, symndx, nil);
-      r^.start := base + p^.start;
-      r^.kind := kind;
-    end
-    else if form = 1 then begin
-      kind := unwind_record_kind_sr10_3(p^.scope);
-      case kind of
-        7, 8: begin
-          r := allocate(offset, 4);
-          r^.r7_gregs := rshft(p^.scope.a_gregs, 10);
-          r^.r7_sf := p^.scope.a_sf_offset div 4 - 4;
-          r^.r7_regs_pc := p^.scope.a_regs_pc div 4;
-          if p^.scope.a_sf4_reg = -1 then
-            r^.r7_has_sf4 := false
-          else begin
-            r^.r7_has_sf4 := true;
-            r^.r7_gregs := r^.r7_gregs ! lshft(1, p^.scope.a_sf4_reg - 10);
+      1: begin
+        kind := unwind_record_kind_sr10_3(p^.scope);
+        case kind of
+          7, 8: begin
+            r := allocate(offset, 4);
+            r^.r7_gregs := rshft(p^.scope.a_gregs, 10);
+            r^.r7_sf := p^.scope.a_sf_offset div 4 - 4;
+            r^.r7_regs_pc := p^.scope.a_regs_pc div 4;
+            if p^.scope.a_sf4_reg = -1 then
+              r^.r7_has_sf4 := false
+            else begin
+              r^.r7_has_sf4 := true;
+              r^.r7_gregs := r^.r7_gregs ! lshft(1, p^.scope.a_sf4_reg - 10);
+            end;
+            if p^.scope.a_sf12_reg = -1 then
+              r^.r7_has_sf12 := false
+            else begin
+              r^.r7_has_sf12 := true;
+              r^.r7_gregs := r^.r7_gregs ! lshft(1, p^.scope.a_sf12_reg - 10);
+            end;
+            r^.r7_rp_saved := p^.scope.a_rp_saved;
+            if (p^.scope.a_sf_offset > 64) or else (p^.scope.a_regs_pc > 124) then
+              ass_$precondition_fail(
+                  'GEN_UNWIND_\WRITE_UNWIND_INFO_REC -- max offset exceeded%$');
           end;
-          if p^.scope.a_sf12_reg = -1 then
-            r^.r7_has_sf12 := false
-          else begin
-            r^.r7_has_sf12 := true;
-            r^.r7_gregs := r^.r7_gregs ! lshft(1, p^.scope.a_sf12_reg - 10);
+          9:
+            ass_$precondition_fail(
+                'GEN_UNWIND_\WRITE_UNWIND_INFO_REC -- os_compressed not implemented%$');
+          10: begin
+            r := allocate(offset, 20);
+            r^.r10_gregs := p^.scope.a_gregs;
+            r^.r10_fregs1 := p^.scope.a_fregs1;
+            r^.r10_fregs2 := p^.scope.a_fregs2;
+            r^.r10_frame_pushed := p^.scope.a_frame_pushed;
+            r^.r10_b43 := p^.scope.a_b43;
+            r^.r10_sf := p^.scope.a_sf_offset div 4 - 4;
+            r^.r10_sf4_reg := p^.scope.a_sf4_reg;
+            r^.r10_sf12_reg := p^.scope.a_sf12_reg;
+            r^.r10_rp_reg := p^.scope.a_rp_reg;
+            r^.r10_rp_saved := p^.scope.a_rp_saved;
+            r^.r10_b44 := p^.scope.a_b44;
+            r^.r10_regs_pc := p^.scope.a_regs_pc div 4;
+            r^.r10_frame_pc := p^.scope.a_frame_pc div 4;
+            if (p^.scope.a_sf_offset > 16384) or else (p^.scope.a_regs_pc > 1020) or else
+               (p^.scope.a_frame_pc > 60) then
+              ass_$precondition_fail(
+                  'GEN_UNWIND_\WRITE_UNWIND_INFO_REC -- max offset exceeded%$');
           end;
-          r^.r7_rp_saved := p^.scope.a_rp_saved;
-          if (p^.scope.a_sf_offset > 64) or else (p^.scope.a_regs_pc > 124) then
-            ass_$precondition_fail(
-                'GEN_UNWIND_\WRITE_UNWIND_INFO_REC -- max offset exceeded%$');
-        end;
-        9:
-          ass_$precondition_fail(
-              'GEN_UNWIND_\WRITE_UNWIND_INFO_REC -- os_compressed not implemented%$');
-        10: begin
-          r := allocate(offset, 20);
-          r^.r10_gregs := p^.scope.a_gregs;
-          r^.r10_fregs1 := p^.scope.a_fregs1;
-          r^.r10_fregs2 := p^.scope.a_fregs2;
-          r^.r10_frame_pushed := p^.scope.a_frame_pushed;
-          r^.r10_b43 := p^.scope.a_b43;
-          r^.r10_sf := p^.scope.a_sf_offset div 4 - 4;
-          r^.r10_sf4_reg := p^.scope.a_sf4_reg;
-          r^.r10_sf12_reg := p^.scope.a_sf12_reg;
-          r^.r10_rp_reg := p^.scope.a_rp_reg;
-          r^.r10_rp_saved := p^.scope.a_rp_saved;
-          r^.r10_b44 := p^.scope.a_b44;
-          r^.r10_regs_pc := p^.scope.a_regs_pc div 4;
-          r^.r10_frame_pc := p^.scope.a_frame_pc div 4;
-          if (p^.scope.a_sf_offset > 16384) or else (p^.scope.a_regs_pc > 1020) or else
-             (p^.scope.a_frame_pc > 60) then
-            ass_$precondition_fail(
-                'GEN_UNWIND_\WRITE_UNWIND_INFO_REC -- max offset exceeded%$');
-        end;
-        15, 16: begin
-          r := allocate(offset, 4);
-          contiguous := reg_mask_is_contiguous(
-              gen_unwind_regs_t(p^.scope.pa_gregs), first, count);
-          r^.r15_first := first - 3;
-          r^.r15_count := count;
-          r^.r15_sf := p^.scope.pa_save_off div 4 - 4;
-          r^.r15_regs_pc := p^.scope.pa_regs_pc div 4;
-          if kind = 16 then
-            r^.r16_frame := p^.scope.pa_frame_size div 16
-          else
-            r^.r15_w32 := p^.scope.pa_w32 div 4;
-        end;
-        17, 18: begin
-          if kind = 17 then
-            r := allocate(offset, 10)
-          else
+          15, 16: begin
+            r := allocate(offset, 4);
+            contiguous := reg_mask_is_contiguous(
+                gen_unwind_regs_t(p^.scope.pa_gregs), first, count);
+            r^.r15_first := first - 3;
+            r^.r15_count := count;
+            r^.r15_sf := p^.scope.pa_save_off div 4 - 4;
+            r^.r15_regs_pc := p^.scope.pa_regs_pc div 4;
+            if kind = 16 then
+              r^.r16_frame := p^.scope.pa_frame_size div 16
+            else
+              r^.r15_w32 := p^.scope.pa_w32 div 4;
+          end;
+          17, 18: begin
+            if kind = 17 then
+              r := allocate(offset, 10)
+            else
+              r := allocate(offset, 8);
+            r^.r17_regs_pc := p^.scope.pa_regs_pc div 4;
+            r^.r17_gregs := rshft(p^.scope.pa_gregs, 3);
+            r^.r17_fregs := lshft(p^.scope.pa_fregs_hi & 16#FF, 8) !
+                            rshft(p^.scope.pa_fregs_lo, 24);
+            r^.r17_b37 := p^.scope.pa_b37;
+            r^.r17_sf := p^.scope.pa_save_off div 4 - 4;
+            r^.r17_w32 := p^.scope.pa_w32 div 4;
+            if kind = 17 then
+              r^.r17_frame := p^.scope.pa_frame_size div 16;
+          end;
+          19, 20: begin
+            if kind = 19 then
+              r := allocate(offset, 20)
+            else
+              r := allocate(offset, 18);
+            r^.r19_regs_pc := p^.scope.pa_regs_pc div 4;
+            r^.r19_gregs := p^.scope.pa_gregs;
+            fr.high := 0;
+            fr.mid := 0;
+            fr.low := lshft(p^.scope.pa_fregs_hi & 16#FF, 8) !
+                      rshft(p^.scope.pa_fregs_lo, 24);
+            r^.r19_fregs := fr;
+            r^.r19_b37 := p^.scope.pa_b37;
+            r^.r19_sf := p^.scope.pa_save_off div 4 - 4;
+            r^.r19_rp_reg := p^.scope.pa_rp_reg;
+            r^.r19_w32 := p^.scope.pa_w32 div 4;
+            if kind = 19 then
+              r^.r19_frame := p^.scope.pa_frame_size div 16;
+          end;
+          12: begin
             r := allocate(offset, 8);
-          r^.r17_regs_pc := p^.scope.pa_regs_pc div 4;
-          r^.r17_gregs := rshft(p^.scope.pa_gregs, 3);
-          r^.r17_fregs := lshft(p^.scope.pa_fregs_hi & 16#FF, 8) !
-                          rshft(p^.scope.pa_fregs_lo, 24);
-          r^.r17_b37 := p^.scope.pa_b37;
-          r^.r17_sf := p^.scope.pa_save_off div 4 - 4;
-          r^.r17_w32 := p^.scope.pa_w32 div 4;
-          if kind = 17 then
-            r^.r17_frame := p^.scope.pa_frame_size div 16;
-        end;
-        19, 20: begin
-          if kind = 19 then
-            r := allocate(offset, 20)
-          else
-            r := allocate(offset, 18);
-          r^.r19_regs_pc := p^.scope.pa_regs_pc div 4;
-          r^.r19_gregs := p^.scope.pa_gregs;
-          fr.high := 0;
-          fr.mid := 0;
-          fr.low := lshft(p^.scope.pa_fregs_hi & 16#FF, 8) !
-                    rshft(p^.scope.pa_fregs_lo, 24);
-          r^.r19_fregs := fr;
-          r^.r19_b37 := p^.scope.pa_b37;
-          r^.r19_sf := p^.scope.pa_save_off div 4 - 4;
-          r^.r19_rp_reg := p^.scope.pa_rp_reg;
-          r^.r19_w32 := p^.scope.pa_w32 div 4;
-          if kind = 19 then
-            r^.r19_frame := p^.scope.pa_frame_size div 16;
-        end;
-        12: begin
-          r := allocate(offset, 8);
-          r^.r12_aregs := p^.scope.aregs;
-          r^.r12_dregs := p^.scope.dregs;
-          r^.r12_fregs := p^.scope.fregs;
-          r^.r12_off := p^.scope.x8 div 4;
-          if (p^.scope.x8 & 3) <> 0 then
+            r^.r12_aregs := p^.scope.aregs;
+            r^.r12_dregs := p^.scope.dregs;
+            r^.r12_fregs := p^.scope.fregs;
+            r^.r12_off := p^.scope.x8 div 4;
+            if (p^.scope.x8 & 3) <> 0 then
+              ass_$precondition_fail(
+                  'GEN_UNWIND_\WRITE_UNWIND_INFO_REC -- saved_reg_off must be multiple of 4%$');
+          end;
+          11: begin
+            r := allocate(offset, 4);
+            r^.r11_aregs := rshft(integer(p^.scope.aregs), 2);
+            r^.r11_dregs := rshft(integer(p^.scope.dregs), 2);
+            r^.r11_fregs := rshft(integer(p^.scope.fregs), 2);
+            r^.r11_off := p^.scope.x8 div 4;
+            if (p^.scope.x8 & 3) <> 0 then
+              ass_$precondition_fail(
+                  'GEN_UNWIND_\WRITE_UNWIND_INFO_REC -- saved_reg_off must be multiple of 4%$');
+          end;
+          otherwise
             ass_$precondition_fail(
-                'GEN_UNWIND_\WRITE_UNWIND_INFO_REC -- saved_reg_off must be multiple of 4%$');
+                'GEN_UNWIND_\WRITE_UNWIND_INFO_REC -- can''t get here%$');
         end;
-        11: begin
-          r := allocate(offset, 4);
-          r^.r11_aregs := rshft(integer(p^.scope.aregs), 2);
-          r^.r11_dregs := rshft(integer(p^.scope.dregs), 2);
-          r^.r11_fregs := rshft(integer(p^.scope.fregs), 2);
-          r^.r11_off := p^.scope.x8 div 4;
-          if (p^.scope.x8 & 3) <> 0 then
-            ass_$precondition_fail(
-                'GEN_UNWIND_\WRITE_UNWIND_INFO_REC -- saved_reg_off must be multiple of 4%$');
-        end;
-        otherwise
-          ass_$precondition_fail(
-              'GEN_UNWIND_\WRITE_UNWIND_INFO_REC -- can''t get here%$');
+        r^.nkind := kind;
       end;
-      r^.nkind := kind;
+      otherwise ;
     end;
   end;
 

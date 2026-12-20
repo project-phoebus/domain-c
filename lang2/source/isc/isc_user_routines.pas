@@ -1899,14 +1899,17 @@ begin
                          cse_use_ob, sym_disp_node] then
     is_device := (phase_devrd in add_node_$phase_t(node^.xl[1])) or
                  (phase_devwt in add_node_$phase_t(node^.xl[1]))
-  else if node^.kind = fortran_symbol then
-    is_device := (var_$dev_read in node^.fs_attr) or
-                 (var_$dev_write in node^.fs_attr)
-  else if node^.kind = var_name then
-    is_device := (var_$dev_read in node^.vr_attr) or
-                 (var_$dev_write in node^.vr_attr)
   else
-    is_device := false;
+    case node^.kind of
+      fortran_symbol:
+        is_device := (var_$dev_read in node^.fs_attr) or
+                     (var_$dev_write in node^.fs_attr);
+      var_name:
+        is_device := (var_$dev_read in node^.vr_attr) or
+                     (var_$dev_write in node^.vr_attr);
+      otherwise
+        is_device := false;
+    end;
 end;
 
 { sign_extend - v's low bits bits (8 or 16) sign-extended; v itself
@@ -4573,11 +4576,11 @@ begin
             write(' == ');
             write(il_node_to_string(sol^.object_with_name));
           end;
-          if sol^.kind = solution$fp_reg_pair_high then begin
-            write(' HIGH');
-          end
-          else if sol^.kind = solution$fp_reg_pair_low then begin
-            write(' LOW');
+          case sol^.kind of
+            solution$fp_reg_pair: ;
+            solution$fp_reg_pair_high: write(' HIGH');
+            solution$fp_reg_pair_low: write(' LOW');
+            otherwise ;
           end;
         end
         else begin
@@ -4591,11 +4594,11 @@ begin
             write(', physical #');
             write(sol^.f76.physical_register_number:1);
           end;
-          if sol^.kind = solution$fp_reg_pair_high then begin
-            write(' HIGH');
-          end
-          else if sol^.kind = solution$fp_reg_pair_low then begin
-            write(' LOW');
+          case sol^.kind of
+            solution$fp_reg_pair: ;
+            solution$fp_reg_pair_high: write(' HIGH');
+            solution$fp_reg_pair_low: write(' LOW');
+            otherwise ;
           end;
           write('>');
         end;
@@ -4622,14 +4625,11 @@ begin
         end
         else begin
           write('<');
-          if sol^.kind = solution$ip_reg then begin
-            write('ip_reg: ');
-          end
-          else if sol^.kind = solution$ip_reg_field then begin
-            write('ip_reg_field: ');
-          end
-          else if sol^.kind = solution$ip_reg_scaled then begin
-            write('ip_reg_scaled: ');
+          case sol^.kind of
+            solution$ip_reg: write('ip_reg: ');
+            solution$ip_reg_field: write('ip_reg_field: ');
+            solution$ip_reg_scaled: write('ip_reg_scaled: ');
+            otherwise ;
           end;
           write(live_range_to_string(sol^.live_range));
           if sol^.object_with_name <> nil then begin
