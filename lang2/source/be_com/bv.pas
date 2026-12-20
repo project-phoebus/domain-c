@@ -184,11 +184,8 @@ end;
 procedure bv_$set(
     v: bv_ptr_t;
     lr: lr_ptr_t);
-var
-  w: word_index_t;
 begin
-  w := rshft(lr^.id, 5);
-  v^[w] := v^[w] + [lr^.id & 31];
+  v^[rshft(lr^.id, 5)] := v^[rshft(lr^.id, 5)] + [lr^.id & 31];
 end;
 
 { bv_$set_if_not_killed - lr's bit set in v when it is set in
@@ -201,12 +198,9 @@ procedure bv_$set_if_not_killed(
     not_killed: bv_ptr_t;
     lr: lr_ptr_t;
     v: bv_ptr_t);
-var
-  w: word_index_t;
 begin
-  w := rshft(lr^.id, 5);
-  if (lr^.id & 31) in not_killed^[w] then
-    v^[w] := v^[w] + [lr^.id & 31];
+  if (lr^.id & 31) in not_killed^[rshft(lr^.id, 5)] then
+    v^[rshft(lr^.id, 5)] := v^[rshft(lr^.id, 5)] + [lr^.id & 31];
 end;
 
 { bv_$clear - lr's bit cleared in v.
@@ -216,11 +210,8 @@ end;
 procedure bv_$clear(
     v: bv_ptr_t;
     lr: lr_ptr_t);
-var
-  w: word_index_t;
 begin
-  w := rshft(lr^.id, 5);
-  v^[w] := v^[w] - [lr^.id & 31];
+  v^[rshft(lr^.id, 5)] := v^[rshft(lr^.id, 5)] - [lr^.id & 31];
 end;
 
 { bv_$copy - dst := src, (n + 31) div 32 longwords.
@@ -409,18 +400,17 @@ function bv_$find_next_val(
 label
   10;
 var
-  next: integer32;
   limit: integer32;
   w: word_index_t;
   b: word_index_t;
   bits: bv_word_t;
 begin
-  next := k + 1;
+  k := k + 1;
   limit := rshft(rtn^.l192 + 32, 5);
-  w := rshft(next, 5);
-  if next > rtn^.l192 then
+  w := rshft(k, 5);
+  if k > rtn^.l192 then
     goto 10;
-  b := next & 31;
+  b := k & 31;
   bits := masks[b] * v^[w];
   if bits = [] then begin
     repeat

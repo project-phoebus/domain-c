@@ -636,7 +636,7 @@ procedure newly_reachable_bb(
 label
   10;
 var
-  i, fj, j: instr_ptr_t;
+  i, fj: instr_ptr_t;
   e: ko_edge_ptr_t;
   op: opnd_ptr_t;
 begin
@@ -671,13 +671,13 @@ begin
   if bb^.f.hidden_successor_edges then begin
     e := ko_edge_ptr_t(bb^.succs);
     while e <> nil do begin
-      j := fj;
-      while j <> nil do begin
-        op := find_fge_operand(j);
+      i := fj;
+      while i <> nil do begin
+        op := find_fge_operand(i);
         if op <> nil then
           if op^.ptr = univ_ptr(e) then
             goto 10;
-        j := j^.next;
+        i := i^.next;
       end;
       if not e^.f.followed then begin
         e^.f.followed := true;

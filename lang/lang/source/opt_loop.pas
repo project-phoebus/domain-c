@@ -441,7 +441,6 @@ procedure add_constant(
     in b: g_opt_block_ptr_t);
 var
   p: g_opt_const_ptr_t;
-  q: g_opt_const_ptr_t;
 begin
   p := b^.consts;
   while p <> nil do begin
@@ -452,13 +451,13 @@ begin
     p := p^.next;
   end;
   if p = nil then begin
-    new(q);
-    if q = nil then
+    new(p);
+    if p = nil then
       cgerr_no_source(9, 0);
-    q^.node := t;
-    q^.count := 1;
-    q^.next := b^.consts;
-    b^.consts := q;
+    p^.node := t;
+    p^.count := 1;
+    p^.next := b^.consts;
+    b^.consts := p;
   end;
 end;
 

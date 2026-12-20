@@ -652,19 +652,20 @@ var
       b: il_$node_ptr_t): boolean;
   var
     i: integer;
-    c, d: char;
+    c: char;
   begin
     name_match := false;
     if a^.idnt_len = b^.idnt_len then begin
       for i := 1 to a^.idnt_len do begin
         c := a^.idnt_name[i];
         if not (0 in cargs_$options.flags_286) then begin
-          d := b^.idnt_name[i];
-          if (c >= 'A') and then (c <= 'Z') and then (d >= 'a') and then
-              (d <= 'z') then
+          if (c >= 'A') and then (c <= 'Z') and then
+              (b^.idnt_name[i] >= 'a') and then
+              (b^.idnt_name[i] <= 'z') then
             c := chr(ord(c) + 32)
-          else if (c >= 'a') and then (c <= 'z') and then (d >= 'A') and then
-              (d <= 'Z') then
+          else if (c >= 'a') and then (c <= 'z') and then
+              (b^.idnt_name[i] >= 'A') and then
+              (b^.idnt_name[i] <= 'Z') then
             c := chr(ord(c) - 32);
         end;
         if c <> b^.idnt_name[i] then
@@ -800,8 +801,6 @@ var
 
   function get_id_name(
       t: il_$node_ptr_t): il_$node_ptr_t;
-  var
-    s: il_$node_ptr_t;
   begin
     case t^.kind of
       function_blk, procedure_blk:
@@ -811,8 +810,8 @@ var
       fortran_symbol:
         get_id_name := idntk(id_ob, t^.xc[72], t^.xw[35]);
       otherwise begin
-        s := strtk('Unknown transfer vector reference', 33);
-        cgerr_no_source(28, integer32(s));
+        cgerr_no_source(28,
+            integer32(strtk('Unknown transfer vector reference', 33)));
         get_id_name := il_178;
       end;
     end;

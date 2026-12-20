@@ -726,18 +726,15 @@ end;
 
 function get_lr_equivalence_class_parent(
     lr: ra_lr_ptr_t): ra_lr_ptr_t; options(val_param); internal;
-var
-  phys: ra_phys_ptr_t;
 begin
   if (lr = nil) or else (rrp$ip_reg in lr^.rrp) then
     get_lr_equivalence_class_parent := lr
   else
     case ra_class of
       ra_fp:
-        if lr^.f2.physical_register then begin
-          phys := univ_ptr(addr(lir_3f90));
-          get_lr_equivalence_class_parent := phys^[lr^.f2.physical_register_number];
-        end
+        if lr^.f2.physical_register then
+          get_lr_equivalence_class_parent :=
+              ra_phys_ptr_t(addr(lir_3f90))^[lr^.f2.physical_register_number]
         else
           get_lr_equivalence_class_parent := lr;
       ra_pair:
@@ -1605,7 +1602,7 @@ end;
 function ra_$new_simple_id: integer32; internal;
 var
   p: ra_longs_ptr_t;
-  k, n: integer32;
+  n: integer32;
 begin
   if ra_simple_ids = 32767 then
     cgerr_no_source(24, integer32(idntk(id_ob, 'basic block too complex', 23)))
@@ -1613,13 +1610,12 @@ begin
     bug_check('RA_$NEW_SIMPLE_ID -- no cornucopia found here%$');
   p := ra_cs.cursor;
   n := ra_cs.words;
-  k := 0;
   while n > 0 do begin
-    k := k + 1;
-    p^[k] := 0;
+    p^[1] := 0;
+    p := univ_ptr(integer32(p) + 4);
     n := n - 1;
   end;
-  ra_cs.cursor := univ_ptr(integer32(p) + 4 * k);
+  ra_cs.cursor := univ_ptr(p);
   ra_simple_ids := ra_simple_ids + 1;
   ra_$new_simple_id := ra_simple_ids;
 end;

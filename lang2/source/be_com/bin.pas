@@ -384,12 +384,11 @@ end;
 
 procedure bin_$put_byte_to_pure_text(
     b: integer32); options(val_param); internal;
-var
-  p: ^char;
+type
+  char_ptr_t = ^char;
 begin
   bin_$check_window;
-  p := univ_ptr(integer32(emit_108.e118) + win_off);
-  p^ := chr(b & 255);
+  char_ptr_t(integer32(emit_108.e118) + win_off)^ := chr(b & 255);
   win_off := win_off + 1;
   emit_108.e110 := emit_108.e110 + 1;
   sect_off := sect_off + 1;
@@ -400,14 +399,13 @@ end;
 
 procedure bin_$put_word_to_pure_text(
     w: integer32); options(val_param); internal;
-var
-  p: ^integer;
+type
+  word_ptr_t = ^integer;
 begin
   bin_$check_window;
   if odd(win_off) then
     bug_check('BIN_$PUT_WORD_TO_PURE_TEXT -- proc_g.offset_counter is not word aligned%$');
-  p := univ_ptr(integer32(emit_108.e118) + win_off);
-  p^ := w;
+  word_ptr_t(integer32(emit_108.e118) + win_off)^ := w;
   win_off := win_off + 2;
   emit_108.e110 := emit_108.e110 + 2;
   sect_off := sect_off + 2;
@@ -418,14 +416,13 @@ end;
 
 procedure bin_$put_long_to_pure_text(
     l: integer32); options(val_param); internal;
-var
-  p: ^integer32;
+type
+  long_ptr_t = ^integer32;
 begin
   bin_$check_window;
   if (win_off & 3) <> 0 then
     bug_check('BIN_$PUT_LONG_TO_PURE_TEXT -- proc_g.offset_counter is not longword aligned%$');
-  p := univ_ptr(integer32(emit_108.e118) + win_off);
-  p^ := l;
+  long_ptr_t(integer32(emit_108.e118) + win_off)^ := l;
   win_off := win_off + 4;
   emit_108.e110 := emit_108.e110 + 4;
   sect_off := sect_off + 4;
@@ -610,19 +607,17 @@ procedure bin_$emit_table(
     cell: cell_ptr_t); options(val_param); internal;
 var
   i: integer32;
-  tc: table_cell_ptr_t;
 begin
-  tc := univ_ptr(cell);
   if emitting then begin
-    bin_$advance_to_location(tc^.loc);
+    bin_$advance_to_location(table_cell_ptr_t(cell)^.loc);
     i := 0;
-    while i < tc^.count do begin
-      if tc^.h.opc = 205 then
-        bin_$put_byte_to_pure_text(tc^.entries[i])
-      else if tc^.h.opc = 206 then
-        bin_$put_word_to_pure_text(tc^.entries[i])
+    while i < table_cell_ptr_t(cell)^.count do begin
+      if table_cell_ptr_t(cell)^.h.opc = 205 then
+        bin_$put_byte_to_pure_text(table_cell_ptr_t(cell)^.entries[i])
+      else if table_cell_ptr_t(cell)^.h.opc = 206 then
+        bin_$put_word_to_pure_text(table_cell_ptr_t(cell)^.entries[i])
       else
-        bin_$put_long_to_pure_text(tc^.entries[i]);
+        bin_$put_long_to_pure_text(table_cell_ptr_t(cell)^.entries[i]);
       i := i + 1;
     end;
   end;
@@ -999,7 +994,6 @@ var
   count: integer32;
   loc: src_loc_t;
   pc: integer32;
-  map: line_map_ptr_t;
 begin
   block := univ_ptr(cell^.opnds[1].link);
   pc := cell^.l8;
@@ -1007,8 +1001,7 @@ begin
     last_stmt := -1;
     if first then begin
       set_current_block(block, pc);
-      map := lst_13c;
-      if stmt_bits^[0] and then (map^[0] <> 0) then begin
+      if stmt_bits^[0] and then (line_map_ptr_t(lst_13c)^[0] <> 0) then begin
         map_statement_to_src_loc_and_offset(0, loc, count, block_0);
         gen_debug_$lines_def(loc.file_index, loc.line, count, pc);
       end;

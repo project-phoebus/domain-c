@@ -3176,7 +3176,7 @@ procedure adjust_hammock_contents(
 var
   b: bb_ptr_t;
   l, f: lts_ptr_t;
-  r, t: opnd_ptr_t;
+  r: opnd_ptr_t;
 begin
   b := bb;
   while b <> nil do begin
@@ -3200,9 +3200,7 @@ begin
       end;
       r := l^.refs;
       while r <> nil do begin
-        t := r;
-        preserve_operation(t, disp);
-        r := t;
+        preserve_operation(r, disp);
         r := r^.link;
       end;
     end;

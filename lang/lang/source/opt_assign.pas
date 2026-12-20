@@ -378,9 +378,6 @@ var
   function ok_node(
       t: g_opt_stmt_ptr_t;
       consts: boolean): boolean; options(val_param);
-  var
-    lhs: il_$node_ptr_t;
-    rhs: il_$node_ptr_t;
   begin
     ok_node := false;
     if t^.kind <> assign_node then
@@ -394,12 +391,11 @@ var
     if (il_180^.blk_atts.call = call_ftn) and then
        (18 in cargs_$options.opt_on) then
       return;
-    lhs := t^.asg_lhs;
-    if lhs^.kind = fortran_symbol then
-      if var_$nooptimize in lhs^.fs_attr then
+    if t^.asg_lhs^.kind = fortran_symbol then
+      if var_$nooptimize in t^.asg_lhs^.fs_attr then
         return;
-    if lhs^.kind = var_name then
-      if var_$nooptimize in lhs^.vr_attr then
+    if t^.asg_lhs^.kind = var_name then
+      if var_$nooptimize in t^.asg_lhs^.vr_attr then
         return;
     if (getphase(t^.asg_rhs) + getphase(t^.asg_lhs)) * [phase_vol, phase_volexpr] <> [] then
       return;
@@ -407,13 +403,11 @@ var
       if (t^.asg_rhs^.kind = cs_node)
           or else (t^.asg_rhs^.kind = char_string_ob) then
         return;
-    rhs := t^.asg_rhs;
-    if (rhs^.kind = fortran_symbol) or else (rhs^.kind = var_name) then
-      if not var_is_ok(rhs) then
+    if (t^.asg_rhs^.kind = fortran_symbol) or else (t^.asg_rhs^.kind = var_name) then
+      if not var_is_ok(t^.asg_rhs) then
         return;
-    lhs := t^.asg_lhs;
-    if (lhs^.kind = fortran_symbol) or else (lhs^.kind = var_name) then
-      if not var_is_ok(lhs) then
+    if (t^.asg_lhs^.kind = fortran_symbol) or else (t^.asg_lhs^.kind = var_name) then
+      if not var_is_ok(t^.asg_lhs) then
         return;
     if t^.asg_op = scalar_aop then
       if target_properties.p_84 or else (t^.asg_rlen <> rlen_byte) then begin

@@ -651,12 +651,10 @@ var
       len: integer); options(val_param);
   var
     i: integer;
-    c: char;
   begin
     for i := 1 to len do begin
-      c := s[i];
-      if (c >= 'A') and then (c <= 'Z') then
-        s[i] := chr(ord(c) + 32);
+      if (s[i] >= 'A') and then (s[i] <= 'Z') then
+        s[i] := chr(ord(s[i]) + 32);
     end;
   end;
 

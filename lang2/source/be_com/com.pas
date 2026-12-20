@@ -2053,7 +2053,6 @@ var
   m: integer32;
   x: lts_ptr_t;
   j, q: com_jbi_ptr_t;
-  ji: instr_ptr_t;
 begin
   if (l^.lr^.id = 0) or else (l^.refs^.link <> nil) or else
      not l^.f2.final then begin
@@ -2076,12 +2075,11 @@ begin
   if j <> nil then begin
     found := true;
     repeat
-      ji := j^.instr;
-      if (ji^.bb^.mark146 = m) or else (ji^.bb = exit_bb) then begin
+      if (j^.instr^.bb^.mark146 = m) or else (j^.instr^.bb = exit_bb) then begin
         lr_unconsumed_in_loop := false;
         return;
       end;
-      q := com_jbi_ptr_t(ji^.opnds[3].link);
+      q := com_jbi_ptr_t(j^.instr^.opnds[3].link);
       while q <> nil do begin
         if q <> j then
           if q^.lts^.bb^.mark146 = m then begin

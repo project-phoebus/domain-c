@@ -864,7 +864,6 @@ end;
 function initialize_hammock_data: boolean; internal;
 var
   n: integer32;
-  base: integer32;
   p: integer32;
 begin
   n := count_hammocks(ru_ham_ptr_t(lir_main_c70));
@@ -874,17 +873,16 @@ begin
   end;
   ru_ham_space := rws_alloc((n + n + 9) * ru_bytes);
   init(ru_ham_space, ru_bytes * 9, 0);
-  base := integer32(ru_ham_space);
-  ru_work := bv_ptr_t(base);
-  ru_remat_ip := bv_ptr_t(base + ru_bytes);
-  ru_mem_ip := bv_ptr_t(base + ru_bytes * 2);
-  ru_remat_fp := bv_ptr_t(base + ru_bytes * 3);
-  ru_mem_fp := bv_ptr_t(base + ru_bytes * 4);
-  ru_empty := bv_ptr_t(base + ru_bytes * 5);
-  ru_unique := bv_ptr_t(base + ru_bytes * 6);
-  ru_cand_fp := bv_ptr_t(base + ru_bytes * 7);
-  ru_cand_ip := bv_ptr_t(base + ru_bytes * 8);
-  p := base + ru_bytes * 9;
+  ru_work := bv_ptr_t(integer32(ru_ham_space));
+  ru_remat_ip := bv_ptr_t(integer32(ru_ham_space) + ru_bytes);
+  ru_mem_ip := bv_ptr_t(integer32(ru_ham_space) + ru_bytes * 2);
+  ru_remat_fp := bv_ptr_t(integer32(ru_ham_space) + ru_bytes * 3);
+  ru_mem_fp := bv_ptr_t(integer32(ru_ham_space) + ru_bytes * 4);
+  ru_empty := bv_ptr_t(integer32(ru_ham_space) + ru_bytes * 5);
+  ru_unique := bv_ptr_t(integer32(ru_ham_space) + ru_bytes * 6);
+  ru_cand_fp := bv_ptr_t(integer32(ru_ham_space) + ru_bytes * 7);
+  ru_cand_ip := bv_ptr_t(integer32(ru_ham_space) + ru_bytes * 8);
+  p := integer32(ru_ham_space) + ru_bytes * 9;
   assign_bit_vectors_to_hammocks(ru_ham_ptr_t(lir_main_c70), p);
   compute_pass_through;
   initialize_hammock_data := true;

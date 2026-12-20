@@ -665,29 +665,27 @@ end;
 function sym_$displacement(
     p: univ_ptr): integer32;
 var
-  node: il_$node_ptr_t;
   c: cell_ptr_t;
 begin
-  node := p;
-  if node^.kind = var_name then
-    sym_$displacement := node^.xl[14]
-  else if node^.kind = fortran_symbol then
-    sym_$displacement := node^.xl[3]
-  else if node^.kind = addr_con then
-    sym_$displacement := node^.xl[4]
-  else if node^.kind = label_node then begin
-    c := cell_ptr_t(node^.xp[15]);
+  if il_$node_ptr_t(p)^.kind = var_name then
+    sym_$displacement := il_$node_ptr_t(p)^.xl[14]
+  else if il_$node_ptr_t(p)^.kind = fortran_symbol then
+    sym_$displacement := il_$node_ptr_t(p)^.xl[3]
+  else if il_$node_ptr_t(p)^.kind = addr_con then
+    sym_$displacement := il_$node_ptr_t(p)^.xl[4]
+  else if il_$node_ptr_t(p)^.kind = label_node then begin
+    c := cell_ptr_t(il_$node_ptr_t(p)^.xp[15]);
     if not c^.h.b3_7 then
       bug_check('SYM_$DISPLACEMENT -- label is not marked required%$');
     if c^.h.b3_6 and then not c^.h.is_label then
       bug_check('SYM_$DISPLACEMENT -- label is not on the list of code cells%$');
     sym_$displacement := c^.l8;
   end
-  else if (node^.kind = case_node_range_check)
-      or else (node^.kind = case_node_no_range_check) then
-    sym_$displacement := cell_ptr_t(node^.xp[13])^.l8
-  else if node^.kind = exception_handler_entry then begin
-    c := cell_ptr_t(node^.xp[13]);
+  else if (il_$node_ptr_t(p)^.kind = case_node_range_check)
+      or else (il_$node_ptr_t(p)^.kind = case_node_no_range_check) then
+    sym_$displacement := cell_ptr_t(il_$node_ptr_t(p)^.xp[13])^.l8
+  else if il_$node_ptr_t(p)^.kind = exception_handler_entry then begin
+    c := cell_ptr_t(il_$node_ptr_t(p)^.xp[13]);
     if c = nil then
       bug_check('SYM_$DISPLACEMENT -- handler has no asynchronous entry label%$');
     if c^.h.b3_6 and then not c^.h.is_label then
@@ -771,7 +769,6 @@ procedure sym_$allocate_static_variable(
 var
   blk: il_$node_ptr_t;
   mask: integer32;
-  m: integer32;
   off: integer32;
   e: integer32;
 begin
@@ -784,11 +781,9 @@ begin
   else
     mask := 7;
   blk := il_180^.xp[48];
-  if il_$node_ptr_t(sym)^.kind = var_name then begin
-    m := lshft(1, il_$node_ptr_t(sym)^.xw[22]) - 1;
-    if mask < m then
-      mask := m;
-  end;
+  if il_$node_ptr_t(sym)^.kind = var_name then
+    if mask < lshft(1, il_$node_ptr_t(sym)^.xw[22]) - 1 then
+      mask := lshft(1, il_$node_ptr_t(sym)^.xw[22]) - 1;
   off := (mask + blk^.xl[5] - 1) & ~mask;
   if il_$node_ptr_t(sym)^.kind = var_name then begin
     if il_$node_ptr_t(sym)^.vr_vat = static_vat then

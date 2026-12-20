@@ -541,17 +541,16 @@ procedure add_formatted_hex(
     digits: integer32); options(val_param); internal;
 var
   len: integer32;
-  shift: integer32;
 begin
   len := line.length;
-  shift := (digits - 1) * 4;
+  digits := (digits - 1) * 4;
   repeat
     if len < 256 then begin
       len := len + 1;
-      line.body[len] := formatted_hex_digits[rshft(n, shift) & 15];
+      line.body[len] := formatted_hex_digits[rshft(n, digits) & 15];
     end;
-    shift := shift - 4;
-  until shift < 0;
+    digits := digits - 4;
+  until digits < 0;
   line.length := len;
 end;
 
@@ -940,8 +939,6 @@ end;
 procedure lst_$add_register_name(
     cell: cell_ptr_t;
     k: integer32); options(val_param); internal;
-var
-  scale: integer32;
 begin
   if not (16 in cargs_$options.flags_286) then begin
     add_char(register_letter[cell^.opnds[k].h.kind]);
@@ -949,14 +946,20 @@ begin
     if (cell^.opnds[k].h.kind <> operand$ip_reg) and then
        (cell^.opnds[k].h.kind <> operand$ip_reg_like) then
       return;
-    scale := cell^.opnds[k].h.count;
+    if cell^.opnds[k].h.count <> 0 then begin
+      add_char('*');
+      add_char(scale_char[cell^.opnds[k].h.count]);
+    end;
   end
   else
     case cell^.opnds[k].h.kind of
       operand$ip_reg, operand$ip_reg_like: begin
         add_char('.');
         add_small_integer(cell^.opnds[k].h.num);
-        scale := cell^.opnds[k].h.count;
+        if cell^.opnds[k].h.count <> 0 then begin
+          add_char('*');
+          add_char(scale_char[cell^.opnds[k].h.count]);
+        end;
         end;
       operand$fp_reg, operand$fp_reg_like: begin
         add_string('.FS', 3);
@@ -974,10 +977,6 @@ begin
       otherwise
         return;
     end;
-  if scale <> 0 then begin
-    add_char('*');
-    add_char(scale_char[scale]);
-  end;
 end;
 
 { lst_$display_operand - operand k by its kind.

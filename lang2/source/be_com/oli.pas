@@ -657,7 +657,7 @@ end;
   classes tested as sets of 0..31 in registers (`btst Dn,Dn'). }
 
 function fu_of(
-    opc: opc$w_t): integer; options(val_param); internal;
+    opc: opc$w_t): 0..65535; options(val_param); internal;
 begin
   if instruction_attributes[opc].interaction in [1, 4..16] then
     fu_of := 0
@@ -677,11 +677,9 @@ function new_seq_num(
     it: integer32;
     num: integer32;
     opc: opc$w_t): integer32; options(val_param); internal;
-var
-  fu: 0..65535;
 begin
-  fu := fu_of(opc);
-  new_seq_num := ((it + oli_iter[num]) * oli_ii + oli_slot[num]) * 4 + fu;
+  new_seq_num := fu_of(opc)
+      + ((it + oli_iter[num]) * oli_ii + oli_slot[num]) * 4;
 end;
 
 { build_sched_array - oli_sched_list: the scheduled instructions,
@@ -5596,7 +5594,6 @@ label
   99;
 var
   k: integer32;
-  s: lts_ptr_t;
 begin
   adds_unscaled_loop_invariant := false;
   if instruction_attributes[i^.opc].class = class$load then begin
@@ -5627,10 +5624,9 @@ begin
     if not (i^.opnds[k].h.kind in [operand$ip_reg..
         operand$well_behaved_memory]) then
       goto 99;
-    s := i^.opnds[k].lts;
-    if not s^.f2.exposed then
+    if not i^.opnds[k].lts^.f2.exposed then
       goto 99;
-    if not s^.f2.first_in_bb then
+    if not i^.opnds[k].lts^.f2.first_in_bb then
       goto 99;
   end;
   if i^.opnds[k].h.count = 0 then

@@ -925,7 +925,6 @@ var
   ci: mmt_call_info_ptr_t;
   async: boolean;
   t: mmt_token_ptr_t;
-  lr: lr_ptr_t;
 begin
   r := [1..10, 14..16];
   w := r;
@@ -972,9 +971,8 @@ begin
   t^.reads := r;
   t^.writes := w;
   t^.f.call_async := async;
-  lr := lir_$new_live_range;
-  t^.lr := lr;
-  mmt_lr_v_ptr_t(lr)^.token := t;
+  t^.lr := lir_$new_live_range;
+  mmt_lr_v_ptr_t(t^.lr)^.token := t;
   mmt_stats[9] := mmt_stats[9] + 1;
   mmt_count := mmt_count + 1;
   t^.next_class := mmt_calls;
@@ -1003,7 +1001,6 @@ var
   pb: ptr_bytes_t;
   h: integer32;
   t: mmt_token_ptr_t;
-  lr: lr_ptr_t;
 begin
   if d.class = 0 then
     bug_check('MMT_$get_hashed_token:  alias$never_invalidated should have no token!%$');
@@ -1024,9 +1021,8 @@ begin
   t := mrh_$alloc_fixed(mmt_token_heap);
   t^.desc := d;
   t^.f.from_alias := true;
-  lr := lir_$new_live_range;
-  t^.lr := lr;
-  mmt_lr_v_ptr_t(lr)^.token := t;
+  t^.lr := lir_$new_live_range;
+  mmt_lr_v_ptr_t(t^.lr)^.token := t;
   mmt_stats[9] := mmt_stats[9] + 1;
   t^.next := mmt_hash^[h];
   mmt_hash^[h] := t;

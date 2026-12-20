@@ -200,14 +200,12 @@ function rlcontk(
     in value: double): il_$node_ptr_t;
 var
   r: token_bits_t;
-  m, e: integer32;
   neg: boolean;
 begin
   r := token_bits_t(value);
   if cargs_$options.frnd then begin
-    m := r[1] & 16#FFFFF;
-    e := m & 16#7FF00000;
-    if (e <> 16#7FF00000) and then (e <> 0) then begin
+    if ((r[1] & 16#FFFFF & 16#7FF00000) <> 16#7FF00000) and then
+        ((r[1] & 16#FFFFF & 16#7FF00000) <> 0) then begin
       if (r[2] & 16#3FFFFFFF) = 16#10000000 then
         r[2] := r[2] & 16#E0000000
       else begin

@@ -280,7 +280,6 @@ var
   ref: il_$node_ptr_t;
   blk: il_$node_ptr_t;
   k: 0..15;
-  is_routine: boolean;
 begin
   if n^.kind = reloc_absolute_addr_con then begin
     k := n^.xw[10];
@@ -295,8 +294,7 @@ begin
     return;
   end;
   if k in [4, 5, 6, 9] then begin
-    is_routine := routine_reference_class(target, blk, ref) = 0;
-    if is_routine then begin
+    if routine_reference_class(target, blk, ref) = 0 then begin
       blk^.blk_atts.visible := true;
       is_routine_reference_addr_con := true;
       return;

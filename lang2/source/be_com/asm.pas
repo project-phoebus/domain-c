@@ -452,11 +452,8 @@ end;
 
 function asm_$size_of_direct_literal(
     op: opnd_ptr_t): integer32; options(val_param); internal;
-var
-  lit: lit_ptr_t;
 begin
-  lit := univ_ptr(op^.link);
-  case lit^.kind of
+  case lit_ptr_t(op^.link)^.kind of
     0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11:
       asm_$size_of_direct_literal := asm_ohdr_ptr_t(op)^.size;
     12:
@@ -466,12 +463,12 @@ begin
     15:
       asm_$size_of_direct_literal := 16;
     16:
-      asm_$size_of_direct_literal := asm_nl_ptr_t(lit^.p0)^.size;
+      asm_$size_of_direct_literal := asm_nl_ptr_t(lit_ptr_t(op^.link)^.p0)^.size;
     18, 19, 20:
-      asm_$size_of_direct_literal := lit^.len;
+      asm_$size_of_direct_literal := lit_ptr_t(op^.link)^.len;
     otherwise
       unimplemented('ASM_$SIZE_OF_DIRECT_LITERAL -- literal object kind %4wd%$',
-                    lit^.kind);
+                    lit_ptr_t(op^.link)^.kind);
   end;
 end;
 

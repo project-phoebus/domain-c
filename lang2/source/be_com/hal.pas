@@ -665,7 +665,6 @@ var
   e: fg_edge_ptr_t;
   head: bb_ptr_t;
   b: bb_ptr_t;
-  edges: fg_edge_ptr_t;
   nb: bb_ptr_t;
 begin
   bb := rtn^.bbs72;
@@ -691,9 +690,9 @@ begin
                     (b^.f.depth >= head^.f.depth) do
                 b := b^.l54;
               if b <> head then begin
-                edges := fg_utils_$separate_loop_header_edges(e^.target,
-                                                              head, true);
-                nb := build_basic_block(edges, edges^.target);
+                e := fg_utils_$separate_loop_header_edges(e^.target, head,
+                                                          true);
+                nb := build_basic_block(e, e^.target);
                 nb^.l54 := bb;
               end;
             end;
