@@ -891,6 +891,8 @@ end;
 
 procedure lir_main_$entry(
     node: univ_ptr);
+label
+  10;
 var
   nd: il_$node_ptr_t;
   blk: il_$node_ptr_t;
@@ -912,7 +914,6 @@ var
   sol: solution_ptr_t;
   d: integer32;
   sh: integer32;
-  done: boolean;
 begin
   nd := node;
   blk := nd^.xp[12];
@@ -990,7 +991,6 @@ begin
             else
               v^.xl[3] := arg.offset + 16;
           end;
-          done := false;
           case formal_local_transfer_setup(addr(lm_prolog_xfer), addr(arg),
                                            addr(lm_loads), addr(lm_stores)) of
             1: begin
@@ -999,13 +999,13 @@ begin
               lir_$store_instruction(inh, ord(opc$storel), 0, addr(lir_main_400),
                                      addr(lir_main_250), isc_user_routines_340,
                                      arg.sym, arg.w6, arg.w6, 7);
-              done := true;
+              next;
             end;
             6: begin
               lir_$store_instruction(inh, ord(opc$storel), 0, addr(lir_main_5b0),
                                      addr(lir_main_250), isc_user_routines_340,
                                      arg.sym, arg.w6, arg.w6, 7);
-              done := true;
+              next;
             end;
             3: begin
               lir_main_760.il := arg.sym;
@@ -1017,7 +1017,7 @@ begin
                 lir_$store_instruction(inh, ord(opc$storel), 0, lm_prolog_xfer.sol,
                                        addr(lir_main_250), isc_user_routines_340,
                                        nil, 0, 0, 7);
-              done := true;
+              next;
             end;
             2: begin
               lir_main_760.il := arg.sym;
@@ -1035,13 +1035,13 @@ begin
                                     arg.sym, arg.w6, lir_main_760.literal_32_bits_value,
                                     7);
               lir_main_760.il := nil;
-              done := true;
+              next;
             end;
             4: begin
               lir_$store_instruction(inh, lm_prolog_xfer.ldst, 0, addr(lir_main_5b0),
                                      addr(lir_main_250), isc_user_routines_33c,
                                      arg.sym, arg.w6, arg.w6, 7);
-              done := true;
+              next;
             end;
             5: begin
               lir_$simple_instruction(inh, ord(opc$copyd), 0, addr(lir_main_5b0),
@@ -1057,7 +1057,7 @@ begin
                                      arg.sym, arg.w6 + 4, arg.w6 + 4,
                                      7);
               lir_main_250.literal_32_bits_value := 0;
-              done := true;
+              next;
             end;
             7:
               lir_$simple_instruction(inh, lm_prolog_xfer.opc, 0, addr(lir_main_5b0),
@@ -1068,16 +1068,16 @@ begin
               if (lm_prolog_xfer.sol^.kind = 9) and then (arg.w6 = 0) and
                   then (arg.size <= 4) then
                 if conv^.args[j + 1].f18.loc <> 4 then
-                  done := true;
+                  next;
             end;
             0:
-              done := true;
+              next;
             otherwise begin
               bug_check('LIR_MAIN_$BEGIN_ROUTINE -- unexpected result from formal_local_transfer_setup%$');
-              done := true;
+              next;
             end;
           end;
-          if not done and then arg.b25 then begin
+          if arg.b25 then begin
             if lm_prolog_xfer.split then begin
               lir_main_760.il := arg.sym;
               lir_main_400.kind := 2;
@@ -1140,7 +1140,6 @@ begin
           else begin
             lir_main_400.kind := 11;
             lir_main_400.live_range := nil;
-            sh := -1;
             if (d <= 262143) and then ((d & 7) = 0) then
               sh := 3
             else if (d <= 131071) and then ((d & 3) = 0) then
@@ -1153,14 +1152,14 @@ begin
               lir_$load_instruction(inh, ord(opc$loadl), 0, addr(lir_main_250),
                                     isc_user_routines_330, addr(lir_main_400),
                                     nil, 0, 0, 3);
+              goto 10;
             end;
-            if sh >= 0 then begin
-              lir_main_760.literal_32_bits_value := rshft(d, sh);
-              lir_$simple_instruction(inh, ord(opc$move), 0, addr(lir_main_400),
-                                      addr(lir_main_760), nil, nil);
-              lir_main_400.kind := 13;
-              lir_main_400.f78.scale := sh;
-            end;
+            lir_main_760.literal_32_bits_value := rshft(d, sh);
+            lir_$simple_instruction(inh, ord(opc$move), 0, addr(lir_main_400),
+                                    addr(lir_main_760), nil, nil);
+            lir_main_400.kind := 13;
+            lir_main_400.f78.scale := sh;
+10:
             lir_$simple_instruction(inh, ord(opc$add), 0, addr(lir_main_400),
                                     prev_sol, sol, nil);
             lir_main_400.kind := 11;

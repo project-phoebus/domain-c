@@ -1784,7 +1784,7 @@ var
     overflow: boolean;
     value: integer32;
     exp: integer;
-    hex: boolean;
+    bad: boolean;
     single: boolean;
     i: integer;
 
@@ -1852,9 +1852,9 @@ var
       value := get_integer(base, true);
     if (ch = 'e') or else (ch = '.') or else (ch = 'E') then begin
       exp := 0;
-      hex := false;
+      bad := false;
       if base = 16 then
-        hex := true;
+        bad := true;
       if ch = '.' then begin
         get_character;
         while ch in ['0'..'9'] do begin
@@ -1886,18 +1886,18 @@ var
       end
       else if (ch = 'L') or else (ch = 'l') then
         get_character;
-      if hex then
-        overflow := true
-      else
+      if not bad then begin
         lib_$cv_fp_in(fp_digits, ndigits, exp, false, true, r, overflow);
-      if overflow then begin
+        bad := overflow;
+      end;
+      if bad then begin
         error0(2, lex_line);
         for i := 1 to 4 do
           r.w[i] := 0;
       end;
       if single then begin
         lex_token := rlcontk(r.d);
-        if not overflow then
+        if not bad then
           if (lex_token^.real_value > 3.402823466e38) or
              (lex_token^.real_value < -3.402823466e38) then
             error0(2, lex_line);

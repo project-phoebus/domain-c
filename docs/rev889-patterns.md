@@ -1923,3 +1923,24 @@ cc.m68k unless marked.
     bls'), a 0..255 is not (docs/dpc-gaps.md 114).  compute_costs
     (0x0C5D4A) has both for one number, v and an integer copy of it, and
     find_paths takes an integer and tests a 0..255.
+249. **A shared tail entered at its second instruction was written in
+    each arm.**  deltest's two early arms (0x10CA66, 0x10CA7A) each do
+    `pea (A2)' and join the loop's last statement after its own `pea':
+    the arms have `p := prvlcc(p); next', not a goto to it.  A tail
+    entered at its first instruction may be either.
+250. **A failure block that later tests branch back to** (loopopt,
+    0x0DA5DC) has a label in the first arm and gotos in the others:
+    identical arms merge into the last copy, not the first.  A test
+    repeated inside its own arm whose failure goes to the outer else
+    (assign_elim, 0x0D777C) likewise shows a label there.
+251. **A value or an `if' by its last operand.**  `x := a and then b'
+    leaves b as a value: `seq D0; bra; clr.b D0', or a flag's `move.b',
+    or a function's result and a bare `bra'.  `if a and then b then x :=
+    true else x := false' branches on b too: `bne; st D0; bra; clr.b D0'
+    (iv_utils_$expression_is_zero, 0x2396C0 in cc.a88k).  With `or else'
+    in the value the `st' follows a `bra', the last operand's
+    (statement_contained_by_unreachable_basic_block, 0x0E41CC).  One
+    `st; bra; clr.b' at a function's end for many tests is one `true;
+    return' and one shared `false' (tm_utils_$can_increase_scale_by,
+    0x27BB92), not a `false' preset at its head, which would show a
+    `clr.b' there.

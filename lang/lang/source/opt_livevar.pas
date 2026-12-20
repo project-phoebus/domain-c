@@ -512,7 +512,9 @@ end;
   deleted alone with `andi.l #0xFF0000FF; or.l #0x10000' of the
   longword at +40, and first or last of the neighbour's entry set as
   a word (`or.w #2', `or.w #8').  report_removal is passed s and
-  opt_4009c[r], the same statement.
+  opt_4009c[r], the same statement.  The condition for an evaluation
+  is tested again inside its own arm, and its failure there, which
+  cannot happen, goes to the unlinking (`bpl' at 0x0D777C).
 
   Not known from the original:
   - how the flags were written (a 16-bit set, perhaps; written here as
@@ -520,6 +522,8 @@ end;
   - whether the neighbour searches were loops of this form. }
 
 function assign_elim: boolean;
+label
+  10;
 var
   i: g_opt_num_t;
   bn: g_opt_num_t;
@@ -535,7 +539,6 @@ var
   n: il_$node_ptr_t;
   f: 0..15;
   k: integer;
-  keep: boolean;
   ph: add_node_$phase_t;
   x: il_$node_ptr_t;
   rr: g_opt_num_t;
@@ -561,19 +564,19 @@ begin
       last := p^.hdr.region;
     end;
     for r := last downto first do begin
-      s := opt_4009c[r];
-      v := s^.hdr.vnum;
+      v := opt_4009c[r]^.hdr.vnum;
       if v = 0 then
         next;
-      if s^.kind = use_def_ob then
-        if s^.vars^[v]^.du = nil then begin
-          s^.hdr.vnum := 0;
+      if opt_4009c[r]^.kind = use_def_ob then
+        if opt_4009c[r]^.vars^[v]^.du = nil then begin
+          opt_4009c[r]^.hdr.vnum := 0;
           next;
         end;
-      if s^.kind <> assign_node then
+      if opt_4009c[r]^.kind <> assign_node then
         next;
-      if s^.asg_op in [strcat_aop..strncpy_aop] then
+      if opt_4009c[r]^.asg_op in [strcat_aop..strncpy_aop] then
         next;
+      s := opt_4009c[r];
       vi := s^.vars^[v];
       if s^.vset <> nil then
         if v in s^.vset^ then
@@ -589,46 +592,41 @@ begin
 
       { Whether the variable may be seen elsewhere. }
       n := vi^.node;
-      keep := false;
-      if n^.kind = var_name then begin
-        if (n^.vr_vat = param_vat)
-            or else (n^.vr_attr * [var_$volatile, var_$uplevel,
-              var_$address_exposed, var_$nooptimize] <> []) then
-          keep := true
-        else begin
+      case n^.kind of
+        var_name: begin
+          if n^.vr_vat = param_vat then
+            next;
+          if n^.vr_attr * [var_$volatile, var_$uplevel,
+                           var_$address_exposed, var_$nooptimize] <> [] then
+            next;
           if n^.vr_vat in [static_vat, extern_vat, externdef_vat,
                            xstatic_vat, xextrndef_vat, sect_vat,
                            absolute_vat] then
-            if (il_180^.kind <> program_blk) or else
-               n^.xb[17].b6 then
-              keep := true;
-          if not keep then
-            if il_180^.blk_atts.call = call_c then
-              if s^.asg_rhs^.kind = integer_ob then
-                if n^.xp[1] = il_180^.xp[74] then
-                  keep := true;
+            if (il_180^.kind <> program_blk) or else n^.xb[17].b6 then
+              next;
+          if il_180^.blk_atts.call = call_c then
+            if s^.asg_rhs^.kind = integer_ob then
+              if n^.xp[1] = il_180^.xp[74] then
+                next;
         end;
-      end
-      else if n^.kind = fortran_symbol then begin
-        if n^.xn[22].n0 = 3 then begin
-          f := n^.xn[5].n2;
-          if (f = 5) or (n^.fs_attr * [var_$volatile, var_$uplevel,
-                                       var_$address_exposed,
-                                       var_$nooptimize] <> []) or
-             n^.xb[22].b10 then
-            keep := true
-          else if f in [1, 3, 4, 7, 8, 10, 11] then
-            if (il_180^.kind <> program_blk) or else
-               n^.xb[22].b11 then
-              keep := true;
-        end;
-        if not keep then
+        fortran_symbol: begin
+          if n^.xn[22].n0 = 3 then begin
+            f := n^.xn[5].n2;
+            if (f = 5) or (n^.fs_attr * [var_$volatile, var_$uplevel,
+                                         var_$address_exposed,
+                                         var_$nooptimize] <> []) or
+               n^.xb[22].b10 then
+              next;
+            if f in [1, 3, 4, 7, 8, 10, 11] then
+              if (il_180^.kind <> program_blk) or else n^.xb[22].b11 then
+                next;
+          end;
           if s^.asg_rhs^.kind = tree_node then
             if g_opt_tree_ptr_t(s^.asg_rhs)^.op = addr_top then
-              keep := true;
+              next;
+        end;
+        otherwise
       end;
-      if keep then
-        next;
 
       { The store goes. }
       if not (8 in vi^.flags) then
@@ -670,7 +668,9 @@ begin
           if s^.vset <> nil then
             s^.vset^ := [];
         end
-        else begin
+        else if (ph * [phase_vol, phase_volexpr, phase_sd_eff] <> []) or else
+                s^.hdr.contains_cse or else
+                (s^.hdr.begins_basic_block and s^.hdr.ends_basic_block) then begin
           opt_4009c[r] := t;
           t^.prev^.next := t;
           t^.next^.prev := t;
@@ -680,7 +680,9 @@ begin
           if s^.hdr.ends_basic_block then
             s^.block^.last_tree_ptr := t;
           opt_4009c[r]^.eval_opnd[1] := x;
-        end;
+        end
+        else
+          goto 10;
         if t <> nil then
           if t^.kind = eval_node then begin
             stmtwalk(t^.eval_opnd[1], t, s);
@@ -708,53 +710,54 @@ begin
                     end;
                 end;
           end;
-      end
-      else begin
-        { Unlinked. }
-        adjust_uc(s^.asg_rhs, -1);
-        if s^.hdr.begins_basic_block then begin
-          nr := s^.next^.hdr.region;
-          s^.hdr.begins_basic_block := false;
-          if (nr = 0) and then (s^.next^.kind = assign_node) and
-             il_utils_$is_strength_reduction_temp(s^.next^.asg_lhs) then begin
-            s^.block^.first_stmt := s^.next;
-            s^.next^.hdr.begins_basic_block := true;
-          end
-          else begin
-            opt_4009c[nr]^.hdr.begins_basic_block := true;
-            s^.block^.first_stmt := opt_4009c[nr];
-          end;
+        next;
+      end;
+
+      { Unlinked. }
+10:
+      adjust_uc(s^.asg_rhs, -1);
+      if s^.hdr.begins_basic_block then begin
+        nr := s^.next^.hdr.region;
+        s^.hdr.begins_basic_block := false;
+        if (nr = 0) and then (s^.next^.kind = assign_node) and then
+           il_utils_$is_strength_reduction_temp(s^.next^.asg_lhs) then begin
+          s^.block^.first_stmt := s^.next;
+          s^.next^.hdr.begins_basic_block := true;
         end
-        else if s^.hdr.ends_basic_block then begin
-          nr := s^.prev^.hdr.region;
-          s^.hdr.ends_basic_block := false;
-          if (nr = 0) and then (s^.prev^.kind = assign_node) and
-             il_utils_$is_strength_reduction_temp(s^.prev^.asg_lhs) then
-            s^.block^.last_tree_ptr := s^.prev
-          else begin
-            opt_4009c[nr]^.hdr.ends_basic_block := true;
-            s^.block^.last_tree_ptr := opt_4009c[nr];
-          end;
+        else begin
+          opt_4009c[nr]^.hdr.begins_basic_block := true;
+          s^.block^.first_stmt := opt_4009c[nr];
         end;
-        if s^.vset <> nil then
-          if s^.vset^ <> [] then begin
-            done := false;
-            elim_chains(opt_4009c[r]);
-          end;
-        s^.prev^.next := s^.next;
-        s^.next^.prev := s^.prev;
-        if s^.vset <> nil then
-          s^.vset^ := [];
-        with s^.hdr do begin
-          inliner_generated_stmt := false; pascal_for_loop := false;
-          compiler_generated_stmt := false; contains_fp_expr := false;
-          loophascalls := false; defsubtracted := false;
-          contains_cse := false; stmt_eliminated := true;
-          constant_assign := false; b42_6 := false;
-          contains_call_w_simple_p := false; contains_user_call := false;
-          ends_basic_block := false; ends_proc := false;
-          begins_basic_block := false; begins_proc := false;
+      end
+      else if s^.hdr.ends_basic_block then begin
+        nr := s^.prev^.hdr.region;
+        s^.hdr.ends_basic_block := false;
+        if (nr = 0) and then (s^.prev^.kind = assign_node) and then
+           il_utils_$is_strength_reduction_temp(s^.prev^.asg_lhs) then
+          s^.block^.last_tree_ptr := s^.prev
+        else begin
+          opt_4009c[nr]^.hdr.ends_basic_block := true;
+          s^.block^.last_tree_ptr := opt_4009c[nr];
         end;
+      end;
+      if s^.vset <> nil then
+        if s^.vset^ <> [] then begin
+          done := false;
+          elim_chains(opt_4009c[r]);
+        end;
+      s^.prev^.next := s^.next;
+      s^.next^.prev := s^.prev;
+      if s^.vset <> nil then
+        s^.vset^ := [];
+      with s^.hdr do begin
+        inliner_generated_stmt := false; pascal_for_loop := false;
+        compiler_generated_stmt := false; contains_fp_expr := false;
+        loophascalls := false; defsubtracted := false;
+        contains_cse := false; stmt_eliminated := true;
+        constant_assign := false; b42_6 := false;
+        contains_call_w_simple_p := false; contains_user_call := false;
+        ends_basic_block := false; ends_proc := false;
+        begins_basic_block := false; begins_proc := false;
       end;
     end;
   end;

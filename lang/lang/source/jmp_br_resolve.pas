@@ -266,7 +266,7 @@ begin
             not ((cur^.kind = align_instyp) and then (cur^.op = 208)) then begin
       s^.pc := s^.pc + cur^.size;
       s^.pc2 := s^.pc2 + cur^.size;
-      cur := cur^.next;
+      goto 10;
     end
     else begin
       if (cur^.kind = br_instyp) or else (cur^.kind = cbr_instyp) or else
@@ -379,7 +379,6 @@ var
   tpc2: integer32;
   dpc: integer32;
   dpc2: integer32;
-  keep: boolean;
   a: jb_cell_ptr_t;
   n: integer32;
   dummy: codegen_$cell_ptr_t;
@@ -916,7 +915,6 @@ begin
       while cur <> nil do begin
         cur^.pc := cur^.pc + shift;
         cur^.pc2 := cur^.pc2 + shift2;
-        keep := false;
         if cur^.kind = def_lbl_instyp then begin
           prev := cur;
           cur := cur^.link;
@@ -982,6 +980,7 @@ begin
                 t40 := dpc2;
                 observe_that_offset_is_negative(t40, -4);
                 drop_update(prev, cur, dpc, t40);
+                next;
               end
               else if not assert_word_reach_is_possible(d) and then
                       not (3 in cargs_$options.cpu) then begin
@@ -1039,6 +1038,7 @@ begin
                     ;
                 end;
                 drop_update(prev, cur, dpc, dpc2);
+                next;
               end
               else if not assert_byte_reach_is_possible(d) then begin
                 if (cur^.size <> 4) and then (cur^.size <> 6) then begin
@@ -1089,32 +1089,31 @@ begin
                       ;
                   end;
                 end;
-                if assert_word_reach_is_possible(d2) or else (cur^.size = 6) then
-                  drop_update(prev, cur, dpc, dpc2)
-                else
-                  keep := true;
-              end
-              else
-                keep := true;
+                if assert_word_reach_is_possible(d2) or else (cur^.size = 6) then begin
+                  drop_update(prev, cur, dpc, dpc2);
+                  next;
+                end;
+              end;
             dbcc_instyp:
               if assert_word_reach_is_possible(d2) then begin
                 t40 := dpc2;
                 observe_that_offset_is_negative(t40, -6);
                 drop_update(prev, cur, dpc, t40);
+                next;
               end
               else if not assert_word_reach_is_possible(d) then begin
                 t44 := dpc;
                 observe_that_offset_is_positive(t44, 6);
                 make_long_dbcc(cur, ref);
                 drop_update(prev, cur, t44, dpc2);
-              end
-              else
-                keep := true;
+                next;
+              end;
             fbr_instyp:
               if assert_word_reach_is_possible(d2) then begin
                 t40 := dpc2;
                 observe_that_offset_is_negative(t40, -2);
                 drop_update(prev, cur, dpc, t40);
+                next;
               end
               else if not assert_word_reach_is_possible(d) then
                 if not (4 in cargs_$options.cpu) then begin
@@ -1122,6 +1121,7 @@ begin
                   observe_that_offset_is_positive(t44, 6 - cur^.size);
                   make_long_cbr(cur, ref);
                   drop_update(prev, cur, t44, dpc2);
+                  next;
                 end
                 else begin
                   cur^.op := cur^.op + 6;
@@ -1130,33 +1130,30 @@ begin
                   observe_that_offset_is_positive(t44, 2);
                   t40 := dpc;
                   drop_update(prev, cur, t44, dpc);
-                end
-              else
-                keep := true;
+                  next;
+                end;
             casejmp_instyp:
               if assert_word_reach_is_possible(d2) then begin
                 t40 := dpc2;
                 observe_that_offset_is_negative(t40, -4);
                 drop_update(prev, cur, dpc, t40);
+                next;
               end
               else if not assert_word_reach_is_possible(d) then begin
                 t44 := dpc;
                 observe_that_offset_is_positive(t44, 6 - cur^.size);
                 make_long_casejmp(cur, ref);
                 drop_update(prev, cur, t44, dpc2);
-              end
-              else
-                keep := true;
+                next;
+              end;
             otherwise
-              keep := true;
+              ;
           end;
-          if keep then begin
-            all_resolved := false;
-            shift := shift + dpc;
-            shift2 := shift2 + dpc2;
-            prev := cur;
-            cur := cur^.link;
-          end;
+          all_resolved := false;
+          shift := shift + dpc;
+          shift2 := shift2 + dpc2;
+          prev := cur;
+          cur := cur^.link;
         end;
       end;
     until not changed;

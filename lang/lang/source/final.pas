@@ -3169,7 +3169,6 @@ var
   i: 0..15;
   ch: char;
   k: integer;
-  keep: boolean;
 
   { backov - the paths into label lab (each branch referring to it,
     from the first reference after its refs): deltest of the cell
@@ -3240,7 +3239,6 @@ begin
   repeat
     if p = fn_test then
       goto 9;
-    keep := false;
     if p^.kind <> def_lbl_instyp then begin
       cls := class_table[p^.op];
       tcls := class_table[fn_test^.op];
@@ -3312,55 +3310,58 @@ begin
           2:
             goto 9;
           1, 3, 4: begin
-            if ((k = 1) and then (w = 48)) or else ((k = 3) and then (w = 15)) then
-              keep := true
-            else begin
-              if in_range(ops_102_104_t(fn_test^.op)) then begin
-                if p^.op <> fn_test^.op then
-                  goto 9;
-                if not sameaddr(p^.ads2, fn_test^.ads2) then
-                  goto 9;
-                if not sameaddr(p^.ads1, fn_ads0) then
-                  goto 9;
-              end;
-              for i := 2 downto 1 do begin
-                ch := opcontext[p^.op][i];
-                if ch <> '-' then begin
-                  if ch <> fn_test_size then
-                    if not bit_field_inst_which_obviates_test(p, fn_test) then
-                      goto 9;
-                  if p^.op = 215 then
-                    if assert_bfextu_requires_test(fn_test) then
-                      goto 9;
-                  if i = 2 then begin
-                    if sameaddr(p^.ads2, fn_ads) then begin
-                      r := ok;
-                      goto 9;
-                    end;
-                    if not (in_range(ops_0_2_t(p^.op)) and then
-                            (in_range(ops_105_106_t(fn_test^.op)) or else
-                             in_range(ops_113_115_t(fn_test^.op)))) then
-                      if not (in_range(ops_224_235_t(p^.op)) and then
-                              in_range(ops_298_303_t(fn_test^.op))) then
-                        goto 9;
-                  end
-                  else begin
-                    if sameaddr(p^.ads1, fn_ads) then
-                      r := ok;
+            if (k = 1) and then (w = 48) then begin
+              p := prvlcc(p);
+              next;
+            end;
+            if (k = 3) and then (w = 15) then begin
+              p := prvlcc(p);
+              next;
+            end;
+            if in_range(ops_102_104_t(fn_test^.op)) then begin
+              if p^.op <> fn_test^.op then
+                goto 9;
+              if not sameaddr(p^.ads2, fn_test^.ads2) then
+                goto 9;
+              if not sameaddr(p^.ads1, fn_ads0) then
+                goto 9;
+            end;
+            for i := 2 downto 1 do begin
+              ch := opcontext[p^.op][i];
+              if ch <> '-' then begin
+                if ch <> fn_test_size then
+                  if not bit_field_inst_which_obviates_test(p, fn_test) then
+                    goto 9;
+                if p^.op = 215 then
+                  if assert_bfextu_requires_test(fn_test) then
+                    goto 9;
+                if i = 2 then begin
+                  if sameaddr(p^.ads2, fn_ads) then begin
+                    r := ok;
                     goto 9;
                   end;
+                  if not (in_range(ops_0_2_t(p^.op)) and then
+                          (in_range(ops_105_106_t(fn_test^.op)) or else
+                           in_range(ops_113_115_t(fn_test^.op)))) then
+                    if not (in_range(ops_224_235_t(p^.op)) and then
+                            in_range(ops_298_303_t(fn_test^.op))) then
+                      goto 9;
+                end
+                else begin
+                  if sameaddr(p^.ads1, fn_ads) then
+                    r := ok;
+                  goto 9;
                 end;
               end;
-              goto 9;
             end;
+            goto 9;
           end;
           otherwise
             ;
         end;
       end;
     end;
-    if not keep then
-      b := false;
+    b := false;
     p := prvlcc(p);
   until p = fn_sect^.head;
 9:
