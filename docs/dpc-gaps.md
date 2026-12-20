@@ -2060,6 +2060,7 @@ an_kind_t(...), '>')', PAS_$WRITE with the run time's name table).
     About thirty places in cc.a88k.  dpc widens, `clr.w D0; move.b
     (A0),D0; addi.w #32,D0; move.b D0,(A0)'.  Test: scratch
     for-t21/bytearith.pas.
+    **Fixed in 9a5fd4d**.
 
 98. **A `for' loop over an array reached through a pointer steps the
     scaled index, not a pointer.**  `for i := 1 to 10 do n^.eval_opnd[i]
@@ -2140,6 +2141,9 @@ an_kind_t(...), '>')', PAS_$WRITE with the run time's name table).
     are shared, before a `jsr' 36 and 107; nearly every routine has only
     one of the two.  What decides is not known.
     Scripts: scratch tailm.py (images), tailo.py (dpc), peaj.py.
+    **Fixed in 9a5fd4d**: one jump-merging pass, the one of jmp_br_resolve
+    (one instruction alike is enough, the code before the label first,
+    then the last `bra').  Of the counts above cc.a88k has 153 now.
 
 102. **A module variable that passes 32K of the data area.**  The images
     reach it by its absolute address, all of it, even its first words:
@@ -2162,6 +2166,7 @@ an_kind_t(...), '>')', PAS_$WRITE with the run time's name table).
     `lea (d16,PC),A0'.  dpc keeps one copy in a unit and loads its
     address from the data area where it is too far, `movea.l (-4,A5),
     A0' (damn_the_040s_hide_anyway and eight others, all in final).
+    **Fixed in 9a5fd4d**.
 
 104. **A leaf function's pointer result passes through the frame.**
     dpc stores the result in a frame slot and loads it into A0 at the
@@ -2174,6 +2179,7 @@ an_kind_t(...), '>')', PAS_$WRITE with the run time's name table).
     do in both (gspace_$mark).  Of the routines with calls 68 and 24 of
     ours do so alone, 8 and 5 in both.  Test: scratch for-t21/ptrres.pas,
     f1 .. f4.
+    **Fixed in 9a5fd4d**.
 
 105. **A one-element set of a wider value is built in memory.**  As in 96
     the value's type decides.  `[x]' into a set of 32 is `clr.l Dn; bset
@@ -2185,6 +2191,7 @@ an_kind_t(...), '>')', PAS_$WRITE with the run time's name table).
     (lir_$reinitialize 0x248780, which has both forms).  48 places, in 24
     routines, and some of sets of 16 (begin_unwind_scope).  dpc does so
     only for sets above 32.  Test: scratch for-t21/ptrres.pas, bc1, bc2.
+    **Fixed in 9a5fd4d**, but for entry 110.
 
 106. **A program's routines.**  (a) Wrong code: one whose address is
     passed, `run(addr(again))', is called from another unit and must load
@@ -2195,6 +2202,7 @@ an_kind_t(...), '>')', PAS_$WRITE with the run time's name table).
     modules do; dpc goes through cells below A5, `movea.l (-60,A5),A0;
     st (A0)', 243 places in c_main.  Tests: scratch for-t21/progaddr.pas,
     progext.pas.
+    **(a) fixed in 9a5fd4d**; (b) is open.
 
 107. **No frame for a leaf that reads its parent's variables.**  Entry 73
     said such a leaf keeps one; it does not.  Nested leaves that save no
@@ -2202,6 +2210,7 @@ an_kind_t(...), '>')', PAS_$WRITE with the run time's name table).
     none with a frame (cpbyte cc.m68k 0x0D3BAC, `movea.l A1,A0; move.b
     (4,SP),D0'; enter_token 0x2535C8).  Test: scratch for-t21/ptrres.pas,
     put.
+    **Fixed in 9a5fd4d**.
 
 108. **A pointer kept in a data register.**  Where A0 and A1 are taken
     the images save A2 and use it; dpc puts the pointer in a data
@@ -2221,3 +2230,17 @@ an_kind_t(...), '>')', PAS_$WRITE with the run time's name table).
     variable and for a record's field.  The displacement says that +0xC0
     of il.pas is a record (docs/questions.md 89).  Test: scratch
     for-t21/ilrec.pas.
+
+110. **`y & 31' of an unsigned longword is not checked.**  Entry 105's
+    rule: the member is within the set when y is unsigned.  dpc 9a5fd4d
+    has it for a word y, not for a 0..16#7FFFFFFF one, which it checks
+    and builds in the frame as an integer32's.  The images: `and.w D0,D3;
+    ...; clr.l D4; bset D3,D4' (opt_reachdef's bset and bclr, cc.m68k and
+    cc.a88k).  Test: scratch for-t21/and31.pas, by_long.
+
+111. **A dead branch left by the jump merging.**  Where the first arm of a
+    `case' is the same as a later one its code goes, but its `bra' stays
+    after the table's own: `bra.s 10f; bra.s 8f' (get_constant_size,
+    exact before; token_$constant_byte_size; after a `bra.w' in
+    find_driver_for_tst).  No label leads to it.  New in dpc 9a5fd4d.
+    Test: scratch for-t21/deadbra.pas.

@@ -222,12 +222,13 @@ begin
     get_extra_regs_from_set(regs, f, [30]);
 end;
 
-{ resolve_temp_reg_consumption_overlap - s added to regs; the markers
-  of s that regs already had become further markers (as many of each
-  class again).
+{ resolve_temp_reg_consumption_overlap - s added to regs, then as many
+  further markers of each class as s has.  Meant, it seems, for the
+  markers regs already had; but the overlap is taken after the union, so
+  it is all of s and every operand counts twice.
 
   0x0EC024, 0x58 bytes, link #-16: the overlap computed after the `or'
-  (`and.l' with the new regs: s itself), tested against 24..30
+  (`and.l' with the new regs), tested against 24..30
   (`andi.l #0x7F000000'); the counts in frame words -14, -12, -10. }
 
 procedure resolve_temp_reg_consumption_overlap(
