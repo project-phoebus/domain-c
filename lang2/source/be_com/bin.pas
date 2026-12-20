@@ -886,19 +886,16 @@ end;
   0x223728, 0x5E bytes: the results by address. }
 
 procedure bin_$unwind_bits(
-    info: univ_ptr;
+    in rtn: rtn_t;
     out frame_reg: integer32;
     out pushed: boolean;
     out big_reg: boolean;
     out ecb: boolean);
-var
-  rtn: bin_rtn_ptr_t;
 begin
-  rtn := info;
   frame_reg := 22;
-  pushed := rtn^.f226.pushed;
-  big_reg := rtn^.stack_reg > 23;
-  ecb := rtn^.f226.pushed and (rtn^.l48 <= 128);
+  pushed := rtn.f226.needs_frame;
+  big_reg := rtn.w208 > 23;
+  ecb := rtn.f226.needs_frame and (rtn.frame_size <= 128);
 end;
 
 { zero - n bytes from p cleared, a longword at a time.  0x223786, 0x16
@@ -950,7 +947,7 @@ begin
     cur_frame := nil;
   end;
   node := bin_node_ptr_t(rtn^.node);
-  bin_$unwind_bits(rtn, frame_reg, pushed, big_reg, ecb);
+  bin_$unwind_bits(rtn_ptr_t(rtn)^, frame_reg, pushed, big_reg, ecb);
   if at_backend_switches.sw9 then begin
     vfmt_$write('%.');
     n := node^.name^.len;

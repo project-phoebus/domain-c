@@ -943,27 +943,23 @@ function lir_$add_flow_graph_edge(
     source_p: univ_ptr;
     target_p: univ_ptr): univ_ptr;
 var
-  source: bb_ptr_t;
-  target: bb_ptr_t;
   e: fg_edge_ptr_t;
 begin
-  source := source_p;
-  target := target_p;
-  e := source^.succs;
+  e := bb_ptr_t(source_p)^.succs;
   while e <> nil do begin
-    if e^.target = target then begin
+    if e^.target = bb_ptr_t(target_p) then begin
       lir_$add_flow_graph_edge := e;
       return;
     end;
     e := e^.next_succ;
   end;
   e := mrh_$alloc_fixed(lir_f08);
-  e^.source := source;
-  e^.target := target;
-  e^.next_succ := source^.succs;
-  e^.next_pred := target^.preds;
-  source^.succs := e;
-  target^.preds := e;
+  e^.source := bb_ptr_t(source_p);
+  e^.target := bb_ptr_t(target_p);
+  e^.next_succ := bb_ptr_t(source_p)^.succs;
+  e^.next_pred := bb_ptr_t(target_p)^.preds;
+  bb_ptr_t(source_p)^.succs := e;
+  bb_ptr_t(target_p)^.preds := e;
   lir_$add_flow_graph_edge := e;
 end;
 
@@ -1211,22 +1207,20 @@ end;
 procedure lir_$free_lifetime_segment(
     lts_p: univ_ptr);
 var
-  lts: lts_ptr_t;
   n: integer32;
 begin
-  lts := lts_p;
-  if lts^.f2.freed then
-    if lts^.lr = nil then
+  if lts_ptr_t(lts_p)^.f2.freed then
+    if lts_ptr_t(lts_p)^.lr = nil then
       bug_check('LIR_$FREE_LIFETIME_SEGMENT -- LTS freed twice%$')
     else begin
-      n := lts^.f2.num;
+      n := lts_ptr_t(lts_p)^.f2.num;
       bug_check('LIR_$FREE_LIFETIME_SEGMENT -- LTS %3ZWD.%2ZLD freed twice%$',
-                lts^.lr^.num, n);
+                lts_ptr_t(lts_p)^.lr^.num, n);
     end;
-  if (lts^.lr = nil) or else not lts^.lr^.f2.physical_register then begin
-    lts^.f2.freed := true;
-    lts^.next := lir_41dc;
-    lir_41dc := lts;
+  if (lts_ptr_t(lts_p)^.lr = nil) or else not lts_ptr_t(lts_p)^.lr^.f2.physical_register then begin
+    lts_ptr_t(lts_p)^.f2.freed := true;
+    lts_ptr_t(lts_p)^.next := lir_41dc;
+    lir_41dc := lts_ptr_t(lts_p);
   end;
 end;
 
@@ -1239,10 +1233,8 @@ end;
 function lir_$new_lifetime_segment(
     lr_p: univ_ptr): univ_ptr;
 var
-  lr: lr_ptr_t;
   s: lts_ptr_t;
 begin
-  lr := lr_p;
   s := lir_41dc;
   if s <> nil then begin
     lir_41dc := s^.next;
@@ -1250,11 +1242,11 @@ begin
   end
   else
     s := mrh_$alloc_fixed(lir_3c00);
-  s^.lr := lr;
-  s^.rrp := lr^.rrp * [rrp$fp_reg_even_only, rrp$fp_reg_odd_only, rrp$fp_reg,
+  s^.lr := lr_ptr_t(lr_p);
+  s^.rrp := lr_ptr_t(lr_p)^.rrp * [rrp$fp_reg_even_only, rrp$fp_reg_odd_only, rrp$fp_reg,
                        rrp$ip_reg];
-  lr^.w56 := lr^.w56 + 1;
-  s^.f2.num := lr^.w56;
+  lr_ptr_t(lr_p)^.w56 := lr_ptr_t(lr_p)^.w56 + 1;
+  s^.f2.num := lr_ptr_t(lr_p)^.w56;
   lir_$new_lifetime_segment := s;
 end;
 
@@ -2089,12 +2081,10 @@ type
     b68: boolean;                       { +68 }
   end;
 var
-  h: handler_v_ptr_t;
   lab: lir_label_ptr_t;
 begin
-  h := handler;
-  h^.b68 := true;
-  lab := h^.lab;
+  handler_v_ptr_t(handler)^.b68 := true;
+  lab := handler_v_ptr_t(handler)^.lab;
   if lab <> nil then
     if not lab^.f10.async_target then begin
       lab^.f10.async_target := true;
@@ -3308,19 +3298,18 @@ end;
 procedure lir_$begin_fortran_io_sequence(
     node_p: univ_ptr);
 var
-  node: il_$node_ptr_t;
   cnt: integer32;
   k: integer32;
   e: il_$node_ptr_t;
   lab: lir_label_ptr_t;
 begin
-  node := node_p;
-  if not ((node^.kind = tree_node) and then (node^.tr_op = isc_fio_init)
-          and then (node^.xw[19] <= 3)) then
+  if not ((il_$node_ptr_t(node_p)^.kind = tree_node)
+          and then (il_$node_ptr_t(node_p)^.tr_op = isc_fio_init)
+          and then (il_$node_ptr_t(node_p)^.xw[19] <= 3)) then
     bug_check('LIR_$BEGIN_FORTRAN_IO_SEQUENCE -- bad argument.%$');
   cnt := 0;
-  for k := 0 to node^.xw[19] - 2 do begin
-    e := node^.xp[11 + k];
+  for k := 0 to il_$node_ptr_t(node_p)^.xw[19] - 2 do begin
+    e := il_$node_ptr_t(node_p)^.xp[11 + k];
     if e <> nil then begin
       if (e^.kind <> fortran_symbol) or else (e^.xn[22].n0 <> 6)
          or else e^.xb[22].b4 then
@@ -3462,8 +3451,6 @@ procedure lir_$emit_call_or_svc(
 type
   props_ptr_t = ^call_conv_$ptr_t;
 var
-  call: il_$node_ptr_t;
-  instr: instr_ptr_t;
   ser: boolean;
   regs: lir_regs_ptr_t;
   a: instr_attr_view_ptr_t;
@@ -3478,31 +3465,30 @@ var
   lr: lr_ptr_t;
   v: integer32;
 begin
-  call := call_p;
-  instr := instr_p;
-  lir_2f58.opc := instr^.opc;
-  instr^.l32 := integer32(attrs);
-  instr^.l28 := instr^.l28 ! flags;
-  ser := (call^.tr_op = isc_call_top) or (call^.tr_op = isc_func_call_top)
-      or (call^.tr_op = isc_func_call_hidden_temp_top);
-  regs := addr(instr^.opnds[instr^.h.nopnds + 1]);
-  a := addr(instruction_attributes[instr^.opc]);
-  n.l := instruction_attributes[instr^.opc].nresults;
+  lir_2f58.opc := instr_ptr_t(instr_p)^.opc;
+  instr_ptr_t(instr_p)^.l32 := integer32(attrs);
+  instr_ptr_t(instr_p)^.l28 := instr_ptr_t(instr_p)^.l28 ! flags;
+  ser := (il_$node_ptr_t(call_p)^.tr_op = isc_call_top)
+      or (il_$node_ptr_t(call_p)^.tr_op = isc_func_call_top)
+      or (il_$node_ptr_t(call_p)^.tr_op = isc_func_call_hidden_temp_top);
+  regs := addr(instr_ptr_t(instr_p)^.opnds[instr_ptr_t(instr_p)^.h.nopnds + 1]);
+  a := addr(instruction_attributes[instr_ptr_t(instr_p)^.opc]);
+  n.l := instruction_attributes[instr_ptr_t(instr_p)^.opc].nresults;
   if target^.kind = 5 then
     target := solution_ptr_t(target^.base_register);
-  lir_$build_operand(addr(instr^.opnds[1]), target, a^.opnds[1]);
-  lir_$build_operand(addr(instr^.opnds[2]), sol2, a^.opnds[2]);
-  if instr^.opc = ord(opc$call) then begin
-    conv := univ_ptr(call^.xp[13]);
-    props_ptr_t(addr(instr^.opnds[instr^.h.nopnds + 2]))^ := conv;
-    instr^.h.lsq := (instr^.h.lsq & 2) ! ord(conv^.b29);
+  lir_$build_operand(addr(instr_ptr_t(instr_p)^.opnds[1]), target, a^.opnds[1]);
+  lir_$build_operand(addr(instr_ptr_t(instr_p)^.opnds[2]), sol2, a^.opnds[2]);
+  if instr_ptr_t(instr_p)^.opc = ord(opc$call) then begin
+    conv := univ_ptr(il_$node_ptr_t(call_p)^.xp[13]);
+    props_ptr_t(addr(instr_ptr_t(instr_p)^.opnds[instr_ptr_t(instr_p)^.h.nopnds + 2]))^ := conv;
+    instr_ptr_t(instr_p)^.h.lsq := (instr_ptr_t(instr_p)^.h.lsq & 2) ! ord(conv^.b29);
     if conv^.w24 = 1 then begin
-      instr^.h.b3_1 := true;
-      instr^.h.b3_0 := false;
+      instr_ptr_t(instr_p)^.h.b3_1 := true;
+      instr_ptr_t(instr_p)^.h.b3_0 := false;
     end
     else if conv^.w24 = 2 then begin
-      instr^.h.b3_1 := false;
-      instr^.h.b3_0 := true;
+      instr_ptr_t(instr_p)^.h.b3_1 := false;
+      instr_ptr_t(instr_p)^.h.b3_0 := true;
     end;
     sp := [conv^.w20 & 31];
     if ser then begin
@@ -3526,7 +3512,7 @@ begin
       v := 16#C003FF;
       regs^.s8 := (bv_word_t(v) - sp) + [30, 31];
     end;
-    lr := instr^.opnds[2].lr;
+    lr := instr_ptr_t(instr_p)^.opnds[2].lr;
     regs^.s8 := regs^.s8 - [lr^.f2.physical_register_number & 31];
     cntf := 0;
     r := 31;
@@ -3537,10 +3523,10 @@ begin
         cntf := cntf + 1;
       r := r - 1;
     until r < 0;
-    instr^.b41 := chr(cntf);
+    instr_ptr_t(instr_p)^.b41 := chr(cntf);
   end;
   if ser then begin
-    arg := call^.xp[11];
+    arg := il_$node_ptr_t(call_p)^.xp[11];
     while arg <> nil do begin
       if arg^.kind <> assign_node then
         bug_check('LIR_$EMIT_CALL_OR_SVC -- input spine has a non-assign_node.%$');
@@ -3548,23 +3534,24 @@ begin
       if loc^.kind = physical_register_ob then begin
         sol := call_or_svc_argument_register(loc^.xu[3], loc^.xw[2], true, n,
                                              regs^);
-        lir_$build_operand(addr(instr^.opnds[n.l]), sol, lir_419c);
+        lir_$build_operand(addr(instr_ptr_t(instr_p)^.opnds[n.l]), sol, lir_419c);
       end;
       arg := arg^.xp[2];
     end;
   end;
-  if call^.tr_op = isc_func_call_top then begin
-    sol := call_or_svc_argument_register(ord(call^.xc[11]), ord(call^.xc[10]),
+  if il_$node_ptr_t(call_p)^.tr_op = isc_func_call_top then begin
+    sol := call_or_svc_argument_register(ord(il_$node_ptr_t(call_p)^.xc[11]),
+                                         ord(il_$node_ptr_t(call_p)^.xc[10]),
                                          false, n, regs^);
-    lir_$build_operand(addr(instr^.opnds[n.l]), sol, lir_4190);
-    if call^.xc[10] = chr(3) then begin
-      sol := call_or_svc_argument_register(ord(call^.xc[11]) + 2,
-                                           ord(call^.xc[10]), false, n, regs^);
-      lir_$build_operand(addr(instr^.opnds[n.l]), sol, lir_4190);
+    lir_$build_operand(addr(instr_ptr_t(instr_p)^.opnds[n.l]), sol, lir_4190);
+    if il_$node_ptr_t(call_p)^.xc[10] = chr(3) then begin
+      sol := call_or_svc_argument_register(ord(il_$node_ptr_t(call_p)^.xc[11]) + 2,
+                                           ord(il_$node_ptr_t(call_p)^.xc[10]), false, n, regs^);
+      lir_$build_operand(addr(instr_ptr_t(instr_p)^.opnds[n.l]), sol, lir_4190);
     end;
   end;
   if ser then begin
-    arg := call^.xp[12];
+    arg := il_$node_ptr_t(call_p)^.xp[12];
     while arg <> nil do begin
       loc := arg^.xp[17];
       if arg^.kind <> assign_node then
@@ -3572,20 +3559,20 @@ begin
       if loc^.kind = physical_register_ob then begin
         sol := call_or_svc_argument_register(loc^.xu[3], loc^.xw[2], false, n,
                                              regs^);
-        lir_$build_operand(addr(instr^.opnds[n.l]), sol, lir_4190);
+        lir_$build_operand(addr(instr_ptr_t(instr_p)^.opnds[n.l]), sol, lir_4190);
       end;
       arg := arg^.xp[2];
     end;
   end;
   if lir_41f4 > 0 then begin
-    add_serialized_lr_operands(instr, regs^.s8 * bv_word_t(lir_420c), 0, 0, n,
+    add_serialized_lr_operands(instr_ptr_t(instr_p), regs^.s8 * bv_word_t(lir_420c), 0, 0, n,
                                regs^);
-    add_serialized_lr_operands(instr, regs^.s4 * bv_word_t(lir_4204), 1, 0, n,
+    add_serialized_lr_operands(instr_ptr_t(instr_p), regs^.s4 * bv_word_t(lir_4204), 1, 0, n,
                                regs^);
-    add_serialized_lr_operands(instr, regs^.s0 * bv_word_t(lir_4208), 1, 32, n,
+    add_serialized_lr_operands(instr_ptr_t(instr_p), regs^.s0 * bv_word_t(lir_4208), 1, 32, n,
                                regs^);
   end;
-  lir_$complete_instruction(instr);
+  lir_$complete_instruction(instr_ptr_t(instr_p));
 end;
 
 { LIR_$END_CALL_OR_SVC - the call's previous call (+36) made current
@@ -3596,13 +3583,10 @@ end;
 procedure lir_$end_call_or_svc(
     p1: integer32;
     instr_p: univ_ptr);
-var
-  instr: instr_ptr_t;
 begin
-  instr := instr_p;
-  lir_main_c60 := univ_ptr(instr^.l36);
+  lir_main_c60 := univ_ptr(instr_ptr_t(instr_p)^.l36);
   lir_main_c58 := nil;
-  instr^.l36 := 0;
+  instr_ptr_t(instr_p)^.l36 := 0;
 end;
 
 { LIR_$REINITIALIZE - the LIR's state for the routine rtn: lir_main's

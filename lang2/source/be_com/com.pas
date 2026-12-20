@@ -2209,7 +2209,7 @@ procedure suck_instrs_from_loop(
 label
   8;
 var
-  b, e: bb_ptr_t;
+  b: bb_ptr_t;
   i, prv, j, p: instr_ptr_t;
   found, r, created: boolean;
   k: integer32;
@@ -2263,20 +2263,19 @@ begin
           b^.last := i^.prev
         else
           i^.next^.prev := i^.prev;
-        e := exits;
-        j := e^.first;
+        j := exits^.first;
         while (j <> nil) and then
               not ((j^.opc <> ord(opc$join_bp)) and then (j^.opc <> ord(opc$label))) do
           j := j^.next;
         p := j^.prev;
         i^.prev := p;
         if p = nil then
-          e^.first := i
+          exits^.first := i
         else
           p^.next := i;
         i^.next := j;
         j^.prev := i;
-        i^.bb := e;
+        i^.bb := exits;
         for k := i^.h.nopnds downto 1 do
           with i^.opnds[k]: o do begin
             if o.h.kind in [operand$ip_reg..operand$well_behaved_memory] then begin

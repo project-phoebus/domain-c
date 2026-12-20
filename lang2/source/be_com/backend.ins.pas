@@ -1475,7 +1475,7 @@ procedure bin_$end_compilation; extern;
   0x223728, 0x5E bytes; called from lst.  Frame 8:a; 12:a; 16:a; 20:al;
   24:al (the results by address; narrowed by translator PB). }
 procedure bin_$unwind_bits(
-    info: univ_ptr;
+    in rtn: rtn_t;
     out frame_reg: integer32;
     out pushed: boolean;
     out big_reg: boolean;

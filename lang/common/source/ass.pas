@@ -104,8 +104,6 @@ end;
 procedure ass_$initialise(
     in name: univ ass_$string_t;
     len: ass_$length_t);
-var
-  name_length: integer;
 begin
   program_name.length := 0;
   while (program_name.length < 80) and then (program_name.length < len) do begin
@@ -114,8 +112,7 @@ begin
   end;
   described := false;
   current_call_back := nil;
-  name_length := len;
-  error_$init_std_format(stream_$errout, '?', name, name_length);
+  error_$init_std_format(stream_$errout, '?', name, integer(len));
 end;
 
 { The failure routines.  Each: show_context (`bsr'), then BUG_CHECK

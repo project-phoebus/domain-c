@@ -402,17 +402,14 @@ end;
 procedure pds_$add_var_attr(
     var_p: univ_ptr;
     attrib: pds_$attr_t);
-var
-  r: rec_p_t;
 begin
-  r := var_p;
-  if r = nil then
+  if rec_p_t(var_p) = nil then
     bug_check('PDS_$ADD_VAR_ATTR -- var_p is NIL.%$');
-  if r^.kind <> variable_kind then
+  if rec_p_t(var_p)^.kind <> variable_kind then
     bug_check('PDS_$ADD_VAR_ATTR -- var_p is not a variable.%$');
   if attrib > 4 then
     bug_check('PDS_$ADD_VAR_ATTR -- attrib is out of range.%$');
-  r^.var_attrs^ := r^.var_attrs^ + [attrib];
+  rec_p_t(var_p)^.var_attrs^ := rec_p_t(var_p)^.var_attrs^ + [attrib];
 end;
 
 { pds_$make_variable_rec - 0x06A18C, 0x8A bytes: alloc_rec(14, 52); +32
@@ -452,15 +449,12 @@ end;
 procedure pds_$add_var_loc(
     var_p: univ_ptr;
     loc_p: univ_ptr);
-var
-  r: rec_p_t;
 begin
-  r := var_p;
-  if r = nil then
+  if rec_p_t(var_p) = nil then
     bug_check('PDS_$ADD_VAR_LOC -- var_p is NIL.%$');
-  if r^.kind <> variable_kind then
+  if rec_p_t(var_p)^.kind <> variable_kind then
     bug_check('PDS_$ADD_VAR_LOC -- var_p is not a variable.%$');
-  r^.loc := loc_p;
+  rec_p_t(var_p)^.loc := loc_p;
 end;
 
 { pds_$make_entry_rec - 0x06A324, 0x8A bytes: alloc_rec(16, 50); +32 the
@@ -500,15 +494,12 @@ end;
 procedure pds_$add_entry_point_loc(
     entry_p: univ_ptr;
     loc_p: univ_ptr);
-var
-  r: rec_p_t;
 begin
-  r := entry_p;
-  if r = nil then
+  if rec_p_t(entry_p) = nil then
     bug_check('PDS_$ADD_ENTRY_LOC -- entry_p is NIL.%$');
-  if r^.kind <> entry_kind then
+  if rec_p_t(entry_p)^.kind <> entry_kind then
     bug_check('PDS_$ADD_ENTRY_LOC -- entry_p is not an entry.%$');
-  r^.loc := loc_p;
+  rec_p_t(entry_p)^.loc := loc_p;
 end;
 
 { pds_$make_signature_rec - 0x06A4B8, 0x6C bytes: alloc_rec(17, nargs *
@@ -587,19 +578,16 @@ procedure pds_$add_arg_to_signature(
     sig_p: univ_ptr;
     arg_num: pds_$index_t;
     arg_p: univ_ptr);
-var
-  r: rec_p_t;
 begin
-  r := sig_p;
-  if r = nil then
+  if rec_p_t(sig_p) = nil then
     bug_check('PDS_$ADD_ARG_TO_SIGNATURE -- sig_p is NIL.%$');
-  if r^.kind <> signature_kind then
+  if rec_p_t(sig_p)^.kind <> signature_kind then
     bug_check('PDS_$ADD_ARG_TO_SIGNATURE -- sig_p does not point to a signature.%$');
-  if arg_num > r^.nargs then
+  if arg_num > rec_p_t(sig_p)^.nargs then
     bug_check('PDS_$ADD_ARG_TO_SIGNATURE -- arg_num is greater than number of params in signature.%$');
   if arg_p = nil then
     bug_check('PDS_$ADD_ARG_TO_SIGNATURE -- arg_p is NIL.%$');
-  r^.args[arg_num] := arg_p;
+  rec_p_t(sig_p)^.args[arg_num] := arg_p;
 end;
 
 { pds_$make_alias_rec - 0x06A7D4, 0x6A bytes: alloc_rec(11, 44). }
@@ -630,17 +618,14 @@ end;
 procedure pds_$add_dependent_type_to_alias_rec(
     rec_p: univ_ptr;
     type_desc_p: univ_ptr);
-var
-  r: rec_p_t;
 begin
-  r := rec_p;
-  if r = nil then
+  if rec_p_t(rec_p) = nil then
     bug_check('PDS_$ADD_DEPENDENT_TYPE_TO_ALIAS_REC -- rec_p may not be NIL.%$');
-  if r^.kind <> alias_kind then
+  if rec_p_t(rec_p)^.kind <> alias_kind then
     bug_check('PDS_$ADD_DEPENDENT_TYPE_TO_ALIAS_REC -- rec_p is not an alias record.%$');
   if type_desc_p = nil then
     bug_check('PDS_$ADD_DEPENDENT_TYPE_TO_ALIAS_REC -- type_desc_p may not be NIL.%$');
-  r^.type_p := type_desc_p;
+  rec_p_t(rec_p)^.type_p := type_desc_p;
 end;
 
 { pds_$make_file_entry - 0x06A994, 0x50 bytes: 8 bytes, the id and the
@@ -684,11 +669,8 @@ procedure pds_$add_file_entry(
     file_table_p: univ_ptr;
     index: pds_$file_index_t;
     file_entry_p: univ_ptr);
-var
-  t: file_table_p_t;
 begin
-  t := file_table_p;
-  if t = nil then
+  if file_table_p_t(file_table_p) = nil then
     bug_check('PDS_$ADD_FILE_ENTRY -- file_table_p is NIL.%$');
   if file_entry_p = nil then
     bug_check('PDS_$ADD_FILE_ENTRY -- file_entry_p is NIL.%$');
@@ -696,9 +678,9 @@ begin
     bug_check('PDS_$ADD_FILE_ENTRY -- file index is out of range.%$');
   if index = 0 then
     bug_check('PDS_$ADD_FILE_ENTRY -- file index is NIL.%$');
-  if index > t^.nfiles then
+  if index > file_table_p_t(file_table_p)^.nfiles then
     bug_check('PDS_$ADD_FILE_ENTRY -- file index exceeds number of files.%$');
-  t^.entries[index] := file_entry_p;
+  file_table_p_t(file_table_p)^.entries[index] := file_entry_p;
 end;
 
 { pds_$make_label_rec - 0x06ABF4, 0x6A bytes: alloc_rec(15, 44); +32
@@ -731,15 +713,12 @@ end;
 procedure pds_$add_label_loc(
     label_p: univ_ptr;
     loc_p: univ_ptr);
-var
-  r: rec_p_t;
 begin
-  r := label_p;
-  if r = nil then
+  if rec_p_t(label_p) = nil then
     bug_check('PDS_$ADD_LABEL_LOC -- label_p is NIL.%$');
-  if r^.kind <> label_kind then
+  if rec_p_t(label_p)^.kind <> label_kind then
     bug_check('PDS_$ADD_LABEL_LOC -- label_p is not a label.%$');
-  r^.loc := loc_p;
+  rec_p_t(label_p)^.loc := loc_p;
 end;
 
 { pds_$make_constant_value - 0x06AD2C, 0x54 bytes: len + 2 bytes (word
@@ -960,19 +939,16 @@ procedure pds_$add_implicit_enum_element(
     enum_rec_p: univ_ptr;
     enum_pos: pds_$index_t;
     name_p: univ_ptr);
-var
-  r: rec_p_t;
 begin
-  r := enum_rec_p;
-  if (r = nil) or else (r^.kind <> implicit_enum_kind) then
+  if (rec_p_t(enum_rec_p) = nil) or else (rec_p_t(enum_rec_p)^.kind <> implicit_enum_kind) then
     bug_check('PDS_$ADD_IMPLICIT_ENUM_ELEMENT -- enum_rec_p must point to an implicit enum rec.%$');
   if enum_pos = 0 then
     bug_check('PDS_$ADD_IMPLICIT_ENUM_ELEMENT -- enum_pos is zero (NIL).%$');
-  if enum_pos > r^.enum_nelements then
+  if enum_pos > rec_p_t(enum_rec_p)^.enum_nelements then
     bug_check('PDS_$ADD_IMPLICIT_ENUM_ELEMENT -- enum_pos exceeds number of elements.%$');
   if name_p = nil then
     bug_check('PDS_$ADD_IMPLICIT_ENUM_ELEMENT -- name_p is NIL.%$');
-  r^.implicit[enum_pos] := name_p;
+  rec_p_t(enum_rec_p)^.implicit[enum_pos] := name_p;
 end;
 
 { pds_$make_explicit_enum_rec - 0x06B510, 0x6C bytes: alloc_rec(6,
@@ -1028,19 +1004,16 @@ procedure pds_$add_explicit_enum_element(
     enum_rec_p: univ_ptr;
     enum_pos: pds_$index_t;
     enum_p: univ_ptr);
-var
-  r: rec_p_t;
 begin
-  r := enum_rec_p;
-  if (r = nil) or else (r^.kind <> explicit_enum_kind) then
+  if (rec_p_t(enum_rec_p) = nil) or else (rec_p_t(enum_rec_p)^.kind <> explicit_enum_kind) then
     bug_check('PDS_$ADD_EXPLICIT_ENUM_ELEMENT -- enum_rec_p must point to an explicit enum rec.%$');
   if enum_pos = 0 then
     bug_check('PDS_$ADD_EXPLICIT_ENUM_ELEMENT -- enum_pos is zero (NIL).%$');
-  if enum_pos > r^.enum_nelements then
+  if enum_pos > rec_p_t(enum_rec_p)^.enum_nelements then
     bug_check('PDS_$ADD_EXPLICIT_ENUM_ELEMENT -- enum_pos exceeds number of elements.%$');
   if enum_p = nil then
     bug_check('PDS_$ADD_EXPLICIT_ENUM_ELEMENT -- enum_p is NIL.%$');
-  r^.explicit[enum_pos] := enum_p;
+  rec_p_t(enum_rec_p)^.explicit[enum_pos] := enum_p;
 end;
 
 { pds_$make_short_record_rec - 0x06B780, 0x90 bytes: alloc_rec(7,
@@ -1109,26 +1082,22 @@ procedure pds_$add_short_field(
     field_num: pds_$index_t;
     short_field_p: univ_ptr);
 var
-  r: rec_p_t;
-  f: short_field_p_t;
   aux: aux_p_t;
 begin
-  r := rec_p;
-  f := short_field_p;
-  if (r = nil) or else (r^.kind <> short_record_kind) then
+  if (rec_p_t(rec_p) = nil) or else (rec_p_t(rec_p)^.kind <> short_record_kind) then
     bug_check('PDS_$ADD_SHORT_FIELD -- rec_p must point to a short record.%$');
   if field_num = 0 then
     bug_check('PDS_$ADD_SHORT_FIELD -- field_num is zero (NIL).%$');
-  if field_num > r^.rec_nfields then
+  if field_num > rec_p_t(rec_p)^.rec_nfields then
     bug_check('PDS_$ADD_SHORT_FIELD -- field_num exceeds number of elements.%$');
-  if f = nil then
+  if short_field_p_t(short_field_p) = nil then
     bug_check('PDS_$ADD_SHORT_FIELD -- short_field_p is NIL.%$');
-  if f^.offset > 65535 then begin
-    aux := make_aux_field_off_rec(field_num, f^.offset);
-    f^.offset := 0;
-    pds_$add_aux_rec(r, aux);
+  if short_field_p_t(short_field_p)^.offset > 65535 then begin
+    aux := make_aux_field_off_rec(field_num, short_field_p_t(short_field_p)^.offset);
+    short_field_p_t(short_field_p)^.offset := 0;
+    pds_$add_aux_rec(rec_p_t(rec_p), aux);
   end;
-  r^.short_fields[field_num] := f;
+  rec_p_t(rec_p)^.short_fields[field_num] := short_field_p_t(short_field_p);
 end;
 
 { pds_$make_record_rec - 0x06BA4C, 0x90 bytes: as
@@ -1214,32 +1183,28 @@ procedure pds_$add_field(
     field_num: pds_$index_t;
     field_p: univ_ptr);
 var
-  r: rec_p_t;
-  f: field_p_t;
   aux: aux_p_t;
   too_large: boolean;
 begin
-  r := rec_p;
-  f := field_p;
-  if (r = nil) or else (r^.kind <> record_kind) then
+  if (rec_p_t(rec_p) = nil) or else (rec_p_t(rec_p)^.kind <> record_kind) then
     bug_check('PDS_$ADD_FIELD -- rec_p must point to a record.%$');
   if field_num = 0 then
     bug_check('PDS_$ADD_FIELD -- field_num is zero (NIL).%$');
-  if field_num > r^.rec_nfields then
+  if field_num > rec_p_t(rec_p)^.rec_nfields then
     bug_check('PDS_$ADD_FIELD -- field_num exceeds number of elements.%$');
-  if f = nil then
+  if field_p_t(field_p) = nil then
     bug_check('PDS_$ADD_FIELD -- field_p is NIL.%$');
   too_large := false;
-  if (f^.format = 0) and then (f^.offset > 16#3FFFFFFF) then
+  if (field_p_t(field_p)^.format = 0) and then (field_p_t(field_p)^.offset > 16#3FFFFFFF) then
     too_large := true
-  else if (f^.format = 1) and then (f^.offset > 65535) then
+  else if (field_p_t(field_p)^.format = 1) and then (field_p_t(field_p)^.offset > 65535) then
     too_large := true;
   if too_large then begin
-    aux := make_aux_field_off_rec(field_num, f^.offset);
-    f^.offset := 0;
-    pds_$add_aux_rec(r, aux);
+    aux := make_aux_field_off_rec(field_num, field_p_t(field_p)^.offset);
+    field_p_t(field_p)^.offset := 0;
+    pds_$add_aux_rec(rec_p_t(rec_p), aux);
   end;
-  r^.fields[field_num] := f;
+  rec_p_t(rec_p)^.fields[field_num] := field_p_t(field_p);
 end;
 
 { pds_$make_array_rec - 0x06BE00, 0xCA bytes: alloc_rec(2, 74). }
@@ -1461,16 +1426,14 @@ end;
 function pds_$make_aux_ptr_base_rec(
     var_p: univ_ptr): univ_ptr;
 var
-  r: rec_p_t;
   a: aux_p_t;
 begin
-  r := var_p;
-  if r = nil then
+  if rec_p_t(var_p) = nil then
     bug_check('PDS_$MAKE_AUX_PTR_BASE_REC -- var_p is NIL.%$');
-  if r^.kind <> variable_kind then
+  if rec_p_t(var_p)^.kind <> variable_kind then
     bug_check('PDS_$MAKE_AUX_PTR_BASE_REC -- var_p is not a variable.%$');
   a := alloc_aux_rec(aux_ptr_base, 24);
-  a^.p20 := r;
+  a^.p20 := rec_p_t(var_p);
   pds_$make_aux_ptr_base_rec := a;
 end;
 
@@ -1480,21 +1443,16 @@ end;
 procedure pds_$add_aux_rec(
     rec_p: univ_ptr;
     aux_p: univ_ptr);
-var
-  r: rec_p_t;
-  a: aux_p_t;
 begin
-  r := rec_p;
-  a := aux_p;
-  if r = nil then
+  if rec_p_t(rec_p) = nil then
     bug_check('PDS_$ADD_AUX_REC -- rec_p is NIL.%$');
-  if a = nil then
+  if aux_p_t(aux_p) = nil then
     bug_check('PDS_$ADD_AUX_REC -- aux_p is NIL.%$');
-  if r^.aux_head = nil then
-    r^.aux_head := a
+  if rec_p_t(rec_p)^.aux_head = nil then
+    rec_p_t(rec_p)^.aux_head := aux_p_t(aux_p)
   else
-    r^.aux_tail^.next := a;
-  r^.aux_tail := a;
+    rec_p_t(rec_p)^.aux_tail^.next := aux_p_t(aux_p);
+  rec_p_t(rec_p)^.aux_tail := aux_p_t(aux_p);
 end;
 
 { pds_$get_scope_offset_within_section - 0x06C4AC, 0x88 bytes: the
@@ -1503,21 +1461,19 @@ end;
 
 function pds_$get_scope_offset_within_section(
     rec_p: univ_ptr): integer32;
-var
-  r: rec_p_t;
 begin
-  r := rec_p;
-  if r = nil then
+  if rec_p_t(rec_p) = nil then
     bug_check('PDS_$GET_SCOPE_OFFSET_WITHIN_SECTION -- nil rec_p.%$');
-  if r^.kind > max_kind then
+  if rec_p_t(rec_p)^.kind > max_kind then
     bug_check('PDS_$GET_SCOPE_OFFSET_WITHIN_SECTION -- rec_type is out of range.%$');
-  if not (written_flag in r^.flags) then
+  if not (written_flag in rec_p_t(rec_p)^.flags) then
     bug_check('PDS_$GET_SCOPE_OFFSET_WITHIN_SECTION -- can''t get offset, record has not been written.%$');
-  if r^.bucket = nil then
+  if rec_p_t(rec_p)^.bucket = nil then
     bug_check('PDS_$GET_SCOPE_OFFSET_WITHIN_SECTION -- can''t get offset, bucket back pointer is NIL.%$');
-  if r^.lowest = nil then
+  if rec_p_t(rec_p)^.lowest = nil then
     bug_check('PDS_$GET_SCOPE_OFFSET_WITHIN_SECTION -- can''t get offset, lowest rec pointer is NIL.%$');
-  pds_$get_scope_offset_within_section := r^.lowest^.offset - r^.bucket^.base;
+  pds_$get_scope_offset_within_section := rec_p_t(rec_p)^.lowest^.offset
+      - rec_p_t(rec_p)^.bucket^.base;
 end;
 
 { get_offset_within_section - 0x06C6B4, 0x66 bytes: the record's offset
@@ -2005,19 +1961,17 @@ end;
 procedure pds_$enter_named_record_current_scope(
     rec_p: univ_ptr);
 var
-  r: rec_p_t;
   index: integer;
 begin
-  r := rec_p;
-  if r = nil then
+  if rec_p_t(rec_p) = nil then
     bug_check('PDS_$ENTER_NAMED_RECORD_CURRENT_SCOPE -- rec_p is NIL.%$');
-  if get_name_p(r) = nil then
+  if get_name_p(rec_p_t(rec_p)) = nil then
     bug_check('PDS_$ENTER_NAMED_RECORD_CURRENT_SCOPE -- rec_p is not a named record.%$');
-  index := get_bucket_index(r);
+  index := get_bucket_index(rec_p_t(rec_p));
   if index = 0 then
     index := main_index;
   scope_refs^[index] := true;
-  process_symbols_rec(r, index);
+  process_symbols_rec(rec_p_t(rec_p), index);
 end;
 
 { pds_$end_scope - 0x06D790, 0xD8 bytes: for each include file the

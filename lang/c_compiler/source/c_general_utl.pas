@@ -42,11 +42,9 @@ function math_mod(
     a: integer;
     b: integer): integer;
 var
-  dividend: integer32;
   m: integer;
 begin
-  dividend := a;
-  m := dividend mod b;
+  m := integer32(a) mod b;
   if m < 0 then
     m := m + b;
   math_mod := m;

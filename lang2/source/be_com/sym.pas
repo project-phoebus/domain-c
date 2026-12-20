@@ -375,11 +375,9 @@ end;
 function sym_$backend_label_for_case_jump(
     nd: univ_ptr): univ_ptr;
 var
-  node: il_$node_ptr_t;
   lab: sym_label_ptr_t;
 begin
-  node := nd;
-  lab := attach_label(nil, node);
+  lab := attach_label(nil, il_$node_ptr_t(nd));
   cell_head_ptr_t(lab^.instr)^.b3_7 := true;
   sym_$backend_label_for_case_jump := lab;
 end;
@@ -399,33 +397,29 @@ procedure sym_$fully_qualified_routine_name(
     nd: univ_ptr;
     top: boolean);
 var
-  node: il_$node_ptr_t;
-  s: sym_line_ptr_t;
   nm: sym_name_ptr_t;
   n: integer32;
   i: integer32;
 begin
-  node := nd;
-  s := buf;
   if top then
-    s^.length := 0;
-  if node^.xp[2] <> nil then
-    sym_$fully_qualified_routine_name(buf, node^.xp[2], false);
-  if (node^.kind = procedure_blk) or top
-      or else (node^.kind = function_blk) then begin
-    n := s^.length;
+    sym_line_ptr_t(buf)^.length := 0;
+  if il_$node_ptr_t(nd)^.xp[2] <> nil then
+    sym_$fully_qualified_routine_name(buf, il_$node_ptr_t(nd)^.xp[2], false);
+  if (il_$node_ptr_t(nd)^.kind = procedure_blk) or top
+      or else (il_$node_ptr_t(nd)^.kind = function_blk) then begin
+    n := sym_line_ptr_t(buf)^.length;
     if n <> 0 then begin
       n := n + 1;
-      s^.body[n] := '\';
+      sym_line_ptr_t(buf)^.body[n] := '\';
     end;
-    nm := sym_name_ptr_t(node^.xp[74]);
+    nm := sym_name_ptr_t(il_$node_ptr_t(nd)^.xp[74]);
     i := 0;
     while (i < nm^.len) and then (n < 256) do begin
       n := n + 1;
       i := i + 1;
-      s^.body[n] := nm^.chars[i];
+      sym_line_ptr_t(buf)^.body[n] := nm^.chars[i];
     end;
-    s^.length := n;
+    sym_line_ptr_t(buf)^.length := n;
   end;
 end;
 
@@ -471,11 +465,9 @@ label
   10, 20;
 var
   node: il_$node_ptr_t;
-  s: sym_line_ptr_t;
   n: integer32;
 begin
   node := nd;
-  s := buf;
   if node = nil then begin
     sym_$append_symbol_print_name := false;
     return;
@@ -483,7 +475,7 @@ begin
   if (node^.kind = var_name) and then (node^.xp[1] <> nil) then begin
     if node^.vr_vat <> param_vat then
       goto 10;
-    add_arrow(s);
+    add_arrow(sym_line_ptr_t(buf));
     goto 10;
   end
   else if node^.kind = fortran_symbol then begin
@@ -491,12 +483,12 @@ begin
       goto 10;
     if node^.xn[5].n2 <> 5 then
       goto 10;
-    add_arrow(s);
+    add_arrow(sym_line_ptr_t(buf));
     goto 10;
   end
   else if node^.kind = addr_con then
     if node^.xp[2]^.kind = label_node then begin
-      add_arrow(s);
+      add_arrow(sym_line_ptr_t(buf));
       node := node^.xp[2]^.xp[16];
       goto 10;
     end;
@@ -509,21 +501,21 @@ begin
   if node^.kind = addr_con then
     if (node^.xp[2]^.kind = case_node_range_check) or else
        (node^.xp[2]^.kind = case_node_no_range_check) then begin
-      add_arrow(s);
-      prtcats(s^, '<displacement table>', 20);
+      add_arrow(sym_line_ptr_t(buf));
+      prtcats(sym_line_ptr_t(buf)^, '<displacement table>', 20);
       goto 20;
     end;
   sym_$append_symbol_print_name := false;
   return;
 10:
-  prtobj(s^, node);
+  prtobj(sym_line_ptr_t(buf)^, node);
 20:
-  n := s^.length;
-  if s^.body[n] = ')' then begin
+  n := sym_line_ptr_t(buf)^.length;
+  if sym_line_ptr_t(buf)^.body[n] = ')' then begin
     repeat
       n := n - 1;
-    until s^.body[n] = '(';
-    s^.length := n - 1;
+    until sym_line_ptr_t(buf)^.body[n] = '(';
+    sym_line_ptr_t(buf)^.length := n - 1;
   end;
   sym_$append_symbol_print_name := true;
 end;
@@ -538,14 +530,12 @@ end;
 function sym_$display_symbol_print_name(
     nd: univ_ptr): boolean;
 var
-  node: il_$node_ptr_t;
   ok: boolean;
   stream: integer;
   n: integer32;
 begin
-  node := nd;
   sym_line.length := 0;
-  ok := sym_$append_symbol_print_name(addr(sym_line), node);
+  ok := sym_$append_symbol_print_name(addr(sym_line), il_$node_ptr_t(nd));
   if ok then begin
     if at_backend_phase = phase$bin then
       stream := lst_140
@@ -588,22 +578,19 @@ end;
 
 function sym_$object_with_immediate_disp(
     nd: univ_ptr): univ_ptr;
-var
-  node: il_$node_ptr_t;
 begin
-  node := nd;
   sym_$object_with_immediate_disp := nil;
-  if node <> nil then
-    case node^.kind of
+  if il_$node_ptr_t(nd) <> nil then
+    case il_$node_ptr_t(nd)^.kind of
       var_name:
-        if node^.xp[1] <> nil then
-          if node^.xp[1]^.xw[8] <> 0 then
-            sym_$object_with_immediate_disp := node;
+        if il_$node_ptr_t(nd)^.xp[1] <> nil then
+          if il_$node_ptr_t(nd)^.xp[1]^.xw[8] <> 0 then
+            sym_$object_with_immediate_disp := il_$node_ptr_t(nd);
       fortran_symbol:
-        if node^.xw[35] <> 0 then
-          sym_$object_with_immediate_disp := node;
+        if il_$node_ptr_t(nd)^.xw[35] <> 0 then
+          sym_$object_with_immediate_disp := il_$node_ptr_t(nd);
       addr_con:
-        sym_$object_with_immediate_disp := node;
+        sym_$object_with_immediate_disp := il_$node_ptr_t(nd);
       otherwise
         ;
     end;
@@ -615,14 +602,12 @@ end;
 function sym_$is_static_vat(
     nd: univ_ptr): boolean;
 var
-  node: il_$node_ptr_t;
   vat: integer;
 begin
-  node := nd;
-  if node^.kind = var_name then
-    vat := ord(node^.vr_vat)
-  else if node^.kind = fortran_symbol then
-    vat := node^.xn[5].n2
+  if il_$node_ptr_t(nd)^.kind = var_name then
+    vat := ord(il_$node_ptr_t(nd)^.vr_vat)
+  else if il_$node_ptr_t(nd)^.kind = fortran_symbol then
+    vat := il_$node_ptr_t(nd)^.xn[5].n2
   else
     vat := 2;
   sym_$is_static_vat := vat = 1;
@@ -633,13 +618,10 @@ end;
 
 function sym_$has_displacement(
     nd: univ_ptr): boolean;
-var
-  node: il_$node_ptr_t;
 begin
-  node := nd;
-  if node^.kind = var_name then
+  if il_$node_ptr_t(nd)^.kind = var_name then
     sym_$has_displacement := true
-  else if node^.kind = fortran_symbol then
+  else if il_$node_ptr_t(nd)^.kind = fortran_symbol then
     sym_$has_displacement := true
   else
     sym_$has_displacement := false;
@@ -729,37 +711,35 @@ end;
 function sym_$allocation_size_in_bytes(
     nd: univ_ptr): integer32;
 var
-  node: il_$node_ptr_t;
   m: il_$node_ptr_t;
   a: integer32;
   lo: integer32;
   hi: integer32;
   e: integer32;
 begin
-  node := nd;
-  case node^.kind of
+  case il_$node_ptr_t(nd)^.kind of
     var_name:
-      if node^.vr_vat = param_vat then
+      if il_$node_ptr_t(nd)^.vr_vat = param_vat then
         sym_$allocation_size_in_bytes := 4
-      else if var_$strength_reduction in node^.vr_attr then
+      else if var_$strength_reduction in il_$node_ptr_t(nd)^.vr_attr then
         sym_$allocation_size_in_bytes := 4
       else begin
-        a := lshft(1, node^.xw[22]) - 1;
+        a := lshft(1, il_$node_ptr_t(nd)^.xw[22]) - 1;
         sym_$allocation_size_in_bytes :=
-          (rshft(node^.xl[9] + 7, 3) + a) & ~a;
+          (rshft(il_$node_ptr_t(nd)^.xl[9] + 7, 3) + a) & ~a;
       end;
     fortran_symbol:
-      if node^.xn[5].n2 = 5 then
+      if il_$node_ptr_t(nd)^.xn[5].n2 = 5 then
         sym_$allocation_size_in_bytes := 4
-      else if var_$strength_reduction in node^.fs_attr then
+      else if var_$strength_reduction in il_$node_ptr_t(nd)^.fs_attr then
         sym_$allocation_size_in_bytes := 4
-      else if node^.xp[7] = nil then
-        sym_$allocation_size_in_bytes := sz_fsym(node)
+      else if il_$node_ptr_t(nd)^.xp[7] = nil then
+        sym_$allocation_size_in_bytes := sz_fsym(il_$node_ptr_t(nd))
       else begin
-        lo := node^.xl[3];
-        hi := sz_fsym(node) + node^.xl[3];
-        m := node^.xp[7];
-        while m <> node do begin
+        lo := il_$node_ptr_t(nd)^.xl[3];
+        hi := sz_fsym(il_$node_ptr_t(nd)) + il_$node_ptr_t(nd)^.xl[3];
+        m := il_$node_ptr_t(nd)^.xp[7];
+        while m <> il_$node_ptr_t(nd) do begin
           if lo > m^.xl[3] then
             lo := m^.xl[3];
           e := sz_fsym(m) + m^.xl[3];
@@ -789,14 +769,12 @@ procedure sym_$allocate_static_variable(
     sym: univ_ptr;
     size: integer32);
 var
-  node: il_$node_ptr_t;
   blk: il_$node_ptr_t;
   mask: integer32;
   m: integer32;
   off: integer32;
   e: integer32;
 begin
-  node := sym;
   if size <= 1 then
     mask := 0
   else if size = 2 then
@@ -806,23 +784,23 @@ begin
   else
     mask := 7;
   blk := il_180^.xp[48];
-  if node^.kind = var_name then begin
-    m := lshft(1, node^.xw[22]) - 1;
+  if il_$node_ptr_t(sym)^.kind = var_name then begin
+    m := lshft(1, il_$node_ptr_t(sym)^.xw[22]) - 1;
     if mask < m then
       mask := m;
   end;
   off := (mask + blk^.xl[5] - 1) & ~mask;
-  if node^.kind = var_name then begin
-    if node^.vr_vat = static_vat then
+  if il_$node_ptr_t(sym)^.kind = var_name then begin
+    if il_$node_ptr_t(sym)^.vr_vat = static_vat then
       return;
-    node^.vr_vat := static_vat;
-    node^.xl[14] := off;
+    il_$node_ptr_t(sym)^.vr_vat := static_vat;
+    il_$node_ptr_t(sym)^.xl[14] := off;
   end
-  else if node^.kind = fortran_symbol then begin
-    if node^.xn[5].n2 = 1 then
+  else if il_$node_ptr_t(sym)^.kind = fortran_symbol then begin
+    if il_$node_ptr_t(sym)^.xn[5].n2 = 1 then
       return;
-    node^.xn[5].n2 := 1;
-    node^.xl[3] := off;
+    il_$node_ptr_t(sym)^.xn[5].n2 := 1;
+    il_$node_ptr_t(sym)^.xl[3] := off;
   end
   else
     bug_check('SYM_$ALLOCATE_STATIC_VARIABLE -- unexpect variable kind%$');
@@ -866,13 +844,11 @@ end;
 function sym_$reformat_literal(
     nd: univ_ptr): univ_ptr;
 var
-  node: il_$node_ptr_t;
   k: il_$kind_t;
   l: lit_ptr_t;
   lk: integer;
 begin
-  node := nd;
-  k := node^.kind;
+  k := il_$node_ptr_t(nd)^.kind;
   case k of
     char_ob, llogical_ob, blogical_ob, slogical_ob, ulinteger_ob, ubinteger_ob,
         usinteger_ob, uinteger_ob, linteger_ob, binteger_ob, sinteger_ob,
@@ -893,40 +869,40 @@ begin
         char_ob: lk := 11;
         otherwise
       end;
-      l^.value := node^.xl[2];
+      l^.value := il_$node_ptr_t(nd)^.xl[2];
     end;
     real_ob: begin
       pas_$new(l, 16);
       lk := 12;
-      l^.value := node^.xl[3];
-      l^.l12 := node^.xl[4];
+      l^.value := il_$node_ptr_t(nd)^.xl[3];
+      l^.l12 := il_$node_ptr_t(nd)^.xl[4];
     end;
     dpreal_ob: begin
       pas_$new(l, 16);
       lk := 13;
-      l^.value := node^.xl[3];
-      l^.l12 := node^.xl[4];
+      l^.value := il_$node_ptr_t(nd)^.xl[3];
+      l^.l12 := il_$node_ptr_t(nd)^.xl[4];
     end;
     complex_ob: begin
       pas_$new(l, 16);
       lk := 14;
-      l^.value := node^.xl[3];
-      l^.l12 := node^.xl[4];
+      l^.value := il_$node_ptr_t(nd)^.xl[3];
+      l^.l12 := il_$node_ptr_t(nd)^.xl[4];
     end;
     dpcomplex_ob: begin
       pas_$new(l, 24);
       lk := 15;
-      l^.value := node^.xl[3];
-      l^.l12 := node^.xl[4];
-      l^.l16 := node^.xl[5];
-      l^.l20 := node^.xl[6];
+      l^.value := il_$node_ptr_t(nd)^.xl[3];
+      l^.l12 := il_$node_ptr_t(nd)^.xl[4];
+      l^.l16 := il_$node_ptr_t(nd)^.xl[5];
+      l^.l20 := il_$node_ptr_t(nd)^.xl[6];
     end;
     char_string_ob: begin
-      l := make_properly_sized_copy(node);
+      l := make_properly_sized_copy(il_$node_ptr_t(nd));
       lk := 19;
     end;
     set_con_ob: begin
-      l := make_properly_sized_copy(node);
+      l := make_properly_sized_copy(il_$node_ptr_t(nd));
       lk := 20;
     end;
     namelist_constant_ob: begin
@@ -939,7 +915,7 @@ begin
     end;
   end;
   l^.kind := lk;
-  l^.p0 := node;
+  l^.p0 := il_$node_ptr_t(nd);
   sym_$reformat_literal := l;
 end;
 

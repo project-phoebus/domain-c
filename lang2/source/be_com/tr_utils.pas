@@ -4048,23 +4048,21 @@ function validate_lts_for_tst(
     arg: univ_ptr;
     out pair: tr_pair_t): integer; options(val_param);
 var
-  a: tr_tst_arg_ptr_t;
   l, prev: lts_ptr_t;
   fin, i, d: instr_ptr_t;
 begin
-  a := arg;
   pair.b := nil;
-  l := utils_$find_final_lts(a^.lr, bb);
+  l := utils_$find_final_lts(tr_tst_arg_ptr_t(arg)^.lr, bb);
   if l = nil then
-    l := utils_$find_last_lts_in_bb(a^.lr, bb, prev);
+    l := utils_$find_last_lts_in_bb(tr_tst_arg_ptr_t(arg)^.lr, bb, prev);
   fin := nil;
   if l <> nil then begin
     i := utils_ins_$operands_instruction(l^.refs);
-    if a^.v_bit and then (i^.opc in [77, 79..83]) then begin
+    if tr_tst_arg_ptr_t(arg)^.v_bit and then (i^.opc in [77, 79..83]) then begin
       validate_lts_for_tst := 0;
       return;
     end;
-    if (i^.opc = a^.tst^.opc) and then (i^.opnds[1].lts = lts) then begin
+    if (i^.opc = tr_tst_arg_ptr_t(arg)^.tst^.opc) and then (i^.opnds[1].lts = lts) then begin
       pair.a := i;
       validate_lts_for_tst := 1;
       return;
@@ -4072,9 +4070,9 @@ begin
     if l^.f2.final then
       fin := i;
   end;
-  d := find_driver_for_tst(a^.tst, l, lts, true);
+  d := find_driver_for_tst(tr_tst_arg_ptr_t(arg)^.tst, l, lts, true);
   if (d = nil) or else
-     (a^.v_bit and then (d^.opc in [77, 79..83])) then begin
+     (tr_tst_arg_ptr_t(arg)^.v_bit and then (d^.opc in [77, 79..83])) then begin
     validate_lts_for_tst := 0;
     return;
   end;

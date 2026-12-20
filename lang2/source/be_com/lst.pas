@@ -706,23 +706,21 @@ procedure lst_$set_data_section(
     sect: univ_ptr);
 var
   n: integer32;
-  s: lst_sect_ptr_t;
   col: integer32;
 begin
-  s := sect;
   line.length := 0;
   tab_to_column(col_opcode);
   add_string('SECT', 4);
   tab_to_column(col_operand);
-  prtobj(line, s^.name);
+  prtobj(line, lst_sect_ptr_t(sect)^.name);
   col := line.length + 1;
   if col < col_comment then
     col := col_comment;
   tab_to_column(col);
   add_string('; size = ', 9);
-  add_hex(s^.size + s^.size_2);
+  add_hex(lst_sect_ptr_t(sect)^.size + lst_sect_ptr_t(sect)^.size_2);
   add_string(' = ', 3);
-  add_formatted_integer(s^.size + s^.size_2, 1, false);
+  add_formatted_integer(lst_sect_ptr_t(sect)^.size + lst_sect_ptr_t(sect)^.size_2, 1, false);
   n := line.length;
   vfmt_$ws(lst_140, '%/%/%a%.', line.body, n);
 end;
@@ -738,12 +736,10 @@ procedure lst_$program_section(
     sect: univ_ptr);
 var
   n: integer32;
-  s: lst_sect_ptr_t;
 begin
-  s := sect;
   line.length := 0;
   tab_to_column(col_label);
-  prtobj(line, s^.name);
+  prtobj(line, lst_sect_ptr_t(sect)^.name);
   tab_to_column(col_opcode - 1);
   add_char(' ');
   add_string('DFSECT', 6);
@@ -755,7 +751,7 @@ begin
   tab_to_column(col_opcode);
   add_string('SECT', 4);
   tab_to_column(col_operand);
-  prtobj(line, s^.name);
+  prtobj(line, lst_sect_ptr_t(sect)^.name);
   n := line.length;
   vfmt_$ws(lst_140, '%a%.', line.body, n);
 end;
@@ -788,7 +784,6 @@ var
   frame_size: integer32;
   mask: integer32;
   n: integer32;
-  pe: pe_info_ptr_t;
   rtn: pe_node_ptr_t;
   ecb: boolean;
   big_reg: boolean;
@@ -796,13 +791,12 @@ var
   i: integer32;
   k: integer32;
 begin
-  pe := info;
   rtn := node;
   if rtn^.kind = entry_blk then
     vfmt_$ws(lst_140, '%/%$')
   else
     vfmt_$ws(lst_140, '%/%/%$');
-  bin_$unwind_bits(pe, frame_size, stack, big_reg, ecb);
+  bin_$unwind_bits(rtn_ptr_t(info)^, frame_size, stack, big_reg, ecb);
   if 16 in cargs_$options.flags_286 then begin
     line.length := 0;
     if (rtn^.f294.level <= 0) or else rtn^.f376.exported then begin
@@ -823,36 +817,37 @@ begin
     tab_to_column(col_operand);
     add_string('RETURN=(.', 9);
     add_formatted_integer(frame_size, 1, false);
-    if pe^.f226.save then
+    if pe_info_ptr_t(info)^.f226.save then
       add_string(',SAVE', 5)
     else
       add_string(',NOSAVE', 7);
     add_char(')');
     if stack then begin
       add_string(', STACK=( .', 11);
-      add_formatted_integer(pe^.stack, 1, false);
+      add_formatted_integer(pe_info_ptr_t(info)^.stack, 1, false);
       if ecb then
         add_string(', ECB', 5)
       else begin
         add_string(', *+h''', 6);
-        add_formatted_hex(pe^.stack_disp, 2);
+        add_formatted_hex(pe_info_ptr_t(info)^.stack_disp, 2);
       end;
-      if pe^.reg_1 >= 0 then begin
+      if pe_info_ptr_t(info)^.reg_1 >= 0 then begin
         add_string(', .', 3);
-        add_formatted_integer(pe^.reg_1, 1, false);
+        add_formatted_integer(pe_info_ptr_t(info)^.reg_1, 1, false);
       end;
-      if pe^.reg_2 >= 0 then begin
+      if pe_info_ptr_t(info)^.reg_2 >= 0 then begin
         add_string(', .', 3);
-        add_formatted_integer(pe^.reg_2, 1, false);
+        add_formatted_integer(pe_info_ptr_t(info)^.reg_2, 1, false);
       end;
       add_2_chars(' ', ')');
     end;
-    if pe^.f226.save or else (pe^.reg_2 >= 0) or else (pe^.reg_1 >= 0) or else
-       (pe^.fp_saved <> 0) or else (pe^.ip_saved <> 0) or else
-       (pe^.fp_saved_hi <> 0) then begin
+    if pe_info_ptr_t(info)^.f226.save or else (pe_info_ptr_t(info)^.reg_2 >= 0)
+        or else (pe_info_ptr_t(info)^.reg_1 >= 0) or else
+       (pe_info_ptr_t(info)^.fp_saved <> 0) or else (pe_info_ptr_t(info)^.ip_saved <> 0) or else
+       (pe_info_ptr_t(info)^.fp_saved_hi <> 0) then begin
       add_2_chars(',', ' ');
-      if (pe^.fp_saved <> 0) or else (pe^.ip_saved <> 0) or else
-         (pe^.fp_saved_hi <> 0) then begin
+      if (pe_info_ptr_t(info)^.fp_saved <> 0) or else (pe_info_ptr_t(info)^.ip_saved <> 0) or else
+         (pe_info_ptr_t(info)^.fp_saved_hi <> 0) then begin
         add_string(' ...', 4);
         n := line.length;
         vfmt_$ws(lst_140, '%a%.', line.body, n);
@@ -860,11 +855,11 @@ begin
         tab_to_column(col_operand);
       end;
       add_string('SAVE=( *+h''', 11);
-      add_formatted_hex(pe^.save_disp, 2);
+      add_formatted_hex(pe_info_ptr_t(info)^.save_disp, 2);
       add_string(', [.22,h''', 9);
-      add_formatted_hex(pe^.save_reg_disp, 2);
+      add_formatted_hex(pe_info_ptr_t(info)^.save_reg_disp, 2);
       add_char(']');
-      mask := pe^.ip_saved;
+      mask := pe_info_ptr_t(info)^.ip_saved;
       for i := 0 to 31 do begin
         if odd(mask) then begin
           add_2_chars(',', '.');
@@ -873,7 +868,7 @@ begin
         mask := rshft(mask, 1);
       end;
       i := 0;
-      mask := pe^.fp_saved;
+      mask := pe_info_ptr_t(info)^.fp_saved;
       while i < 64 do begin
         case mask & 3 of
           0:
@@ -894,7 +889,7 @@ begin
         end;
         i := i + 2;
         if i = 32 then
-          mask := pe^.fp_saved_hi
+          mask := pe_info_ptr_t(info)^.fp_saved_hi
         else
           mask := rshft(mask, 2);
       end;
@@ -905,7 +900,7 @@ begin
     line.length := 0;
     tab_to_column(col_label);
     add_string('* routine size = h''', 19);
-    add_formatted_hex(pe^.size, 5);
+    add_formatted_hex(pe_info_ptr_t(info)^.size, 5);
   end
   else begin
     line.length := 0;

@@ -559,27 +559,24 @@ end;
 
 procedure exs_$start_subprogram(
     b: univ_ptr);
-var
-  blk: exs_block_ptr_t;
 begin
-  blk := b;
   if subprogram <> nil then
     exs_$end_current_subprogram;
-  if (blk = nil) or else
-     not ((blk^.kind = function_blk) or (blk^.kind = procedure_blk)
-          or (blk^.kind = program_blk)) then
+  if (exs_block_ptr_t(b) = nil) or else
+     not ((exs_block_ptr_t(b)^.kind = function_blk) or (exs_block_ptr_t(b)^.kind = procedure_blk)
+          or (exs_block_ptr_t(b)^.kind = program_blk)) then
     ass_$precondition_fail(
       'EXS_$START_SUBPROGRAM -- b is not a subprogram block_rec%$');
   if propagation_on then begin
-    if blk^.info <> nil then
+    if exs_block_ptr_t(b)^.info <> nil then
       ass_$precondition_fail(
         'EXS_$START_SUBPROGRAM -- subprogram has already had exception information computed%$');
     sub_raised := bvs_$create_bit_vector(pool, il_140 + 1, false);
     sub_explicit := false;
-    if blk^.f378.storage then
+    if exs_block_ptr_t(b)^.f378.storage then
       set_predefined_exception(sub_raised, 2);
   end;
-  subprogram := blk;
+  subprogram := exs_block_ptr_t(b);
 end;
 
 { exs_$end_current_subprogram - when routines propagate exceptions,
@@ -1015,15 +1012,12 @@ end;
 function exs_$frame_has_handler_for_predefined_exception(
     frame: univ_ptr;
     k: integer): boolean;
-var
-  f: exs_frame_ptr_t;
 begin
-  f := frame;
-  if f = nil then
+  if exs_frame_ptr_t(frame) = nil then
     exs_$frame_has_handler_for_predefined_exception := false
   else begin
-    check_frame(f);
-    exs_$frame_has_handler_for_predefined_exception := k in f^.predefined;
+    check_frame(exs_frame_ptr_t(frame));
+    exs_$frame_has_handler_for_predefined_exception := k in exs_frame_ptr_t(frame)^.predefined;
   end;
 end;
 

@@ -1723,7 +1723,6 @@ type
   end;
 var
   b: boolean;
-  v: ru_var_ptr_t;
 begin
   if op^.h.kind = operand$fp_reg_pair then begin
     if kind <> operand$fp_reg_pair then
@@ -1737,11 +1736,10 @@ begin
       if not ((kind = operand$fp_reg_pair) or else lts^.lr^.f2.physical_register) then
         bug_check('RA_UTILS: PICK_INSTRUCTION -- unexpected even/odd FP_REG operand%$')
       else begin
-        v := node;
-        if v^.kind = var_name then
-          b := v^.l36 = 64
+        if ru_var_ptr_t(node)^.kind = var_name then
+          b := ru_var_ptr_t(node)^.l36 = 64
         else
-          b := (ord(v^.b10) & 15) in [5, 6, 13];
+          b := (ord(ru_var_ptr_t(node)^.b10) & 15) in [5, 6, 13];
       end;
     if b and then (rrp$fp_reg_even_only in lts^.rrp) then
       pick_instruction := forms^[1]
