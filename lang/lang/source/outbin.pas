@@ -625,11 +625,11 @@ function assert_is_interesting_line_no_instyp(
     c: codegen_$cell_ptr_t): boolean; options(val_param); internal;
 begin
   if assert_is_line_no_instyp(c) then begin
-    if assert_is_inline_block_start(c^.next) then
-      assert_is_interesting_line_no_instyp := true
-    else
+    if not assert_is_inline_block_start(c^.next) then
       assert_is_interesting_line_no_instyp :=
-          not assert_is_line_no_instyp(c^.next);
+          not assert_is_line_no_instyp(c^.next)
+    else
+      assert_is_interesting_line_no_instyp := true;
   end
   else
     assert_is_interesting_line_no_instyp := false;
@@ -1529,16 +1529,14 @@ end;
 function fp_get_sin_regname(
     mask: integer): integer; options(val_param); internal;
 var
-  r: integer;
   i: integer;
 begin
-  r := 16;
+  fp_get_sin_regname := 16;
   for i := 16 to 23 do begin
     if odd(mask) then
-      r := i;
+      fp_get_sin_regname := i;
     mask := rshft(mask, 1);
   end;
-  fp_get_sin_regname := r;
 end;
 
 { prt_fp_regs - the floating registers of an FMOVEM to s: a 68881 move
@@ -1940,16 +1938,16 @@ var
   here: integer32;
   d: integer32;
 begin
-  if a.f1 = 7 then begin
+  if a.f1 <> 7 then
+    cgerr(10, cur_line, nil)
+  else begin
     here := emit_108.e110.l - sect_base;
     d := codegen_$cell_ptr_t(a.y)^.owner^.addr - here;
     br_distance := d;
     if not (3 in cargs_$options.cpu) then
       if (d < -32768) or else (d > 32767) then
         cgerr(10, cur_line, nil);
-  end
-  else
-    cgerr(10, cur_line, nil);
+  end;
 end;
 
 { pc_disp_ok - target is within 16 bits of the extension word's
@@ -3366,13 +3364,13 @@ var
           50: w := lshft(c^.ads2.f2, 12) + c^.ads2.f3 + 2048;
           53: w := lshft(c^.ads2.f2, 12) + c^.ads2.f3;
           214, 215: begin
-            if c^.ads2.f1 = 14 then
-              off := c^.ads2.f3 + 32
-            else begin
+            if c^.ads2.f1 <> 14 then begin
               off := saved^.xp[11]^.xw[5];
               if (off >= 8) and then (saved^.tr_w28 + off <= 16) then
                 off := off - 8;
-            end;
+            end
+            else
+              off := c^.ads2.f3 + 32;
             if saved^.tr_w28 <> 32 then
               w := lshft(c^.ads2.f2, 12) + lshft(off, 6) + saved^.tr_w28
             else

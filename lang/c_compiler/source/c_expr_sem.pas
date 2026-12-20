@@ -961,14 +961,14 @@ begin
           hit := c_tree_ptr_t(n)^.bits.post;
           node := n^.xp[6];
         end
-        else if n^.kind = dindex_node then
-          fold := true
-        else begin
+        else if n^.kind <> dindex_node then begin
           init_aux(desc, typ);
           desc.size := 4;
           desc.rlen := rlen_addr;
           add_tn(addr_top, desc, cexs_23bc, cexs_23bc);
-        end;
+        end
+        else
+          fold := true;
         if not fold then
           bits.is_addr := true;
       end
@@ -1629,31 +1629,35 @@ begin
   ta := cexs_stack[a].typ.base;
   tb := cexs_stack[b].typ.base;
   if cexs_stack[a].node <> cexs_stack[b].node then begin
-    if (ta^.kind = integer_type) and then not ta^.signed then
-      ua := true
-    else if ta^.kind = enum_type then
-      ua := not ta^.enum_int^.signed
+    if not ((ta^.kind = integer_type) and then not ta^.signed) then
+      if ta^.kind = enum_type then
+        ua := not ta^.enum_int^.signed
+      else
+        ua := false
     else
-      ua := false;
-    if (ta^.kind = integer_type) and then (ta^.len = 4) then
-      la := true
-    else if ta^.kind = enum_type then
-      la := ta^.enum_int^.len = 4
+      ua := true;
+    if not ((ta^.kind = integer_type) and then (ta^.len = 4)) then
+      if ta^.kind = enum_type then
+        la := ta^.enum_int^.len = 4
+      else
+        la := false
     else
-      la := false;
+      la := true;
     pa := ta^.kind = ptr_type;
-    if (tb^.kind = integer_type) and then not tb^.signed then
-      ub := true
-    else if tb^.kind = enum_type then
-      ub := not tb^.enum_int^.signed
+    if not ((tb^.kind = integer_type) and then not tb^.signed) then
+      if tb^.kind = enum_type then
+        ub := not tb^.enum_int^.signed
+      else
+        ub := false
     else
-      ub := false;
-    if (tb^.kind = integer_type) and then (tb^.len = 4) then
-      lb := true
-    else if tb^.kind = enum_type then
-      lb := tb^.enum_int^.len = 4
+      ub := true;
+    if not ((tb^.kind = integer_type) and then (tb^.len = 4)) then
+      if tb^.kind = enum_type then
+        lb := tb^.enum_int^.len = 4
+      else
+        lb := false
     else
-      lb := false;
+      lb := true;
     pb := tb^.kind = ptr_type;
     both4 := (ua and la) or (ub and lb);
     pa := pa or else pb;
@@ -2028,12 +2032,13 @@ begin
       la := false;
     sb := ((ptb^.kind = integer_type) and then ptb^.signed) or else
           ((ptb^.kind = enum_type) and then ptb^.enum_int^.signed);
-    if (ptb^.kind = integer_type) and then (ptb^.len = 4) then
-      lb := true
-    else if ptb^.kind = enum_type then
-      lb := ptb^.enum_int^.len = 4
+    if not ((ptb^.kind = integer_type) and then (ptb^.len = 4)) then
+      if ptb^.kind = enum_type then
+        lb := ptb^.enum_int^.len = 4
+      else
+        lb := false
     else
-      lb := false;
+      lb := true;
     u4 := (not sa and la) or else (not sb and lb);
     if sa <> sb then begin
       rs := not u4;

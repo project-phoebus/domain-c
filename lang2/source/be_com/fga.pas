@@ -141,12 +141,12 @@ begin
         prev_op := nil;
         op := lts^.refs;
         while (op <> nil) and then not found do
-          if op = target then
-            found := true
-          else begin
+          if op <> target then begin
             prev_op := op;
             op := op^.link;
-          end;
+          end
+          else
+            found := true;
         if not found then begin
           prev_lts := lts;
           lts := lts^.next;

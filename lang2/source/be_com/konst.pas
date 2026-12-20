@@ -398,24 +398,24 @@ begin
     merge_definitions := b;
     return;
   end;
-  if a^.sym = b^.sym then
-    dd.sym := a^.sym
+  if a^.sym <> b^.sym then
+    dd.sym := nil
   else
-    dd.sym := nil;
+    dd.sym := a^.sym;
   k := ord(a^.k.kind);
   if ord(b^.k.kind) < k then
     k := ord(b^.k.kind);
   case k of
     4:
-      if a^.lo = b^.lo then begin
+      if a^.lo <> b^.lo then begin
+        k := 3;
+        goto 10;
+      end
+      else begin
         dd.lo := a^.lo;
         dd.hi := a^.lo;
         dd.value := a^.lo;
         dd.known := -1;
-      end
-      else begin
-        k := 3;
-        goto 10;
       end;
     3:
       goto 10;

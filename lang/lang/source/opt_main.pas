@@ -308,12 +308,13 @@ define
 
 function assert_optimizer_is_enabled: boolean; internal;
 begin
-  if target_properties.p_7f then
-    assert_optimizer_is_enabled := true
-  else if cargs_$options.db = 3 then
-    assert_optimizer_is_enabled := false
+  if not target_properties.p_7f then
+    if cargs_$options.db <> 3 then
+      assert_optimizer_is_enabled := cargs_$options.opt > 2
+    else
+      assert_optimizer_is_enabled := false
   else
-    assert_optimizer_is_enabled := cargs_$options.opt > 2;
+    assert_optimizer_is_enabled := true;
 end;
 
 { assert_common_subexpression_phase_is_enabled - opt_on 9 or 15.
@@ -334,17 +335,13 @@ end;
   0x0DACD8, 0x46 bytes: `btst d0, #32' (a one-element set). }
 
 function assert_language_on_il_spine_is_ada: boolean; internal;
-var
-  e: il_$node_ptr_t;
 begin
-  assert_language_on_il_spine_is_ada := false;
-  if il_d4 <> nil then
-    if il_d4^.kind = label_node then begin
-      e := il_d4^.xp[2];
-      if e^.kind = block_entry_node then
-        assert_language_on_il_spine_is_ada :=
-            g_opt_stmt_ptr_t(e)^.x48^.blk_atts.call in [5];
-    end;
+  if (il_d4 <> nil) and then (il_d4^.kind = label_node) and then
+     (il_d4^.xp[2]^.kind = block_entry_node) then
+    assert_language_on_il_spine_is_ada :=
+        g_opt_stmt_ptr_t(il_d4^.xp[2])^.x48^.blk_atts.call in [5]
+  else
+    assert_language_on_il_spine_is_ada := false;
 end;
 
 { limit_of_cse_backwards_reach - how far cse looks back: 200 under
@@ -496,15 +493,15 @@ end;
 function assert_is_top_level_statement(
     n: il_$node_ptr_t): boolean; options(val_param); internal;
 begin
-  if n = nil then
-    assert_is_top_level_statement := false
-  else
+  if n <> nil then
     assert_is_top_level_statement :=
       n^.kind in [eval_node..cbranch_node, label_node,
                   block_entry_node..return_node, use_def_ob, reg_list_ob,
                   case_node_range_check..case_node_no_range_check,
                   exception_handler_entry..release_dynamic_space,
-                  insert_bit_field..bit_field_assign, spine_mark, pa_mmu_bip];
+                  insert_bit_field..bit_field_assign, spine_mark, pa_mmu_bip]
+  else
+    assert_is_top_level_statement := false;
 end;
 
 { assert_is_conditional_branch - n is a conditional branch (142).
@@ -514,10 +511,10 @@ end;
 function assert_is_conditional_branch(
     n: il_$node_ptr_t): boolean; options(val_param); internal;
 begin
-  if n = nil then
-    assert_is_conditional_branch := false
+  if n <> nil then
+    assert_is_conditional_branch := n^.kind = cbranch_node
   else
-    assert_is_conditional_branch := n^.kind = cbranch_node;
+    assert_is_conditional_branch := false;
 end;
 
 { assert_is_unconditional_branch - n is a branch (141) or a non-local
@@ -528,11 +525,11 @@ end;
 function assert_is_unconditional_branch(
     n: il_$node_ptr_t): boolean; options(val_param); internal;
 begin
-  if n = nil then
-    assert_is_unconditional_branch := false
-  else
+  if n <> nil then
     assert_is_unconditional_branch := (n^.kind = nlbranch_node)
-        or (n^.kind = branch_node);
+        or (n^.kind = branch_node)
+  else
+    assert_is_unconditional_branch := false;
 end;
 
 { assert_is_branch - n is a branch of either kind.
@@ -542,10 +539,10 @@ end;
 function assert_is_branch(
     n: il_$node_ptr_t): boolean; options(val_param); internal;
 begin
-  if assert_is_unconditional_branch(n) then
-    assert_is_branch := true
+  if not assert_is_unconditional_branch(n) then
+    assert_is_branch := assert_is_conditional_branch(n)
   else
-    assert_is_branch := assert_is_conditional_branch(n);
+    assert_is_branch := true;
 end;
 
 { assert_is_label - n is a label (144).
@@ -555,10 +552,10 @@ end;
 function assert_is_label(
     n: il_$node_ptr_t): boolean; options(val_param); internal;
 begin
-  if n = nil then
-    assert_is_label := false
+  if n <> nil then
+    assert_is_label := n^.kind = label_node
   else
-    assert_is_label := n^.kind = label_node;
+    assert_is_label := false;
 end;
 
 { assert_is_childless_eval - n is an evaluation (139) of no operands.
@@ -637,11 +634,11 @@ end;
 function assert_is_branch_to_artificial_label(
     n: il_$node_ptr_t): boolean; options(val_param); internal;
 begin
-  if assert_is_unconditional_branch_to_artificial_label(n) then
-    assert_is_branch_to_artificial_label := true
-  else
+  if not assert_is_unconditional_branch_to_artificial_label(n) then
     assert_is_branch_to_artificial_label :=
-      assert_is_conditional_branch_to_artificial_label(n);
+      assert_is_conditional_branch_to_artificial_label(n)
+  else
+    assert_is_branch_to_artificial_label := true;
 end;
 
 { assert_is_artificial_statement - n is a top-level statement the
@@ -653,13 +650,14 @@ end;
 function assert_is_artificial_statement(
     n: il_$node_ptr_t): boolean; options(val_param); internal;
 begin
-  if not assert_is_top_level_statement(n) then
-    assert_is_artificial_statement := false
-  else if assert_is_childless_eval(n)
-      or else assert_is_artificial_label(n) then
-    assert_is_artificial_statement := true
+  if assert_is_top_level_statement(n) then
+    if not (assert_is_childless_eval(n) or else
+            assert_is_artificial_label(n)) then
+      assert_is_artificial_statement := assert_is_branch_to_artificial_label(n)
+    else
+      assert_is_artificial_statement := true
   else
-    assert_is_artificial_statement := assert_is_branch_to_artificial_label(n);
+    assert_is_artificial_statement := false;
 end;
 
 { realloc_postorder_node_list - il_120 grown by a twentieth (an error 17
@@ -714,13 +712,13 @@ end;
 function assert_statement_is_interesting_in_postorder_node_list(
     n: il_$node_ptr_t): boolean; options(val_param); internal;
 begin
-  if n = nil then
-    assert_statement_is_interesting_in_postorder_node_list := false
-  else
+  if n <> nil then
     assert_statement_is_interesting_in_postorder_node_list :=
       not ((n^.kind = use_def_ob) or (n^.kind = nlbranch_node)
            or (n^.kind = label_node) or
-           (n^.kind = branch_node));
+           (n^.kind = branch_node))
+  else
+    assert_statement_is_interesting_in_postorder_node_list := false;
 end;
 
 { assert_is_a_variable - n is a variable (110, 109).
@@ -730,10 +728,10 @@ end;
 function assert_is_a_variable(
     n: il_$node_ptr_t): boolean; options(val_param); internal;
 begin
-  if n = nil then
-    assert_is_a_variable := false
+  if n <> nil then
+    assert_is_a_variable := (n^.kind = fortran_symbol) or (n^.kind = var_name)
   else
-    assert_is_a_variable := (n^.kind = fortran_symbol) or (n^.kind = var_name);
+    assert_is_a_variable := false;
 end;
 
 { assert_is_var_name - n is a variable's name (109).
@@ -743,10 +741,10 @@ end;
 function assert_is_var_name(
     n: il_$node_ptr_t): boolean; options(val_param); internal;
 begin
-  if n = nil then
-    assert_is_var_name := false
+  if n <> nil then
+    assert_is_var_name := n^.kind = var_name
   else
-    assert_is_var_name := n^.kind = var_name;
+    assert_is_var_name := false;
 end;
 
 { assert_is_fortran_symbol - n is a Fortran symbol (110).
@@ -756,10 +754,10 @@ end;
 function assert_is_fortran_symbol(
     n: il_$node_ptr_t): boolean; options(val_param); internal;
 begin
-  if n = nil then
-    assert_is_fortran_symbol := false
+  if n <> nil then
+    assert_is_fortran_symbol := n^.kind = fortran_symbol
   else
-    assert_is_fortran_symbol := n^.kind = fortran_symbol;
+    assert_is_fortran_symbol := false;
 end;
 
 { assert_is_fortran_temp - n is a Fortran symbol marked a temporary
@@ -991,10 +989,10 @@ end;
 function assert_is_entry_block(
     n: il_$node_ptr_t): boolean; options(val_param); internal;
 begin
-  if n = nil then
-    assert_is_entry_block := false
+  if n <> nil then
+    assert_is_entry_block := n^.kind = entry_blk
   else
-    assert_is_entry_block := n^.kind = entry_blk;
+    assert_is_entry_block := false;
 end;
 
 { assert_is_entry_block_entry - n is a routine's entry (148) of such a
@@ -1104,12 +1102,14 @@ procedure mark_if_begins_basic_block(
 begin
   if not assert_is_top_level_statement(il_$node_ptr_t(s)) then
     bug_check('OPT_MAIN_\MARK_IF_BEGINS_BASIC_BLOCK -- statement not a top level object%.');
-  if assert_is_label(il_$node_ptr_t(s)) then
-    s^.hdr.begins_basic_block := true
-  else if s^.prev <> nil then
-    if assert_is_branch(il_$node_ptr_t(s^.prev))
-        or else assert_is_childless_eval(il_$node_ptr_t(s)) then
-      s^.hdr.begins_basic_block := true;
+  if not assert_is_label(il_$node_ptr_t(s)) then begin
+    if s^.prev <> nil then
+      if assert_is_branch(il_$node_ptr_t(s^.prev))
+          or else assert_is_childless_eval(il_$node_ptr_t(s)) then
+        s^.hdr.begins_basic_block := true;
+  end
+  else
+    s^.hdr.begins_basic_block := true;
 end;
 
 { mark_begins_basic_block - s starts a basic block.
@@ -1226,10 +1226,10 @@ end;
 function assert_is_nonlocal_branch(
     n: il_$node_ptr_t): boolean; options(val_param); internal;
 begin
-  if n = nil then
-    assert_is_nonlocal_branch := false
+  if n <> nil then
+    assert_is_nonlocal_branch := n^.kind = nlbranch_node
   else
-    assert_is_nonlocal_branch := n^.kind = nlbranch_node;
+    assert_is_nonlocal_branch := false;
 end;
 
 { assert_is_fortran_assigned_goto - n is a non-local branch through a
@@ -1322,7 +1322,9 @@ begin
     if e^.kind = block_entry_node then begin
       il_180 := e^.x48;
       n := e^.vars^[v]^.node;
-      if il_180^.blk_atts.call = call_ftn then begin
+      if il_180^.blk_atts.call <> call_ftn then
+        type_exp(n, addr(types^[v]))
+      else begin
         types^[v].low := -1;
         types^[v].high := -1;
         types^[v].base := nil;
@@ -1331,9 +1333,7 @@ begin
         types^[v].flags.b24_1 := false;
         types^[v].flags.ranged := true;
         types^[v].size := om_class_bytes[n^.xn[5].n1];
-      end
-      else
-        type_exp(n, addr(types^[v]));
+      end;
     end;
   end;
 end;
@@ -1593,10 +1593,10 @@ begin
       function_blk, procedure_blk:
         r := p^.blk_atts.abnorm;
       cc_call:
-        if assert_is_pointer_deref_of_volatile_object(p) then
-          r := true
+        if not assert_is_pointer_deref_of_volatile_object(p) then
+          r := p^.xp[4]^.blk_atts.abnorm
         else
-          r := p^.xp[4]^.blk_atts.abnorm;
+          r := true;
       pf_call:
         r := (att_abnorm in p^.xp[5]^.rt_set.atts);
       fortran_symbol:
@@ -2055,9 +2055,7 @@ begin
           t^.prev := s;
           stop := true;
         end
-        else if (t^.kind = blk_end_node) or else (t^.kind = block_entry_node) then
-          stop := true
-        else begin
+        else if not ((t^.kind = blk_end_node) or else (t^.kind = block_entry_node)) then begin
           code := true;
           if not (t^.hdr.inliner_generated_stmt or else
                   t^.hdr.compiler_generated_stmt) then
@@ -2068,7 +2066,9 @@ begin
           if not assert_is_defined_spos(line) then
             if assert_is_defined_spos(t^.line) then
               line := t^.line;
-        end;
+        end
+        else
+          stop := true;
       until stop;
       if not (quiet or marked) then
         if assert_is_defined_spos(line) then
@@ -2129,11 +2129,13 @@ begin
     end;
     if assert_is_artificial_statement(il_$node_ptr_t(s)) then
       s^.hdr.compiler_generated_stmt := true;
-    if (s^.kind = assign_node) and then (s^.next^.kind <> assign_node) then
-      assign_opt(s)
-    else if (s^.kind = assign_node) and then (s^.next^.kind = assign_node) then
-      if (s^.next^.asg_op <= isc_agg_aop) and then (s^.next^.asg_op in [strcat_aop..strncpy_aop]) then
-        assign_opt(s);
+    if not ((s^.kind = assign_node) and then (s^.next^.kind <> assign_node)) then begin
+      if (s^.kind = assign_node) and then (s^.next^.kind = assign_node) then
+        if (s^.next^.asg_op <= isc_agg_aop) and then (s^.next^.asg_op in [strcat_aop..strncpy_aop]) then
+          assign_opt(s);
+    end
+    else
+      assign_opt(s);
     s := s^.next;
   end;
 end;
@@ -3419,17 +3421,13 @@ end;
 
 function opt_main_$is_fortran_asf(
     s: g_opt_stmt_ptr_t): boolean; options(val_param);
-var
-  r: il_$node_ptr_t;
 begin
-  opt_main_$is_fortran_asf := false;
-  if s <> nil then
-    if s^.kind = block_entry_node then begin
-      r := s^.x48;
-      if r^.blk_atts.call = call_ftn then
-        if r^.blk_atts.local_name_only then
-          opt_main_$is_fortran_asf := r^.kind <> inner_blk;
-    end;
+  if (s <> nil) and then (s^.kind = block_entry_node) and then
+     (s^.x48^.blk_atts.call = call_ftn) and then
+     s^.x48^.blk_atts.local_name_only then
+    opt_main_$is_fortran_asf := s^.x48^.kind <> inner_blk
+  else
+    opt_main_$is_fortran_asf := false;
 end;
 
 { init_opt_info_for_vars - at a routine's entry s (unless
@@ -3932,13 +3930,15 @@ var
                 c := x^.xp[5];
                 if c^.kind = fortran_symbol then
                   v := c
-                else if (c^.kind = dindex_node)
-                    and then (c^.xp[7]^.kind = fortran_symbol) then
-                  v := c^.xp[7]
-                else if (c^.kind = disp_node) and then
-                        ((c^.xp[6]^.kind = fortran_symbol)
-                         or else (c^.xp[6]^.kind = var_name)) then
-                  v := c^.xp[6];
+                else if not ((c^.kind = dindex_node)
+                    and then (c^.xp[7]^.kind = fortran_symbol)) then begin
+                  if (c^.kind = disp_node) and then
+                          ((c^.xp[6]^.kind = fortran_symbol)
+                           or else (c^.xp[6]^.kind = var_name)) then
+                    v := c^.xp[6];
+                end
+                else
+                  v := c^.xp[7];
               end;
               otherwise
                 ;
@@ -4390,10 +4390,10 @@ var
             cur^.prev := tmp;
             t^.hdr.begins_basic_block := false;
             t^.hdr.stmt_eliminated := true;
-            if not cur^.hdr.begins_basic_block and then new_block(cur) then
-              cur^.hdr.begins_basic_block := true
+            if not (not cur^.hdr.begins_basic_block and then new_block(cur)) then
+              il_124 := il_124 - 1
             else
-              il_124 := il_124 - 1;
+              cur^.hdr.begins_basic_block := true;
             if blk <> nil then
               t^.block := blk;
             om_stmt_num := om_stmt_num + 1;

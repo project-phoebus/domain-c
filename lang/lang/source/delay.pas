@@ -396,12 +396,10 @@ begin { delay_$divide_attributes }
       k := div_table[dr, dd].uns;
     end;
     if (dr in [0, 2]) and then (dd in [0..3]) and then ((k = 4) or else (k = 2)) then
-      if (desc.rlen <= rlen_word) and then (op = div_top) then
-        k := k - 1
-      else if delay_$value_guaranteed_between(opnd[1], -32767, 32767, true)
-          or else delay_$value_guaranteed_between(opnd[2], -32768, -2, true)
-          or else delay_$value_guaranteed_between(opnd[2], 1, 32767, true)
-            then
+      if ((desc.rlen <= rlen_word) and then (op = div_top)) or else
+         (delay_$value_guaranteed_between(opnd[1], -32767, 32767, true)
+            or else delay_$value_guaranteed_between(opnd[2], -32768, -2, true)
+            or else delay_$value_guaranteed_between(opnd[2], 1, 32767, true)) then
         k := k - 1;
     if not narrow and then (desc.w6 = 2) and then (desc.w8 = 2) and then
        (cargs_$options.cpu * [2, 3] = []) then
@@ -788,15 +786,16 @@ begin
           m := m - 1;
         end;
         entry_blk, function_blk, procedure_blk:
-          if f^.blk_atts.call = call_c_std then
-            k := -1
-          else if dl_ptr_t(n)^.desc.rlen = rlen_cs then
-            if j = 2 then
-              k := 11
+          if f^.blk_atts.call <> call_c_std then
+            if dl_ptr_t(n)^.desc.rlen <> rlen_cs then
+              k := f^.xw[196 + j]
             else
-              k := f^.xw[195 + j]
+              if j = 2 then
+                k := 11
+              else
+                k := f^.xw[195 + j]
           else
-            k := f^.xw[196 + j];
+            k := -1;
         func__type, proc__type: k := f^.xw[38 + j];
         otherwise
           k := -1;
@@ -1044,8 +1043,10 @@ var
   function is_indexer(
       n: il_$node_ptr_t): boolean; options(val_param);
   begin
-    is_indexer := (n^.kind = dindex_node) or else
-                  ((n^.kind = tree_node) and then (dl_ptr_t(n)^.op = index_top));
+    is_indexer := false;
+    if (n^.kind = dindex_node) or else
+       ((n^.kind = tree_node) and then (dl_ptr_t(n)^.op = index_top)) then
+      is_indexer := true;
   end;
 
 begin { delay_$propagate_index_long }
@@ -1147,15 +1148,16 @@ begin
             discard(delay(n^.opnd[i], n^.desc.rlen, n^.desc.rlen, doit));
           goto 99;
         end;
-        if maxw = 1 then
-          maxw := 2
-        else if maxw = 2 then
-          maxw := 4
-        else begin
-          for i := 1 to n^.count do
-            discard(delay(n^.opnd[i], n^.desc.rlen, n^.desc.rlen, doit));
-          goto 99;
-        end;
+        if maxw <> 1 then
+          if maxw <> 2 then begin
+            for i := 1 to n^.count do
+              discard(delay(n^.opnd[i], n^.desc.rlen, n^.desc.rlen, doit));
+            goto 99;
+          end
+          else
+            maxw := 4
+        else
+          maxw := 2;
         if maxw <= n^.desc.rlen then
           goto 10;
       end
@@ -1570,13 +1572,15 @@ begin
       else begin
         w := n^.desc.rlen;
         if o^.kind in [blogical_ob..char_ob, char16_ob, binteger_ob] then begin
-          if maxw = 1 then begin
+          if maxw <> 1 then begin
+            if maxw = 2 then
+              if n^.desc.w6 <= 16 then
+                w := maxw;
+          end
+          else begin
             if n^.desc.w6 <= 8 then
               w := maxw;
-          end
-          else if maxw = 2 then
-            if n^.desc.w6 <= 16 then
-              w := maxw;
+          end;
         end
         else
           w := maxw;
@@ -1739,9 +1743,7 @@ begin
         return;
       end;
       delay_$propagate_index_long(t);
-      if (phase_indx_lng in n^.rf_phase) then
-        w := n^.len
-      else begin
+      if not (phase_indx_lng in n^.rf_phase) then begin
         ph := getphase(n^.index) + getphase(n^.base);
         if (phase_indx_lng in ph) or else
            not (n^.index^.kind in [tree_node, gen_tree_node, cmp_tree_node,
@@ -1750,7 +1752,9 @@ begin
           w := n^.len
         else
           w := 2;
-      end;
+      end
+      else
+        w := n^.len;
       w := delay(n^.index, n^.len, w, doit);
       if doit then
         n^.len := w;
@@ -1763,21 +1767,23 @@ begin
         if doit then begin
           if n^.kind in [sinteger_ob, linteger_ob, binteger_ob] then begin
             sg := true;
-            if maxw = 1 then
-              k := binteger_ob
-            else if maxw = 2 then
-              k := sinteger_ob
+            if maxw <> 1 then
+              if maxw <> 2 then
+                k := linteger_ob
+              else
+                k := sinteger_ob
             else
-              k := linteger_ob;
+              k := binteger_ob;
           end
           else if n^.kind in [usinteger_ob..ubinteger_ob] then begin
             sg := false;
-            if maxw = 1 then
-              k := ubinteger_ob
-            else if maxw = 2 then
-              k := usinteger_ob
+            if maxw <> 1 then
+              if maxw <> 2 then
+                k := ulinteger_ob
+              else
+                k := usinteger_ob
             else
-              k := ulinteger_ob;
+              k := ubinteger_ob;
           end
           else begin
             if maxw = 1 then

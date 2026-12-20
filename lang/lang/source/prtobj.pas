@@ -138,7 +138,11 @@ begin
   kind := n^.kind;
   if (kind <= id_ob) or else (kind in [varying_ob, nil_ob,
                                   const_cob..signed_cob]) then begin
-    if kind = badchar_ob then begin
+    if kind <> badchar_ob then begin
+      prtcats(line^, n^.idnt_name, n^.idnt_len);
+      add_kind_if_full('(id)');
+    end
+    else begin
       prtcats(line^, 'BAD CHAR: ', 10);
       c := n^.xc[18];
       if (c >= ' ') and then (c <= '~') then begin
@@ -149,10 +153,6 @@ begin
       prtcatc(line^, '<');
       prtint(line^, ord(c), 10, false);
       prtcatc(line^, '>');
-    end
-    else begin
-      prtcats(line^, n^.idnt_name, n^.idnt_len);
-      add_kind_if_full('(id)');
     end;
     return;
   end;

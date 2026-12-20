@@ -633,12 +633,12 @@ begin
     until false;
   until false;
 done:
-  if len + tlen - pos > 512 then
-    insert_q(tlen - pos, text[pos + 1])
-  else begin
+  if len + tlen - pos <= 512 then begin
     str_copy(tlen - pos, text[pos + 1], line[len + 1]);
     len := len + tlen - pos;
-  end;
+  end
+  else
+    insert_q(tlen - pos, text[pos + 1]);
 end;
 
 { get_decommented_line - the next source line with its comments
@@ -766,10 +766,10 @@ begin
             state := 2;
           end
           else if c <> '/' then begin
-            if (c = ' ') or else (c = chr(9)) or else (c = chr(10)) then
-              last := i - 1
+            if not ((c = ' ') or else (c = chr(9)) or else (c = chr(10))) then
+              last := i
             else
-              last := i;
+              last := i - 1;
             state := 0;
           end;
         2: begin
@@ -1101,13 +1101,13 @@ restart:
       blanks := 0;
       for i := close + 1 to b^.len do begin
         c := b^.text[i];
-        if (c = ' ') or else (c = chr(9)) then
-          blanks := blanks + 1
-        else begin
+        if not ((c = ' ') or else (c = chr(9))) then begin
           if blanks > 1 then
             blanks := blanks - 1;
           exit;
-        end;
+        end
+        else
+          blanks := blanks + 1;
       end;
       if (close <> 0) or else (blanks <> 0) then
         str_slide(b^.len, b^.text, close + blanks + 1, 1);

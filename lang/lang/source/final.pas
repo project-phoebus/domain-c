@@ -244,6 +244,16 @@ type
     end;
   end;
 
+  { An IL tree node's descriptor (+20; cg.ins.pas's cg_desc_t), as
+    eqlbitfield compares two: whole, four longwords. }
+  fn_tree_ptr_t = ^fn_tree_t;
+  fn_tree_t = record
+    unused_0: array [0..4] of integer32;  { +0 }
+    desc: record                        { +20 }
+      x0: array [0..3] of integer32;
+    end;
+  end;
+
   { An address descriptor's three longwords, as sameaddr compares two
     (`cmpm.l', `dbne' 2). }
   fn_ads_words_t = array [1..3] of integer32;
@@ -542,23 +552,16 @@ end;
 function final_$is_sole_label_consumer(
     c: codegen_$cell_ptr_t;
     lab: codegen_$cell_ptr_t): boolean; options(val_param); internal;
-var
-  r: boolean;
-  p: codegen_$cell_ptr_t;
 begin
-  r := false;
-  if (c^.ads1.f1 = 7) and then (c^.ads1.y <> 0) then begin
-    p := codegen_$cell_ptr_t(c^.ads1.y);
-    if (p^.owner = lab) and then (p^.next = p) then
-      r := true;
-  end;
-  if not r then
-    if (c^.ads2.f1 = 7) and then (c^.ads2.y <> 0) then begin
-      p := codegen_$cell_ptr_t(c^.ads2.y);
-      if (p^.owner = lab) and then (p^.next = p) then
-        r := true;
-    end;
-  final_$is_sole_label_consumer := r;
+  final_$is_sole_label_consumer := false;
+  if (c^.ads1.f1 = 7) and then (c^.ads1.y <> 0) and then
+     (codegen_$cell_ptr_t(c^.ads1.y)^.owner = lab) and then
+     (codegen_$cell_ptr_t(c^.ads1.y) = codegen_$cell_ptr_t(c^.ads1.y)^.next) then
+    final_$is_sole_label_consumer := true
+  else if (c^.ads2.f1 = 7) and then (c^.ads2.y <> 0) and then
+     (codegen_$cell_ptr_t(c^.ads2.y)^.owner = lab) and then
+     (codegen_$cell_ptr_t(c^.ads2.y) = codegen_$cell_ptr_t(c^.ads2.y)^.next) then
+    final_$is_sole_label_consumer := true;
 end;
 
 { detach - code cell c taken off its list: not a block's start or end
@@ -713,7 +716,9 @@ end;
 function final_$in_15bit_range(
     v: integer32): boolean; options(val_param); internal;
 begin
-  final_$in_15bit_range := (v <= 32767) and then (v >= -32768);
+  final_$in_15bit_range := false;
+  if (v <= 32767) and then (v >= -32768) then
+    final_$in_15bit_range := true;
 end;
 
 { final_$sizeof - the size in bytes of operand which (1 or 2) of c, from
@@ -725,26 +730,23 @@ end;
 function final_$sizeof(
     c: codegen_$cell_ptr_t;
     which: integer): integer; options(val_param); internal;
-var
-  r: integer;
 begin
-  r := 0;
+  final_$sizeof := 0;
   if (which = 2) or else (which = 1) then
     case opcontext[c^.op][which] of
-      'B': r := 1;
-      'W': r := 2;
-      'L': r := 4;
-      'F': r := 4;
+      'B': final_$sizeof := 1;
+      'W': final_$sizeof := 2;
+      'L': final_$sizeof := 4;
+      'F': final_$sizeof := 4;
       'D':
         if c^.kind in [fpa_reg_reg_instyp..fpa_cmp_instyp] then
-          r := 4
+          final_$sizeof := 4
         else
-          r := 8;
-      'X': r := 12;
+          final_$sizeof := 8;
+      'X': final_$sizeof := 12;
       otherwise
-        r := 0;
+        final_$sizeof := 0;
     end;
-  final_$sizeof := r;
 end;
 
 { final_$is_call - c is a call: a bsr (31), or a jsr or the like (kind
@@ -777,12 +779,14 @@ var
   r: boolean;
 begin
   r := false;
-  if c^.kind in [br_instyp, cbr_instyp, rts_instyp, dbcc_instyp, case_instyp,
-      fbr_instyp] then
-    r := true
-  else if c^.kind = dest1_instyp then
-    if (c^.op = 123) or else (c^.op = 121) then
-      r := true;
+  if not (c^.kind in [br_instyp, cbr_instyp, rts_instyp, dbcc_instyp, case_instyp,
+      fbr_instyp]) then begin
+    if c^.kind = dest1_instyp then
+      if (c^.op = 123) or else (c^.op = 121) then
+        r := true;
+  end
+  else
+    r := true;
   final_$is_branch := r;
 end;
 
@@ -861,11 +865,11 @@ end;
 function assert_is_addr_con_ref(
     n: il_$node_ptr_t): boolean; options(val_param); internal;
 begin
-  if n = nil then
-    assert_is_addr_con_ref := false
-  else
+  if n <> nil then
     assert_is_addr_con_ref := (n^.kind = reloc_absolute_addr_con)
-        or (n^.kind = addr_con);
+        or (n^.kind = addr_con)
+  else
+    assert_is_addr_con_ref := false;
 end;
 
 { assert_is_pic_routine_address_load - without -ABS or -AC, c loads A0
@@ -879,11 +883,11 @@ function assert_is_pic_routine_address_load(
     c: codegen_$cell_ptr_t): boolean; options(val_param); internal;
 begin
   if not (7 in cargs_$options.flags_286) and then (c <> nil) and then
-     (c^.kind = a_instyp) and then (c^.op = 5) and
+     (c^.kind = a_instyp) and then (c^.op = 5) and then
      assert_is_addr_con_ref(il_$node_ptr_t(c^.ads1.x)) and then
-     assert_is_fp040_libname(il_$node_ptr_t(c^.ads1.x)^.xp[2]) then
-    assert_is_pic_routine_address_load :=
-        (c^.ads2.f1 = 1) and then (c^.ads2.f2 = 8)
+     assert_is_fp040_libname(il_$node_ptr_t(c^.ads1.x)^.xp[2]) and then
+     (c^.ads2.f1 = 1) then
+    assert_is_pic_routine_address_load := c^.ads2.f2 = 8
   else
     assert_is_pic_routine_address_load := false;
 end;
@@ -927,20 +931,18 @@ end;
 function final_$is_unmoveable_ftest(
     c: codegen_$cell_ptr_t): boolean; options(val_param); internal;
 var
-  r: boolean;
   nx: codegen_$cell_ptr_t;
   pv: codegen_$cell_ptr_t;
 begin
-  r := false;
+  final_$is_unmoveable_ftest := false;
   if (9 in cargs_$options.cpu) and then (c^.op = 298) and then (c^.ads2.f1 = 13) and then
      (c^.ads2.f2 = 16) then begin
     nx := nxtlcc(c);
     pv := prvlcc(c);
     if final_$is_fp040_libcall(nx) and then not final_$is_fp040_libcall(pv) and then
        not final_$sets_m881_codes_for_fp0(pv) then
-      r := true;
+      final_$is_unmoveable_ftest := true;
   end;
-  final_$is_unmoveable_ftest := r;
 end;
 
 { has_untouchable_mem_attrs - a addresses memory (not modes 0, 1, 13:
@@ -951,10 +953,10 @@ end;
 function has_untouchable_mem_attrs(
     in a: codegen_$ads_t): boolean; internal;
 begin
-  if a.f1 in [0, 1, 13] then
-    has_untouchable_mem_attrs := false
+  if not (a.f1 in [0, 1, 13]) and then (a.f5 * [0, 2] <> []) then
+    has_untouchable_mem_attrs := true
   else
-    has_untouchable_mem_attrs := a.f5 * [0, 2] <> [];
+    has_untouchable_mem_attrs := false;
 end;
 
 { has_xcrement_addressing - a is a postincrement or predecrement (modes
@@ -976,18 +978,13 @@ end;
 function final_$is_int(
     in a: codegen_$ads_t;
     v: integer32): boolean; options(val_param); internal;
-var
-  r: boolean;
-  n: il_$node_ptr_t;
 begin
-  r := false;
-  if (a.f1 = 3) and then (a.x <> 0) then begin
-    n := il_$node_ptr_t(a.x);
-    if n^.kind in [blogical_ob..char_ob, char16_ob, binteger_ob] then
-      if n^.int_value = v then
-        r := true;
-  end;
-  final_$is_int := r;
+  final_$is_int := false;
+  if (a.f1 = 3) and then (a.x <> 0) and then
+     (il_$node_ptr_t(a.x)^.kind in
+        [blogical_ob..char_ob, char16_ob, binteger_ob]) and then
+     (il_$node_ptr_t(a.x)^.int_value = v) then
+    final_$is_int := true;
 end;
 
 { final_$is_int_load - c loads the integer v into a data register
@@ -1001,28 +998,25 @@ end;
 function final_$is_int_load(
     c: codegen_$cell_ptr_t;
     v: integer32): boolean; options(val_param); internal;
-var
-  r: boolean;
 begin
-  r := false;
+  final_$is_int_load := false;
   if c^.ads2.f1 = 1 then
     if (v = 0) and then (c^.kind = dest1_sz_instyp) and then
        in_range(ops_9_11_t(c^.op)) then
-      r := true
+      final_$is_int_load := true
     else if (v = 0) and then (c^.kind = logicize_instyp) and then (c^.op = 125) then
-      r := true
+      final_$is_int_load := true
     else if (v = 255) and then (c^.kind = logicize_instyp) and then (c^.op = 124) then
-      r := true
+      final_$is_int_load := true
     else if (c^.kind = moveq_instyp) and then (c^.op = 3) and
             final_$is_int(c^.ads1, v) then
-      r := true
+      final_$is_int_load := true
     else if (c^.kind = a_instyp) and then in_range(ops_4_5_t(c^.op)) and
             final_$is_int(c^.ads1, v) then
-      r := true
+      final_$is_int_load := true
     else if (c^.kind = move_instyp) and then in_range(ops_0_2_t(c^.op)) and
             final_$is_int(c^.ads1, v) then
-      r := true;
-  final_$is_int_load := r;
+      final_$is_int_load := true;
 end;
 
 { sameaddr - descriptors a and b address the same place: equal
@@ -1129,16 +1123,13 @@ end;
   0x109548, 0x56 bytes, A5 loaded. }
 
 function involves;
-var
-  r: boolean;
 begin
-  r := false;
+  involves := false;
   if not (a.f1 in [0, 3, 5, 7, 11, 12, 15]) then
     if a.f2 = reg then
-      r := true
+      involves := true
     else if final_$reg_is_index(a, reg) then
-      r := true;
-  involves := r;
+      involves := true;
 end;
 
 { assert_is_direct_use_of_address_reg - a is an address register
@@ -1359,10 +1350,10 @@ var
       db: integer32;
       lb: integer32): boolean; options(val_param);
   begin
-    if da + la = db then
-      adjacent_disps := true
+    if da + la <> db then
+      adjacent_disps := db + lb = da
     else
-      adjacent_disps := db + lb = da;
+      adjacent_disps := true;
   end;
 
 begin
@@ -1782,21 +1773,18 @@ end;
 
 function fpx_instruction(
     c: codegen_$cell_ptr_t): boolean; options(val_param); internal;
-var
-  r: boolean;
 begin
-  r := false;
+  fpx_instruction := false;
   case c^.kind of
     m68881_reg_reg_instyp, m68881_tst_reg_instyp:
-      r := true;
+      fpx_instruction := true;
     m68881_src_ext_instyp:
-      r := opcontext[c^.op][1] <> 'X';
+      fpx_instruction := opcontext[c^.op][1] <> 'X';
     m68881_dst_ext_instyp, m68881_dest1_instyp:
-      r := opcontext[c^.op][2] <> 'X';
+      fpx_instruction := opcontext[c^.op][2] <> 'X';
     otherwise
       ;
   end;
-  fpx_instruction := r;
 end;
 
 { br_target - the instruction a branch c goes to: after its label (the
@@ -1825,10 +1813,9 @@ function cc_change(
 label
   1;
 var
-  r: boolean;
   op: 0..506;
 begin
-  r := true;
+  cc_change := true;
   op := c^.op;
   if (4 in fn_ccset) and then (cc_table[class_table[op]][4] = 2) then
     goto 1;
@@ -1845,9 +1832,8 @@ begin
     goto 1;
   if (3 in fn_ccset) and then (cc_table[class_table[op]][3] = 2) then
     goto 1;
-  r := false;
+  cc_change := false;
 1:
-  cc_change := r;
 end;
 
 { cc_use - the condition codes c tests (fn_cond_cc, +0x88, by its
@@ -1988,19 +1974,17 @@ end;
 
 function testcc;
 var
-  r: boolean;
   p: codegen_$cell_ptr_t;
   q: codegen_$cell_ptr_t;
 begin
   fn_32 := nil;
-  r := scancc(c, mask);
+  testcc := scancc(c, mask);
   p := fn_32;
   while p <> nil do begin
     q := p^.visit;
     p^.visit := nil;
     p := q;
   end;
-  testcc := r;
 end;
 
 { label_merge - the labels after label cell lab (alignments passed)
@@ -2333,37 +2317,30 @@ end;
 function eqlbitfield(
     a: il_$node_ptr_t;
     b: il_$node_ptr_t): boolean; options(val_param); internal;
-label
-  1;
 var
-  r: boolean;
   i: integer;
 begin
-  r := false;
+  eqlbitfield := false;
   if a^.kind = b^.kind then
-    if a^.kind = assign_node then begin
-      if (a^.xp[16] = b^.xp[16]) and then (a^.xw[27] = b^.xw[27]) and then
-         (a^.xw[28] = b^.xw[28]) then
-        r := true;
-    end
-    else if a^.kind = gen_tree_node then begin
-      if a = b then
-        r := true
-      else if (a^.tr_op = b^.tr_op) and then (a^.xl[5] = b^.xl[5]) and then
-              (a^.xl[6] = b^.xl[6]) and then (a^.xl[7] = b^.xl[7]) and then
-              (a^.xl[8] = b^.xl[8]) then begin
-        r := true;
-        for i := 1 to a^.xw[19] do
-          if a^.xp[9 + i] <> b^.xp[9 + i] then begin
-            r := false;
-            goto 1;
-          end;
-      end;
-    end
-    else
-      r := a = b;
-1:
-  eqlbitfield := r;
+    case a^.kind of
+      assign_node:
+        if (a^.xp[16] = b^.xp[16]) and then (a^.xw[27] = b^.xw[27]) and then
+           (a^.xw[28] = b^.xw[28]) then
+          eqlbitfield := true;
+      gen_tree_node:
+        if a = b then
+          eqlbitfield := true
+        else if (a^.tr_op = b^.tr_op) and then
+                (fn_tree_ptr_t(a)^.desc = fn_tree_ptr_t(b)^.desc) then begin
+          for i := 1 to a^.xw[19] do
+            if a^.xp[9 + i] <> b^.xp[9 + i] then
+              return;
+          eqlbitfield := true;
+        end;
+      otherwise
+        if a = b then
+          eqlbitfield := true;
+    end;
 end;
 
 function uncondjmpp(
@@ -2391,7 +2368,6 @@ function crossjump(
 label
   1, 9;
 var
-  r: boolean;
   x: codegen_$cell_ptr_t;
   y: codegen_$cell_ptr_t;
   sb: codegen_$cell_ptr_t;
@@ -2399,7 +2375,7 @@ var
   xa: codegen_$cell_ptr_t;
   xb: codegen_$cell_ptr_t;
 begin
-  r := false;
+  crossjump := false;
   if not (5 in cargs_$options.opt_on) or else (5 in cargs_$options.flags_286) then
     goto 9;
   x := prvlcc(a);
@@ -2442,7 +2418,7 @@ begin
           if br_target(x) = nxtlcc(xa) then begin
             pa := xa;
             pb := xb;
-            r := true;
+            crossjump := true;
             goto 9;
           end;
       goto 1;
@@ -2475,9 +2451,8 @@ begin
       goto 9;
   pa := x;
   pb := sb;
-  r := true;
+  crossjump := true;
 9:
-  crossjump := r;
 end;
 
 { uncondjmpp - c is a case jump or a bra (30, 17).
@@ -2729,21 +2704,18 @@ end;
 function reg_mod(
     c: codegen_$cell_ptr_t;
     reg: cg_regnum_t): boolean; options(val_param); internal;
-var
-  r: boolean;
 begin
-  r := false;
+  reg_mod := false;
   if has_xcrement_addressing(c^.ads1) and then (c^.ads1.f2 = reg) then
-    r := true
+    reg_mod := true
   else if has_xcrement_addressing(c^.ads2) and then (c^.ads2.f2 = reg) then
-    r := true
+    reg_mod := true
   else if (c^.ads1.f1 = 1) and then (oprw_table[c^.op][1] = 'W') and then
           (c^.ads1.f2 = reg) then
-    r := true
+    reg_mod := true
   else if (c^.ads2.f1 = 1) and then (oprw_table[c^.op][2] = 'W') and then
           (c^.ads2.f2 = reg) then
-    r := true;
-  reg_mod := r;
+    reg_mod := true;
 end;
 
 { plab - label cell c tidied (its node a temporary label, 144, not of
@@ -2818,24 +2790,22 @@ function correct_cc_set(
 var
   n: boolean;
   z: boolean;
-  r: boolean;
 begin
   n := (s & 1) <> 0;
   z := (s & 2) <> 0;
-  r := n;
+  correct_cc_set := n;
   case c^.op of
-    142, 146: r := true;
-    143, 147: r := false;
-    141, 145: r := z;
-    148, 150: r := not n;
-    152: r := not (n or z);
-    140, 144: r := not z;
-    153: r := n or z;
-    149, 151: r := n;
+    142, 146: correct_cc_set := true;
+    143, 147: correct_cc_set := false;
+    141, 145: correct_cc_set := z;
+    148, 150: correct_cc_set := not n;
+    152: correct_cc_set := not (n or z);
+    140, 144: correct_cc_set := not z;
+    153: correct_cc_set := n or z;
+    149, 151: correct_cc_set := n;
     otherwise
       ;
   end;
-  correct_cc_set := r;
 end;
 
 { f_brimply - brimply for floating branches (fn_fbrimply, +0x250, by
@@ -2950,7 +2920,6 @@ function puncondjmp(
 label
   1, 2, 9;
 var
-  nx: codegen_$cell_ptr_t;
   t: codegen_$cell_ptr_t;
   q: codegen_$cell_ptr_t;
   p: codegen_$cell_ptr_t;
@@ -2964,7 +2933,7 @@ var
   v: integer32;
   s: integer;
 begin
-  nx := deltolab(c^.next);
+  puncondjmp := deltolab(c^.next);
   if cargs_$options.db = 3 then
     goto 9;
   t := br_target(c);
@@ -2989,7 +2958,7 @@ begin
     c^.op := t^.op;
     reversecond(c);
     moverefcell(codegen_$cell_ptr_t(c^.ads2.y), nxtlcc(t));
-    nx := c;
+    puncondjmp := c;
     goto 9;
   end;
   p := prvlcc(c);
@@ -3030,7 +2999,7 @@ begin
         else
           q := nxtcc(t);
         moverefcell(codegen_$cell_ptr_t(c^.ads2.y), q);
-        nx := c;
+        puncondjmp := c;
         goto 9;
       end;
     end;
@@ -3044,14 +3013,13 @@ begin
         j := codegen_$cell_ptr_t(q^.target);
         if j^.kind = c^.kind then
           if crossjump(c, j, pa, pb) then begin
-            nx := makejump(pa, pb);
+            puncondjmp := makejump(pa, pb);
             goto 9;
           end;
         q := q^.next;
       until q = first;
   end;
 9:
-  puncondjmp := nx;
 end;
 
 { assert_n_bit_is_modified - c's op's class does not leave N alone
@@ -3062,10 +3030,10 @@ end;
 function assert_n_bit_is_modified(
     c: codegen_$cell_ptr_t): boolean; options(val_param); internal;
 begin
-  if c = nil then
-    assert_n_bit_is_modified := false
+  if c <> nil then
+    assert_n_bit_is_modified := cc_table[class_table[c^.op]][0] <> 1
   else
-    assert_n_bit_is_modified := cc_table[class_table[c^.op]][0] <> 1;
+    assert_n_bit_is_modified := false;
 end;
 
 { assert_bfextu_requires_test - the instructions after c up to the
@@ -3451,12 +3419,11 @@ end;
 function final_$redundant_compare(
     c: codegen_$cell_ptr_t): boolean; options(val_param); internal;
 var
-  r: boolean;
   nx: codegen_$cell_ptr_t;
   pv: codegen_$cell_ptr_t;
   pv2: codegen_$cell_ptr_t;
 begin
-  r := false;
+  final_$redundant_compare := false;
   if not has_untouchable_mem_attrs(c^.ads1) and then
      not has_untouchable_mem_attrs(c^.ads2) and then
      not has_xcrement_addressing(c^.ads1) and then
@@ -3469,9 +3436,8 @@ begin
        (pv^.kind = nx^.kind) and then (pv2^.kind = c^.kind) and then
        (pv2^.op = c^.op) and sameaddr(pv2^.ads1, c^.ads1) and then
        sameaddr(pv2^.ads2, c^.ads2) then
-      r := true;
+      final_$redundant_compare := true;
   end;
-  final_$redundant_compare := r;
 end;
 
 { final_$redundant_lea - lea c (op 12) of (An) or an indexed operand
@@ -3590,11 +3556,12 @@ begin
          sameaddr(p^.ads1, c^.ads1) and then sameaddr(p^.ads2, c^.ads2) then
         r := true
       else begin
-        if (p^.kind = def_lbl_instyp) or final_$is_call_or_branch(p) or else
-           final_$reg_is_killed(p, c^.ads2.f2) then
-          stop := true
+        if (p^.kind <> def_lbl_instyp) and then
+           not final_$is_call_or_branch(p) and then
+           not final_$reg_is_killed(p, c^.ads2.f2) then
+          stop := sameaddr(p^.ads2, c^.ads1)
         else
-          stop := sameaddr(p^.ads2, c^.ads1);
+          stop := true;
       end;
       stop := stop or (p = fn_sect^.head);
     until stop or r;
@@ -3614,16 +3581,15 @@ end;
 function final_$unity_compare_and_branch(
     c: codegen_$cell_ptr_t): boolean; options(val_param); internal;
 var
-  r: boolean;
   b: codegen_$cell_ptr_t;
 begin
-  r := false;
+  final_$unity_compare_and_branch := false;
   b := nxtlcc(c);
   if in_range(ops_102_104_t(c^.op)) and then (c^.ads1.f1 = 1) and
      sameaddr(c^.ads1, c^.ads2) and then (b^.kind = cbr_instyp) and then
      (b^.op in [142..153, 156..167]) and not testcc(nxtlcc(b), 15) and then
      not testcc(br_target(b), 15) then begin
-    r := true;
+    final_$unity_compare_and_branch := true;
     if b^.op in [142, 145..146, 148, 150, 153, 156, 159..160, 162, 164, 167] then begin
       b^.kind := br_instyp;
       b^.op := 121;
@@ -3631,7 +3597,6 @@ begin
     else
       detach(b);
   end;
-  final_$unity_compare_and_branch := r;
 end;
 
 { final_$cmp_branch_becomes_eor - compare c (of a data register or an
@@ -4225,10 +4190,9 @@ function test_add_sub(
     c: codegen_$cell_ptr_t;
     out ch: char): boolean; options(val_param); internal;
 var
-  r: boolean;
   n: il_$node_ptr_t;
 begin
-  r := false;
+  test_add_sub := false;
   if ((c^.kind = i_instyp) or (c^.kind = q_instyp) or (c^.kind = a_instyp)) and then
      (c^.ads1.f1 = 3) then begin
     n := il_$node_ptr_t(c^.ads1.x);
@@ -4236,17 +4200,16 @@ begin
       case c^.op of
       17, 18, 19, 20, 21, 22, 23, 24: begin
         ch := '+';
-        r := true;
+        test_add_sub := true;
       end;
         28, 29, 30, 31, 32, 33, 34, 35: begin
           ch := '-';
-          r := true;
+          test_add_sub := true;
         end;
         otherwise
           ;
       end;
   end;
-  test_add_sub := r;
 end;
 
 { is_stack_adjuster - c adjusts SP (its destination register 15): ops
@@ -4475,18 +4438,17 @@ end;
 function final_$merge_movea_adjust(
     c: codegen_$cell_ptr_t): boolean; options(val_param); internal;
 var
-  r: boolean;
   p: codegen_$cell_ptr_t;
   v: integer32;
 begin
-  r := false;
+  final_$merge_movea_adjust := false;
   p := prvlcc(c);
   if (c^.kind = q_instyp) and then (c^.op in [22..24, 31..33]) and then
      (p^.kind = a_instyp) and then (p^.op = 5) and then (p^.ads1.f1 = 1) and then
      (p^.ads1.f2 in [8..15]) and then (c^.ads2.f1 = 1) and then
      (c^.ads2.f2 in [8..15]) and sameaddr(c^.ads2, p^.ads2) and then
      not testcc(nxtlcc(c), 15) then begin
-    r := true;
+    final_$merge_movea_adjust := true;
     v := final_$addr_adjust_value(c);
     c^.kind := a_instyp;
     c^.op := 12;
@@ -4496,7 +4458,6 @@ begin
     c^.size := ilength(c);
     detach(p);
   end;
-  final_$merge_movea_adjust := r;
 end;
 
 { merge_stack_adjusts - two stack adjusters in a row (c and the next)
@@ -4898,7 +4859,6 @@ function opta(
 label
   8, 9;
 var
-  r: codegen_$cell_ptr_t;
   t: codegen_$cell_ptr_t;
   n: codegen_$cell_ptr_t;
   nd: il_$node_ptr_t;
@@ -4906,7 +4866,7 @@ var
 begin
   if (c^.kind = a_instyp) and then ((c^.op = 105) or else (c^.op = 106)) then
     if final_$is_int(c^.ads1, 0) then begin
-      r := opttest(c);
+      opta := opttest(c);
       goto 9;
     end;
   if (c^.kind = i_instyp) or else (c^.kind = q_instyp) then
@@ -4914,28 +4874,28 @@ begin
   if c^.op = 18 then begin
     t := c;
     if final_$collapsed_index_calc(t) then begin
-      r := t;
+      opta := t;
       goto 9;
     end;
   end;
   if merge_add_sub(c) then begin
-    r := c;
+    opta := c;
     goto 9;
   end;
   if merge_move_sub(c) then begin
-    r := c;
+    opta := c;
     goto 9;
   end;
   if final_$merge_movea_adjust(c) then begin
-    r := c;
+    opta := c;
     goto 9;
   end;
   if try_post_incr(c) then begin
-    r := c;
+    opta := c;
     goto 9;
   end;
   if try_pre_dec(c) then begin
-    r := c;
+    opta := c;
     goto 9;
   end;
   merge_stack_adjusts(c);
@@ -5033,9 +4993,8 @@ begin
     c := opttest(c);
     c := c^.prev;
   end;
-  r := c^.next;
+  opta := c^.next;
 9:
-  opta := r;
 end;
 
 { floatop - an FP instruction c simplified: an FP compare (kind 40, ops
@@ -5074,7 +5033,6 @@ function floatop(
 label
   9;
 var
-  r: codegen_$cell_ptr_t;
   p: codegen_$cell_ptr_t;
   n: il_$node_ptr_t;
   k: codegen_$instyp_t;
@@ -5088,7 +5046,7 @@ var
   crec: pfm_$cleanup_rec;
   status: status_$t;
 begin
-  r := nxtlcc(c);
+  floatop := nxtlcc(c);
   p := prvlcc(c);
   if (c^.kind = m68881_src_ext_instyp) and then in_range(ops_304_309_t(c^.op)) then
     if final_$redundant_compare(c) then begin
@@ -5174,7 +5132,6 @@ begin
     c^.ads1.f6 := 1;
   end;
 9:
-  floatop := r;
 end;
 
 { final_$logicize_opts - scc c (ops 124..139) followed by two
@@ -6107,20 +6064,24 @@ var
       while (oka or okb) and then (i <= 5) do begin
         p := nxtlcc(p);
         cells[i] := p;
-        if not (p^.kind in fn_fabs_a[i].kinds)
+        if not (not (p^.kind in fn_fabs_a[i].kinds)
             or else (fn_fabs_a[i].check_op
-            and then not (p^.op in fn_fabs_a[i].ops)) then
-          oka := false
-        else if fn_fabs_a[i].check_size then
-          if final_$sizeof(p, 1) <> final_$sizeof(c, 1) then
-            oka := false;
-        if not (p^.kind in fn_fabs_b[i].kinds)
+            and then not (p^.op in fn_fabs_a[i].ops))) then begin
+          if fn_fabs_a[i].check_size then
+            if final_$sizeof(p, 1) <> final_$sizeof(c, 1) then
+              oka := false;
+        end
+        else
+          oka := false;
+        if not (not (p^.kind in fn_fabs_b[i].kinds)
             or else (fn_fabs_b[i].check_op
-            and then not (p^.op in fn_fabs_b[i].ops)) then
-          okb := false
-        else if fn_fabs_b[i].check_size then
-          if final_$sizeof(p, 1) <> final_$sizeof(c, 1) then
-            okb := false;
+            and then not (p^.op in fn_fabs_b[i].ops))) then begin
+          if fn_fabs_b[i].check_size then
+            if final_$sizeof(p, 1) <> final_$sizeof(c, 1) then
+              okb := false;
+        end
+        else
+          okb := false;
         if oka or okb then
           i := i + 1;
       end;

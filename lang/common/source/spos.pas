@@ -519,12 +519,13 @@ begin
       next_position := db.regions[r + 1].position;
     with db.regions[r]: e do begin
       last_line := e.position - next_position + e.line;
-      if line > last_line then
-        l := last_line
-      else if line > e.line then
-        l := line
+      if line <= last_line then
+        if line > e.line then
+          l := line
+        else
+          l := e.line + 1
       else
-        l := e.line + 1;
+        l := last_line;
       spos_$encode_source_position := e.position - (l - e.line);
     end;
   end;
@@ -757,7 +758,10 @@ begin
       'SPOS_$REGION_IS_MARKED -- requested region (%lsd) is greater that current maximum region (%lsd)%$',
       region, db.last_region);
   with db.regions[db.regions[region].root] do
-    spos_$region_is_marked := mark <> 0;
+    if mark = 0 then
+      spos_$region_is_marked := false
+    else
+      spos_$region_is_marked := true;
 end;
 
 { spos_$diag_dump_source_region - the region to the diagnostic output;

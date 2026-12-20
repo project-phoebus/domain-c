@@ -272,10 +272,12 @@ begin
     else
       vfmt_$encode('%A%T  LR %3ZWD%$', out, 128, outlen, name, len, tab,
                    t^.lr^.num);
-    if which = 0 then
-      v := t^.related
-    else if which = 1 then
-      v := t^.compared;
+    if which <> 0 then begin
+      if which = 1 then
+        v := t^.compared;
+    end
+    else
+      v := t^.related;
     dmp_$complex_lr_bit_vector(mmt_rtn, out, outlen, v);
   end;
 end;
@@ -495,11 +497,11 @@ begin
     consider_merging_token := false
   else if not t^.f.from_alias then
     consider_merging_token := true
-  else if (t^.refs > 2) and then (t^.desc.size <> 0) and then (t^.desc.base <> nil)
-      and then (t^.desc.class <> 13) and then not t^.desc.inexact then
-    consider_merging_token := false
+  else if not ((t^.refs > 2) and then (t^.desc.size <> 0) and then (t^.desc.base <> nil)
+      and then (t^.desc.class <> 13) and then not t^.desc.inexact) then
+    consider_merging_token := true
   else
-    consider_merging_token := true;
+    consider_merging_token := false;
 end;
 
 { remove_duplicate_tokens - the memory operands chained from their
@@ -833,10 +835,10 @@ begin
       if (c in [12, 13]) or else (c in s) then
         hit := true;
       if hit then begin
-        if c in [8, 10] then
-          classes_related_if_uplevel_or_ref(p, mmt_lists^[c])
+        if not (c in [8, 10]) then
+          classes_related(p, mmt_lists^[c], false)
         else
-          classes_related(p, mmt_lists^[c], false);
+          classes_related_if_uplevel_or_ref(p, mmt_lists^[c]);
       end
       else if c in [8, 10] then
         if (s * mmt_unrelated) <> [] then
@@ -1172,10 +1174,10 @@ begin
     while o <> nil do begin
       i := utils_ins_$operands_instruction(o);
       if i^.opc <> ord(opc$mmt_seq) then begin
-        if i^.h.b2_7 then
-          a := alias_$desc_ptr_t(integer32(i) - 24)
+        if not i^.h.b2_7 then
+          a := nil
         else
-          a := nil;
+          a := alias_$desc_ptr_t(integer32(i) - 24);
         if not f then begin
           f := true;
           if a <> nil then begin
@@ -1500,17 +1502,17 @@ begin
             end;
             if mmt_active <> nil then begin
               mmt_utils_$mmt_seq_add_token(t, false, true);
-              if (seq <> nil)
-                  and mmt_utils_$can_combine_mmt_seqs(seq, mmt_384, mmt_380) then begin
+              if not ((seq <> nil)
+                  and mmt_utils_$can_combine_mmt_seqs(seq, mmt_384, mmt_380)) then begin
+                seq := mmt_utils_$mmt_seq_emit(i, false);
+                zero(mmt_384, mmt_bytes);
+                zero(mmt_380, mmt_bytes);
+              end
+              else begin
                 mmt_utils_$mmt_seq_add_tokens_from_instr(seq);
                 n := mmt_utils_$mmt_seq_emit(seq, true);
                 lir_utils_$excise_inst(seq);
                 seq := n;
-              end
-              else begin
-                seq := mmt_utils_$mmt_seq_emit(i, false);
-                zero(mmt_384, mmt_bytes);
-                zero(mmt_380, mmt_bytes);
               end;
               bv_$set(mmt_384, o.ptr);
               if o.h.rrp * [rrp$modify, rrp$write] <> [] then

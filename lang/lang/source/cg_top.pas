@@ -1646,12 +1646,14 @@ var
         same := (s^.b4 = c^.b4) and then (s^.b6 = c^.b6);
         i := 0;
         while same and then (i <= 15) do begin
-          if (c^.regs[i].obj <> s^.regs[i].obj) or else
-              (c^.regs[i].obj2 <> s^.regs[i].obj2) then
-            same := false
-          else if c^.regs[i].size <> s^.regs[i].size then
-            if (c^.regs[i].obj <> nil) or else (c^.regs[i].obj2 <> nil) then
-              same := false;
+          if not ((c^.regs[i].obj <> s^.regs[i].obj) or else
+              (c^.regs[i].obj2 <> s^.regs[i].obj2)) then begin
+            if c^.regs[i].size <> s^.regs[i].size then
+              if (c^.regs[i].obj <> nil) or else (c^.regs[i].obj2 <> nil) then
+                same := false;
+          end
+          else
+            same := false;
           i := i + 1;
         end;
         if same and fp then begin
@@ -1659,13 +1661,15 @@ var
             same := false;
           i := 16;
           while same and then (i <= 23) do begin
-            if (c^.fp_regs[i].obj <> s^.fp_regs[i].obj) or else
-                (c^.fp_regs[i].obj2 <> s^.fp_regs[i].obj2) then
-              same := false
-            else if c^.fp_regs[i].size <> s^.fp_regs[i].size then
-              if (c^.fp_regs[i].obj <> nil) or else
-                  (c^.fp_regs[i].obj2 <> nil) then
-                same := false;
+            if not ((c^.fp_regs[i].obj <> s^.fp_regs[i].obj) or else
+                (c^.fp_regs[i].obj2 <> s^.fp_regs[i].obj2)) then begin
+              if c^.fp_regs[i].size <> s^.fp_regs[i].size then
+                if (c^.fp_regs[i].obj <> nil) or else
+                    (c^.fp_regs[i].obj2 <> nil) then
+                  same := false;
+            end
+            else
+              same := false;
             i := i + 1;
           end;
         end;

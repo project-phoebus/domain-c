@@ -524,54 +524,52 @@ function get_reloc_symndx(
     p: il_$node_ptr_t;
     dflt: integer32): integer32; options(val_param); internal;
 var
-  r: integer32;
   q: il_$node_ptr_t;
 begin
   case p^.kind of
     entry_blk, function_blk, procedure_blk:
-      r := p^.xw[133];
+      get_reloc_symndx := p^.xw[133];
     transfer_vector, external_ref:
-      r := get_reloc_symndx(p^.xp[2], 0);
+      get_reloc_symndx := get_reloc_symndx(p^.xp[2], 0);
     data_section:
-      r := p^.xw[22];
+      get_reloc_symndx := p^.xw[22];
     procedure_section:
-      r := p^.xw[32];
+      get_reloc_symndx := p^.xw[32];
     common_block_name:
-      r := p^.xw[16];
+      get_reloc_symndx := p^.xw[16];
     var_name:
       if p^.vr_vat in [static_vat, xstatic_vat] then
-        r := p^.xp[5]^.xp[48]^.xw[22]
+        get_reloc_symndx := p^.xp[5]^.xp[48]^.xw[22]
       else
-        r := p^.xw[38];
+        get_reloc_symndx := p^.xw[38];
     fortran_symbol:
-      r := p^.xw[33];
+      get_reloc_symndx := p^.xw[33];
     lib_dsc:
       for global_index := 1 to uobj_global_name_count do begin
         q := uobj_global_names[global_index].name;
         if strl_$eq(p^.xc[12 + 2 * p^.xw[5]], p^.xw[4],
                     q^.xc[12 + 2 * q^.xw[5]], q^.xw[4]) then
-          r := uobj_global_names[global_index].symndx;
+          get_reloc_symndx := uobj_global_names[global_index].symndx;
       end;
     at_lib_dsc:
       for global_index := 1 to uobj_local_name_count do
         if uobj_local_names[global_index].name = p then
-          r := uobj_local_names[global_index].symndx;
+          get_reloc_symndx := uobj_local_names[global_index].symndx;
     inline_constant:
-      r := p^.xp[1]^.xw[32];
+      get_reloc_symndx := p^.xp[1]^.xw[32];
     case_node_no_range_check, case_node_range_check, label_node:
-      r := dflt;
+      get_reloc_symndx := dflt;
     addr_con: begin
       q := p^.xp[2];
       if (q^.kind = label_node) or else (q^.kind = case_node_range_check)
           or else (q^.kind = case_node_no_range_check) then
-        r := get_reloc_symndx(q, p^.xp[6]^.xw[32])
+        get_reloc_symndx := get_reloc_symndx(q, p^.xp[6]^.xw[32])
       else
-        r := get_reloc_symndx(q, 0);
+        get_reloc_symndx := get_reloc_symndx(q, 0);
     end;
     otherwise
       cgerr_no_source(28, integer32(strtk('NO COFF SYMNO FOR THIS NODE ', 28)));
   end;
-  get_reloc_symndx := r;
 end;
 { store_fixup_info - note a fixup: value to be stored at offset of
   sect when the module is finished.
@@ -943,9 +941,7 @@ begin
          (n^.idnt_name[1] <> '_') then
         add_underscore := true;
   end;
-  if (n^.idnt_len > 8) or else (add_underscore and then (n^.idnt_len = 8)) then
-    string_table(name, n)
-  else begin
+  if not ((n^.idnt_len > 8) or else (add_underscore and then (n^.idnt_len = 8))) then begin
     target := 0;
     for i := 1 to n^.idnt_len do
       name.chars[i] := n^.idnt_name[i];
@@ -955,7 +951,9 @@ begin
     end;
     for i := target + n^.idnt_len + 1 to 8 do
       name.chars[i] := chr(0);
-  end;
+  end
+  else
+    string_table(name, n);
   add_underscore := false;
 end;
 
@@ -1501,10 +1499,10 @@ var
         or else (t^.kind = case_node_no_range_check) or else
        (p^.xc[20] = chr(12)) then
       sym := p^.xp[6]^.xw[32]
-    else if (ord(p^.xc[20]) = 8) or else (ord(p^.xc[20]) = 11) then
-      sym := 0
+    else if not ((ord(p^.xc[20]) = 8) or else (ord(p^.xc[20]) = 11)) then
+      sym := get_reloc_symndx(t, sym)
     else
-      sym := get_reloc_symndx(t, sym);
+      sym := 0;
     value := offset + p^.xl[3];
     case ord(p^.xc[20]) of
       2: begin
@@ -2072,12 +2070,10 @@ var
       n: integer32): integer32; options(val_param);
   var
     h: unix_objmod_$scnhdr_ptr_t;
-    a: integer32;
   begin
     h := putobj((n - 1) * 40 + scnhdr_base, 40);
-    a := h^.s_vaddr;
+    get_load_addr := h^.s_vaddr;
     freeobj(h);
-    get_load_addr := a;
   end;
 
   { get_section_id - the section number of what p refers to.
@@ -2664,20 +2660,19 @@ var
         var
           t: il_$node_ptr_t;
           s: il_$node_ptr_t;
-          d: integer32;
           k: integer;
         begin
-          d := 0;
+          ddisp := 0;
           t := e^.xp[2];
           if t^.kind = fortran_symbol then begin
             if t^.xp2[14] <> nil then
-              d := e^.xl[3] + t^.xl[3]
+              ddisp := e^.xl[3] + t^.xl[3]
             else begin
               k := t^.xn[5].n2;
               if k = 1 then
-                d := e^.xl[3] + t^.xl[3] - il_$node_ptr_t(il_184)^.xp[48]^.xl[4]
+                ddisp := e^.xl[3] + t^.xl[3] - il_$node_ptr_t(il_184)^.xp[48]^.xl[4]
               else if k = 7 then
-                d := e^.xl[3] + t^.xl[3] + il_$node_ptr_t(il_184)^.xp[48]^.xl[5] -
+                ddisp := e^.xl[3] + t^.xl[3] + il_$node_ptr_t(il_184)^.xp[48]^.xl[5] -
                      il_$node_ptr_t(il_184)^.xp[48]^.xl[4];
             end;
           end
@@ -2685,16 +2680,15 @@ var
             k := ord(t^.vr_vat);
             if (k = 1) or else (k = 4) then begin
               s := t^.xp[5]^.xp[48];
-              d := e^.xl[3] + t^.xl[14] - s^.xl[4];
+              ddisp := e^.xl[3] + t^.xl[14] - s^.xl[4];
             end
             else if (k = 7) or else (k = 8) then begin
               s := t^.xp[5]^.xp[48];
-              d := e^.xl[3] + t^.xl[14] + s^.xl[5] - s^.xl[4];
+              ddisp := e^.xl[3] + t^.xl[14] + s^.xl[5] - s^.xl[4];
             end
             else if k = 10 then
-              d := e^.xl[3] + t^.xl[14];
+              ddisp := e^.xl[3] + t^.xl[14];
           end;
-          ddisp := d;
         end;
 
         { adjust_head_and_tail - e onto the new chain.

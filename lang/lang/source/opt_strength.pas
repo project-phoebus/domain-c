@@ -484,9 +484,8 @@ var
       b: il_$node_ptr_t): il_$node_ptr_t; options(val_param);
   var
     t: g_opt_tree_ptr_t;
-    res: il_$node_ptr_t;
   begin
-    res := nil;
+    smuggle_constants := nil;
     t := g_opt_tree_ptr_t(a);
     if a^.kind = tree_node then
       if t^.uses = 1 then
@@ -495,22 +494,21 @@ var
               char16_ob, binteger_ob]) then begin
             t^.opnd[2] := opt_str_$product_of_consts(op, t^.opnd[2], b);
             t^.w28 := opt_str_$opmod_of_operand(t^.opnd[2], d.w8, d.flags.signed);
-            res := a;
+            smuggle_constants := a;
           end
           else if (t^.op = mul_top) and then (t^.opnd[1]^.kind in [blogical_ob..char_ob,
               char16_ob, binteger_ob]) then begin
             t^.opnd[1] := opt_str_$product_of_consts(op, t^.opnd[1], b);
             t^.w26 := opt_str_$opmod_of_operand(t^.opnd[1], d.w6, t^.dflags.signed);
-            res := a;
+            smuggle_constants := a;
           end
           else if (t^.op = lshf_top) and then (op = lshf_top) and then
                   (t^.opnd[2]^.kind in [blogical_ob..char_ob, char16_ob,
                                         binteger_ob]) then begin
             t^.opnd[2] := smcontk(integer_ob,
                                   t^.opnd[2]^.int_value + b^.int_value);
-            res := a;
+            smuggle_constants := a;
           end;
-    smuggle_constants := res;
   end;
 
 begin
@@ -723,22 +721,20 @@ function is_invariant_srtemp(
 var
   hn: 0..65535;
   b: g_opt_block_ptr_t;
-  r: boolean;
 begin
   if t^.kind = fortran_symbol then
     hn := sr_temp_ptr_t(t^.xp2[11])^.header
   else
     hn := sr_temp_ptr_t(t^.xp[13])^.header;
-  r := true;
+  is_invariant_srtemp := true;
   b := select_loop(h);
   while b <> nil do begin
     if hn = b^.num then begin
-      r := false;
+      is_invariant_srtemp := false;
       exit;
     end;
     b := b^.link;
   end;
-  is_invariant_srtemp := r;
 end;
 
 { multidim - the address t (a 145, or a 137 of operator 13) whose
@@ -1658,9 +1654,8 @@ var
   te: g_opt_vtype_t;
   x: g_opt_tree_ptr_t;
   v: integer;
-  r: boolean;
 begin
-  r := false;
+  check_tree_node := false;
   x := g_opt_tree_ptr_t(t);
   if x^.kind = tree_node then
     if x^.op = index_top then
@@ -1678,18 +1673,17 @@ begin
               if x^.opnd[1]^.kind = var_name then begin
                 if v > 0 then begin
                   if opt_var_types^[v].base^.kind <> ptr_type then
-                    r := true;
+                    check_tree_node := true;
                 end
                 else begin
                   type_exp(x^.opnd[1], addr(te));
                   if te.base^.kind <> ptr_type then
-                    r := true;
+                    check_tree_node := true;
                 end;
               end
               else
-                r := true;
+                check_tree_node := true;
             end;
-  check_tree_node := r;
 end;
 
 { opt_str_$is_loop_invariant - t is a constant, a variable marked
@@ -2066,12 +2060,11 @@ function walkuses(
     var t: il_$node_ptr_t;
     in r: il_$node_ptr_t): boolean;
 var
-  found: boolean;
   n: il_$node_ptr_t;
   u: g_opt_cse_ptr_t;
   k: integer;
 begin
-  found := false;
+  walkuses := false;
   n := t;
   if n^.kind = cse_parent_ob then
     n := g_opt_cse_ptr_t(n)^.p_tree;
@@ -2079,54 +2072,53 @@ begin
     eval_node:
       for k := g_opt_stmt_ptr_t(n)^.eval_count downto 1 do
         if walkuses(g_opt_stmt_ptr_t(n)^.eval_opnd[k], r) then
-          found := true;
+          walkuses := true;
     cbranch_node:
       if walkuses(g_opt_stmt_ptr_t(n)^.br_cond, r) then
-        found := true;
+        walkuses := true;
     assign_node: begin
       if walkuses(g_opt_stmt_ptr_t(n)^.asg_lhs, r) or
          walkuses(g_opt_stmt_ptr_t(n)^.asg_rhs, r) then
-        found := true;
+        walkuses := true;
       if g_opt_stmt_ptr_t(n)^.asg_x <> nil then
         if walkuses(g_opt_stmt_ptr_t(n)^.asg_x, r) then
-          found := true;
+          walkuses := true;
     end;
     return_node:
       if g_opt_stmt_ptr_t(n)^.x48 <> nil then
         if walkuses(g_opt_stmt_ptr_t(n)^.x48, r) then
-          found := true;
+          walkuses := true;
     use_def_ob:
       if g_opt_stmt_ptr_t(n)^.x48 <> nil then
         if walkuses(g_opt_stmt_ptr_t(n)^.x48, r) then
-          found := true;
+          walkuses := true;
     cmp_tree_node, tree_node:
       for k := 1 to g_opt_tree_ptr_t(n)^.count do begin
         if walkuses(g_opt_tree_ptr_t(n)^.opnd[k], r) then
-          found := true;
+          walkuses := true;
         u := g_opt_cse_ptr_t(g_opt_tree_ptr_t(n)^.opnd[k]);
         if u^.kind = cse_use_ob then
           if g_opt_tree_ptr_t(u^.u_tree)^.op = addr_top then
             if walkuses(u^.u_tree, r) then
-              found := true;
+              walkuses := true;
       end;
     disp_node, ptr_node, sym_disp_node:
       if walkuses(n^.xp[6], r) then
-        found := true;
+        walkuses := true;
     dindex_node:
       if walkuses(n^.xp[6], r) or walkuses(n^.xp[9], r) then
-        found := true;
+        walkuses := true;
     cs_node:
       if walkuses(n^.xp[5], r) or else walkuses(n^.xp[6], r) then
-        found := true;
+        walkuses := true;
     pf_call, cc_call:
       if walkuses(n^.xp[4], r) then
-        found := true;
+        walkuses := true;
     var_name, fortran_symbol:
       if n = r then
-        found := true;
+        walkuses := true;
     otherwise
   end;
-  walkuses := found;
 end;
 
 %if cc_a88k %then
@@ -2493,18 +2485,16 @@ var
       v: integer): boolean; options(val_param);
   var
     c: g_opt_chain_ptr_t;
-    res: boolean;
   begin
-    res := true;
+    not_on_ud_chain := true;
     c := opt_4009c[r]^.vars^[v]^.ud;
     while c <> nil do begin
       if c^.stmt^.hdr.region = k then begin
-        res := false;
+        not_on_ud_chain := false;
         exit;
       end;
       c := c^.next;
     end;
-    not_on_ud_chain := res;
   end;
 
   { noincfound - no assignment to temp among the statements of no
@@ -2943,21 +2933,22 @@ var
   p, prev, nxt: sr_list_ptr_t;
 begin
   if exprs <> nil then
-    if exprs^.node = t then
-      exprs := exprs^.next
-    else begin
-      prev := exprs;
-      p := exprs^.next;
-      while p <> nil do begin
-        nxt := p^.next;
-        if p^.node = t then begin
-          prev^.next := nxt;
-          exit;
+    with exprs^: e do
+      if e.node = t then
+        exprs := e.next
+      else begin
+        p := e.next;
+        prev := exprs;
+        while p <> nil do begin
+          nxt := p^.next;
+          if p^.node = t then begin
+            prev^.next := nxt;
+            exit;
+          end;
+          prev := p;
+          p := nxt;
         end;
-        prev := p;
-        p := nxt;
       end;
-    end;
 end;
 
 { walkexpr - found set when tree t uses an induction variable (setflag)
@@ -3358,9 +3349,7 @@ begin
           case s^.asg_op of
             scalar_aop: begin
               r := g_opt_tree_ptr_t(s^.asg_rhs);
-              if r^.kind <> tree_node then
-                others := others + one
-              else
+              if r^.kind = tree_node then
                 case r^.op of
                   add_top: begin
                     if r^.opnd[2] = s^.asg_lhs then
@@ -3384,7 +3373,9 @@ begin
                       others := others + one;
                   otherwise
                     others := others + one;
-                end;
+                end
+              else
+                others := others + one;
             end;
             sub_from_aop, add_to_aop:
               if opt_str_$is_loop_constant_integer(s^.asg_rhs, loop) then

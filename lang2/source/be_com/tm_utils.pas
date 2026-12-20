@@ -218,46 +218,57 @@ function tm_utils_$can_convert_to_ip_reg_operand(
 var
   form: of$t;
 begin
-  tm_utils_$can_convert_to_ip_reg_operand := false;
   form := of$t(integer(instr_attr_view_ptr_t(addr(instruction_attributes[opc]))^.opnds[k].form));
-  if instruction_attributes[opc].nresults < k then
-    return;
-  case count of
-    0:
-      tm_utils_$can_convert_to_ip_reg_operand := form in
-        [of$ip_reg_or_long_pc_disp, of$ip_reg_or_basic_block,
-         of$ip_compare_a_operand, of$ip_reg_or_s_immed11,
-         of$ip_reg_scaled_or_s_immed8, of$ip_reg_or_s_immed8,
-         of$ip_reg_scaled_or_s_immed16, of$ip_reg_or_s_immed16,
-         of$ip_reg_or_u_i16_or_hi_i16, of$ip_reg_or_and_or_bic_u_immed16,
-         of$ip_reg_or_u_immed5, of$ip_reg, of$ip_reg_scaled_or_pa_add_immed,
-         of$trap_serialize_register, of$ip_reg_or_s_immed5,
-         of$ip_reg_or_s_u_hi_immed16, of$ip_reg_or_0_mod_2_s_immed16,
-         of$ip_reg_or_0_mod_4_s_immed16, of$ip_reg_or_0_mod_8_s_immed16,
-         of$ip_reg_or_0_mod_16_s_immed16, of$ip_reg_or_s_immed14,
-         of$ip_reg_scaled_3_or_s_immed5, of$ip_reg_scaled_2_or_s_immed5,
-         of$ip_reg_scaled_2_or_s_immed14, of$ip_reg_scaled_or_pa_move_immed,
-         of$ip_reg_scaled_3_or_s_immed14, of$ip_reg_scaled_1_or_s_immed14];
-    1:
-      tm_utils_$can_convert_to_ip_reg_operand := form in
-        [of$ip_compare_a_operand, of$ip_reg_scaled_or_s_immed8,
-         of$ip_reg_scaled_or_s_immed16, of$ip_reg_scaled_or_pa_add_immed,
-         of$ip_reg_scaled_or_pa_move_immed, of$ip_reg_scaled_1_or_s_immed14];
-    2:
-      tm_utils_$can_convert_to_ip_reg_operand := form in
-        [of$ip_compare_a_operand, of$ip_reg_scaled_or_s_immed8,
-         of$ip_reg_scaled_or_s_immed16, of$ip_reg_scaled_or_pa_add_immed,
-         of$ip_reg_scaled_2_or_s_immed5, of$ip_reg_scaled_2_or_s_immed14,
-         of$ip_reg_scaled_or_pa_move_immed];
-    3:
-      tm_utils_$can_convert_to_ip_reg_operand := form in
-        [of$ip_compare_a_operand, of$ip_reg_scaled_or_s_immed8,
-         of$ip_reg_scaled_or_s_immed16, of$ip_reg_scaled_or_pa_add_immed,
-         of$ip_reg_scaled_3_or_s_immed5, of$ip_reg_scaled_or_pa_move_immed,
-         of$ip_reg_scaled_3_or_s_immed14];
-    otherwise
-      ;
-  end;
+  if instruction_attributes[opc].nresults >= k then
+    case count of
+      0:
+        if form in
+            [of$ip_reg_or_long_pc_disp, of$ip_reg_or_basic_block,
+             of$ip_compare_a_operand, of$ip_reg_or_s_immed11,
+             of$ip_reg_scaled_or_s_immed8, of$ip_reg_or_s_immed8,
+             of$ip_reg_scaled_or_s_immed16, of$ip_reg_or_s_immed16,
+             of$ip_reg_or_u_i16_or_hi_i16, of$ip_reg_or_and_or_bic_u_immed16,
+             of$ip_reg_or_u_immed5, of$ip_reg, of$ip_reg_scaled_or_pa_add_immed,
+             of$trap_serialize_register, of$ip_reg_or_s_immed5,
+             of$ip_reg_or_s_u_hi_immed16, of$ip_reg_or_0_mod_2_s_immed16,
+             of$ip_reg_or_0_mod_4_s_immed16, of$ip_reg_or_0_mod_8_s_immed16,
+             of$ip_reg_or_0_mod_16_s_immed16, of$ip_reg_or_s_immed14,
+             of$ip_reg_scaled_3_or_s_immed5, of$ip_reg_scaled_2_or_s_immed5,
+             of$ip_reg_scaled_2_or_s_immed14, of$ip_reg_scaled_or_pa_move_immed,
+             of$ip_reg_scaled_3_or_s_immed14, of$ip_reg_scaled_1_or_s_immed14] then begin
+          tm_utils_$can_convert_to_ip_reg_operand := true;
+          return;
+        end;
+      1:
+        if form in
+            [of$ip_compare_a_operand, of$ip_reg_scaled_or_s_immed8,
+             of$ip_reg_scaled_or_s_immed16, of$ip_reg_scaled_or_pa_add_immed,
+             of$ip_reg_scaled_or_pa_move_immed, of$ip_reg_scaled_1_or_s_immed14] then begin
+          tm_utils_$can_convert_to_ip_reg_operand := true;
+          return;
+        end;
+      2:
+        if form in
+            [of$ip_compare_a_operand, of$ip_reg_scaled_or_s_immed8,
+             of$ip_reg_scaled_or_s_immed16, of$ip_reg_scaled_or_pa_add_immed,
+             of$ip_reg_scaled_2_or_s_immed5, of$ip_reg_scaled_2_or_s_immed14,
+             of$ip_reg_scaled_or_pa_move_immed] then begin
+          tm_utils_$can_convert_to_ip_reg_operand := true;
+          return;
+        end;
+      3:
+        if form in
+            [of$ip_compare_a_operand, of$ip_reg_scaled_or_s_immed8,
+             of$ip_reg_scaled_or_s_immed16, of$ip_reg_scaled_or_pa_add_immed,
+             of$ip_reg_scaled_3_or_s_immed5, of$ip_reg_scaled_or_pa_move_immed,
+             of$ip_reg_scaled_3_or_s_immed14] then begin
+          tm_utils_$can_convert_to_ip_reg_operand := true;
+          return;
+        end;
+      otherwise
+        ;
+    end;
+  tm_utils_$can_convert_to_ip_reg_operand := false;
 end;
 
 { tm_utils_$can_increase_scale_by - whether op's scale (its +2 bits
@@ -289,14 +300,20 @@ begin
   if (by < 0) or else (by > 3) then
     return;
   form := instr_attr_view_ptr_t(addr(instruction_attributes[instr^.opc]))^.opnds[k].form;
-  if form = 42 then
-    tm_utils_$can_increase_scale_by := op^.h.count + by = 1
-  else if (form = 36) or else (form = 34) then
-    tm_utils_$can_increase_scale_by := op^.h.count + by = 2
-  else if (form = 39) or else (form = 33) then
-    tm_utils_$can_increase_scale_by := op^.h.count + by = 3
-  else if (form = 21) or else (form = 10) or else (form = 7) or else (form = 3) then
-    tm_utils_$can_increase_scale_by := op^.h.count + by <= 3;
+  if form <> 42 then begin
+    if not ((form = 36) or else (form = 34)) then begin
+      if not ((form = 39) or else (form = 33)) then begin
+        if (form = 21) or else (form = 10) or else (form = 7) or else (form = 3) then
+          tm_utils_$can_increase_scale_by := op^.h.count + by <= 3;
+      end
+      else
+        tm_utils_$can_increase_scale_by := op^.h.count + by = 3;
+    end
+    else
+      tm_utils_$can_increase_scale_by := op^.h.count + by = 2;
+  end
+  else
+    tm_utils_$can_increase_scale_by := op^.h.count + by = 1;
 end;
 
 { tm_utils_$can_postmodify_base_register_by - whether a load or store of

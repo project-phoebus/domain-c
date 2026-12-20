@@ -685,20 +685,17 @@ end;
 
 function get_canonical_base_node(
     e: iv_expr_ptr_t): iv_expr_ptr_t; options(val_param); internal;
-var
-  r: iv_expr_ptr_t;
 begin
-  r := nil;
+  get_canonical_base_node := nil;
   if e <> nil then
     case e^.kind of
       iv_value, iv_lts, iv_operand, iv_neg, iv_mul:
-        r := e;
+        get_canonical_base_node := e;
       iv_add, iv_sub:
-        r := e^.right;
+        get_canonical_base_node := e^.right;
       otherwise
         ;
     end;
-  get_canonical_base_node := r;
 end;
 
 { get_canonical_remaining_node - a sum's or difference's left child,
@@ -706,14 +703,11 @@ end;
 
 function get_canonical_remaining_node(
     e: iv_expr_ptr_t): iv_expr_ptr_t; options(val_param); internal;
-var
-  r: iv_expr_ptr_t;
 begin
-  r := nil;
+  get_canonical_remaining_node := nil;
   if e <> nil then
     if (e^.kind = iv_sub) or else (e^.kind = iv_add) then
-      r := e^.left;
-  get_canonical_remaining_node := r;
+      get_canonical_remaining_node := e^.left;
 end;
 
 { has_canonical_form - e has a compare node.  0x239414, 0x16 bytes. }
@@ -1286,10 +1280,10 @@ begin
       end
       else if cr^.kind = iv_value then begin
         free_expression(e);
-        if canonical_base_node_is_positive(rt) then
-          v := -cr^.value
+        if not canonical_base_node_is_positive(rt) then
+          v := cr^.value
         else
-          v := cr^.value;
+          v := -cr^.value;
         if canonical_base_node_is_positive(l) then
           v := v + cl^.value
         else
@@ -1560,12 +1554,11 @@ end;
 
 function iv_utils_$compare_expressions;
 var
-  r: boolean;
   k: integer32;
 begin
-  r := false;
+  iv_utils_$compare_expressions := false;
   if (a = nil) and then (b = nil) then
-    r := true
+    iv_utils_$compare_expressions := true
   else if (a <> nil) and then (b <> nil) then
     if a^.kind = b^.kind then
       if iv_nchildren[a^.kind] > 0 then begin
@@ -1574,31 +1567,34 @@ begin
             iv_utils_$compare_expressions := false;
             return;
           end;
-        r := true;
+        iv_utils_$compare_expressions := true;
       end
       else
         case a^.kind of
           iv_value:
-            r := a^.value = b^.value;
+            if a^.value = b^.value then
+              iv_utils_$compare_expressions := true;
           iv_lts:
-            r := a^.lts = b^.lts;
+            if a^.lts = b^.lts then
+              iv_utils_$compare_expressions := true;
           iv_operand:
             if a^.opnd.h.kind = b^.opnd.h.kind then
               case a^.opnd.h.kind of
                 operand$displacement_arg_block, operand$displacement_stack_frame,
                 operand$displacement_literal_pool:
-                  r := (a^.opnd.link = b^.opnd.link)
-                       and (a^.opnd.value = b^.opnd.value);
+                  if (a^.opnd.link = b^.opnd.link) and then
+                     (a^.opnd.value = b^.opnd.value) then
+                    iv_utils_$compare_expressions := true;
                 operand$ip_reg_like, operand$fp_reg_like,
                 operand$fp_reg_pair_like:
-                  r := a^.opnd.lts = b^.opnd.lts;
+                  if a^.opnd.lts = b^.opnd.lts then
+                    iv_utils_$compare_expressions := true;
                 otherwise
                   ;
               end;
           otherwise
             ;
         end;
-  iv_utils_$compare_expressions := r;
 end;
 
 { propagate_up_cost - the cost of computing e in each register file (1
@@ -1757,22 +1753,23 @@ begin
           if c^.kind = iv_value then begin
             if not lir_$can_encode_as_immediate_operand(c^.value,
                        iv_opc[1, e^.kind], pos) then
-              if (pos <> 1) and then (iv_commuted[e^.kind] <> 0)
+              if not ((pos <> 1) and then (iv_commuted[e^.kind] <> 0)
                   and then first_operand_can_change(e)
                   and then lir_$can_encode_as_immediate_operand(c^.value,
-                          iv_opc[1, iv_commuted[e^.kind]], 1) then begin
+                          iv_opc[1, iv_commuted[e^.kind]], 1)) then
+                if not lir_$can_encode_as_immediate_operand(c^.value,
+                            ord(opc$move), 1) then
+                  e^.child[n]^.kind := iv_load
+                else begin
+                  e^.child[n] := create_move_expression(e^.child[n]);
+                  e^.child[n]^.rclass := 1;
+                end
+              else begin
                 x := e^.right;
                 e^.right := e^.left;
                 e^.left := x;
                 e^.kind := iv_commuted[e^.kind];
-              end
-              else if lir_$can_encode_as_immediate_operand(c^.value,
-                          ord(opc$move), 1) then begin
-                e^.child[n] := create_move_expression(e^.child[n]);
-                e^.child[n]^.rclass := 1;
-              end
-              else
-                e^.child[n]^.kind := iv_load;
+              end;
           end
           else if pos <> 1 then
             if (iv_commuted[e^.kind] <> 0) and then first_operand_can_change(e) then begin
@@ -1895,13 +1892,13 @@ begin
   p := pos;
   if r^.kind = iv_value then begin
     if not lir_$can_encode_as_immediate_operand(r^.value, opc, p) then
-      if lir_$can_encode_as_immediate_operand(r^.value, ord(opc$move),
-                                              1) then begin
+      if not lir_$can_encode_as_immediate_operand(r^.value, ord(opc$move),
+                                              1) then
+        r^.kind := iv_load
+      else begin
         r := create_move_expression(r);
         r^.rclass := 1;
-      end
-      else
-        r^.kind := iv_load;
+      end;
   end
   else if r^.kind = iv_operand then
     if not can_encode_as_register(r) then begin
@@ -2658,7 +2655,10 @@ begin
   else begin
     while (bb <> nil) and then (bb <> head) do
       bb := bb^.l70;
-    interval_contains_bb := bb <> nil;
+    if bb = nil then
+      interval_contains_bb := false
+    else
+      interval_contains_bb := true;
   end;
 end;
 
@@ -2684,9 +2684,7 @@ begin
   if s^.f2.exposed then
     if s^.l44 <> nil then
       s := s^.l44;
-  if not interval_contains_bb(s^.bb, head) then
-    r := true
-  else begin
+  if interval_contains_bb(s^.bb, head) then begin
     i := utils_ins_$operands_instruction(s^.refs);
     r := false;
     case i^.opc of
@@ -2712,7 +2710,9 @@ begin
       otherwise
         ;
     end;
-  end;
+  end
+  else
+    r := true;
   lts_is_loop_invariant := r;
 end;
 
@@ -2947,9 +2947,7 @@ begin
                 operand$exception_information] then
     r := iv_utils_$create_operand_expression(o^)
   else if k in [operand$ip_reg..operand$fp_reg_pair_physical] then begin
-    if o^.lts^.lr^.f2.physical_register then
-      r := nil
-    else begin
+    if not o^.lts^.lr^.f2.physical_register then begin
       s := o^.lts;
       if s^.f2.exposed then
         if s^.l44 <> nil then
@@ -2961,7 +2959,9 @@ begin
           r := iv_utils_$create_mul_expression(r,
                    iv_utils_$create_value_expression(lshft(1, c)));
       end;
-    end;
+    end
+    else
+      r := nil;
   end
   else
     r := nil;
@@ -3595,23 +3595,21 @@ end;
 function operand_is_any_induction_expression(
     o: opnd_ptr_t): boolean; options(val_param); internal;
 var
-  r: boolean;
   s: lts_ptr_t;
   i: instr_ptr_t;
 begin
-  r := false;
+  operand_is_any_induction_expression := false;
   if o^.h.kind in [operand$ip_reg..operand$fp_reg_pair_physical] then begin
     s := o^.lts;
     if s^.l24 <> 0 then
-      r := true
+      operand_is_any_induction_expression := true
     else if s^.f2.exposed then begin
       i := utils_ins_$operands_instruction(s^.refs);
       if i^.opc <> 203 then             { join_bp }
         if lts_ptr_t(s^.l44)^.l24 <> 0 then
-          r := true;
+          operand_is_any_induction_expression := true;
     end;
   end;
-  operand_is_any_induction_expression := r;
 end;
 
 { ixr_$find_current_lts_for_iv - variable v's confirmed segment (its
@@ -4393,16 +4391,14 @@ end;
 function ixt_$multiply_cost(
     v: iv_var_ptr_t;
     c: integer32): integer32; options(val_param); internal;
-var
-  m: iv_expr_ptr_t;
 begin
-  m := v^.mult;
   if v^.f48.kind <> 1 then begin
-    if not ((m^.kind = iv_value) and then (m^.value = 1)) then
-      c := c + c;
+    if not ((v^.mult^.kind = iv_value) and then (v^.mult^.value = 1)) then
+      c := c * 2;
   end
-  else if (m^.kind = iv_value) and then ((~(m^.value - 1) & m^.value) = m^.value) then begin
-    if m^.value <= 8 then
+  else if (v^.mult^.kind = iv_value) and then
+          ((~(v^.mult^.value - 1) & v^.mult^.value) = v^.mult^.value) then begin
+    if v^.mult^.value <= 8 then
       c := 0;
   end
   else

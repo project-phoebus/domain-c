@@ -354,10 +354,10 @@ begin
                   if rr.node^.xn[5].n2 = 5 then
                     rr.flags := rr.flags + [2]
                   else if rr.node^.xn[5].n1 in [4, 5] then begin
-                    if cargs_$options.cpu * [2, 4, 8, 9, 10] <> [] then
-                      rr.flags := rr.flags + [4]
+                    if cargs_$options.cpu * [2, 4, 8, 9, 10] = [] then
+                      rr.flags := rr.flags + [0]
                     else
-                      rr.flags := rr.flags + [0];
+                      rr.flags := rr.flags + [4];
                   end
                   else
                     rr.flags := rr.flags + [3];

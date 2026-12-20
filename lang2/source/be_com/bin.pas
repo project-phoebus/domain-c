@@ -839,12 +839,12 @@ var
   p: pos_list_ptr_t;
 begin
   c := cell;
-  if instruction_attributes[c^.h.opc].class in
+  if not (instruction_attributes[c^.h.opc].class in
      [class$fp_double, class$immediate, class$fp_control,
-      class$fp_single] then
-    size := 8
+      class$fp_single]) then
+    size := 4
   else
-    size := 4;
+    size := 8;
   while c^.h.b0_2 do begin
     c := c^.next;
     if instruction_attributes[c^.h.opc].class in

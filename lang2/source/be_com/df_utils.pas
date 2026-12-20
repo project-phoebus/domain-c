@@ -375,17 +375,18 @@ begin
     if lr^.f2.physical_register or else (lr = rtn^.lr140) or else (lr = rtn^.memory_lr)
        or else (lr = rtn^.db_lr) then
       complex := true
-    else if lts = nil then
-      complex := false
-    else if lr^.f2.b3_4 and then (zero_init or else (lts^.next <> nil)) then
-      complex := true
-    else if memory_home_is_initialized_fsym(il_$node_ptr_t(lr^.memory_home)) then
-      complex := true
-    else if lr^.mate = nil then
-      complex := false
+    else if lts <> nil then
+      if lr^.f2.b3_4 and then (zero_init or else (lts^.next <> nil)) then
+        complex := true
+      else if memory_home_is_initialized_fsym(il_$node_ptr_t(lr^.memory_home)) then
+        complex := true
+      else if lr^.mate = nil then
+        complex := false
+      else
+        complex := memory_home_is_initialized_fsym(
+                       il_$node_ptr_t(lr^.mate^.memory_home))
     else
-      complex := memory_home_is_initialized_fsym(
-                     il_$node_ptr_t(lr^.mate^.memory_home));
+      complex := false;
     if complex then begin
       lr^.ltss := nil;
       bv_$make_live_range_complex(rtn, lr);

@@ -477,9 +477,7 @@ begin
     b := il_$node_ptr_t(texp.base);
     if (b^.kind = set_type) and then (b^.xw[6] <= 32) then
       bits := b^.xw[6]
-    else if scalar then
-      bits := texp.size * 8
-    else begin
+    else if not scalar then begin
       if b^.kind = record_type then
         bits := b^.xl[3]
       else if b^.kind = parray_type then
@@ -493,7 +491,9 @@ begin
       n := bits mod 8;
       if n <> 0 then
         bits := bits + 8 - n;
-    end;
+    end
+    else
+      bits := texp.size * 8;
   end;
   attr_packed_size := bits;
 end;
@@ -705,10 +705,10 @@ begin
         end;
         if node^.kind = procedure_blk then
           return;
-        if node^.blk_atts.bat = extern_bat then
-          mask := [0..9]
+        if node^.blk_atts.bat <> extern_bat then
+          mask := [0..5, 8, 9]
         else
-          mask := [0..5, 8, 9];
+          mask := [0..9];
       end;
       otherwise
         error0(cerr_code_map[65], lex_line);

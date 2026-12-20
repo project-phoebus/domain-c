@@ -590,25 +590,23 @@ function sym_$object_with_immediate_disp(
     nd: univ_ptr): univ_ptr;
 var
   node: il_$node_ptr_t;
-  r: il_$node_ptr_t;
 begin
   node := nd;
-  r := nil;
+  sym_$object_with_immediate_disp := nil;
   if node <> nil then
     case node^.kind of
       var_name:
         if node^.xp[1] <> nil then
           if node^.xp[1]^.xw[8] <> 0 then
-            r := node;
+            sym_$object_with_immediate_disp := node;
       fortran_symbol:
         if node^.xw[35] <> 0 then
-          r := node;
+          sym_$object_with_immediate_disp := node;
       addr_con:
-        r := node;
+        sym_$object_with_immediate_disp := node;
       otherwise
         ;
     end;
-  sym_$object_with_immediate_disp := r;
 end;
 
 { sym_$is_static_vat - whether node (a variable or common member; else
@@ -947,16 +945,14 @@ function sym_$reformat_literal_operand(
     value: integer32;
     op: opnd_ptr_t): boolean;
 var
-  ok: boolean;
   l: univ_ptr;
 begin
-  ok := false;
+  sym_$reformat_literal_operand := false;
   l := sym_$reformat_literal(node);
   if l <> nil then begin
     op^.h.bytes := bytes & 7;
     op^.link := l;
     op^.value := value;
-    ok := true;
+    sym_$reformat_literal_operand := true;
   end;
-  sym_$reformat_literal_operand := ok;
 end;

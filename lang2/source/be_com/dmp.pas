@@ -2092,9 +2092,7 @@ begin
           if cargs_$options.db >= 2 then begin
             vfmt_$write('    PC RANGES OF LIFETIME: %$');
             pcr := dmp_pcr_ptr_t(dmp_lr_ptr_t(lr)^.l44);
-            if pcr = nil then
-              vfmt_$write('none.%.')
-            else begin
+            if pcr <> nil then begin
               n := 0;
               while pcr <> nil do begin
                 n := n + 1;
@@ -2109,7 +2107,9 @@ begin
               if n <> dmp_lr_ptr_t(lr)^.nranges then
                 vfmt_$write('   !!!ERROR!!! PC_LIVE_RANGE_ENTRIES DOES NOT MATCH ACTUAL NUMBER OF RECORDS.%.');
               vfmt_$write('%.');
-            end;
+            end
+            else
+              vfmt_$write('none.%.');
           end;
         end
         else begin

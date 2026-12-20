@@ -561,12 +561,12 @@ begin
     fortran_var := gspace(88);
     fortran_var^.kind := var_name;
   end;
-  if fresh then begin
+  if not fresh then
+    v := fortran_var
+  else begin
     v := gspace(88);
     v^.kind := var_name;
-  end
-  else
-    v := fortran_var;
+  end;
   v^.xp[1] := sym;
   v^.xw[4] := 0;
   v^.xp[7] := sym;
@@ -826,7 +826,6 @@ var
   zero: integer32;
   con: il_$node_ptr_t;
   s: il_$node_ptr_t;
-  loc: univ_ptr;
 begin
   if (7 in cargs_$options.flags_286) and then (v^.vr_vat = extern_vat) then begin
     if not (var_$bss in v^.vr_attr) then begin
@@ -838,7 +837,7 @@ begin
     pds_$add_var_attr(v^.xp[16], 2);
     pds_$add_var_attr(v^.xp[16], 4);
     add_to_reloc_obj_list(v);
-    loc := loc_build__relative_loc(1, v^.xw[39], 0, nil);
+    get_memory_loc := loc_build__relative_loc(1, v^.xw[39], 0, nil);
   end
   else begin
     failed := false;
@@ -847,19 +846,19 @@ begin
         force_add_string(strings_28, v^.xp[1]);
         pds_$add_var_attr(v^.xp[16], 2);
         pds_$add_var_attr(v^.xp[16], 4);
-        loc := loc_build__relative_loc(1, v^.xp[5]^.xp[48]^.xw[21],
+        get_memory_loc := loc_build__relative_loc(1, v^.xp[5]^.xp[48]^.xw[21],
                                        v^.xl[14], nil);
       end;
       static_vat: begin
         pds_$add_var_attr(v^.xp[16], 4);
-        loc := loc_build__relative_loc(1, v^.xp[5]^.xp[48]^.xw[21],
+        get_memory_loc := loc_build__relative_loc(1, v^.xp[5]^.xp[48]^.xw[21],
                                        v^.xl[14], nil);
       end;
       sect_vat: begin
         force_add_string(strings_28, v^.xp[1]);
         pds_$add_var_attr(v^.xp[16], 2);
         pds_$add_var_attr(v^.xp[16], 4);
-        loc := loc_build__relative_loc(1, v^.xp[20]^.xw[26], v^.xl[14],
+        get_memory_loc := loc_build__relative_loc(1, v^.xp[20]^.xw[26], v^.xl[14],
                                        nil);
       end;
       dynm_vat: begin
@@ -883,12 +882,12 @@ begin
           reg := 14;
         if (v^.xp[7]^.kind = param_name)
             and then (v^.xp[7]^.xp[4]^.kind = dynamic_array_type) then
-          loc := loc_build__relative_loc(2, reg, v^.xl[14],
+          get_memory_loc := loc_build__relative_loc(2, reg, v^.xl[14],
                                          addr(indirect_cell), nil)
         else if flag then
-          loc := loc_build__relative_loc(2, reg, 0, addr(v^.xl[14]), nil)
+          get_memory_loc := loc_build__relative_loc(2, reg, 0, addr(v^.xl[14]), nil)
         else
-          loc := loc_build__relative_loc(2, reg, v^.xl[14], nil);
+          get_memory_loc := loc_build__relative_loc(2, reg, v^.xl[14], nil);
       end;
       param_vat: begin
         flag := false;
@@ -904,10 +903,10 @@ begin
         else
           reg := 14;
         if flag then
-          loc := loc_build__relative_loc(2, reg, 0, addr(v^.xl[14]),
+          get_memory_loc := loc_build__relative_loc(2, reg, 0, addr(v^.xl[14]),
                                          addr(indirect_cell), nil)
         else
-          loc := loc_build__relative_loc(2, reg, v^.xl[14],
+          get_memory_loc := loc_build__relative_loc(2, reg, v^.xl[14],
                                          addr(indirect_cell), nil);
       end;
       extern_vat: begin
@@ -920,7 +919,7 @@ begin
         end;
         if (v^.xl[14] <> 0) and then not (var_$bss in v^.vr_attr) then
           bug_check('\\DEBUG_SYM_DMP_\GET_MEMORY_LOC -- Compiler failure, bad address constant.%$');
-        loc := loc_build__relative_loc(1, blk^.xp[48]^.xw[21], con^.xl[4],
+        get_memory_loc := loc_build__relative_loc(1, blk^.xp[48]^.xw[21], con^.xl[4],
                                        addr(indirect_cell), nil);
       end;
       xextrndef_vat: begin
@@ -928,13 +927,13 @@ begin
         pds_$add_var_attr(v^.xp[16], 4);
         pds_$add_var_attr(v^.xp[16], 2);
         s := v^.xp[5]^.xp[48];
-        loc := loc_build__relative_loc(1, s^.xw[21], s^.xl[5] + v^.xl[14],
+        get_memory_loc := loc_build__relative_loc(1, s^.xw[21], s^.xl[5] + v^.xl[14],
                                        nil);
       end;
       xstatic_vat: begin
         pds_$add_var_attr(v^.xp[16], 4);
         s := v^.xp[5]^.xp[48];
-        loc := loc_build__relative_loc(1, s^.xw[21], s^.xl[5] + v^.xl[14],
+        get_memory_loc := loc_build__relative_loc(1, s^.xw[21], s^.xl[5] + v^.xl[14],
                                        nil);
       end;
       xdynm_vat: begin
@@ -942,37 +941,36 @@ begin
            (target_properties.p_10 <= 3) then begin
           reg := reg_translate_at(blk^.xw[186], 0);
           if blk^.xp[18] = nil then
-            loc := loc_build__relative_loc(2, reg,
+            get_memory_loc := loc_build__relative_loc(2, reg,
                                            v^.xl[14] - v^.xp[5]^.xl[28], nil)
           else
-            loc := loc_build__relative_loc(2, reg, blk^.xp[18]^.xl[14],
+            get_memory_loc := loc_build__relative_loc(2, reg, blk^.xp[18]^.xl[14],
                                            addr(v^.xl[14]), nil);
         end
         else begin
           reg := 14;
           s := v^.xp[5];
-          loc := loc_build__relative_loc(2, reg,
+          get_memory_loc := loc_build__relative_loc(2, reg,
                                          s^.xl[20] - s^.xl[44] + v^.xl[14],
                                          nil);
         end;
       end;
-      based_vat: loc := loc_build__relative_loc(4, 0, v^.xl[14], nil);
+      based_vat: get_memory_loc := loc_build__relative_loc(4, 0, v^.xl[14], nil);
       absolute_vat: begin
         if (v^.xw[21] & 16#400) <> 0 then begin
           reg := reg_translate_at(rshft(v^.xl[14] & 16#7FFF0000, 16),
                                   v^.xw[29]);
-          loc := loc_build__register_loc(reg);
+          get_memory_loc := loc_build__register_loc(reg);
         end
         else begin
           pds_$add_var_attr(v^.xp[16], 4);
-          loc := loc_build__relative_loc(5, 0, v^.xl[14], nil);
+          get_memory_loc := loc_build__relative_loc(5, 0, v^.xl[14], nil);
         end;
       end;
       otherwise
         bug_check('\\DEBUG_SYM_DMP_\GET_MEMORY_LOC -- Unknown vat.%$');
     end;
   end;
-  get_memory_loc := loc;
 end;
 
 { get_var_location_rep - the location record (PDS_$MAKE_LOC) of
@@ -1298,7 +1296,7 @@ begin
                  null_set_type, void_type, cc_func_returning_type] then
     is_simple_type := true
   else if (t^.kind = subr_type) and then (t^.xp[1]^.kind = integer_type) and then
-          (((t^.xp[2]^.xl[2] = -32767) and (t^.xp[3]^.xl[2] = 32767)) or
+          (((t^.xp[2]^.xl[2] = -32767) and (t^.xp[3]^.xl[2] = 32767)) or else
            ((t^.xp[2]^.xl[2] = -128) and then (t^.xp[3]^.xl[2] = 127))) then
     is_simple_type := true
   else if (t^.kind = ptr_type) and then (t^.xp[1]^.kind = void_type) then
@@ -2151,10 +2149,10 @@ begin
       pds_$enter_named_record_current_scope(rec);
     end;
 10:
-    if o^.kind = fortran_symbol then
-      o := o^.xp[1]
+    if o^.kind <> fortran_symbol then
+      o := o^.xp[4]
     else
-      o := o^.xp[4];
+      o := o^.xp[1];
     if not second and then (o = nil) then begin
       second := true;
       o := blk^.xp[6];
@@ -2860,11 +2858,11 @@ begin
   first := b;
   while b <> nil do begin
     if b^.blk_atts.coded or else (b = first) then
-      if (b^.slevel > 0) or else
-         (b^.blk_atts.bat = extern_bat) then
-        add_string(strings_27, b^.xp[74])
+      if not ((b^.slevel > 0) or else
+         (b^.blk_atts.bat = extern_bat)) then
+        force_add_string(strings_28, b^.xp[74])
       else
-        force_add_string(strings_28, b^.xp[74]);
+        add_string(strings_27, b^.xp[74]);
     b := b^.xp[1];
   end;
   obj_offset := offset;

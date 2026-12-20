@@ -801,14 +801,14 @@ begin
           hw.h.may_generate_an_exception := false;
         if lir_2f40.class in [0, 11] then begin
           flags := flags & (~16#2000);
-          if cls in [2, 4, 7, 12, 14, 20, 21, 23, 24] then
-            hw.h.b2_7 := true
-          else begin
+          if not (cls in [2, 4, 7, 12, 14, 20, 21, 23, 24]) then begin
             flags := flags ! 16#1000;
             hw.h.may_generate_an_exception := false;
             size := size - 12;
             n := n - 1;
-          end;
+          end
+          else
+            hw.h.b2_7 := true;
         end
         else
           hw.h.b2_7 := true;
@@ -1830,11 +1830,7 @@ begin
 50:
       if (disp < target_properties.p_60) or else (disp > target_properties.p_5c) then
         goto 90;
-      if sym_$reformat_literal_operand(sol^.object_with_name, sol^.bytes, disp, op) then begin
-        if op^.h.kind <> operand$displacement_literal_pool then
-          bug_check('LIR_$BUILD_OPERAND -- improper literal pool operand%$');
-      end
-      else begin
+      if not sym_$reformat_literal_operand(sol^.object_with_name, sol^.bytes, disp, op) then begin
         nd := sol^.object_with_name;
         if nd^.kind = var_name then begin
           if nd^.w72 in [1, 3, 4, 7, 8, 10, 11] then begin
@@ -1869,6 +1865,10 @@ begin
           op^.h.kind := operand$displacement_arg_block
         else
           op^.h.kind := operand$displacement_stack_frame;
+      end
+      else begin
+        if op^.h.kind <> operand$displacement_literal_pool then
+          bug_check('LIR_$BUILD_OPERAND -- improper literal pool operand%$');
       end;
       al := alignment_from_il_node(sol^.object_with_name);
       mask := ord(operand_forms_mask[form.form]);
@@ -2439,21 +2439,23 @@ begin
              and then ((flags & 16#800) <> 0)) then begin
         d4 := d4 - 1;
         memw := true;
-        if utils_$instr_is_ref_to_argument_block(i) then begin
-          lr := addr(lir_e38);
-          mkind := 9;
-        end
-        else if not i^.h.b2_2 then begin
-          lr := lir_41d8;
-          mkind := 10;
-        end
-        else if (a.class = class$store) or else (i^.opc = 202) then begin
-          lr := addr(lir_e38);
-          mkind := 9;
-        end
+        if not utils_$instr_is_ref_to_argument_block(i) then
+          if i^.h.b2_2 then
+            if not ((a.class = class$store) or else (i^.opc = 202)) then begin
+              lr := lir_41d8;
+              mkind := 10;
+            end
+            else begin
+              lr := addr(lir_e38);
+              mkind := 9;
+            end
+          else begin
+            lr := lir_41d8;
+            mkind := 10;
+          end
         else begin
-          lr := lir_41d8;
-          mkind := 10;
+          lr := addr(lir_e38);
+          mkind := 9;
         end;
       end
       else if utils_$instr_is_ref_to_argument_block(i) then begin
@@ -2469,7 +2471,12 @@ begin
         build_non_register_reference(addr(i^.opnds[d4]), mkind, d4, [rrp$read],
                                      lr);
       if memw then begin
-        if i^.h.b2_2 and then (mkind = 9) and then (a.class = class$store) then begin
+        if not (i^.h.b2_2 and then (mkind = 9) and then (a.class = class$store)) then
+          if mkind = 9 then
+            lr := addr(lir_e38)
+          else
+            lr := lir_41d8
+        else begin
           if i^.opnds[2].h.kind <> operand$immediate then
             bug_check('LIR_$COMPLETE_INSTRUCTION -- non-immediate arg block offset%$');
           off := i^.opnds[2].value;
@@ -2483,11 +2490,7 @@ begin
             end;
           end;
           lr^.f2.b3_4 := true;
-        end
-        else if mkind = 9 then
-          lr := addr(lir_e38)
-        else
-          lr := lir_41d8;
+        end;
         if (props = nil) or else not props^.no_memory_write or else props^.b29 then begin
           if lr = addr(lir_e38) then
             lir_4218 := true;
@@ -3349,20 +3352,19 @@ function call_or_svc_argument_register(
     var cnt: lir_count_t;
     var regs: lir_regs_t): solution_ptr_t; options(val_param, internal);
 var
-  sol: solution_ptr_t;
   f: integer;
   r2: integer32;
 begin
   if kind = 0 then begin
-    sol := lir_3e60[reg];
+    call_or_svc_argument_register := lir_3e60[reg];
     f := 18;
   end
   else if kind = 1 then begin
-    sol := lir_3d60[reg];
+    call_or_svc_argument_register := lir_3d60[reg];
     f := 19;
   end
   else begin
-    sol := lir_3c60[reg];
+    call_or_svc_argument_register := lir_3c60[reg];
     f := 4;
   end;
   cnt.l := cnt.l + 1;
@@ -3383,7 +3385,6 @@ begin
         regs.s0 := regs.s0 - [reg & 31] - [r2 & 31];
     end;
   end;
-  call_or_svc_argument_register := sol;
 end;
 
 { add_serialized_lr_operands - for each register base + k (k in mask)

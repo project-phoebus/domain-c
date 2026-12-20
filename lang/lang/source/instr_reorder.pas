@@ -101,10 +101,9 @@ var
   function not_ok_to_move(
       c: codegen_$cell_ptr_t): boolean; options(val_param);
   var
-    r: boolean;
     p: codegen_$cell_ptr_t;
   begin
-    r := false;
+    not_ok_to_move := false;
     if (c^.kind in [def_lbl_instyp, br_instyp, cbr_instyp,
         link_instyp..fop_instyp, casejmp_instyp..align_instyp, fbr_instyp,
         m881_moverm_instyp, m881_movemr_instyp]) or else
@@ -113,7 +112,7 @@ var
        (c^.ads2.f5 * [0, 2] <> []) or else
        ((c^.ads2.f1 = 1) and then (c^.ads2.f2 = 13)) or else
        final_$is_unmoveable_fp_inst(c) then
-      r := true
+      not_ok_to_move := true
     else begin
       p := c^.prev;
       while p^.kind in codegen_$not_instructions do
@@ -121,12 +120,11 @@ var
       if (p^.op = 119) or else (p^.op = 116) or else (p^.op = 117) then
         case c^.op of
           12, 17, 18, 23, 24:
-            r := true;
+            not_ok_to_move := true;
           otherwise
             ;
         end;
     end;
-    not_ok_to_move := r;
   end;
 
   { store_to_memory - c writes memory: its first or second operand
@@ -522,10 +520,12 @@ var
       move := false;
       if not cannot_move(n, a) then
         if not testcc(n, get_mask(n)) then
-          if not is_fp_instr(a) then
-            move := true
-          else if c^.ads2.f2 = n^.ads1.f2 then
-            move := a^.ads1.f2 <> n^.ads1.f2;
+          if is_fp_instr(a) then begin
+            if c^.ads2.f2 = n^.ads1.f2 then
+              move := a^.ads1.f2 <> n^.ads1.f2;
+          end
+          else
+            move := true;
       if not move then begin
         b := c^.prev;
         while b^.kind = line_no_instyp do

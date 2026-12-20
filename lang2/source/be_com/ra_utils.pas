@@ -586,7 +586,6 @@ function spill_the_victims: boolean; internal;
 var
   size: integer32;
   tok: lr_ptr_t;
-  any: boolean;
   bb: bb_ptr_t;
   lr: lr_ptr_t;
   r: instr_ptr_t;
@@ -599,7 +598,7 @@ begin
   ru_homes := rws_alloc(size);
   init(ru_homes, size, 0);
   tok := nil;
-  any := false;
+  spill_the_victims := false;
   bb := ru_rtn^.bbs;
   while bb <> nil do begin
     lr := nil;
@@ -608,7 +607,7 @@ begin
       if lr <> nil then
         if not ((rrp$fp_reg_odd_only in lr^.rrp) and then (lr^.mate <> nil) and
                 bv_$test(bb^.live_in, lr^.mate)) then begin
-          any := true;
+          spill_the_victims := true;
           r := ru_remat^[lr^.id];
           if r <> nil then
             utils_$complete_copied_instr_at_bb_head(
@@ -651,7 +650,7 @@ begin
       if lr <> nil then
         if not ((rrp$fp_reg_odd_only in lr^.rrp) and then (lr^.mate <> nil) and then
                 bv_$test(bb^.live_out, lr^.mate)) then begin
-          any := true;
+          spill_the_victims := true;
           if ru_remat^[lr^.id] <> nil then
             bug_check('RA_UTILS_$spill_the_victims:  STORE requested for rematerializable LR%$');
           if rrp$ip_reg in lr^.rrp then begin
@@ -687,7 +686,6 @@ begin
     bb := bb^.next;
   end;
   rws_$release_heap(ru_homes, st);
-  spill_the_victims := any;
 end;
 
 { compute_high_level_pass_through - h's pass-through set and register
@@ -1016,7 +1014,10 @@ function enclosing_intervals_are_hammocks(
 var
   r: boolean;
 begin
-  r := level = 0;
+  if level = 0 then
+    r := true
+  else
+    r := false;
   if not r and then (h <> nil) then
     if h^.head^.f.depth = level - 1 then
       r := enclosing_intervals_are_hammocks(h^.parent, h^.head^.f.depth)
@@ -1241,14 +1242,13 @@ end;
 
 function ra_utils_$spill_pass_through_lrs;
 var
-  any: boolean;
   bb: bb_ptr_t;
   mark: integer32;
   lr: lr_ptr_t;
   s: lts_ptr_t;
   st: status_$t;
 begin
-  any := false;
+  ra_utils_$spill_pass_through_lrs := false;
   ru_rtn := rtn;
   ru_ham_space := nil;
   bv_$initialize_bit_vectors(rtn, rtn^.l192 + 1, 7, true);
@@ -1298,7 +1298,7 @@ begin
     if initialize_hammock_data then begin
       choose_spill_cost(ru_pass);
       choose_spill_victims;
-      any := spill_the_victims;
+      ra_utils_$spill_pass_through_lrs := spill_the_victims;
     end;
   if ru_ham_space <> nil then
     rws_$release_heap(ru_ham_space, st);
@@ -1306,7 +1306,6 @@ begin
     rws_$release_heap(ru_remat, st);
   bv_$release_bit_vectors(rtn);
   rws_$release_heap(ru_pass, st);
-  ra_utils_$spill_pass_through_lrs := any;
 end;
 
 { RA_UTILS_$REMATERIALIZE - the instruction that recomputes lr's value,
@@ -1548,11 +1547,11 @@ begin
   else if tmpl^.opc = ord(opc$copyd) then
     x := lir_$get_new_instruction_no_exceptions(addr(lir_3b80),
         ord(opc$copys), 0, nil, 0)
-  else if instruction_attributes[tmpl^.opc].class = class$fp_double then
-    bug_check('RA_UTILS: REMATERIALIZE_RESULT - unexpected DP instruction without 2nd LTS%$')
-  else
+  else if instruction_attributes[tmpl^.opc].class <> class$fp_double then
     x := lir_$get_new_instruction_no_exceptions(addr(lir_3b80),
-        tmpl^.opc, 0, nil, 0);
+        tmpl^.opc, 0, nil, 0)
+  else
+    bug_check('RA_UTILS: REMATERIALIZE_RESULT - unexpected DP instruction without 2nd LTS%$');
   first := nil;
   second := nil;
   x^.h.b2_6 := true;
@@ -1573,13 +1572,13 @@ begin
       end;
       o.h.num := k;
       if o.h.read and then not (o.h.kind in ru_not_reg) then begin
-        if not (o.h.kind in ru_regs) then
-          bug_check('RA_UTILS: REMATERIALIZE_RESULT - illegal read operand%$')
-        else begin
+        if o.h.kind in ru_regs then begin
           l := o.lts^.lr;
           if not (rrp$unique_value in l^.rrp) or else (l^.id = 0) then
             bug_check('RA_UTILS: REMATERIALIZE_RESULT - illegal read operand%$');
-        end;
+        end
+        else
+          bug_check('RA_UTILS: REMATERIALIZE_RESULT - illegal read operand%$');
         s := o.lts^.lr^.ltss;
         while s <> nil do begin
           if s^.bb = bb then
@@ -1593,12 +1592,12 @@ begin
           s^.lr^.f2.b3_4 := true;
         end;
         o.lts := s;
-        if s^.refs = nil then
-          s^.refs := addr(o)
-        else begin
+        if s^.refs <> nil then begin
           o.link := s^.refs^.link;
           s^.refs^.link := addr(o);
-        end;
+        end
+        else
+          s^.refs := addr(o);
       end
       else if o.h.modify then
         bug_check('RA_UTILS: REMATERIALIZE_RESULT - modify operand%$')
@@ -1736,15 +1735,15 @@ begin
   else if rrp$fp_reg in lts^.rrp then begin
     b := false;
     if lts^.rrp * [rrp$fp_reg_even_only, rrp$fp_reg_odd_only] <> [] then
-      if (kind = operand$fp_reg_pair) or else lts^.lr^.f2.physical_register then begin
+      if not ((kind = operand$fp_reg_pair) or else lts^.lr^.f2.physical_register) then
+        bug_check('RA_UTILS: PICK_INSTRUCTION -- unexpected even/odd FP_REG operand%$')
+      else begin
         v := node;
         if v^.kind = var_name then
           b := v^.l36 = 64
         else
           b := (ord(v^.b10) & 15) in [5, 6, 13];
-      end
-      else
-        bug_check('RA_UTILS: PICK_INSTRUCTION -- unexpected even/odd FP_REG operand%$');
+      end;
     if b and then (rrp$fp_reg_even_only in lts^.rrp) then
       pick_instruction := forms^[1]
     else if b and then (rrp$fp_reg_odd_only in lts^.rrp) then
@@ -1818,15 +1817,14 @@ function find_best_dom_bb(
 label
   10, 99;
 var
-  r: bb_ptr_t;
   d: bb_ptr_t;
 begin
-  r := nil;
+  find_best_dom_bb := nil;
   if (bb^.f.depth <> 0) and then (bb <> target) then begin
     d := bb^.l54;
     while d <> nil do begin
       if d = target then begin
-        r := d;
+        find_best_dom_bb := d;
         goto 99;
       end;
       if d^.f.depth = bb^.f.depth - 1 then
@@ -1834,21 +1832,20 @@ begin
       d := d^.l54;
     end;
 10:
-    r := d;
+    find_best_dom_bb := d;
     if d <> nil then begin
       while d <> nil do begin
         if d = target then
           goto 99;
         d := d^.l54;
       end;
-      r := nil;
+      find_best_dom_bb := nil;
     end;
     if d <> nil then
       if d^.f14.kind = 1 then
-        r := nil;
+        find_best_dom_bb := nil;
   end;
 99:
-  find_best_dom_bb := r;
 end;
 
 { break_one_loop - lr's segments moved to list: those in blocks deeper
@@ -2244,7 +2241,6 @@ function link_other_readers(
 label
   10, 99;
 var
-  result: boolean;
   bound: integer32;
   nregs: integer32;
   dist: integer32;
@@ -2257,7 +2253,7 @@ var
   x: instr_ptr_t;
   cur: opnd_ptr_t;
 begin
-  result := false;
+  link_other_readers := false;
   cur := new_op;
   if (pass = 2) or lir_main_da4 then
     goto 99;
@@ -2322,11 +2318,10 @@ begin
     cur := op;
     op := op^.link;
   until op = nil;
-  result := true;
+  link_other_readers := true;
 10:
   cur^.link := nil;
 99:
-  link_other_readers := result;
 end;
 
 { choose_store_position - the instruction a store (new, of op's value,

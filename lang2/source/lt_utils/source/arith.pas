@@ -102,10 +102,10 @@ begin
       else if (a < 0) and then (b < 0) then begin
         if (a = min_integer32) or else (b = min_integer32) then
           arith := min_integer32
-        else if (-a) + (-b) < 0 then
-          arith := min_integer32
+        else if (-a) + (-b) >= 0 then
+          arith := -((-a) + (-b))
         else
-          arith := -((-a) + (-b));
+          arith := min_integer32;
       end
       else
         arith := a + b;

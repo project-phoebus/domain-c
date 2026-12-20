@@ -412,15 +412,15 @@ function underlying_spill_location(
 var
   v: dbg_sym_ptr_t;
 begin
-  if lr^.node20 = nil then
-    underlying_spill_location := nil
-  else begin
+  if lr^.node20 <> nil then begin
     v := lr^.node20;
     if v^.kind = var_name then
       underlying_spill_location := v^.vspills
     else
       underlying_spill_location := v^.fspills;
-  end;
+  end
+  else
+    underlying_spill_location := nil;
 end;
 
 { loc_after - the location after instr: its own for a PMOVE (class 18,
@@ -449,8 +449,8 @@ end;
 function instr_is_pmove(
     instr: instr_ptr_t): boolean; options(val_param); internal;
 begin
-  instr_is_pmove := instruction_attributes[instr^.opc].b6_0 or
-      (instruction_attributes[instr^.opc].class = class$pmove);
+  with instruction_attributes[instr^.opc] do
+    instr_is_pmove := b6_0 or (class = class$pmove);
 end;
 
 { interesting_variable - whether lr holds a variable the debugger is

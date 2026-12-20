@@ -60,10 +60,10 @@ function max(
     a: integer;
     b: integer): integer;
 begin
-  if a > b then
-    max := a
+  if a <= b then
+    max := b
   else
-    max := b;
+    max := a;
 end;
 
 { min - the lesser of a and b.
@@ -74,10 +74,10 @@ function min(
     a: integer;
     b: integer): integer;
 begin
-  if a < b then
-    min := a
+  if a >= b then
+    min := b
   else
-    min := b;
+    min := a;
 end;
 
 { str_eql - s1 and s2 have the same length and characters.

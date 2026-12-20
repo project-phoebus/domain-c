@@ -766,7 +766,6 @@ function in_interval(
     b: bb_ptr_t;
     h: bb_ptr_t): boolean; options(val_param, internal);
 begin
-  in_interval := false;
   while b <> nil do begin
     if b = h then begin
       in_interval := true;
@@ -774,6 +773,7 @@ begin
     end;
     b := b^.l70;
   end;
+  in_interval := false;
 end;
 
 { loop_entry_is_conditional - whether the interval head h has both an
@@ -1210,15 +1210,15 @@ begin
   prev := nil;
   m := hdr^.l74;
   while m <> nil do begin
-    if m = b then begin
+    if m <> b then begin
+      m^.l70 := b;
+      prev := m;
+    end
+    else begin
       if prev = nil then
         hdr^.l74 := m^.l78
       else
         prev^.l78 := m^.l78;
-    end
-    else begin
-      m^.l70 := b;
-      prev := m;
     end;
     m := m^.l78;
   end;
@@ -2576,13 +2576,13 @@ begin
     if b^.f20.b20_6 then begin
       e := b^.preds;
       while e <> nil do
-        if e^.source^.f20.b20_3 then
-          e := nil
-        else begin
+        if not e^.source^.f20.b20_3 then begin
           e := e^.next_pred;
           if e = nil then
             b^.f20.b20_6 := false;
-        end;
+        end
+        else
+          e := nil;
       if b^.preds = nil then
         b^.f20.b20_6 := false;
     end;

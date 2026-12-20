@@ -1630,22 +1630,19 @@ end;
 
 function get_bucket_index(
     r: rec_p_t): integer; options(val_param); internal;
-var
-  index: integer;
 begin
   case r^.kind of
     0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13:
-      index := r^.src_loc^.file_index;
+      get_bucket_index := r^.src_loc^.file_index;
     signature_kind:
-      index := 0;
+      get_bucket_index := 0;
     variable_kind, label_kind, entry_kind, 18, 19:
-      index := main_index;
+      get_bucket_index := main_index;
     otherwise
       bug_check('\\PDS_\GET_BUCKET_INDEX -- unknown pds rec_type.%$');
   end;
   if not cargs_$options.cd then
-    index := main_index;
-  get_bucket_index := index;
+    get_bucket_index := main_index;
 end;
 
 { get_name_p - a record's name (+32): kinds 0..17; nil for 18..22.
@@ -2828,8 +2825,6 @@ end;
 function make_rec_ref(
     base: rec_p_t;
     dep: rec_p_t): dst_$rel_t; options(val_param); internal;
-var
-  ref: dst_$rel_t;
 begin
   if base = nil then
     bug_check('\\PDS_\MAKE_REC_REF -- NIL base rec pointer.%$');
@@ -2843,13 +2838,12 @@ begin
     if dep^.bucket = nil then
       bug_check('\\PDS_\MAKE_REC_REF -- NIL bucket back pointer.%$');
     if base^.bucket = dep^.bucket then
-      ref := make_relative_ref(base^.offset, dep^.offset)
+      make_rec_ref := make_relative_ref(base^.offset, dep^.offset)
     else
-      ref := make_include_rec_ref(base, dep);
+      make_rec_ref := make_include_rec_ref(base, dep);
   end
   else
-    ref := make_relative_ref(0, 0);
-  make_rec_ref := ref;
+    make_rec_ref := make_relative_ref(0, 0);
 end;
 
 { make_type_ref - a type's reference: a standard type's code (the top
@@ -2975,8 +2969,6 @@ end;
 function make_rec_ref_from_aux(
     base: aux_p_t;
     dep: rec_p_t): dst_$rel_t; options(val_param); internal;
-var
-  ref: dst_$rel_t;
 begin
   if base = nil then
     bug_check('\\PDS_\MAKE_REC_REF_FROM_AUX -- NIL base rec pointer.%$');
@@ -2990,13 +2982,12 @@ begin
     if dep^.bucket = nil then
       bug_check('\\PDS_\MAKE_REC_REF_FROM_AUX -- NIL bucket back pointer.%$');
     if base^.bucket = dep^.bucket then
-      ref := make_relative_ref(base^.offset, dep^.offset)
+      make_rec_ref_from_aux := make_relative_ref(base^.offset, dep^.offset)
     else
       bug_check('\\PDS_\MAKE_REC_REF_FROM_AUX -- No support for incl reference from aux rec.%$');
   end
   else
-    ref := make_relative_ref(0, 0);
-  make_rec_ref_from_aux := ref;
+    make_rec_ref_from_aux := make_relative_ref(0, 0);
 end;
 
 { make_type_ref_from_aux - as make_type_ref; its unknown tag message is

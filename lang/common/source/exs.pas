@@ -1008,11 +1008,11 @@ begin
       'EXS_$SUBPROGRAM_MAY_PROPOGATE_EXCEPTIONS_BY_EXPLICIT_RAISE -- b is not a subprogram block_rec%$');
   if not propagation_on then
     exs_$subprogram_may_propogate_exceptions_by_explicit_raise := false
-  else if blk^.info = nil then
-    exs_$subprogram_may_propogate_exceptions_by_explicit_raise := true
-  else
+  else if blk^.info <> nil then
     exs_$subprogram_may_propogate_exceptions_by_explicit_raise :=
-      blk^.info^.explicit;
+      blk^.info^.explicit
+  else
+    exs_$subprogram_may_propogate_exceptions_by_explicit_raise := true;
 end;
 
 { exs_$frame_has_handler_for_predefined_exception - 0x06A22A, 0x40

@@ -156,12 +156,13 @@ begin
     end;
     cell := cell^.next;
   end;
-  if lit <> nil then
-    choose_one_cse_solution := lit
-  else if am <> nil then
-    choose_one_cse_solution := am
+  if lit = nil then
+    if am <> nil then
+      choose_one_cse_solution := am
+    else
+      choose_one_cse_solution := reg
   else
-    choose_one_cse_solution := reg;
+    choose_one_cse_solution := lit;
 end;
 
 { map_cse_use_ob_to_cse_parent_ob - the parent of the CSE use node

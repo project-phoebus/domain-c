@@ -1684,17 +1684,18 @@ begin
   if l^.mark = m3 then
     goto 9;
   if simple then begin
-    if l^.refs = nil then
-      j := nil
-    else if l^.f2.exposed then
-      j := l
-    else begin
-      ji := utils_ins_$operands_instruction(l^.refs);
-      if ji^.opc = ord(opc$join_bp) then
-        j := ji^.opnds[1].lts
-      else
-        j := nil;
-    end;
+    if l^.refs <> nil then
+      if l^.f2.exposed then
+        j := l
+      else begin
+        ji := utils_ins_$operands_instruction(l^.refs);
+        if ji^.opc = ord(opc$join_bp) then
+          j := ji^.opnds[1].lts
+        else
+          j := nil;
+      end
+    else
+      j := nil;
     if j <> nil then
       if j^.refs <> nil then begin
         ji := utils_ins_$operands_instruction(j^.refs);
@@ -2023,15 +2024,17 @@ begin
         with i^.opnds[k]: o do begin
           if o.h.kind in [operand$ip_reg..operand$well_behaved_memory] then
             if o.h.rrp * [rrp$modify, rrp$write] <> [] then
-              if o.link <> nil then begin
+              if o.link = nil then begin
+                if o.lts^.f2.final then
+                  if (o.lts^.l28 <> nil) or else (o.lts^.l44 <> nil) then begin
+                    simple := false;
+                    exit;
+                  end;
+              end
+              else begin
                 simple := false;
                 exit;
-              end
-              else if o.lts^.f2.final then
-                if (o.lts^.l28 <> nil) or else (o.lts^.l44 <> nil) then begin
-                  simple := false;
-                  exit;
-                end;
+              end;
         end;
       if not simple then
         tr_utils_$attempt_copy_elimination(com_rtn, i)
@@ -2768,13 +2771,13 @@ begin
   end
   else
     t := nil;
-  if (mode = 1) and then (instruction_attributes[ld^.opc].log2_size >= 2) then
-    x := nil
-  else begin
+  if not ((mode = 1) and then (instruction_attributes[ld^.opc].log2_size >= 2)) then begin
     w := lshft(8, instruction_attributes[ld^.opc].log2_size);
     x := cvt_short_load_to_32_bits(ld, w,
         lshft(8, instruction_attributes[st^.opc].log2_size) - w - offset * 8);
-  end;
+  end
+  else
+    x := nil;
   com_$replace_oprs_value(addr(st^.opnds[1]), addr(ld^.opnds[3]), ld);
   utils_$excise_instruction_cleanly(ld, true);
   if x <> nil then
@@ -3011,9 +3014,8 @@ begin
     goto 9;
   if instruction_attributes[ia^.opc].class <> class$store then
     goto 9;
-  if (a^.refs^.h.kind = operand$well_behaved_memory) and then (a^.lr = b^.lr) then
-    r := true
-  else if mmt_utils_$addr_compare(ia, ib, false, disp) = 1 then
+  if ((a^.refs^.h.kind = operand$well_behaved_memory) and then (a^.lr = b^.lr)) or else
+     (mmt_utils_$addr_compare(ia, ib, false, disp) = 1) then
     r := true;
 9:
   ltss_on_stores_to_same_addr := r;
@@ -3361,15 +3363,17 @@ begin
     while i <> nil do begin
       if i^.h.b2_6 then
         if i^.opc = ord(opc$move) then
-          if (i^.opnds[1].h.kind = operand$immediate)
-              and then (i^.opnds[1].value = 0) then
-            move_is_zero(i)
-          else if i^.opnds[1].h.kind = operand$ip_reg_like then begin
-            lr := i^.opnds[1].lts^.lr;
-            if lr^.f2.physical_register then
-              if lr^.f2.physical_register_number = target_properties.p_14[0] then
-                move_is_zero(i);
-          end;
+          if not ((i^.opnds[1].h.kind = operand$immediate)
+              and then (i^.opnds[1].value = 0)) then begin
+            if i^.opnds[1].h.kind = operand$ip_reg_like then begin
+              lr := i^.opnds[1].lts^.lr;
+              if lr^.f2.physical_register then
+                if lr^.f2.physical_register_number = target_properties.p_14[0] then
+                  move_is_zero(i);
+            end;
+          end
+          else
+            move_is_zero(i);
       i := i^.next;
     end;
     b := b^.next;
@@ -3422,9 +3426,7 @@ begin
   r := false;
   b := l^.bb;
   f := l^.lr^.ltss;
-  if not f^.f2.exposed then
-    r := true
-  else begin
+  if f^.f2.exposed then begin
     d := f^.bb;
     while d <> nil do begin
       if d = b then
@@ -3433,7 +3435,9 @@ begin
     end;
     if d <> nil then
       r := true;
-  end;
+  end
+  else
+    r := true;
   def_dominates_use := r;
 end;
 

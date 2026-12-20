@@ -2433,15 +2433,13 @@ end;
 
 function ppio_$lookahead: char;
 var
-  c: char;
   p: ^char;
   status: status_$t;
 begin
-  c := chr(0);
+  ppio_$lookahead := chr(0);
   discard(ios_$locate(cur_stream, [ios_$preview_opt], p, 1, status));
   if (status.all = ios_$buffer_too_small) or else (status.all = 0) then
-    c := p^
+    ppio_$lookahead := p^
   else if status.all <> ios_$end_of_file then
     error_exit(status, '', 0);
-  ppio_$lookahead := c;
 end;

@@ -247,12 +247,9 @@ begin
       by_value := false;
       if (size <= 6) and then (node <> nil) and then (op <> 63) and (op <> 67) and then
           (op <> 159) then begin
-        if size = 6 then begin
-          if not ((node^.kind = cse_parent_ob) or (node^.kind = cse_use_ob) or
-                  (node^.kind = gen_tree_node) or (node^.kind = real_ob)) then
-            by_value := true;
-        end
-        else
+        if (size <> 6) or else
+           not ((node^.kind = cse_parent_ob) or (node^.kind = cse_use_ob) or
+                (node^.kind = gen_tree_node) or (node^.kind = real_ob)) then
           by_value := true;
       end;
       if (op <> 156) and then (op <> 155) then begin
@@ -267,12 +264,14 @@ begin
         case size of
           2, 4: begin
             if not ((op = 98) or (op = 94)) then begin
-              if op in [0..2, 63, 67, 71, 73, 129] then begin
+              if not (op in [0..2, 63, 67, 71, 73, 129]) then begin
+                if size = 4 then
+                  op := op + 1;
+              end
+              else begin
                 if by_value then
                   op := op - 1;
-              end
-              else if size = 4 then
-                op := op + 1;
+              end;
             end;
           end;
           6: begin
@@ -468,13 +467,13 @@ begin
       return;
   if m <> nil then begin
     if size = 7 then begin
-      if (m^.kind = alloc_temp) and then (op = 63) then
-        address(m, 0, t)
-      else begin
+      if not ((m^.kind = alloc_temp) and then (op = 63)) then begin
         load_address(m, t);
         kill_register(t.f2);
         t.f1 := 8;
-      end;
+      end
+      else
+        address(m, 0, t);
     end
     else if size = 2 then begin
       inquire(m, size, t);
@@ -564,12 +563,12 @@ begin
   if v^.xw[9] < 0 then
     if at_backend_506 then begin
       v^.kind := gen_tree_node;
-      if t^.kind = alloc_temp then
-        stack_fp(63, v^.tr_rlen, t)
-      else begin
+      if t^.kind <> alloc_temp then begin
         get_temp(v, false);
         stack_fp(63, v^.tr_rlen, v^.xp[10]);
-      end;
+      end
+      else
+        stack_fp(63, v^.tr_rlen, t);
     end;
 end;
 

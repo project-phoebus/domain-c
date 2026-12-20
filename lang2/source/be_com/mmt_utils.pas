@@ -306,10 +306,10 @@ procedure mmt_utils_$save_mmt_seq_instruction(
 var
   k: integer32;
 begin
-  if instr^.h.nopnds > 20 then
-    k := 0
+  if instr^.h.nopnds <= 20 then
+    k := instr^.h.nopnds
   else
-    k := instr^.h.nopnds;
+    k := 0;
   instr^.next := mu_seqs[k];
   mu_seqs[k] := instr;
 end;
@@ -616,17 +616,15 @@ function mmt_utils_$mmt_seq_add_tokens_from_bv(
     read: boolean;
     written: boolean): boolean;
 var
-  found: boolean;
   k: integer32;
 begin
-  found := false;
+  mmt_utils_$mmt_seq_add_tokens_from_bv := false;
   k := bv_$find_next_val(mmt_rtn, bv, 0);
   while k <> 0 do begin
-    found := true;
+    mmt_utils_$mmt_seq_add_tokens_from_bv := true;
     mmt_utils_$mmt_seq_add_token(mmt_token_map^[k], read, written);
     k := bv_$find_next_val(mmt_rtn, bv, k);
   end;
-  mmt_utils_$mmt_seq_add_tokens_from_bv := found;
 end;
 
 { mmt_utils_$can_combine_mmt_seqs - whether the active tokens can join
@@ -840,12 +838,12 @@ begin
   if a^.h.modify = 1 then begin
     if b^.h.modify = 1 then
       e := 0
-    else if index_b^.h.kind <> operand$immediate then begin
+    else if index_b^.h.kind = operand$immediate then
+      e := index_b^.value
+    else begin
       mmt_utils_$addr_compare := 0;
       return;
-    end
-    else
-      e := index_b^.value;
+    end;
   end
   else if b^.h.modify = 1 then begin
     if x^.h.kind <> operand$immediate then begin
@@ -884,12 +882,13 @@ begin
   end;
   if lshft(1, s1) <= disp then
     mmt_utils_$addr_compare := 3
-  else if lshft(1, s1) < lshft(1, s2) + disp then
-    mmt_utils_$addr_compare := 2
-  else if neg then
-    mmt_utils_$addr_compare := 4
+  else if lshft(1, s1) >= lshft(1, s2) + disp then
+    if neg then
+      mmt_utils_$addr_compare := 4
+    else
+      mmt_utils_$addr_compare := 5
   else
-    mmt_utils_$addr_compare := 5;
+    mmt_utils_$addr_compare := 2;
 end;
 
 { mmt_utils_$set_address_comparison_function - mu_compare and mu_inform
@@ -1548,14 +1547,14 @@ begin
         end
         else begin
           if seq <> nil then
-            if mmt_utils_$can_combine_mmt_seqs(seq, nil, nil) then begin
-              mmt_utils_$mmt_seq_add_tokens_from_instr(seq);
-              i := mmt_utils_$mmt_seq_emit(seq, true);
-              lir_utils_$excise_inst(seq);
+            if not mmt_utils_$can_combine_mmt_seqs(seq, nil, nil) then begin
+              i := mmt_utils_$mmt_seq_emit(i, after);
               seq := i;
             end
             else begin
-              i := mmt_utils_$mmt_seq_emit(i, after);
+              mmt_utils_$mmt_seq_add_tokens_from_instr(seq);
+              i := mmt_utils_$mmt_seq_emit(seq, true);
+              lir_utils_$excise_inst(seq);
               seq := i;
             end
           else begin
@@ -1728,9 +1727,7 @@ begin
           l := l^.next;
           while rrp$modify in l^.rrp do
             l := l^.next;
-          if l^.f2.exposed then
-            done := true
-          else begin
+          if not l^.f2.exposed then begin
             nlr := mmt_utils_$get_mem_lr;
             nlr^.ltss := prev^.next;
             prev^.next := l^.next;
@@ -1740,7 +1737,9 @@ begin
               s^.lr := nlr;
               s := s^.next;
             end;
-          end;
+          end
+          else
+            done := true;
         end;
       end;
     end;

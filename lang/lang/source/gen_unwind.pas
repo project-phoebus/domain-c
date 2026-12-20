@@ -511,17 +511,14 @@ var
   function allocate(
       var offset: integer32;
       size: alloc_size_t): gen_unwind_rec_ptr_t; options(val_param);
-  var
-    p: gen_unwind_rec_ptr_t;
   begin
     if mode <= 0 then
-      p := addr(buffer)
+      allocate := addr(buffer)
     else
-      p := putobj(offset, size);
+      allocate := putobj(offset, size);
     offset := offset + size;
     if odd(offset) then
       offset := offset + 1;
-    allocate := p;
   end;
 
   { unwind_record_kind_sr10_0 - the SR10.0 record kind for scope (0..3)
@@ -635,10 +632,10 @@ var
            (scope.a_sf_offset > 64) or else (scope.a_regs_pc > 124) or else
            (scope.a_frame_pc > 0) then
           unwind_record_kind_sr10_3 := 10
-        else if scope.a_frame_pushed then
-          unwind_record_kind_sr10_3 := 7
+        else if not scope.a_frame_pushed then
+          unwind_record_kind_sr10_3 := 8
         else
-          unwind_record_kind_sr10_3 := 8;
+          unwind_record_kind_sr10_3 := 7;
       otherwise
         ass_$precondition_fail(
             'GEN_UNWIND_\UNWIND_RECORD_KIND_SR10_3 -- bad target isp%$');

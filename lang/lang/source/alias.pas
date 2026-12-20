@@ -733,31 +733,31 @@ var
   sz: integer32;
   t: alias_$desc_t;                     { -24 }
 begin
-  if not build_alias_desc(n, size, d) then begin
-    alias_$get_alias_desc := false;
-    return;
-  end;
-  if d.sym <> nil then
-    v := d.sym
-  else
-    v := d.base;
-  if (v <> nil) and then ((v^.kind = fortran_symbol) or else (v^.kind = var_name))
-      and
-      not d.inexact then begin
-    if v^.kind = var_name then
-      sz := v^.xl[9] div 8
-    else if not (15 in alias_bits_t(v^.xl[2])) and
-        (((rshft(v^.xl[11], 28) = 3) and (v^.xl[8] = 0)) or else
-         ((rshft(v^.xl[11], 28) = 1) and then (v^.xl[10] <> 0))) then
-      sz := sz_fsym(v)
+  if build_alias_desc(n, size, d) then begin
+    if d.sym <> nil then
+      v := d.sym
     else
-      sz := 0;
-    if sz <> 0 then
-      if build_alias_desc(v, sz, t) then
-        if alias_$descriptors_are_identical(d, t) then
-          d.whole := true;
-  end;
-  alias_$get_alias_desc := true;
+      v := d.base;
+    if (v <> nil) and then
+       ((v^.kind = fortran_symbol) or else (v^.kind = var_name)) and then
+       not d.inexact then begin
+      if v^.kind = var_name then
+        sz := v^.xl[9] div 8
+      else if not (15 in alias_bits_t(v^.xl[2])) and then
+          (((rshft(v^.xl[11], 28) = 3) and (v^.xl[8] = 0)) or else
+           ((rshft(v^.xl[11], 28) = 1) and then (v^.xl[10] <> 0))) then
+        sz := sz_fsym(v)
+      else
+        sz := 0;
+      if sz <> 0 then
+        if build_alias_desc(v, sz, t) then
+          if alias_$descriptors_are_identical(d, t) then
+            d.whole := true;
+    end;
+    alias_$get_alias_desc := true;
+  end
+  else
+    alias_$get_alias_desc := false;
 end;
 
 { alias_$alias_desc_with_size - 0x074688, 0x2C bytes: the result of
@@ -1185,7 +1185,13 @@ begin
         return;
       if f^.slevel >= 0 then begin
         v := d.base;
-        if v^.kind = var_name then begin
+        if v^.kind <> var_name then begin
+          if (f^.slevel > 0) and then (v^.kind = fortran_symbol)
+              and then
+              (8 in alias_bits_t(v^.xl[6])) then
+            return;
+        end
+        else begin
           if (8 in alias_bits_t(v^.xl[8])) or else
               ((d.class in [3..11, 14..16])
                and then (il_180^.kind <> program_blk)) then begin
@@ -1196,11 +1202,7 @@ begin
               r := r^.xp[2];
             end;
           end;
-        end
-        else if (f^.slevel > 0) and then (v^.kind = fortran_symbol)
-            and then
-            (8 in alias_bits_t(v^.xl[6])) then
-          return;
+        end;
       end;
       p := f^.xp[3];
       for i := 0 to n^.xw[19] - n^.xu[13] - 2 do begin

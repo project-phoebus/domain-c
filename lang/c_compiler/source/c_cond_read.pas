@@ -142,9 +142,7 @@ end;
 function first_token(
     hash_first: boolean): cr_token_t; internal;
 begin
-  if hash_first then
-    pos := 1
-  else begin
+  if not hash_first then begin
     pos := 0;
     repeat
       pos := pos + 1;
@@ -153,7 +151,9 @@ begin
         return;
       end;
     until not ((cur_line^[pos] = ' ') or (cur_line^[pos] = chr(9)));
-  end;
+  end
+  else
+    pos := 1;
   if cur_line^[pos] <> '#' then begin
     first_token := cr_tok_other;
     return;

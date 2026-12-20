@@ -59,13 +59,13 @@ function cc_mentioned(
 var
   k: integer32;
 begin
-  cc_mentioned := false;
   for k := 1 to instr^.h.nopnds do
     with instr^.opnds[k]: o do
       if o.h.kind = operand$ip_condition_codes then begin
         cc_mentioned := true;
         return;
       end;
+  cc_mentioned := false;
 end;
 
 { insert_ipccnop - an IPCCNOP after instr (which marks itself as needing

@@ -1774,14 +1774,13 @@ end;
 function only_logical(
     t: il_$node_ptr_t): boolean; options(val_param); internal;
 var
-  r: boolean;
   i, first: integer;
 begin
-  r := true;
+  only_logical := true;
   case t^.kind of
     tree_node, cmp_tree_node:
       if not (c_tree_ptr_t(t)^.op in [compare_top, extend_top, f_extend_top, cc_c3expr_ptop..cc_post_id_ptop, cc_lognot_ptop]) then
-        r := false
+        only_logical := false
       else begin
         if c_tree_ptr_t(t)^.op = cc_c3expr_ptop then
           first := 2
@@ -1789,15 +1788,14 @@ begin
           first := 1;
         for i := first to c_tree_ptr_t(t)^.count do
           if not only_logical(c_tree_ptr_t(t)^.opnd[i]) then begin
-            r := false;
+            only_logical := false;
             exit;
           end;
       end;
     dindex_node, ptr_node, disp_node, sym_disp_node:
-      r := only_logical(t^.xp[6]);
+      only_logical := only_logical(t^.xp[6]);
     otherwise
   end;
-  only_logical := r;
 end;
 
 { find_post_opnd - the operand of t's post-increment (1, 2, 34, 35:
@@ -1815,25 +1813,23 @@ function find_post_opnd(
     t: il_$node_ptr_t): il_$node_ptr_t; options(val_param); internal;
 var
   i: integer;
-  r: il_$node_ptr_t;
 begin
   case t^.kind of
     tree_node, cmp_tree_node:
       if c_tree_ptr_t(t)^.op in [add_top, sub_top, f_add_top, f_sub_top] then
-        r := c_tree_ptr_t(t)^.opnd[1]
+        find_post_opnd := c_tree_ptr_t(t)^.opnd[1]
       else
         for i := 1 to c_tree_ptr_t(t)^.count do
-          r := find_post_opnd(c_tree_ptr_t(t)^.opnd[i]);
+          find_post_opnd := find_post_opnd(c_tree_ptr_t(t)^.opnd[i]);
     dindex_node: begin
       discard(find_post_opnd(t^.xp[6]));
-      r := find_post_opnd(t^.xp[9]);
+      find_post_opnd := find_post_opnd(t^.xp[9]);
     end;
     ptr_node, disp_node, sym_disp_node:
-      r := find_post_opnd(t^.xp[6]);
+      find_post_opnd := find_post_opnd(t^.xp[6]);
     otherwise
-      r := il_178;
+      find_post_opnd := il_178;
   end;
-  find_post_opnd := r;
 end;
 
 { add_or_update - count one more post-increment of v (by incr) in the
@@ -1998,15 +1994,17 @@ var
       x: il_$node_ptr_t;
       y: il_$node_ptr_t): boolean; options(val_param);
   begin
-    is_post_incr_candidate := false;
-    if x <> nil then
-      if (x^.kind = ptr_node) and (y^.kind = tree_node) and then
-         (c_tree_ptr_t(y)^.op = cc_post_id_ptop) and then
-         (c_tree_ptr_t(y)^.opnd[1]^.kind = var_name) and then
-         (c_tree_ptr_t(y)^.opnd[2]^.kind = tree_node) and then
-         (c_tree_ptr_t(c_tree_ptr_t(y)^.opnd[2])^.op = add_top) then
-        if c_tree_ptr_t(c_tree_ptr_t(y)^.opnd[2])^.opnd[2]^.kind in [blogical_ob..char_ob, char16_ob, binteger_ob] then
-          is_post_incr_candidate := true;
+    if (x <> nil) and then (x^.kind = ptr_node) and then
+       (y^.kind = tree_node) and then
+       (c_tree_ptr_t(y)^.op = cc_post_id_ptop) and then
+       (c_tree_ptr_t(y)^.opnd[1]^.kind = var_name) and then
+       (c_tree_ptr_t(y)^.opnd[2]^.kind = tree_node) and then
+       (c_tree_ptr_t(c_tree_ptr_t(y)^.opnd[2])^.op = add_top) and then
+       (c_tree_ptr_t(c_tree_ptr_t(y)^.opnd[2])^.opnd[2]^.kind in
+          [blogical_ob..char_ob, char16_ob, binteger_ob]) then
+      is_post_incr_candidate := true
+    else
+      is_post_incr_candidate := false;
   end;
 
 begin
@@ -2040,15 +2038,17 @@ begin
           k := r^.w18;
           if (k = 30) or else (k = 29) then
             r^.opnd[3] := walk_tree(r^.opnd[3], par, t);
-          if self_src then
-            build_assign(r^)
-          else if same or else (r^.opnd[1] <> r^.opnd[2]) then begin
-            a := c_tree_ptr_t(r^.opnd[2]);
-            while (a^.kind = tree_node) and then ((a^.op = extend_top) or else (a^.op = f_extend_top)) do
-              a := c_tree_ptr_t(a^.opnd[1]);
-            if il_$node_ptr_t(a) <> r^.opnd[1] then
-              build_assign(r^);
-          end;
+          if not self_src then begin
+            if same or else (r^.opnd[1] <> r^.opnd[2]) then begin
+              a := c_tree_ptr_t(r^.opnd[2]);
+              while (a^.kind = tree_node) and then ((a^.op = extend_top) or else (a^.op = f_extend_top)) do
+                a := c_tree_ptr_t(a^.opnd[1]);
+              if il_$node_ptr_t(a) <> r^.opnd[1] then
+                build_assign(r^);
+            end;
+          end
+          else
+            build_assign(r^);
           res := r^.opnd[1];
         end;
         cc_post_id_ptop: begin

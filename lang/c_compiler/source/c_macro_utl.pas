@@ -651,15 +651,12 @@ end;
 
 function end_of_text_chain(
     p: mu_$tle_ptr_t): mu_$tle_ptr_t; options(val_param); internal;
-var
-  last: mu_$tle_ptr_t;
 begin
-  last := p;
+  end_of_text_chain := p;
   while p <> nil do begin
-    last := p;
+    end_of_text_chain := p;
     p := p^.next;
   end;
-  end_of_text_chain := last;
 end;
 
 { copy_body - a copy of a list; tail is left at its last element.

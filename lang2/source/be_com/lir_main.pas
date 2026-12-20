@@ -514,18 +514,19 @@ begin
       else
         result := 4;
     end;
-    if xfer^.split then
-      n := stores^[3]
-    else if xfer^.quad or else (arg^.f18.loc = ord(arg_loc$fp_reg_pair)) then
-      n := stores^[4]
-    else if arg^.f18.loc = ord(arg_loc$fp_reg) then
-      n := stores^[3]
-    else if n > 16 then
-      n := stores^[2]
-    else if n > 8 then
-      n := stores^[1]
+    if not xfer^.split then
+      if xfer^.quad or else (arg^.f18.loc = ord(arg_loc$fp_reg_pair)) then
+        n := stores^[4]
+      else if arg^.f18.loc = ord(arg_loc$fp_reg) then
+        n := stores^[3]
+      else if n > 16 then
+        n := stores^[2]
+      else if n > 8 then
+        n := stores^[1]
+      else
+        n := stores^[0]
     else
-      n := stores^[0];
+      n := stores^[3];
   end;
   if in_reg then begin
     if lir_main_400.live_range <> nil then
@@ -626,9 +627,7 @@ begin
   for k := 0 to 63 do begin
     skip := false;
     if which = 0 then begin
-      if k > 31 then
-        skip := true
-      else begin
+      if k <= 31 then begin
         sol := lir_3e60[k];
         sol^.object_with_name := lir_main_ac0[k];
         lr := lir_main_$add_live_range(sol, k);
@@ -636,7 +635,9 @@ begin
         lr^.rrp := [rrp$ip_reg];
         lr^.node20 := lir_main_ac0[k];
         regs := cv^.ip76 & 16#7FFFFFFF;
-      end;
+      end
+      else
+        skip := true;
     end
     else begin
       if which > 0 then begin
@@ -921,10 +922,10 @@ var
 begin
   nd := node;
   blk := nd^.xp[12];
-  if blk^.kind = entry_blk then
-    rtn := rtn_ptr_t(blk^.xp[37]^.xp[31])
+  if blk^.kind <> entry_blk then
+    rtn := rtn_ptr_t(blk^.xp[31])
   else
-    rtn := rtn_ptr_t(blk^.xp[31]);
+    rtn := rtn_ptr_t(blk^.xp[37]^.xp[31]);
   inh := top_level_inherited_attributes(nd);
   if nd <> lm_second_entry then begin
     lm_entry_node := nd;

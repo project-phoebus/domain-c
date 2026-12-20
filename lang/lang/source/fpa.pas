@@ -672,11 +672,7 @@ begin
   else begin
     t := b;
     check_ads(t);
-    if a.f2 in [16..23] then begin
-      address_reg(a.f2, r);
-      cg_addr_locks[r.f2] := cg_addr_locks[r.f2] + 1;
-    end
-    else begin
+    if not (a.f2 in [16..23]) then begin
       if t.f1 = 13 then
         if chk_assign(il_$node_ptr_t(t.x), from) <> t.f2 then
           if not cg_addr_cache[t.f2].live then begin
@@ -686,6 +682,10 @@ begin
             goto 1;
           end;
       get_register(il_$node_ptr_t(t.x), from, r);
+    end
+    else begin
+      address_reg(a.f2, r);
+      cg_addr_locks[r.f2] := cg_addr_locks[r.f2] + 1;
     end;
   1:
     if (t.f1 = 13) and then (t.f2 <> r.f2) then
@@ -1311,11 +1311,11 @@ begin
     m := m^.xp[5];
   if (cg_tree_ptr_t(m)^.w18 < 0) and then at_backend_506 then begin
     m^.kind := gen_tree_node;
-    if t^.kind = alloc_temp then
-      push_fpa_opr(t, 63, cg_tree_ptr_t(m)^.desc.rlen, 16)
-    else begin
+    if t^.kind <> alloc_temp then begin
       get_temp(m, false);
       push_fpa_opr(cg_tree_ptr_t(m)^.opnd[1], 63, cg_tree_ptr_t(m)^.desc.rlen, 16);
-    end;
+    end
+    else
+      push_fpa_opr(t, 63, cg_tree_ptr_t(m)^.desc.rlen, 16);
   end;
 end;

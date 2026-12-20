@@ -171,7 +171,6 @@ end;
 function target(
     n: il_$node_ptr_t): boolean; options(val_param); internal;
 var
-  r: boolean;
   k: integer;
   i: integer;
   m: il_$node_ptr_t;
@@ -179,33 +178,31 @@ var
   op: il_$top_t;
   p: il_$node_ptr_t;
 begin
-  r := true;
+  target := true;
   if n <> asn_target then
-    if (n^.kind in [tree_node..gen_tree_node, cmp_tree_node,
+    if not ((n^.kind in [tree_node..gen_tree_node, cmp_tree_node,
                     dindex_node..disp_node, cs_node, cc_call, pf_call,
                     cse_use_ob, sym_disp_node]) and then
-        (n^.xs[1] * [13, 14] <> []) then
-      r := true
-    else
+        (n^.xs[1] * [13, 14] <> [])) then
       case n^.kind of
         cse_parent_ob:
-          r := target(n^.xp[1]);
+          target := target(n^.xp[1]);
         pf_call:
           if target(n^.xp[4]) then
             n^.xs[1] := n^.xs[1] + [14]
           else
-            r := false;
+            target := false;
         cc_call:
           if target(n^.xp[4]) then
             n^.xs[1] := n^.xs[1] + [14]
           else
-            r := false;
+            target := false;
         cs_node: begin
           if target(n^.xp[5]) then
             n^.xs[1] := n^.xs[1] + [14];
           if target(n^.xp[6]) then
             n^.xs[1] := n^.xs[1] + [13];
-          r := n^.xs[1] * [13, 14] <> [];
+          target := n^.xs[1] * [13, 14] <> [];
         end;
         disp_node, ptr_node:
           if target(n^.xp[6]) then begin
@@ -213,39 +210,39 @@ begin
               n^.xs[1] := n^.xs[1] + [14];
           end
           else
-            r := false;
+            target := false;
         dindex_node: begin
-          r := false;
+          target := false;
           if target(n^.xp[6]) then begin
             if n^.xw[8] = 1 then
               n^.xs[1] := n^.xs[1] + [14];
-            r := true;
+            target := true;
           end;
           if target(n^.xp[9]) then begin
             if n^.xw[8] = 1 then
               n^.xs[1] := n^.xs[1] + [13];
-            r := true;
+            target := true;
           end;
         end;
         cse_use_ob:
           if asn_target = n^.xp[5] then
             n^.xs[1] := n^.xs[1] + [14]
           else
-            r := false;
+            target := false;
         cmp_tree_node, tree_node:
           case cg_tree_ptr_t(n)^.count of
             1:
               if target(cg_tree_ptr_t(n)^.opnd[1]) then
                 n^.xs[1] := n^.xs[1] + [14]
               else
-                r := false;
+                target := false;
             2: begin
               if target(cg_tree_ptr_t(n)^.opnd[1]) then
                 n^.xs[1] := n^.xs[1] + [14];
               if target(cg_tree_ptr_t(n)^.opnd[2]) then
                 n^.xs[1] := n^.xs[1] + [13];
               if n^.xs[1] * [13, 14] = [] then
-                r := false
+                target := false
               else if (13 in n^.xs[1]) and then
                   not (14 in n^.xs[1]) then begin
                 m := cg_tree_ptr_t(n)^.opnd[1];
@@ -268,7 +265,7 @@ begin
                     cg_tree_ptr_t(m)^.op := op;
                     cg_tree_ptr_t(m)^.opnd[2] := p;
                     n^.xs[1] := n^.xs[1] - [13];
-                    r := target(n);
+                    target := target(n);
                   end;
               end;
             end;
@@ -277,15 +274,16 @@ begin
               for i := 1 to cg_tree_ptr_t(n)^.count do
                 if target(cg_tree_ptr_t(n)^.opnd[i]) then
                   k := k + 1;
-              r := k > 0;
+              target := k > 0;
               if k > 1 then
                 n^.xs[1] := n^.xs[1] + [13, 14];
             end;
           end;
         otherwise
-          r := false;
-      end;
-  target := r;
+          target := false;
+      end
+    else
+      target := true;
 end;
 
 { tleftright - target's flags kept along the path to the destination
@@ -525,22 +523,23 @@ begin
     cg_asn_$block_move(count1, unit, opb, opa, r1, r2);
   end
   else begin
-    if ((s.desc.rlen = rlen_cs) and then (s.desc.w8 <> 0)) or else
-        (s.left^.kind = dindex_node) then begin
-      load_address(s.left, opa);
-      kill_register(opa.f2);
-      opa.f1 := 8;
-    end
-    else if ((cnt = 0) and then (rem <= 2)) or else ((cnt = 1) and then (rem = 0)) or else
-        (cnt < 0) then begin
-      address(s.left, 0, opa);
-      if cnt * unit + opa.y > 127 then begin
-        unlock(opa);
+    if not (((s.desc.rlen = rlen_cs) and then (s.desc.w8 <> 0)) or else
+        (s.left^.kind = dindex_node)) then
+      if ((cnt = 0) and then (rem <= 2)) or else ((cnt = 1) and then (rem = 0)) or else
+          (cnt < 0) then begin
+        address(s.left, 0, opa);
+        if cnt * unit + opa.y > 127 then begin
+          unlock(opa);
+          load_address(s.left, opa);
+          kill_register(opa.f2);
+          opa.f1 := 8;
+        end;
+      end
+      else begin
         load_address(s.left, opa);
         kill_register(opa.f2);
         opa.f1 := 8;
-      end;
-    end
+      end
     else begin
       load_address(s.left, opa);
       kill_register(opa.f2);
@@ -1132,12 +1131,13 @@ begin
   sz := size;
   case s.asnop of
     0:
-      if peek(s.right, size) <> 31 then
-        address(s.right, size, opb)
-      else if (size = 5) and then (peek(s.right, 4) <> 31) then
-        address(s.right, 4, opb)
-      else if (size = 4) and then (peek(s.right, 5) <> 31) then
-        address(s.right, 5, opb)
+      if peek(s.right, size) = 31 then
+        if (size = 5) and then (peek(s.right, 4) <> 31) then
+          address(s.right, 4, opb)
+        else if (size = 4) and then (peek(s.right, 5) <> 31) then
+          address(s.right, 5, opb)
+        else
+          address(s.right, size, opb)
       else
         address(s.right, size, opb);
     1, 2:

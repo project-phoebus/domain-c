@@ -124,19 +124,20 @@ begin
         wanted := (info.tp^.kind = set_type) or (info.tp^.kind = ptr_type) or
                   (info.tp^.kind = real_type);
       if wanted then begin
-        if (blk^.kind <> program_blk) and then
+        if not ((blk^.kind <> program_blk) and then
            not blk^.blk_atts.never_entered_recursively and then
            (v^.vr_vat in [static_vat, extern_vat, externdef_vat,
                           xstatic_vat, xextrndef_vat, sect_vat,
-                          absolute_vat]) then
-          res := 1
-        else if v^.vr_vat in [static_vat, extern_vat, externdef_vat, xstatic_vat,
-                              xextrndef_vat, sect_vat, absolute_vat] then
-          res := 4
-        else if is5 then
-          res := 6
+                          absolute_vat])) then
+          if v^.vr_vat in [static_vat, extern_vat, externdef_vat, xstatic_vat,
+                                xextrndef_vat, sect_vat, absolute_vat] then
+            res := 4
+          else if is5 then
+            res := 6
+          else
+            res := 5
         else
-          res := 5;
+          res := 1;
       end
       else
         res := 1;
@@ -168,17 +169,18 @@ begin
               (v^.xn[5].n2 = 5))) and then
             (v^.xl[7] = 0) and then (v^.xl2[14] = 0) then begin
       n := v^.xn[5].n2;
-      if (v^.fs_attr * [var_$volatile, var_$address_exposed,
+      if not ((v^.fs_attr * [var_$volatile, var_$address_exposed,
                         var_$nooptimize] <> []) or else
          ((n in [1, 3, 4, 7, 8, 10, 11]) and then
-          not blk^.blk_atts.never_entered_recursively) then
-        res := 7
-      else if n in [1, 3, 4, 7, 8, 10, 11] then
-        res := 13
-      else if n = 5 then
-        res := 15
+          not blk^.blk_atts.never_entered_recursively)) then
+        if n in [1, 3, 4, 7, 8, 10, 11] then
+          res := 13
+        else if n = 5 then
+          res := 15
+        else
+          res := 14
       else
-        res := 14;
+        res := 7;
     end
     else
       res := 7;

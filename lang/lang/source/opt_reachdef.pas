@@ -246,11 +246,11 @@ function assert_def_dominates_use(
     v: g_opt_varnum_t;
     b: g_opt_num_t): boolean; options(val_param); internal;
 begin
-  if v = 0 then
-    assert_def_dominates_use := false
-  else
+  if v <> 0 then
     assert_def_dominates_use :=
-      dom(basic_block_of_def(v), g_opt_blocks_ptr_t(il_11c)^[b]);
+      dom(basic_block_of_def(v), g_opt_blocks_ptr_t(il_11c)^[b])
+  else
+    assert_def_dominates_use := false;
 end;
 
 { assert_uninitialized_value_can_reach - a use of variable v in block b
@@ -307,10 +307,10 @@ end;
 function assert_nonempty_var_use_set(
     s: g_opt_varset_ptr_t): boolean; options(val_param); internal;
 begin
-  if s = nil then
-    assert_nonempty_var_use_set := false
+  if s <> nil then
+    assert_nonempty_var_use_set := s^ <> []
   else
-    assert_nonempty_var_use_set := s^ <> [];
+    assert_nonempty_var_use_set := false;
 end;
 
 { assert_this_definition_on_ud_chain - statement r is on chain c.
@@ -321,17 +321,14 @@ end;
 function assert_this_definition_on_ud_chain(
     c: g_opt_chain_ptr_t;
     r: integer): boolean; options(val_param); internal;
-var
-  found: boolean;
 begin
-  found := false;
+  assert_this_definition_on_ud_chain := false;
   while c <> nil do begin
     if c^.stmt <> nil then
       if c^.stmt^.hdr.region = r then
-        found := true;
+        assert_this_definition_on_ud_chain := true;
     c := c^.next;
   end;
-  assert_this_definition_on_ud_chain := found;
 end;
 
 { pt - n characters of s to the dump's line, the line printed and
@@ -676,14 +673,16 @@ begin
         2, 4, 5:
           ;
         1, 6:
-          if k <= r^.xw[37] then begin
+          if k > r^.xw[37] then begin
+            if r^.rt_set.val_param_flag then
+              c := 2;
+          end
+          else begin
             p := r^.xp[1];
             for i := 2 to k do
               p := p^.xp[1];
             c := p^.xw[22];
-          end
-          else if r^.rt_set.val_param_flag then
-            c := 2;
+          end;
         3:
           c := 2;
         otherwise
@@ -1483,10 +1482,10 @@ end;
 function assert_no_predecessors(
     b: g_opt_block_ptr_t): boolean; options(val_param); internal;
 begin
-  if b = nil then
-    assert_no_predecessors := false
+  if b <> nil then
+    assert_no_predecessors := b^.npreds = 0
   else
-    assert_no_predecessors := b^.npreds = 0;
+    assert_no_predecessors := false;
 end;
 
 { assert_predecessor_is_me - b's only predecessor is b.
@@ -1510,10 +1509,10 @@ end;
 function assert_block_is_entrypoint(
     b: g_opt_block_ptr_t): boolean; options(val_param); internal;
 begin
-  if b = nil then
-    assert_block_is_entrypoint := false
+  if b <> nil then
+    assert_block_is_entrypoint := b^.flags.b6 or b^.flags.run
   else
-    assert_block_is_entrypoint := b^.flags.b6 or else b^.flags.run;
+    assert_block_is_entrypoint := false;
 end;
 
 { assert_is_dominated_by_some_entrypoint - some dominator of b (up the
@@ -1544,15 +1543,14 @@ end;
 function statement_contained_by_unreachable_basic_block(
     s: g_opt_stmt_ptr_t): boolean; options(val_param); internal;
 begin
-  if s = nil then
-    bug_check('OPT_REACHDEF\STATEMENT_CONTAINED_BY_UNREACHABLE_BASIC_BLOCK -- not a top_level node%.')
-  else if not (s^.kind in [eval_node..cbranch_node, label_node,
-                           block_entry_node..return_node, use_def_ob,
-                           reg_list_ob, case_node_range_check,
-                           case_node_no_range_check,
-                           exception_handler_entry..release_dynamic_space,
-                               insert_bit_field, bit_field_assign, spine_mark,
-                               pa_mmu_bip]) then
+  if (s = nil) or else
+     (not (s^.kind in [eval_node..cbranch_node, label_node,
+                             block_entry_node..return_node, use_def_ob,
+                             reg_list_ob, case_node_range_check,
+                             case_node_no_range_check,
+                             exception_handler_entry..release_dynamic_space,
+                                 insert_bit_field, bit_field_assign, spine_mark,
+                                 pa_mmu_bip])) then
     bug_check('OPT_REACHDEF\STATEMENT_CONTAINED_BY_UNREACHABLE_BASIC_BLOCK -- not a top_level node%.');
   statement_contained_by_unreachable_basic_block := false;
   if s^.block <> nil then

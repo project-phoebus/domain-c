@@ -1812,7 +1812,6 @@ function print_exception_frame(
     blk: univ_ptr;
     n: integer): lt_ptr_t; internal; options(val_param);
 var
-  next: lt_ptr_t;
   h: lt_ptr_t;
   first: boolean;
   i: 0..6;
@@ -1822,11 +1821,11 @@ begin
   print_hex(integer32(f), 8);
   print_string(blanks, 2);
   if (f = nil) or else (f^.kind <> exception_frame) then begin
-    next := nil;
+    print_exception_frame := nil;
     print_string('**not an exception frame**', 26);
   end
   else begin
-    next := f^.xp[1];
+    print_exception_frame := f^.xp[1];
     print_string('Exception Frame Owner:', 22);
     print_tree_ref(f^.xp[3], true);
     print_string(' Enclosing:', 11);
@@ -1873,7 +1872,6 @@ begin
     end;
   end;
   fresh_ln(n);
-  print_exception_frame := next;
 end;
 
 { print_routine_block - the block b at indent n: its address, kind,
@@ -2200,19 +2198,19 @@ begin
       print_string('Vars used : ', 12);
       for i := 1 to il_180^.xw[145] do
         if (t^.st_vars <> nil) and then (t^.st_vars^[i] <> nil) and then (i in t^.st_used^) then begin
-          if il_180^.blk_atts.call = call_ftn then
-            print_string(t^.st_vars^[i]^^.fs_name, t^.st_vars^[i]^^.fs_len)
+          if il_180^.blk_atts.call <> call_ftn then
+            print_string(t^.st_vars^[i]^^.vr_name^.xc[18], t^.st_vars^[i]^^.vr_name^.xw[8])
           else
-            print_string(t^.st_vars^[i]^^.vr_name^.xc[18], t^.st_vars^[i]^^.vr_name^.xw[8]);
+            print_string(t^.st_vars^[i]^^.fs_name, t^.st_vars^[i]^^.fs_len);
           print_char(' ');
         end;
       fresh_ln(n);
     end;
     if (ord(t^.st_def) <> 0) and then (t^.kind <> reg_list_ob) then begin
-      if printed then
-        print_string('                Vars defined : ', 31)
+      if not printed then
+        print_string('Vars defined : ', 15)
       else
-        print_string('Vars defined : ', 15);
+        print_string('                Vars defined : ', 31);
       print_object_ptr(t^.st_vars^[ord(t^.st_def)]^, true);
       print_char(' ');
       fresh_ln(n);
@@ -2713,15 +2711,15 @@ begin
         print_string(', size=', 7);
         print_integer(d^.xl[5], 10, false);
         if d^.xp[4] <> nil then
-          if d^.xp[4]^.kind = fdata_clist then begin
+          if d^.xp[4]^.kind <> fdata_clist then
+            print_tree_exp(d^.xp[4], n + 2)
+          else begin
             p := d^.xp[4];
             repeat
               print_data_node(p, n + 2, false);
               p := p^.xp[1];
             until p = nil;
-          end
-          else
-            print_tree_exp(d^.xp[4], n + 2);
+          end;
       end;
     end;
     fdata_default_seq: begin

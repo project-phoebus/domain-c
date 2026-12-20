@@ -158,10 +158,12 @@ procedure error_exit(
     in name: univ iosub_$name_t;
     len: integer);
 begin
-  if len <> 0 then
-    error_$std_format(status, '"%a"%$', name, len)
-  else if status <> 0 then
-    error_$std_format(status, '%$');
+  if len = 0 then begin
+    if status <> 0 then
+      error_$std_format(status, '%$');
+  end
+  else
+    error_$std_format(status, '"%a"%$', name, len);
   pgm_$set_severity(pgm_$internal_fatal);
   pgm_$exit;
 end;

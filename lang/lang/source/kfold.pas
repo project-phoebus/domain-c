@@ -457,12 +457,11 @@ function node_number(
 label
   1;
 var
-  k: integer;
   w: 0..65535;
   i, j: integer;
   rg: g_opt_block_ptr_t;
 begin
-  k := 0;
+  node_number := 0;
   w := 0;
   if s^.kind in [tree_node, gen_tree_node, cmp_tree_node,
                  dindex_node..disp_node, cs_node, cc_call, pf_call,
@@ -478,7 +477,7 @@ begin
       j := rg^.first;
       for i := 0 to rg^.last - rg^.first do begin
         if kf_nodes_ptr_t(il_120)^[j] = s then begin
-          k := j;
+          node_number := j;
           goto 1;
         end;
         j := j + 1;
@@ -486,7 +485,6 @@ begin
     end;
   end;
 1:
-  node_number := k;
 end;
 
 begin { kfold_$general }

@@ -2688,7 +2688,9 @@ begin
   sect := c_blk_ptr_t(cdef_outer_block)^.data_sect;
   a := sect^.xp[3];
   while a <> nil do
-    if a^.kind = addr_con then begin
+    if a^.kind <> addr_con then
+      a := a^.xp[29]
+    else begin
       if (c_sym_ptr_t(a^.xp[2])^.var_vat <> vat_sect) and then
          (a^.xc[20] <> chr(3)) and then (c_sym_ptr_t(a^.xp[2]) = v) then begin
         a^.xl[3] := a^.xl[3] + v^.var_offset;
@@ -2698,9 +2700,7 @@ begin
       end
       else
         a := a^.xp[1];
-    end
-    else
-      a := a^.xp[29];
+    end;
 end;
 
 { array_dim_init - the elements of an array of element type et from
@@ -3195,12 +3195,13 @@ var
       varn_from_addr_con := il_178;
       return;
     end;
-    if a^.kind = var_name then
-      varn_from_addr_con := a
-    else if a^.kind = common_block_name then
-      varn_from_addr_con := a^.xp[3]
+    if a^.kind <> var_name then
+      if a^.kind = common_block_name then
+        varn_from_addr_con := a^.xp[3]
+      else
+        varn_from_addr_con := il_178
     else
-      varn_from_addr_con := il_178;
+      varn_from_addr_con := a;
   end;
 
   { check_addr_init - an address constant may initialize t: a 4-byte
@@ -3863,12 +3864,12 @@ begin
         if token_kind = ctk_rbrace then
           get;
       end
-      else if (token_kind = ctk_case) or else (token_kind = ctk_default) then begin
+      else if not ((token_kind = ctk_case) or else (token_kind = ctk_default)) then
+        error1(106, lex_line, lex_token)
+      else begin
         case_or_default_stat(fs);
         stat(follow);
-      end
-      else
-        error1(106, lex_line, lex_token);
+      end;
   end;
 done:
   case_e(csyn_1e8^.c);

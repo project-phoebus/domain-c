@@ -1282,10 +1282,10 @@ end;
 function bb_interval(
     bb: bb_ptr_t): bb_ptr_t; options(val_param); internal;
 begin
-  if bb^.f.distinguished_entry then
-    bb_interval := bb
+  if not bb^.f.distinguished_entry then
+    bb_interval := bb^.l70
   else
-    bb_interval := bb^.l70;
+    bb_interval := bb;
 end;
 
 { find_complex_driving_ltss - whether every path into bb (backward over

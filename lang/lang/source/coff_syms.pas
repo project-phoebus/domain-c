@@ -601,20 +601,18 @@ var
       sym: integer32): integer32; options(val_param);
   var
     l: unix_objmod_$linenos_ptr_t;
-    p: integer32;
     i: integer32;
   begin
-    p := 0;
+    get_lnno_ptr := 0;
     if uobj_nlnnos.l <> 0 then begin
       l := getobj(uobj_lnno_start, uobj_nlnnos.l * 6);
       for i := 0 to uobj_nlnnos.l do
         if (l^[i].l_lnno = 0) and then (l^[i].l_addr = sym) then begin
-          p := i * 6 + uobj_lnno_start;
+          get_lnno_ptr := i * 6 + uobj_lnno_start;
           exit;
         end;
       freeobj(l);
     end;
-    get_lnno_ptr := p;
   end;
 
   { get_section_no - the section number of symbol sym, read back from

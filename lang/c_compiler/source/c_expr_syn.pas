@@ -1235,10 +1235,10 @@ begin
           typ := tt;
           return;
         end;
-        if coerce(tt, cexs_23bc, false) then
-          typ := tt
+        if not coerce(tt, cexs_23bc, false) then
+          error1(76, lex_line, sym)
         else
-          error1(76, lex_line, sym);
+          typ := tt;
         cast_int_const(true);
         if cargs_$options.type_opt and then (typ.base^.kind = ptr_type) and then
            typ.base^.ptr_reference then begin

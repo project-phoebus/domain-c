@@ -167,12 +167,13 @@ define
 function opt_vec_$obj_is_float_const(
     t: il_$node_ptr_t): boolean; options(val_param); internal;
 begin
-  if t^.kind in [real_ob, dpreal_ob, fortran_symbol] then
-    opt_vec_$obj_is_float_const := true
-  else if t^.kind = ptr_node then
-    opt_vec_$obj_is_float_const := t^.xp[6]^.kind = fortran_symbol
+  if not (t^.kind in [real_ob, dpreal_ob, fortran_symbol]) then
+    if t^.kind = ptr_node then
+      opt_vec_$obj_is_float_const := t^.xp[6]^.kind = fortran_symbol
+    else
+      opt_vec_$obj_is_float_const := false
   else
-    opt_vec_$obj_is_float_const := false;
+    opt_vec_$obj_is_float_const := true;
 end;
 
 { get_increment - the step between the elements an indexing (145)
@@ -186,24 +187,22 @@ end;
 function get_increment(
     t: il_$node_ptr_t): il_$node_ptr_t; options(val_param); internal;
 var
-  r: il_$node_ptr_t;
   d: il_$node_ptr_t;
 begin
-  r := nil;
+  get_increment := nil;
   if t <> nil then
     if t^.kind = dindex_node then
       if t^.xp[7] <> nil then
         if t^.xp[7]^.kind = fortran_symbol then begin
           d := t^.xp[7]^.xp[8];
           if d^.xu[3] = 1 then
-            r := smcontk(linteger_ob, 1)
+            get_increment := smcontk(linteger_ob, 1)
           else if d^.xu[3] > 1 then
             if d^.xb[16].b15 then
-              r := smcontk(linteger_ob, d^.xl[6] - d^.xl[3] + 1)
+              get_increment := smcontk(linteger_ob, d^.xl[6] - d^.xl[3] + 1)
             else
-              r := d^.xp[9];
+              get_increment := d^.xp[9];
         end;
-  get_increment := r;
 end;
 
 { prolog - the loop's parts the transforms use: from the loop's head

@@ -84,9 +84,11 @@ var
 function cg_call_$is_a_nint(
     n: il_$node_ptr_t): boolean; options(val_param); internal;
 begin
-  cg_call_$is_a_nint := ((n^.kind = gen_tree_node) or else (n^.kind = tree_node))
-      and then
-      (cg_tree_ptr_t(n)^.op = f_math_top) and then (cg_tree_ptr_t(n)^.desc.w6 = 11);
+  cg_call_$is_a_nint := false;
+  if ((n^.kind = gen_tree_node) or else (n^.kind = tree_node)) and then
+     (cg_tree_ptr_t(n)^.op = f_math_top) and then
+     (cg_tree_ptr_t(n)^.desc.w6 = 11) then
+    cg_call_$is_a_nint := true;
 end;
 
 { cg_call_$is_proc_var_call - the designator n is called through a
@@ -146,15 +148,12 @@ end;
 function cg_call_$att_in_any_entry(
     k: il_$att_t;
     n: il_$node_ptr_t): boolean; options(val_param); internal;
-var
-  r: boolean;
 begin
-  r := k in n^.blk_set.atts;
-  if not r then
-    if n^.kind = entry_blk then
-      if n^.xp[37] <> nil then
-        r := k in n^.xp[37]^.blk_set.atts;
-  cg_call_$att_in_any_entry := r;
+  cg_call_$att_in_any_entry := false;
+  if (k in n^.blk_set.atts) or else
+     ((n^.kind = entry_blk) and then (n^.xp[37] <> nil) and then
+      (k in n^.xp[37]^.blk_set.atts)) then
+    cg_call_$att_in_any_entry := true;
 end;
 
 { cg_call_$alias_size_expand - descriptor d of argument n given the
@@ -610,16 +609,17 @@ begin
             nparams := nparams - 1;
           end;
           entry_blk, function_blk, procedure_blk: begin
-            if desig^.blk_atts.call = call_c_std then
-              b := true
-            else if n^.tr_rlen = rlen_cs then begin
-              if i = first then
-                cls := 11
-              else
-                cls := cg_words_ptr_t(desig)^[197 + i - first];
-            end
+            if desig^.blk_atts.call <> call_c_std then
+              if n^.tr_rlen <> rlen_cs then
+                cls := cg_words_ptr_t(desig)^[198 + i - first]
+              else begin
+                if i = first then
+                  cls := 11
+                else
+                  cls := cg_words_ptr_t(desig)^[197 + i - first];
+              end
             else
-              cls := cg_words_ptr_t(desig)^[198 + i - first];
+              b := true;
           end;
           func__type,
               proc__type: cls := cg_words_ptr_t(desig)^[40 + i - first];

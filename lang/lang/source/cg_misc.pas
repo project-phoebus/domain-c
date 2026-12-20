@@ -223,35 +223,33 @@ function unaligned(
     n: il_$node_ptr_t): boolean; options(val_param);
 var
   d: alias_$desc_t;
-  r: boolean;
 begin
   if 3 in cargs_$options.cpu then
     unaligned := false
   else begin
     alias_$basic_alias_desc(n, d);
-    r := odd(d.disp) or d.inexact;
+    unaligned := odd(d.disp) or d.inexact;
     if d.base <> nil then
       case d.base^.kind of
         var_name: begin
-          if (d.base^.vr_vat = extern_vat) or else (d.base^.vr_vat = param_vat) then
-            r := true;
+          if d.base^.vr_vat in [extern_vat, param_vat] then
+            unaligned := true;
         end;
         type_name: begin
           repeat
             d.base := d.base^.xp[7];
           until d.base^.kind <> type_name;
           if d.base^.kind <> record_type then
-            r := true;
+            unaligned := true;
         end;
         char_string_ob, common_block_name: ;
         fortran_symbol: begin
           if (d.base^.xn[5].n2 = 5)
               or else odd(ord(d.base^.xc[15])) then
-            r := true;
+            unaligned := true;
         end;
-        otherwise r := true;
+        otherwise unaligned := true;
       end;
-    unaligned := r;
   end;
 end;
 
@@ -809,10 +807,10 @@ end;
 
 function cg_misc_$strcmp_can_use_longs;
 begin
-  if unaligned(cg_tree_ptr_t(n)^.opnd[1]) then
-    cg_misc_$strcmp_can_use_longs := false
+  if not unaligned(cg_tree_ptr_t(n)^.opnd[1]) then
+    cg_misc_$strcmp_can_use_longs := not unaligned(cg_tree_ptr_t(n)^.opnd[2])
   else
-    cg_misc_$strcmp_can_use_longs := not unaligned(cg_tree_ptr_t(n)^.opnd[2]);
+    cg_misc_$strcmp_can_use_longs := false;
 end;
 
 { cg_misc_$strcmp_by_longs - strcmp(opnd[1], opnd[2]) of tree n by

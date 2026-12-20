@@ -1872,3 +1872,18 @@ cc.m68k unless marked.
     the original (skip_reg_list, cspe, inliner_actual); without the
     others the routines move away from the images or do not show it.
     The zero of twelve units steps its untyped parameter likewise.
+242. **The branch directions show the source's order.**  Rev 8.89 lays the
+    arms of an `if' out as they were written, so a compare that matches
+    ours but is followed by the opposite branch means that the arms
+    stood the other way round (or that our test is the reverse of the
+    original's: read both sides).  157 routines had arms to exchange.
+    Booleans show their form in the same way:
+    - `f := a and then b': `st'; `bra'; `clr'.
+    - `if n <> nil then f := X else f := false': the `clr' last;
+      `if not A then f := X else f := true': the `st' last.
+    - `f := false; if ... then f := true': the `clr' first, the `st'
+      last, no `bra'.
+    - 82 functions assigned their name directly where ours kept the
+      result in a local and copied it at the end.
+    - The same statement in both arms of `if A ... else if B ...' was
+      one `if A or else B' (7 routines).

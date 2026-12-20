@@ -938,14 +938,14 @@ begin
   if p = nil then
     l := lr^.ltss;
   while l <> nil do
-    if l^.bb^.order < ord then begin
-      p := l;
-      l := l^.next;
-    end
-    else begin
+    if l^.bb^.order >= ord then begin
       if l^.bb^.order <> ord then
         l := nil;
       exit;
+    end
+    else begin
+      p := l;
+      l := l^.next;
     end;
   prev := p;
   utils_$find_last_lts_in_bb := l;
@@ -2436,7 +2436,6 @@ end;
 function utils_$instr_is_ref_to_memory_home(
     instr: instr_ptr_t): boolean;
 var
-  cls: instr_class_t;
   data: lts_ptr_t;
   k: integer32;
   base: lr_ptr_t;
@@ -2445,63 +2444,68 @@ var
   s: univ_ptr;
   size: integer32;
 begin
-  cls := instruction_attributes[instr^.opc].class;
-  if cls = class$load then begin
-    data := instr^.opnds[3].lts;
-    k := 1;
-  end
-  else if cls = class$store then begin
-    data := instr^.opnds[1].lts;
-    k := 2;
-  end
-  else begin
-    utils_$instr_is_ref_to_memory_home := false;
-    return;
-  end;
-  base := instr^.opnds[k + 1].lts^.lr;
-  if not (rrp$safe_base_address in base^.rrp) or else
-      ((ut_conv_ptr_t(at_backend_4fc)^.lr116 <> base) and then
-       (ut_conv_ptr_t(at_backend_4fc)^.lr108 <> base)) then begin
-    utils_$instr_is_ref_to_memory_home := false;
-    return;
-  end;
-  lr := data^.lr;
-  with instr^.opnds[k]: op do begin
-    if op.h.kind = operand$displacement_stack_frame then begin
-      disp := op.value;
-      s := op.link;
-    end
-    else if op.h.kind = operand$immediate then begin
-      if op.link = nil then
-        disp := op.value
-      else
-        disp := sym_$displacement(op.link) - op.value;
-      s := op.link;
-    end
-    else begin
+  with instruction_attributes[instr^.opc]: ia do begin
+    case ia.class of
+      class$load: begin
+        data := instr^.opnds[3].lts;
+        k := 1;
+      end;
+      class$store: begin
+        data := instr^.opnds[1].lts;
+        k := 2;
+      end;
+      otherwise begin
+        utils_$instr_is_ref_to_memory_home := false;
+        return;
+      end;
+    end;
+    base := instr^.opnds[k + 1].lts^.lr;
+    if not (rrp$safe_base_address in base^.rrp) or else
+        ((ut_conv_ptr_t(at_backend_4fc)^.lr116 <> base) and then
+         (ut_conv_ptr_t(at_backend_4fc)^.lr108 <> base)) then begin
       utils_$instr_is_ref_to_memory_home := false;
       return;
     end;
-  end;
-  if (s = nil) or else (s <> lr^.memory_home) then begin
-    utils_$instr_is_ref_to_memory_home := false;
-    return;
-  end;
-  size := sym_$allocation_size_in_bytes(s);
-  case instruction_attributes[instr^.opc].log2_size of
-    0:
-      utils_$instr_is_ref_to_memory_home := (size = 4)
-        and then ((cls = class$store) and then (disp = 3));
-    1:
-      utils_$instr_is_ref_to_memory_home := (size = 4)
-        and ((cls = class$store) and (disp = 2));
-    2:
-      utils_$instr_is_ref_to_memory_home := ((disp = 0) and (size = 4))
-        or ((disp = 4) and (size = 8) and (rrp$fp_reg_odd_only in lr^.rrp));
-    3:
-      utils_$instr_is_ref_to_memory_home := (size = 8) and (disp = 0);
-    otherwise
+    lr := data^.lr;
+    with instr^.opnds[k]: op do begin
+      case op.h.kind of
+        operand$displacement_stack_frame: begin
+          disp := op.value;
+          s := op.link;
+        end;
+        operand$immediate: begin
+          if op.link = nil then
+            disp := op.value
+          else
+            disp := sym_$displacement(op.link) - op.value;
+          s := op.link;
+        end;
+        otherwise begin
+          utils_$instr_is_ref_to_memory_home := false;
+          return;
+        end;
+      end;
+    end;
+    if (s = nil) or else (s <> lr^.memory_home) then begin
       utils_$instr_is_ref_to_memory_home := false;
+      return;
+    end;
+    size := sym_$allocation_size_in_bytes(s);
+    case ia.log2_size of
+      0:
+        utils_$instr_is_ref_to_memory_home := (size = 4)
+          and ((ia.class = class$store) and (disp = 3));
+      1:
+        utils_$instr_is_ref_to_memory_home := (size = 4)
+          and ((ia.class = class$store) and (disp = 2));
+      2:
+        utils_$instr_is_ref_to_memory_home := ((disp = 0) and (size = 4))
+          or ((disp = 4) and (size = 8) and (rrp$fp_reg_odd_only in lr^.rrp));
+      3:
+        utils_$instr_is_ref_to_memory_home := (size = 8) and (disp = 0);
+      otherwise
+        utils_$instr_is_ref_to_memory_home := false;
+    end;
   end;
 end;
 

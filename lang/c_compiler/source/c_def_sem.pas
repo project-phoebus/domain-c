@@ -993,10 +993,9 @@ function check_types;
 label
   9;
 var
-  ok: boolean;
   pa, pb: c_parlist_ptr_t;
 begin
-  ok := true;
+  check_types := true;
   if a = b then
     goto 9;
   while (b^.kind = type_name) or else (a^.kind = type_name) or
@@ -1027,23 +1026,23 @@ begin
         pa := c_blk_ptr_t(a)^.params;
         a := c_blk_ptr_t(a)^.result;
       end;
-      if b^.kind = cc_func_returning_type then begin
-        pb := b^.fn_params;
-        b := b^.fn_result;
-      end
-      else begin
+      if b^.kind <> cc_func_returning_type then begin
         pb := c_blk_ptr_t(b)^.params;
         b := c_blk_ptr_t(b)^.result;
+      end
+      else begin
+        pb := b^.fn_params;
+        b := b^.fn_result;
       end;
       if not check_protos(pa, pb) then begin
-        ok := false;
+        check_types := false;
         goto 9;
       end;
     end
     else begin
       if (a^.arr_size <> b^.arr_size) and then (a^.arr_size <> 0) and then
          (b^.arr_size <> 0) then begin
-        ok := false;
+        check_types := false;
         goto 9;
       end;
       a := a^.arr_elem;
@@ -1056,12 +1055,11 @@ begin
                (a^.enum_int = b)) or else
               ((b^.kind = enum_type) and then (a^.kind = integer_type) and then
                (b^.enum_int = a))) then
-        ok := false;
+        check_types := false;
     end
     else
-      ok := false;
+      check_types := false;
 9:
-  check_types := ok;
 end;
 
 { has_data_init - v was given an initializer (flag 6).
@@ -1533,10 +1531,10 @@ begin
   v^.var_78 := -1;
   if bss then
     alloc_bss(v);
-  if not cargs_$options.xansi and then ((vat = vat_extdef) or else (vat = vat_ext)) then
-    blk := c_blk_ptr_t(cdef_outer_block)
+  if not (not cargs_$options.xansi and then ((vat = vat_extdef) or else (vat = vat_ext))) then
+    blk := c_blk_ptr_t(il_180)
   else
-    blk := c_blk_ptr_t(il_180);
+    blk := c_blk_ptr_t(cdef_outer_block);
   if (vat = vat_ext) and then (il_180 <> cdef_outer_block) and then
      cargs_$options.xansi then begin
     lnktbl_def_name(name, v);

@@ -995,7 +995,6 @@ var
   ph: add_node_$phase_t;                { D5 }
   x: an_ptr_t;                          { -40 }
   te: type_exp_t;                       { -32 }
-  res: il_$node_ptr_t;
 begin
   ph := (getphase(base) + getphase(item)) - [phase_vis, phase_dly];
   x := gspace(44);
@@ -1023,9 +1022,9 @@ begin
   x^.len := len;
   x^.rf_w40 := 0;
   if disp <> 0 then
-    res := add_dn(il_$node_ptr_t(x), item, disp)
+    add_dindexn := add_dn(il_$node_ptr_t(x), item, disp)
   else
-    res := il_$node_ptr_t(x);
+    add_dindexn := il_$node_ptr_t(x);
   if index <> nil then
     if index^.kind = tree_node then
       if (an_ptr_t(index)^.desc.rlen = rlen_addr) or else
@@ -1033,7 +1032,6 @@ begin
         x^.rf_phase := x^.rf_phase + [phase_indx_lng];
         x^.len := 4;
       end;
-  add_dindexn := res;
 end;
 
 { add_pn - see add_node.ins.pas.

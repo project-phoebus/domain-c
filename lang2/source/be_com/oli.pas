@@ -645,10 +645,11 @@ function is_exposed_or_produced_by_jbi(
 begin
   if s^.f2.exposed then
     is_exposed_or_produced_by_jbi := true
+  else if instruction_attributes[utils_ins_$operands_instruction(s^.refs)^.opc].class
+          = class$join_bp then
+    is_exposed_or_produced_by_jbi := true
   else
-    is_exposed_or_produced_by_jbi :=
-        instruction_attributes[utils_ins_$operands_instruction(s^.refs)^.opc].class
-        = class$join_bp;
+    is_exposed_or_produced_by_jbi := false;
 end;
 
 { fu_of - the functional unit an instruction of opcode opc runs on, by
@@ -1057,17 +1058,14 @@ end;
 
 function first_innermost_loop(
     bb: bb_ptr_t): bb_ptr_t; options(val_param); internal;
-var
-  h: bb_ptr_t;
 begin
   while bb <> nil do
     if bb^.f.distinguished_entry then begin
-      h := bb;
+      first_innermost_loop := bb;
       bb := bb_ptr_t(bb^.l74);
     end
     else
       bb := bb^.l78;
-  first_innermost_loop := h;
 end;
 
 { next_inner_loop - cur advanced to the next innermost loop inside
@@ -1415,24 +1413,24 @@ var
   ea, eb: iv_expr_ptr_t;
   sh: integer;
 begin
-  if a^.h.kind in oli_not_reg then
-    ea := iv_utils_$create_value_expression(0)
-  else begin
+  if not (a^.h.kind in oli_not_reg) then begin
     ea := iv_lts_ptr_t(a^.lts^.l24)^.ivar^.incr;
     sh := a^.h.count;
     if sh <> 0 then
       ea := iv_utils_$create_mul_expression(
           iv_utils_$create_value_expression(lshft(1, sh)), ea);
-  end;
-  if (i^.h.modify = 1) or else (b^.h.kind in oli_not_reg) then
-    eb := iv_utils_$create_value_expression(0)
-  else begin
+  end
+  else
+    ea := iv_utils_$create_value_expression(0);
+  if not ((i^.h.modify = 1) or else (b^.h.kind in oli_not_reg)) then begin
     eb := iv_lts_ptr_t(b^.lts^.l24)^.ivar^.incr;
     sh := b^.h.count;
     if sh <> 0 then
       eb := iv_utils_$create_mul_expression(
           iv_utils_$create_value_expression(lshft(1, sh)), eb);
-  end;
+  end
+  else
+    eb := iv_utils_$create_value_expression(0);
   induction_increment_of := iv_utils_$canonicalize_expression(
       iv_utils_$duplicate_expression(
       iv_utils_$create_add_expression(ea, eb)));
@@ -1661,10 +1659,9 @@ function simple_test(
 label
   99;
 var
-  dep: boolean;
   d, m, diff, r: integer32;
 begin
-  dep := false;
+  simple_test := false;
   if iv_expressions_differ_by_const(e1, e2, d) then begin
     m := x;
     if m < y then
@@ -1672,7 +1669,7 @@ begin
     if abs(d) >= m then
       if a = b then
         if d <> 0 then begin
-          dep := true;
+          simple_test := true;
           goto 99;
         end;
     if a = b then
@@ -1681,22 +1678,21 @@ begin
     r := d mod diff;
     if r <> 0 then begin
       if x = y then begin
-        dep := true;
+        simple_test := true;
         goto 99;
       end;
       if diff < d then
         if abs(r) > m then begin
-          dep := true;
+          simple_test := true;
           goto 99;
         end;
       if abs(diff mod d) > m then
-        dep := true;
+        simple_test := true;
     end
     else if ((d > 0) and (diff < 0)) or else ((d < 0) and then (diff > 0)) then
-      dep := true;
+      simple_test := true;
   end;
 99:
-  simple_test := dep;
 end;
 
 { gcd_test - references with increments a and b and initial addresses
@@ -1711,21 +1707,19 @@ function gcd_test(
     x: integer32;
     y: integer32): boolean; options(val_param); internal;
 var
-  dep: boolean;
   d, m: integer32;
 begin
-  dep := false;
+  gcd_test := false;
   if iv_expressions_differ_by_const(e1, e2, d) then
     if ((d mod gcd(a, b)) <> 0) and then (x = y) then
-      dep := true
+      gcd_test := true
     else begin
       m := x;
       if m < y then
         m := y;
       if d mod gcd(a, b) >= m then
-        dep := true;
+        gcd_test := true;
     end;
-  gcd_test := dep;
 end;
 
 { slope_test - references with increments a and b and initial addresses
@@ -2013,7 +2007,10 @@ begin
   o := s^.refs;
   while o^.link <> nil do
     o := o^.link;
-  modified := o^.h.modify;
+  if o^.h.modify then
+    modified := true
+  else
+    modified := false;
 end;
 
 { parity_matches - i's operands j and k ask for the same register
@@ -2025,9 +2022,11 @@ function parity_matches(
     j: integer32;
     k: integer32): boolean; options(val_param); internal;
 begin
-  parity_matches := (i^.opnds[j].h.rrp * [rrp$fp_reg_even_only,
-      rrp$fp_reg_odd_only]) = (i^.opnds[k].h.rrp * [rrp$fp_reg_even_only,
-      rrp$fp_reg_odd_only]);
+  if (i^.opnds[j].h.rrp * [rrp$fp_reg_even_only, rrp$fp_reg_odd_only])
+     = (i^.opnds[k].h.rrp * [rrp$fp_reg_even_only, rrp$fp_reg_odd_only]) then
+    parity_matches := true
+  else
+    parity_matches := false;
 end;
 
 { can_join - segments a and b, of simple live ranges (no complex id),
@@ -2040,11 +2039,13 @@ function can_join(
 begin
   can_join := false;
   if (a^.lr^.id = 0) and (b^.lr^.id = 0) then
-    if a^.f2.exposed and (a^.refs^.link = nil) then
-      can_join := true
-    else if not a^.f2.exposed then
-      if a^.refs^.link^.link = nil then
-        can_join := true;
+    if not (a^.f2.exposed and (a^.refs^.link = nil)) then begin
+      if not a^.f2.exposed then
+        if a^.refs^.link^.link = nil then
+          can_join := true;
+    end
+    else
+      can_join := true;
 end;
 
 { is_5op_candidate - a floating add or subtract that can become a
@@ -3322,15 +3323,15 @@ function exposed_at(
 var
   s: lts_ptr_t;
 begin
-  exposed_at := false;
   s := bb^.exposed;
   while s <> nil do begin
     if s^.lr = lr then begin
       exposed_at := true;
-      exit;
+      return;
     end;
     s := s^.next_exposed;
   end;
+  exposed_at := false;
 end;
 
 { consumed_in_downstream_bb - lr's final segment in bb reaches an
@@ -4410,7 +4411,10 @@ function precedes_in_schedule(
     a: instr_ptr_t;
     b: instr_ptr_t): boolean; options(val_param); internal;
 begin
-  precedes_in_schedule := oli_order[a^.num] < oli_order[b^.num];
+  if oli_order[a^.num] < oli_order[b^.num] then
+    precedes_in_schedule := true
+  else
+    precedes_in_schedule := false;
 end;
 
 { get_new_lr_pair - a new floating pair, its odd half for an odd half
@@ -6356,12 +6360,11 @@ end;
 
 function recurrence_constraints_ok: boolean; internal;
 var
-  ok: boolean;
   r: oli_rec_ptr_t;
   a, b: instr_ptr_t;
   lim: integer32;
 begin
-  ok := true;
+  recurrence_constraints_ok := true;
   r := oli_recurrences;
   while r <> nil do begin
     a := r^.from;
@@ -6370,13 +6373,12 @@ begin
     if (oli_iter[a^.num] - oli_iter[b^.num]) * oli_ii + oli_slot[a^.num]
         - oli_slot[b^.num] > lim then begin
       r^.violated := true;
-      ok := false;
+      recurrence_constraints_ok := false;
     end
     else
       r^.violated := false;
     r := r^.next;
   end;
-  recurrence_constraints_ok := ok;
 end;
 
 { clear_walk_marks - i's walk mark (+16) cleared, and those of the

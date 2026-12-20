@@ -710,9 +710,7 @@ begin
     writeln;
   end;
   n := sr^.reduced;
-  if n = nil then
-    reduced_align := 0
-  else
+  if n <> nil then
     case n^.tr_op of
       lshf_top: begin
         v := il_node_to_integer_value(n^.tr_opnd[2]);
@@ -760,7 +758,9 @@ begin
         else
           bug_check('ISC: alignment_from_sr_info: Unrecognized reduced operator.%$');
       end;
-    end;
+    end
+  else
+    reduced_align := 0;
   trace := isc_user_routines_356 or isc_user_routines_354;
   if trace then begin
     write('   alignment_of_reduced = ');
@@ -1631,7 +1631,10 @@ begin
           2: state := 2;
           3: state := 3;
         end;
-    is_sequence_of_ones := state <> 3;
+    if state = 3 then
+      is_sequence_of_ones := false
+    else
+      is_sequence_of_ones := true;
   end;
 end;
 
@@ -1667,7 +1670,10 @@ begin
           2: state := 2;
           3: state := 3;
         end;
-    is_sequence_of_ones_right_justified := state = 1;
+    if state = 1 then
+      is_sequence_of_ones_right_justified := true
+    else
+      is_sequence_of_ones_right_justified := false;
   end;
 end;
 
@@ -1703,7 +1709,10 @@ begin
           2: state := 3;
           3: state := 3;
         end;
-    is_sequence_of_zeroes := state <> 3;
+    if state = 3 then
+      is_sequence_of_zeroes := false
+    else
+      is_sequence_of_zeroes := true;
   end;
 end;
 
@@ -1851,10 +1860,10 @@ begin
           and then (s1^.bits_trusted + 1 = 0) then begin
     lo := s1^.bits_known;
     hi := s2^.bits_known;
-    if hi < 0 then
-      r := (lo <= hi) or (lo >= 0)
+    if hi >= 0 then
+      r := (lo <= hi) and (lo >= 0)
     else
-      r := (lo <= hi) and (lo >= 0);
+      r := (lo <= hi) or (lo >= 0);
   end
   else
     r := false;
@@ -1968,23 +1977,21 @@ end;
 
 function number_of_leftmost_zeroes;
 var
-  n: integer32;
   i: integer32;
   found: boolean;
 begin
-  n := 0;
+  number_of_leftmost_zeroes := 0;
   if x = 0 then
-    n := 32
+    number_of_leftmost_zeroes := 32
   else begin
     found := false;
     for i := 0 to 31 do
       if not found then
         if odd(rshft(x, 31 - i)) then begin
           found := true;
-          n := i;
+          number_of_leftmost_zeroes := i;
         end;
   end;
-  number_of_leftmost_zeroes := n;
 end;
 
 { number_of_leftmost_ones - the one bits above x's highest zero (0 for
@@ -1994,21 +2001,19 @@ end;
 
 function number_of_leftmost_ones;
 var
-  n: integer32;
   i: integer32;
   found: boolean;
 begin
-  n := 0;
+  number_of_leftmost_ones := 0;
   if x <> 0 then begin
     found := false;
     for i := 0 to 31 do
       if not found then
         if not odd(rshft(x, 31 - i)) then begin
           found := true;
-          n := i;
+          number_of_leftmost_ones := i;
         end;
   end;
-  number_of_leftmost_ones := n;
 end;
 
 { number_of_rightmost_zeroes - the zero bits below x's lowest one (32
@@ -2018,23 +2023,21 @@ end;
 
 function number_of_rightmost_zeroes;
 var
-  n: integer32;
   i: integer32;
   found: boolean;
 begin
-  n := 0;
+  number_of_rightmost_zeroes := 0;
   if x = 0 then
-    n := 32
+    number_of_rightmost_zeroes := 32
   else begin
     found := false;
     for i := 0 to 31 do
       if not found then
         if odd(rshft(x, i)) then begin
           found := true;
-          n := i;
+          number_of_rightmost_zeroes := i;
         end;
   end;
-  number_of_rightmost_zeroes := n;
 end;
 
 { number_of_rightmost_ones - the one bits below x's lowest zero (0 for
@@ -2044,21 +2047,19 @@ end;
 
 function number_of_rightmost_ones;
 var
-  n: integer32;
   i: integer32;
   found: boolean;
 begin
-  n := 0;
+  number_of_rightmost_ones := 0;
   if x <> 0 then begin
     found := false;
     for i := 0 to 31 do
       if not found then
         if not odd(rshft(x, i)) then begin
           found := true;
-          n := i;
+          number_of_rightmost_ones := i;
         end;
   end;
-  number_of_rightmost_ones := n;
 end;
 
 { well_known_literal - a literal solution of v (kind 14, from the
@@ -2192,12 +2193,11 @@ end;
 
 function is_a_register_solution;
 begin
-  if sol = nil then
-    is_a_register_solution := false
-  else
-    is_a_register_solution := sol^.kind
-        in [solution$fp_reg, solution$fp_reg_pair, solution$fp_reg_quad,
-            solution$ip_reg];
+  is_a_register_solution := false;
+  if (sol <> nil) and then
+     (sol^.kind in [solution$fp_reg, solution$fp_reg_pair,
+                    solution$fp_reg_quad, solution$ip_reg]) then
+    is_a_register_solution := true;
 end;
 
 { ip_reg_to_ip_reg_scaled - a copy (from the ISC heap) of the integer
@@ -2790,34 +2790,34 @@ end;
 
 function get_live_range_assigned;
 begin
-  if lr = nil then
-    get_live_range_assigned := false
+  if lr <> nil then
+    get_live_range_assigned := lr^.f2.physical_register
   else
-    get_live_range_assigned := lr^.f2.physical_register;
+    get_live_range_assigned := false;
 end;
 
 function get_live_range_no_modify;
 begin
-  if lr = nil then
-    get_live_range_no_modify := false
+  if lr <> nil then
+    get_live_range_no_modify := lr^.f2.physical_register_is_no_modify
   else
-    get_live_range_no_modify := lr^.f2.physical_register_is_no_modify;
+    get_live_range_no_modify := false;
 end;
 
 function get_live_range_register;
 begin
-  if lr = nil then
-    get_live_range_register := -1
+  if lr <> nil then
+    get_live_range_register := lr^.f2.physical_register_number
   else
-    get_live_range_register := lr^.f2.physical_register_number;
+    get_live_range_register := -1;
 end;
 
 function get_live_range_serialize;
 begin
-  if lr = nil then
-    get_live_range_serialize := false
+  if lr <> nil then
+    get_live_range_serialize := lr^.f2.physical_register_user_declared
   else
-    get_live_range_serialize := lr^.f2.physical_register_user_declared;
+    get_live_range_serialize := false;
 end;
 
 { get_live_range_of_imaginary_part - the second live range (+24) of the
@@ -3191,34 +3191,32 @@ end;
 
 function return_value_needs_assign_node;
 var
-  r: boolean;
   done: boolean;
   n: isc_node_ptr_t;
 begin
   if sym = nil then
-    r := false
+    return_value_needs_assign_node := false
   else if sym = dest then
-    r := false
+    return_value_needs_assign_node := false
   else if sym^.kind = fortran_symbol then begin
-    r := true;
+    return_value_needs_assign_node := true;
     n := isc_node_ptr_t(il_180)^.xp[1];
-    repeat
-      done := false;
+    done := false;
+    while not done do begin
       if n = nil then
         done := true
       else if not ((n^.kind = function_blk) and then (n^.bk_f294.slevel > 0)) then
         if n^.kind <> entry_blk then
           done := true
         else if n^.xp[24] = sym then begin
-          r := false;
+          return_value_needs_assign_node := false;
           done := true;
         end;
       n := n^.xp[1];
-    until done;
+    end;
   end
   else
-    r := true;
-  return_value_needs_assign_node := r;
+    return_value_needs_assign_node := true;
 end;
 
 { rlen_code_from_type_node - the register class code of the type node
@@ -3735,14 +3733,12 @@ end;
 
 function is_power_of_2;
 var
-  r: boolean;
   i: integer;
 begin
-  r := false;
+  is_power_of_2 := false;
   for i := 0 to 31 do
     if x = ur_powers[i] then
-      r := true;
-  is_power_of_2 := r;
+      is_power_of_2 := true;
 end;
 
 { invertible_in_sp, invertible_in_dp - a double constant's (89) flags
@@ -3960,16 +3956,14 @@ end;
 
 function solution_kind_of_symbol;
 var
-  k: solution$t;
   h: isc_solution_ptr_t;
 begin
-  k := solution$none;
+  solution_kind_of_symbol := solution$none;
   if isc_$is_a_register_candidate(sym) then begin
     h := isc_solution_ptr_t(isc_$get_home_solution(sym));
     if h <> nil then
-      k := h^.kind;
+      solution_kind_of_symbol := h^.kind;
   end;
-  solution_kind_of_symbol := k;
 end;
 
 { The printers.  Each writes its object on the standard output (no
@@ -4056,11 +4050,10 @@ end;
 function il_node_to_string;
 var
   n: il_$node_ptr_t;
-  r: char;
   i: integer;
 begin
   n := node;
-  r := ' ';
+  il_node_to_string := ' ';
   if n = nil then begin
     write('<nil il_node>');
   end
@@ -4260,7 +4253,7 @@ begin
           write(' bits>');
         end
         else
-          r := il_node_to_string(n^.xp[1]);
+          il_node_to_string := il_node_to_string(n^.xp[1]);
       array_type: begin
         write('array[');
         write(il_node_to_string(n^.xp[2]));
@@ -4359,7 +4352,6 @@ begin
         write('>');
       end;
     end;
-  il_node_to_string := r;
 end;
 
 { instruction_to_string - 0x219924, 0x40 bytes: instr 8 (only tested

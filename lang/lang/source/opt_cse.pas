@@ -563,7 +563,6 @@ var
   t: il_$node_ptr_t;
   tr: g_opt_tree_ptr_t;
   st: g_opt_stmt_ptr_t;
-  ok: boolean;
   up: boolean;
   k: integer;
   i: integer;
@@ -574,7 +573,7 @@ begin
   t := g_opt_nodes_ptr_t(il_120)^[n];
   tr := g_opt_tree_ptr_t(t);
   st := g_opt_stmt_ptr_t(t);
-  ok := false;
+  cse_$is_cseable := false;
   opt_loop_hoist^[n] := 0;
   for k := 1 to 4 do
     hoist[k] := 0;
@@ -594,7 +593,7 @@ begin
         end;
         rel := 1;
         cse_$set_hoistability(t^.xp[6], hoist[1]);
-        ok := not (phase_volexpr in tr^.flags);
+        cse_$is_cseable := not (phase_volexpr in tr^.flags);
       end;
     dindex_node: begin
       moved_check(t^.xp[6]);
@@ -604,7 +603,7 @@ begin
       alias_$alias_desc_with_size(opnds[1], 4, descs[1].d);
       opnds[2] := t^.xp[9];
       alias_$alias_desc_with_size(opnds[2], t^.xu[21], descs[2].d);
-      ok := true;
+      cse_$is_cseable := true;
       cse_$set_hoistability(t^.xp[6], hoist[1]);
       cse_$set_hoistability(t^.xp[9], hoist[2]);
       rel := rel_tab[hoist[1] = 0, hoist[2] = 0];
@@ -641,7 +640,7 @@ begin
           if not (phase_volexpr in tr^.flags) then
             if not (tr^.op in [bit_test_top, compare_top, call_top, func_call_top, set_compare_top, agg_compare_top, sr_top, align_top, cache_top]) then
               if tr^.count <= 4 then begin
-                ok := true;
+                cse_$is_cseable := true;
                 sz := delay_378[tr^.rlen];
                 if sz = 0 then
                   sz := tr^.size;
@@ -663,15 +662,17 @@ begin
                   end;
                 if (rel > 0) and then (hoist[rel] <> 0) then
                   for j := 1 to nopnds do
-                    if (hoist[j] > hoist[rel]) and (hoist[rel] <> 0) then
-                      rel := j
-                    else if hoist[j] = 0 then
-                      if opnds[j]^.kind in [tree_node, gen_tree_node,
-                                            cmp_tree_node,
-                                            dindex_node..disp_node, cs_node,
-                                            cc_call, pf_call, cse_use_ob,
-                                                sym_disp_node] then
-                        rel := j;
+                    if not ((hoist[j] > hoist[rel]) and (hoist[rel] <> 0)) then begin
+                      if hoist[j] = 0 then
+                        if opnds[j]^.kind in [tree_node, gen_tree_node,
+                                              cmp_tree_node,
+                                              dindex_node..disp_node, cs_node,
+                                              cc_call, pf_call, cse_use_ob,
+                                                  sym_disp_node] then
+                          rel := j;
+                    end
+                    else
+                      rel := j;
                 if (rel > 0) and then (hoist[rel] <> 0) then
                   for i := 1 to nopnds do
                     for j := i + 1 to nopnds do
@@ -734,7 +735,6 @@ begin
     end;
     otherwise ;
   end;
-  cse_$is_cseable := ok;
 end;
 
 { assert_zombie_tree - t is a tree (143, 137) no longer used.
@@ -1066,10 +1066,7 @@ begin
         end;
         cmp_tree_node: ;
         eval_node:
-          if xs^.eval_count <> 0 then
-            for m := 1 to xs^.eval_count do
-              moved_check(xs^.eval_opnd[m])
-          else begin
+          if xs^.eval_count = 0 then begin
             mark := xs^.block;
             if mark^.flags.latch then
               if t^.kind in [tree_node, dindex_node..disp_node,
@@ -1109,7 +1106,10 @@ begin
                     if hoist[m] = 0 then
                       opt_loop_hoist^[i] := 0;
               end;
-          end;
+          end
+          else
+            for m := 1 to xs^.eval_count do
+              moved_check(xs^.eval_opnd[m]);
         otherwise ;
       end;
 20:

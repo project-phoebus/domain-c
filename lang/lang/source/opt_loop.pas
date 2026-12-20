@@ -996,16 +996,14 @@ end;
 function findlooptail(
     in l: g_opt_block_ptr_t): g_opt_block_ptr_t;
 var
-  r: g_opt_block_ptr_t;
   j: integer;
 begin
-  r := l;
+  findlooptail := l;
   for j := 1 to l^.npreds do
     if (l^.serial = l^.pred[j]^.serial) and then (l^.pred[j] <> l) then begin
-      r := l^.pred[j];
+      findlooptail := l^.pred[j];
       exit;
     end;
-  findlooptail := r;
 end;
 
 { loopopt - under opt_on 16, 17 or 18: every block is marked visited;

@@ -306,12 +306,12 @@ begin
       if (regbits^[i] & mask) <> 0 then
         exit;
     p1 := p1 + 2;
-    if mask < 0 then begin
+    if mask >= 0 then
+      mask := lshft(mask, 2)
+    else begin
       mask := 3;
       i := i + 1;
-    end
-    else
-      mask := lshft(mask, 2);
+    end;
   end;
 end;
 
@@ -527,7 +527,6 @@ var
     y: g_opt_stmt_ptr_t;
     z: g_opt_stmt_ptr_t;
     cf: boolean;
-    lang: integer;
     rg: reg_num_t;
   begin
     if s = 0 then begin
@@ -537,8 +536,7 @@ var
     end;
     x := opt_4009c[s];
     ln := x^.line;
-    lang := il_180^.blk_atts.call;
-    cf := lang in [2, 3];
+    cf := il_180^.blk_atts.call in [2, 3];
     if ln = spos_$null_position then begin
       x := x^.prev;
       while x <> nil do begin
@@ -734,24 +732,22 @@ var
       v: integer;
       reg: integer): integer; options(val_param);
   var
-    res: integer;
     p: rv_words_ptr_t;
     k: integer;
   begin
     if not (v in seen) then begin
       seen := seen + [v];
       nvars := nvars + 1;
-      res := nvars;
+      fill_avail_heap := nvars;
     end
     else
-      res := 0;
+      fill_avail_heap := 0;
     if reg = 31 then
       p := addr(membits^[(v - 1) * words])
     else
       p := addr(regbits^[(v - 1) * words]);
     for k := 0 to words - 1 do
       p^[k] := p^[k] ! bits^[k];
-    fill_avail_heap := res;
   end;
 
   { is_reg_candidate - whether range rr's variable or parameter has a
@@ -779,7 +775,6 @@ var
     vnum: integer;
     cls: integer;
     reg: integer;
-    res: boolean;
     also: boolean;
     s: g_opt_stmt_ptr_t;
     j: integer;
@@ -789,7 +784,7 @@ var
     t := rr.node;
     if t^.kind = var_name then begin
       if (t^.xw[37] <= 0) or else (var_$temporary in t^.vr_attr) then begin
-        res := false;
+        is_reg_candidate := false;
         goto 10;
       end;
       vnum := t^.xw[37];
@@ -798,14 +793,14 @@ var
     else begin
       if (t^.xw[8] <= 0) or else
          ((var_$temporary in t^.fs_attr) and then (t <> il_180^.xp[24])) then begin
-        res := false;
+        is_reg_candidate := false;
         goto 10;
       end;
       vnum := t^.xw[8];
       cls := t^.xn[5].n2;
     end;
     reg := rr.reg;
-    res := true;
+    is_reg_candidate := true;
     also := false;
     if rr.reg <> 31 then
       if rr.defs <= 1 then
@@ -828,7 +823,7 @@ var
             if cls <> 5 then
               also := true
             else
-              res := false;
+              is_reg_candidate := false;
             if first then
               reg := 31;
           end;
@@ -848,7 +843,6 @@ var
     else if also then
       x := fill_avail_heap(rv_words_ptr_t(rr.live), vnum, reg);
 10:
-    is_reg_candidate := res;
   end;
 
   { need_lr_for_fvar - whether the function result (il_180's +96)

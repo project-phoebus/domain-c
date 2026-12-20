@@ -938,7 +938,6 @@ var
   coff: coff_$filehdr_ptr_t;
   tv: unix_time_$timeval_t;
   clock: time_$clock_t;
-  ts: integer32;
 begin
   check_init;
   obj_$inq_type_uid(chan, type_uid);
@@ -946,7 +945,7 @@ begin
     fhdr := obj_$get(chan, 0, sizeof(obj_$file_hdr_t), status);
     mhdr := obj_$get(chan, fhdr^.mod_hdr, sizeof(obj_$mod_hdr_t), status);
     obj_$free(chan, fhdr, status);
-    ts := mhdr^.time;
+    obj_$inq_ts := mhdr^.time;
     obj_$free(chan, mhdr, status);
   end
   else begin
@@ -954,10 +953,9 @@ begin
     tv.sec := coff^.f_timdat;
     tv.usec := 0;
     unix_time_$timeval_to_clock(1, tv, clock);
-    ts := clock.high;
+    obj_$inq_ts := clock.high;
     obj_$free(chan, coff, status);
   end;
-  obj_$inq_ts := ts;
 end;
 
 { obj_$inq_unix_ts - an object file's time, in Unix seconds.
@@ -973,7 +971,6 @@ var
   coff: coff_$filehdr_ptr_t;
   tv: unix_time_$timeval_t;
   clock: time_$clock_t;
-  ts: integer32;
 begin
   check_init;
   obj_$inq_type_uid(chan, type_uid);
@@ -984,15 +981,14 @@ begin
     clock.high := mhdr^.time;
     clock.low := 0;
     unix_time_$clock_to_timeval(1, clock, tv);
-    ts := tv.sec;
+    obj_$inq_unix_ts := tv.sec;
     obj_$free(chan, mhdr, status);
   end
   else begin
     coff := obj_$get(chan, 0, coff_$filhsz, status);
-    ts := coff^.f_timdat;
+    obj_$inq_unix_ts := coff^.f_timdat;
     obj_$free(chan, coff, status);
   end;
-  obj_$inq_unix_ts := ts;
 end;
 
 { obj_$open - finish opening a channel to write on its stream: its

@@ -870,10 +870,10 @@ begin
           if lr2^.f2.physical_register then
             if not (rrp$unique_value in lr2^.rrp) then begin
               if o1.h.kind in [operand$fp_reg, operand$fp_reg_pair] then begin
-                if lr2^.f2.physical_register_number > 31 then
-                  fp_hi := fp_hi - [lr2^.f2.physical_register_number + 31]
+                if lr2^.f2.physical_register_number <= 31 then
+                  fp_lo := fp_lo - [lr2^.f2.physical_register_number]
                 else
-                  fp_lo := fp_lo - [lr2^.f2.physical_register_number];
+                  fp_hi := fp_hi - [lr2^.f2.physical_register_number + 31];
               end
               else
                 ip := ip - [lr2^.f2.physical_register_number];
@@ -1827,12 +1827,12 @@ begin
             ok := false
           else begin
             n := n + 1;
-            if n > 256 then
-              ok := false
-            else begin
+            if n <= 256 then begin
               cands[n] := c;
               e := e^.next_succ;
-            end;
+            end
+            else
+              ok := false;
           end;
         end;
         if ok then begin
@@ -1902,12 +1902,12 @@ begin
                   end
                   else begin
                     n := n + 1;
-                    if n > 256 then
-                      ok := false
-                    else begin
+                    if n <= 256 then begin
                       cands[n] := c;
                       e := e^.next_succ;
-                    end;
+                    end
+                    else
+                      ok := false;
                   end;
                 end;
               if ok then begin
@@ -2217,10 +2217,10 @@ begin
                                      operand$fp_condition_codes] then
                       tr_utils_$attempt_test_elimination(rtn, i);
                   81, 79:               { sub, add }
-                    if tr_utils_$attempt_autoincrement(rtn, i) then
-                      again := true
+                    if not tr_utils_$attempt_autoincrement(rtn, i) then
+                      discard(tr_utils_$try_twiddling_disp(i, 0, true, true))
                     else
-                      discard(tr_utils_$try_twiddling_disp(i, 0, true, true));
+                      again := true;
                   otherwise
                     ;
                 end;

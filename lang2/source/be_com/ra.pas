@@ -796,16 +796,15 @@ end;
 
 function lr_safely_unconsumed(
     op: opnd_ptr_t): boolean; options(val_param); internal;
-var
-  lr: ra_lr_ptr_t;
 begin
-  lr_safely_unconsumed := false;
-  if op^.h.unconsumed and then op^.h.write then begin
-    lr := ra_lts_ptr_t(op^.lts)^.lr;
-    if (lr^.id = 0) and then (rrp$ip_reg in lr^.rrp) and then
-       not lr^.f2.physical_register and then (target_properties.p_14[0] >= 0) then
-      lr_safely_unconsumed := true;
-  end;
+  if op^.h.unconsumed and then op^.h.write and then
+     (ra_lts_ptr_t(op^.lts)^.lr^.id = 0) and then
+     (rrp$ip_reg in ra_lts_ptr_t(op^.lts)^.lr^.rrp) and then
+     not ra_lts_ptr_t(op^.lts)^.lr^.f2.physical_register and then
+     (target_properties.p_14[0] >= 0) then
+    lr_safely_unconsumed := true
+  else
+    lr_safely_unconsumed := false;
 end;
 
 { RA_$CLEAN_BB_AND_INIT_BIT_VECTORS - bb's instructions renumbered (a
@@ -1042,17 +1041,18 @@ begin
                   free := not (i^.h.sets_cc or i^.h.fp_ccs);
                 if not free and (i^.opc <> ord(opc$tst)) then begin
                   absorbed := false;
-                  if (i^.opc = ord(opc$tstw)) or else (i^.opc = ord(opc$tstb)) then
-                    absorbed := true
-                  else if ((i^.opc = ord(opc$extend7)) or else
-                           (i^.opc = ord(opc$extend15))) and then
-                          i^.h.sets_cc then begin
-                    if i^.opnds[2].h.unconsumed then
-                      absorbed := true
-                    else if (i^.opnds[2].h.kind = operand$ip_reg_like) and then
-                            (integer32(i^.opnds[2].lts) = lir_main_c4c) then
-                      absorbed := true;
-                  end;
+                  if not ((i^.opc = ord(opc$tstw)) or else (i^.opc = ord(opc$tstb))) then begin
+                    if ((i^.opc = ord(opc$extend7)) or else
+                             (i^.opc = ord(opc$extend15))) and then
+                            i^.h.sets_cc then begin
+                      if i^.opnds[2].h.unconsumed or else
+                         ((i^.opnds[2].h.kind = operand$ip_reg_like) and then
+                                (integer32(i^.opnds[2].lts) = lir_main_c4c)) then
+                        absorbed := true;
+                    end;
+                  end
+                  else
+                    absorbed := true;
                   if not absorbed and then (i^.opc = ord(opc$extractu)) and then
                      (i^.opnds[1].h.kind = operand$ip_reg) and then
                      (i^.opnds[1].lts = lts_ptr_t(lts)) and then
@@ -2782,11 +2782,13 @@ begin
             src := ra_lts_ptr_t(i^.opnds[1].lts)^.lr;
             mismatch := false;
             if not (lr^.f2.physical_register or src^.f2.physical_register) then
-              if (lr^.mate = nil) and (src^.mate <> nil) then
-                mismatch := true
-              else if lr^.mate <> nil then
-                if src^.mate = nil then
-                  mismatch := true;
+              if not ((lr^.mate = nil) and (src^.mate <> nil)) then begin
+                if lr^.mate <> nil then
+                  if src^.mate = nil then
+                    mismatch := true;
+              end
+              else
+                mismatch := true;
             if mismatch then
               src := nil
             else if (i^.opc = ord(opc$copyd)) and then (ra_class = ra_pair) then
@@ -2825,12 +2827,12 @@ begin
             conv := ra_rtn_ptr_t(rtn)^.conv;
             if not (conv^.nested and then (reg = conv^.w18) and then
                     (src = ra_lr_ptr_t(rtn^.db_lr))) then
-              if i^.opc = ord(opc$entry) then begin
+              if i^.opc <> ord(opc$entry) then
+                bbx^.written_ip := bbx^.written_ip + bit
+              else begin
                 if not (conv^.nested and then (reg = conv^.w18)) then
                   ra_ip_used := ra_ip_used + bit;
-              end
-              else
-                bbx^.written_ip := bbx^.written_ip + bit;
+              end;
           end;
         end;
 30:

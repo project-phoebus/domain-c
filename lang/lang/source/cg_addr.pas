@@ -136,10 +136,10 @@ define
 
 function assert_optimizer_is_enabled: boolean; internal;
 begin
-  if cargs_$options.db = 3 then
-    assert_optimizer_is_enabled := false
+  if cargs_$options.db <> 3 then
+    assert_optimizer_is_enabled := cargs_$options.opt > 2
   else
-    assert_optimizer_is_enabled := cargs_$options.opt > 2;
+    assert_optimizer_is_enabled := false;
 end;
 
 { assert_is_label_node, assert_is_nlbranch - n is a label (144), a goto
@@ -150,19 +150,19 @@ end;
 function assert_is_label_node(
     n: il_$node_ptr_t): boolean; options(val_param); internal;
 begin
-  if n = nil then
-    assert_is_label_node := false
+  if n <> nil then
+    assert_is_label_node := n^.kind = label_node
   else
-    assert_is_label_node := n^.kind = label_node;
+    assert_is_label_node := false;
 end;
 
 function assert_is_nlbranch(
     n: il_$node_ptr_t): boolean; options(val_param); internal;
 begin
-  if n = nil then
-    assert_is_nlbranch := false
+  if n <> nil then
+    assert_is_nlbranch := n^.kind = nlbranch_node
   else
-    assert_is_nlbranch := n^.kind = nlbranch_node;
+    assert_is_nlbranch := false;
 end;
 
 { forceobjcache - setobjcache without the tests of the flags: n (and a
@@ -826,23 +826,24 @@ var
   b: il_$node_ptr_t;
 begin
   s := 0;
-  if n = nil then
-    cg_addr_$operand_in_reg_any_rlen := 0
-  else if n^.kind = cse_parent_ob then
-    cg_addr_$operand_in_reg_any_rlen := cg_addr_$operand_in_reg_any_rlen(n^.xp[1])
-  else if n^.kind = cse_use_ob then
-    cg_addr_$operand_in_reg_any_rlen := cg_addr_$operand_in_reg_any_rlen(n^.xp[5])
-  else begin
-    for r := 0 to 23 do
-      if (cg_addr_regs[r].obj2 = n) and then cg_addr_cache[r].live then
-        s := s ! lshft(1, r);
-    if n^.kind = disp_node then begin
-      b := n^.xp[6];
-      if (b^.kind = fortran_symbol) or else (b^.kind = var_name) then
-        s := s ! cg_addr_$operand_in_reg_any_rlen(b);
-    end;
-    cg_addr_$operand_in_reg_any_rlen := s;
-  end;
+  if n <> nil then
+    if n^.kind = cse_parent_ob then
+      cg_addr_$operand_in_reg_any_rlen := cg_addr_$operand_in_reg_any_rlen(n^.xp[1])
+    else if n^.kind = cse_use_ob then
+      cg_addr_$operand_in_reg_any_rlen := cg_addr_$operand_in_reg_any_rlen(n^.xp[5])
+    else begin
+      for r := 0 to 23 do
+        if (cg_addr_regs[r].obj2 = n) and then cg_addr_cache[r].live then
+          s := s ! lshft(1, r);
+      if n^.kind = disp_node then begin
+        b := n^.xp[6];
+        if (b^.kind = fortran_symbol) or else (b^.kind = var_name) then
+          s := s ! cg_addr_$operand_in_reg_any_rlen(b);
+      end;
+      cg_addr_$operand_in_reg_any_rlen := s;
+    end
+  else
+    cg_addr_$operand_in_reg_any_rlen := 0;
 end;
 
 { load_live_registers - each register variable marked to be loaded:
@@ -1111,16 +1112,16 @@ begin
     p := cg_addr_free_temps;
     prev := nil;
     while p <> nil do
-      if p^.xl[2] = sz then begin
+      if p^.xl[2] <> sz then begin
+        prev := p;
+        p := p^.xp[3];
+      end
+      else begin
         if prev = nil then
           cg_addr_free_temps := p^.xp[3]
         else
           prev^.xp[3] := p^.xp[3];
         goto done;
-      end
-      else begin
-        prev := p;
-        p := p^.xp[3];
       end;
   end;
   p := gspace(22);
@@ -1739,25 +1740,25 @@ begin
         address_reg(cg_data_reg, t)
       else
         load_address(n, t);
-      if (t.f1 = 1) and then (t.f2 in [8..12]) and then (cg_addr_locks[t.f2] = 1) and then
-          (not cg_addr_cache[t.f2].live or else (cg_addr_cache[t.f2].obj = nil)) then
-        a := t
-      else begin
+      if not ((t.f1 = 1) and then (t.f2 in [8..12]) and then (cg_addr_locks[t.f2] = 1) and then
+          (not cg_addr_cache[t.f2].live or else (cg_addr_cache[t.f2].obj = nil))) then begin
         get_temp_register(n, size, a);
         emit(0, size, a, t, size);
         unlock(t);
-      end;
+      end
+      else
+        a := t;
     end;
     1, 2, 4: begin
       load_operand(n, size, t);
-      if (t.f1 = 1) and then (t.f2 in [0..7]) and then (cg_addr_locks[t.f2] = 1) and then
-          (not cg_addr_cache[t.f2].live or else (cg_addr_cache[t.f2].obj = nil)) then
-        a := t
-      else begin
+      if not ((t.f1 = 1) and then (t.f2 in [0..7]) and then (cg_addr_locks[t.f2] = 1) and then
+          (not cg_addr_cache[t.f2].live or else (cg_addr_cache[t.f2].obj = nil))) then begin
         get_temp_register(n, size, a);
         emit(0, size, a, t, size);
         unlock(t);
-      end;
+      end
+      else
+        a := t;
     end;
     6, 7: begin
       address(n, size, t);
@@ -2405,14 +2406,11 @@ begin
       if (o^.kind in [blogical_ob..char_ob, char16_ob, binteger_ob])
           and then (cst = 0) then begin
         v := o^.xl[2];
-        if (v >= -128) and then (v <= 0) then
-          cst := i
-        else if (v <= 127) and then (cg_tree_ptr_t(n)^.op = add_top) and then (v >= 9) then
-          cst := i
-        else if (v <= 127) and then (cg_tree_ptr_t(n)^.op = sub_top) and then (v >= 9) then
-          cst := i
-        else if (v <= 127) and then (v > 0) and then
-            (cg_tree_ptr_t(n)^.op <> add_top) and then (cg_tree_ptr_t(n)^.op <> sub_top) then
+        if ((v >= -128) and then (v <= 0)) or else
+           ((v <= 127) and then (cg_tree_ptr_t(n)^.op = add_top) and then (v >= 9)) or else
+           ((v <= 127) and then (cg_tree_ptr_t(n)^.op = sub_top) and then (v >= 9)) or else
+           ((v <= 127) and then (v > 0) and then
+            (cg_tree_ptr_t(n)^.op <> add_top) and then (cg_tree_ptr_t(n)^.op <> sub_top)) then
           cst := i;
       end;
     end;
@@ -2570,10 +2568,10 @@ begin
   end;
   regs := [];
   for i := lo to hi do begin
-    if cg_tree_ptr_t(n)^.op = f_math_top then
-      c := rlen
+    if cg_tree_ptr_t(n)^.op <> f_math_top then
+      c := fp_rlen(cg_tree_ptr_t(n)^.desc, i)
     else
-      c := fp_rlen(cg_tree_ptr_t(n)^.desc, i);
+      c := rlen;
     if (c = 6) or else (c = 7) then begin
       r := peek(cg_tree_ptr_t(n)^.opnd[i], c);
       if r in [16..23] then begin
@@ -2609,10 +2607,10 @@ chosen:
     i := 1;
   end;
   if sel < 0 then begin
-    if cg_tree_ptr_t(n)^.op = f_math_top then
-      c := rlen
+    if cg_tree_ptr_t(n)^.op <> f_math_top then
+      c := fp_rlen(cg_tree_ptr_t(n)^.desc, i)
     else
-      c := fp_rlen(cg_tree_ptr_t(n)^.desc, i);
+      c := rlen;
     address(cg_tree_ptr_t(n)^.opnd[i], c, t);
     release(t);
     if t.f1 = 13 then
@@ -2682,22 +2680,23 @@ var
       reached: boolean); options(val_param);
   begin
     if reg.obj <> nil then
-      if (cg_addr_regs[r].size = reg.size) and then
-          ((reg.obj = cg_addr_regs[r].obj) or else (reg.obj = cg_addr_regs[r].obj2)) then begin
+      if not ((cg_addr_regs[r].size = reg.size) and then
+          ((reg.obj = cg_addr_regs[r].obj) or else (reg.obj = cg_addr_regs[r].obj2))) then
+        if reached then begin
+          if reg.w14 <> 2 then begin
+            reg.w14 := 2;
+            cg_settled := false;
+          end;
+        end
+        else
+          reg.obj := nil
+      else begin
         if cg_addr_regs[r].w14 > reg.w14 then begin
           if (cg_addr_regs[r].w14 = 2) and then reached then
             cg_settled := false;
           reg.w14 := cg_addr_regs[r].w14;
         end;
-      end
-      else if reached then begin
-        if reg.w14 <> 2 then begin
-          reg.w14 := 2;
-          cg_settled := false;
-        end;
-      end
-      else
-        reg.obj := nil;
+      end;
     if reg.obj2 <> nil then
       if reg.size <> cg_addr_regs[r].size then
         reg.obj2 := nil

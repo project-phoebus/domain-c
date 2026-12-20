@@ -66,10 +66,10 @@ define
 function assert_is_a_variable(
     t: il_$node_ptr_t): boolean; options(val_param); internal;
 begin
-  if t = nil then
-    assert_is_a_variable := false
+  if t <> nil then
+    assert_is_a_variable := (t^.kind = fortran_symbol) or (t^.kind = var_name)
   else
-    assert_is_a_variable := (t^.kind = fortran_symbol) or (t^.kind = var_name);
+    assert_is_a_variable := false;
 end;
 
 { assert_is_scrutable_tree_not_used_elsewhere - t is a tree (143 or
@@ -114,11 +114,11 @@ end;
 function assert_is_useless_under_eval(
     t: il_$node_ptr_t): boolean; options(val_param); internal;
 begin
-  if assert_is_a_variable(t) then
-    assert_is_useless_under_eval := true
-  else
+  if not assert_is_a_variable(t) then
     assert_is_useless_under_eval :=
-        assert_is_scrutable_tree_not_used_elsewhere(g_opt_tree_ptr_t(t));
+        assert_is_scrutable_tree_not_used_elsewhere(g_opt_tree_ptr_t(t))
+  else
+    assert_is_useless_under_eval := true;
 end;
 
 { squash_this_eval_operand - replace operand t by the constant 0.
@@ -148,16 +148,16 @@ var
 begin
   if not s^.hdr.contains_cse then
     for j := 1 to s^.eval_count do
-      if assert_is_explicitly_useless_object(
-             g_opt_tree_ptr_t(s^.eval_opnd[j])) then
-        squash_this_eval_operand(s^.eval_opnd[j])
-      else begin
+      if not assert_is_explicitly_useless_object(
+             g_opt_tree_ptr_t(s^.eval_opnd[j])) then begin
         kfold(il_$node_ptr_t(s), s^.eval_opnd[j]);
         if assert_is_useless_under_eval(s^.eval_opnd[j]) then begin
           adjust_uc(s^.eval_opnd[j], -1);
           squash_this_eval_operand(s^.eval_opnd[j]);
         end;
-      end;
+      end
+      else
+        squash_this_eval_operand(s^.eval_opnd[j]);
 end;
 
 { is_scale_candidate - t multiplies or divides a real (single or

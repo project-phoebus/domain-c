@@ -1524,7 +1524,12 @@ begin
         goto 1;
       end;
     end;
-    if i^.opc = ord(opc$call) then
+    if i^.opc <> ord(opc$call) then
+      if i^.h.quad_aligned then
+        kind := 2
+      else
+        kind := 1
+    else
       if cell_head_ptr_t(i)^.b3_7 then
         if i^.h.quad_aligned then
           kind := 5
@@ -1533,11 +1538,7 @@ begin
       else if i^.h.quad_aligned then
         kind := 8
       else
-        kind := 7
-    else if i^.h.quad_aligned then
-      kind := 2
-    else
-      kind := 1;
+        kind := 7;
     goto 2;
   end;
 1:

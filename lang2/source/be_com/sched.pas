@@ -1965,9 +1965,10 @@ begin
   if t^.opc = ord(opc$ipccnop) then
     if t^.opnds[2].link <> nil then
       t := sc_instr_ptr_t(utils_ins_$operands_instruction(opnd_ptr_t(t^.opnds[2].link)));
-  all_inputs_available := true;
-  if instruction_attributes[t^.opc].class <> class$trap_cond then
+  if instruction_attributes[t^.opc].class <> class$trap_cond then begin
+    all_inputs_available := true;
     goto 99;
+  end;
   for k := 1 to t^.h.nopnds do
     with t^.opnds[k]: o do begin
       if o.h.read and then
@@ -1985,6 +1986,7 @@ begin
         end;
       end;
     end;
+  all_inputs_available := true;
 99:
 end;
 

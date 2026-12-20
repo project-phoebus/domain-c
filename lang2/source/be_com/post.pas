@@ -403,14 +403,13 @@ function check_register_conflicts(
     var flag: boolean): boolean; options(val_param, internal);
 label 9;
 var
-  res: boolean;
   c: post_conf_ptr_t;
   local: post_conf_t;
   first, last, k: integer32;
   reg, w: integer32;
   cls: instr_class_t;
 begin
-  res := false;
+  check_register_conflicts := false;
   if mode = 0 then
     goto 9;
   if mode = 1 then
@@ -464,7 +463,7 @@ begin
       end;
     end;
   if mode = 1 then
-    res := (local.reads[0] * conf^.writes[0] + local.reads[1] * conf^.writes[1]
+    check_register_conflicts := (local.reads[0] * conf^.writes[0] + local.reads[1] * conf^.writes[1]
             + local.reads[2] * conf^.writes[2]
             + local.reads[3] * conf^.writes[3]
             + (conf^.reads[0] + conf^.writes[0]) * local.writes[0]
@@ -472,7 +471,6 @@ begin
             + (conf^.reads[2] + conf^.writes[2]) * local.writes[2]
             + (conf^.reads[3] + conf^.writes[3]) * local.writes[3]) <> [];
 9:
-  check_register_conflicts := res;
 end;
 
 { pass_bundle - the registers of the bundle starting at bundle (an
@@ -490,26 +488,25 @@ function pass_bundle(
     conf: post_conf_ptr_t): boolean; options(val_param, internal);
 label 1;
 var
-  res: boolean;
   i: instr_ptr_t;
   m: integer;
   flag, again: boolean;
 begin
-  res := false;
+  pass_bundle := false;
   i := bundle;
   m := mode;
 1:
   if m <> 0 then begin
     flag := false;
     if check_register_conflicts(i, m, conf, flag) then
-      res := true;
+      pass_bundle := true;
     again := flag;
     if m = 2 then
       m := 3;
     if again then
       if m <> 1 then
         if check_register_conflicts(i, m, conf, flag) then
-          res := true;
+          pass_bundle := true;
   end;
   if i^.h.grouped then begin
     i := get_needed_inst(i^.next);
@@ -517,7 +514,6 @@ begin
   end;
   last := i;
   bundle := get_needed_inst(i^.next);
-  pass_bundle := res;
 end;
 
 { next_bundle - pass_bundle without the registers.
@@ -657,12 +653,13 @@ begin
     e := instr^.opnds[1].ptr;
     next := bb^.next;
     t := e^.target;
-    if t^.f.forwarded then
-      bug_check('POST: DROPPABLE_JUMP_ADDR -- block is marked forwarded%$')
-    else if (next <> nil) and then next^.f.forwarded then
-      bug_check('POST: DROPPABLE_JUMP_ADDR -- block is marked forwarded%$')
+    if not t^.f.forwarded then
+      if not ((next <> nil) and then next^.f.forwarded) then
+        droppable_jump_addr := next = t
+      else
+        bug_check('POST: DROPPABLE_JUMP_ADDR -- block is marked forwarded%$')
     else
-      droppable_jump_addr := next = t;
+      bug_check('POST: DROPPABLE_JUMP_ADDR -- block is marked forwarded%$');
   end;
 end;
 
@@ -994,9 +991,8 @@ begin
         case instr^.opc of
           ord(opc$loadse): begin
             trace_message('Combining LOADSE/O pair into LOADD');
-            if not (instr^.h.grouped and then (instr^.next <> nil)) then
-              bug_check('POST_$INITIALIZE -- loadse not part of pair%$')
-            else if instr^.next^.opc <> ord(opc$loadso) then
+            if not (instr^.h.grouped and then (instr^.next <> nil)) or else
+               (instr^.next^.opc <> ord(opc$loadso)) then
               bug_check('POST_$INITIALIZE -- loadse not part of pair%$');
             if instr^.opnds[3].h.kind <> operand$fp_reg then
               bug_check('POST_$INITIALIZE -- bad operand kind in loadse/so%$');
@@ -1007,9 +1003,8 @@ begin
           end;
           ord(opc$storese): begin
             trace_message('Combining STORESE/O pair into STORED');
-            if not (instr^.h.grouped and then (instr^.next <> nil)) then
-              bug_check('POST_$INITIALIZE -- storese not part of pair%$')
-            else if instr^.next^.opc <> ord(opc$storeso) then
+            if not (instr^.h.grouped and then (instr^.next <> nil)) or else
+               (instr^.next^.opc <> ord(opc$storeso)) then
               bug_check('POST_$INITIALIZE -- storese not part of pair%$');
             if instr^.opnds[1].h.kind <> operand$fp_reg then
               bug_check('POST_$INITIALIZE -- bad operand kind in storese/so%$');
@@ -1465,11 +1460,10 @@ function need_copy_in_this_bb(
     from: bb_ptr_t;
     conf: post_conf_ptr_t): boolean; options(val_param, internal);
 var
-  res: boolean;
   local: post_conf_t;
   e: fg_edge_ptr_t;
 begin
-  res := true;
+  need_copy_in_this_bb := true;
   e := bb^.preds;
   if e <> nil then
     if e^.next_pred = nil then
@@ -1483,9 +1477,8 @@ begin
         local.writes[2] := [0..31] - bb^.transparent^[2];
         local.writes[3] := [0..31] - bb^.transparent^[3];
         add_exit_active_conflicts(skip, bb, addr(local), addr(local));
-        res := check_conflicts_for_interaction(addr(local), conf);
+        need_copy_in_this_bb := check_conflicts_for_interaction(addr(local), conf);
       end;
-  need_copy_in_this_bb := res;
 end;
 
 { instr_can_be_moved_along_all_edges - whether the bundle at instr may
@@ -1983,18 +1976,18 @@ function fill_er_up(
 var
   i: instr_ptr_t;
 begin
-  if from_bb = nil then
-    fill_er_up := false
-  else begin
+  if from_bb <> nil then begin
     i := can_steal_bundle_from_bb(from_bb, mode, conf, 2, true);
-    if i = nil then
-      fill_er_up := false
-    else begin
+    if i <> nil then begin
       move_bundle_to_new_bb(from_bb, i, bb, ins, false);
       ins := i;
       fill_er_up := true;
-    end;
-  end;
+    end
+    else
+      fill_er_up := false;
+  end
+  else
+    fill_er_up := false;
 end;
 
 { find_ip_slot_and_insert_instr - a new instruction of opcode opc in bb

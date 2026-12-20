@@ -92,18 +92,15 @@ define
 
 function assert_fortran_lvalue_not_in_areg(
     r: reg_range_ptr_t): boolean; options(val_param); internal;
-var
-  t: il_$node_ptr_t;
 begin
-  assert_fortran_lvalue_not_in_areg := false;
-  if r^.node <> nil then begin
-    t := r^.node;
-    if (t^.kind = disp_node) or else (t^.kind = ptr_node) then
-      if t^.xp[7] <> nil then
-        if (t^.xp[7]^.kind = common_block_name)
-            or else (t^.xp[7]^.kind = fortran_symbol) then
-          assert_fortran_lvalue_not_in_areg := not (2 in r^.flags);
-  end;
+  if (r^.node <> nil) and then
+     ((r^.node^.kind = disp_node) or else (r^.node^.kind = ptr_node)) and then
+     (r^.node^.xp[7] <> nil) and then
+     ((r^.node^.xp[7]^.kind = common_block_name) or else
+      (r^.node^.xp[7]^.kind = fortran_symbol)) then
+    assert_fortran_lvalue_not_in_areg := not (2 in r^.flags)
+  else
+    assert_fortran_lvalue_not_in_areg := false;
 end;
 
 { replace_parent_with_use - operand k of the evaluation (139) s
@@ -510,12 +507,12 @@ var
         x := x^.next;
       if x^.kind = reg_list_ob then
         n := x
-      else if x^.prev^.kind = reg_list_ob then
-        n := x^.prev
-      else begin
+      else if x^.prev^.kind <> reg_list_ob then begin
         alloc_stmt(8, n);
         insert_stmt(x, n);
-      end;
+      end
+      else
+        n := x^.prev;
       add_actions(r, n, how);
     end;
 

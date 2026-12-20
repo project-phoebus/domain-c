@@ -108,36 +108,33 @@ define
 function chk_sz_restr(
     size: em_size_t;
     code: integer): boolean; options(val_param); internal;
-var
-  r: boolean;
 begin
-  r := false;
+  chk_sz_restr := false;
   case code of
     0:
-      if size in [1, 4, 2] then
-        r := true;
+      if (size = 1) or else (size = 4) or else (size = 2) then
+        chk_sz_restr := true;
     1:
-      r := size = 1;
+      chk_sz_restr := size = 1;
     2:
-      if size in [4, 2] then
-        r := true;
+      if (size = 4) or else (size = 2) then
+        chk_sz_restr := true;
     3:
-      r := size = 4;
+      chk_sz_restr := size = 4;
     4:
-      r := size = 2;
+      chk_sz_restr := size = 2;
     5:
-      r := true;
+      chk_sz_restr := true;
     6:
-      r := size = 6;
+      chk_sz_restr := size = 6;
     7:
-      r := (size = 7) or (size = 6);
+      chk_sz_restr := (size = 7) or (size = 6);
     8:
       if size in [1, 2, 4, 6, 7] then
-        r := true;
+        chk_sz_restr := true;
     otherwise
       ;
   end;
-  chk_sz_restr := r;
 end;
 
 { tst_imd - whether constant n can be an immediate operand: an
@@ -504,10 +501,9 @@ end;
 
 function ilength;
 var
-  n: integer;
   k: il_$node_ptr_t;
 begin
-  n := 0;
+  ilength := 0;
   case c^.kind of
     def_lbl_instyp:
       ;
@@ -517,102 +513,101 @@ begin
       k := il_$node_ptr_t(c^.ads2.x);
       case k^.kind of
         real_ob:
-          n := 4;
+          ilength := 4;
         dpreal_ob:
-          n := 8;
+          ilength := 8;
         complex_ob:
-          n := 8;
+          ilength := 8;
         dpcomplex_ob:
-          n := 16;
+          ilength := 16;
         def_const_ob:
           case k^.xw[10] of
             1:
-              n := 2;
+              ilength := 2;
             2:
-              n := 2;
+              ilength := 2;
             4:
-              n := 4;
+              ilength := 4;
             otherwise
               cgerr(3, emit_line, nil);
           end;
         char_string_ob, set_con_ob, namelist_constant_ob:
-          n := (k^.str_len + 1) & (-2);
+          ilength := (k^.str_len + 1) & (-2);
         reloc_absolute_addr_con:
-          n := 4;
+          ilength := 4;
         otherwise
           cgerr(3, emit_line, nil);
       end;
     end;
     m881_nop_instyp:
-      n := 4;
+      ilength := 4;
     unlk_instyp, rts_instyp, fop_instyp, casejmp_instyp, align_instyp,
         nop_instyp, tern_32u_instyp:
-      n := 2;
+      ilength := 2;
     move_instyp:
-      n := adrlen(c^.ads1) + adrlen(c^.ads2) + 2;
+      ilength := adrlen(c^.ads1) + adrlen(c^.ads2) + 2;
     moveq_instyp, dest1_sz_instyp, q_instyp, dest2_sz_instyp, case_instyp:
-      n := adrlen(c^.ads2) + 2;
+      ilength := adrlen(c^.ads2) + 2;
     dest2_instyp, dest1_instyp:
-      n := adrlen(c^.ads2) + 2;
+      ilength := adrlen(c^.ads2) + 2;
     m020_dest2_instyp, m020_dest1_instyp, m68881_dest1_instyp:
-      n := adrlen(c^.ads2) + 4;
+      ilength := adrlen(c^.ads2) + 4;
     a_instyp, src2_sz_instyp, src2_instyp:
-      n := adrlen(c^.ads1) + 2;
+      ilength := adrlen(c^.ads1) + 2;
     m020_src2_instyp, m020_cmp2_instyp:
-      n := adrlen(c^.ads1) + 4;
+      ilength := adrlen(c^.ads1) + 4;
     i_instyp:
-      n := adrlen(c^.ads1) + adrlen(c^.ads2) + 2;
+      ilength := adrlen(c^.ads1) + adrlen(c^.ads2) + 2;
     shft_d_instyp, shft_cnt_instyp, cmpm_instyp:
-      n := 2;
+      ilength := 2;
     shft_mem_instyp:
-      n := adrlen(c^.ads2) + 2;
+      ilength := adrlen(c^.ads2) + 2;
     i_w_instyp:
-      n := adrlen(c^.ads2) + 4;
+      ilength := adrlen(c^.ads2) + 4;
     br_instyp, cbr_instyp, bsr_instyp:
       if (c^.op = 120) or (c^.op = 116) or else
          ((c^.op >= 140) and then (c^.op <= 153)) then
-        n := 2
+        ilength := 2
       else if (c^.op = 121) or (c^.op = 117) or else
               ((c^.op >= 154) and then (c^.op <= 167)) then
-        n := 4
+        ilength := 4
       else
-        n := 6;
+        ilength := 6;
     logicize_instyp:
-      n := adrlen(c^.ads2) + 2;
+      ilength := adrlen(c^.ads2) + 2;
     link_instyp:
       if c^.op = 203 then
-        n := 4
+        ilength := 4
       else
-        n := 6;
+        ilength := 6;
     dbcc_instyp:
-      n := 4;
+      ilength := 4;
     movemr_instyp, moverm_instyp:
-      n := adrlen(c^.ads1) + adrlen(c^.ads2) + 2;
+      ilength := adrlen(c^.ads1) + adrlen(c^.ads2) + 2;
     tern_src_ext_instyp, m68881_src_ext_instyp:
-      n := adrlen(c^.ads1) + 4;
+      ilength := adrlen(c^.ads1) + 4;
     tern_reg_reg_instyp, m68881_reg_reg_instyp, m68881_tst_reg_instyp:
-      n := 4;
+      ilength := 4;
     m68881_dst_ext_instyp:
-      n := adrlen(c^.ads2) + 4;
+      ilength := adrlen(c^.ads2) + 4;
     m68881_set_byte_instyp, m68881_i_instyp:
-      n := 4;
+      ilength := 4;
     fbr_instyp:
       if (c^.op >= 436) and then (c^.op <= 441) then
-        n := 4
+        ilength := 4
       else
-        n := 6;
+        ilength := 6;
     m881_movemr_instyp:
-      n := adrlen(c^.ads1) + 4;
+      ilength := adrlen(c^.ads1) + 4;
     m881_moverm_instyp:
-      n := adrlen(c^.ads2) + 4;
+      ilength := adrlen(c^.ads2) + 4;
     fpa_reg_reg_instyp:
-      n := adrlen(c^.ads2) + 2;
+      ilength := adrlen(c^.ads2) + 2;
     fpa_load_instyp, fpa_store_instyp, fpa_mem_2reg_instyp, fpa_cmp_instyp:
-      n := adrlen(c^.ads1) + adrlen(c^.ads2) + 2;
+      ilength := adrlen(c^.ads1) + adrlen(c^.ads2) + 2;
     otherwise
       ;
   end;
-  ilength := n;
 end;
 
 { fnl_slct - see codegen.ins.pas.  A label (32): its cell when it has

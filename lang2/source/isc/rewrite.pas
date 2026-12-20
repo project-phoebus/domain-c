@@ -1594,16 +1594,16 @@ begin
     next := br^.next;
   end
   else begin
-    if br^.kind = label_node then
-      lab := br
-    else begin
+    if br^.kind <> label_node then begin
       lab := gspace(84);
       lab^.kind := label_node;
       lab^.prev := br^.prev;
       br^.prev^.next := lab;
       lab^.next := br;
       br^.prev := lab;
-    end;
+    end
+    else
+      lab := br;
     dflt := lab;
     next := lab;
   end;

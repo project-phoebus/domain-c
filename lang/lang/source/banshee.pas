@@ -278,20 +278,20 @@ begin
             case p^.op of
               0, 1, 2, 4, 5, 14, 15, 16, 25, 26, 27, 36, 37, 38, 42, 43, 44,
               64, 65, 66, 102, 103, 104:
-                if p^.ads1.f1 in [1, 3] then
-                  p := p^.prev
-                else begin
+                if not (p^.ads1.f1 in [1, 3]) then begin
                   ok := false;
                   exit;
-                end;
+                end
+                else
+                  p := p^.prev;
               19, 20, 21, 28, 29, 30, 39, 40, 41, 45, 46, 47, 67, 68, 69,
               107, 108, 109:
-                if (p^.ads1.f1 = 3) and then (p^.ads1.f6 = 1) then
-                  p := p^.prev
-                else begin
+                if not ((p^.ads1.f1 = 3) and then (p^.ads1.f6 = 1)) then begin
                   ok := false;
                   exit;
-                end;
+                end
+                else
+                  p := p^.prev;
               9, 10, 11, 22, 23, 24, 31, 32, 33, 58, 59, 60, 61, 62, 63,
               113, 114, 115:
                 p := p^.prev;

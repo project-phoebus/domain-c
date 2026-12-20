@@ -198,10 +198,9 @@ end;
 function bb_contains_final_call(
     bb: bb_ptr_t): boolean; options(val_param); internal;
 var
-  result: boolean;
   i: instr_ptr_t;
 begin
-  result := false;
+  bb_contains_final_call := false;
   i := bb^.last;
   if i <> nil then begin
     if instruction_attributes[i^.opc].class in
@@ -213,9 +212,8 @@ begin
     if i <> nil then
       if i^.opc = ord(opc$call) then
         if i^.h.b3_3 or else i^.h.b3_5 then
-          result := true;
+          bb_contains_final_call := true;
   end;
-  bb_contains_final_call := result;
 end;
 
 { build_work_list - the dominator vectors over bb's dominator subtree
@@ -286,19 +284,18 @@ function collect_or_test_hammock_contents(
     test: boolean;
     mark: integer32): boolean; options(val_param); internal;
 var
-  result: boolean;
   e: fg_edge_ptr_t;
   s: bb_ptr_t;
 begin
   if bb^.f.additional_entry or else (bb^.order > head^.order) then begin
-    result := false;
+    collect_or_test_hammock_contents := false;
     if test then begin
       collect_or_test_hammock_contents := false;
       return;
     end;
   end
   else
-    result := true;
+    collect_or_test_hammock_contents := true;
   if (bb <> tail) and then (bb^.mark146 <> mark) then begin
     bb^.mark146 := mark;
     if bb <> head then begin
@@ -322,7 +319,7 @@ begin
           head^.f.hammock_with_loops := true;
         if not collect_or_test_hammock_contents(s, head, tail, test,
                                                 mark) then begin
-          result := false;
+          collect_or_test_hammock_contents := false;
           if test then begin
             collect_or_test_hammock_contents := false;
             return;
@@ -332,7 +329,6 @@ begin
       e := e^.next_succ;
     end;
   end;
-  collect_or_test_hammock_contents := result;
 end;
 
 { bb_interval - the head of bb's interval: bb itself when it is a loop
@@ -343,10 +339,10 @@ end;
 function bb_interval(
     bb: bb_ptr_t): bb_ptr_t; options(val_param); internal;
 begin
-  if bb^.f.distinguished_entry and then not bb^.f.irreducible then
-    bb_interval := bb
+  if not (bb^.f.distinguished_entry and then not bb^.f.irreducible) then
+    bb_interval := bb^.l70
   else
-    bb_interval := bb^.l70;
+    bb_interval := bb;
 end;
 
 { bb_inside_loop - whether head is bb or one of its interval heads (up

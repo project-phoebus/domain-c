@@ -168,16 +168,16 @@ begin
       nonlocal := request$may_cause_non_local_return
     else
       nonlocal := 0;
-    if node^.tr_op = isc_func_call_top then begin
+    if node^.tr_op <> isc_func_call_top then
+      extra := 0
+    else begin
       if rclass = 3 then
         extra := 4
       else if rclass = 2 then
         extra := 2
       else
         extra := 1;
-    end
-    else
-      extra := 0;
+    end;
     n := number_of_inputs(node^.cl_inputs) + extra;
     n := n + number_of_outputs(node^.cl_outputs);
     call := debug_lir_$begin_call_or_svc(inh, ord(opc$call), nonlocal, n);

@@ -115,14 +115,11 @@ end;
 function allocate(
     var offset: integer32;
     size: alloc_size_t): gen_exception_rec_ptr_t; options(val_param); internal;
-var
-  p: gen_exception_rec_ptr_t;
 begin
-  p := putobj(offset, size);
+  allocate := putobj(offset, size);
   offset := offset + size;
   if odd(offset) then
     offset := offset + 1;
-  allocate := p;
 end;
 
 { do_patches - the records of the frames the patch list waits for, and
@@ -277,10 +274,12 @@ begin
       r^.w2 := start;
       r^.w4 := len;
     end;
-    if f^.xp[8] = nil then
-      r^.f7 := false
-    else if f^.xp[8]^.xl[13] <> 0 then
-      r^.f7 := true;
+    if f^.xp[8] <> nil then begin
+      if f^.xp[8]^.xl[13] <> 0 then
+        r^.f7 := true;
+    end
+    else
+      r^.f7 := false;
     r^.f6 := f^.xl[6] <> 0;
     parent := f^.xp[4];
     if parent^.xl[9] = 0 then
@@ -310,10 +309,12 @@ begin
       bytes := 8;
     end;
     r^.f4 := false;
-    if f^.xp[8] = nil then
-      r^.f7 := false
-    else if f^.xp[8]^.xl[13] <> 0 then
-      r^.f7 := true;
+    if f^.xp[8] <> nil then begin
+      if f^.xp[8]^.xl[13] <> 0 then
+        r^.f7 := true;
+    end
+    else
+      r^.f7 := false;
     r^.f6 := f^.xl[6] <> 0;
   end;
   if f^.xl[9] <> 0 then begin

@@ -213,12 +213,12 @@ function is_scale_candidate(
 function assert_is_a_tree(
     n: il_$node_ptr_t): boolean; options(val_param); internal;
 begin
-  if n = nil then
-    assert_is_a_tree := false
-  else
-    assert_is_a_tree := (n^.kind = cmp_tree_node) or else (n^.kind = gen_tree_node)
+  if n <> nil then
+    assert_is_a_tree := (n^.kind = cmp_tree_node) or (n^.kind = gen_tree_node)
         or
-        (n^.kind = tree_node);
+        (n^.kind = tree_node)
+  else
+    assert_is_a_tree := false;
 end;
 
 { assert_is_f_math_op - n is a builtin math function (operator 41) of
@@ -374,11 +374,10 @@ begin
       else if (8 in cargs_$options.cpu) and then
           not ((fn = math_min) or (fn = math_max) or (fn = math_sqrt) or (fn = math_abs)) then
         rtn := 18
-      else if (2 in cargs_$options.cpu) and then
+      else if ((2 in cargs_$options.cpu) and then
           not (fn in [math_abs..math_log, math_exp, math_atan, math_sqrt, math_trunc,
-                      math_max, math_min]) then
-        rtn := 18
-      else if not (fn in [math_abs..math_atan, math_sqrt, math_trunc, math_max, math_min]) then
+                      math_max, math_min])) or else
+              not (fn in [math_abs..math_atan, math_sqrt, math_trunc, math_max, math_min]) then
         rtn := 18;
     end;
   end;
@@ -593,14 +592,14 @@ begin
   if two then
     if (rtn = 133) or else (rtn = 131) then
       unlock(r2);
-  if (a.f1 = 13) and then (a.f2 = 16) then begin
+  if not ((a.f1 = 13) and then (a.f2 = 16)) then begin
+    address_reg(16, r2);
+    emit(0, sz1, r2, a, 0);
+  end
+  else begin
     address(rlcontk(0.0), 6, z);
     emit(47, 6, a, z, 6);
     release(z);
-  end
-  else begin
-    address_reg(16, r2);
-    emit(0, sz1, r2, a, 0);
   end;
   unlock(a);
   gen_call(nil, std_lib_rtns[rtn]);
@@ -612,7 +611,20 @@ begin
     setresult(0, n, t^.desc.rlen);
     setobjcache(n, 0);
   end
-  else if t^.op = f_extend_top then begin
+  else if t^.op <> f_extend_top then
+    if home = 31 then begin
+      setresult(16, n, t^.desc.rlen);
+      setobjcache(n, 16);
+    end
+    else begin
+      kill_register(16);
+      address_reg(16, a);
+      address_reg(home, r2);
+      emit(0, t^.desc.rlen, r2, a, 0);
+      setresult(home, n, t^.desc.rlen);
+      setobjcache(n, home);
+    end
+  else begin
     if home = 31 then begin
       setresult(0, n, 4);
       setobjcache(n, 0);
@@ -625,18 +637,6 @@ begin
       setresult(home, n, 4);
       setobjcache(n, home);
     end;
-  end
-  else if home = 31 then begin
-    setresult(16, n, t^.desc.rlen);
-    setobjcache(n, 16);
-  end
-  else begin
-    kill_register(16);
-    address_reg(16, a);
-    address_reg(home, r2);
-    emit(0, t^.desc.rlen, r2, a, 0);
-    setresult(home, n, t^.desc.rlen);
-    setobjcache(n, home);
   end;
 end;
 
@@ -4619,10 +4619,12 @@ begin
       if t^.kind = gen_tree_node then begin
         if r = 31 then
           tree_walk(t)
-        else if peek(t, size) = r then
-          cg_addr_cache[r].live := true
-        else if not cg_addr_cache[r].live then
-          cgerr(3, cg_line, p);
+        else if peek(t, size) <> r then begin
+          if not cg_addr_cache[r].live then
+            cgerr(3, cg_line, p);
+        end
+        else
+          cg_addr_cache[r].live := true;
       end
       else if (t^.xp[3] = cg_stmt) or else
           ((cg_stmt^.st42.stmt = 0) and then
@@ -4654,21 +4656,22 @@ begin
               if t^.xw[9] < 0 then
                 t^.xp[10] := allocate_temp(delay_378[size], true,
                     t^.xp[10]);
-        if r = 31 then begin
+        if r <> 31 then
+          if t^.xp[3] <> p^.xp[6] then begin
+            if cg_addr_cache[r].live then
+              setresult(r, t, size)
+            else
+              cgerr(3, cg_line, p);
+          end
+          else begin
+            tree_walk(t);
+            if peek(t, size) <> r then
+              loadcse(r, t);
+            cg_addr_cache[r].live := true;
+          end
+        else begin
           if t^.xp[3] = p^.xp[6] then
             tree_walk(t);
-        end
-        else if t^.xp[3] <> p^.xp[6] then begin
-          if cg_addr_cache[r].live then
-            setresult(r, t, size)
-          else
-            cgerr(3, cg_line, p);
-        end
-        else begin
-          tree_walk(t);
-          if peek(t, size) <> r then
-            loadcse(r, t);
-          cg_addr_cache[r].live := true;
         end;
       end;
     end;

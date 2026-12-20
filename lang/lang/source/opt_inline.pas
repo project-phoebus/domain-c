@@ -338,16 +338,18 @@ end;
 function assert_routine_returns_void(
     b: il_$node_ptr_t): boolean; options(val_param); internal;
 begin
-  if b = nil then
-    assert_routine_returns_void := false
-  else if assert_is_void_type(b^.xp[7]) then
-    assert_routine_returns_void := true
-  else if (b^.xp[24] = nil) and then (b^.xp[7] <> nil) then begin
-    if b^.xp[7]^.kind = type_name then
-      assert_routine_returns_void := assert_is_void_type(b^.xp[7]^.xp[7])
+  if b <> nil then
+    if not assert_is_void_type(b^.xp[7]) then
+      if (b^.xp[24] = nil) and then (b^.xp[7] <> nil) then begin
+        if b^.xp[7]^.kind = type_name then
+          assert_routine_returns_void := assert_is_void_type(b^.xp[7]^.xp[7])
+        else
+          assert_routine_returns_void := false;
+      end
+      else
+        assert_routine_returns_void := false
     else
-      assert_routine_returns_void := false;
-  end
+      assert_routine_returns_void := true
   else
     assert_routine_returns_void := false;
 end;
@@ -395,11 +397,13 @@ begin
       lev := n^.slevel;
       repeat
         n := n^.xp[1];
-        if (n = nil) or else (n^.slevel < lev) then
-          lev := -1000
-        else if n^.slevel = lev then
-          if n^.kind <> entry_blk then
-            lev := -1000;
+        if not ((n = nil) or else (n^.slevel < lev)) then begin
+          if n^.slevel = lev then
+            if n^.kind <> entry_blk then
+              lev := -1000;
+        end
+        else
+          lev := -1000;
       until lev = -1000;
     end
     else begin
@@ -643,9 +647,7 @@ begin
           d.size := 4;
       end;
       common_block_name:
-        if n^.xp[3] <> nil then
-          next := n^.xp[3]
-        else begin
+        if n^.xp[3] = nil then begin
           d.size := n^.xl[5];
           if d.size <= 4 then
             d.rlen := d.size
@@ -653,7 +655,9 @@ begin
             d.rlen := rlen_r8
           else
             d.rlen := rlen_agg;
-        end;
+        end
+        else
+          next := n^.xp[3];
       reloc_absolute_addr_con:
         next := n^.xp[3];
       cmp_tree_node, tree_node: begin
@@ -935,10 +939,10 @@ begin
   ln := 0;
   while s <> nil do begin
     ln := s^.xw[10];
-    if ln <> 0 then
-      s := nil
+    if ln = 0 then
+      s := s^.xp[1]
     else
-      s := s^.xp[1];
+      s := nil;
   end;
   current_ln := ln;
 end;
@@ -1225,13 +1229,14 @@ function inline_$compatible_types(
     in a: add_node_$desc_t;
     in b: add_node_$desc_t): boolean; internal;
 begin
-  if (a.rlen = b.rlen) or else ((a.rlen = rlen_agg)
-      and then (a.size = b.size)) then
-    inline_$compatible_types := true
-  else if b.rlen = rlen_agg then
-    inline_$compatible_types := b.size = a.size
+  if not ((a.rlen = b.rlen) or else
+          ((a.rlen = rlen_agg) and then (a.size = b.size))) then
+    if b.rlen = rlen_agg then
+      inline_$compatible_types := b.size = a.size
+    else
+      inline_$compatible_types := false
   else
-    inline_$compatible_types := false;
+    inline_$compatible_types := true;
 end;
 
 { patch_il - the stream built for edge e put in place of its call's
@@ -1445,11 +1450,11 @@ begin
     r := 3
   else begin
     x := actual_actual(a, ind);
-    if x^.kind in [var_name, fortran_symbol, common_block_name, addr_con,
-                   reloc_absolute_addr_con] then
-      r := 2
+    if not (x^.kind in [var_name, fortran_symbol, common_block_name, addr_con,
+                   reloc_absolute_addr_con]) then
+      r := 3
     else
-      r := 3;
+      r := 2;
   end;
   pass_method := r;
 end;
@@ -2230,14 +2235,14 @@ begin
         if blk^.xp[74] <> e^.caller^.xp[74] then begin
           more := true;
           while more do
-            if (q = nil) or else (q^.xp[1] = d^.xp[1])
+            if not ((q = nil) or else (q^.xp[1] = d^.xp[1])
                 or else (find_block(e^.caller,
-                  q^.xp[1])^.slevel < blk^.slevel) then
-              more := false
-            else begin
+                  q^.xp[1])^.slevel < blk^.slevel)) then begin
               prev := q;
               q := q^.xp[3];
-            end;
+            end
+            else
+              more := false;
           if (q <> nil) and then (q^.xp[1] = d^.xp[1]) then
             put_hash_info(e, d, q, [], empty_info)
           else begin
@@ -2384,13 +2389,13 @@ begin
       w := b^.xp[4];
       while w <> nil do begin
         get_hash_info(e, w, nv, fl, info);
-        if 3 in fl then
-          w := nil
-        else begin
+        if not (3 in fl) then begin
           if (nv <> nil) and then (fl = []) then
             put_hash_info(e, w, nv, [3], empty_info);
           w := w^.xp[1];
-        end;
+        end
+        else
+          w := nil;
       end;
     end;
     b := next_contained_block(e^.callee, b);
@@ -3892,22 +3897,20 @@ end;
 function assert_routine_contains_symbolically_opaque_addressing(
     b: il_$node_ptr_t): boolean; options(val_param); internal;
 var
-  r: boolean;
   s: il_$node_ptr_t;
 begin
-  r := false;
+  assert_routine_contains_symbolically_opaque_addressing := false;
   if not assert_is_a_routine_block(b) then
     bug_check('OPT_INLINE_\ASSERT_ROUTINE_CONTAINS_SYMBOLICALLY_OPAQUE_ADDRESSING -- not a routine block%.');
   s := b^.xp[25];
   while s <> nil do begin
     if assert_statement_contains_symbolically_opaque_addressing(s) then begin
-      r := true;
+      assert_routine_contains_symbolically_opaque_addressing := true;
       s := nil;
     end
     else
       s := s^.xp[2];
   end;
-  assert_routine_contains_symbolically_opaque_addressing := r;
 end;
 
 { callee_status - whether routine b (108, 107) may be expanded where
