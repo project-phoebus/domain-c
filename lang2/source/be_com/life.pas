@@ -137,67 +137,66 @@ procedure create_instrs_intend_modifies(
     instr: instr_ptr_t); options(val_param); internal;
 var
   k: integer32;
-  op: opnd_ptr_t;
   last: opnd_ptr_t;
   p: opnd_ptr_t;
   lts: lts_ptr_t;
   n: integer32;
 begin
-  for k := 1 to instr^.h.nopnds do begin
-    op := addr(instr^.opnds[k]);
-    if op^.h.kind in [operand$ip_reg..operand$well_behaved_memory] then
-      if op^.h.write then
-        op^.lts^.lr^.f2.b3_2 := true;
-  end;
+  for k := 1 to instr^.h.nopnds do
+    with instr^.opnds[k]: op do begin
+      if op.h.kind in [operand$ip_reg..operand$well_behaved_memory] then
+        if op.h.write then
+          op.lts^.lr^.f2.b3_2 := true;
+    end;
 
-  for k := instr^.h.nopnds downto 1 do begin
-    op := addr(instr^.opnds[k]);
-    if op^.h.kind in [operand$ip_reg..operand$well_behaved_memory] then
-      if op^.h.rrp * [rrp$read, rrp$intend_to_modify] = [rrp$read] then
-        if op^.lts^.lr^.f2.b3_2 then begin
-          if op^.link <> nil then begin
-            last := op^.link;
-            while last^.link <> nil do
-              last := last^.link;
-            if tr_utils_$relative_instr_position(
-                   instr, utils_ins_$operands_instruction(last)) > 0 then begin
-              n := op^.lts^.f2.num;
-              instr_bug_check('LIFE_$create_instrs_intend_modifies: Reference being made into intend/modify is not last: near line %LD, LTS %3ZWD.%2ZLD, inst %3ZWD:%3ZWD%$',
-                              instr^, op^.lts^.lr^.num, n,
-                              instr^.bb^.num, instr^.num);
+  for k := instr^.h.nopnds downto 1 do
+    with instr^.opnds[k]: op do begin
+      if op.h.kind in [operand$ip_reg..operand$well_behaved_memory] then
+        if op.h.rrp * [rrp$read, rrp$intend_to_modify] = [rrp$read] then
+          if op.lts^.lr^.f2.b3_2 then begin
+            if op.link <> nil then begin
+              last := op.link;
+              while last^.link <> nil do
+                last := last^.link;
+              if tr_utils_$relative_instr_position(
+                     instr, utils_ins_$operands_instruction(last)) > 0 then begin
+                n := op.lts^.f2.num;
+                instr_bug_check('LIFE_$create_instrs_intend_modifies: Reference being made into intend/modify is not last: near line %LD, LTS %3ZWD.%2ZLD, inst %3ZWD:%3ZWD%$',
+                                instr^, op.lts^.lr^.num, n,
+                                instr^.bb^.num, instr^.num);
+              end;
+              last^.link := addr(op);
+              lts := op.lts;
+              if lts^.refs = addr(op) then
+                lts^.refs := op.link
+              else begin
+                p := lts^.refs;
+                while p^.link <> addr(op) do
+                  p := p^.link;
+                p^.link := op.link;
+              end;
+              op.link := nil;
             end;
-            last^.link := op;
-            lts := op^.lts;
-            if lts^.refs = op then
-              lts^.refs := op^.link
-            else begin
-              p := lts^.refs;
-              while p^.link <> op do
-                p := p^.link;
-              p^.link := op^.link;
-            end;
-            op^.link := nil;
+            op.h.intend_to_modify := true;
+            op.lts^.rrp := op.lts^.rrp + [rrp$intend_to_modify];
+            op.lts^.lr^.rrp := op.lts^.lr^.rrp + [rrp$intend_to_modify];
+            op.lts^.lr^.f2.b3_2 := false;
           end;
-          op^.h.intend_to_modify := true;
-          op^.lts^.rrp := op^.lts^.rrp + [rrp$intend_to_modify];
-          op^.lts^.lr^.rrp := op^.lts^.lr^.rrp + [rrp$intend_to_modify];
-          op^.lts^.lr^.f2.b3_2 := false;
-        end;
-  end;
+    end;
 
-  for k := 1 to instr^.h.nopnds do begin
-    op := addr(instr^.opnds[k]);
-    if op^.h.kind in [operand$ip_reg..operand$well_behaved_memory] then
-      if op^.h.write then begin
-        if not op^.lts^.lr^.f2.b3_2 then begin
-          op^.h.rrp :=
-            op^.h.rrp - [rrp$write] + [rrp$modify];
-          op^.lts^.rrp := op^.lts^.rrp + [rrp$modify];
-          op^.lts^.lr^.rrp := op^.lts^.lr^.rrp + [rrp$modify];
+  for k := 1 to instr^.h.nopnds do
+    with instr^.opnds[k]: op do begin
+      if op.h.kind in [operand$ip_reg..operand$well_behaved_memory] then
+        if op.h.write then begin
+          if not op.lts^.lr^.f2.b3_2 then begin
+            op.h.rrp :=
+              op.h.rrp - [rrp$write] + [rrp$modify];
+            op.lts^.rrp := op.lts^.rrp + [rrp$modify];
+            op.lts^.lr^.rrp := op.lts^.lr^.rrp + [rrp$modify];
+          end;
+          op.lts^.lr^.f2.b3_2 := false;
         end;
-        op^.lts^.lr^.f2.b3_2 := false;
-      end;
-  end;
+    end;
 end;
 
 { create_intend_modifies - create_instrs_intend_modifies for every

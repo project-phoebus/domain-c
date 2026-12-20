@@ -1313,7 +1313,6 @@ var
   shadow, next_shadow, dump, unique: boolean;
   lit: lit_ptr_t;
   sym: asm_sym_ptr_t;
-  op: opnd_ptr_t;
   lr: lr_ptr_t;
   reg: integer32;
   opc: opc$w_t;
@@ -1815,146 +1814,178 @@ begin
         if not instruction_assembly[opc].no_hex then
           word.all := 0;
         template.all := instruction_assembly[opc].w0;
-        for k := 1 to instruction_attributes[opc].nresults do begin
-          op := addr(i^.opnds[k]);
-          if op^.h.kind in [operand$ip_reg .. operand$fp_reg_pair_physical,
-                            operand$ip_reg_like .. operand$fp_reg_pair_like,
-                            operand$case_jump_base] then begin
-            if op^.h.kind = operand$case_jump_base then begin
-              op^.h.kind := operand$ip_reg_like;
-              asm_$build_dispatch_table(i);
+        for k := 1 to instruction_attributes[opc].nresults do
+          with i^.opnds[k]: op do begin
+            if op.h.kind in [operand$ip_reg .. operand$fp_reg_pair_physical,
+                             operand$ip_reg_like .. operand$fp_reg_pair_like,
+                             operand$case_jump_base] then begin
+              if op.h.kind = operand$case_jump_base then begin
+                op.h.kind := operand$ip_reg_like;
+                asm_$build_dispatch_table(i);
+              end;
+              word.scale := op.h.count;
+              if op.lts = nil then
+                lr := phys^[op.h.num]
+              else
+                lr := op.lts^.lr;
+              op.link := univ_ptr(lr^.node20);
+              op.ptr := lr;
+              reg := lr^.f2.physical_register_number;
+              op.h.num := reg;
             end;
-            word.scale := op^.h.count;
-            if op^.lts = nil then
-              lr := phys^[op^.h.num]
-            else
-              lr := op^.lts^.lr;
-            op^.link := univ_ptr(lr^.node20);
-            op^.ptr := lr;
-            reg := lr^.f2.physical_register_number;
-            op^.h.num := reg;
-          end;
-          v := op^.value;
-          field := rshft(instruction_assembly[opc].opnd[k] & 16#F8, 3);
-          case field of
-            0:
-              word.r0 := reg & 31;
-            1:
-              word.r16 := reg & 31;
-            2:
-              word.r21 := reg & 31;
-            3:
-              word.r21 := rshft(reg, 1) & 31;
-            4, 5:
-              if op^.h.kind in [operand$ip_reg, operand$ip_reg_physical,
-                                operand$ip_reg_like, operand$case_jump_base] then
-                word.r0 := reg & 31
-              else begin
-                { The immediate form. }
-                template.all := instruction_assembly[opc].w4;
-                form := instr_attr_view_ptr_t(addr(instruction_attributes[opc]))^.opnds[k].form;
-                case form of
-                  1:
-                    if op^.h.kind = operand$flow_graph_edge then begin
-                      tb := fg_edge_ptr_t(v)^.target;
-                      if tb^.f.forwarded then
-                        bug_check('ASM_$PROCESS_ROUTINE -- target of branch is forwarded basic block%$');
-                      word.disp18 := arshft(tb^.first^.l28 - i^.l28, 2) & 16#3FFFF;
-                    end
-                    else if op^.h.kind <> operand$displacement_routine then
-                      bug_check('ASM_$PROCESS_ROUTINE -- unexpected operand kind for long PC displacement%$');
-                  2:
-                    if op^.h.kind = operand$flow_graph_edge then begin
-                      tb := fg_edge_ptr_t(v)^.target;
-                      if tb^.f.forwarded then
-                        bug_check('ASM_$PROCESS_ROUTINE -- target of branch is forwarded basic block%$');
-                      word.disp18 := arshft(tb^.first^.l28 - i^.l28, 2) & 16#3FFFF;
-                    end
-                    else if op^.h.kind <> operand$exception_information then
-                      bug_check('ASM_$PROCESS_ROUTINE -- unexpected operand kind for long PC displacement%$');
-                  3:
-                    word.imm16 := (-v) & 16#FFFF;
-                  5:
-                    bug_check('ASM_$PROCESS_ROUTINE -- of$short_pc_disp not yet supported%$');
-                  7, 9:
-                    begin
-                      word.imm7 := v & 127;
-                      word.b15 := v < 0;
-                    end;
-                  8, 10, 11, 16, 20, 24, 25, 27, 28, 29, 30:
-                    begin
-                      op^.h.num := 0;
-                      if (cell_head_ptr_t(i)^.modify <> 0) or else (cell_head_ptr_t(i)^.lsq <> 0) then begin
-                        { A load or store that modifies its base or has a
-                          qualifier: an 8-bit displacement. }
-                        if (op^.h.kind in [operand$displacement_arg_block .. operand$displacement_XSB_base])
-                           or else (v > 127) or else (v < -128) then
-                          bug_check('ASM_$PROCESS_ROUTINE -- illegal 8 bit displacement%$');
-                        template.all := instruction_assembly[opc].w0;
-                        word.b27 := true;
+            v := op.value;
+            field := rshft(instruction_assembly[opc].opnd[k] & 16#F8, 3);
+            case field of
+              0:
+                word.r0 := reg & 31;
+              1:
+                word.r16 := reg & 31;
+              2:
+                word.r21 := reg & 31;
+              3:
+                word.r21 := rshft(reg, 1) & 31;
+              4, 5:
+                if op.h.kind in [operand$ip_reg, operand$ip_reg_physical,
+                                 operand$ip_reg_like, operand$case_jump_base] then
+                  word.r0 := reg & 31
+                else begin
+                  { The immediate form. }
+                  template.all := instruction_assembly[opc].w4;
+                  form :=
+                      instr_attr_view_ptr_t(addr(instruction_attributes[opc]))^.opnds[k].form;
+                  case form of
+                    1:
+                      if op.h.kind = operand$flow_graph_edge then begin
+                        tb := fg_edge_ptr_t(v)^.target;
+                        if tb^.f.forwarded then
+                          bug_check('ASM_$PROCESS_ROUTINE -- target of branch is forwarded basic block%$');
+                        word.disp18 := arshft(tb^.first^.l28 - i^.l28, 2) & 16#3FFFF;
+                      end
+                      else if op.h.kind <> operand$displacement_routine then
+                        bug_check('ASM_$PROCESS_ROUTINE -- unexpected operand kind for long PC displacement%$');
+                    2:
+                      if op.h.kind = operand$flow_graph_edge then begin
+                        tb := fg_edge_ptr_t(v)^.target;
+                        if tb^.f.forwarded then
+                          bug_check('ASM_$PROCESS_ROUTINE -- target of branch is forwarded basic block%$');
+                        word.disp18 := arshft(tb^.first^.l28 - i^.l28, 2) & 16#3FFFF;
+                      end
+                      else if op.h.kind <> operand$exception_information then
+                        bug_check('ASM_$PROCESS_ROUTINE -- unexpected operand kind for long PC displacement%$');
+                    3:
+                      word.imm16 := (-v) & 16#FFFF;
+                    5:
+                      bug_check('ASM_$PROCESS_ROUTINE -- of$short_pc_disp not yet supported%$');
+                    7, 9:
+                      begin
                         word.imm7 := v & 127;
                         word.b15 := v < 0;
+                      end;
+                    8, 10, 11, 16, 20, 24, 25, 27, 28, 29, 30:
+                      begin
+                        op.h.num := 0;
+                        if (cell_head_ptr_t(i)^.modify <> 0) or else
+                            (cell_head_ptr_t(i)^.lsq <> 0) then begin
+                          { A load or store that modifies its base or has a
+                            qualifier: an 8-bit displacement. }
+                          if (op.h.kind in [operand$displacement_arg_block .. operand$displacement_XSB_base])
+                             or else (v > 127) or else (v < -128) then
+                            bug_check('ASM_$PROCESS_ROUTINE -- illegal 8 bit displacement%$');
+                          template.all := instruction_assembly[opc].w0;
+                          word.b27 := true;
+                          word.imm7 := v & 127;
+                          word.b15 := v < 0;
+                        end
+                        else begin
+                          if op.h.kind = operand$immediate then
+                            word.imm16 := v & 16#FFFF
+                          else if op.h.kind = operand$displacement_XSB_base then begin
+                            v := v + lir_main_c40;
+                            op.value := v;
+                            if v > 32767 then
+                              bug_check('ASM_$PROCESS_ROUTINE -- %LD displacement to first XSB exceeds 16 bits%$',
+                                        v);
+                            op.h.kind := operand$immediate;
+                            word.imm16 := v & 16#FFFF;
+                          end
+                          else if op.h.kind in [operand$displacement_arg_block .. operand$displacement_XSB_base] then begin
+                            { Left for bin. }
+                            if i^.opc <> ord(opc$add) then
+                              if i^.opnds[k + 1].value = asm_658 then
+                                op.h.num := op.h.num ! 128;
+                            v := 0;
+                          end
+                          else
+                            bug_check('ASM_$PROCESS_ROUTINE -- unexpect operand kind for displacement%$');
+                          mask := ord(operand_forms_mask[form]);
+                          if (mask & v) <> 0 then begin
+                            n1 := mask & v;
+                            n2 := mask + 1;
+                            n3 := op.h.num;
+                            bug_check('ASM_$PROCESS_ROUTINE -- immediate is %ld MOD %ld for operand %ld of %a%$',
+                                      n1, n2, n3, instruction_mnemonic[i^.opc], 12);
+                          end;
+                          if v <> 0 then
+                            if i^.opc <> ord(opc$add) then
+                              if i^.opnds[k + 1].value = asm_658 then begin
+                                v := v + lshft(1, instruction_attributes[opc].log2_size);
+                                if r^.f226.pushed then begin
+                                  if v > lir_main_c6c then
+                                    bug_check('ASM_$PROCESS_ROUTINE -- SF relative access beyond register save area%$');
+                                end
+                                else if v > r^.arg_size then
+                                  bug_check('ASM_$PROCESS_ROUTINE -- SF relative access outside of supplied argument block%$');
+                              end;
+                        end;
+                      end;
+                    14:
+                      if (v & 16#FFFF0000) = 0 then
+                        word.imm16 := v
+                      else if (v & 16#FFFF) = 0 then begin
+                        { A high immediate. }
+                        word.imm16 := rshft(v, 16);
+                        word.b27 := true;
                       end
                       else begin
-                        if op^.h.kind = operand$immediate then
-                          word.imm16 := v & 16#FFFF
-                        else if op^.h.kind = operand$displacement_XSB_base then begin
-                          v := v + lir_main_c40;
-                          op^.value := v;
-                          if v > 32767 then
-                            bug_check('ASM_$PROCESS_ROUTINE -- %LD displacement to first XSB exceeds 16 bits%$',
-                                      v);
-                          op^.h.kind := operand$immediate;
-                          word.imm16 := v & 16#FFFF;
-                        end
-                        else if op^.h.kind in [operand$displacement_arg_block .. operand$displacement_XSB_base] then begin
-                          { Left for bin. }
-                          if i^.opc <> ord(opc$add) then
-                            if i^.opnds[k + 1].value = asm_658 then
-                              op^.h.num := op^.h.num ! 128;
-                          v := 0;
+                        { AND and BIC exchanged for the complement. }
+                        v := ~v;
+                        op.value := v;
+                        if opc = ord(opc$and) then
+                          opc := ord(opc$bic)
+                        else
+                          opc := ord(opc$and);
+                        i^.opc := opc;
+                        template.all := instruction_assembly[opc].w4;
+                        if (v & 16#FFFF0000) = 0 then
+                          word.imm16 := v
+                        else if (v & 16#FFFF) = 0 then begin
+                          { A high immediate. }
+                          word.imm16 := rshft(v, 16);
+                          word.b27 := true;
                         end
                         else
-                          bug_check('ASM_$PROCESS_ROUTINE -- unexpect operand kind for displacement%$');
-                        mask := ord(operand_forms_mask[form]);
-                        if (mask & v) <> 0 then begin
-                          n1 := mask & v;
-                          n2 := mask + 1;
-                          n3 := op^.h.num;
-                          bug_check('ASM_$PROCESS_ROUTINE -- immediate is %ld MOD %ld for operand %ld of %a%$',
-                                    n1, n2, n3, instruction_mnemonic[i^.opc], 12);
-                        end;
-                        if v <> 0 then
-                          if i^.opc <> ord(opc$add) then
-                            if i^.opnds[k + 1].value = asm_658 then begin
-                              v := v + lshft(1, instruction_attributes[opc].log2_size);
-                              if r^.f226.pushed then begin
-                                if v > lir_main_c6c then
-                                  bug_check('ASM_$PROCESS_ROUTINE -- SF relative access beyond register save area%$');
-                              end
-                              else if v > r^.arg_size then
-                                bug_check('ASM_$PROCESS_ROUTINE -- SF relative access outside of supplied argument block%$');
-                            end;
+                          bug_check('ASM_$PROCESS_ROUTINE -- cannot encode immediate for i860 logical: x%8ZLH%$',
+                                    v);
                       end;
-                    end;
-                  14:
-                    if (v & 16#FFFF0000) = 0 then
-                      word.imm16 := v
-                    else if (v & 16#FFFF) = 0 then begin
-                      { A high immediate. }
-                      word.imm16 := rshft(v, 16);
-                      word.b27 := true;
-                    end
-                    else begin
-                      { AND and BIC exchanged for the complement. }
-                      v := ~v;
-                      op^.value := v;
-                      if opc = ord(opc$and) then
-                        opc := ord(opc$bic)
-                      else
-                        opc := ord(opc$and);
-                      i^.opc := opc;
-                      template.all := instruction_assembly[opc].w4;
+                    26:
+                      if ((v & 16#FFFF) <> 0) and then (((~v) & 16#FFFF0000) = 0) then begin
+                        { A negative value of 16 bits: ADD's immediate form. }
+                        template.all := instruction_assembly[ord(opc$add)].w4;
+                        word.imm16 := v;
+                      end
+                      else begin
+                        if (v & 16#FFFF0000) = 0 then
+                          word.imm16 := v
+                        else if (v & 16#FFFF) = 0 then begin
+                          { A high immediate. }
+                          word.imm16 := rshft(v, 16);
+                          word.b27 := true;
+                        end
+                        else
+                          bug_check('ASM_$PROCESS_ROUTINE -- cannot encode immediate for i860 logical: x%8ZLH%$',
+                                    v);
+                      end;
+                    12:
                       if (v & 16#FFFF0000) = 0 then
                         word.imm16 := v
                       else if (v & 16#FFFF) = 0 then begin
@@ -1965,109 +1996,79 @@ begin
                       else
                         bug_check('ASM_$PROCESS_ROUTINE -- cannot encode immediate for i860 logical: x%8ZLH%$',
                                   v);
-                    end;
-                  26:
-                    if ((v & 16#FFFF) <> 0) and then (((~v) & 16#FFFF0000) = 0) then begin
-                      { A negative value of 16 bits: ADD's immediate form. }
-                      template.all := instruction_assembly[ord(opc$add)].w4;
-                      word.imm16 := v;
-                    end
-                    else begin
-                      if (v & 16#FFFF0000) = 0 then
-                        word.imm16 := v
-                      else if (v & 16#FFFF) = 0 then begin
-                        { A high immediate. }
-                        word.imm16 := rshft(v, 16);
-                        word.b27 := true;
-                      end
-                      else
-                        bug_check('ASM_$PROCESS_ROUTINE -- cannot encode immediate for i860 logical: x%8ZLH%$',
-                                  v);
-                    end;
-                  12:
-                    if (v & 16#FFFF0000) = 0 then
-                      word.imm16 := v
-                    else if (v & 16#FFFF) = 0 then begin
-                      { A high immediate. }
-                      word.imm16 := rshft(v, 16);
-                      word.b27 := true;
-                    end
-                    else
-                      bug_check('ASM_$PROCESS_ROUTINE -- cannot encode immediate for i860 logical: x%8ZLH%$',
-                                v);
-                  otherwise
-                    bug_check('ASM_$PROCESS_ROUTINE -- unexpected operand form: %a%$',
-                              of_string[form], of_string_length[form]);
-                end;
-                { The forms done. }
-              end;
-            6:
-              if op^.h.kind = operand$fp_reg then
-                word.imm13 := (reg * 4) & 8191
-              else
-                word.imm13 := v & 8191;
-            7:
-              if op^.h.kind <> operand$immediate then
-                word.r16 := reg & 31
-              else begin
-                word.r16 := v & 31;
-                word.b8 := true;
-              end;
-            8:
-              if op^.h.kind <> operand$immediate then
-                word.r21 := reg & 31
-              else begin
-                word.r21 := v & 31;
-                word.b8 := true;
-              end;
-            9:
-              word.imm4 := v & 15;
-            10:
-              begin
-                { A single in a double register: an odd one makes the
-                  store STORESO, the load LOADSO. }
-                if odd(reg) then
-                  if opc = ord(opc$stores) then begin
-                    opc := ord(opc$storeso);
-                    template.all := instruction_assembly[ord(opc$storeso)].w0;
-                  end
-                  else begin
-                    opc := ord(opc$loadso);
-                    if template.all = instruction_assembly[ord(opc$loads)].w0 then
-                      template.all := instruction_assembly[ord(opc$loadso)].w0
-                    else
-                      template.all := instruction_assembly[ord(opc$loadso)].w4;
+                    otherwise
+                      bug_check('ASM_$PROCESS_ROUTINE -- unexpected operand form: %a%$',
+                                of_string[form], of_string_length[form]);
                   end;
-                word.r21 := rshft(reg, 1) & 31;
-              end;
-            11:
-              word.f18 := reg & 63;
-            12:
-              word.f24 := reg & 63;
-            13:
-              begin
-                word.f24 := reg & 62;
-                word.bit0 := odd(reg);
-              end;
-            14:
-              begin
+                  { The forms done. }
+                end;
+              6:
+                if op.h.kind = operand$fp_reg then
+                  word.imm13 := (reg * 4) & 8191
+                else
+                  word.imm13 := v & 8191;
+              7:
+                if op.h.kind <> operand$immediate then
+                  word.r16 := reg & 31
+                else begin
+                  word.r16 := v & 31;
+                  word.b8 := true;
+                end;
+              8:
+                if op.h.kind <> operand$immediate then
+                  word.r21 := reg & 31
+                else begin
+                  word.r21 := v & 31;
+                  word.b8 := true;
+                end;
+              9:
+                word.imm4 := v & 15;
+              10:
+                begin
+                  { A single in a double register: an odd one makes the
+                    store STORESO, the load LOADSO. }
+                  if odd(reg) then
+                    if opc = ord(opc$stores) then begin
+                      opc := ord(opc$storeso);
+                      template.all := instruction_assembly[ord(opc$storeso)].w0;
+                    end
+                    else begin
+                      opc := ord(opc$loadso);
+                      if template.all = instruction_assembly[ord(opc$loads)].w0 then
+                        template.all := instruction_assembly[ord(opc$loadso)].w0
+                      else
+                        template.all := instruction_assembly[ord(opc$loadso)].w4;
+                    end;
+                  word.r21 := rshft(reg, 1) & 31;
+                end;
+              11:
+                word.f18 := reg & 63;
+              12:
+                word.f24 := reg & 63;
+              13:
+                begin
+                  word.f24 := reg & 62;
+                  word.bit0 := odd(reg);
+                end;
+              14:
+                begin
+                  word.f6 := reg & 63;
+                  word.f0 := reg & 63;
+                end;
+              15:
+                begin
+                  if (opc = ord(opc$divi)) and then not odd(reg) then
+                    bug_check('ASM_$PROCESS_ROUTINE -- even divisor in DIVI%$');
+                  word.f0 := reg & 63;
+                end;
+              16:
                 word.f6 := reg & 63;
-                word.f0 := reg & 63;
-              end;
-            15:
-              begin
-                if (opc = ord(opc$divi)) and then not odd(reg) then
-                  bug_check('ASM_$PROCESS_ROUTINE -- even divisor in DIVI%$');
-                word.f0 := reg & 63;
-              end;
-            16:
-              word.f6 := reg & 63;
-            17:
-              word.f12 := reg & 63;
-            otherwise
-              bug_check('ASM_$PROCESS_ROUTINE -- opcode.operands[ i ].location = %lh%$', field);
+              17:
+                word.f12 := reg & 63;
+              otherwise
+                bug_check('ASM_$PROCESS_ROUTINE -- opcode.operands[ i ].location = %lh%$', field);
+            end;
           end;
-        end;
 
         { The opcode's own fields. }
         if instruction_assembly[opc].squash then

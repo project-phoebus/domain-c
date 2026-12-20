@@ -538,7 +538,6 @@ procedure process_marked_instructions; internal;
 var
   instr: instr_ptr_t;
   k: integer32;
-  op: opnd_ptr_t;
   lts: lts_ptr_t;
   lr: lr_ptr_t;
   bb: bb_ptr_t;
@@ -550,25 +549,25 @@ begin
     else
       head := instr_ptr_t(head^.l24);
     instr^.h.b2_6 := true;
-    for k := 1 to instr^.h.nopnds do begin
-      op := addr(instr^.opnds[k]);
-      if op^.h.kind in [operand$ip_reg..operand$well_behaved_memory] then begin
-        lts := op^.lts;
-        lr := lts^.lr;
-        bb := lts^.bb;
-        lts^.rrp := lts^.rrp + op^.h.rrp;
-        lr^.rrp := lr^.rrp + op^.h.rrp;
-        if lr^.id <> 0 then begin
-          if op^.h.read then begin
-            if lts^.refs^.h.read then
-              bv_$set(bb^.live_gen, lr);
-          end
-          else
-            bv_$set(bb^.transparent, lr);
+    for k := 1 to instr^.h.nopnds do
+      with instr^.opnds[k]: op do begin
+        if op.h.kind in [operand$ip_reg..operand$well_behaved_memory] then begin
+          lts := op.lts;
+          lr := lts^.lr;
+          bb := lts^.bb;
+          lts^.rrp := lts^.rrp + op.h.rrp;
+          lr^.rrp := lr^.rrp + op.h.rrp;
+          if lr^.id <> 0 then begin
+            if op.h.read then begin
+              if lts^.refs^.h.read then
+                bv_$set(bb^.live_gen, lr);
+            end
+            else
+              bv_$set(bb^.transparent, lr);
+          end;
+          mark_lts(lts, bb, nil);
         end;
-        mark_lts(lts, bb, nil);
       end;
-    end;
   end;
 end;
 

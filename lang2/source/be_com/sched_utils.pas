@@ -518,7 +518,6 @@ var
   seen: boolean;
   k: integer32;
   j: integer32;
-  op: opnd_ptr_t;
   o: opnd_ptr_t;
   last: opnd_ptr_t;
   l: lts_ptr_t;
@@ -527,84 +526,84 @@ var
   r: instr_ptr_t;
 begin
   seen := false;
-  for k := 1 to instr^.h.nopnds do begin
-    op := addr(instr^.opnds[k]);
-    if op^.h.kind in [operand$ip_reg..operand$well_behaved_memory] then
-      if not ((op^.h.kind in [operand$fp_reg_pair, operand$fp_reg_pair_physical,
-                              operand$fp_reg_pair_like]) and
-              op^.h.fp_reg_odd_only) then begin
-        if (op^.link <> nil) and then
-           (op^.h.kind in [operand$ip_reg..operand$fp_reg_pair_physical]) and then
-           (op^.h.rrp * [rrp$read, rrp$unconsumed] = []) and
-           test_phys_lr(op^.lts^.lr) then begin
-          lr := op^.lts^.lr;
-          if op^.h.modify then
-            if instr^.opc <> ord(opc$join_bp) then begin
-              n := op^.lts^.f2.num;
-              instr_bug_check('COM_$PRESCAN_INST: Modify reference on physical register: near line %LD, LTS %3ZWD.%2ZLD, inst %3ZWD:%3ZWD%$',
-                              instr^, lr^.num, n, instr^.bb^.num, instr^.num);
+  for k := 1 to instr^.h.nopnds do
+    with instr^.opnds[k]: op do begin
+      if op.h.kind in [operand$ip_reg..operand$well_behaved_memory] then
+        if not ((op.h.kind in [operand$fp_reg_pair, operand$fp_reg_pair_physical,
+                               operand$fp_reg_pair_like]) and
+                op.h.fp_reg_odd_only) then begin
+          if (op.link <> nil) and then
+             (op.h.kind in [operand$ip_reg..operand$fp_reg_pair_physical]) and then
+             (op.h.rrp * [rrp$read, rrp$unconsumed] = []) and
+             test_phys_lr(op.lts^.lr) then begin
+            lr := op.lts^.lr;
+            if op.h.modify then
+              if instr^.opc <> ord(opc$join_bp) then begin
+                n := op.lts^.f2.num;
+                instr_bug_check('COM_$PRESCAN_INST: Modify reference on physical register: near line %LD, LTS %3ZWD.%2ZLD, inst %3ZWD:%3ZWD%$',
+                                instr^, lr^.num, n, instr^.bb^.num, instr^.num);
+              end;
+            if op.link^.link <> nil then begin
+              n := op.lts^.f2.num;
+              instr_bug_check('COM_$PRESCAN_INST: Multiple physical outputs: near line %LD, LTS %3ZWD.%2ZLD, inst %3ZWD:%3ZWD%$',
+                              instr^, op.lts^.lr^.num, n, instr^.bb^.num, instr^.num);
             end;
-          if op^.link^.link <> nil then begin
-            n := op^.lts^.f2.num;
-            instr_bug_check('COM_$PRESCAN_INST: Multiple physical outputs: near line %LD, LTS %3ZWD.%2ZLD, inst %3ZWD:%3ZWD%$',
-                            instr^, op^.lts^.lr^.num, n, instr^.bb^.num, instr^.num);
-          end;
-          if seen then
-            goto 50;
-          for j := k + 1 to instr^.h.nopnds do begin
-            o := addr(instr^.opnds[j]);
-            if o^.h.kind in [operand$ip_reg..operand$well_behaved_memory] then
-              if o^.h.write or else o^.h.modify then
-                if not ((o^.h.kind in [operand$fp_reg_pair, operand$fp_reg_pair_physical,
-                                       operand$fp_reg_pair_like]) and
-                        o^.h.fp_reg_odd_only) then
-                  goto 50;
-          end;
-          for j := 1 to instr^.h.nopnds do begin
-            o := addr(instr^.opnds[j]);
-            if o^.h.kind in [operand$ip_reg..operand$well_behaved_memory] then
-              if o^.h.read then
-                if not ((o^.h.kind in [operand$fp_reg_pair, operand$fp_reg_pair_physical,
-                                       operand$fp_reg_pair_like]) and
-                        o^.h.fp_reg_odd_only) then begin
-                  last := o;
-                  while last^.link <> nil do
-                    last := last^.link;
-                  if last^.h.intend_to_modify then
-                    goto 50;
-                  l := last^.lts;
-                  if not l^.f2.first_in_bb then
-                    if l^.lr^.id <> 0 then
-                      if not l^.f2.final then
-                        goto 50;
-                end;
-          end;
-        end
-        else if op^.h.write or else op^.h.modify then
-          seen := true;
-      end;
-  end;
+            if seen then
+              goto 50;
+            for j := k + 1 to instr^.h.nopnds do
+              with instr^.opnds[j]: p do begin
+                if p.h.kind in [operand$ip_reg..operand$well_behaved_memory] then
+                  if p.h.write or else p.h.modify then
+                    if not ((p.h.kind in [operand$fp_reg_pair, operand$fp_reg_pair_physical,
+                                          operand$fp_reg_pair_like]) and
+                            p.h.fp_reg_odd_only) then
+                      goto 50;
+              end;
+            for j := 1 to instr^.h.nopnds do begin
+              o := addr(instr^.opnds[j]);
+              if o^.h.kind in [operand$ip_reg..operand$well_behaved_memory] then
+                if o^.h.read then
+                  if not ((o^.h.kind in [operand$fp_reg_pair, operand$fp_reg_pair_physical,
+                                         operand$fp_reg_pair_like]) and
+                          o^.h.fp_reg_odd_only) then begin
+                    last := o;
+                    while last^.link <> nil do
+                      last := last^.link;
+                    if last^.h.intend_to_modify then
+                      goto 50;
+                    l := last^.lts;
+                    if not l^.f2.first_in_bb then
+                      if l^.lr^.id <> 0 then
+                        if not l^.f2.final then
+                          goto 50;
+                  end;
+            end;
+          end
+          else if op.h.write or else op.h.modify then
+            seen := true;
+        end;
+    end;
   return;
 
 50:
-  for j := 1 to instr^.h.nopnds do begin
-    op := addr(instr^.opnds[j]);
-    if op^.h.kind in [operand$ip_reg..operand$fp_reg_pair_physical] then
-      if op^.h.rrp * [rrp$read, rrp$unconsumed] = [] then
-        if test_phys_lr(op^.lts^.lr) then
-          if op^.link <> nil then
-            if not ((op^.h.kind in [operand$fp_reg_pair, operand$fp_reg_pair_physical,
-                                    operand$fp_reg_pair_like]) and
-                    op^.h.fp_reg_odd_only) then begin
-              r := utils_ins_$operands_instruction(op^.link);
-              if r^.h.b2_6 then
-                if instruction_attributes[r^.opc].class in su_calls then
-                  lir_utils_$trans_insert_move(op)
-                else if instr^.opc <> ord(opc$join_bp) then
-                  instr_bug_check('COM_$PRESCAN_INST: Anomalous physical output: near line %LD%$',
-                                  instr^);
-            end;
-  end;
+  for j := 1 to instr^.h.nopnds do
+    with instr^.opnds[j]: op do begin
+      if op.h.kind in [operand$ip_reg..operand$fp_reg_pair_physical] then
+        if op.h.rrp * [rrp$read, rrp$unconsumed] = [] then
+          if test_phys_lr(op.lts^.lr) then
+            if op.link <> nil then
+              if not ((op.h.kind in [operand$fp_reg_pair, operand$fp_reg_pair_physical,
+                                     operand$fp_reg_pair_like]) and
+                      op.h.fp_reg_odd_only) then begin
+                r := utils_ins_$operands_instruction(op.link);
+                if r^.h.b2_6 then
+                  if instruction_attributes[r^.opc].class in su_calls then
+                    lir_utils_$trans_insert_move(addr(op))
+                  else if instr^.opc <> ord(opc$join_bp) then
+                    instr_bug_check('COM_$PRESCAN_INST: Anomalous physical output: near line %LD%$',
+                                    instr^);
+              end;
+    end;
 end;
 
 { check_snuggle_reads - an instruction reading physical registers has
@@ -628,53 +627,52 @@ var
   src: integer32;
   s: integer32;
   k: integer32;
-  op: opnd_ptr_t;
   def: opnd_ptr_t;
   d: instr_ptr_t;
 begin
   src := 0;
-  for k := 1 to instr^.h.nopnds do begin
-    op := addr(instr^.opnds[k]);
-    if op^.h.kind in [operand$ip_condition_codes, operand$fp_condition_codes] then
-      goto 50;
-    if op^.h.kind in [operand$ip_reg..operand$well_behaved_memory] then
-      if op^.h.read then begin
-        if not test_phys_lr(op^.lts^.lr) then
-          goto 50;
-        if op^.h.kind in [operand$ip_reg..operand$fp_reg_pair_physical] then begin
-          def := op^.lts^.refs;
-          if def^.h.read then
-            s := 1
-          else
-            s := integer32(utils_ins_$operands_instruction(def));
-          if src = 0 then
-            src := s
-          else if src <> s then
+  for k := 1 to instr^.h.nopnds do
+    with instr^.opnds[k]: op do begin
+      if op.h.kind in [operand$ip_condition_codes, operand$fp_condition_codes] then
+        goto 50;
+      if op.h.kind in [operand$ip_reg..operand$well_behaved_memory] then
+        if op.h.read then begin
+          if not test_phys_lr(op.lts^.lr) then
             goto 50;
+          if op.h.kind in [operand$ip_reg..operand$fp_reg_pair_physical] then begin
+            def := op.lts^.refs;
+            if def^.h.read then
+              s := 1
+            else
+              s := integer32(utils_ins_$operands_instruction(def));
+            if src = 0 then
+              src := s
+            else if src <> s then
+              goto 50;
+          end;
         end;
-      end;
-  end;
+    end;
   return;
 
 50:
-  for k := 1 to instr^.h.nopnds do begin
-    op := addr(instr^.opnds[k]);
-    if op^.h.kind in [operand$ip_reg..operand$fp_reg_pair_physical] then
-      if op^.h.read then
-        if test_phys_lr(op^.lts^.lr) then begin
-          if op^.h.intend_to_modify then
-            instr_bug_check('COM_$PRESCAN_INST: Modify reference on physical register: near line %LD%$',
-                            instr^);
-          d := utils_ins_$operands_instruction(op^.lts^.refs);
-          if (op^.lts^.refs = op) or else
-             (instruction_attributes[d^.opc].class in su_calls) or else
-             (d^.opc = ord(opc$join_bp)) then
-            lir_utils_$trans_insert_move(op)
-          else if d^.opc <> ord(opc$join_bp) then
-            instr_bug_check('COM_$PRESCAN_INST: Anomalous physical input: near line %LD%$',
-                            instr^);
-        end;
-  end;
+  for k := 1 to instr^.h.nopnds do
+    with instr^.opnds[k]: op do begin
+      if op.h.kind in [operand$ip_reg..operand$fp_reg_pair_physical] then
+        if op.h.read then
+          if test_phys_lr(op.lts^.lr) then begin
+            if op.h.intend_to_modify then
+              instr_bug_check('COM_$PRESCAN_INST: Modify reference on physical register: near line %LD%$',
+                              instr^);
+            d := utils_ins_$operands_instruction(op.lts^.refs);
+            if (op.lts^.refs = addr(op)) or else
+               (instruction_attributes[d^.opc].class in su_calls) or else
+               (d^.opc = ord(opc$join_bp)) then
+              lir_utils_$trans_insert_move(addr(op))
+            else if d^.opc <> ord(opc$join_bp) then
+              instr_bug_check('COM_$PRESCAN_INST: Anomalous physical input: near line %LD%$',
+                              instr^);
+          end;
+    end;
 end;
 
 { SCHED_UTILS_$INSERT_SNUGGLE_MOVES - the snuggle moves of every

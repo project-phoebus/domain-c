@@ -1528,7 +1528,6 @@ var
   x: instr_ptr_t;
   n: integer32;
   k: integer32;
-  o: opnd_ptr_t;
   s: lts_ptr_t;
   l: lr_ptr_t;
 begin
@@ -1558,65 +1557,66 @@ begin
   while tmpl^.h.nopnds > n do begin
     n := n + 1;
     k := k + 1;
-    o := addr(x^.opnds[k]);
-    o^.link := tmpl^.opnds[n].link;
-    o^.value := tmpl^.opnds[n].value;
-    o^.h := tmpl^.opnds[n].h;
-    o^.h.num := k;
-    if o^.h.read and then not (o^.h.kind in ru_not_reg) then begin
-      if not (o^.h.kind in ru_regs) then
-        bug_check('RA_UTILS: REMATERIALIZE_RESULT - illegal read operand%$')
-      else begin
-        l := o^.lts^.lr;
-        if not (rrp$unique_value in l^.rrp) or else (l^.id = 0) then
-          bug_check('RA_UTILS: REMATERIALIZE_RESULT - illegal read operand%$');
-      end;
-      s := o^.lts^.lr^.ltss;
-      while s <> nil do begin
-        if s^.bb = bb then
-          goto 10;
-        s := s^.next;
-      end;
-10:
-      if s = nil then begin
-        lir_utils_$add_lts_to_lr(o^.h.rrp, o^.lts^.lr, bb, s);
-        s^.f2.exposed := true;
-        s^.lr^.f2.b3_4 := true;
-      end;
-      o^.lts := s;
-      if s^.refs = nil then
-        s^.refs := o
-      else begin
-        o^.link := s^.refs^.link;
-        s^.refs^.link := o;
-      end;
-    end
-    else if o^.h.modify then
-      bug_check('RA_UTILS: REMATERIALIZE_RESULT - modify operand%$')
-    else if o^.h.write and then (o^.h.kind in ru_regs) then begin
-      o^.lts := lts;
-      if (o^.h.kind = operand$fp_reg_pair) and then (first <> nil) then
-        second := o
-      else
-        first := o;
-      if integer32(lts) = lir_main_c4c then
-        o^.h.kind := operand$ip_reg_like;
-      if o^.h.kind = operand$fp_reg_pair then
-        if mlts <> nil then
-          lts := mlts
+    with x^.opnds[k]: o do begin
+      o.link := tmpl^.opnds[n].link;
+      o.value := tmpl^.opnds[n].value;
+      o.h := tmpl^.opnds[n].h;
+      o.h.num := k;
+      if o.h.read and then not (o.h.kind in ru_not_reg) then begin
+        if not (o.h.kind in ru_regs) then
+          bug_check('RA_UTILS: REMATERIALIZE_RESULT - illegal read operand%$')
         else begin
-          o^.h.kind := operand$fp_reg;
-          if rrp$fp_reg_odd_only in lts^.rrp then begin
-            o^.h.rrp := o^.h.rrp - [rrp$fp_reg_even_only] + [rrp$fp_reg_odd_only];
-            if x^.opc = ord(opc$loads) then
-              x^.opnds[1].value := x^.opnds[1].value + 4
-            else if x^.opc = ord(opc$copys) then
-              x^.opnds[1].value := tmpl^.opnds[3].value;
-          end;
-          if x^.opc = ord(opc$copys) then
-            n := n + 1;
-          n := n + 1;
+          l := o.lts^.lr;
+          if not (rrp$unique_value in l^.rrp) or else (l^.id = 0) then
+            bug_check('RA_UTILS: REMATERIALIZE_RESULT - illegal read operand%$');
         end;
+        s := o.lts^.lr^.ltss;
+        while s <> nil do begin
+          if s^.bb = bb then
+            goto 10;
+          s := s^.next;
+        end;
+  10:
+        if s = nil then begin
+          lir_utils_$add_lts_to_lr(o.h.rrp, o.lts^.lr, bb, s);
+          s^.f2.exposed := true;
+          s^.lr^.f2.b3_4 := true;
+        end;
+        o.lts := s;
+        if s^.refs = nil then
+          s^.refs := addr(o)
+        else begin
+          o.link := s^.refs^.link;
+          s^.refs^.link := addr(o);
+        end;
+      end
+      else if o.h.modify then
+        bug_check('RA_UTILS: REMATERIALIZE_RESULT - modify operand%$')
+      else if o.h.write and then (o.h.kind in ru_regs) then begin
+        o.lts := lts;
+        if (o.h.kind = operand$fp_reg_pair) and then (first <> nil) then
+          second := addr(o)
+        else
+          first := addr(o);
+        if integer32(lts) = lir_main_c4c then
+          o.h.kind := operand$ip_reg_like;
+        if o.h.kind = operand$fp_reg_pair then
+          if mlts <> nil then
+            lts := mlts
+          else begin
+            o.h.kind := operand$fp_reg;
+            if rrp$fp_reg_odd_only in lts^.rrp then begin
+              o.h.rrp := o.h.rrp - [rrp$fp_reg_even_only] + [rrp$fp_reg_odd_only];
+              if x^.opc = ord(opc$loads) then
+                x^.opnds[1].value := x^.opnds[1].value + 4
+              else if x^.opc = ord(opc$copys) then
+                x^.opnds[1].value := tmpl^.opnds[3].value;
+            end;
+            if x^.opc = ord(opc$copys) then
+              n := n + 1;
+            n := n + 1;
+          end;
+      end;
     end;
   end;
   x^.h.nopnds := k;
@@ -1660,19 +1660,19 @@ function get_new_mate_lts(
     lts: lts_ptr_t): lts_ptr_t; options(val_param); internal;
 var
   k: integer32;
-  o: opnd_ptr_t;
 begin
   if (op^.h.kind = operand$fp_reg_pair) and then op^.h.fp_reg_even_only then begin
     k := op^.h.num;
     while instr^.h.nopnds > k do begin
       k := k + 1;
-      o := addr(instr^.opnds[k]);
-      if o^.h.fp_reg_odd_only then
-        if o^.lts^.lr^.mate = lr then begin
-          o^.lts := get_new_spill_lts(lts^.lr^.mate);
-          get_new_mate_lts := o^.lts;
-          return;
-        end;
+      with instr^.opnds[k]: o do begin
+        if o.h.fp_reg_odd_only then
+          if o.lts^.lr^.mate = lr then begin
+            o.lts := get_new_spill_lts(lts^.lr^.mate);
+            get_new_mate_lts := o.lts;
+            return;
+          end;
+      end;
     end;
   end;
   get_new_mate_lts := nil;
@@ -2356,7 +2356,6 @@ var
   mo: opnd_ptr_t;
   w: rrp$set_t;
   j: integer32;
-  o: opnd_ptr_t;
   t: lr_ptr_t;
   h: univ_ptr;
 begin
@@ -2438,30 +2437,30 @@ begin
         w := [rrp$modify, rrp$write, rrp$read]
       else
         w := [rrp$read];
-      for j := 1 to x^.h.nopnds do begin
-        o := addr(x^.opnds[j]);
-        if o^.h.kind in ru_reg_or_mem then begin
-          t := o^.lts^.lr;
-          h := t^.memory_home;
-          if (m2 <> nil) and (h = m2) then
-            goto 99;
-          if h = src_lr^.memory_home then
-            goto 99;
-          if (m1 <> nil) and (h = m1) then
-            goto 99;
-          if h = lr^.memory_home then
-            goto 99;
-          if t = src_lr^.mate then
-            goto 99;
-          if t = src_lr then
-            goto 99;
-          if t = lr^.mate then
-            goto 99;
-          if o^.h.rrp * w <> [] then
-            if t = lr then
+      for j := 1 to x^.h.nopnds do
+        with x^.opnds[j]: o do begin
+          if o.h.kind in ru_reg_or_mem then begin
+            t := o.lts^.lr;
+            h := t^.memory_home;
+            if (m2 <> nil) and (h = m2) then
               goto 99;
+            if h = src_lr^.memory_home then
+              goto 99;
+            if (m1 <> nil) and (h = m1) then
+              goto 99;
+            if h = lr^.memory_home then
+              goto 99;
+            if t = src_lr^.mate then
+              goto 99;
+            if t = src_lr then
+              goto 99;
+            if t = lr^.mate then
+              goto 99;
+            if o.h.rrp * w <> [] then
+              if t = lr then
+                goto 99;
+          end;
         end;
-      end;
       if x^.h.grouped or else
          (x^.h.atomic_update and then (x^.next <> nil) and then x^.next^.h.atomic_update) then
         x := x^.next
@@ -2561,7 +2560,6 @@ var
   dbref: lts_ptr_t;
   i: instr_ptr_t;
   k: integer32;
-  op: opnd_ptr_t;
   s: lts_ptr_t;
   l: lr_ptr_t;
   lrv: lr_ptr_t;
@@ -2582,8 +2580,6 @@ var
   second: opnd_ptr_t;
   form: spill_desc_ptr_t;
   tmp88: opnd_ptr_t;
-  src: opnd_ptr_t;
-  dst: opnd_ptr_t;
   mo: opnd_ptr_t;
   rl: opnd_ptr_t;
   ml: opnd_ptr_t;
@@ -2638,401 +2634,401 @@ begin
     while i <> nil do begin
       fl.w := 0;
       if i^.h.b2_6 then
-        for k := 1 to i^.h.nopnds do begin
-          op := addr(i^.opnds[k]);
-          if not (op^.h.kind in ru_kinds[kind]) then
-            goto 60;
-          s := op^.lts;
-          l := s^.lr;
-          if l^.f2.physical_register then
-            goto 60;
-          if (op^.h.kind = operand$fp_reg_pair) and then op^.h.fp_reg_odd_only then
-            goto 60;
-          lrv := l;
-          if l = rtn^.db_lr then
-            dbref := s;
-          if rrp$fp_reg_odd_only in l^.rrp then
-            v := l^.mate
-          else
-            v := l;
-          if not v^.f2.b3_0 then
-            goto 60;
-          if v = lr_ptr_t(rtn^.l112) then
-            goto 60;
-          if l^.f2.physical_register_user_declared then
-            bug_check('RA_UTILS_$ADD_SPILL_CODE -- spill victim is user declared register.%$')
-          else if l^.f2.physical_register_is_no_modify then
-            bug_check('RA_UTILS_$ADD_SPILL_CODE -- spill victim is no_modify register.%$');
-          complex := l^.id <> 0;
-          remat := ra_utils_$rematerialize(rtn, v, false);
-          if not l^.f2.b3_2 then begin
-            l^.f2.b3_2 := true;
-            ru_lr_ptr_t(l)^.remat := remat;
+        for k := 1 to i^.h.nopnds do
+          with i^.opnds[k]: op do begin
+            if not (op.h.kind in ru_kinds[kind]) then
+              goto 60;
+            s := op.lts;
+            l := s^.lr;
+            if l^.f2.physical_register then
+              goto 60;
+            if (op.h.kind = operand$fp_reg_pair) and then op.h.fp_reg_odd_only then
+              goto 60;
+            lrv := l;
+            if l = rtn^.db_lr then
+              dbref := s;
+            if rrp$fp_reg_odd_only in l^.rrp then
+              v := l^.mate
+            else
+              v := l;
+            if not v^.f2.b3_0 then
+              goto 60;
+            if v = lr_ptr_t(rtn^.l112) then
+              goto 60;
+            if l^.f2.physical_register_user_declared then
+              bug_check('RA_UTILS_$ADD_SPILL_CODE -- spill victim is user declared register.%$')
+            else if l^.f2.physical_register_is_no_modify then
+              bug_check('RA_UTILS_$ADD_SPILL_CODE -- spill victim is no_modify register.%$');
+            complex := l^.id <> 0;
+            remat := ra_utils_$rematerialize(rtn, v, false);
+            if not l^.f2.b3_2 then begin
+              l^.f2.b3_2 := true;
+              ru_lr_ptr_t(l)^.remat := remat;
+              if remat = nil then
+                lir_utils_$add_memory_home(rtn, l, false);
+            end;
             if remat = nil then
-              lir_utils_$add_memory_home(rtn, l, false);
-          end;
-          if remat = nil then
-            if utils_$instr_is_ref_to_memory_home(i) then begin
-              if not (i^.h.sets_cc or i^.h.fp_ccs) then begin
-                i^.h.b2_6 := false;
+              if utils_$instr_is_ref_to_memory_home(i) then begin
+                if not (i^.h.sets_cc or i^.h.fp_ccs) then begin
+                  i^.h.b2_6 := false;
+                  goto 70;
+                end;
+                nl := get_new_spill_lr(l);
+                lir_utils_$add_lts_to_lr([rrp$write], nl, bb, ns);
+                i^.opnds[3].lts := ns;
+                i^.opnds[3].link := nil;
+                ns^.refs := addr(i^.opnds[3]);
+                if i^.opnds[3].h.kind = operand$fp_reg_pair then begin
+                  lir_utils_$add_lts_to_lr([rrp$write], nl^.mate, bb, ns);
+                  i^.opnds[5].lts := ns;
+                  i^.opnds[5].link := nil;
+                  ns^.refs := addr(i^.opnds[5]);
+                end;
                 goto 70;
               end;
-              nl := get_new_spill_lr(l);
-              lir_utils_$add_lts_to_lr([rrp$write], nl, bb, ns);
-              i^.opnds[3].lts := ns;
-              i^.opnds[3].link := nil;
-              ns^.refs := addr(i^.opnds[3]);
-              if i^.opnds[3].h.kind = operand$fp_reg_pair then begin
-                lir_utils_$add_lts_to_lr([rrp$write], nl^.mate, bb, ns);
-                i^.opnds[5].lts := ns;
-                i^.opnds[5].link := nil;
-                ns^.refs := addr(i^.opnds[5]);
-              end;
-              goto 70;
-            end;
 
-          { The reads. }
-          if op^.h.read then begin
-            fl.w := 128;
-            fl.f.sets_cc := i^.h.sets_cc;
-            if complex and then (op^.h.intend_to_modify or else (op^.link <> nil)) then
-              goto 10;
-            { Reads that need no new live range or a narrower load. }
-            if instruction_attributes[i^.opc].b6_0 then begin
-              if i^.opnds[1].h.count <> 0 then
+            { The reads. }
+            if op.h.read then begin
+              fl.w := 128;
+              fl.f.sets_cc := i^.h.sets_cc;
+              if complex and then (op.h.intend_to_modify or else (op.link <> nil)) then
                 goto 10;
-              if i^.h.fp_ccs then
-                goto 10;
-              k2 := i^.opnds[2].h.kind;
-              d7 := i^.opnds[2].lts;
-              if k2 = operand$ip_reg_like then
+              { Reads that need no new live range or a narrower load. }
+              if instruction_attributes[i^.opc].b6_0 then begin
+                if i^.opnds[1].h.count <> 0 then
+                  goto 10;
+                if i^.h.fp_ccs then
+                  goto 10;
+                k2 := i^.opnds[2].h.kind;
+                d7 := i^.opnds[2].lts;
+                if k2 = operand$ip_reg_like then
+                  if d7^.lr^.f2.physical_register then
+                    if d7^.lr^.f2.physical_register_number = 31 then
+                      goto 30;
+                if i^.opnds[1].h.kind <> k2 then
+                  goto 10;
+                if not d7^.lr^.f2.b3_0 then
+                  goto 30;
                 if d7^.lr^.f2.physical_register then
-                  if d7^.lr^.f2.physical_register_number = 31 then
-                    goto 30;
-              if i^.opnds[1].h.kind <> k2 then
-                goto 10;
-              if not d7^.lr^.f2.b3_0 then
-                goto 30;
-              if d7^.lr^.f2.physical_register then
-                goto 30;
-              fl.f.keep := true;
-              goto 20;
-            end;
-            if i^.opc = ord(opc$tst) then begin
-              d7 := lts_ptr_t(lir_main_c4c);
-              goto 30;
-            end;
-            if i^.opnds[2].h.unconsumed or
-               (integer32(i^.opnds[2].lts) = lir_main_c4c) then
-              if op^.h.num = 1 then
-                if i^.opc = ord(opc$move) then
-                  if i^.h.sets_cc then begin
-                    d7 := lts_ptr_t(lir_main_c4c);
-                    goto 30;
-                  end;
-            b := i^.opc = ord(opc$tstw);
-            if not b then
-              if i^.h.sets_cc and (op^.h.num = 1) then begin
-                b := (i^.opnds[2].h.unconsumed or
-                      (integer32(i^.opnds[2].lts) = lir_main_c4c)) and
-                     (i^.opc = ord(opc$extend15));
-                if not b then
-                  if i^.opnds[3].h.unconsumed or
-                     (integer32(i^.opnds[3].lts) = lir_main_c4c) then
-                    b := (i^.opnds[2].lts = nil) and then
-                         (i^.opnds[2].h.kind = operand$immediate) and then
-                         (i^.opc = ord(opc$extractu)) and then (i^.h.width = 16);
+                  goto 30;
+                fl.f.keep := true;
+                goto 20;
               end;
-            if b then begin
-              if remat <> nil then
-                goto 10;
-              fl.f.adjust := 2;
-              fl.f.half16 := true;
-              d7 := lts_ptr_t(lir_main_c4c);
-              goto 30;
-            end;
-            b := i^.opc = ord(opc$tstb);
-            if not b then
-              if i^.h.sets_cc and (op^.h.num = 1) then begin
-                b := (i^.opnds[2].h.unconsumed or
-                      (integer32(i^.opnds[2].lts) = lir_main_c4c)) and
-                     (i^.opc = ord(opc$extend7));
-                if not b then
-                  if i^.opnds[3].h.unconsumed or
-                     (integer32(i^.opnds[3].lts) = lir_main_c4c) then
-                    b := (i^.opnds[2].lts = nil) and then
-                         (i^.opnds[2].h.kind = operand$immediate) and then
-                         (i^.opc = ord(opc$extractu)) and then (i^.h.width = 8);
+              if i^.opc = ord(opc$tst) then begin
+                d7 := lts_ptr_t(lir_main_c4c);
+                goto 30;
               end;
-            if b then begin
-              if remat <> nil then
-                goto 10;
-              fl.f.adjust := 3;
-              fl.f.byte8 := true;
-              d7 := lts_ptr_t(lir_main_c4c);
-              goto 30;
-            end;
-            if i^.opc = ord(opc$extractu) then begin
-              if op^.h.num <> 1 then
-                goto 10;
-              if i^.opnds[2].h.kind <> operand$immediate then
-                goto 10;
-              if i^.opnds[2].lts <> nil then
-                goto 10;
-              if remat <> nil then
-                goto 10;
-              if i^.h.width = 8 then begin
-                fl.f.adjust := 3;
-                fl.f.byte8 := true;
-              end
-              else if i^.h.width = 16 then begin
+              if i^.opnds[2].h.unconsumed or
+                 (integer32(i^.opnds[2].lts) = lir_main_c4c) then
+                if op.h.num = 1 then
+                  if i^.opc = ord(opc$move) then
+                    if i^.h.sets_cc then begin
+                      d7 := lts_ptr_t(lir_main_c4c);
+                      goto 30;
+                    end;
+              b := i^.opc = ord(opc$tstw);
+              if not b then
+                if i^.h.sets_cc and (op.h.num = 1) then begin
+                  b := (i^.opnds[2].h.unconsumed or
+                        (integer32(i^.opnds[2].lts) = lir_main_c4c)) and
+                       (i^.opc = ord(opc$extend15));
+                  if not b then
+                    if i^.opnds[3].h.unconsumed or
+                       (integer32(i^.opnds[3].lts) = lir_main_c4c) then
+                      b := (i^.opnds[2].lts = nil) and then
+                           (i^.opnds[2].h.kind = operand$immediate) and then
+                           (i^.opc = ord(opc$extractu)) and then (i^.h.width = 16);
+                end;
+              if b then begin
+                if remat <> nil then
+                  goto 10;
                 fl.f.adjust := 2;
                 fl.f.half16 := true;
-              end
-              else
-                goto 10;
-              d7 := i^.opnds[3].lts;
-              if not d7^.lr^.f2.b3_0 then
+                d7 := lts_ptr_t(lir_main_c4c);
                 goto 30;
-              fl.f.keep := true;
-              goto 20;
-            end;
-            if instruction_attributes[i^.opc].class <> class$fp_control then
-              goto 10;
-            if remat <> nil then
-              goto 10;
-            d7 := i^.opnds[2].lts;
-            if i^.opnds[1].h.kind = operand$fp_reg then
-              if rrp$fp_reg_odd_only in i^.opnds[1].lts^.rrp then
-                if i^.opnds[1].lts^.lr^.mate <> nil then
-                  fl.f.adjust := 4;
-            goto 30;
-            { A new live range for the reload. }
-10:
-            fl.w := fl.w & (-145);
-20:
-            fl.f.new_lr := true;
-            d7 := get_new_spill_lts(get_new_spill_lr(lrv));
-30:
-            if op^.h.kind <> operand$fp_reg_pair then
-              mlts := nil
-            else if fl.f.new_lr then
-              mlts := get_new_mate_lts(op, lrv, i, d7)
-            else
-              mlts := find_mate_lts(i, d7);
-            op^.lts := d7;
-            if d7^.lr^.f2.physical_register or else not fl.f.new_lr then begin
-              rlink := nil;
-              mop := nil;
-            end
-            else begin
-              rlink := op^.link;
-              if mlts = nil then
-                mop := nil
+              end;
+              b := i^.opc = ord(opc$tstb);
+              if not b then
+                if i^.h.sets_cc and (op.h.num = 1) then begin
+                  b := (i^.opnds[2].h.unconsumed or
+                        (integer32(i^.opnds[2].lts) = lir_main_c4c)) and
+                       (i^.opc = ord(opc$extend7));
+                  if not b then
+                    if i^.opnds[3].h.unconsumed or
+                       (integer32(i^.opnds[3].lts) = lir_main_c4c) then
+                      b := (i^.opnds[2].lts = nil) and then
+                           (i^.opnds[2].h.kind = operand$immediate) and then
+                           (i^.opc = ord(opc$extractu)) and then (i^.h.width = 8);
+                end;
+              if b then begin
+                if remat <> nil then
+                  goto 10;
+                fl.f.adjust := 3;
+                fl.f.byte8 := true;
+                d7 := lts_ptr_t(lir_main_c4c);
+                goto 30;
+              end;
+              if i^.opc = ord(opc$extractu) then begin
+                if op.h.num <> 1 then
+                  goto 10;
+                if i^.opnds[2].h.kind <> operand$immediate then
+                  goto 10;
+                if i^.opnds[2].lts <> nil then
+                  goto 10;
+                if remat <> nil then
+                  goto 10;
+                if i^.h.width = 8 then begin
+                  fl.f.adjust := 3;
+                  fl.f.byte8 := true;
+                end
+                else if i^.h.width = 16 then begin
+                  fl.f.adjust := 2;
+                  fl.f.half16 := true;
+                end
+                else
+                  goto 10;
+                d7 := i^.opnds[3].lts;
+                if not d7^.lr^.f2.b3_0 then
+                  goto 30;
+                fl.f.keep := true;
+                goto 20;
+              end;
+              if instruction_attributes[i^.opc].class <> class$fp_control then
+                goto 10;
+              if remat <> nil then
+                goto 10;
+              d7 := i^.opnds[2].lts;
+              if i^.opnds[1].h.kind = operand$fp_reg then
+                if rrp$fp_reg_odd_only in i^.opnds[1].lts^.rrp then
+                  if i^.opnds[1].lts^.lr^.mate <> nil then
+                    fl.f.adjust := 4;
+              goto 30;
+              { A new live range for the reload. }
+  10:
+              fl.w := fl.w & (-145);
+  20:
+              fl.f.new_lr := true;
+              d7 := get_new_spill_lts(get_new_spill_lr(lrv));
+  30:
+              if op.h.kind <> operand$fp_reg_pair then
+                mlts := nil
+              else if fl.f.new_lr then
+                mlts := get_new_mate_lts(addr(op), lrv, i, d7)
               else
-                mop := utils_$find_mate_operand(op)^.link;
+                mlts := find_mate_lts(i, d7);
+              op.lts := d7;
+              if d7^.lr^.f2.physical_register or else not fl.f.new_lr then begin
+                rlink := nil;
+                mop := nil;
+              end
+              else begin
+                rlink := op.link;
+                if mlts = nil then
+                  mop := nil
+                else
+                  mop := utils_$find_mate_operand(addr(op))^.link;
+              end;
+              if remat <> nil then begin
+                ni := rematerialize_result(remat, i, bb, d7, mlts, first, second);
+              end
+              else begin
+                if integer32(d7) = lir_main_c4c then
+                  op.h.kind := operand$ip_reg_like;
+                form := pick_instruction(kind, fl.w, addr(op), d7,
+                    addr(spill_instr_forms.load_ptrs), v^.memory_home);
+                ni := lir_$get_new_instruction_no_exceptions(
+                    addr(lir_3b80), form^.opc, 16#2000, v^.memory_home, 0);
+                spill_instr_forms.forms[3].num := 1;
+                spill_instr_forms.forms[1].num := 2;
+                tmp88 := nil;
+                lir_utils_$flesh_out_new_load_or_store(
+                    addr(ni^.opnds[3]), addr(ni^.opnds[4]), addr(ni^.opnds[1]),
+                    addr(ni^.opnds[2]), v^.memory_home, d7, mlts, form, ni, i,
+                    dbref, tmp88, new_db_lts);
+                ni^.opnds[1].value := ni^.opnds[1].value + fl.f.adjust;
+                first := addr(ni^.opnds[3]);
+                second := addr(ni^.opnds[4]);
+                ni^.h.may_generate_an_exception := true;
+              end;
+              if no_reg_pair_problem(first, rlink) then begin
+                if rlink <> nil then begin
+                  if rrp$intend_to_modify in rlink^.lts^.rrp then
+                    fill_intend_modify(d7);
+                  discard(link_other_readers(first, i, rlink, remat, kind, pass,
+                      not complex));
+                end;
+                if mop <> nil then begin
+                  if rrp$intend_to_modify in mop^.lts^.rrp then
+                    fill_intend_modify(mlts);
+                  discard(link_other_readers(second, i, mop, remat, kind, pass,
+                      not complex));
+                end;
+              end;
+              if fl.f.sets_cc then begin
+                ni^.h.sets_cc := true;
+                with i^.opnds[i^.h.nopnds]: src, ni^.opnds[ni^.h.nopnds]: dst do begin
+                  dst.h := src.h;
+                  dst.h.num := ni^.h.nopnds;
+                  dst.lts := src.lts;
+                  dst.lts^.refs := addr(dst);
+                  dst.link := src.link;
+                end;
+              end;
+              if fl.f.clear then
+                i^.h.b2_6 := false;
+              if prev_ins = nil then begin
+                ni^.next := bb^.first;
+                bb^.first := ni;
+                ni^.next^.prev := ni;
+              end
+              else begin
+                ni^.next := prev_ins^.next;
+                if ni^.next = nil then
+                  bb^.last := ni
+                else
+                  ni^.next^.prev := ni;
+                prev_ins^.next := ni;
+                ni^.prev := prev_ins;
+              end;
+              ni^.bb := bb;
+              prev_ins := ni;
+            end;
+
+            { The writes and modifies. }
+            if op.h.rrp * [rrp$modify, rrp$write] = [] then
+              goto 60;
+            if op.h.modify then begin
+              if remat <> nil then
+                bug_check('RA_UTILS_$ADD_SPILL_CODE: modify of rematerialize victim.%$');
+              mo := find_modify_opr(addr(op));
+              fl.f.new_lr := true;
+              d7 := get_new_spill_lts(mo^.lts^.lr);
+              goto 50;
             end;
             if remat <> nil then begin
-              ni := rematerialize_result(remat, i, bb, d7, mlts, first, second);
-            end
-            else begin
-              if integer32(d7) = lir_main_c4c then
-                op^.h.kind := operand$ip_reg_like;
-              form := pick_instruction(kind, fl.w, op, d7,
-                  addr(spill_instr_forms.load_ptrs), v^.memory_home);
-              ni := lir_$get_new_instruction_no_exceptions(
-                  addr(lir_3b80), form^.opc, 16#2000, v^.memory_home, 0);
-              spill_instr_forms.forms[3].num := 1;
-              spill_instr_forms.forms[1].num := 2;
-              tmp88 := nil;
-              lir_utils_$flesh_out_new_load_or_store(
-                  addr(ni^.opnds[3]), addr(ni^.opnds[4]), addr(ni^.opnds[1]),
-                  addr(ni^.opnds[2]), v^.memory_home, d7, mlts, form, ni, i,
-                  dbref, tmp88, new_db_lts);
-              ni^.opnds[1].value := ni^.opnds[1].value + fl.f.adjust;
-              first := addr(ni^.opnds[3]);
-              second := addr(ni^.opnds[4]);
-              ni^.h.may_generate_an_exception := true;
-            end;
-            if no_reg_pair_problem(first, rlink) then begin
-              if rlink <> nil then begin
-                if rrp$intend_to_modify in rlink^.lts^.rrp then
-                  fill_intend_modify(d7);
-                discard(link_other_readers(first, i, rlink, remat, kind, pass,
-                    not complex));
-              end;
-              if mop <> nil then begin
-                if rrp$intend_to_modify in mop^.lts^.rrp then
-                  fill_intend_modify(mlts);
-                discard(link_other_readers(second, i, mop, remat, kind, pass,
-                    not complex));
-              end;
-            end;
-            if fl.f.sets_cc then begin
-              ni^.h.sets_cc := true;
-              src := addr(i^.opnds[i^.h.nopnds]);
-              dst := addr(ni^.opnds[ni^.h.nopnds]);
-              dst^.h := src^.h;
-              dst^.h.num := ni^.h.nopnds;
-              dst^.lts := src^.lts;
-              dst^.lts^.refs := dst;
-              dst^.link := src^.link;
-            end;
-            if fl.f.clear then
               i^.h.b2_6 := false;
-            if prev_ins = nil then begin
-              ni^.next := bb^.first;
-              bb^.first := ni;
-              ni^.next^.prev := ni;
+              goto 60;
+            end;
+            if instruction_attributes[i^.opc].b6_0 then begin
+              if i^.opnds[1].h.kind in ru_movable then begin
+                d7 := i^.opnds[1].lts;
+                if not complex or else (i^.opnds[2].link = nil) then begin
+                  if i^.h.sets_cc then
+                    utils_$set_instruction_opcode(i, ord(opc$tst))
+                  else if not i^.h.fp_ccs then
+                    i^.h.b2_6 := false
+                  else if op.h.kind = operand$fp_reg_pair then
+                    utils_$set_instruction_opcode(i, ord(opc$tstd))
+                  else
+                    utils_$set_instruction_opcode(i, ord(opc$tsts));
+                  goto 50;
+                end;
+              end;
+            end
+            else if instruction_attributes[i^.opc].class = class$fp_control then
+              if not i^.h.sets_cc then begin
+                d7 := i^.opnds[1].lts;
+                i^.h.b2_6 := false;
+                goto 50;
+              end;
+            if not fl.f.keep then begin
+              fl.f.new_lr := true;
+              d7 := get_new_spill_lts(get_new_spill_lr(lrv));
+            end;
+  50:
+            if d7^.lr^.f2.physical_register then begin
+              rl := nil;
+              ml := nil;
             end
             else begin
-              ni^.next := prev_ins^.next;
+              rl := op.link;
+              if op.h.kind <> operand$fp_reg_pair then
+                ml := nil
+              else
+                ml := utils_$find_mate_operand(addr(op))^.link;
+            end;
+            if not fl.f.keep and then (op.h.kind = operand$fp_reg_pair) and then
+               not fl.f.new_lr then
+              mlts := find_mate_lts(i, d7);
+            old := op.lts;
+            op.lts := d7;
+            if not fl.f.keep then
+              if op.h.kind <> operand$fp_reg_pair then
+                mlts := nil
+              else if fl.f.new_lr then
+                mlts := get_new_mate_lts(addr(op), lrv, i, d7);
+            form := pick_instruction(kind, 0, addr(op), d7,
+                addr(spill_instr_forms.store_ptrs), v^.memory_home);
+            ni := lir_$get_new_instruction_no_exceptions(
+                addr(lir_3b80), form^.opc, 16#2000, v^.memory_home, 0);
+            spill_instr_forms.forms[3].num := 2;
+            spill_instr_forms.forms[1].num := 3;
+            tmp88 := nil;
+            lir_utils_$flesh_out_new_load_or_store(
+                addr(ni^.opnds[1]), addr(ni^.opnds[4]), addr(ni^.opnds[2]),
+                addr(ni^.opnds[3]), v^.memory_home, d7, mlts, form, ni, i,
+                dbref, tmp88, new_db_lts);
+            op.lts^.refs := addr(op);
+            op.link := addr(ni^.opnds[1]);
+            if rrp$fp_reg_odd_only in old^.rrp then
+              if not (rrp$fp_reg_odd_only in d7^.rrp) then
+                if lrv^.mate <> nil then
+                  if form^.kind <> 3 then
+                    ni^.opnds[2].value := ni^.opnds[2].value + 4;
+            ni^.h.may_generate_an_exception := true;
+            { The later readers linked to the stored register. }
+            if i^.h.b2_6 and not fl.f.keep then
+              if no_reg_pair_problem(addr(ni^.opnds[1]), rl) then begin
+                b1 := false;
+                b2 := b1;
+                if rl <> nil then begin
+                  if rrp$intend_to_modify in rl^.lts^.rrp then begin
+                    fill_intend_modify(d7);
+                    b1 := true;
+                  end;
+                  b2 := link_other_readers(addr(ni^.opnds[1]), i, rl, remat,
+                      kind, pass, not complex);
+                end;
+                if ml <> nil then begin
+                  if rrp$intend_to_modify in ml^.lts^.rrp then
+                    fill_intend_modify(mlts)
+                  else
+                    b1 := false;
+                  if not link_other_readers(addr(ni^.opnds[4]), i, ml, remat,
+                         kind, pass, not complex) then
+                    b2 := false;
+                end;
+                if b2 and b1 then
+                  ni^.h.b2_6 := false;
+              end;
+            { A TST made of the writing move reads no register. }
+            if i^.h.b2_6 then
+              if i^.opc = ord(opc$tst) then
+                i^.opnds[2].h.kind := operand$none
+              else if i^.opc = ord(opc$tsts) then
+                i^.opnds[2].h.kind := operand$none
+              else if i^.opc = ord(opc$tstd) then begin
+                i^.opnds[4].h.kind := operand$none;
+                i^.opnds[2].h.kind := operand$none;
+              end;
+            if ni^.h.b2_6 then begin
+              p := choose_store_position(addr(op), ni, lrv, pass, ok);
+              ni^.next := p^.next;
               if ni^.next = nil then
                 bb^.last := ni
               else
                 ni^.next^.prev := ni;
-              prev_ins^.next := ni;
-              ni^.prev := prev_ins;
+              p^.next := ni;
+              ni^.prev := p;
+              ni^.bb := bb;
+              if ni^.next <> nil then
+                if not ok then
+                  if (ni^.next^.opc = ord(opc$ipccnop)) or else
+                     (instruction_attributes[ni^.next^.opc].class in ru_fp_ops) then
+                    ni^.h.grouped := true;
             end;
-            ni^.bb := bb;
-            prev_ins := ni;
+  60:
           end;
-
-          { The writes and modifies. }
-          if op^.h.rrp * [rrp$modify, rrp$write] = [] then
-            goto 60;
-          if op^.h.modify then begin
-            if remat <> nil then
-              bug_check('RA_UTILS_$ADD_SPILL_CODE: modify of rematerialize victim.%$');
-            mo := find_modify_opr(op);
-            fl.f.new_lr := true;
-            d7 := get_new_spill_lts(mo^.lts^.lr);
-            goto 50;
-          end;
-          if remat <> nil then begin
-            i^.h.b2_6 := false;
-            goto 60;
-          end;
-          if instruction_attributes[i^.opc].b6_0 then begin
-            if i^.opnds[1].h.kind in ru_movable then begin
-              d7 := i^.opnds[1].lts;
-              if not complex or else (i^.opnds[2].link = nil) then begin
-                if i^.h.sets_cc then
-                  utils_$set_instruction_opcode(i, ord(opc$tst))
-                else if not i^.h.fp_ccs then
-                  i^.h.b2_6 := false
-                else if op^.h.kind = operand$fp_reg_pair then
-                  utils_$set_instruction_opcode(i, ord(opc$tstd))
-                else
-                  utils_$set_instruction_opcode(i, ord(opc$tsts));
-                goto 50;
-              end;
-            end;
-          end
-          else if instruction_attributes[i^.opc].class = class$fp_control then
-            if not i^.h.sets_cc then begin
-              d7 := i^.opnds[1].lts;
-              i^.h.b2_6 := false;
-              goto 50;
-            end;
-          if not fl.f.keep then begin
-            fl.f.new_lr := true;
-            d7 := get_new_spill_lts(get_new_spill_lr(lrv));
-          end;
-50:
-          if d7^.lr^.f2.physical_register then begin
-            rl := nil;
-            ml := nil;
-          end
-          else begin
-            rl := op^.link;
-            if op^.h.kind <> operand$fp_reg_pair then
-              ml := nil
-            else
-              ml := utils_$find_mate_operand(op)^.link;
-          end;
-          if not fl.f.keep and then (op^.h.kind = operand$fp_reg_pair) and then
-             not fl.f.new_lr then
-            mlts := find_mate_lts(i, d7);
-          old := op^.lts;
-          op^.lts := d7;
-          if not fl.f.keep then
-            if op^.h.kind <> operand$fp_reg_pair then
-              mlts := nil
-            else if fl.f.new_lr then
-              mlts := get_new_mate_lts(op, lrv, i, d7);
-          form := pick_instruction(kind, 0, op, d7,
-              addr(spill_instr_forms.store_ptrs), v^.memory_home);
-          ni := lir_$get_new_instruction_no_exceptions(
-              addr(lir_3b80), form^.opc, 16#2000, v^.memory_home, 0);
-          spill_instr_forms.forms[3].num := 2;
-          spill_instr_forms.forms[1].num := 3;
-          tmp88 := nil;
-          lir_utils_$flesh_out_new_load_or_store(
-              addr(ni^.opnds[1]), addr(ni^.opnds[4]), addr(ni^.opnds[2]),
-              addr(ni^.opnds[3]), v^.memory_home, d7, mlts, form, ni, i,
-              dbref, tmp88, new_db_lts);
-          op^.lts^.refs := op;
-          op^.link := addr(ni^.opnds[1]);
-          if rrp$fp_reg_odd_only in old^.rrp then
-            if not (rrp$fp_reg_odd_only in d7^.rrp) then
-              if lrv^.mate <> nil then
-                if form^.kind <> 3 then
-                  ni^.opnds[2].value := ni^.opnds[2].value + 4;
-          ni^.h.may_generate_an_exception := true;
-          { The later readers linked to the stored register. }
-          if i^.h.b2_6 and not fl.f.keep then
-            if no_reg_pair_problem(addr(ni^.opnds[1]), rl) then begin
-              b1 := false;
-              b2 := b1;
-              if rl <> nil then begin
-                if rrp$intend_to_modify in rl^.lts^.rrp then begin
-                  fill_intend_modify(d7);
-                  b1 := true;
-                end;
-                b2 := link_other_readers(addr(ni^.opnds[1]), i, rl, remat,
-                    kind, pass, not complex);
-              end;
-              if ml <> nil then begin
-                if rrp$intend_to_modify in ml^.lts^.rrp then
-                  fill_intend_modify(mlts)
-                else
-                  b1 := false;
-                if not link_other_readers(addr(ni^.opnds[4]), i, ml, remat,
-                       kind, pass, not complex) then
-                  b2 := false;
-              end;
-              if b2 and b1 then
-                ni^.h.b2_6 := false;
-            end;
-          { A TST made of the writing move reads no register. }
-          if i^.h.b2_6 then
-            if i^.opc = ord(opc$tst) then
-              i^.opnds[2].h.kind := operand$none
-            else if i^.opc = ord(opc$tsts) then
-              i^.opnds[2].h.kind := operand$none
-            else if i^.opc = ord(opc$tstd) then begin
-              i^.opnds[4].h.kind := operand$none;
-              i^.opnds[2].h.kind := operand$none;
-            end;
-          if ni^.h.b2_6 then begin
-            p := choose_store_position(op, ni, lrv, pass, ok);
-            ni^.next := p^.next;
-            if ni^.next = nil then
-              bb^.last := ni
-            else
-              ni^.next^.prev := ni;
-            p^.next := ni;
-            ni^.prev := p;
-            ni^.bb := bb;
-            if ni^.next <> nil then
-              if not ok then
-                if (ni^.next^.opc = ord(opc$ipccnop)) or else
-                   (instruction_attributes[ni^.next^.opc].class in ru_fp_ops) then
-                  ni^.h.grouped := true;
-          end;
-60:
-        end;
 70:
       if not (i^.h.grouped or else
               (i^.h.atomic_update and then (i^.next <> nil) and then i^.next^.h.atomic_update)) then

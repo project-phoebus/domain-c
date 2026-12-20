@@ -1504,6 +1504,7 @@ begin
   if x <> st then
     return;
   case kind of
+    0: ;
     3: mult_add(body, lhs, s, x);
     6: dot(body, lhs, s, x);
     5: sum(body, lhs, s, x);

@@ -422,7 +422,7 @@ procedure mmt_$simplify_tokens_in_bb(
     bb: bb_ptr_t);
 var
   prev, t, nt: mmt_token_ptr_t;
-  chain, o, q: opnd_ptr_t;
+  chain: opnd_ptr_t;
   i, ii: instr_ptr_t;
   j: integer32;
   lr: lr_ptr_t;
@@ -435,50 +435,51 @@ begin
       prev := nil;
       chain := nil;
     end;
-    for j := 1 to i^.h.nopnds do begin
-      o := addr(i^.opnds[j]);
-      if o^.h.kind in [operand$inscrutable_memory,
-                       operand$well_behaved_memory] then begin
-        t := mmt_lr_v_ptr_t(o^.ptr)^.token;
-        if o^.h.rrp * [rrp$modify, rrp$write] <> [] then begin
-          if (prev <> nil) and then (chain <> nil) then
-            if bv_$set1_subsumes_set2(mmt_bits, t^.related,
-                                      prev^.related) then
-              repeat
-                chain^.ptr := prev^.lr;
-                chain^.h.kind := operand$inscrutable_memory;
-                if chain^.h.intend_to_modify then begin
-                  ii := utils_ins_$operands_instruction(chain);
-                  q := addr(ii^.opnds[chain^.h.num + 1]);
-                  if not q^.h.modify then
-                    bug_check('MMT_$simplify_tokens_in_bb: mismatched intend-modify%$');
-                  q^.ptr := prev^.lr;
-                  q^.h.kind := operand$inscrutable_memory;
-                end;
-                chain := chain^.link;
-              until chain = nil;
-          lr := o^.ptr;
-          nt := mmt_lr_v_ptr_t(lr)^.token;
-          if (mmt_lr_v_ptr_t(lr)^.f8.kind <> 28)
-              and then not ((i^.opc = ord(opc$join_bp))
-                       or (i^.opc = ord(opc$return)))
-              and then ((nt^.desc.base = nil)
-                   or else (nt^.desc.class in [1, 13..15])) then
-            prev := nt
-          else
-            prev := nil;
-          chain := nil;
-        end
-        else if (prev <> nil) and (t <> addr(mmt_all.t)) then
-          if not ((i^.opc = ord(opc$join_bp))
-                  or (i^.opc = ord(opc$return))) then
-            if bv_$set1_subsumes_set2(mmt_bits, prev^.related,
-                                      t^.related) then begin
-              o^.link := chain;
-              chain := o;
-            end;
+    for j := 1 to i^.h.nopnds do
+      with i^.opnds[j]: o do begin
+        if o.h.kind in [operand$inscrutable_memory,
+                        operand$well_behaved_memory] then begin
+          t := mmt_lr_v_ptr_t(o.ptr)^.token;
+          if o.h.rrp * [rrp$modify, rrp$write] <> [] then begin
+            if (prev <> nil) and then (chain <> nil) then
+              if bv_$set1_subsumes_set2(mmt_bits, t^.related,
+                                        prev^.related) then
+                repeat
+                  chain^.ptr := prev^.lr;
+                  chain^.h.kind := operand$inscrutable_memory;
+                  if chain^.h.intend_to_modify then begin
+                    ii := utils_ins_$operands_instruction(chain);
+                    with ii^.opnds[chain^.h.num + 1]: q do begin
+                      if not q.h.modify then
+                        bug_check('MMT_$simplify_tokens_in_bb: mismatched intend-modify%$');
+                      q.ptr := prev^.lr;
+                      q.h.kind := operand$inscrutable_memory;
+                    end;
+                  end;
+                  chain := chain^.link;
+                until chain = nil;
+            lr := o.ptr;
+            nt := mmt_lr_v_ptr_t(lr)^.token;
+            if (mmt_lr_v_ptr_t(lr)^.f8.kind <> 28)
+                and then not ((i^.opc = ord(opc$join_bp))
+                         or (i^.opc = ord(opc$return)))
+                and then ((nt^.desc.base = nil)
+                     or else (nt^.desc.class in [1, 13..15])) then
+              prev := nt
+            else
+              prev := nil;
+            chain := nil;
+          end
+          else if (prev <> nil) and (t <> addr(mmt_all.t)) then
+            if not ((i^.opc = ord(opc$join_bp))
+                    or (i^.opc = ord(opc$return))) then
+              if bv_$set1_subsumes_set2(mmt_bits, prev^.related,
+                                        t^.related) then begin
+                o.link := chain;
+                chain := addr(o);
+              end;
+        end;
       end;
-    end;
     i := i^.next;
   end;
 end;
@@ -1449,7 +1450,6 @@ procedure mmt_$insert_blocks_intra_bb_seq(
 var
   i, seq, n: instr_ptr_t;
   j, k: integer32;
-  o: opnd_ptr_t;
   t, u: mmt_token_ptr_t;
   r: boolean;
 begin
@@ -1463,76 +1463,76 @@ begin
   end;
   seq := nil;
   while i <> nil do begin
-    for j := 1 to i^.h.nopnds do begin
-      o := addr(i^.opnds[j]);
-      if o^.h.kind in [operand$inscrutable_memory,
-                       operand$well_behaved_memory] then begin
-        mmt_active := nil;
-        t := mmt_lr_v_ptr_t(o^.ptr)^.token;
-        if not (o^.h.read and then o^.h.intend_to_modify) then begin
-          if o^.h.read then begin
-            bv_$and_to(mmt_bits, t^.compared, t^.related, mmt_392);
-            bv_$clear(mmt_392, t^.lr);
-            if mmt_utils_$mmt_seq_add_tokens_from_bv(mmt_392, true, false) then
-              bv_$subtract(mmt_bits, mmt_392, t^.compared);
-            bv_$set(mmt_140, t^.lr);
-          end
-          else begin
-            bv_$and_to(mmt_bits, t^.compared, t^.related, mmt_392);
-            bv_$clear(mmt_392, t^.lr);
-            r := mmt_utils_$mmt_seq_add_tokens_from_bv(mmt_392, true, false);
-            for k := 1 to mmt_count do begin
-              u := mmt_token_map^[k];
-              if bv_$test(t^.related, u^.lr) then begin
-                if r then
-                  bv_$subtract(mmt_bits, mmt_392, u^.compared);
-                bv_$set(u^.compared, t^.lr);
-              end;
-            end;
-            bv_$and_to(mmt_bits, mmt_140, t^.related, mmt_392);
-            if not r then
-              r := bv_$test_and_clear(mmt_392, t^.lr)
-            else
-              r := false;
-            if mmt_utils_$mmt_seq_add_tokens_from_bv(mmt_392, true, true) then begin
-              bv_$subtract(mmt_bits, mmt_392, mmt_140);
-              if r then
-                mmt_utils_$mmt_seq_add_token(t, true, true);
-              for k := 1 to mmt_count do begin
-                u := mmt_token_map^[k];
-                if not bv_$test(t^.related, u^.lr) then begin
-                  bv_$and_to(mmt_bits, mmt_392, u^.related, mmt_388);
-                  bv_$or(mmt_bits, mmt_388, u^.compared);
-                end;
-              end;
-            end;
-            bv_$clear(mmt_140, t^.lr);
-          end;
-          if mmt_active <> nil then begin
-            mmt_utils_$mmt_seq_add_token(t, false, true);
-            if (seq <> nil)
-                and mmt_utils_$can_combine_mmt_seqs(seq, mmt_384, mmt_380) then begin
-              mmt_utils_$mmt_seq_add_tokens_from_instr(seq);
-              n := mmt_utils_$mmt_seq_emit(seq, true);
-              lir_utils_$excise_inst(seq);
-              seq := n;
+    for j := 1 to i^.h.nopnds do
+      with i^.opnds[j]: o do begin
+        if o.h.kind in [operand$inscrutable_memory,
+                        operand$well_behaved_memory] then begin
+          mmt_active := nil;
+          t := mmt_lr_v_ptr_t(o.ptr)^.token;
+          if not (o.h.read and then o.h.intend_to_modify) then begin
+            if o.h.read then begin
+              bv_$and_to(mmt_bits, t^.compared, t^.related, mmt_392);
+              bv_$clear(mmt_392, t^.lr);
+              if mmt_utils_$mmt_seq_add_tokens_from_bv(mmt_392, true, false) then
+                bv_$subtract(mmt_bits, mmt_392, t^.compared);
+              bv_$set(mmt_140, t^.lr);
             end
             else begin
-              seq := mmt_utils_$mmt_seq_emit(i, false);
-              zero(mmt_384, mmt_bytes);
-              zero(mmt_380, mmt_bytes);
+              bv_$and_to(mmt_bits, t^.compared, t^.related, mmt_392);
+              bv_$clear(mmt_392, t^.lr);
+              r := mmt_utils_$mmt_seq_add_tokens_from_bv(mmt_392, true, false);
+              for k := 1 to mmt_count do begin
+                u := mmt_token_map^[k];
+                if bv_$test(t^.related, u^.lr) then begin
+                  if r then
+                    bv_$subtract(mmt_bits, mmt_392, u^.compared);
+                  bv_$set(u^.compared, t^.lr);
+                end;
+              end;
+              bv_$and_to(mmt_bits, mmt_140, t^.related, mmt_392);
+              if not r then
+                r := bv_$test_and_clear(mmt_392, t^.lr)
+              else
+                r := false;
+              if mmt_utils_$mmt_seq_add_tokens_from_bv(mmt_392, true, true) then begin
+                bv_$subtract(mmt_bits, mmt_392, mmt_140);
+                if r then
+                  mmt_utils_$mmt_seq_add_token(t, true, true);
+                for k := 1 to mmt_count do begin
+                  u := mmt_token_map^[k];
+                  if not bv_$test(t^.related, u^.lr) then begin
+                    bv_$and_to(mmt_bits, mmt_392, u^.related, mmt_388);
+                    bv_$or(mmt_bits, mmt_388, u^.compared);
+                  end;
+                end;
+              end;
+              bv_$clear(mmt_140, t^.lr);
             end;
-            bv_$set(mmt_384, o^.ptr);
-            if o^.h.rrp * [rrp$modify, rrp$write] <> [] then
-              bv_$set(mmt_380, o^.ptr);
-          end
-          else if o^.h.rrp * [rrp$modify, rrp$write] <> [] then
-            seq := nil
-          else
-            bv_$set(mmt_384, o^.ptr);
+            if mmt_active <> nil then begin
+              mmt_utils_$mmt_seq_add_token(t, false, true);
+              if (seq <> nil)
+                  and mmt_utils_$can_combine_mmt_seqs(seq, mmt_384, mmt_380) then begin
+                mmt_utils_$mmt_seq_add_tokens_from_instr(seq);
+                n := mmt_utils_$mmt_seq_emit(seq, true);
+                lir_utils_$excise_inst(seq);
+                seq := n;
+              end
+              else begin
+                seq := mmt_utils_$mmt_seq_emit(i, false);
+                zero(mmt_384, mmt_bytes);
+                zero(mmt_380, mmt_bytes);
+              end;
+              bv_$set(mmt_384, o.ptr);
+              if o.h.rrp * [rrp$modify, rrp$write] <> [] then
+                bv_$set(mmt_380, o.ptr);
+            end
+            else if o.h.rrp * [rrp$modify, rrp$write] <> [] then
+              seq := nil
+            else
+              bv_$set(mmt_384, o.ptr);
+          end;
         end;
       end;
-    end;
     i := i^.next;
   end;
 end;
@@ -1578,7 +1578,6 @@ var
   j: integer32;
   t: mmt_token_ptr_t;
   p: instr_ptr_t;
-  q: opnd_ptr_t;
 begin
   for j := 1 to i^.h.nopnds do
     if i^.opnds[j].h.kind in [operand$inscrutable_memory,
@@ -1597,12 +1596,13 @@ begin
       j := p^.h.nopnds;
       while p^.opnds[j].h.kind = operand$none do
         j := j - 1;
-      q := addr(p^.opnds[j]);
-      if q^.h.kind in [operand$inscrutable_memory,
-                       operand$well_behaved_memory] then
-        if q^.h.rrp * [rrp$modify, rrp$write] <> [] then
-          if q^.ptr = i^.opnds[1].ptr then
-            remove_existing_relationship(p, bv, live);
+      with p^.opnds[j]: q do begin
+        if q.h.kind in [operand$inscrutable_memory,
+                        operand$well_behaved_memory] then
+          if q.h.rrp * [rrp$modify, rrp$write] <> [] then
+            if q.ptr = i^.opnds[1].ptr then
+              remove_existing_relationship(p, bv, live);
+      end;
     end;
 end;
 
@@ -1643,7 +1643,6 @@ var
   bb: bb_ptr_t;
   i, nxt, n: instr_ptr_t;
   j, k, m, nlongs: integer32;
-  o: opnd_ptr_t;
   t, list, prev, q: mmt_token_ptr_t;
   r: boolean;
 begin
@@ -1652,25 +1651,25 @@ begin
   while bb <> nil do begin
     i := bb^.first;
     while i <> nil do begin
-      for j := 1 to i^.h.nopnds do begin
-        o := addr(i^.opnds[j]);
-        if o^.h.kind in [operand$inscrutable_memory,
-                         operand$well_behaved_memory] then
-          if o^.h.read then begin
-            bv_$set_if_not_killed(bb^.transparent, o^.ptr, bb^.live_gen);
-            if i^.opc <> ord(opc$mmt_seq) then
-              bv_$set(bb^.avail_gen, o^.ptr);
-          end
-          else begin
-            t := mmt_lr_v_ptr_t(o^.ptr)^.token;
-            bv_$subtract(mmt_bits, t^.related, bb^.transparent);
-            if i^.opc <> ord(opc$mmt_seq) then
-              bv_$subtract(mmt_bits, t^.related, bb^.avail_gen);
-            bv_$clear(bb^.avail_gen, t^.lr);
-            bv_$subtract(mmt_bits, t^.related, bb^.avail_out);
-            bv_$set(bb^.avail_out, t^.lr);
-          end;
-      end;
+      for j := 1 to i^.h.nopnds do
+        with i^.opnds[j]: o do begin
+          if o.h.kind in [operand$inscrutable_memory,
+                          operand$well_behaved_memory] then
+            if o.h.read then begin
+              bv_$set_if_not_killed(bb^.transparent, o.ptr, bb^.live_gen);
+              if i^.opc <> ord(opc$mmt_seq) then
+                bv_$set(bb^.avail_gen, o.ptr);
+            end
+            else begin
+              t := mmt_lr_v_ptr_t(o.ptr)^.token;
+              bv_$subtract(mmt_bits, t^.related, bb^.transparent);
+              if i^.opc <> ord(opc$mmt_seq) then
+                bv_$subtract(mmt_bits, t^.related, bb^.avail_gen);
+              bv_$clear(bb^.avail_gen, t^.lr);
+              bv_$subtract(mmt_bits, t^.related, bb^.avail_out);
+              bv_$set(bb^.avail_out, t^.lr);
+            end;
+        end;
       i := i^.next;
     end;
     bb := bb^.next114;
@@ -1722,17 +1721,17 @@ begin
   while bb <> nil do begin
     i := bb^.first;
     while i <> nil do begin
-      for j := 1 to i^.h.nopnds do begin
-        o := addr(i^.opnds[j]);
-        if o^.h.kind in [operand$inscrutable_memory,
-                         operand$well_behaved_memory] then
-          if o^.h.rrp * [rrp$modify, rrp$write] <> [] then begin
-            t := mmt_lr_v_ptr_t(o^.ptr)^.token;
-            bv_$subtract(mmt_bits, t^.compared, bb^.transparent);
-            bv_$subtract(mmt_bits, t^.compared, bb^.avail_gen);
-            bv_$set(bb^.avail_gen, o^.ptr);
-          end;
-      end;
+      for j := 1 to i^.h.nopnds do
+        with i^.opnds[j]: o do begin
+          if o.h.kind in [operand$inscrutable_memory,
+                          operand$well_behaved_memory] then
+            if o.h.rrp * [rrp$modify, rrp$write] <> [] then begin
+              t := mmt_lr_v_ptr_t(o.ptr)^.token;
+              bv_$subtract(mmt_bits, t^.compared, bb^.transparent);
+              bv_$subtract(mmt_bits, t^.compared, bb^.avail_gen);
+              bv_$set(bb^.avail_gen, o.ptr);
+            end;
+        end;
       i := i^.next;
     end;
     bb := bb^.next114;
@@ -1751,39 +1750,39 @@ begin
     i := bb^.first;
     while i <> nil do begin
       nxt := i^.next;
-      for j := 1 to i^.h.nopnds do begin
-        o := addr(i^.opnds[j]);
-        if o^.h.rrp * [rrp$modify, rrp$write] <> [] then
-          if o^.h.kind in [operand$inscrutable_memory,
-                           operand$well_behaved_memory] then begin
-            mmt_active := nil;
-            t := mmt_lr_v_ptr_t(o^.ptr)^.token;
-            if bv_$copy_and_test(mmt_bits, t^.compared, mmt_392) then begin
-              update_active_tokens(t, mmt_392);
-              remove_existing_relationship(i, mmt_392, bb^.live_gen);
-              r := mmt_utils_$mmt_seq_add_tokens_from_bv(mmt_392, true, false);
-            end
-            else
-              r := false;
-            bv_$and_to(mmt_bits, t^.related, bb^.live_in, mmt_392);
-            bv_$clear(mmt_392, o^.ptr);
-            if mmt_utils_$mmt_seq_add_tokens_from_bv(mmt_392, true, true) then begin
-              bv_$subtract(mmt_bits, mmt_392, bb^.live_in);
-              r := true;
-            end;
-            bv_$clear(bb^.live_in, o^.ptr);
-            bv_$clear(bb^.live_gen, o^.ptr);
-            if r then begin
-              mmt_utils_$mmt_seq_add_tokens_from_instr(i);
-              n := mmt_utils_$mmt_seq_emit(i, false);
-              if i^.opc = ord(opc$mmt_seq) then begin
-                lir_utils_$excise_inst(i);
-                nxt := n;
-                exit;
+      for j := 1 to i^.h.nopnds do
+        with i^.opnds[j]: o do begin
+          if o.h.rrp * [rrp$modify, rrp$write] <> [] then
+            if o.h.kind in [operand$inscrutable_memory,
+                            operand$well_behaved_memory] then begin
+              mmt_active := nil;
+              t := mmt_lr_v_ptr_t(o.ptr)^.token;
+              if bv_$copy_and_test(mmt_bits, t^.compared, mmt_392) then begin
+                update_active_tokens(t, mmt_392);
+                remove_existing_relationship(i, mmt_392, bb^.live_gen);
+                r := mmt_utils_$mmt_seq_add_tokens_from_bv(mmt_392, true, false);
+              end
+              else
+                r := false;
+              bv_$and_to(mmt_bits, t^.related, bb^.live_in, mmt_392);
+              bv_$clear(mmt_392, o.ptr);
+              if mmt_utils_$mmt_seq_add_tokens_from_bv(mmt_392, true, true) then begin
+                bv_$subtract(mmt_bits, mmt_392, bb^.live_in);
+                r := true;
+              end;
+              bv_$clear(bb^.live_in, o.ptr);
+              bv_$clear(bb^.live_gen, o.ptr);
+              if r then begin
+                mmt_utils_$mmt_seq_add_tokens_from_instr(i);
+                n := mmt_utils_$mmt_seq_emit(i, false);
+                if i^.opc = ord(opc$mmt_seq) then begin
+                  lir_utils_$excise_inst(i);
+                  nxt := n;
+                  exit;
+                end;
               end;
             end;
-          end;
-      end;
+        end;
       i := nxt;
     end;
     bb := bb^.next114;
@@ -1902,7 +1901,6 @@ var
   l, p: lts_ptr_t;
   bb: bb_ptr_t;
   i: instr_ptr_t;
-  o: opnd_ptr_t;
 begin
   mmt_free_ltss := nil;
   for k := 1 to mmt_count do begin
@@ -1930,43 +1928,43 @@ begin
     while i <> nil do begin
       if (i^.opc = ord(opc$mmt_seq)) and then i^.h.may_generate_an_exception then
         i := build_real_mmt_seq(i);
-      for j := 1 to i^.h.nopnds do begin
-        o := addr(i^.opnds[j]);
-        if o^.h.kind in [operand$inscrutable_memory,
-                         operand$well_behaved_memory] then begin
-          if o^.h.read then begin
-            lr := o^.ptr;
-            if lr^.ltss <> nil then
-              if lr^.ltss^.bb = bb then
-                l := lr^.ltss
+      for j := 1 to i^.h.nopnds do
+        with i^.opnds[j]: o do begin
+          if o.h.kind in [operand$inscrutable_memory,
+                          operand$well_behaved_memory] then begin
+            if o.h.read then begin
+              lr := o.ptr;
+              if lr^.ltss <> nil then
+                if lr^.ltss^.bb = bb then
+                  l := lr^.ltss
+                else
+                  l := nil
               else
-                l := nil
-            else
-              l := nil;
-            if l <> nil then
-              opnd_ptr_t(l^.l40)^.link := o
+                l := nil;
+              if l <> nil then
+                opnd_ptr_t(l^.l40)^.link := addr(o)
+              else begin
+                l := get_new_lts(lr, bb);
+                l^.refs := addr(o);
+                l^.f2.exposed := true;
+              end;
+            end
             else begin
-              l := get_new_lts(lr, bb);
-              l^.refs := o;
-              l^.f2.exposed := true;
+              t := mmt_lr_v_ptr_t(o.ptr)^.token;
+              if t^.f.async then
+                if instruction_attributes[i^.opc].class = class$store then
+                  i^.h.do_not_delete := true;
+              l := get_new_lts(o.ptr, bb);
+              l^.refs := addr(o);
             end;
-          end
-          else begin
-            t := mmt_lr_v_ptr_t(o^.ptr)^.token;
-            if t^.f.async then
-              if instruction_attributes[i^.opc].class = class$store then
-                i^.h.do_not_delete := true;
-            l := get_new_lts(o^.ptr, bb);
-            l^.refs := o;
+            l^.l40 := integer32(addr(o));
+            lr := o.ptr;
+            lr^.rrp := lr^.rrp + o.h.rrp;
+            l^.rrp := l^.rrp + o.h.rrp;
+            o.lts := l;
+            o.link := nil;
           end;
-          l^.l40 := integer32(o);
-          lr := o^.ptr;
-          lr^.rrp := lr^.rrp + o^.h.rrp;
-          l^.rrp := l^.rrp + o^.h.rrp;
-          o^.lts := l;
-          o^.link := nil;
         end;
-      end;
       mmt_stats[1] := mmt_stats[1] + i^.h.nopnds;
       i := i^.next;
     end;

@@ -3536,6 +3536,7 @@ begin
                          var_$nooptimize] = [] then
           type_exp(v, addr(te));
       case il_utl_$classify_variable(v, te, r, next) of
+        0, 1, 2, 3, 7, 8, 9, 10, 11, 12: ;
         4, 5, 6: begin
           v^.xw[37] := k;
           opt_4009c[om_stmt_num]^.vars^[k] := mem_$alloc(opt_main_18, 18);

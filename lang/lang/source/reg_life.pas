@@ -549,7 +549,6 @@ procedure add_cse_ranges;
 var
   p: g_opt_cse_ptr_t;
   t: g_opt_tree_ptr_t;
-  rr: reg_range_ptr_t;
   i: integer;
   bn: reg_num_t;
   cross: boolean;
@@ -600,169 +599,172 @@ begin
       reg_nranges := reg_nranges + 1;
       if reg_nranges > reg_nest then
         get_more_ranges;
-      rr := addr(reg_ranges^[reg_nranges]);
-      init_graph(rr);
-      rr^.node := il_$node_ptr_t(p);
-      rr^.first := s;
-      rr^.rlen := t^.rlen;
-      bn := opt_4009c[s]^.block^.num;
-      add_block(rr, bn);
-      u := p^.p_uses;
-      cross := false;
-      while u <> nil do begin
-        v := p^.p_uses;
-        if v = u then
-          v := v^.u_next;
-        found := false;
-        ub := opt_4009c[u^.u_ent^.hdr.region]^.block^.num;
-        if ub <> bn then
-          cross := true;
-        while v <> nil do begin
-          vb := opt_4009c[v^.u_ent^.hdr.region]^.block^.num;
-          if ub <> vb then
-            if dom(g_opt_blocks_ptr_t(il_11c)^[ub],
-                   g_opt_blocks_ptr_t(il_11c)^[vb]) then begin
-              found := true;
-              exit;
-            end;
-          if ub = vb then
-            if u^.u_ent^.hdr.region <= v^.u_ent^.hdr.region then
-              if assert_block_on_list(rr, ub) then begin
+      with reg_ranges^[reg_nranges]: rr do begin
+        init_graph(addr(rr));
+        rr.node := il_$node_ptr_t(p);
+        rr.first := s;
+        rr.rlen := t^.rlen;
+        bn := opt_4009c[s]^.block^.num;
+        add_block(addr(rr), bn);
+        u := p^.p_uses;
+        cross := false;
+        while u <> nil do begin
+          v := p^.p_uses;
+          if v = u then
+            v := v^.u_next;
+          found := false;
+          ub := opt_4009c[u^.u_ent^.hdr.region]^.block^.num;
+          if ub <> bn then
+            cross := true;
+          while v <> nil do begin
+            vb := opt_4009c[v^.u_ent^.hdr.region]^.block^.num;
+            if ub <> vb then
+              if dom(g_opt_blocks_ptr_t(il_11c)^[ub],
+                     g_opt_blocks_ptr_t(il_11c)^[vb]) then begin
                 found := true;
                 exit;
               end;
-          v := v^.u_next;
-          if v = u then
-            v := v^.u_next;
-        end;
-        if not found then
-          csepath(bn, ub, reg_nranges);
-        u := u^.u_next;
-      end;
-      b := rr^.blocks;
-      while b <> nil do begin
-        blk := g_opt_blocks_ptr_t(il_11c)^[b^.bnum];
-        if blk^.flags.header and then (blk^.num <> bn) then
-          if dom(g_opt_blocks_ptr_t(il_11c)^[bn], blk) then begin
-            l := select_loop(blk^.num);
-            if l <> nil then
-              if g_opt_blocks_ptr_t(il_11c)^[bn]^.serial <> l^.serial then
-                while l <> nil do begin
-                  if not assert_block_on_list(rr, l^.num) then
-                    add_block(rr, l^.num);
-                  q := rr^.blocks;
-                  while q <> nil do begin
-                    if (q^.bnum = l^.num) and then not q^.b10 then begin
-                      q^.b10 := true;
-                      exit;
-                    end;
-                    q := q^.next;
-                  end;
-                  l := l^.link;
+            if ub = vb then
+              if u^.u_ent^.hdr.region <= v^.u_ent^.hdr.region then
+                if assert_block_on_list(addr(rr), ub) then begin
+                  found := true;
+                  exit;
                 end;
+            v := v^.u_next;
+            if v = u then
+              v := v^.u_next;
           end;
-        b := b^.next;
-      end;
-      b := rr^.blocks;
-      while b <> nil do begin
-        last := 0;
-        if b^.bnum = bn then begin
-          if not cross then begin
-            rr^.blocks := nil;
-            u := p^.p_uses;
-            while u <> nil do begin
-              ur := u^.u_ent^.hdr.region;
-              if ur >= s then begin
-                from := s * 2;
-                upto := ur * 2 + 1;
-                if b^.b10 then
-                  upto := g_opt_blocks_ptr_t(il_11c)^[b^.bnum]^.last_tree_ptr^.hdr.region * 2 + 1;
-                if upto = 1 then
-                  upto := upto + 2 * find_next_numbered_stmt(g_opt_blocks_ptr_t(il_11c)^[b^.bnum]^.last_tree_ptr);
-                mark_stmts(from, upto, rr);
-              end
-              else begin
-                k := opt_4009c[ur]^.block^.last_tree_ptr^.hdr.region;
-                if k = 0 then
-                  k := find_next_numbered_stmt(opt_4009c[ur]^.block^.last_tree_ptr);
-                upto := k * 2 + 1;
-                from := s * 2;
-                mark_stmts(from, upto, rr);
-                k := opt_4009c[ur]^.block^.first_stmt^.hdr.region;
-                if k = 0 then
-                  from := 2 * find_prev_numbered_stmt(opt_4009c[ur]^.block^.first_stmt)
-                else
-                  from := k * 2;
-                upto := ur * 2 + 1;
-                mark_stmts(from, upto, rr);
+          if not found then
+            csepath(bn, ub, reg_nranges);
+          u := u^.u_next;
+        end;
+        b := rr.blocks;
+        while b <> nil do begin
+          blk := g_opt_blocks_ptr_t(il_11c)^[b^.bnum];
+          if blk^.flags.header and then (blk^.num <> bn) then
+            if dom(g_opt_blocks_ptr_t(il_11c)^[bn], blk) then begin
+              l := select_loop(blk^.num);
+              if l <> nil then
+                if g_opt_blocks_ptr_t(il_11c)^[bn]^.serial <> l^.serial then
+                  while l <> nil do begin
+                    if not assert_block_on_list(addr(rr), l^.num) then
+                      add_block(addr(rr), l^.num);
+                    q := rr.blocks;
+                    while q <> nil do begin
+                      if (q^.bnum = l^.num) and then not q^.b10 then begin
+                        q^.b10 := true;
+                        exit;
+                      end;
+                      q := q^.next;
+                    end;
+                    l := l^.link;
+                  end;
+            end;
+          b := b^.next;
+        end;
+        b := rr.blocks;
+        while b <> nil do begin
+          last := 0;
+          if b^.bnum = bn then begin
+            if not cross then begin
+              rr.blocks := nil;
+              u := p^.p_uses;
+              while u <> nil do begin
+                ur := u^.u_ent^.hdr.region;
+                if ur >= s then begin
+                  from := s * 2;
+                  upto := ur * 2 + 1;
+                  if b^.b10 then
+                    upto :=
+                        g_opt_blocks_ptr_t(il_11c)^[b^.bnum]^.last_tree_ptr^.hdr.region * 2 + 1;
+                  if upto = 1 then
+                    upto := upto + 2 *
+                        find_next_numbered_stmt(g_opt_blocks_ptr_t(il_11c)^[b^.bnum]^.last_tree_ptr);
+                  mark_stmts(from, upto, addr(rr));
+                end
+                else begin
+                  k := opt_4009c[ur]^.block^.last_tree_ptr^.hdr.region;
+                  if k = 0 then
+                    k := find_next_numbered_stmt(opt_4009c[ur]^.block^.last_tree_ptr);
+                  upto := k * 2 + 1;
+                  from := s * 2;
+                  mark_stmts(from, upto, addr(rr));
+                  k := opt_4009c[ur]^.block^.first_stmt^.hdr.region;
+                  if k = 0 then
+                    from := 2 * find_prev_numbered_stmt(opt_4009c[ur]^.block^.first_stmt)
+                  else
+                    from := k * 2;
+                  upto := ur * 2 + 1;
+                  mark_stmts(from, upto, addr(rr));
+                end;
+                u := u^.u_next;
               end;
-              u := u^.u_next;
+            end
+            else begin
+              from := s * 2;
+              k := opt_4009c[s]^.block^.last_tree_ptr^.hdr.region;
+              if k = 0 then
+                k := find_next_numbered_stmt(opt_4009c[s]^.block^.last_tree_ptr);
+              upto := k * 2 + 1;
+              mark_stmts(from, upto, addr(rr));
             end;
           end
           else begin
-            from := s * 2;
-            k := opt_4009c[s]^.block^.last_tree_ptr^.hdr.region;
-            if k = 0 then
-              k := find_next_numbered_stmt(opt_4009c[s]^.block^.last_tree_ptr);
-            upto := k * 2 + 1;
-            mark_stmts(from, upto, rr);
-          end;
-        end
-        else begin
-          u := p^.p_uses;
-          inb := false;
-          domd := false;
-          while u <> nil do begin
-            if b^.bnum = opt_4009c[u^.u_ent^.hdr.region]^.block^.num then begin
-              inb := true;
-              if u^.u_ent^.hdr.region > last then
-                last := u^.u_ent^.hdr.region;
-              v := p^.p_uses;
-              fb := opt_4009c[v^.u_ent^.hdr.region]^.block^.num;
-              while v <> nil do begin
-                if v = u then
-                  v := v^.u_next
-                else if opt_4009c[v^.u_ent^.hdr.region]^.block =
-                        opt_4009c[u^.u_ent^.hdr.region]^.block then
-                  v := v^.u_next
-                else begin
-                  if dom(g_opt_blocks_ptr_t(il_11c)^[fb],
-                         g_opt_blocks_ptr_t(il_11c)^[opt_4009c[u^.u_ent^.hdr.region]^.block^.num]) then
-                    domd := true;
-                  v := v^.u_next;
+            u := p^.p_uses;
+            inb := false;
+            domd := false;
+            while u <> nil do begin
+              if b^.bnum = opt_4009c[u^.u_ent^.hdr.region]^.block^.num then begin
+                inb := true;
+                if u^.u_ent^.hdr.region > last then
+                  last := u^.u_ent^.hdr.region;
+                v := p^.p_uses;
+                fb := opt_4009c[v^.u_ent^.hdr.region]^.block^.num;
+                while v <> nil do begin
+                  if v = u then
+                    v := v^.u_next
+                  else if opt_4009c[v^.u_ent^.hdr.region]^.block =
+                          opt_4009c[u^.u_ent^.hdr.region]^.block then
+                    v := v^.u_next
+                  else begin
+                    if dom(g_opt_blocks_ptr_t(il_11c)^[fb],
+                           g_opt_blocks_ptr_t(il_11c)^[opt_4009c[u^.u_ent^.hdr.region]^.block^.num]) then
+                      domd := true;
+                    v := v^.u_next;
+                  end;
                 end;
               end;
+              u := u^.u_next;
             end;
-            u := u^.u_next;
+            blk := g_opt_blocks_ptr_t(il_11c)^[b^.bnum];
+            if inb and then not domd then begin
+              k := blk^.first_stmt^.hdr.region;
+              if k = 0 then
+                k := find_prev_numbered_stmt(blk^.first_stmt);
+              from := k * 2;
+              upto := last * 2 + 1;
+              for i := 1 to blk^.nsucc do
+                if not b^.b10 then
+                  if assert_block_on_list(addr(rr), blk^.succ^[i]^.num) then
+                    b^.b10 := true;
+              if b^.b10 then
+                upto := blk^.last_tree_ptr^.hdr.region * 2 + 1;
+              mark_stmts(from, upto, addr(rr));
+            end
+            else if not (inb and then domd) then begin
+              k := blk^.first_stmt^.hdr.region;
+              if k = 0 then
+                k := find_prev_numbered_stmt(blk^.first_stmt);
+              from := k * 2;
+              k := g_opt_blocks_ptr_t(il_11c)^[b^.bnum]^.last_tree_ptr^.hdr.region;
+              if k = 0 then
+                k := find_next_numbered_stmt(g_opt_blocks_ptr_t(il_11c)^[b^.bnum]^.last_tree_ptr);
+              upto := k * 2 + 1;
+              mark_stmts(from, upto, addr(rr));
+            end;
           end;
-          blk := g_opt_blocks_ptr_t(il_11c)^[b^.bnum];
-          if inb and then not domd then begin
-            k := blk^.first_stmt^.hdr.region;
-            if k = 0 then
-              k := find_prev_numbered_stmt(blk^.first_stmt);
-            from := k * 2;
-            upto := last * 2 + 1;
-            for i := 1 to blk^.nsucc do
-              if not b^.b10 then
-                if assert_block_on_list(rr, blk^.succ^[i]^.num) then
-                  b^.b10 := true;
-            if b^.b10 then
-              upto := blk^.last_tree_ptr^.hdr.region * 2 + 1;
-            mark_stmts(from, upto, rr);
-          end
-          else if not (inb and then domd) then begin
-            k := blk^.first_stmt^.hdr.region;
-            if k = 0 then
-              k := find_prev_numbered_stmt(blk^.first_stmt);
-            from := k * 2;
-            k := g_opt_blocks_ptr_t(il_11c)^[b^.bnum]^.last_tree_ptr^.hdr.region;
-            if k = 0 then
-              k := find_next_numbered_stmt(g_opt_blocks_ptr_t(il_11c)^[b^.bnum]^.last_tree_ptr);
-            upto := k * 2 + 1;
-            mark_stmts(from, upto, rr);
-          end;
+          b := b^.next;
         end;
-        b := b^.next;
       end;
     end;
     p := p^.p_next;
@@ -794,7 +796,6 @@ end;
 procedure add_range;
 var
   e: g_opt_var_ptr_t;
-  rr: reg_range_ptr_t;
   t: il_$node_ptr_t;
   vn: integer;
   blk: g_opt_block_ptr_t;
@@ -818,146 +819,147 @@ begin
   reg_nranges := reg_nranges + 1;
   if reg_nranges > reg_nest then
     get_more_ranges;
-  rr := addr(reg_ranges^[reg_nranges]);
-  init_graph(rr);
-  rr^.node := e^.node;
-  rr^.first := s;
-  t := rr^.node;
-  if t^.kind = var_name then begin
-    vn := t^.xw[37];
-    if t^.vr_vat = param_vat then
-      rr^.rlen := rlen_addr
-    else
-      rr^.rlen := get_rlen(opt_var_types^[vn]);
-  end
-  else begin
-    vn := t^.xw[8];
-    if (t^.xn[5].n2 = 5) or else
-       ((t^.xn[22].n0 = 3) and then (t^.xl[8] <> 0)) then
-      rr^.rlen := rlen_addr
-    else
-      rr^.rlen := runbackend_18[t^.xn[5].n1];
-  end;
-  blk := opt_4009c[s]^.block;
-  cross := false;
-  c := e^.du;
-  while c <> nil do begin
-    if blk <> c^.stmt^.block then begin
-      cross := true;
-      exit;
+  with reg_ranges^[reg_nranges]: rr do begin
+    init_graph(addr(rr));
+    rr.node := e^.node;
+    rr.first := s;
+    t := rr.node;
+    if t^.kind = var_name then begin
+      vn := t^.xw[37];
+      if t^.vr_vat = param_vat then
+        rr.rlen := rlen_addr
+      else
+        rr.rlen := get_rlen(opt_var_types^[vn]);
+    end
+    else begin
+      vn := t^.xw[8];
+      if (t^.xn[5].n2 = 5) or else
+         ((t^.xn[22].n0 = 3) and then (t^.xl[8] <> 0)) then
+        rr.rlen := rlen_addr
+      else
+        rr.rlen := runbackend_18[t^.xn[5].n1];
     end;
-    c := c^.next;
-  end;
-  if not cross then
-    if vn <= 255 then
-      if vn in opt_live_out^[blk^.num] then begin
-        cross := true;
-        for k := s + 1 to blk^.last_tree_ptr^.hdr.region do
-          if opt_4009c[k]^.hdr.vnum = v then begin
-            cross := false;
-            exit;
-          end;
-      end;
-  if not cross then begin
-    from := s * 2;
+    blk := opt_4009c[s]^.block;
+    cross := false;
     c := e^.du;
     while c <> nil do begin
-      us := c^.stmt^.hdr.region;
-      from0 := from;
-      st := opt_4009c[s];
-      if not ((st^.hdr.vnum = v) and then (st^.vset <> nil) and then (v in st^.vset^)) then
-        from0 := from0 + 1;
-      if assert_is_use_def_at_call_site(opt_4009c[us]) then
-        us := g_opt_tree_ptr_t(opt_4009c[us]^.br_cond)^.owner^.hdr.region;
-      upto := us * 2;
-      st := opt_4009c[us];
-      if (st^.hdr.vnum = v) and then (st^.vset <> nil) and then (v in st^.vset^) then
-        upto := upto + 1;
-      if us > s then
-        mark_stmts(from0, upto, rr)
-      else begin
-        k := blk^.first_stmt^.hdr.region;
-        if k = 0 then
-          k := find_prev_numbered_stmt(blk^.first_stmt);
-        mark_stmts(k * 2, upto, rr);
-        k := blk^.last_tree_ptr^.hdr.region;
-        if k = 0 then
-          k := find_next_numbered_stmt(blk^.last_tree_ptr);
-        mark_stmts(from0, k * 2 + 1, rr);
+      if blk <> c^.stmt^.block then begin
+        cross := true;
+        exit;
       end;
       c := c^.next;
     end;
-    return;
-  end;
-  find_paths(rr, vn, blk^.num, s);
-  b := rr^.blocks;
-  while b <> nil do begin
-    bn := b^.bnum;
-    if bn <> blk^.num then begin
-      lb := g_opt_blocks_ptr_t(il_11c)^[bn];
-      from := lb^.first_stmt^.hdr.region * 2;
-      if from = 0 then
-        from := 2 * find_prev_numbered_stmt(lb^.first_stmt);
-      whole := true;
+    if not cross then
       if vn <= 255 then
-        if vn in opt_used^[bn] then
-          if not (vn in opt_not_killed^[bn]) then
-            whole := false
-          else if not (vn in opt_live_out^[bn]) then
-            whole := false;
-      if not whole then begin
-        last := 0;
-        c := e^.du;
-        while c <> nil do begin
-          if c^.stmt^.block^.num = bn then
-            if c^.stmt^.hdr.region > last then
-              last := c^.stmt^.hdr.region;
-          c := c^.next;
+        if vn in opt_live_out^[blk^.num] then begin
+          cross := true;
+          for k := s + 1 to blk^.last_tree_ptr^.hdr.region do
+            if opt_4009c[k]^.hdr.vnum = v then begin
+              cross := false;
+              exit;
+            end;
         end;
-        if assert_is_use_def_at_call_site(opt_4009c[last]) then
-          last := g_opt_tree_ptr_t(opt_4009c[last]^.br_cond)^.owner^.hdr.region;
-        upto := last * 2;
-        if opt_4009c[last]^.hdr.vnum = v then
-          upto := upto + 1;
-      end
-      else begin
-        k := lb^.last_tree_ptr^.hdr.region;
-        if k = 0 then
-          k := find_next_numbered_stmt(lb^.last_tree_ptr);
-        upto := k * 2 + 1;
-      end;
-      mark_stmts(from, upto, rr);
-    end
-    else begin
+    if not cross then begin
       from := s * 2;
-      st := opt_4009c[s];
-      if not ((st^.hdr.vnum = v) and then (st^.vset <> nil) and then (v in st^.vset^)) then
-        from := from + 1;
-      k := blk^.last_tree_ptr^.hdr.region;
-      if k = 0 then
-        k := find_next_numbered_stmt(blk^.last_tree_ptr);
-      mark_stmts(from, k * 2 + 1, rr);
       c := e^.du;
       while c <> nil do begin
         us := c^.stmt^.hdr.region;
-        if c^.stmt^.block = blk then begin
-          if assert_is_use_def_at_call_site(opt_4009c[us]) then
-            us := g_opt_tree_ptr_t(opt_4009c[us]^.br_cond)^.owner^.hdr.region;
-          upto := us * 2;
-          st := opt_4009c[us];
-          if (st^.hdr.vnum = v) and then (st^.vset <> nil) and then (v in st^.vset^) then
-            upto := upto + 1;
-          if us <= s then begin
-            k := blk^.first_stmt^.hdr.region;
-            if k = 0 then
-              k := find_prev_numbered_stmt(blk^.first_stmt);
-            mark_stmts(k * 2, upto, rr);
-          end;
+        from0 := from;
+        st := opt_4009c[s];
+        if not ((st^.hdr.vnum = v) and then (st^.vset <> nil) and then (v in st^.vset^)) then
+          from0 := from0 + 1;
+        if assert_is_use_def_at_call_site(opt_4009c[us]) then
+          us := g_opt_tree_ptr_t(opt_4009c[us]^.br_cond)^.owner^.hdr.region;
+        upto := us * 2;
+        st := opt_4009c[us];
+        if (st^.hdr.vnum = v) and then (st^.vset <> nil) and then (v in st^.vset^) then
+          upto := upto + 1;
+        if us > s then
+          mark_stmts(from0, upto, addr(rr))
+        else begin
+          k := blk^.first_stmt^.hdr.region;
+          if k = 0 then
+            k := find_prev_numbered_stmt(blk^.first_stmt);
+          mark_stmts(k * 2, upto, addr(rr));
+          k := blk^.last_tree_ptr^.hdr.region;
+          if k = 0 then
+            k := find_next_numbered_stmt(blk^.last_tree_ptr);
+          mark_stmts(from0, k * 2 + 1, addr(rr));
         end;
         c := c^.next;
       end;
+      return;
     end;
-    b := b^.next;
+    find_paths(addr(rr), vn, blk^.num, s);
+    b := rr.blocks;
+    while b <> nil do begin
+      bn := b^.bnum;
+      if bn <> blk^.num then begin
+        lb := g_opt_blocks_ptr_t(il_11c)^[bn];
+        from := lb^.first_stmt^.hdr.region * 2;
+        if from = 0 then
+          from := 2 * find_prev_numbered_stmt(lb^.first_stmt);
+        whole := true;
+        if vn <= 255 then
+          if vn in opt_used^[bn] then
+            if not (vn in opt_not_killed^[bn]) then
+              whole := false
+            else if not (vn in opt_live_out^[bn]) then
+              whole := false;
+        if not whole then begin
+          last := 0;
+          c := e^.du;
+          while c <> nil do begin
+            if c^.stmt^.block^.num = bn then
+              if c^.stmt^.hdr.region > last then
+                last := c^.stmt^.hdr.region;
+            c := c^.next;
+          end;
+          if assert_is_use_def_at_call_site(opt_4009c[last]) then
+            last := g_opt_tree_ptr_t(opt_4009c[last]^.br_cond)^.owner^.hdr.region;
+          upto := last * 2;
+          if opt_4009c[last]^.hdr.vnum = v then
+            upto := upto + 1;
+        end
+        else begin
+          k := lb^.last_tree_ptr^.hdr.region;
+          if k = 0 then
+            k := find_next_numbered_stmt(lb^.last_tree_ptr);
+          upto := k * 2 + 1;
+        end;
+        mark_stmts(from, upto, addr(rr));
+      end
+      else begin
+        from := s * 2;
+        st := opt_4009c[s];
+        if not ((st^.hdr.vnum = v) and then (st^.vset <> nil) and then (v in st^.vset^)) then
+          from := from + 1;
+        k := blk^.last_tree_ptr^.hdr.region;
+        if k = 0 then
+          k := find_next_numbered_stmt(blk^.last_tree_ptr);
+        mark_stmts(from, k * 2 + 1, addr(rr));
+        c := e^.du;
+        while c <> nil do begin
+          us := c^.stmt^.hdr.region;
+          if c^.stmt^.block = blk then begin
+            if assert_is_use_def_at_call_site(opt_4009c[us]) then
+              us := g_opt_tree_ptr_t(opt_4009c[us]^.br_cond)^.owner^.hdr.region;
+            upto := us * 2;
+            st := opt_4009c[us];
+            if (st^.hdr.vnum = v) and then (st^.vset <> nil) and then (v in st^.vset^) then
+              upto := upto + 1;
+            if us <= s then begin
+              k := blk^.first_stmt^.hdr.region;
+              if k = 0 then
+                k := find_prev_numbered_stmt(blk^.first_stmt);
+              mark_stmts(k * 2, upto, addr(rr));
+            end;
+          end;
+          c := c^.next;
+        end;
+      end;
+      b := b^.next;
+    end;
   end;
 end;
 
@@ -1038,7 +1040,6 @@ var
   st: g_opt_stmt_ptr_t;
   pb: reg_num_t;
   h: integer;
-  rr: reg_range_ptr_t;
   x: il_$node_ptr_t;
   te: rl_texp_t;
   from: reg_num_t;
@@ -1060,69 +1061,89 @@ begin
   reg_nranges := reg_nranges + 1;
   if reg_nranges > reg_nest then
     get_more_ranges;
-  rr := addr(reg_ranges^[reg_nranges]);
-  init_graph(rr);
-  rr^.node := t;
-  if rr^.node^.kind = real_ob then
-    rr^.rlen := rlen_r4
-  else if rr^.node^.kind = dpreal_ob then
-    rr^.rlen := rlen_r8
-  else if (rr^.node^.kind = reloc_absolute_addr_con)
-      or else (rr^.node^.kind = addr_con) then
-    rr^.rlen := rlen_addr
-  else if rr^.node^.kind = disp_node then begin
-    x := rr^.node^.xp[7];
-    if x^.kind = fortran_symbol then
-      rr^.rlen := runbackend_18[x^.xn[5].n1]
+  with reg_ranges^[reg_nranges]: rr do begin
+    init_graph(addr(rr));
+    rr.node := t;
+    if rr.node^.kind = real_ob then
+      rr.rlen := rlen_r4
+    else if rr.node^.kind = dpreal_ob then
+      rr.rlen := rlen_r8
+    else if (rr.node^.kind = reloc_absolute_addr_con)
+        or else (rr.node^.kind = addr_con) then
+      rr.rlen := rlen_addr
+    else if rr.node^.kind = disp_node then begin
+      x := rr.node^.xp[7];
+      if x^.kind = fortran_symbol then
+        rr.rlen := runbackend_18[x^.xn[5].n1]
+      else
+        rr.rlen := rlen_addr;
+    end
+    else if rr.node^.kind = ptr_node then begin
+      x := rr.node^.xp[7];
+      if x^.kind = fortran_symbol then
+        rr.rlen := runbackend_18[x^.xn[5].n1]
+      else if x^.kind = common_block_name then
+        rr.rlen := runbackend_18[x^.xp[3]^.xn[5].n1]
+      else
+        rr.rlen := rlen_addr;
+    end
+    else if rr.node^.kind = var_name then begin
+      type_exp(rr.node^.xp[7], addr(te));
+      rr.rlen := get_rlen(te);
+    end
+    else if rr.node^.kind = fortran_symbol then
+      rr.rlen := runbackend_18[rr.node^.xn[5].n1]
     else
-      rr^.rlen := rlen_addr;
-  end
-  else if rr^.node^.kind = ptr_node then begin
-    x := rr^.node^.xp[7];
-    if x^.kind = fortran_symbol then
-      rr^.rlen := runbackend_18[x^.xn[5].n1]
-    else if x^.kind = common_block_name then
-      rr^.rlen := runbackend_18[x^.xp[3]^.xn[5].n1]
-    else
-      rr^.rlen := rlen_addr;
-  end
-  else if rr^.node^.kind = var_name then begin
-    type_exp(rr^.node^.xp[7], addr(te));
-    rr^.rlen := get_rlen(te);
-  end
-  else if rr^.node^.kind = fortran_symbol then
-    rr^.rlen := runbackend_18[rr^.node^.xn[5].n1]
-  else
-    rr^.rlen := rlen_addr;
-  rr^.first := s;
-  add_block(rr, opt_4009c[s]^.block^.num);
-  from := s * 2;
-  nb := g_opt_blocks_ptr_t(il_11c)^[opt_4009c[s]^.block^.num + 1];
-  upto := nb^.first_stmt^.hdr.region * 2;
-  if upto = 0 then
-    upto := 2 * find_next_numbered_stmt(nb^.first_stmt);
-  mark_stmts(from, upto, rr);
-  l := select_loop(h);
-  while l <> nil do begin
-    if not assert_block_on_list(rr, l^.num) then
-      add_block(rr, l^.num);
-    from := l^.first_stmt^.hdr.region * 2;
-    upto := l^.last_tree_ptr^.hdr.region * 2 + 1;
-    if from = 0 then
-      from := 2 * find_prev_numbered_stmt(l^.first_stmt);
+      rr.rlen := rlen_addr;
+    rr.first := s;
+    add_block(addr(rr), opt_4009c[s]^.block^.num);
+    from := s * 2;
+    nb := g_opt_blocks_ptr_t(il_11c)^[opt_4009c[s]^.block^.num + 1];
+    upto := nb^.first_stmt^.hdr.region * 2;
     if upto = 0 then
-      upto := 2 * find_next_numbered_stmt(l^.last_tree_ptr);
-    mark_stmts(from, upto, rr);
-    ls := l^.last_tree_ptr;
-    if ls^.kind = cbranch_node then
-      if ls^.br_target^.kind = label_node then
-        if ls^.br_target^.lab_atts.class = lbl_for_start then
-          if ls^.next <> nil then
-            if ls^.next^.kind = eval_node then
-              if ls^.next^.eval_count = 0 then
+      upto := 2 * find_next_numbered_stmt(nb^.first_stmt);
+    mark_stmts(from, upto, addr(rr));
+    l := select_loop(h);
+    while l <> nil do begin
+      if not assert_block_on_list(addr(rr), l^.num) then
+        add_block(addr(rr), l^.num);
+      from := l^.first_stmt^.hdr.region * 2;
+      upto := l^.last_tree_ptr^.hdr.region * 2 + 1;
+      if from = 0 then
+        from := 2 * find_prev_numbered_stmt(l^.first_stmt);
+      if upto = 0 then
+        upto := 2 * find_next_numbered_stmt(l^.last_tree_ptr);
+      mark_stmts(from, upto, addr(rr));
+      ls := l^.last_tree_ptr;
+      if ls^.kind = cbranch_node then
+        if ls^.br_target^.kind = label_node then
+          if ls^.br_target^.lab_atts.class = lbl_for_start then
+            if ls^.next <> nil then
+              if ls^.next^.kind = eval_node then
+                if ls^.next^.eval_count = 0 then
+                  if ls^.next = g_opt_blocks_ptr_t(il_11c)^[l^.num + 1]^.first_stmt then
+                    if not assert_block_on_list(addr(rr), l^.num + 1) then begin
+                      add_block(addr(rr), l^.num + 1);
+                      nb := g_opt_blocks_ptr_t(il_11c)^[l^.num + 1];
+                      k := nb^.first_stmt^.hdr.region;
+                      if k = 0 then begin
+                        k := find_prev_numbered_stmt(nb^.first_stmt);
+                        k2 :=
+                            find_next_numbered_stmt(g_opt_blocks_ptr_t(il_11c)^[l^.num + 1]^.first_stmt);
+                      end
+                      else
+                        k2 := k;
+                      mark_stmts(k * 2, k2 * 2 + 1, addr(rr));
+                    end;
+      ls := l^.last_tree_ptr;
+      if ls^.kind = cbranch_node then
+        if ls^.br_target^.kind = label_node then
+          if ls^.br_target^.lab_atts.class = lbl_while_start then
+            if ls^.next^.kind = label_node then
+              if il_$node_ptr_t(ls^.next)^.lab_atts.class = lbl_while_exit then
                 if ls^.next = g_opt_blocks_ptr_t(il_11c)^[l^.num + 1]^.first_stmt then
-                  if not assert_block_on_list(rr, l^.num + 1) then begin
-                    add_block(rr, l^.num + 1);
+                  if not assert_block_on_list(addr(rr), l^.num + 1) then begin
+                    add_block(addr(rr), l^.num + 1);
                     nb := g_opt_blocks_ptr_t(il_11c)^[l^.num + 1];
                     k := nb^.first_stmt^.hdr.region;
                     if k = 0 then begin
@@ -1131,27 +1152,9 @@ begin
                     end
                     else
                       k2 := k;
-                    mark_stmts(k * 2, k2 * 2 + 1, rr);
+                    mark_stmts(k * 2, k2 * 2 + 1, addr(rr));
                   end;
-    ls := l^.last_tree_ptr;
-    if ls^.kind = cbranch_node then
-      if ls^.br_target^.kind = label_node then
-        if ls^.br_target^.lab_atts.class = lbl_while_start then
-          if ls^.next^.kind = label_node then
-            if il_$node_ptr_t(ls^.next)^.lab_atts.class = lbl_while_exit then
-              if ls^.next = g_opt_blocks_ptr_t(il_11c)^[l^.num + 1]^.first_stmt then
-                if not assert_block_on_list(rr, l^.num + 1) then begin
-                  add_block(rr, l^.num + 1);
-                  nb := g_opt_blocks_ptr_t(il_11c)^[l^.num + 1];
-                  k := nb^.first_stmt^.hdr.region;
-                  if k = 0 then begin
-                    k := find_prev_numbered_stmt(nb^.first_stmt);
-                    k2 := find_next_numbered_stmt(g_opt_blocks_ptr_t(il_11c)^[l^.num + 1]^.first_stmt);
-                  end
-                  else
-                    k2 := k;
-                  mark_stmts(k * 2, k2 * 2 + 1, rr);
-                end;
-    l := l^.link;
+      l := l^.link;
+    end;
   end;
 end;

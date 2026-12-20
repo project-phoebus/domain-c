@@ -265,7 +265,6 @@ var
   c2: integer;
   m: integer;
   x: reg_range_ptr_t;
-  y: reg_range_ptr_t;
   cf: reg_conflict_ptr_t;
   t: il_$node_ptr_t;
   a: reg_regset_t;
@@ -454,7 +453,6 @@ var
   var
     s: g_opt_num_t;
     i: integer;
-    z: reg_range_ptr_t;
 
     { checkout - x given up when it is a parameter (146) whose +24 is
       q's node and got no register: flags element 0, and q and x no
@@ -485,18 +483,18 @@ var
       if c in [0..7] then
         q^.rlen := rlen_long;
     walkconflicts(checkout, q^);
-    for i := 1 to n do begin
-      z := addr(r^[i]);
-      if z^.node = q^.node then
-        z^.prefer := z^.prefer + [c]
-      else if z^.reg = 31 then
-        if q^.flags * z^.flags <> [] then
-          if c in z^.avail then
-            if z^.prefer = [] then
-              if conflictfree(q, i) then
-                if test_stmt(z, q^.last * 2 + 1) then
-                  z^.prefer := [c];
-    end;
+    for i := 1 to n do
+      with r^[i]: z do begin
+        if z.node = q^.node then
+          z.prefer := z.prefer + [c]
+        else if z.reg = 31 then
+          if q^.flags * z.flags <> [] then
+            if c in z.avail then
+              if z.prefer = [] then
+                if conflictfree(q, i) then
+                  if test_stmt(addr(z), q^.last * 2 + 1) then
+                    z.prefer := [c];
+      end;
   end;
 
   { pickcolor - the register for r: of its class (data D0..D7,
@@ -633,24 +631,25 @@ begin
                   best := cf^.num;
           cf := cf^.next;
         end;
-        y := addr(r^[best]);
-        ok := availcolors(y) > 0;
-        if ok then begin
-          col := pickcolor(y);
-          paint(y, col);
-        end
-        else begin
-          if (2 in y^.flags) and then (il_180^.blk_atts.call <> call_ftn) then
-            y^.flags := y^.flags + [3]
-          else
-            y^.flags := y^.flags + [0];
-          y^.priority := 0;
-          col := 31;
-        end;
-        while y^.degree <> 0 do begin
-          k := y^.conflict.num;
-          removeconflict(addr(r^[k]), best);
-          removeconflict(y, k);
+        with r^[best]: y do begin
+          ok := availcolors(addr(y)) > 0;
+          if ok then begin
+            col := pickcolor(addr(y));
+            paint(addr(y), col);
+          end
+          else begin
+            if (2 in y.flags) and then (il_180^.blk_atts.call <> call_ftn) then
+              y.flags := y.flags + [3]
+            else
+              y.flags := y.flags + [0];
+            y.priority := 0;
+            col := 31;
+          end;
+          while y.degree <> 0 do begin
+            k := y.conflict.num;
+            removeconflict(addr(r^[k]), best);
+            removeconflict(addr(y), k);
+          end;
         end;
         if col = 31 then
           goto 10;

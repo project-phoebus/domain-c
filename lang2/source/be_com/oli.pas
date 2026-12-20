@@ -1579,52 +1579,52 @@ var
   res, c: oli_path_ptr_t;
   n, s: oli_step_ptr_t;
   k: integer32;
-  o, r: opnd_ptr_t;
+  r: opnd_ptr_t;
   ri: instr_ptr_t;
 begin
   res := nil;
-  for k := 1 to i^.h.nopnds do begin
-    o := addr(i^.opnds[k]);
-    if o^.h.kind in [operand$ip_reg..operand$well_behaved_memory] then
-      if o^.h.rrp * [rrp$modify, rrp$write] <> [] then begin
-        r := o^.link;
-        while r <> nil do begin
-          ri := utils_ins_$operands_instruction(r);
-          if ri = target then begin
-            n := mrh_$alloc(oli_heap, 16);
-            n^.next := nil;
-            n^.instr := target;
-            n^.in_k := r^.h.num;
-            c := mrh_$alloc(oli_heap, 8);
-            c^.steps := n;
-            s := mrh_$alloc(oli_heap, 16);
-            s^.next := c^.steps;
-            c^.steps := s;
-            s^.instr := i;
-            s^.out_k := o^.h.num;
-            c^.next := res;
-            res := c;
-          end
-          else begin
-            c := data_flow_paths(ri, target);
-            if c <> nil then begin
+  for k := 1 to i^.h.nopnds do
+    with i^.opnds[k]: o do begin
+      if o.h.kind in [operand$ip_reg..operand$well_behaved_memory] then
+        if o.h.rrp * [rrp$modify, rrp$write] <> [] then begin
+          r := o.link;
+          while r <> nil do begin
+            ri := utils_ins_$operands_instruction(r);
+            if ri = target then begin
+              n := mrh_$alloc(oli_heap, 16);
+              n^.next := nil;
+              n^.instr := target;
+              n^.in_k := r^.h.num;
+              c := mrh_$alloc(oli_heap, 8);
+              c^.steps := n;
+              s := mrh_$alloc(oli_heap, 16);
+              s^.next := c^.steps;
+              c^.steps := s;
+              s^.instr := i;
+              s^.out_k := o.h.num;
               c^.next := res;
               res := c;
-              repeat
-                s := mrh_$alloc(oli_heap, 16);
-                s^.next := c^.steps;
-                c^.steps := s;
-                s^.instr := i;
-                s^.out_k := o^.h.num;
-                s^.next^.in_k := r^.h.num;
-                c := c^.next;
-              until c = nil;
+            end
+            else begin
+              c := data_flow_paths(ri, target);
+              if c <> nil then begin
+                c^.next := res;
+                res := c;
+                repeat
+                  s := mrh_$alloc(oli_heap, 16);
+                  s^.next := c^.steps;
+                  c^.steps := s;
+                  s^.instr := i;
+                  s^.out_k := o.h.num;
+                  s^.next^.in_k := r^.h.num;
+                  c := c^.next;
+                until c = nil;
+              end;
             end;
+            r := r^.link;
           end;
-          r := r^.link;
         end;
-      end;
-  end;
+    end;
   data_flow_paths := res;
 end;
 
@@ -2288,7 +2288,7 @@ procedure assign_enable_counts(
 var
   i, j: instr_ptr_t;
   s, t: lts_ptr_t;
-  o, r: opnd_ptr_t;
+  r: opnd_ptr_t;
   k: integer32;
 begin
   i := bb^.first;
@@ -2312,40 +2312,41 @@ begin
   end;
   i := bb^.first;
   while i <> nil do begin
-    for k := 1 to i^.h.nopnds do begin
-      o := addr(i^.opnds[k]);
-      if o^.h.kind in [operand$ip_reg..operand$well_behaved_memory] then
-          begin
-        if o^.h.rrp * [rrp$modify, rrp$write] <> [] then
-          if (o^.link <> nil) or else o^.lts^.f2.first_in_bb then begin
-            oli_instr_v_ptr_t(i)^.enable := oli_instr_v_ptr_t(i)^.enable + 1;
-            t := o^.lts;
-            oli_lts_v_ptr_t(t)^.enable := 0;
-            r := t^.refs^.link;
+    for k := 1 to i^.h.nopnds do
+      with i^.opnds[k]: o do begin
+        if o.h.kind in [operand$ip_reg..operand$well_behaved_memory] then
+            begin
+          if o.h.rrp * [rrp$modify, rrp$write] <> [] then
+            if (o.link <> nil) or else o.lts^.f2.first_in_bb then begin
+              oli_instr_v_ptr_t(i)^.enable := oli_instr_v_ptr_t(i)^.enable + 1;
+              t := o.lts;
+              oli_lts_v_ptr_t(t)^.enable := 0;
+              r := t^.refs^.link;
+              while r <> nil do begin
+                if r^.h.read then
+                  oli_lts_v_ptr_t(t)^.enable := oli_lts_v_ptr_t(t)^.enable + 1;
+                r := r^.link;
+              end;
+              if t^.f2.first_in_bb then
+                if o.h.kind <> operand$ip_condition_codes then
+                  oli_lts_v_ptr_t(t)^.enable := oli_lts_v_ptr_t(t)^.enable + 1;
+            end;
+          if o.h.rrp * [rrp$read, rrp$intend_to_modify] =
+              [rrp$read, rrp$intend_to_modify] then begin
+            t := o.lts;
+            r := t^.refs;
+            if not t^.f2.exposed then
+              r := r^.link;
             while r <> nil do begin
-              if r^.h.read then
-                oli_lts_v_ptr_t(t)^.enable := oli_lts_v_ptr_t(t)^.enable + 1;
+              if r^.h.read and then not r^.h.intend_to_modify then begin
+                j := utils_ins_$operands_instruction(r);
+                oli_instr_v_ptr_t(j)^.enable := oli_instr_v_ptr_t(j)^.enable + 1;
+              end;
               r := r^.link;
             end;
-            if t^.f2.first_in_bb then
-              if o^.h.kind <> operand$ip_condition_codes then
-                oli_lts_v_ptr_t(t)^.enable := oli_lts_v_ptr_t(t)^.enable + 1;
-          end;
-        if o^.h.rrp * [rrp$read, rrp$intend_to_modify] = [rrp$read, rrp$intend_to_modify] then begin
-          t := o^.lts;
-          r := t^.refs;
-          if not t^.f2.exposed then
-            r := r^.link;
-          while r <> nil do begin
-            if r^.h.read and then not r^.h.intend_to_modify then begin
-              j := utils_ins_$operands_instruction(r);
-              oli_instr_v_ptr_t(j)^.enable := oli_instr_v_ptr_t(j)^.enable + 1;
-            end;
-            r := r^.link;
           end;
         end;
       end;
-    end;
     i := i^.next;
   end;
 end;
@@ -2677,7 +2678,7 @@ var
   two: boolean;
   n: integer32;
   j: instr_ptr_t;
-  o, r: opnd_ptr_t;
+  r: opnd_ptr_t;
   t: lts_ptr_t;
 begin
   two := false;
@@ -2717,23 +2718,23 @@ begin
         end;
   oli_slot[i^.num] := slot;
   oli_iter[i^.num] := iter;
-  for n := 1 to i^.h.nopnds do begin
-    o := addr(i^.opnds[n]);
-    if o^.h.read then
-      if o^.h.kind in [operand$ip_reg..operand$well_behaved_memory] then
-        decrement_lenable_count(o^.lts);
-    if o^.h.intend_to_modify then begin
-      t := o^.lts;
-      r := t^.refs;
-      if not t^.f2.exposed then
-        r := r^.link;
-      while r <> nil do begin
-        if r^.h.read and then not r^.h.intend_to_modify then
-          decrement_ienable_count(utils_ins_$operands_instruction(r));
-        r := r^.link;
+  for n := 1 to i^.h.nopnds do
+    with i^.opnds[n]: o do begin
+      if o.h.read then
+        if o.h.kind in [operand$ip_reg..operand$well_behaved_memory] then
+          decrement_lenable_count(o.lts);
+      if o.h.intend_to_modify then begin
+        t := o.lts;
+        r := t^.refs;
+        if not t^.f2.exposed then
+          r := r^.link;
+        while r <> nil do begin
+          if r^.h.read and then not r^.h.intend_to_modify then
+            decrement_ienable_count(utils_ins_$operands_instruction(r));
+          r := r^.link;
+        end;
       end;
     end;
-  end;
 end;
 
 { find_data_flow_constraints - the latest cycle (slot, iteration iter)
@@ -3073,7 +3074,7 @@ var
   ip_in, fp_in, c, n, k, row, m, ip, fp, x: integer32;
   i, j: instr_ptr_t;
   s: lts_ptr_t;
-  o, r: opnd_ptr_t;
+  r: opnd_ptr_t;
 begin
   tab := mrh_$alloc(oli_heap, oli_ii * oli_niters * 8);
   tab^[0].ip := 0;
@@ -3103,46 +3104,46 @@ begin
       i := oli_sched_list[n];
       if (oli_iter[i^.num] - 1) * oli_ii + oli_slot[i^.num] <> c then
         exit;
-      for k := 1 to i^.h.nopnds do begin
-        o := addr(i^.opnds[k]);
-        if o^.h.write then begin
-          if o^.h.kind in [operand$ip_reg, operand$ip_reg_physical] then
-            tab^[c].ip := tab^[c].ip + 1
-          else if o^.h.kind in [operand$fp_reg, operand$fp_reg_pair,
-              operand$fp_reg_physical, operand$fp_reg_pair_physical,
-              operand$fp_reg_like, operand$fp_reg_pair_like] then
-            tab^[c].fp := tab^[c].fp + 1;
-        end
-        else if o^.h.kind in [operand$ip_reg..operand$well_behaved_memory]
-            then
-          if o^.h.read and then not o^.h.intend_to_modify then begin
-            s := o^.lts;
-            if not s^.f2.first_in_bb then
-              if not (rrp$modify in s^.rrp) then begin
-                if s^.f2.exposed then
-                  r := s^.refs
-                else
-                  r := s^.refs^.link;
-                while r <> nil do begin
-                  j := utils_ins_$operands_instruction(r);
-                  if oli_iter[j^.num] > oli_iter[i^.num] then
-                    goto 99;
-                  if oli_iter[j^.num] = oli_iter[i^.num] then
-                    if oli_slot[j^.num] > oli_slot[i^.num] then
+      for k := 1 to i^.h.nopnds do
+        with i^.opnds[k]: o do begin
+          if o.h.write then begin
+            if o.h.kind in [operand$ip_reg, operand$ip_reg_physical] then
+              tab^[c].ip := tab^[c].ip + 1
+            else if o.h.kind in [operand$fp_reg, operand$fp_reg_pair,
+                operand$fp_reg_physical, operand$fp_reg_pair_physical,
+                operand$fp_reg_like, operand$fp_reg_pair_like] then
+              tab^[c].fp := tab^[c].fp + 1;
+          end
+          else if o.h.kind in [operand$ip_reg..operand$well_behaved_memory]
+              then
+            if o.h.read and then not o.h.intend_to_modify then begin
+              s := o.lts;
+              if not s^.f2.first_in_bb then
+                if not (rrp$modify in s^.rrp) then begin
+                  if s^.f2.exposed then
+                    r := s^.refs
+                  else
+                    r := s^.refs^.link;
+                  while r <> nil do begin
+                    j := utils_ins_$operands_instruction(r);
+                    if oli_iter[j^.num] > oli_iter[i^.num] then
                       goto 99;
-                  r := r^.link;
+                    if oli_iter[j^.num] = oli_iter[i^.num] then
+                      if oli_slot[j^.num] > oli_slot[i^.num] then
+                        goto 99;
+                    r := r^.link;
+                  end;
+                  if o.h.kind in [operand$ip_reg, operand$ip_reg_physical]
+                      then
+                    tab^[c].ip := tab^[c].ip - 1
+                  else if o.h.kind in [operand$fp_reg, operand$fp_reg_pair,
+                      operand$fp_reg_physical, operand$fp_reg_pair_physical,
+                      operand$fp_reg_like, operand$fp_reg_pair_like] then
+                    tab^[c].fp := tab^[c].fp - 1;
                 end;
-                if o^.h.kind in [operand$ip_reg, operand$ip_reg_physical]
-                    then
-                  tab^[c].ip := tab^[c].ip - 1
-                else if o^.h.kind in [operand$fp_reg, operand$fp_reg_pair,
-                    operand$fp_reg_physical, operand$fp_reg_pair_physical,
-                    operand$fp_reg_like, operand$fp_reg_pair_like] then
-                  tab^[c].fp := tab^[c].fp - 1;
-              end;
-          end;
-    99:
-      end;
+            end;
+      99:
+        end;
       n := n + 1;
     end;
   end;

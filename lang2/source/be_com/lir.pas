@@ -187,17 +187,6 @@ type
       2: (bb: bb_ptr_t);
   end;
 
-  { An operand as lir_$build_operand leaves a register operand before
-    lir_$complete_instruction makes its segment: +4 its properties, +8
-    its live range (lir_main's lm_opw_t). }
-  lir_pre_opnd_ptr_t = ^lir_pre_opnd_t;
-  lir_pre_opnd_t = record
-    h: opnd_hdr_t;                      { +0 }
-    rrp: rrp$set_t;                     { +4 }
-    w6: integer;                        { +6 }
-    lr: lr_ptr_t;                       { +8 }
-  end;
-
   { A table's element of a byte-sized value laid out in two bytes, the
     value first (pattern 154). }
   lir_b2_t = packed record
@@ -1606,7 +1595,7 @@ end;
   0x244078, 0x22 bytes, no frame. }
 
 procedure convert_to_intend_to_modify(
-    op: lir_pre_opnd_ptr_t); options(val_param, internal);
+    op: opnd_ptr_t); options(val_param, internal);
 begin
   op^.h.rrp := op^.h.rrp - [rrp$modify, rrp$write] + [rrp$read, rrp$intend_to_modify];
   op^.rrp := (op^.rrp - [rrp$write, rrp$modify]) +
@@ -1691,7 +1680,7 @@ var
   flags: il_$var_attrs_t;
   lr: lr_ptr_t;
   m: lr_ptr_t;
-  pre: lir_pre_opnd_ptr_t;
+  pre: opnd_ptr_t;
   lts: lts_ptr_t;
   reg: integer32;
   k: integer32;
@@ -1997,7 +1986,7 @@ begin
       k := form.num - 1;
       while k > 0 do begin
         if (lir_2f58.opnds[k].h.kind = op^.h.kind)
-           and then (lir_pre_opnd_ptr_t(addr(lir_2f58.opnds[k]))^.lr = lr)
+           and then (lir_2f58.opnds[k].lr = lr)
            and then lir_2f58.opnds[k].h.read then begin
           convert_to_intend_to_modify(addr(lir_2f58.opnds[k]));
           rrp := rrp + [rrp$modify];
@@ -2107,7 +2096,7 @@ end;
 
 function no_associated_modify_operand(
     instr: instr_ptr_t;
-    op: lir_pre_opnd_ptr_t): boolean; options(val_param, internal);
+    op: opnd_ptr_t): boolean; options(val_param, internal);
 var
   k: integer32;
   n: integer32;
@@ -2117,7 +2106,7 @@ begin
   while k < n do begin
     k := k + 1;
     if instr^.opnds[k].h.modify then
-      if lir_pre_opnd_ptr_t(addr(instr^.opnds[k]))^.lr = op^.lr then begin
+      if instr^.opnds[k].lr = op^.lr then begin
         no_associated_modify_operand := false;
         return;
       end;
@@ -2133,17 +2122,16 @@ end;
 
 procedure create_associated_modify_operand(
     instr: instr_ptr_t;
-    op: lir_pre_opnd_ptr_t;
+    op: opnd_ptr_t;
     k: integer32); options(val_param, internal);
-var
-  q: lir_pre_opnd_ptr_t;
 begin
-  q := addr(instr^.opnds[k]);
-  q^.h := op^.h;
-  q^.h.num := k;
-  q^.h.rrp := q^.h.rrp - [rrp$read, rrp$intend_to_modify] + [rrp$modify];
-  q^.rrp := (op^.rrp - [rrp$read, rrp$intend_to_modify]) + [rrp$modify];
-  q^.lr := op^.lr;
+  with instr^.opnds[k]: q do begin
+    q.h := op^.h;
+    q.h.num := k;
+    q.h.rrp := q.h.rrp - [rrp$read, rrp$intend_to_modify] + [rrp$modify];
+    q.rrp := (op^.rrp - [rrp$read, rrp$intend_to_modify]) + [rrp$modify];
+    q.lr := op^.lr;
+  end;
 end;
 
 { LIR_$COMPLETE_INSTRUCTION - instr (from lir_$get_new_instruction..,
@@ -2193,14 +2181,11 @@ var
   j: integer32;
   k: integer32;
   lr: lr_ptr_t;
-  a: instr_attr_ptr_t;
   hw: lir_ihdr_t;
   src: lir_inherited_ptr_t;
   cls: instr_class_t;
   nres: integer32;
   slot: integer32;
-  op: lir_pre_opnd_ptr_t;
-  q: lir_pre_opnd_ptr_t;
   s: lts_ptr_t;
   d2: 0..255;
   d4: 0..255;
@@ -2216,7 +2201,6 @@ var
   handled2: boolean;
   exc: univ_ptr;
   h: univ_ptr;
-  xop: opnd_ptr_t;
   xb: ^opnd_bytes_t;
 begin
   i := instr_p;
@@ -2270,358 +2254,361 @@ begin
   end;
   if i^.opc = 0 then
     bug_check('LIR_$COMPLETE_INSTRUCTION -- opcode is missing/undefined%$');
-  a := addr(instruction_attributes[i^.opc]);
-  hw.h := i^.h;
-  src := lir_inherited_ptr_t(i^.l32);
-  if src <> nil then
-    if src^.exception_frame <> lir_41e4 then begin
-      cls := a^.class;
-      if not ((cls in [class$branch, class$fp_branch])
-              and then (ord(i^.opnds[1].h.kind) in [15, 16])) then
-        if not (cls in [4, 6, 10, 14, 18, 19, 24, 26]) then begin
-          if not ((i^.opc = ord(opc$call)) and then odd(hw.h.lsq)) then
-            lir_421c := true;
-          lir_41e4 := src^.exception_frame;
-          lir_4222 := true;
-        end;
-    end;
-  if lir_4226 then begin
-    k := 1;
-    while ord(i^.opnds[k].h.kind) <> 0 do
-      k := k + 1;
-    lir_4198.num := k;
-    lir_$build_operand(addr(i^.opnds[k]), lir_3e60[1], lir_4198);
-  end;
-  if (flags & 944) <> 0 then begin
-    if not (a^.class in [class$load, class$store]) then
-      bug_check('LIR_$COMPLETE_INSTRUCTION -- request requires address mode: %a%$',
-                instruction_mnemonic[i^.opc], 12);
-    if (flags & 48) <> 0 then
-      if (flags & 16) = 0 then begin
-        if not (a^.amse in [1, 3, 4, 5, 6]) then
-          bug_check('LIR_$COMPLETE_INSTRUCTION -- postmodify addressing not supported: %a%$',
-                    instruction_mnemonic[i^.opc], 12);
-        hw.h.modify := 1;
-      end
-      else if (flags & 32) = 0 then begin
-        if not (a^.amse in [1, 2, 3, 4, 5, 6]) then
-          bug_check('LIR_$COMPLETE_INSTRUCTION -- premodify addressing not supported: %a%$',
-                    instruction_mnemonic[i^.opc], 12);
-        hw.h.modify := 2;
-      end
-      else if (flags & 16) = 0 then
-        hw.h.modify := 1
-      else
-        bug_check('LIR_$COMPLETE_INSTRUCTION -- both pre & post-modify: %a%$',
-                  instruction_mnemonic[i^.opc], 12);
-    if (flags & 896) <> 0 then
-      if (flags & 640) = 0 then
-        hw.h.lsq := 1
-      else if (flags & 384) = 0 then begin
-        lir_4228 := false;
-        lir_4226 := false;
-        hw.h.lsq := 2;
-        if a^.class = class$load then begin
-          lir_41fc^.last^.h.grouped := true;
-          lir_41fc^.last^.h.quad_aligned := true;
-        end;
-      end
-      else if (flags & 768) = 0 then
-        hw.h.lsq := 3
-      else
-        bug_check('LIR_$COMPLETE_INSTRUCTION -- mutliple conflicting qualifiers: %a%$',
-                  instruction_mnemonic[i^.opc], 12);
-  end;
-  nres := a^.nresults;
-  if a^.class in [class$call, class$svc] then
-    while ord(i^.opnds[nres + 1].h.kind) <> 0 do
-      nres := nres + 1;
-  slot := nres + 1;
-  for k := 1 to nres do begin
-    op := addr(i^.opnds[k]);
-    if op^.h.intend_to_modify then
-      if no_associated_modify_operand(i, op) then begin
-        slot := utils_$find_unused_operand_slot(i, slot);
-        create_associated_modify_operand(i, op, slot);
+  with instruction_attributes[i^.opc]: a do begin
+    hw.h := i^.h;
+    src := lir_inherited_ptr_t(i^.l32);
+    if src <> nil then
+      if src^.exception_frame <> lir_41e4 then begin
+        cls := a.class;
+        if not ((cls in [class$branch, class$fp_branch])
+                and then (ord(i^.opnds[1].h.kind) in [15, 16])) then
+          if not (cls in [4, 6, 10, 14, 18, 19, 24, 26]) then begin
+            if not ((i^.opc = ord(opc$call)) and then odd(hw.h.lsq)) then
+              lir_421c := true;
+            lir_41e4 := src^.exception_frame;
+            lir_4222 := true;
+          end;
       end;
-    if op^.h.kind = operand$fp_reg_pair then begin
-      slot := utils_$find_unused_operand_slot(i, slot);
-      q := addr(i^.opnds[slot]);
-      q^.h := op^.h;
-      q^.h.num := slot;
-      q^.h.fp_reg_even_only := false;
-      q^.h.fp_reg_odd_only := true;
-      q^.rrp := (op^.rrp - [rrp$fp_reg_even_only]) + [rrp$fp_reg_odd_only];
-      q^.lr := op^.lr^.mate;
-      q^.lr^.rrp := q^.lr^.rrp + lir_4216;
-      op^.h.fp_reg_even_only := true;
-      op^.rrp := op^.rrp + [rrp$fp_reg_even_only];
-      if q^.h.intend_to_modify then
-        if no_associated_modify_operand(i, q) then begin
+    if lir_4226 then begin
+      k := 1;
+      while ord(i^.opnds[k].h.kind) <> 0 do
+        k := k + 1;
+      lir_4198.num := k;
+      lir_$build_operand(addr(i^.opnds[k]), lir_3e60[1], lir_4198);
+    end;
+    if (flags & 944) <> 0 then begin
+      if not (a.class in [class$load, class$store]) then
+        bug_check('LIR_$COMPLETE_INSTRUCTION -- request requires address mode: %a%$',
+                  instruction_mnemonic[i^.opc], 12);
+      if (flags & 48) <> 0 then
+        if (flags & 16) = 0 then begin
+          if not (a.amse in [1, 3, 4, 5, 6]) then
+            bug_check('LIR_$COMPLETE_INSTRUCTION -- postmodify addressing not supported: %a%$',
+                      instruction_mnemonic[i^.opc], 12);
+          hw.h.modify := 1;
+        end
+        else if (flags & 32) = 0 then begin
+          if not (a.amse in [1, 2, 3, 4, 5, 6]) then
+            bug_check('LIR_$COMPLETE_INSTRUCTION -- premodify addressing not supported: %a%$',
+                      instruction_mnemonic[i^.opc], 12);
+          hw.h.modify := 2;
+        end
+        else if (flags & 16) = 0 then
+          hw.h.modify := 1
+        else
+          bug_check('LIR_$COMPLETE_INSTRUCTION -- both pre & post-modify: %a%$',
+                    instruction_mnemonic[i^.opc], 12);
+      if (flags & 896) <> 0 then
+        if (flags & 640) = 0 then
+          hw.h.lsq := 1
+        else if (flags & 384) = 0 then begin
+          lir_4228 := false;
+          lir_4226 := false;
+          hw.h.lsq := 2;
+          if a.class = class$load then begin
+            lir_41fc^.last^.h.grouped := true;
+            lir_41fc^.last^.h.quad_aligned := true;
+          end;
+        end
+        else if (flags & 768) = 0 then
+          hw.h.lsq := 3
+        else
+          bug_check('LIR_$COMPLETE_INSTRUCTION -- mutliple conflicting qualifiers: %a%$',
+                    instruction_mnemonic[i^.opc], 12);
+    end;
+    nres := a.nresults;
+    if a.class in [class$call, class$svc] then
+      while ord(i^.opnds[nres + 1].h.kind) <> 0 do
+        nres := nres + 1;
+    slot := nres + 1;
+    for k := 1 to nres do
+      with i^.opnds[k]: op do begin
+        if op.h.intend_to_modify then
+          if no_associated_modify_operand(i, addr(op)) then begin
+            slot := utils_$find_unused_operand_slot(i, slot);
+            create_associated_modify_operand(i, addr(op), slot);
+          end;
+        if op.h.kind = operand$fp_reg_pair then begin
           slot := utils_$find_unused_operand_slot(i, slot);
-          create_associated_modify_operand(i, q, slot);
-        end;
-    end;
-  end;
-  for k := 1 to hw.h.nopnds do begin
-    op := addr(i^.opnds[k]);
-    if op^.h.kind in [operand$ip_reg..operand$fp_reg_pair_physical] then begin
-      s := get_lts_in_current_bb(op^.lr, op^.rrp);
-      if s^.l40 = 0 then
-        s^.refs := univ_ptr(op)
-      else
-        opnd_ptr_t(s^.l40)^.link := univ_ptr(op);
-      s^.l40 := integer32(op);
-      opnd_ptr_t(op)^.lts := s;
-      opnd_ptr_t(op)^.link := nil;
-    end;
-  end;
-  if a^.class = class$call then begin
-    props := props_ptr_t(addr(i^.opnds[hw.h.nopnds + 1]))^;
-    hw.h.fp_ccs := not props^.no_fp_cc_write;
-    hw.h.sets_cc := not props^.no_ip_cc_write;
-  end
-  else begin
-    props := nil;
-    hw.h.fp_ccs := a^.fp_ccs;
-    hw.h.sets_cc := a^.sets_cc;
-  end;
-  if (flags & 15) <> 0 then begin
-    if not a^.b14_0 then
-      bug_check('LIR_$COMPLETE_INSTRUCTION -- set CCs request on %a%$',
-                instruction_mnemonic[lir_2f58.opc], 12);
-    if a^.b19_7 then
-      hw.h.fp_ccs := true
-    else
-      hw.h.sets_cc := true;
-    hw.h.preference := false;
-  end;
-  if hw.h.preference then
-    if i^.opnds[1].lts^.lr^.f2.physical_register then
-      if i^.opnds[2].lts^.lr^.f2.physical_register then
-        hw.h.preference := false;
-  if a^.b19_6 then begin
-    d2 := hw.h.nopnds;
-    if a^.b14_0 or else hw.h.sets_cc then
-      d2 := d2 - 1;
-    if a^.b19_7 then
-      build_non_register_reference(addr(i^.opnds[d2]), 8, d2, [rrp$read],
-                                   addr(lir_de0))
-    else
-      build_non_register_reference(addr(i^.opnds[d2]), 7, d2, [rrp$read],
-                                   addr(lir_d88));
-  end;
-  if hw.h.fp_ccs then begin
-    lir_4212 := lir_4214;
-    build_non_register_reference(addr(i^.opnds[hw.h.nopnds]), 8,
-                                 hw.h.nopnds, [rrp$write], addr(lir_de0));
-  end;
-  if hw.h.sets_cc then begin
-    lir_4210 := lir_4214;
-    d2 := hw.h.nopnds;
-    if hw.h.fp_ccs then
-      d2 := d2 - 1;
-    build_non_register_reference(addr(i^.opnds[d2]), 7, d2, [rrp$write],
-                                 addr(lir_d88));
-  end;
-  if a^.fp_ccs and then a^.sets_cc then begin
-    hw.h.fp_ccs := false;
-    hw.h.sets_cc := false;
-  end;
-  if (a^.class in [2, 4, 7, 14, 15, 16, 20, 21, 22, 23, 24, 27])
-     and then ((flags & 16#1000) = 0) then begin
-    utils_$strip_may_gen_exception(i);
-    hw.h.may_generate_an_exception := i^.h.may_generate_an_exception;
-    if (i^.opc = 202) and then (ord(i^.opnds[1].h.kind) = 0) then begin
-      build_non_register_reference(addr(i^.opnds[1]), 9, 1, [rrp$read],
-          lir_pre_opnd_ptr_t(addr(i^.opnds[1]))^.lr);
-      build_non_register_reference(addr(i^.opnds[2]), 9, 2, [rrp$write],
-          lir_pre_opnd_ptr_t(addr(i^.opnds[2]))^.lr);
-      lir_4218 := true;
-    end;
-    d4 := hw.h.nopnds;
-    if a^.b14_0 then
-      d4 := d4 - 1
-    else if ord(i^.opnds[hw.h.nopnds].h.kind) <> 0 then
-      if ord(i^.opnds[hw.h.nopnds - 1].h.kind) <> 0 then
-        d4 := d4 - 2
-      else
-        d4 := d4 - 1;
-    memw := false;
-    if (a^.class in [2, 4, 7, 12, 14, 20, 21, 23, 24])
-       or else ((a^.class in [class$load_pair, class$mfpr])
-           and then ((flags & 16#800) <> 0)) then begin
-      d4 := d4 - 1;
-      memw := true;
-      if utils_$instr_is_ref_to_argument_block(i) then begin
-        lr := addr(lir_e38);
-        mkind := 9;
-      end
-      else if not i^.h.b2_2 then begin
-        lr := lir_41d8;
-        mkind := 10;
-      end
-      else if (a^.class = class$store) or else (i^.opc = 202) then begin
-        lr := addr(lir_e38);
-        mkind := 9;
-      end
-      else begin
-        lr := lir_41d8;
-        mkind := 10;
-      end;
-    end
-    else if utils_$instr_is_ref_to_argument_block(i) then begin
-      lr := addr(lir_e38);
-      mkind := 9;
-    end
-    else begin
-      lr := lir_41d4;
-      mkind := 10;
-    end;
-    keep := d4;
-    if (props = nil) or else not props^.no_memory_read or else props^.b29 then
-      build_non_register_reference(addr(i^.opnds[d4]), mkind, d4, [rrp$read],
-                                   lr);
-    if memw then begin
-      if i^.h.b2_2 and then (mkind = 9) and then (a^.class = class$store) then begin
-        if i^.opnds[2].h.kind <> operand$immediate then
-          bug_check('LIR_$COMPLETE_INSTRUCTION -- non-immediate arg block offset%$');
-        off := i^.opnds[2].value;
-        if off < 2048 then begin
-          if off > lir_41a0 then
-            lir_41a0 := off;
-          lr := lir_f38[off];
-          if lr = nil then begin
-            lr := lir_$new_live_range;
-            lir_f38[off] := lr;
+          with i^.opnds[slot]: q do begin
+            q.h := op.h;
+            q.h.num := slot;
+            q.h.fp_reg_even_only := false;
+            q.h.fp_reg_odd_only := true;
+            q.rrp := (op.rrp - [rrp$fp_reg_even_only]) + [rrp$fp_reg_odd_only];
+            q.lr := op.lr^.mate;
+            q.lr^.rrp := q.lr^.rrp + lir_4216;
+            op.h.fp_reg_even_only := true;
+            op.rrp := op.rrp + [rrp$fp_reg_even_only];
+            if q.h.intend_to_modify then
+              if no_associated_modify_operand(i, addr(q)) then begin
+                slot := utils_$find_unused_operand_slot(i, slot);
+                create_associated_modify_operand(i, addr(q), slot);
+              end;
           end;
         end;
-        lr^.f2.b3_4 := true;
-      end
-      else if mkind = 9 then
-        lr := addr(lir_e38)
+      end;
+    for k := 1 to hw.h.nopnds do
+      with i^.opnds[k]: op do begin
+        if op.h.kind in [operand$ip_reg..operand$fp_reg_pair_physical] then begin
+          s := get_lts_in_current_bb(op.lr, op.rrp);
+          if s^.l40 = 0 then
+            s^.refs := univ_ptr(addr(op))
+          else
+            opnd_ptr_t(s^.l40)^.link := univ_ptr(addr(op));
+          s^.l40 := integer32(addr(op));
+          opnd_ptr_t(addr(op))^.lts := s;
+          opnd_ptr_t(addr(op))^.link := nil;
+        end;
+      end;
+    if a.class = class$call then begin
+      props := props_ptr_t(addr(i^.opnds[hw.h.nopnds + 1]))^;
+      hw.h.fp_ccs := not props^.no_fp_cc_write;
+      hw.h.sets_cc := not props^.no_ip_cc_write;
+    end
+    else begin
+      props := nil;
+      hw.h.fp_ccs := a.fp_ccs;
+      hw.h.sets_cc := a.sets_cc;
+    end;
+    if (flags & 15) <> 0 then begin
+      if not a.b14_0 then
+        bug_check('LIR_$COMPLETE_INSTRUCTION -- set CCs request on %a%$',
+                  instruction_mnemonic[lir_2f58.opc], 12);
+      if a.b19_7 then
+        hw.h.fp_ccs := true
       else
-        lr := lir_41d8;
-      if (props = nil) or else not props^.no_memory_write or else props^.b29 then begin
-        if lr = addr(lir_e38) then
-          lir_4218 := true;
-        d4 := d4 + 1;
-        build_non_register_reference(addr(i^.opnds[d4]), mkind, d4,
-                                     [rrp$write], lr);
-      end;
+        hw.h.sets_cc := true;
+      hw.h.preference := false;
     end;
-    flag := false;
-    d2 := keep - 1;
-    if i^.opc = 197 then begin
+    if hw.h.preference then
+      if i^.opnds[1].lts^.lr^.f2.physical_register then
+        if i^.opnds[2].lts^.lr^.f2.physical_register then
+          hw.h.preference := false;
+    if a.b19_6 then begin
+      d2 := hw.h.nopnds;
+      if a.b14_0 or else hw.h.sets_cc then
+        d2 := d2 - 1;
+      if a.b19_7 then
+        build_non_register_reference(addr(i^.opnds[d2]), 8, d2, [rrp$read],
+                                     addr(lir_de0))
+      else
+        build_non_register_reference(addr(i^.opnds[d2]), 7, d2, [rrp$read],
+                                     addr(lir_d88));
+    end;
+    if hw.h.fp_ccs then begin
+      lir_4212 := lir_4214;
+      build_non_register_reference(addr(i^.opnds[hw.h.nopnds]), 8,
+                                   hw.h.nopnds, [rrp$write], addr(lir_de0));
+    end;
+    if hw.h.sets_cc then begin
+      lir_4210 := lir_4214;
+      d2 := hw.h.nopnds;
+      if hw.h.fp_ccs then
+        d2 := d2 - 1;
+      build_non_register_reference(addr(i^.opnds[d2]), 7, d2, [rrp$write],
+                                   addr(lir_d88));
+    end;
+    if a.fp_ccs and then a.sets_cc then begin
+      hw.h.fp_ccs := false;
+      hw.h.sets_cc := false;
+    end;
+    if (a.class in [2, 4, 7, 14, 15, 16, 20, 21, 22, 23, 24, 27])
+       and then ((flags & 16#1000) = 0) then begin
+      utils_$strip_may_gen_exception(i);
+      hw.h.may_generate_an_exception := i^.h.may_generate_an_exception;
+      if (i^.opc = 202) and then (ord(i^.opnds[1].h.kind) = 0) then begin
+        build_non_register_reference(addr(i^.opnds[1]), 9, 1, [rrp$read],
+            i^.opnds[1].lr);
+        build_non_register_reference(addr(i^.opnds[2]), 9, 2, [rrp$write],
+            i^.opnds[2].lr);
+        lir_4218 := true;
+      end;
+      d4 := hw.h.nopnds;
+      if a.b14_0 then
+        d4 := d4 - 1
+      else if ord(i^.opnds[hw.h.nopnds].h.kind) <> 0 then
+        if ord(i^.opnds[hw.h.nopnds - 1].h.kind) <> 0 then
+          d4 := d4 - 2
+        else
+          d4 := d4 - 1;
       memw := false;
-      flag := true;
-    end
-    else if a^.class = class$svc then begin
-      memw := true;
-      flag := true;
-    end
-    else if props <> nil then
-      if not props^.no_arg_block_read or lir_4218
-         or not props^.no_arg_block_write then begin
+      if (a.class in [2, 4, 7, 12, 14, 20, 21, 23, 24])
+         or else ((a.class in [class$load_pair, class$mfpr])
+             and then ((flags & 16#800) <> 0)) then begin
+        d4 := d4 - 1;
         memw := true;
-        flag := true;
-      end;
-    if flag then begin
-      if memw then
-        build_non_register_reference(addr(i^.opnds[d2 - 1]), 9, d2 - 1,
-                                     [rrp$read], addr(lir_e38));
-      build_non_register_reference(addr(i^.opnds[d2]), 9, d2, [rrp$write],
-                                   addr(lir_e38));
-      lir_4218 := false;
-    end;
-  end;
-  i^.h := hw.h;
-  src := lir_inherited_ptr_t(i^.l32);
-  if src <> nil then begin
-    lir_ipos_ptr_t(i)^.line := src^.stmt_number;
-    lir_ipos_ptr_t(i)^.w34 := 0;
-  end;
-  if (flags & 16#2000000) <> 0 then begin
-    i^.l32 := integer32(lir_main_c44);
-    lir_main_c44 := i;
-  end;
-  bb := get_basic_block;
-  add_instruction_to_basic_block(i, bb);
-  if (flags & 16#100000) <> 0 then
-    bb^.f.pfm_cleanup := true;
-  if (flags & 16#20000) <> 0 then
-    if lir_41c0 <> 0 then begin
-      for k := 1 to lir_41c0 do
-        add_fge_to_labeled_basic_block(nil, lir_3b78[k]);
-      if a^.class in [class$call, class$svc] then
-        i^.h.lsq := i^.h.lsq ! 2;
-    end;
-  if (flags & 16#10000) <> 0 then begin
-    lab := lir_41e0^.l8;
-    while lab <> nil do begin
-      add_fge_to_labeled_basic_block(nil, lab);
-      lab := lab^.next;
-    end;
-    if a^.class in [class$call, class$svc] then
-      i^.h.lsq := i^.h.lsq ! 2;
-  end;
-  isbr := a^.class = class$call;
-  if ord(target_properties.p_bf[2]) >= 128 then
-    if isbr or else hw.h.may_generate_an_exception then begin
-      k := utils_$find_unused_operand_slot(i, 1);
-      xop := addr(i^.opnds[k]);
-      xb := univ_ptr(xop);
-      xb^.b3 := (xb^.b3 & 16#E0) ! 28;
-      xop^.h.num := k;
-      exs_$start_exception_handler_enquiry(univ_ptr(src^.exception_frame), true_il(src),
-          isbr, false, handled, exc, lir_exc_opnd_ptr_t(xop)^.handler,
-          lir_exc_opnd_ptr_t(xop)^.flag, lir_exc_opnd_ptr_t(xop)^.word);
-      if exc <> nil then
-        lir_exc_opnd_ptr_t(xop)^.predef :=
-            chr(exs_$map_to_predefined_exception(exc));
-      if a^.class <> class$call then begin
-        h := exs_$next_exception_handler;
-        if h <> nil then
-          note_entry_to_handler_from_runtime(h);
-        exs_$end_exception_handler_enquiry(handled);
+        if utils_$instr_is_ref_to_argument_block(i) then begin
+          lr := addr(lir_e38);
+          mkind := 9;
+        end
+        else if not i^.h.b2_2 then begin
+          lr := lir_41d8;
+          mkind := 10;
+        end
+        else if (a.class = class$store) or else (i^.opc = 202) then begin
+          lr := addr(lir_e38);
+          mkind := 9;
+        end
+        else begin
+          lr := lir_41d8;
+          mkind := 10;
+        end;
+      end
+      else if utils_$instr_is_ref_to_argument_block(i) then begin
+        lr := addr(lir_e38);
+        mkind := 9;
       end
       else begin
-        repeat
+        lr := lir_41d4;
+        mkind := 10;
+      end;
+      keep := d4;
+      if (props = nil) or else not props^.no_memory_read or else props^.b29 then
+        build_non_register_reference(addr(i^.opnds[d4]), mkind, d4, [rrp$read],
+                                     lr);
+      if memw then begin
+        if i^.h.b2_2 and then (mkind = 9) and then (a.class = class$store) then begin
+          if i^.opnds[2].h.kind <> operand$immediate then
+            bug_check('LIR_$COMPLETE_INSTRUCTION -- non-immediate arg block offset%$');
+          off := i^.opnds[2].value;
+          if off < 2048 then begin
+            if off > lir_41a0 then
+              lir_41a0 := off;
+            lr := lir_f38[off];
+            if lr = nil then begin
+              lr := lir_$new_live_range;
+              lir_f38[off] := lr;
+            end;
+          end;
+          lr^.f2.b3_4 := true;
+        end
+        else if mkind = 9 then
+          lr := addr(lir_e38)
+        else
+          lr := lir_41d8;
+        if (props = nil) or else not props^.no_memory_write or else props^.b29 then begin
+          if lr = addr(lir_e38) then
+            lir_4218 := true;
+          d4 := d4 + 1;
+          build_non_register_reference(addr(i^.opnds[d4]), mkind, d4,
+                                       [rrp$write], lr);
+        end;
+      end;
+      flag := false;
+      d2 := keep - 1;
+      if i^.opc = 197 then begin
+        memw := false;
+        flag := true;
+      end
+      else if a.class = class$svc then begin
+        memw := true;
+        flag := true;
+      end
+      else if props <> nil then
+        if not props^.no_arg_block_read or lir_4218
+           or not props^.no_arg_block_write then begin
+          memw := true;
+          flag := true;
+        end;
+      if flag then begin
+        if memw then
+          build_non_register_reference(addr(i^.opnds[d2 - 1]), 9, d2 - 1,
+                                       [rrp$read], addr(lir_e38));
+        build_non_register_reference(addr(i^.opnds[d2]), 9, d2, [rrp$write],
+                                     addr(lir_e38));
+        lir_4218 := false;
+      end;
+    end;
+    i^.h := hw.h;
+    src := lir_inherited_ptr_t(i^.l32);
+    if src <> nil then begin
+      lir_ipos_ptr_t(i)^.line := src^.stmt_number;
+      lir_ipos_ptr_t(i)^.w34 := 0;
+    end;
+    if (flags & 16#2000000) <> 0 then begin
+      i^.l32 := integer32(lir_main_c44);
+      lir_main_c44 := i;
+    end;
+    bb := get_basic_block;
+    add_instruction_to_basic_block(i, bb);
+    if (flags & 16#100000) <> 0 then
+      bb^.f.pfm_cleanup := true;
+    if (flags & 16#20000) <> 0 then
+      if lir_41c0 <> 0 then begin
+        for k := 1 to lir_41c0 do
+          add_fge_to_labeled_basic_block(nil, lir_3b78[k]);
+        if a.class in [class$call, class$svc] then
+          i^.h.lsq := i^.h.lsq ! 2;
+      end;
+    if (flags & 16#10000) <> 0 then begin
+      lab := lir_41e0^.l8;
+      while lab <> nil do begin
+        add_fge_to_labeled_basic_block(nil, lab);
+        lab := lab^.next;
+      end;
+      if a.class in [class$call, class$svc] then
+        i^.h.lsq := i^.h.lsq ! 2;
+    end;
+    isbr := a.class = class$call;
+    if ord(target_properties.p_bf[2]) >= 128 then
+      if isbr or else hw.h.may_generate_an_exception then begin
+        k := utils_$find_unused_operand_slot(i, 1);
+        with i^.opnds[k]: xop do begin
+          xb := univ_ptr(addr(xop));
+          xb^.b3 := (xb^.b3 & 16#E0) ! 28;
+          xop.h.num := k;
+          exs_$start_exception_handler_enquiry(univ_ptr(src^.exception_frame), true_il(src),
+              isbr, false, handled, exc, lir_exc_opnd_ptr_t(addr(xop))^.handler,
+              lir_exc_opnd_ptr_t(addr(xop))^.flag, lir_exc_opnd_ptr_t(addr(xop))^.word);
+          if exc <> nil then
+            lir_exc_opnd_ptr_t(addr(xop))^.predef :=
+                chr(exs_$map_to_predefined_exception(exc));
+        end;
+        if a.class <> class$call then begin
           h := exs_$next_exception_handler;
           if h <> nil then
             note_entry_to_handler_from_runtime(h);
-        until h = nil;
-        exs_$end_exception_handler_enquiry(handled2);
+          exs_$end_exception_handler_enquiry(handled);
+        end
+        else begin
+          repeat
+            h := exs_$next_exception_handler;
+            if h <> nil then
+              note_entry_to_handler_from_runtime(h);
+          until h = nil;
+          exs_$end_exception_handler_enquiry(handled2);
+        end;
       end;
-    end;
-  if ((i^.opc = ord(opc$call)) and then odd(hw.h.lsq))
-     or else (a^.class = class$trap) then begin
-    bb^.f.hidden_successor_edges := true;
-    discard(lir_$add_flow_graph_edge(bb, lir_41f8));
-    lir_4224 := false;
-    lir_421c := false;
-    lir_4222 := true;
-  end
-  else if ((flags & 16#10200) <> 0)
-          or else (((flags & 16#20000) <> 0) and then (lir_41c0 > 0))
-          or else ((flags & 16#80000) <> 0) then begin
-    if ((flags & 16#10200) = 0)
-       and then not (((flags & 16#20000) <> 0) and then (lir_41c0 > 0)) then
-      lir_421e := true;
-    lir_4224 := false;
-    lir_421c := true;
-    lir_4222 := true;
-  end
-  else if a^.class in [1, 5, 6, 24] then
-    if a^.class in [class$branch, class$fp_branch] then begin
-      lir_4224 := true;
-      lir_421c := true;
-    end
-    else begin
+    if ((i^.opc = ord(opc$call)) and then odd(hw.h.lsq))
+       or else (a.class = class$trap) then begin
+      bb^.f.hidden_successor_edges := true;
+      discard(lir_$add_flow_graph_edge(bb, lir_41f8));
       lir_4224 := false;
       lir_421c := false;
       lir_4222 := true;
-    end;
+    end
+    else if ((flags & 16#10200) <> 0)
+            or else (((flags & 16#20000) <> 0) and then (lir_41c0 > 0))
+            or else ((flags & 16#80000) <> 0) then begin
+      if ((flags & 16#10200) = 0)
+         and then not (((flags & 16#20000) <> 0) and then (lir_41c0 > 0)) then
+        lir_421e := true;
+      lir_4224 := false;
+      lir_421c := true;
+      lir_4222 := true;
+    end
+    else if a.class in [1, 5, 6, 24] then
+      if a.class in [class$branch, class$fp_branch] then begin
+        lir_4224 := true;
+        lir_421c := true;
+      end
+      else begin
+        lir_4224 := false;
+        lir_421c := false;
+        lir_4222 := true;
+      end;
+  end;
   if lir_421a then
     dmp_$instruction(i);
 end;
@@ -3511,7 +3498,7 @@ begin
       v := 16#C003FF;
       regs^.s8 := (bv_word_t(v) - sp) + [30, 31];
     end;
-    lr := lir_pre_opnd_ptr_t(addr(instr^.opnds[2]))^.lr;
+    lr := instr^.opnds[2].lr;
     regs^.s8 := regs^.s8 - [lr^.f2.physical_register_number & 31];
     cntf := 0;
     for r := 31 downto 0 do begin

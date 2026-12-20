@@ -1964,35 +1964,23 @@ an_kind_t(...), '>')', PAS_$WRITE with the run time's name table).
     and a pointer is then loaded again at each use.  Test: scratch
     for-t21/inreg2.pas.
 
-94. **A subscripted element's address is formed once for several
-    statements.**  Consecutive statements on `a[i].f', i a variable: the
-    images form the element's address once and use it with each field's
-    offset.
-    - push_lbl (cc.a88k 0x05CAEA): `lbl_stack[cst_5fa].cont, .brk, .top
-      := il_178', one `lea'.  spos_$init_source_position (0x073650): ten
-      fields of `db.regions[db.last_region]', one address, although the
-      index is a module variable; the ten values are parameters with the
-      fields' own names, so the source had no `with'.
-    - The base is shared by `opnds[n]' and `opnds[n + 1]' at offsets 12
-      apart (complete_prolog_store 0x24AF86, get_instr_and_build_
-      address_mode 0x26E410), by `addr(opnds[n])' (complete_epilog_load
-      0x24B2D0 .. 0x24B2F8), and by statements with others between them
-      (fix_silly_register_candidates 0x24A44E).
-    - add_operand (0x2554E2) does it with an index passed by reference,
-      across a store through another pointer.
-    It is formed again after a store that could change what it is made
-    of: add_solution (0x27D6FC .. 0x27D72E) and add_use_def (0x286E90)
-    index by a field of the record they store into, and load pointer,
-    count and all again for each field.  close_spill_pc_range (0x22D3A6)
-    loads the base pointer again after a store through it but keeps the
-    scaled index in D3.  dpc keeps the scaled index when the index is a local in a
-    register (two in the test), indexing each time, `(-6,A0,D2.l)',
-    where the images add the base once, `lea (0,A0,D1.w),A1', and use
-    displacements; with the index in memory, a module variable or a
-    parameter by reference, it forms everything again for every
-    statement.  Written with a `with' some twenty of ours come closer,
-    up to 0.15 each, so the plain sources wait for this.  Test: scratch
-    for-t21/elem.pas.
+94. **The address of an element whose array is reached through memory
+    is formed once.**  Where the array's base is itself loaded, the
+    images form base plus scaled index once and reach every reference
+    through it, until a store could have changed the base.
+    - elim_chains (cc.a88k 0x2A4314): the cell `d^.vars^[k]', `movea.l
+      (22,A1),A0; lea (0,A0,D2.w),A2', kept in the frame and used for
+      four references, each loading the pointer `(-4,A2)' again; after
+      the stores, at 0x2A4372, base and address are formed anew.  So it
+      is no `with', which would keep the pointer.
+    - assert_is_predecessor (0x2A88BC): the cell of `il_11c^[a]', kept
+      in A2 over the loop and its call.
+    Not a gap, and first listed here as one: `lea (0,A0,D0.l),A2' over a
+    base in a register.  That is a `with', and dpc has it; direct
+    references then keep only the scaled index, `(58,A2,D2.l)', some
+    forty times in at_call_conv (0x0B55CC .. 0x0B571C), as dpc does
+    (rev889-patterns 239, scratch for-t21/keepidx.pas).  Most of the
+    places this entry gave were that.
 
 95. **A value parameter that the routine assigns is kept in memory.**
     set_end_pc (cc.a88k 0x22346A) walks up from its parameter: `movea.l
@@ -2031,6 +2019,14 @@ an_kind_t(...), '>')', PAS_$WRITE with the run time's name table).
       is frequent ([108, 107, 105], [33, 32, 24], [145 .. 147, 205] as
       205, 147, 146, 145), so the branch to the true side may reverse
       it; weaker evidence.
+    - With every element below 32 the images mostly test a longword
+      constant instead (`moveq #31,D1; cmp.w D0,D1; bcs; move.l
+      #C,D5; btst D0,D5', deltest's [6, 8, 13, 16], cc.m68k 0x10C89C;
+      ok_node's [27 .. 30], 0x0D3DAE), but not always: [6, 7, 8, 12] is
+      a chain in seven places, [2 .. 5] (kfold_$general 0x0AFA1A), [8 ..
+      11] (0x280E1A) and [4 .. 6] (delay 0x07A544) too.  What decides
+      is not known; a five bit field, which needs no check against 31,
+      is always the longword.
     dpc uses `btst' on a constant for every such set.  Our sources have
     187 `or else' chains of three and four terms written in this order
     because the images showed it; they are to become sets when dpc does
@@ -2045,3 +2041,54 @@ an_kind_t(...), '>')', PAS_$WRITE with the run time's name table).
     About thirty places in cc.a88k.  dpc widens, `clr.w D0; move.b
     (A0),D0; addi.w #32,D0; move.b D0,(A0)'.  Test: scratch
     for-t21/bytearith.pas.
+
+98. **A `for' loop over an array reached through a pointer steps the
+    scaled index, not a pointer.**  `for i := 1 to 10 do n^.eval_opnd[i]
+    := nil' is `moveq #9,D0; moveq #4,D1; clr.l (30,A0,D1.l); addq.l
+    #4,D1; dbf' (add_be_eval, cc.a88k 0x05C26C).  Elements of 12 or 40
+    bytes go the same way: `addi.l #12,D3', each pass `lea (0,A0,D3.l),
+    A2' where several fields are used (mmt_$allocate_ltss_to_refs
+    0x254D90), `(-12,A1,D3.l)' where one is (0x256920).  The index
+    itself goes when nothing else uses it.
+    - A pointer is stepped, as dpc does everywhere, where the array is at
+      a fixed address, module data or the frame: `addq.l #4,A0' with
+      `(-4,A0)' (errorlst 0x0498A0), `lea (64,A2),A2' with `(848,A2)'
+      (expr_op 0x04D38C).
+    - Counted over the loops closed by `dbf' in cc.a88k: 401 step a
+      scaled index and 78 a pointer, practically all of these at fixed
+      addresses.  dpc on our sources: 95 an index, 204 a pointer.
+    - The same with a longword index: bound `subq.l #1; bmi', the scaled
+      index stepped, `dbf; clr.w; subq.l #1; bcc' at the end
+      (find_fge_operand 0x2407FA).  dpc scales the index anew each pass;
+      399 of our loops for cc.a88k keep a longword index, 218 of the
+      image's.
+    - An unsigned word index is not reduced: each pass has `clr.l D2;
+      move.w D1,D2; lsl.l #2,D2; cmpa.l (70,A1,D2.l),A0'
+      (add_predecessor 0x2A8D38, killvisited 0x2A92D4).  dpc steps a
+      pointer.
+    Test: scratch for-t21/uloop.pas.
+
+99. **`with' over an element in a `for' loop.**  `for k := 1 to n do with
+    p^.arg[k]: q do ...': the images have `lea (0,A0,D3.l),A2' and the
+    fields at the array's offset plus their own, `(35,A2)' for an
+    operand's +3 (mmt_$allocate_ltss_to_refs, cc.a88k 0x254CCA), D3
+    stepped by the element's size from that size (gap 98).  dpc puts the
+    array's base in the `lea' and steps from one, `lea (44,A0,D0.l),A3'
+    with `(-9,A3)'; outside a loop it has the image's form.  Some 120
+    places in our sources for cc.a88k.  Test: scratch
+    for-t21/keepidx.pas, fillw.
+
+100. **An unsigned word index with a longword limit counts in a word.**
+    `for i := 1 to rshft(len + 1, 1)' with `i: 0..65535' and `len' a
+    longword: the images compute the limit as a longword, test its low
+    word and count that, `lsr.l #1,D1; tst.w D1; beq; subq.w #1,D1;
+    ... dbf' (get_const_rep, cc.m68k 0x0AAB8A; calculate_crc 0x071292).
+    dpc counts in a longword, `subq.l #1,D1; bmi; ... dbf; clr.w;
+    subq.l #1; bcc'.  With a signed word index dpc narrows the limit as
+    the images do (`move.w D2,D0; subq.w #1; bmi', emit_constant
+    0x09A4BA).
+    - The same where the lower limit is computed: `for j := entry + 1 to
+      last', all of them unsigned words: `move.w entry,D0; addq.w #1,D0;
+      cmp.w last,D0; bhi; move.w last,D6; sub.w D0,D6' (check_dominators,
+      cc.a88k 0x2A90E6).  dpc does it in longwords.
+    Test: scratch for-t21/looplim.pas.

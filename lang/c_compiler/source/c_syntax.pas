@@ -4196,7 +4196,6 @@ var
   lab: c_name_t;
   ctx: integer;
   line: integer;
-  e: ^c_exp_t;
   n: il_$node_ptr_t;
   s: il_$node_ptr_t;
   v: integer32;
@@ -4210,89 +4209,90 @@ begin
                false);
     adjust_uc(cexs_stack[cexs_23bc].node, -1);
   end;
-  e := addr(cexs_stack[cexs_23bc]);
-  if (e^.node^.kind = char_string_ob) and then (e^.node^.str_len = 1) then
-    cexs_stack[cexs_23bc].node := smcontk(integer_ob,
-                                          ord(e^.node^.str_chars[1]));
-  if e^.typ.base^.kind in [function_blk, char_array_type,
-                           cc_func_returning_type, array_type] then begin
-    amp.id := lex_tokens[ctk_amp];
-    amp.line := line;
-    expr_op(17, addr(amp), 1);
-  end;
-  n := e^.node;
-  s := e^.sym;
-  if s^.kind = id_ob then
-    s := il_$node_ptr_t(s^.idnt_unused_8);
-  if (n^.kind = addr_con) or else (n^.kind = reloc_absolute_addr_con) then
-    goto done;
-  if n^.kind = tree_node then begin
-    with c_tree_ptr_t(n)^ do
-      if ((op = sub_top) or else (op = add_top)) and then
-         (opnd[2]^.kind in [blogical_ob..char_ob, char16_ob, binteger_ob]) and then
-         (opnd[1]^.kind = tree_node) and then
-         (c_tree_ptr_t(opnd[1])^.opnd[1]^.kind = var_name) then begin
-        cexs_23bc := cexs_23bc + 1;
-        v := opnd[2]^.int_value;
-        if op = sub_top then
-          v := -v;
-        cexs_stack[cexs_23bc].node :=
-          add_dn(c_tree_ptr_t(opnd[1])^.opnd[1],
-                 c_tree_ptr_t(opnd[1])^.opnd[1], v);
-        amp.id := lex_tokens[ctk_amp];
-        amp.line := line;
-        expr_op(17, addr(amp), 1);
-        n := cexs_stack[cexs_23bc].node;
-        cexs_23bc := cexs_23bc - 1;
-        goto done;
-      end;
-      while c_tree_ptr_t(n)^.op in [index_top, value_top, f_extend_top, addr_top] do
-        with c_tree_ptr_t(n)^ do begin
-          if op = addr_top then begin
-            if opnd[1]^.kind = dindex_node then
-              if (opnd[1]^.xp[7]^.kind = var_name) and then
-                 (opnd[1]^.xp[9]^.kind = integer_ob) then
-                opnd[1] := add_dn(opnd[1]^.xp[7],
-                                  opnd[1]^.xp[7],
-                                  opnd[1]^.xp[9]^.int_value);
-            goto done;
-          end;
-          if op = value_top then begin
-            n := opnd[1];
-            exit;
-          end;
-          if op = index_top then begin
-            if not (opnd[2]^.kind in [blogical_ob..char_ob, char16_ob,
-                                      binteger_ob]) then
-              exit;
-            if (opnd[1]^.kind = db_register)
-                and then (s^.kind = var_name) then begin
-              cexs_23bc := cexs_23bc + 1;
-              v := opnd[2]^.int_value - c_sym_ptr_t(s)^.var_offset;
-              cexs_stack[cexs_23bc].node := add_dn(s, s, v);
-              amp.id := lex_tokens[ctk_amp];
-              amp.line := line;
-              expr_op(17, addr(amp), 1);
-              n := cexs_stack[cexs_23bc].node;
-              cexs_23bc := cexs_23bc - 1;
+  with cexs_stack[cexs_23bc]: e do begin
+    if (e.node^.kind = char_string_ob) and then (e.node^.str_len = 1) then
+      cexs_stack[cexs_23bc].node := smcontk(integer_ob,
+                                            ord(e.node^.str_chars[1]));
+    if e.typ.base^.kind in [function_blk, char_array_type,
+                            cc_func_returning_type, array_type] then begin
+      amp.id := lex_tokens[ctk_amp];
+      amp.line := line;
+      expr_op(17, addr(amp), 1);
+    end;
+    n := e.node;
+    s := e.sym;
+    if s^.kind = id_ob then
+      s := il_$node_ptr_t(s^.idnt_unused_8);
+    if (n^.kind = addr_con) or else (n^.kind = reloc_absolute_addr_con) then
+      goto done;
+    if n^.kind = tree_node then begin
+      with c_tree_ptr_t(n)^ do
+        if ((op = sub_top) or else (op = add_top)) and then
+           (opnd[2]^.kind in [blogical_ob..char_ob, char16_ob, binteger_ob]) and then
+           (opnd[1]^.kind = tree_node) and then
+           (c_tree_ptr_t(opnd[1])^.opnd[1]^.kind = var_name) then begin
+          cexs_23bc := cexs_23bc + 1;
+          v := opnd[2]^.int_value;
+          if op = sub_top then
+            v := -v;
+          cexs_stack[cexs_23bc].node :=
+            add_dn(c_tree_ptr_t(opnd[1])^.opnd[1],
+                   c_tree_ptr_t(opnd[1])^.opnd[1], v);
+          amp.id := lex_tokens[ctk_amp];
+          amp.line := line;
+          expr_op(17, addr(amp), 1);
+          n := cexs_stack[cexs_23bc].node;
+          cexs_23bc := cexs_23bc - 1;
+          goto done;
+        end;
+        while c_tree_ptr_t(n)^.op in [index_top, value_top, f_extend_top, addr_top] do
+          with c_tree_ptr_t(n)^ do begin
+            if op = addr_top then begin
+              if opnd[1]^.kind = dindex_node then
+                if (opnd[1]^.xp[7]^.kind = var_name) and then
+                   (opnd[1]^.xp[9]^.kind = integer_ob) then
+                  opnd[1] := add_dn(opnd[1]^.xp[7],
+                                    opnd[1]^.xp[7],
+                                    opnd[1]^.xp[9]^.int_value);
               goto done;
             end;
+            if op = value_top then begin
+              n := opnd[1];
+              exit;
+            end;
+            if op = index_top then begin
+              if not (opnd[2]^.kind in [blogical_ob..char_ob, char16_ob,
+                                        binteger_ob]) then
+                exit;
+              if (opnd[1]^.kind = db_register)
+                  and then (s^.kind = var_name) then begin
+                cexs_23bc := cexs_23bc + 1;
+                v := opnd[2]^.int_value - c_sym_ptr_t(s)^.var_offset;
+                cexs_stack[cexs_23bc].node := add_dn(s, s, v);
+                amp.id := lex_tokens[ctk_amp];
+                amp.line := line;
+                expr_op(17, addr(amp), 1);
+                n := cexs_stack[cexs_23bc].node;
+                cexs_23bc := cexs_23bc - 1;
+                goto done;
+              end;
+            end;
+            if op = f_extend_top then
+              n := opnd[1];
           end;
-          if op = f_extend_top then
-            n := opnd[1];
-        end;
+      end;
+    if not (n^.kind in [error_ob, blogical_ob..dpreal_ob, char16_ob, set_con_ob,
+                        binteger_ob]) then begin
+      error1(96, line, e.sym);
+      n := il_178;
+      e.sym := n;
+      e.typ.base := c_type_ptr_t(il_178);
     end;
-  if not (n^.kind in [error_ob, blogical_ob..dpreal_ob, char16_ob, set_con_ob,
-                      binteger_ob]) then begin
-    error1(96, line, e^.sym);
-    n := il_178;
-    e^.sym := n;
-    e^.typ.base := c_type_ptr_t(il_178);
+  done:
+    cx.ctype := e.typ.base;
+    cx.value := n;
+    cx.sym := e.sym;
   end;
-done:
-  cx.ctype := e^.typ.base;
-  cx.value := n;
-  cx.sym := e^.sym;
   cx.line := line;
   cexs_23bc := cexs_23bc - 1;
 end;

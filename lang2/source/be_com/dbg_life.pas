@@ -242,14 +242,6 @@ type
     sf_reg: integer;                    { +208 }
   end;
 
-  { The registers a call clobbers, after its operands (+44 + 12n). }
-  dbg_clob_ptr_t = ^dbg_clob_t;
-  dbg_clob_t = record
-    fp_hi: bv_word_t;                   { +0: 32..63 }
-    fp_lo: bv_word_t;                   { +4: 0..31 }
-    ip: bv_word_t;                      { +8 }
-  end;
-
   { lir's physical live ranges by register (lir_4090, lir_3f90). }
   dbg_phys_ptr_t = ^dbg_phys_t;
   dbg_phys_t = array [0..63] of lr_ptr_t;
@@ -539,10 +531,8 @@ var
   spilled: boolean;
   pm: boolean;
   lr: lr_ptr_t;
-  rec: dbg_spill_ptr_t;
   s: dbg_spill_ptr_t;
   v: dbg_sym_ptr_t;
-  c: dbg_clob_ptr_t;
   k: integer32;
   r: integer32;
   w: integer32;
@@ -782,28 +772,27 @@ begin
       spilled := false;
       if instruction_attributes[instr^.opc].class in [class$load, class$store] then
         if is_spill_instruction(instr, rtn, is_load, sym, var_sym, slot) then begin
-          rec := addr(dl_spills^[slot]);
-          if rec^.slot = 0 then begin
-            rec^.sym := sym;
-            rec^.var_sym := var_sym;
-            rec^.slot := slot;
+          if dl_spills^[slot].slot = 0 then begin
+            dl_spills^[slot].sym := sym;
+            dl_spills^[slot].var_sym := var_sym;
+            dl_spills^[slot].slot := slot;
             if var_sym^.kind = var_name then begin
-              rec^.next := var_sym^.vspills;
-              var_sym^.vspills := rec;
+              dl_spills^[slot].next := var_sym^.vspills;
+              var_sym^.vspills := addr(dl_spills^[slot]);
               var_sym^.vlast_bb := nil;
             end
             else if var_sym^.kind = fortran_symbol then begin
-              rec^.next := var_sym^.fspills;
-              var_sym^.fspills := rec;
+              dl_spills^[slot].next := var_sym^.fspills;
+              var_sym^.fspills := addr(dl_spills^[slot]);
               var_sym^.flast_bb := nil;
             end;
           end;
           if is_load then begin
-            rec^.f24.kind := ord(instr^.opnds[3].h.kind);
+            dl_spills^[slot].f24.kind := ord(instr^.opnds[3].h.kind);
             read_spilled_var(slot);
           end
           else begin
-            rec^.f24.kind := ord(instr^.opnds[1].h.kind);
+            dl_spills^[slot].f24.kind := ord(instr^.opnds[1].h.kind);
             write_spilled_var(slot);
           end;
           spilled := true;
@@ -835,19 +824,19 @@ begin
           pending := true
         else
           last_call := instr;
-      if last_call <> nil then begin
-        c := addr(last_call^.opnds[last_call^.h.nopnds + 1]);
-        for r := 0 to 29 do
-          if r in c^.ip then
-            write_register(r, 1, nil);
-        for r := 0 to 31 do
-          if r in c^.fp_lo then
-            write_register(r, 2, nil);
-        for r := 32 to 63 do
-          if r - 32 in c^.fp_hi then
-            write_register(r, 2, nil);
-        last_call := nil;
-      end;
+      if last_call <> nil then
+        with last_call^.opnds[last_call^.h.nopnds + 1]: c do begin
+          for r := 0 to 29 do
+            if r in c.ip then
+              write_register(r, 1, nil);
+          for r := 0 to 31 do
+            if r in c.fp_lo then
+              write_register(r, 2, nil);
+          for r := 32 to 63 do
+            if r - 32 in c.fp_hi then
+              write_register(r, 2, nil);
+          last_call := nil;
+        end;
       if pending then begin
         pending := false;
         last_call := instr;
@@ -1165,7 +1154,6 @@ var
   r: integer;
   reg: integer;
   conv: dbg_conv_ptr_t;
-  c: dbg_clob_ptr_t;
   set32: bv_word_t;
   v: dbg_sym_ptr_t;
   sp: dbg_spill_ptr_t;
@@ -1265,27 +1253,27 @@ begin
                   if (v^.kind = fortran_symbol)
                       or else (v^.kind = var_name) then begin
                     clobbered := false;
-                    if last_call <> nil then begin
-                      c := addr(last_call^.opnds[last_call^.h.nopnds + 1]);
-                      reg := h.num;
-                      case ord(h.kind) of
-                        1:
-                          clobbered := reg in c^.ip;
-                        2:
-                          if reg > 31 then
-                            clobbered := reg in c^.fp_lo
-                          else
-                            clobbered := reg in c^.fp_hi;
-                        3: begin
-                          if reg > 31 then
-                            set32 := c^.fp_lo
-                          else
-                            set32 := c^.fp_hi;
-                          clobbered := (reg in set32) or (reg + 1 in set32);
+                    if last_call <> nil then
+                      with last_call^.opnds[last_call^.h.nopnds + 1]: c do begin
+                        reg := h.num;
+                        case ord(h.kind) of
+                          1:
+                            clobbered := reg in c.ip;
+                          2:
+                            if reg > 31 then
+                              clobbered := reg in c.fp_lo
+                            else
+                              clobbered := reg in c.fp_hi;
+                          3: begin
+                            if reg > 31 then
+                              set32 := c.fp_lo
+                            else
+                              set32 := c.fp_hi;
+                            clobbered := (reg in set32) or (reg + 1 in set32);
+                          end;
+                          otherwise
                         end;
-                        otherwise
                       end;
-                    end;
                     if not clobbered then begin
                       dbg_life_$open_pc_range(loc_after(instr), instr^.l28, 0,
                           lr, ord(h.kind));
@@ -1308,19 +1296,19 @@ begin
             last_call := instr;
       end;
 
-      if last_call <> nil then begin
-        c := addr(last_call^.opnds[last_call^.h.nopnds + 1]);
-        for r := 0 to 29 do
-          if r in c^.ip then
-            dbg_life_$close_pc_range(instr^.l28, 1, r);
-        for r := 0 to 31 do
-          if r in c^.fp_lo then
-            dbg_life_$close_pc_range(instr^.l28, 2, r);
-        for r := 32 to 63 do
-          if r - 32 in c^.fp_hi then
-            dbg_life_$close_pc_range(instr^.l28, 2, r);
-        last_call := nil;
-      end;
+      if last_call <> nil then
+        with last_call^.opnds[last_call^.h.nopnds + 1]: c do begin
+          for r := 0 to 29 do
+            if r in c.ip then
+              dbg_life_$close_pc_range(instr^.l28, 1, r);
+          for r := 0 to 31 do
+            if r in c.fp_lo then
+              dbg_life_$close_pc_range(instr^.l28, 2, r);
+          for r := 32 to 63 do
+            if r - 32 in c.fp_hi then
+              dbg_life_$close_pc_range(instr^.l28, 2, r);
+          last_call := nil;
+        end;
       if pending then begin
         pending := false;
         last_call := instr;
@@ -1399,7 +1387,6 @@ var
   v: dbg_sym_ptr_t;
   c: integer;
   i: integer;
-  rec: dbg_spill_ptr_t;
 
   { add_live_range - a debug record of count ranges (those of the list
     that are not empty), chained first on sym's records; nil when none
@@ -1492,22 +1479,22 @@ begin
     end;
     lr := lr^.next;
   end;
-  for i := 1 to rtn^.spills do begin
-    rec := addr(dl_spills^[i]);
-    if rec^.first <> nil then begin
-      r := add_live_range(rec^.first, rec^.f24.count, rec^.var_sym, false);
-      if r <> nil then begin
-        r^.slot_sym := rec^.sym;
-        v := rec^.sym;
-        if v^.kind = var_name then
-          c := v^.vclass
-        else
-          c := v^.f10.fclass;
-        if c = 5 then
-          r^.f12.mode := 1;
+  for i := 1 to rtn^.spills do
+    with dl_spills^[i]: rec do begin
+      if rec.first <> nil then begin
+        r := add_live_range(rec.first, rec.f24.count, rec.var_sym, false);
+        if r <> nil then begin
+          r^.slot_sym := rec.sym;
+          v := rec.sym;
+          if v^.kind = var_name then
+            c := v^.vclass
+          else
+            c := v^.f10.fclass;
+          if c = 5 then
+            r^.f12.mode := 1;
+        end;
       end;
     end;
-  end;
 end;
 
 { dbg_life_$mark_ap_relative_vars - when the routine's argument

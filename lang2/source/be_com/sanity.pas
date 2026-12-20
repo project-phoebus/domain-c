@@ -271,7 +271,6 @@ var
   instr: instr_ptr_t;
   ins: instr_ptr_t;
   attr: instr_attr_ptr_t;
-  op: opnd_ptr_t;
   def: opnd_ptr_t;
   lts: lts_ptr_t;
   nx: lts_ptr_t;
@@ -404,141 +403,142 @@ begin
       nexp := attr^.nresults;
       j := 1;
       i := 1;
-      for k := 1 to instr^.h.nopnds do begin
-        op := addr(instr^.opnds[k]);
-        if op^.h.kind = operand$none then begin
-          if k <= nexp then
-            phase_instr_bug_check('[%M12A]_$CHECK_ENTIRE_ROUTINE: required (explicit) operand is missing: near line %LD, operand #%LD, inst %3ZWD:%3ZWD%$',
-                                  instr^, k, bb^.num, instr^.num);
-        end
-        else begin
-          n := op^.h.num;
-          if n <> k then
-            phase_instr_bug_check('[%M12A]_$CHECK_ENTIRE_ROUTINE: bad operand number: near line %LD, is %LD instead of %LD, inst %3ZWD:%3ZWD%$',
-                                  instr^, n, k, bb^.num, instr^.num);
-          kind := op^.h.kind;
-          form := instr_attr_view_ptr_t(attr)^.opnds[k].form;
-          if kind in [operand$ip_reg..operand$well_behaved_memory] then begin
-            if (k <= nexp)
-               and then (kind in [operand$ip_reg, operand$ip_reg_physical,
-                             operand$ip_reg_like, operand$case_jump_base])
-               and then not (of$t(form) in ip_forms) then begin
-              n := op^.h.num;
-              phase_bug_check('[%M12A]_$CHECK_ENTIRE_ROUTINE: operand %LD, inst %3ZWD:%3ZWD cannot be IP_REG specifier%$',
-                              n, bb^.num, instr^.num);
-            end;
-            if op^.h.rrp * [rrp$fp_reg_even_only, rrp$fp_reg_odd_only] = [rrp$fp_reg_even_only, rrp$fp_reg_odd_only] then begin
-              n := op^.h.num;
-              phase_bug_check('[%M12A]_$CHECK_ENTIRE_ROUTINE: Both even and odd parity set in operand %LD, inst %3ZWD:%3ZWD%$',
-                              n, bb^.num, instr^.num);
-            end;
-
-            { Its properties: read, write or modify. }
-            props := op^.h.rrp * [rrp$modify, rrp$write, rrp$read];
-            if props = [rrp$read] then begin
-              if op^.h.intend_to_modify then begin
-                while not instr^.opnds[j].h.modify do begin
-                  j := j + 1;
-                  if j > instr^.h.nopnds then
-                    phase_instr_bug_check('[%M12A]_$CHECK_ENTIRE_ROUTINE: intend-to-modify operand not paired with modify: near line %LD%$',
-                                          instr^);
-                end;
-                if j <= k then
-                  phase_instr_bug_check('[%M12A]_$CHECK_ENTIRE_ROUTINE: intend-to-modify operand and modify out of order: near line %LD%$',
-                                        instr^);
-                if op^.lts^.lr <> instr^.opnds[j].lts^.lr then
-                  phase_instr_bug_check('[%M12A]_$CHECK_ENTIRE_ROUTINE: intend-to-modify operand and modify have different LR: near line %LD%$',
-                                        instr^);
-                j := j + 1;
+      for k := 1 to instr^.h.nopnds do
+        with instr^.opnds[k]: op do begin
+          if op.h.kind = operand$none then begin
+            if k <= nexp then
+              phase_instr_bug_check('[%M12A]_$CHECK_ENTIRE_ROUTINE: required (explicit) operand is missing: near line %LD, operand #%LD, inst %3ZWD:%3ZWD%$',
+                                    instr^, k, bb^.num, instr^.num);
+          end
+          else begin
+            n := op.h.num;
+            if n <> k then
+              phase_instr_bug_check('[%M12A]_$CHECK_ENTIRE_ROUTINE: bad operand number: near line %LD, is %LD instead of %LD, inst %3ZWD:%3ZWD%$',
+                                    instr^, n, k, bb^.num, instr^.num);
+            kind := op.h.kind;
+            form := instr_attr_view_ptr_t(attr)^.opnds[k].form;
+            if kind in [operand$ip_reg..operand$well_behaved_memory] then begin
+              if (k <= nexp)
+                 and then (kind in [operand$ip_reg, operand$ip_reg_physical,
+                               operand$ip_reg_like, operand$case_jump_base])
+                 and then not (of$t(form) in ip_forms) then begin
+                n := op.h.num;
+                phase_bug_check('[%M12A]_$CHECK_ENTIRE_ROUTINE: operand %LD, inst %3ZWD:%3ZWD cannot be IP_REG specifier%$',
+                                n, bb^.num, instr^.num);
               end;
-            end
-            else if (props = [rrp$write]) or else (props = [rrp$modify]) then begin
-              if op^.lts^.refs <> op then
-                phase_instr_bug_check('[%M12A]_$CHECK_ENTIRE_ROUTINE: Anomalous LTS head: near line %LD%$',
-                                      instr^);
-              if lir_main_c8e then begin
-                lts := op^.lts;
-                if lts^.f2.final then begin
-                  if (lts^.l44 = nil) and then (lts^.l28 = nil)
-                     and then (lts^.lr <> rtn^.memory_lr) then begin
+              if op.h.rrp * [rrp$fp_reg_even_only, rrp$fp_reg_odd_only] =
+                  [rrp$fp_reg_even_only, rrp$fp_reg_odd_only] then begin
+                n := op.h.num;
+                phase_bug_check('[%M12A]_$CHECK_ENTIRE_ROUTINE: Both even and odd parity set in operand %LD, inst %3ZWD:%3ZWD%$',
+                                n, bb^.num, instr^.num);
+              end;
+
+              { Its properties: read, write or modify. }
+              props := op.h.rrp * [rrp$modify, rrp$write, rrp$read];
+              if props = [rrp$read] then begin
+                if op.h.intend_to_modify then begin
+                  while not instr^.opnds[j].h.modify do begin
+                    j := j + 1;
+                    if j > instr^.h.nopnds then
+                      phase_instr_bug_check('[%M12A]_$CHECK_ENTIRE_ROUTINE: intend-to-modify operand not paired with modify: near line %LD%$',
+                                            instr^);
+                  end;
+                  if j <= k then
+                    phase_instr_bug_check('[%M12A]_$CHECK_ENTIRE_ROUTINE: intend-to-modify operand and modify out of order: near line %LD%$',
+                                          instr^);
+                  if op.lts^.lr <> instr^.opnds[j].lts^.lr then
+                    phase_instr_bug_check('[%M12A]_$CHECK_ENTIRE_ROUTINE: intend-to-modify operand and modify have different LR: near line %LD%$',
+                                          instr^);
+                  j := j + 1;
+                end;
+              end
+              else if (props = [rrp$write]) or else (props = [rrp$modify]) then begin
+                if op.lts^.refs <> addr(op) then
+                  phase_instr_bug_check('[%M12A]_$CHECK_ENTIRE_ROUTINE: Anomalous LTS head: near line %LD%$',
+                                        instr^);
+                if lir_main_c8e then begin
+                  lts := op.lts;
+                  if lts^.f2.final then begin
+                    if (lts^.l44 = nil) and then (lts^.l28 = nil)
+                       and then (lts^.lr <> rtn^.memory_lr) then begin
+                      n := lts^.f2.num;
+                      phase_bug_check('[%M12A]_$CHECK_ENTIRE_ROUTINE: Active-on-exit LTS has no down-stream consumers: %3ZWD.%2ZLD%$',
+                                      lts^.lr^.num, n);
+                    end;
+                  end
+                  else if (lts^.l44 <> nil) or else (lts^.l28 <> nil) then begin
                     n := lts^.f2.num;
-                    phase_bug_check('[%M12A]_$CHECK_ENTIRE_ROUTINE: Active-on-exit LTS has no down-stream consumers: %3ZWD.%2ZLD%$',
+                    phase_bug_check('[%M12A]_$CHECK_ENTIRE_ROUTINE: Anomalous simple LTS: %3ZWD.%2ZLD%$',
                                     lts^.lr^.num, n);
                   end;
-                end
-                else if (lts^.l44 <> nil) or else (lts^.l28 <> nil) then begin
-                  n := lts^.f2.num;
-                  phase_bug_check('[%M12A]_$CHECK_ENTIRE_ROUTINE: Anomalous simple LTS: %3ZWD.%2ZLD%$',
-                                  lts^.lr^.num, n);
                 end;
-              end;
-              check_lts(op^.lts, op^.link, op);
-            end
-            else
-              phase_instr_bug_check('[%M12A]_$CHECK_ENTIRE_ROUTINE: Anomalous operand properties (no read nor wrtie nor modify): near line %LD%$',
-                                    instr^);
-
-            { An odd fp_reg_pair's even mate, earlier. }
-            if (op^.h.kind = operand$fp_reg_pair)
-               and then op^.h.fp_reg_odd_only then begin
-              while (i < k)
-                    and then not ((instr^.opnds[i].h.kind = operand$fp_reg_pair)
-                             and then instr^.opnds[i].h.fp_reg_even_only) do
-                i := i + 1;
-              if i < k then begin
-                lr2 := instr^.opnds[i].lts^.lr;
-                lr := op^.lts^.lr;
-                if (lr2^.mate = nil) or else (lr^.mate = nil)
-                   or else (lr2^.mate <> lr) or else (lr^.mate <> lr2) then
-                  phase_instr_bug_check('[%M12A]\SANITY_$CHECK_ENTIRE_ROUTINE: (near line %LD, instr %3ZWD:%3ZWD), fp_reg_pair operands #%LD and #%LD are not well-mated LRs%$',
-                                        instr^, bb^.num, instr^.num, i, k);
-                if (instr^.opnds[i].h.rrp *
-                    [rrp$modify, rrp$write, rrp$read,
-                    rrp$intend_to_modify]) <>
-                    (op^.h.rrp *
-                    [rrp$modify, rrp$write, rrp$read,
-                    rrp$intend_to_modify]) then
-                  phase_instr_bug_check('[%M12A]\SANITY_$CHECK_ENTIRE_ROUTINE: (near line %LD, instr %3ZWD:%3ZWD), fp_reg_pair operands #%LD and #%LD have different access properties%$',
-                                        instr^, bb^.num, instr^.num, i, k);
+                check_lts(op.lts, op.link, addr(op));
               end
               else
-                phase_instr_bug_check('[%M12A]\SANITY_$CHECK_ENTIRE_ROUTINE: (near line %LD, instr %3ZWD:%3ZWD), no earlier even fp_reg_pair mate operand for odd fp_reg_pair operand #%LD%$',
-                                      instr^, bb^.num, instr^.num, k);
-              i := i + 1;
-            end;
+                phase_instr_bug_check('[%M12A]_$CHECK_ENTIRE_ROUTINE: Anomalous operand properties (no read nor wrtie nor modify): near line %LD%$',
+                                      instr^);
 
-            { Its scale factor. }
-            sc := op^.h.count;
-            if sc <> 0 then
-              if (k > nexp)
-                 or else ((sc = 1) and then not (of$t(form) in scaled_1))
-                 or else ((sc = 2) and then not (of$t(form) in scaled_2))
-                 or else ((sc = 3) and then not (of$t(form) in scaled_3)) then
-                phase_bug_check('[%M12A]_$CHECK_ENTIRE_ROUTINE: illegal scale factor of %LD on operand #%LD of %A%$',
-                                sc, k, instruction_mnemonic[instr^.opc], 12);
-          end
-          else if kind = operand$immediate then begin
-            if k <= nexp then
-              if not tm_utils_$can_encode_as_immediate_operand(
-                       op^.value, instr^.opc, k) then
-                phase_bug_check('[%M12A]_$CHECK_ENTIRE_ROUTINE: cannot encode immediate %8ZLH as operand #%LD of %A%$',
-                                op^.value, k, instruction_mnemonic[instr^.opc], 12);
-          end
-          else if kind in [operand$displacement_arg_block
-                           ..operand$displacement_XSB_base] then begin
-            if (k > nexp) or else not (of$t(form) in disp_forms) then
-              phase_bug_check('[%M12A]_$CHECK_ENTIRE_ROUTINE: operand #%LD of %A is a symbolic displacement%$',
-                              k, instruction_mnemonic[instr^.opc], 12);
-            if (op^.h.kind = operand$displacement_literal_pool)
-               and then (lit_ptr_t(op^.link)^.kind in [0..11]) then begin
-              n := op^.h.bytes;
-              if not ((n = 4) or (n = 2) or (n = 1)) then
-                phase_bug_check('[%M12A]_$CHECK_ENTIRE_ROUTINE: operand #%LD of %A with .bytes = %LD is displacement_literal_pool to an int_ob%$',
-                                k, instruction_mnemonic[instr^.opc], 12, n);
+              { An odd fp_reg_pair's even mate, earlier. }
+              if (op.h.kind = operand$fp_reg_pair)
+                 and then op.h.fp_reg_odd_only then begin
+                while (i < k)
+                      and then not ((instr^.opnds[i].h.kind = operand$fp_reg_pair)
+                               and then instr^.opnds[i].h.fp_reg_even_only) do
+                  i := i + 1;
+                if i < k then begin
+                  lr2 := instr^.opnds[i].lts^.lr;
+                  lr := op.lts^.lr;
+                  if (lr2^.mate = nil) or else (lr^.mate = nil)
+                     or else (lr2^.mate <> lr) or else (lr^.mate <> lr2) then
+                    phase_instr_bug_check('[%M12A]\SANITY_$CHECK_ENTIRE_ROUTINE: (near line %LD, instr %3ZWD:%3ZWD), fp_reg_pair operands #%LD and #%LD are not well-mated LRs%$',
+                                          instr^, bb^.num, instr^.num, i, k);
+                  if (instr^.opnds[i].h.rrp *
+                      [rrp$modify, rrp$write, rrp$read,
+                      rrp$intend_to_modify]) <>
+                      (op.h.rrp *
+                      [rrp$modify, rrp$write, rrp$read,
+                      rrp$intend_to_modify]) then
+                    phase_instr_bug_check('[%M12A]\SANITY_$CHECK_ENTIRE_ROUTINE: (near line %LD, instr %3ZWD:%3ZWD), fp_reg_pair operands #%LD and #%LD have different access properties%$',
+                                          instr^, bb^.num, instr^.num, i, k);
+                end
+                else
+                  phase_instr_bug_check('[%M12A]\SANITY_$CHECK_ENTIRE_ROUTINE: (near line %LD, instr %3ZWD:%3ZWD), no earlier even fp_reg_pair mate operand for odd fp_reg_pair operand #%LD%$',
+                                        instr^, bb^.num, instr^.num, k);
+                i := i + 1;
+              end;
+
+              { Its scale factor. }
+              sc := op.h.count;
+              if sc <> 0 then
+                if (k > nexp)
+                   or else ((sc = 1) and then not (of$t(form) in scaled_1))
+                   or else ((sc = 2) and then not (of$t(form) in scaled_2))
+                   or else ((sc = 3) and then not (of$t(form) in scaled_3)) then
+                  phase_bug_check('[%M12A]_$CHECK_ENTIRE_ROUTINE: illegal scale factor of %LD on operand #%LD of %A%$',
+                                  sc, k, instruction_mnemonic[instr^.opc], 12);
+            end
+            else if kind = operand$immediate then begin
+              if k <= nexp then
+                if not tm_utils_$can_encode_as_immediate_operand(
+                         op.value, instr^.opc, k) then
+                  phase_bug_check('[%M12A]_$CHECK_ENTIRE_ROUTINE: cannot encode immediate %8ZLH as operand #%LD of %A%$',
+                                  op.value, k, instruction_mnemonic[instr^.opc], 12);
+            end
+            else if kind in [operand$displacement_arg_block
+                             ..operand$displacement_XSB_base] then begin
+              if (k > nexp) or else not (of$t(form) in disp_forms) then
+                phase_bug_check('[%M12A]_$CHECK_ENTIRE_ROUTINE: operand #%LD of %A is a symbolic displacement%$',
+                                k, instruction_mnemonic[instr^.opc], 12);
+              if (op.h.kind = operand$displacement_literal_pool)
+                 and then (lit_ptr_t(op.link)^.kind in [0..11]) then begin
+                n := op.h.bytes;
+                if not ((n = 4) or (n = 2) or (n = 1)) then
+                  phase_bug_check('[%M12A]_$CHECK_ENTIRE_ROUTINE: operand #%LD of %A with .bytes = %LD is displacement_literal_pool to an int_ob%$',
+                                  k, instruction_mnemonic[instr^.opc], 12, n);
+              end;
             end;
           end;
         end;
-      end;
       while j <= instr^.h.nopnds do begin
         if instr^.opnds[j].h.modify then
           phase_instr_bug_check('[%M12A]_$CHECK_ENTIRE_ROUTINE: modify operand not paired with intend-to-modify: near line %LD%$',

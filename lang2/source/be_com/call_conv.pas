@@ -615,8 +615,6 @@ label
 var
   props: call_conv_$ptr_t;              { A2 }
   old: call_conv_$ptr_t;
-  d: call_conv_$arg_ptr_t;
-  e: call_conv_$arg_ptr_t;
   preset: call_conv_$preset_ptr_t;      { -344 }
   blk: cc_blk_ptr_t;                    { -400 }
   b: cc_blk_ptr_t;
@@ -975,40 +973,39 @@ begin
   if n = 0 then
     goto 80;
   if has_result then begin
-    d := addr(props^.args[1]);
-    d^.f16.rlen := rlen;
-    d^.size := rsize;
-    d^.num := 0;
-    d^.w6 := 0;
-    d^.f20.kind := 3;
-    d^.by_value := true;
-    d^.f22.mode := 0;
-    d^.f22.reg := 0;
+    props^.args[1].f16.rlen := rlen;
+    props^.args[1].size := rsize;
+    props^.args[1].num := 0;
+    props^.args[1].w6 := 0;
+    props^.args[1].f20.kind := 3;
+    props^.args[1].by_value := true;
+    props^.args[1].f22.mode := 0;
+    props^.args[1].f22.reg := 0;
     if (node^.kind = function_blk) or else ftn_alt_rtn(node) then
-      d^.sym := cc_blk_ptr_t(node)^.ret_var
+      props^.args[1].sym := cc_blk_ptr_t(node)^.ret_var
     else if (node^.kind = entry_blk)
             and then (cc_blk_ptr_t(node)^.blk148^.kind = function_blk) then
-      d^.sym := cc_blk_ptr_t(node)^.ret_var
+      props^.args[1].sym := cc_blk_ptr_t(node)^.ret_var
     else
-      d^.sym := nil;
+      props^.args[1].sym := nil;
     case rlen of
-      rlen_null: d^.f18.loc := 4;
-      rlen_byte, rlen_word, rlen_long, rlen_addr: d^.f18.loc := 0;
-      rlen_r4: d^.f18.loc := 1;
-      rlen_r8: d^.f18.loc := 2;
+      rlen_null: props^.args[1].f18.loc := 4;
+      rlen_byte, rlen_word, rlen_long, rlen_addr: props^.args[1].f18.loc := 0;
+      rlen_r4: props^.args[1].f18.loc := 1;
+      rlen_r8: props^.args[1].f18.loc := 2;
       otherwise
         if (blk <> nil) and then (blk^.lev.slevel > 0) and then
             (rlen = rlen_c8) then
-          d^.f18.loc := 2
+          props^.args[1].f18.loc := 2
         else if (blk <> nil) and then (blk^.lev.slevel > 0)
                 and then (rlen = rlen_c16) then
-          d^.f18.loc := 3
+          props^.args[1].f18.loc := 3
         else begin
-          d^.f18.loc := 0;
-          d^.offset := 0;
-          d^.f20.kind := 4;
-          d^.by_value := false;
-          d^.f22.mode := 3;
+          props^.args[1].f18.loc := 0;
+          props^.args[1].offset := 0;
+          props^.args[1].f20.kind := 4;
+          props^.args[1].by_value := false;
+          props^.args[1].f22.mode := 3;
           offs := 4;
         end;
     end;
@@ -1020,12 +1017,11 @@ begin
     r := ord(has_result);
     k3 := 1;
     for k := 1 + r to n do begin
-      d := addr(props^.args[k]);
-      d^.f18.loc := 4;
-      d^.num := k - r;
-      d^.w6 := 0;
-      d^.offset := offs;
-      d^.sym := nil;
+      props^.args[k].f18.loc := 4;
+      props^.args[k].num := k - r;
+      props^.args[k].w6 := 0;
+      props^.args[k].offset := offs;
+      props^.args[k].sym := nil;
       if (node^.kind = tree_node) and then (n - node^.xu[13] < k) then
         code := 8
       else begin
@@ -1036,7 +1032,7 @@ begin
         end;
         code := opr^.lib_parm[k3].class;
       end;
-      fill_arg_desc_using_ptt(d^, code, node);
+      fill_arg_desc_using_ptt(props^.args[k], code, node);
       offs := offs + 4;
       k3 := k3 + 1;
     end;
@@ -1045,18 +1041,17 @@ begin
   if opr^.kind = at_lib_dsc then begin
     { Explicit conventions: the entries' places and registers. }
     for k := 1 to n do begin
-      d := addr(props^.args[k]);
-      d^.offset := 0;
-      d^.num := ord(opr^.xc[78 + 12 * k]);
-      if d^.num > 127 then
-        d^.num := d^.num - 256;
-      d^.w6 := 0;
-      d^.f18.loc := ord(opr^.xc[80 + 12 * k]);
-      d^.f22.reg := ord(opr^.xc[83 + 12 * k]);
-      d^.b25 := false;
-      d^.sym := nil;
+      props^.args[k].offset := 0;
+      props^.args[k].num := ord(opr^.xc[78 + 12 * k]);
+      if props^.args[k].num > 127 then
+        props^.args[k].num := props^.args[k].num - 256;
+      props^.args[k].w6 := 0;
+      props^.args[k].f18.loc := ord(opr^.xc[80 + 12 * k]);
+      props^.args[k].f22.reg := ord(opr^.xc[83 + 12 * k]);
+      props^.args[k].b25 := false;
+      props^.args[k].sym := nil;
       code := ord(opr^.xc[82 + 12 * k]);
-      fill_arg_desc_using_ptt(d^, code, node);
+      fill_arg_desc_using_ptt(props^.args[k], code, node);
     end;
     offs := 24;
     goto 60;
@@ -1065,138 +1060,137 @@ begin
      or else ((opr^.kind = param_list) and then (blk^.lev.slevel > 0)) then begin
     { The parameters (121, chained) or a prototype's entries (168). }
     if (opr^.kind = param_list) and then (rlen = rlen_cs) then begin
-      d := addr(props^.args[1]);
-      d^.f18.loc := 4;
-      d^.num := 1;
-      d^.w6 := 0;
-      d^.f20.kind := 4;
-      d^.by_value := false;
-      d^.f22.mode := 3;
-      d^.f16.rlen := rlen_cs;
+      props^.args[1].f18.loc := 4;
+      props^.args[1].num := 1;
+      props^.args[1].w6 := 0;
+      props^.args[1].f20.kind := 4;
+      props^.args[1].by_value := false;
+      props^.args[1].f22.mode := 3;
+      props^.args[1].f16.rlen := rlen_cs;
       if (node^.kind = program_blk) or else (node^.kind = procedure_blk)
          or else (node^.kind = entry_blk) or else (node^.kind = function_blk) then begin
-        d^.sym := unset396;
+        props^.args[1].sym := unset396;
         get_rlen_and_size(unset396, rl, sz);
       end
       else begin
-        d^.sym := nil;
+        props^.args[1].sym := nil;
         get_rlen_and_size(node, rl, sz);
       end;
-      d^.size := sz;
-      d^.offset := offs;
+      props^.args[1].size := sz;
+      props^.args[1].offset := offs;
       offs := offs + 4;
     end;
     r := ord((rlen = rlen_cs) or has_result);
     for k := 1 + r to n do begin
-      d := addr(props^.args[k]);
-      d^.f20.kind := 0;
+      props^.args[k].f20.kind := 0;
       if opr^.kind = param_name then
         get_rlen_and_size(opr, rl, sz)
       else
         get_rlen_and_size(opr^.xp[3 * (k - ord((rlen = rlen_cs) or has_result))],
                           rl, sz);
-      d^.f18.loc := 4;
-      d^.f16.rlen := rl;
-      d^.size := sz;
-      d^.offset := offs;
-      d^.num := k - ord(has_result);
-      d^.w6 := 0;
+      props^.args[k].f18.loc := 4;
+      props^.args[k].f16.rlen := rl;
+      props^.args[k].size := sz;
+      props^.args[k].offset := offs;
+      props^.args[k].num := k - ord(has_result);
+      props^.args[k].w6 := 0;
       step := 4;
       if (node^.kind = function_blk) or else (node^.kind = procedure_blk) then
-        d^.sym := blk_fnd_name(c_parm_ptr_t(opr)^.pname, false, false,
+        props^.args[k].sym := blk_fnd_name(c_parm_ptr_t(opr)^.pname, false, false,
                                c_blk_ptr_t(node))
       else
-        d^.sym := nil;
+        props^.args[k].sym := nil;
       if (opr^.kind = param_name)
          and then (opr^.xb[13].b6
               or else opr^.xb[13].b7) then begin
         { A parameter declared in a register. }
-        d^.f22.reg := ord(opr^.xc[43]);
+        props^.args[k].f22.reg := ord(opr^.xc[43]);
         case opr^.xw[20] of
-          0: d^.f18.loc := 0;
-          1: d^.f18.loc := 1;
+          0: props^.args[k].f18.loc := 0;
+          1: props^.args[k].f18.loc := 1;
           2: begin
-            d^.f18.loc := 2;
+            props^.args[k].f18.loc := 2;
             step := 8;
           end;
           otherwise
             ;
         end;
-        d^.f22.mode := ord(opr^.xc[45]);
+        props^.args[k].f22.mode := ord(opr^.xc[45]);
         if opr^.xb[13].b6 then begin
-          d^.by_value := true;
-          if d^.size < 4 then
-            d^.offset := offs + 4 - d^.size;
+          props^.args[k].by_value := true;
+          if props^.args[k].size < 4 then
+            props^.args[k].offset := offs + 4 - props^.args[k].size;
         end
         else
-          d^.by_value := false;
+          props^.args[k].by_value := false;
       end
       else if (blk <> nil) and then (blk^.blk_atts.call = call_ftn) then begin
-        d^.by_value := il_$node_ptr_t(d^.sym)^.xn[5].n2
+        props^.args[k].by_value := il_$node_ptr_t(props^.args[k].sym)^.xn[5].n2
                        = 2;
-        if d^.by_value then begin
-          d^.f22.mode := 2;
-          step := (d^.size + 3) div 4 * 4;
-          if d^.size < 4 then
-            d^.offset := offs + 4 - d^.size;
+        if props^.args[k].by_value then begin
+          props^.args[k].f22.mode := 2;
+          step := (props^.args[k].size + 3) div 4 * 4;
+          if props^.args[k].size < 4 then
+            props^.args[k].offset := offs + 4 - props^.args[k].size;
         end
         else
-          d^.f22.mode := 1;
+          props^.args[k].f22.mode := 1;
       end
       else if (blk <> nil) and then (blk^.blk_atts.call = call_c) then begin
-        d^.by_value := true;
-        d^.f22.mode := 0;
-        step := (d^.size + 3) div 4 * 4;
-        if d^.size < 4 then
-          d^.offset := offs + 4 - d^.size;
+        props^.args[k].by_value := true;
+        props^.args[k].f22.mode := 0;
+        step := (props^.args[k].size + 3) div 4 * 4;
+        if props^.args[k].size < 4 then
+          props^.args[k].offset := offs + 4 - props^.args[k].size;
       end
       else begin
-        d^.f22.mode := ord(opr^.xc[45]);
-        d^.by_value := (vats^[d^.num] & 16#FFFF) <= 6;
-        if not d^.by_value then begin
+        props^.args[k].f22.mode := ord(opr^.xc[45]);
+        props^.args[k].by_value := (vats^[props^.args[k].num] & 16#FFFF) <= 6;
+        if not props^.args[k].by_value then begin
           type_exp(opr, addr(te));
           if ((node^.kind = gen_tree_node) or else (node^.kind = tree_node))
              and ((node^.tr_op = func_call_top) or else
                   (node^.tr_op = call_top)) then
             if opr^.xb[23].b15 then begin
-              a := node^.xp[10 + d^.num];
+              a := node^.xp[10 + props^.args[k].num];
               if a^.kind = integer_ob then begin
-                if (d^.f16.rlen <> rlen_word) and then (d^.f16.rlen <> rlen_byte) then begin
-                  d^.f16.rlen := rlen_long;
-                  d^.size := step;
+                if (props^.args[k].f16.rlen <> rlen_word) and then
+                    (props^.args[k].f16.rlen <> rlen_byte) then begin
+                  props^.args[k].f16.rlen := rlen_long;
+                  props^.args[k].size := step;
                 end;
               end
               else if (a^.kind = var_name) and then
                       (a^.vr_vat = param_vat) then begin
-                d^.f16.rlen := rlen_addr;
-                d^.size := step;
+                props^.args[k].f16.rlen := rlen_addr;
+                props^.args[k].size := step;
               end
               else begin
                 get_rlen_and_size(a, rl, sz);
                 if rl <> 0 then begin
-                  d^.f16.rlen := rl;
-                  d^.size := sz;
+                  props^.args[k].f16.rlen := rl;
+                  props^.args[k].size := sz;
                 end;
               end;
             end
             else if te.base^.kind = varying_type then begin
-              get_rlen_and_size(node^.xp[10 + d^.num], rl, sz);
+              get_rlen_and_size(node^.xp[10 + props^.args[k].num], rl, sz);
               if rl <> 0 then
-                d^.size := sz;
+                props^.args[k].size := sz;
             end;
         end
         else
-          case d^.f16.rlen of
-            rlen_byte: d^.offset := offs + 3;
-            rlen_word: d^.offset := offs + 2;
+          case props^.args[k].f16.rlen of
+            rlen_byte: props^.args[k].offset := offs + 3;
+            rlen_word: props^.args[k].offset := offs + 2;
             rlen_r8: begin
               step := 8;
-              d^.offset := offs;
+              props^.args[k].offset := offs;
             end;
-            rlen_long, rlen_r4: d^.offset := offs;
+            rlen_long, rlen_r4: props^.args[k].offset := offs;
             otherwise begin
-              d^.offset := offs;
-              step := (d^.size + 3) div 4 * 4;
+              props^.args[k].offset := offs;
+              step := (props^.args[k].size + 3) div 4 * 4;
             end;
           end;
       end;
@@ -1218,20 +1212,19 @@ begin
     r := ord(has_result);
     lim := n - nfixed;
     for k := 1 + r to n do begin
-      d := addr(props^.args[k]);
-      d^.f18.loc := 4;
+      props^.args[k].f18.loc := 4;
       discard(pass_char_len_diff(opr));
-      d^.num := k - r;
-      d^.w6 := 0;
-      d^.offset := offs;
-      d^.by_value := false;
-      d^.f20.kind := 0;
-      d^.sym := nil;
-      if d^.num + r <= lim then begin
-        d^.f22.mode := 1;
-        get_rlen_and_size(node^.xp[10 + d^.num], rl, sz);
-        ftn_param_vat_check(node^.xp[10 + d^.num], rl, sz);
-        a := node^.xp[10 + d^.num];
+      props^.args[k].num := k - r;
+      props^.args[k].w6 := 0;
+      props^.args[k].offset := offs;
+      props^.args[k].by_value := false;
+      props^.args[k].f20.kind := 0;
+      props^.args[k].sym := nil;
+      if props^.args[k].num + r <= lim then begin
+        props^.args[k].f22.mode := 1;
+        get_rlen_and_size(node^.xp[10 + props^.args[k].num], rl, sz);
+        ftn_param_vat_check(node^.xp[10 + props^.args[k].num], rl, sz);
+        a := node^.xp[10 + props^.args[k].num];
         if a^.kind = integer_ob then
           if a^.int_value = 0 then begin
             rl := 4;
@@ -1241,27 +1234,27 @@ begin
             rl := 2;
             sz := 2;
           end;
-        d^.f16.rlen := rl;
-        d^.size := sz;
+        props^.args[k].f16.rlen := rl;
+        props^.args[k].size := sz;
       end
       else begin
-        d^.f22.mode := 2;
+        props^.args[k].f22.mode := 2;
         if pass_char_len_diff(opr) then begin
-          d^.by_value := true;
-          d^.f16.rlen := rlen_long;
-          d^.size := 4;
-          if (rlen = rlen_cs) and then (d^.num + r = lim + 1) then
-            d^.f20.kind := 5
+          props^.args[k].by_value := true;
+          props^.args[k].f16.rlen := rlen_long;
+          props^.args[k].size := 4;
+          if (rlen = rlen_cs) and then (props^.args[k].num + r = lim + 1) then
+            props^.args[k].f20.kind := 5
           else
-            d^.f20.kind := 1;
+            props^.args[k].f20.kind := 1;
         end
         else begin
-          d^.f16.rlen := rlen_word;
-          d^.size := 2;
-          if (rlen = rlen_cs) and then (d^.num + r = lim + 1) then
-            d^.f20.kind := 6
+          props^.args[k].f16.rlen := rlen_word;
+          props^.args[k].size := 2;
+          if (rlen = rlen_cs) and then (props^.args[k].num + r = lim + 1) then
+            props^.args[k].f20.kind := 6
           else
-            d^.f20.kind := 2;
+            props^.args[k].f20.kind := 2;
         end;
       end;
       offs := offs + 4;
@@ -1273,15 +1266,14 @@ begin
       entries (a word size at +16, a byte class at +19, 4 each). }
     r := ord(has_result);
     for k := 1 + r to n do begin
-      d := addr(props^.args[k]);
-      d^.f18.loc := 4;
+      props^.args[k].f18.loc := 4;
       j := k - r;
-      d^.num := j;
-      d^.w6 := 0;
-      d^.f20.kind := 0;
-      d^.by_value := true;
-      d^.f22.mode := 0;
-      d^.sym := nil;
+      props^.args[k].num := j;
+      props^.args[k].w6 := 0;
+      props^.args[k].f20.kind := 0;
+      props^.args[k].by_value := true;
+      props^.args[k].f22.mode := 0;
+      props^.args[k].sym := nil;
       typed := false;
       if blk <> nil then
         if blk^.params <> nil then
@@ -1290,18 +1282,18 @@ begin
               typed := true;
       if typed then begin
         type_exp(blk^.params^.types[j], addr(te));
-        d^.f16.rlen := get_rlen(te);
-        d^.size := te.size;
+        props^.args[k].f16.rlen := get_rlen(te);
+        props^.args[k].size := te.size;
       end
       else begin
-        d^.size := opr^.xw[8 + 2 * j];
-        d^.f16.rlen := ord(opr^.xc[19 + 4 * j]);
+        props^.args[k].size := opr^.xw[8 + 2 * j];
+        props^.args[k].f16.rlen := ord(opr^.xc[19 + 4 * j]);
       end;
-      if d^.size < 4 then
-        d^.offset := offs + 4 - d^.size
+      if props^.args[k].size < 4 then
+        props^.args[k].offset := offs + 4 - props^.args[k].size
       else
-        d^.offset := offs;
-      sz := (d^.size + 3) & ~3;
+        props^.args[k].offset := offs;
+      sz := (props^.args[k].size + 3) & ~3;
       offs := offs + sz;
     end;
   end;
@@ -1333,29 +1325,28 @@ begin
     nfp := 8;
     for k := 1 + ord(has_result) to n do begin
       i := extra + k;
-      d := addr(props^.args[i]);
-      if d^.f18.loc = 4 then begin
+      if props^.args[i].f18.loc = 4 then begin
         typed := false;
         if pt <> nil then
-          if pt^.count >= d^.num then
-            if pt^.types[d^.num]^.kind <> label_ob then
+          if pt^.count >= props^.args[i].num then
+            if pt^.types[props^.args[i].num]^.kind <> label_ob then
               typed := true;
-        if typed and then (d^.f16.rlen = rlen_r4) then begin
+        if typed and then (props^.args[i].f16.rlen = rlen_r4) then begin
           if nfp <= 19 then begin
-            d^.f18.loc := 1;
-            d^.f22.reg := nfp;
+            props^.args[i].f18.loc := 1;
+            props^.args[i].f22.reg := nfp;
             nfp := nfp + 1;
           end;
           next;
         end;
-        if (d^.f16.rlen = rlen_r8)
+        if (props^.args[i].f16.rlen = rlen_r8)
            and then (typed or else (node^.kind = function_blk)
                 or else (node^.kind = procedure_blk)) then begin
           if odd(nfp) then
             nfp := nfp + 1;
           if nfp <= 19 then begin
-            d^.f18.loc := 2;
-            d^.f22.reg := nfp;
+            props^.args[i].f18.loc := 2;
+            props^.args[i].f22.reg := nfp;
             nfp := nfp + 2;
           end;
           if nint <= 9 then
@@ -1364,12 +1355,12 @@ begin
             nint := nint + 1;
           next;
         end;
-        dbl := (d^.f16.rlen = rlen_r8) and then (nfp + 1 <= 19);
+        dbl := (props^.args[i].f16.rlen = rlen_r8) and then (nfp + 1 <= 19);
         if (nint > 9) and then not dbl then
           next;
-        if (d^.size <= 4) or else not d^.by_value then begin
-          d^.f18.loc := 0;
-          d^.f22.reg := nint;
+        if (props^.args[i].size <= 4) or else not props^.args[i].by_value then begin
+          props^.args[i].f18.loc := 0;
+          props^.args[i].f22.reg := nint;
           nint := nint + 1;
           next;
         end;
@@ -1391,52 +1382,49 @@ begin
           cc_copy_ptr_t(props)^ := cc_copy_ptr_t(old)^;
           for j := 1 to n do
             props^.args[j] := old^.args[j];
-          d := addr(props^.args[i]);
         end;
-        w := (d^.size - 1) div 4;
+        w := (props^.args[i].size - 1) div 4;
         if 9 - nint + 1 < w then
           w := 9 - nint + 1;
         if nint <= 9 then begin
-          d^.f18.loc := 0;
-          d^.f22.reg := nint;
+          props^.args[i].f18.loc := 0;
+          props^.args[i].f22.reg := nint;
           nint := nint + 1;
         end;
         for j := n downto k + 1 do
           props^.args[extra + j + w + ord(dbl)] := props^.args[extra + j];
         for j := 1 to w do begin
-          e := addr(props^.args[i + j]);
-          e^ := d^;
-          e^.w6 := props^.args[i + j - 1].w6 + 4;
-          e^.offset := props^.args[i + j - 1].offset + 4;
-          if (j = w) and then (d^.size - 4 * w > 4) then begin
-            e^.size := d^.size - 4 * w;
-            e^.f16.rlen := rlen_agg;
+          props^.args[i + j] := props^.args[i];
+          props^.args[i + j].w6 := props^.args[i + j - 1].w6 + 4;
+          props^.args[i + j].offset := props^.args[i + j - 1].offset + 4;
+          if (j = w) and then (props^.args[i].size - 4 * w > 4) then begin
+            props^.args[i + j].size := props^.args[i].size - 4 * w;
+            props^.args[i + j].f16.rlen := rlen_agg;
           end
           else begin
-            e^.size := 4;
-            e^.f16.rlen := rlen_long;
+            props^.args[i + j].size := 4;
+            props^.args[i + j].f16.rlen := rlen_long;
           end;
           if nint > 9 then
-            e^.f18.loc := 4
+            props^.args[i + j].f18.loc := 4
           else begin
             if not dbl and then (w > 1) then
-              e^.b25 := true;
-            e^.f22.reg := nint;
+              props^.args[i + j].b25 := true;
+            props^.args[i + j].f22.reg := nint;
             nint := nint + 1;
           end;
         end;
         if dbl then begin
-          e := addr(props^.args[i + w + 1]);
-          e^ := d^;
+          props^.args[i + w + 1] := props^.args[i];
           if odd(nfp) then
             nfp := nfp + 1;
-          e^.f18.loc := 2;
-          e^.f22.reg := nfp;
+          props^.args[i + w + 1].f18.loc := 2;
+          props^.args[i + w + 1].f22.reg := nfp;
           nfp := nfp + 2;
         end;
         if w <> 0 then begin
-          d^.size := 4;
-          d^.f16.rlen := rlen_long;
+          props^.args[i].size := 4;
+          props^.args[i].f16.rlen := rlen_long;
         end;
         props^.nargs := props^.nargs + ord(dbl) + w;
         extra := extra + ord(dbl) + w;
@@ -1449,13 +1437,12 @@ begin
   end
   else begin
     for k := 1 + ord(has_result) to n do begin
-      d := addr(props^.args[k]);
-      if d^.f18.loc = 4 then
-        if (d^.f16.rlen = rlen_byte) or else (d^.f16.rlen = rlen_word)
-           or else (not d^.by_value or (d^.f16.rlen = rlen_addr))
-           or else (d^.f16.rlen = rlen_long) then begin
-          d^.f18.loc := 0;
-          d^.f22.reg := nint;
+      if props^.args[k].f18.loc = 4 then
+        if (props^.args[k].f16.rlen = rlen_byte) or else (props^.args[k].f16.rlen = rlen_word)
+           or else (not props^.args[k].by_value or (props^.args[k].f16.rlen = rlen_addr))
+           or else (props^.args[k].f16.rlen = rlen_long) then begin
+          props^.args[k].f18.loc := 0;
+          props^.args[k].f22.reg := nint;
           if nint = 9 then
             exit;
           nint := nint + 1;
@@ -1463,22 +1450,21 @@ begin
     end;
     nfp := 8;
     for k := 1 + ord(has_result) to n do begin
-      d := addr(props^.args[k]);
-      if (d^.f18.loc = 4) and then d^.by_value then
-        if d^.f16.rlen = rlen_r4 then begin
+      if (props^.args[k].f18.loc = 4) and then props^.args[k].by_value then
+        if props^.args[k].f16.rlen = rlen_r4 then begin
           if nfp > 19 then
             goto 80;
-          d^.f18.loc := 1;
-          d^.f22.reg := nfp;
+          props^.args[k].f18.loc := 1;
+          props^.args[k].f22.reg := nfp;
           nfp := nfp + 1;
         end
-        else if d^.f16.rlen = rlen_r8 then begin
+        else if props^.args[k].f16.rlen = rlen_r8 then begin
           if odd(nfp) then
             nfp := nfp + 1;
           if nfp > 19 then
             goto 80;
-          d^.f18.loc := 2;
-          d^.f22.reg := nfp;
+          props^.args[k].f18.loc := 2;
+          props^.args[k].f22.reg := nfp;
           nfp := nfp + 2;
         end;
     end;
@@ -1496,10 +1482,9 @@ begin
        or else (b^.params^.types[b^.params^.count]^.kind = label_ob) then begin
       hi := 4;
       for j := 1 to props^.nargs do begin
-        d := addr(props^.args[j]);
-        if (d^.f18.loc = 0) and then (d^.f22.reg >= hi) then
-          hi := d^.f22.reg + 1
-        else if d^.f18.loc = 2 then
+        if (props^.args[j].f18.loc = 0) and then (props^.args[j].f22.reg >= hi) then
+          hi := props^.args[j].f22.reg + 1
+        else if props^.args[j].f18.loc = 2 then
           hi := hi + 2;
       end;
       if hi <= 9 then begin
@@ -1514,54 +1499,51 @@ begin
           props^.args[j] := old^.args[j];
         for k := hi to 9 do begin
           n := n + 1;
-          d := addr(props^.args[n]);
-          d^.offset := offs;
+          props^.args[n].offset := offs;
           offs := offs + 4;
-          d^.num := props^.args[n - 1].num + 1;
-          d^.w6 := 0;
-          d^.size := 4;
-          d^.f16.rlen := rlen_long;
-          d^.f18.loc := 0;
-          d^.by_value := true;
-          d^.f22.mode := 0;
-          d^.f22.reg := k;
-          d^.b25 := true;
-          d^.sym := make_expression_temporary(122, 32);
+          props^.args[n].num := props^.args[n - 1].num + 1;
+          props^.args[n].w6 := 0;
+          props^.args[n].size := 4;
+          props^.args[n].f16.rlen := rlen_long;
+          props^.args[n].f18.loc := 0;
+          props^.args[n].by_value := true;
+          props^.args[n].f22.mode := 0;
+          props^.args[n].f22.reg := k;
+          props^.args[n].b25 := true;
+          props^.args[n].sym := make_expression_temporary(122, 32);
         end;
         props^.nargs := n;
       end;
       r := ord(has_result);
       for j := 1 to props^.nargs do begin
-        d := addr(props^.args[j]);
         if j <= r then
-          d^.b25 := false
-        else if (b^.params <> nil) and then (d^.num < b^.params^.count) then
-          d^.b25 := false
+          props^.args[j].b25 := false
+        else if (b^.params <> nil) and then (props^.args[j].num < b^.params^.count) then
+          props^.args[j].b25 := false
         else begin
-          d^.b25 := true;
-          if d^.sym <> nil then
-            c_sym_ptr_t(d^.sym)^.var_flags :=
-              c_sym_ptr_t(d^.sym)^.var_flags + [0];
+          props^.args[j].b25 := true;
+          if props^.args[j].sym <> nil then
+            c_sym_ptr_t(props^.args[j].sym)^.var_flags :=
+              c_sym_ptr_t(props^.args[j].sym)^.var_flags + [0];
         end;
       end;
     end;
   for j := props^.nargs downto 1 do begin
-    d := addr(props^.args[j]);
-    t := d^.sym;
+    t := props^.args[j].sym;
     if t <> nil then
-      if not (has_result and then (j = 1) and then (d^.f22.mode = 0)) then begin
+      if not (has_result and then (j = 1) and then (props^.args[j].f22.mode = 0)) then begin
         if t^.kind = var_name then begin
-          c_sym_ptr_t(t)^.var_offset := d^.offset + 16;
+          c_sym_ptr_t(t)^.var_offset := props^.args[j].offset + 16;
           c_sym_ptr_t(t)^.var_flags := c_sym_ptr_t(t)^.var_flags + [10];
           vat := ord(c_sym_ptr_t(t)^.var_vat);
         end
         else if t^.kind = fortran_symbol then begin
-          t^.xl[3] := d^.offset + 16;
+          t^.xl[3] := props^.args[j].offset + 16;
           t^.xb[13].b10 := true;
           vat := t^.xn[5].n2;
         end;
-        if (d^.by_value and then (vat = 5))
-           or else (not d^.by_value and then (vat = 2)) then begin
+        if (props^.args[j].by_value and then (vat = 5))
+           or else (not props^.args[j].by_value and then (vat = 2)) then begin
           t := cc_blk_ptr_t(node)^.name.id;
           bug_check('CALL_CONV -- by value/by reference consistency check failed in routine %a.%$',
                     t^.idnt_name, t^.idnt_len);

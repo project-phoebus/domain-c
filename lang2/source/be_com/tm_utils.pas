@@ -429,7 +429,6 @@ var
   ca: instr_interaction_t;
   cb: instr_interaction_t;
   j: integer32;
-  op: opnd_ptr_t;
   lr: lr_ptr_t;
   lr2: lr_ptr_t;
   reg: integer32;
@@ -445,31 +444,31 @@ begin
     else if cb = 1 then begin
       lr := a^.opnds[1].lts^.lr;
       if at_backend_phase < phase$ra then begin
-        for j := 1 to b^.h.nopnds do begin
-          op := addr(b^.opnds[j]);
-          if op^.h.rrp * [rrp$modify, rrp$write, rrp$intend_to_modify] <> [] then
-            if op^.h.kind in [operand$ip_reg, operand$ip_reg_physical,
-                              operand$ip_reg_like,
-                              operand$case_jump_base] then
-              if op^.lts^.lr = lr then begin
-                d := 1;
-                exit;
-              end;
-        end;
+        for j := 1 to b^.h.nopnds do
+          with b^.opnds[j]: op do begin
+            if op.h.rrp * [rrp$modify, rrp$write, rrp$intend_to_modify] <> [] then
+              if op.h.kind in [operand$ip_reg, operand$ip_reg_physical,
+                               operand$ip_reg_like,
+                               operand$case_jump_base] then
+                if op.lts^.lr = lr then begin
+                  d := 1;
+                  exit;
+                end;
+          end;
       end
       else begin
         reg := lr^.f2.physical_register_number;
-        for j := 1 to b^.h.nopnds do begin
-          op := addr(b^.opnds[j]);
-          if op^.h.rrp * [rrp$modify, rrp$write, rrp$intend_to_modify] <> [] then
-            if op^.h.kind in [operand$ip_reg, operand$ip_reg_physical,
-                              operand$ip_reg_like,
-                              operand$case_jump_base] then
-              if op^.lts^.lr^.f2.physical_register_number = reg then begin
-                d := 1;
-                exit;
-              end;
-        end;
+        for j := 1 to b^.h.nopnds do
+          with b^.opnds[j]: op do begin
+            if op.h.rrp * [rrp$modify, rrp$write, rrp$intend_to_modify] <> [] then
+              if op.h.kind in [operand$ip_reg, operand$ip_reg_physical,
+                               operand$ip_reg_like,
+                               operand$case_jump_base] then
+                if op.lts^.lr^.f2.physical_register_number = reg then begin
+                  d := 1;
+                  exit;
+                end;
+          end;
       end;
     end;
   end
@@ -493,35 +492,35 @@ begin
       end;
       reg := lr^.f2.physical_register_number;
       if at_backend_phase < phase$ra then begin
-        for j := 1 to a^.h.nopnds do begin
-          op := addr(a^.opnds[j]);
-          if op^.h.read then
-            if op^.h.kind in [operand$fp_reg, operand$fp_reg_pair,
-                              operand$fp_reg_physical,
-                              operand$fp_reg_pair_physical,
-                              operand$fp_reg_like,
-                              operand$fp_reg_pair_like] then
-              if (op^.lts^.lr = lr) or else (op^.lts^.lr = lr2) then begin
-                d := 3;
-                exit;
-              end;
-        end;
+        for j := 1 to a^.h.nopnds do
+          with a^.opnds[j]: op do begin
+            if op.h.read then
+              if op.h.kind in [operand$fp_reg, operand$fp_reg_pair,
+                               operand$fp_reg_physical,
+                               operand$fp_reg_pair_physical,
+                               operand$fp_reg_like,
+                               operand$fp_reg_pair_like] then
+                if (op.lts^.lr = lr) or else (op.lts^.lr = lr2) then begin
+                  d := 3;
+                  exit;
+                end;
+          end;
       end
       else begin
-        for j := 1 to a^.h.nopnds do begin
-          op := addr(a^.opnds[j]);
-          if op^.h.read then
-            if op^.h.kind in [operand$fp_reg, operand$fp_reg_pair,
-                              operand$fp_reg_physical,
-                              operand$fp_reg_pair_physical,
-                              operand$fp_reg_like,
-                              operand$fp_reg_pair_like] then
-              if (op^.lts^.lr^.f2.physical_register_number = reg)
-                 or else (op^.lts^.lr^.f2.physical_register_number = reg2) then begin
-                d := 3;
-                exit;
-              end;
-        end;
+        for j := 1 to a^.h.nopnds do
+          with a^.opnds[j]: op do begin
+            if op.h.read then
+              if op.h.kind in [operand$fp_reg, operand$fp_reg_pair,
+                               operand$fp_reg_physical,
+                               operand$fp_reg_pair_physical,
+                               operand$fp_reg_like,
+                               operand$fp_reg_pair_like] then
+                if (op.lts^.lr^.f2.physical_register_number = reg)
+                   or else (op.lts^.lr^.f2.physical_register_number = reg2) then begin
+                  d := 3;
+                  exit;
+                end;
+          end;
       end;
     end;
   tm_utils_$minimum_distance := d;

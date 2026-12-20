@@ -170,16 +170,6 @@ type
       2: (all: array [0..7] of bv_word_t);
   end;
 
-  { What a call or svc instruction carries after its operands (at its
-    +44 + 12 nopnds): the floating registers 32..63 and 0..31 and the
-    integer registers it clobbers. }
-  post_clob_ptr_t = ^post_clob_t;
-  post_clob_t = record
-    fp_hi: bv_word_t;                   { +0 }
-    fp_lo: bv_word_t;                   { +4 }
-    ip: integer32;                      { +8 }
-  end;
-
   { A block as post uses it: ctl (+138) its first control transfer
     (post_$initialize; bb_t's members in other phases). }
   post_bb_v_ptr_t = ^post_bb_v_t;
@@ -417,8 +407,6 @@ var
   c: post_conf_ptr_t;
   local: post_conf_t;
   first, last, k: integer32;
-  op: opnd_ptr_t;
-  clob: post_clob_ptr_t;
   reg, w: integer32;
   cls: instr_class_t;
 begin
@@ -440,16 +428,16 @@ begin
   cls := instruction_attributes[instr^.opc].class;
   if cls in post_calls then begin
     if flag or else (instruction_attributes[instr^.opc].class <> class$call)
-    then begin
-      clob := post_clob_ptr_t(addr(instr^.opnds[instr^.h.nopnds + 1]));
-      c^.writes[0] := c^.writes[0] + bv_word_t(clob^.ip);
-      c^.writes[1] := c^.writes[1] + clob^.fp_lo;
-      c^.writes[2] := c^.writes[2] + clob^.fp_hi;
-      c^.writes[3] := c^.writes[3] + bv_word_t(rshft(clob^.ip, 30));
-      if instruction_attributes[instr^.opc].class = class$call then
-        first := 3;
-      flag := false;
-    end
+    then
+      with instr^.opnds[instr^.h.nopnds + 1]: clob do begin
+        c^.writes[0] := c^.writes[0] + clob.ip;
+        c^.writes[1] := c^.writes[1] + clob.fp_lo;
+        c^.writes[2] := c^.writes[2] + clob.fp_hi;
+        c^.writes[3] := c^.writes[3] + bv_word_t(rshft(integer32(clob.ip), 30));
+        if instruction_attributes[instr^.opc].class = class$call then
+          first := 3;
+        flag := false;
+      end
     else begin
       last := 2;
       flag := true;
@@ -460,21 +448,21 @@ begin
     c^.reads[3] := c^.reads[3] + [0]
   else if instruction_attributes[instr^.opc].class = class$fp_branch then
     c^.reads[3] := c^.reads[3] + [1];
-  for k := first to last do begin
-    op := addr(instr^.opnds[k]);
-    if op^.h.kind in [operand$ip_reg..operand$fp_reg_pair_like,
-                      operand$case_jump_base] then begin
-      reg := op^.h.num;
-      if (reg & 16#80) <> 0 then
-        bug_check('POST_$CHECK_REGISTER_CONFLICTS -- illegal physical register number%$');
-      w := rshft(reg, 5);
-      reg := reg & 31;
-      if op^.h.read then
-        c^.reads[w] := c^.reads[w] + [reg]
-      else if op^.h.write or else op^.h.modify then
-        c^.writes[w] := c^.writes[w] + [reg];
+  for k := first to last do
+    with instr^.opnds[k]: op do begin
+      if op.h.kind in [operand$ip_reg..operand$fp_reg_pair_like,
+                       operand$case_jump_base] then begin
+        reg := op.h.num;
+        if (reg & 16#80) <> 0 then
+          bug_check('POST_$CHECK_REGISTER_CONFLICTS -- illegal physical register number%$');
+        w := rshft(reg, 5);
+        reg := reg & 31;
+        if op.h.read then
+          c^.reads[w] := c^.reads[w] + [reg]
+        else if op.h.write or else op.h.modify then
+          c^.writes[w] := c^.writes[w] + [reg];
+      end;
     end;
-  end;
   if mode = 1 then
     res := (local.reads[0] * conf^.writes[0] + local.reads[1] * conf^.writes[1]
             + local.reads[2] * conf^.writes[2]
@@ -787,7 +775,6 @@ label 9;
 var
   res: boolean;
   k: integer32;
-  oa, ob: opnd_ptr_t;
 begin
   res := false;
   if a^.h.width <> b^.h.width then
@@ -796,43 +783,42 @@ begin
     goto 9;
   if a^.opc <> b^.opc then
     goto 9;
-  for k := 1 to a^.h.nopnds do begin
-    oa := addr(a^.opnds[k]);
-    ob := addr(b^.opnds[k]);
-    if oa^.h.rrp <> ob^.h.rrp then
-      goto 9;
-    if oa^.h.kind <> ob^.h.kind then
-      goto 9;
-    if oa^.h.count <> ob^.h.count then
-      goto 9;
-    if oa^.h.kind in [operand$ip_reg..operand$fp_reg_pair_like,
-                      operand$case_jump_base] then begin
-      if oa^.h.num <> ob^.h.num then
+  for k := 1 to a^.h.nopnds do
+    with a^.opnds[k]: oa, b^.opnds[k]: ob do begin
+      if oa.h.rrp <> ob.h.rrp then
         goto 9;
-    end
-    else
-      case oa^.h.kind of
-        operand$none, operand$ip_condition_codes,
-        operand$fp_condition_codes:
-          ;
-        operand$displacement_routine, operand$displacement_arg_block,
-        operand$displacement_stack_frame, operand$displacement_XSB_base,
-        operand$immediate: begin
-          if oa^.link <> ob^.link then
-            goto 9;
-          if oa^.value <> ob^.value then
-            goto 9;
-        end;
-        operand$displacement_literal_pool: begin
-          if post_node_ptr_t(oa^.link)^ <> post_node_ptr_t(ob^.link)^ then
-            goto 9;
-          if oa^.value <> ob^.value then
-            goto 9;
-        end;
-        otherwise
+      if oa.h.kind <> ob.h.kind then
+        goto 9;
+      if oa.h.count <> ob.h.count then
+        goto 9;
+      if oa.h.kind in [operand$ip_reg..operand$fp_reg_pair_like,
+                       operand$case_jump_base] then begin
+        if oa.h.num <> ob.h.num then
           goto 9;
-      end;
-  end;
+      end
+      else
+        case oa.h.kind of
+          operand$none, operand$ip_condition_codes,
+          operand$fp_condition_codes:
+            ;
+          operand$displacement_routine, operand$displacement_arg_block,
+          operand$displacement_stack_frame, operand$displacement_XSB_base,
+          operand$immediate: begin
+            if oa.link <> ob.link then
+              goto 9;
+            if oa.value <> ob.value then
+              goto 9;
+          end;
+          operand$displacement_literal_pool: begin
+            if post_node_ptr_t(oa.link)^ <> post_node_ptr_t(ob.link)^ then
+              goto 9;
+            if oa.value <> ob.value then
+              goto 9;
+          end;
+          otherwise
+            goto 9;
+        end;
+    end;
   res := true;
 9:
   instrs_are_identical := res;
@@ -866,9 +852,7 @@ var
   d1, a0, instr, next, prev, n2: instr_ptr_t;
   last_def: post_last_def_t;
   k, reg: integer32;
-  op: opnd_ptr_t;
   lr1, lr2: lr_ptr_t;
-  clob: post_clob_ptr_t;
   combined: boolean;
 begin
   trace_pass_start('POST_$INITIALIZE', 16);
@@ -958,49 +942,49 @@ begin
                   if a0 = prev then
                     prev := instr;
                 end;
-      for k := 1 to instr^.h.nopnds do begin
-        op := addr(instr^.opnds[k]);
-        if op^.h.kind in [operand$ip_reg..operand$fp_reg_pair_physical,
-                          operand$ip_reg_like..operand$fp_reg_pair_like,
-                          operand$case_jump_base] then begin
-          reg := op^.lts^.lr^.f2.physical_register_number;
-          if (reg & 16#C0) <> 0 then
-            bug_check('POST_$INITIALIZE -- illegal physical register number%$');
-          if op^.h.kind in [operand$fp_reg, operand$fp_reg_pair,
-                            operand$fp_reg_like, operand$fp_reg_pair_like] then
-            reg := reg + 32;
-          op^.h.num := reg;
-          last_def[reg] := instr;
-        end
-        else if op^.h.kind = operand$ip_condition_codes then
-          op^.h.num := post_ip_cc
-        else if op^.h.kind = operand$fp_condition_codes then
-          op^.h.num := post_fp_cc
-        else if op^.h.kind in [operand$argument_block_memory..
-                               operand$well_behaved_memory] then
-          op^.h.num := post_memory;
-        if op^.h.kind in [operand$ip_reg..operand$fp_reg_pair_like,
-                          operand$case_jump_base] then
-          if not ((op^.h.reg = 31) or (op^.h.reg = 30)) then
-            if op^.h.read or else op^.h.intend_to_modify then begin
-              if bit_vector_test(bb^.transparent, op^.h.num) then
-                bit_vector_set(bb^.live_gen, op^.h.num);
-            end
-            else if op^.h.write or else op^.h.modify then
-              bit_vector_clear(bb^.transparent, op^.h.num);
-      end;
+      for k := 1 to instr^.h.nopnds do
+        with instr^.opnds[k]: op do begin
+          if op.h.kind in [operand$ip_reg..operand$fp_reg_pair_physical,
+                           operand$ip_reg_like..operand$fp_reg_pair_like,
+                           operand$case_jump_base] then begin
+            reg := op.lts^.lr^.f2.physical_register_number;
+            if (reg & 16#C0) <> 0 then
+              bug_check('POST_$INITIALIZE -- illegal physical register number%$');
+            if op.h.kind in [operand$fp_reg, operand$fp_reg_pair,
+                             operand$fp_reg_like, operand$fp_reg_pair_like] then
+              reg := reg + 32;
+            op.h.num := reg;
+            last_def[reg] := instr;
+          end
+          else if op.h.kind = operand$ip_condition_codes then
+            op.h.num := post_ip_cc
+          else if op.h.kind = operand$fp_condition_codes then
+            op.h.num := post_fp_cc
+          else if op.h.kind in [operand$argument_block_memory..
+                                operand$well_behaved_memory] then
+            op.h.num := post_memory;
+          if op.h.kind in [operand$ip_reg..operand$fp_reg_pair_like,
+                           operand$case_jump_base] then
+            if not ((op.h.reg = 31) or (op.h.reg = 30)) then
+              if op.h.read or else op.h.intend_to_modify then begin
+                if bit_vector_test(bb^.transparent, op.h.num) then
+                  bit_vector_set(bb^.live_gen, op.h.num);
+              end
+              else if op.h.write or else op.h.modify then
+                bit_vector_clear(bb^.transparent, op.h.num);
+        end;
       if instruction_attributes[instr^.opc].class = class$branch then
         if bit_vector_test(bb^.transparent, post_ip_cc) then
           bit_vector_set(bb^.live_gen, post_ip_cc);
       if instruction_attributes[instr^.opc].class = class$fp_branch then
         if bit_vector_test(bb^.transparent, post_fp_cc) then
           bit_vector_set(bb^.live_gen, post_fp_cc);
-      if instruction_attributes[instr^.opc].class in post_calls then begin
-        clob := post_clob_ptr_t(addr(instr^.opnds[instr^.h.nopnds + 1]));
-        bb^.transparent^[0] := bb^.transparent^[0] - bv_word_t(clob^.ip);
-        bb^.transparent^[1] := bb^.transparent^[1] - clob^.fp_lo;
-        bb^.transparent^[2] := bb^.transparent^[2] - clob^.fp_hi;
-      end;
+      if instruction_attributes[instr^.opc].class in post_calls then
+        with instr^.opnds[instr^.h.nopnds + 1]: clob do begin
+          bb^.transparent^[0] := bb^.transparent^[0] - clob.ip;
+          bb^.transparent^[1] := bb^.transparent^[1] - clob.fp_lo;
+          bb^.transparent^[2] := bb^.transparent^[2] - clob.fp_hi;
+        end;
       if post_bb_v_ptr_t(bb)^.ctl = nil then
         if instruction_attributes[instr^.opc].class in post_transfers then
           post_bb_v_ptr_t(bb)^.ctl := instr;

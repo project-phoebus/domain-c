@@ -618,7 +618,7 @@ end;
 function find_fge_operand(
     i: instr_ptr_t): opnd_ptr_t; options(val_param); internal;
 var
-  k: integer;
+  k: integer32;
 begin
   for k := 1 to i^.h.nopnds do
     if i^.opnds[k].h.kind = operand$flow_graph_edge then begin
@@ -752,8 +752,7 @@ begin
       dd := ko_bottom;
     operand$none, operand$forward_label_reference, operand$flow_graph_edge,
         operand$symbol_definition, operand$label_reference,
-        operand$join_birthpoint_inputs, operand$exception_information,
-        operand$spare_2:
+        operand$join_birthpoint_inputs, operand$exception_information:
       bug_check('KONST_\DD_FROM_OPERAND -- illegal operand kind%$');
     otherwise
       bug_check('KONST_\DD_FROM_OPERAND -- unrecognized operand kind%$');
@@ -959,6 +958,10 @@ begin
       taken := 27 in bv_word_t(v);
       known := 27 in bv_word_t(m);
       end;
+    ord(opc$bnl2v), ord(opc$bl2v), ord(opc$bgt), ord(opc$ble),
+    ord(opc$bge), ord(opc$blt), ord(opc$bhi), ord(opc$bls),
+    ord(opc$blo), ord(opc$bhs), ord(opc$fbeq), ord(opc$fbne),
+    ord(opc$fbgt), ord(opc$fble), ord(opc$fbge), ord(opc$fblt): ;
     otherwise
   end;
   if known then begin
@@ -990,7 +993,6 @@ procedure evaluate_instruction(
 var
   res: integer32;
   done: bv_word_t;
-  op: opnd_ptr_t;
   dd: ko_dd_ptr_t;
   e: ko_edge_ptr_t;
   k: integer32;
@@ -1024,11 +1026,12 @@ begin
     ord(opc$fbge), ord(opc$fblt): begin
       if i^.opnds[1].h.kind <> operand$flow_graph_edge then
         bug_check('KONST_\EVALUATE_INSTRUCTION -- target of cond-branch is not expressed as an FGE%$');
-      op := addr(i^.opnds[i^.h.nopnds]);
-      if not (op^.h.kind in [operand$ip_condition_codes,
-              operand$fp_condition_codes]) then
-        bug_check('KONST_\EVALUATE_INSTRUCTION -- condition codes operands not at expected index%$');
-      dd := ko_lts_ptr_t(op^.lts)^.definition_descriptor;
+      with i^.opnds[i^.h.nopnds]: op do begin
+        if not (op.h.kind in [operand$ip_condition_codes,
+                operand$fp_condition_codes]) then
+          bug_check('KONST_\EVALUATE_INSTRUCTION -- condition codes operands not at expected index%$');
+        dd := ko_lts_ptr_t(op.lts)^.definition_descriptor;
+      end;
       if dd = nil then
         bug_check('KONST_\EVALUATE_INSTRUCTION -- no definition descriptor for CC input%$');
       if not can_predict_conditional_branch(i, dd) then begin

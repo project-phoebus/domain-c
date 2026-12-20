@@ -641,11 +641,15 @@ begin
             r := x;
           iv_neg: begin
             y := x^.left;
-            if (y^.kind = iv_lts) or else (y^.kind = iv_operand) then
-              r := y
-            else if y^.kind = iv_mul then
-              if y^.left^.kind = iv_lts then
-                r := y^.left;
+            case y^.kind of
+              iv_lts, iv_operand:
+                r := y;
+              iv_mul:
+                if y^.left^.kind = iv_lts then
+                  r := y^.left;
+              otherwise
+                ;
+            end;
           end;
           iv_mul:
             if x^.left^.kind = iv_lts then
@@ -656,11 +660,15 @@ begin
       end;
       iv_neg: begin
         y := e^.left;
-        if (y^.kind = iv_lts) or else (y^.kind = iv_operand) then
-          r := y
-        else if y^.kind = iv_mul then
-          if y^.left^.kind = iv_lts then
-            r := y^.left;
+        case y^.kind of
+          iv_lts, iv_operand:
+            r := y;
+          iv_mul:
+            if y^.left^.kind = iv_lts then
+              r := y^.left;
+          otherwise
+            ;
+        end;
       end;
       iv_mul:
         if e^.left^.kind = iv_lts then
@@ -965,10 +973,13 @@ begin
   r := false;
   if (a^.kind = iv_operand) and then (b^.kind = iv_operand) then
     if b^.opnd.h.kind = a^.opnd.h.kind then
-      if a^.opnd.h.kind in [operand$displacement_arg_block..
-                            operand$displacement_XSB_base] then
-        if b^.opnd.link = a^.opnd.link then
-          r := true;
+      case a^.opnd.h.kind of
+        operand$displacement_arg_block, operand$displacement_stack_frame,
+        operand$displacement_literal_pool, operand$displacement_XSB_base:
+          if b^.opnd.link = a^.opnd.link then
+            r := true;
+        otherwise ;
+      end;
   same_base_operand := r;
 end;
 
@@ -982,11 +993,13 @@ function operand_offset_difference(
 var
   d: integer32;
 begin
-  if a^.opnd.h.kind in [operand$displacement_arg_block..
-                        operand$displacement_XSB_base] then
-    d := a^.opnd.value - b^.opnd.value
-  else
-    d := 0;
+  case a^.opnd.h.kind of
+    operand$displacement_arg_block, operand$displacement_stack_frame,
+    operand$displacement_literal_pool, operand$displacement_XSB_base:
+      d := a^.opnd.value - b^.opnd.value;
+    otherwise
+      d := 0;
+  end;
   operand_offset_difference := iv_utils_$create_value_expression(d);
 end;
 
@@ -2167,7 +2180,6 @@ var
   pos: 0..255;
   opc: opc$w_t;
   i: instr_ptr_t;
-  p: opnd_ptr_t;
   clr: lr_ptr_t;
   cvalue: integer32;
   cop: opnd_ptr_t;
@@ -2195,29 +2207,30 @@ begin
         i^.opnds[k].h.num := k;
       for k := 1 to n do begin
         pos := iv_opnd_pos[e^.kind, k];
-        p := addr(i^.opnds[pos]);
-        p^.h.rrp := [rrp$read];
-        iv_utils_$live_range_from_elaborated_expression(e^.child[k], bb, clr,
-                                                        cvalue, cop, ckind);
-        case ckind of
-          1: begin
-            opnd_bytes_ptr_t(p)^.b3 := (opnd_bytes_ptr_t(p)^.b3 & 16#E0)
-                                       ! e^.child[k]^.rclass;
-            p^.ptr := clr;
+        with i^.opnds[pos]: p do begin
+          p.h.rrp := [rrp$read];
+          iv_utils_$live_range_from_elaborated_expression(e^.child[k], bb, clr,
+                                                          cvalue, cop, ckind);
+          case ckind of
+            1: begin
+              opnd_bytes_ptr_t(addr(p))^.b3 := (opnd_bytes_ptr_t(addr(p))^.b3 & 16#E0)
+                                         ! e^.child[k]^.rclass;
+              p.ptr := clr;
+            end;
+            3: begin
+              p.h.kind := operand$immediate;
+              p.value := cvalue;
+              p.link := nil;
+              p.h.bytes := 4;
+              p.h.count := 0;
+            end;
+            2: begin
+              p := cop^;
+              p.h.num := k;
+            end;
+            otherwise
+              ;
           end;
-          3: begin
-            p^.h.kind := operand$immediate;
-            p^.value := cvalue;
-            p^.link := nil;
-            p^.h.bytes := 4;
-            p^.h.count := 0;
-          end;
-          2: begin
-            p^ := cop^;
-            p^.h.num := k;
-          end;
-          otherwise
-            ;
         end;
       end;
       if e^.kind = iv_load then begin
@@ -3317,7 +3330,6 @@ var
   i: instr_ptr_t;
   inp: iv_jbi_ptr_t;
   k: integer32;
-  o: opnd_ptr_t;
 begin
   l := iv_lts_ptr_t(s^.l24);
   if s^.f2.exposed then begin
@@ -3341,13 +3353,13 @@ begin
         inp := inp^.next_op;
       end;
     end;
-    for k := 1 to i^.h.nopnds do begin
-      o := addr(i^.opnds[k]);
-      if o^.h.kind in [operand$ip_reg..operand$fp_reg_pair_physical] then
-        if o^.h.read then
-          if operand_has_same_induction_variable(s, o) then
-            f^(o^.lts);
-    end;
+    for k := 1 to i^.h.nopnds do
+      with i^.opnds[k]: o do begin
+        if o.h.kind in [operand$ip_reg..operand$fp_reg_pair_physical] then
+          if o.h.read then
+            if operand_has_same_induction_variable(s, addr(o)) then
+              f^(o.lts);
+      end;
   end;
 end;
 

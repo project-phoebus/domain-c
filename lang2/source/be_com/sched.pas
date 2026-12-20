@@ -1029,40 +1029,39 @@ function instr_ok_as_trapcc_driver(
     lr_b: sc_lr_ptr_t): boolean; options(val_param, internal);
 var
   k: integer32;
-  op: sc_opnd_ptr_t;
   lts: sc_lts_ptr_t;
   lr: sc_lr_ptr_t;
 begin
-  for k := 1 to i^.h.nopnds do begin
-    op := addr(i^.opnds[k]);
-    if op^.h.kind in [operand$ip_reg .. operand$fp_reg_pair_physical,
-                      operand$argument_block_memory ..
-                      operand$well_behaved_memory] then begin
-      lts := op^.lts;
-      lr := lts^.lr;
-      if (lr <> lr_a) and then (lr <> lr_b) then begin
-        if op^.h.rrp * [rrp$read, rrp$intend_to_modify] = [rrp$read] then begin
-          if not lts^.f2.locked then
-            if lr^.f2.locked or else (rrp$intend_to_modify in lts^.rrp) then begin
+  for k := 1 to i^.h.nopnds do
+    with i^.opnds[k]: op do begin
+      if op.h.kind in [operand$ip_reg .. operand$fp_reg_pair_physical,
+                       operand$argument_block_memory ..
+                       operand$well_behaved_memory] then begin
+        lts := op.lts;
+        lr := lts^.lr;
+        if (lr <> lr_a) and then (lr <> lr_b) then begin
+          if op.h.rrp * [rrp$read, rrp$intend_to_modify] = [rrp$read] then begin
+            if not lts^.f2.locked then
+              if lr^.f2.locked or else (rrp$intend_to_modify in lts^.rrp) then begin
+                instr_ok_as_trapcc_driver := false;
+                return;
+              end;
+          end
+          else if op.h.rrp * [rrp$modify, rrp$write] <> [] then begin
+            if not lts^.f2.locked and then
+                (lr^.f2.locked or else (rrp$intend_to_modify in lts^.rrp)) then begin
               instr_ok_as_trapcc_driver := false;
               return;
             end;
-        end
-        else if op^.h.rrp * [rrp$modify, rrp$write] <> [] then begin
-          if not lts^.f2.locked and then
-              (lr^.f2.locked or else (rrp$intend_to_modify in lts^.rrp)) then begin
-            instr_ok_as_trapcc_driver := false;
-            return;
-          end;
-          if not lts^.f2.locked and then
-              ((op^.link <> nil) or else lts^.f2.final) then begin
-            instr_ok_as_trapcc_driver := false;
-            return;
+            if not lts^.f2.locked and then
+                ((op.link <> nil) or else lts^.f2.final) then begin
+              instr_ok_as_trapcc_driver := false;
+              return;
+            end;
           end;
         end;
       end;
     end;
-  end;
   instr_ok_as_trapcc_driver := true;
 end;
 
@@ -1125,18 +1124,17 @@ procedure undo_p1_lock_test(
     i: sc_instr_ptr_t); options(val_param, internal);
 var
   k: integer32;
-  op: sc_opnd_ptr_t;
   lts: sc_lts_ptr_t;
 begin
-  for k := i^.h.nopnds downto 1 do begin
-    op := addr(i^.opnds[k]);
-    if op^.h.kind in sc_regs_and_memory then
-      if op^.h.rrp * [rrp$read, rrp$unconsumed] = [] then begin
-        lts := op^.lts;
-        lts^.f2.locked := true;
-        lts^.lr^.f2.locked := true;
-      end;
-  end;
+  for k := i^.h.nopnds downto 1 do
+    with i^.opnds[k]: op do begin
+      if op.h.kind in sc_regs_and_memory then
+        if op.h.rrp * [rrp$read, rrp$unconsumed] = [] then begin
+          lts := op.lts;
+          lts^.f2.locked := true;
+          lts^.lr^.f2.locked := true;
+        end;
+    end;
 end;
 
 { test_p1_call_lock - whether the physical register that op (the first
@@ -1173,7 +1171,6 @@ var
   regs: sc_regs_t;
   k: integer32;
   j: integer32;
-  o: sc_opnd_ptr_t;
   clob: sc_clob_ptr_t;
   ip_phys: sc_phys_ptr_t;
   fp_phys: sc_phys_ptr_t;
@@ -1218,69 +1215,69 @@ begin
 
   { The physical registers it writes. }
   regs := [];
-  for k := i^.h.nopnds downto 1 do begin
-    o := addr(i^.opnds[k]);
-    if o^.h.kind in sc_regs_and_memory then
-      if o^.h.rrp * [rrp$read, rrp$unconsumed] = [] then begin
-        lr := o^.lts^.lr;
-        if get_phys_lr_num(lr, n) then
-          regs := regs + [n];
-        if o^.lts^.f2.locked then begin
-          if o^.lts^.ec <> 0 then
-            goto 99;
-        end
-        else begin
-          if lr^.f2.locked then
-            goto 99;
-          if not get_phys_lr_num(lr, n) then
-            goto 99;
-          r := o^.link;
-          if r <> nil then begin
-            if r^.link <> nil then
-              bug_check('SCHED_$TEST_P1_CALL_LOCK: Physical destination of call has multiple consumers%$');
-            if sc_instr_ptr_t(utils_ins_$operands_instruction(opnd_ptr_t(r)))^.next = nil then
+  for k := i^.h.nopnds downto 1 do
+    with i^.opnds[k]: o do begin
+      if o.h.kind in sc_regs_and_memory then
+        if o.h.rrp * [rrp$read, rrp$unconsumed] = [] then begin
+          lr := o.lts^.lr;
+          if get_phys_lr_num(lr, n) then
+            regs := regs + [n];
+          if o.lts^.f2.locked then begin
+            if o.lts^.ec <> 0 then
               goto 99;
+          end
+          else begin
+            if lr^.f2.locked then
+              goto 99;
+            if not get_phys_lr_num(lr, n) then
+              goto 99;
+            r := o.link;
+            if r <> nil then begin
+              if r^.link <> nil then
+                bug_check('SCHED_$TEST_P1_CALL_LOCK: Physical destination of call has multiple consumers%$');
+              if sc_instr_ptr_t(utils_ins_$operands_instruction(opnd_ptr_t(r)))^.next = nil then
+                goto 99;
+            end;
           end;
         end;
-      end;
-  end;
+    end;
 
   { The registers it reads. }
-  for k := i^.h.nopnds downto 1 do begin
-    o := addr(i^.opnds[k]);
-    if o^.h.kind in sc_regs_and_memory then
-      if o^.h.rrp * [rrp$read, rrp$unconsumed] <> [] then begin
-        lts := o^.lts;
-        lr := lts^.lr;
-        if lr^.f2.locked and then (o^.h.unconsumed or else not lts^.f2.locked) then begin
-          if get_phys_lr_num(lr, n) then begin
-            if n in regs then
-              goto 30;
+  for k := i^.h.nopnds downto 1 do
+    with i^.opnds[k]: o do begin
+      if o.h.kind in sc_regs_and_memory then
+        if o.h.rrp * [rrp$read, rrp$unconsumed] <> [] then begin
+          lts := o.lts;
+          lr := lts^.lr;
+          if lr^.f2.locked and then (o.h.unconsumed or else not lts^.f2.locked) then begin
+            if get_phys_lr_num(lr, n) then begin
+              if n in regs then
+                goto 30;
+              goto 99;
+            end;
+            for j := k + 1 to i^.h.nopnds do begin
+              r := addr(i^.opnds[j]);
+              if r^.h.kind in sc_regs_and_memory then
+                if r^.h.rrp * [rrp$read, rrp$unconsumed] = [] then
+                  if r^.lts^.lr = lr then
+                    goto 30;
+            end;
             goto 99;
           end;
-          for j := k + 1 to i^.h.nopnds do begin
-            r := addr(i^.opnds[j]);
-            if r^.h.kind in sc_regs_and_memory then
-              if r^.h.rrp * [rrp$read, rrp$unconsumed] = [] then
-                if r^.lts^.lr = lr then
-                  goto 30;
-          end;
-          goto 99;
+          if lr^.f2.locked or else lts^.f2.locked then
+            goto 30;
+          if not (rrp$intend_to_modify in lts^.rrp) then
+            goto 30;
+          if o.h.intend_to_modify then
+            goto 30;
+          r := o.link;
+          while r^.link <> nil do
+            r := r^.link;
+          if sc_instr_ptr_t(utils_ins_$operands_instruction(opnd_ptr_t(r))) <> i then
+            goto 99;
         end;
-        if lr^.f2.locked or else lts^.f2.locked then
-          goto 30;
-        if not (rrp$intend_to_modify in lts^.rrp) then
-          goto 30;
-        if o^.h.intend_to_modify then
-          goto 30;
-        r := o^.link;
-        while r^.link <> nil do
-          r := r^.link;
-        if sc_instr_ptr_t(utils_ins_$operands_instruction(opnd_ptr_t(r))) <> i then
-          goto 99;
-      end;
-30:
-  end;
+  30:
+    end;
 
   { The registers it clobbers. }
   if instruction_attributes[i^.opc].class in sc_calls then begin
@@ -1332,7 +1329,6 @@ function test_p1_lock(
 var
   locked: boolean;
   k: integer32;
-  op: sc_opnd_ptr_t;
   lts: sc_lts_ptr_t;
   lr: sc_lr_ptr_t;
   r: sc_opnd_ptr_t;
@@ -1354,73 +1350,73 @@ begin
       locked := true;
 
   { Its results unlocked. }
-  for k := i^.h.nopnds downto 1 do begin
-    op := addr(i^.opnds[k]);
-    if op^.h.kind in sc_regs_and_memory then
-      if op^.h.rrp * [rrp$read, rrp$unconsumed] = [] then begin
-        lts := op^.lts;
-        lr := lts^.lr;
-        if op^.h.kind = operand$ip_condition_codes then begin
-          if ip_written <> nil then
-            bug_check('SCHED_$TEST_P1_LOCK: Instruction sets condition code twice%$');
-          ip_written := op^.lts;
-        end
-        else if op^.h.kind = operand$fp_condition_codes then begin
-          if fp_written <> nil then
-            bug_check('SCHED_$TEST_P1_LOCK: Instruction sets condition code twice%$');
-          fp_written := op^.lts;
+  for k := i^.h.nopnds downto 1 do
+    with i^.opnds[k]: op do begin
+      if op.h.kind in sc_regs_and_memory then
+        if op.h.rrp * [rrp$read, rrp$unconsumed] = [] then begin
+          lts := op.lts;
+          lr := lts^.lr;
+          if op.h.kind = operand$ip_condition_codes then begin
+            if ip_written <> nil then
+              bug_check('SCHED_$TEST_P1_LOCK: Instruction sets condition code twice%$');
+            ip_written := op.lts;
+          end
+          else if op.h.kind = operand$fp_condition_codes then begin
+            if fp_written <> nil then
+              bug_check('SCHED_$TEST_P1_LOCK: Instruction sets condition code twice%$');
+            fp_written := op.lts;
+          end;
+          if not op.lts^.f2.locked then
+            bug_check('SCHED_$TEST_P1_LOCK: LTS lock bit was already off%$');
+          op.lts^.f2.locked := false;
+          if not lr^.f2.locked then
+            bug_check('SCHED_$TEST_P1_LOCK: LR lock bit was already off%$');
+          lr^.f2.locked := false;
         end;
-        if not op^.lts^.f2.locked then
-          bug_check('SCHED_$TEST_P1_LOCK: LTS lock bit was already off%$');
-        op^.lts^.f2.locked := false;
-        if not lr^.f2.locked then
-          bug_check('SCHED_$TEST_P1_LOCK: LR lock bit was already off%$');
-        lr^.f2.locked := false;
-      end;
-  end;
+    end;
 
   { Its inputs. }
-  for k := i^.h.nopnds downto 1 do begin
-    op := addr(i^.opnds[k]);
-    if op^.h.kind in sc_regs_and_memory then begin
-      lts := op^.lts;
-      lr := lts^.lr;
-      if op^.h.read then begin
-        if op^.h.kind = operand$ip_condition_codes then
-          ip_read := lts
-        else if op^.h.kind = operand$fp_condition_codes then
-          fp_read := lts;
-        if not lts^.f2.locked then begin
-          if lr^.f2.locked then
-            locked := true
-          else if (rrp$intend_to_modify in lts^.rrp) and then
-                  not op^.h.intend_to_modify then begin
-            r := op^.link;
-            while r^.link <> nil do
-              r := r^.link;
-            if sc_instr_ptr_t(utils_ins_$operands_instruction(opnd_ptr_t(r))) <> i then
-              locked := true;
+  for k := i^.h.nopnds downto 1 do
+    with i^.opnds[k]: op do begin
+      if op.h.kind in sc_regs_and_memory then begin
+        lts := op.lts;
+        lr := lts^.lr;
+        if op.h.read then begin
+          if op.h.kind = operand$ip_condition_codes then
+            ip_read := lts
+          else if op.h.kind = operand$fp_condition_codes then
+            fp_read := lts;
+          if not lts^.f2.locked then begin
+            if lr^.f2.locked then
+              locked := true
+            else if (rrp$intend_to_modify in lts^.rrp) and then
+                    not op.h.intend_to_modify then begin
+              r := op.link;
+              while r^.link <> nil do
+                r := r^.link;
+              if sc_instr_ptr_t(utils_ins_$operands_instruction(opnd_ptr_t(r))) <> i then
+                locked := true;
+            end;
           end;
+          if not locked then begin
+            if get_phys_lr_num(lr, n) and then not (op.h.kind in sc_ccs) and then
+               not (instruction_attributes[i^.opc].class in sc_call_like) then
+              locked := test_p1_call_lock(op.lts^.refs)
+            else if (op.h.kind in sc_ccs) and then
+                    (instruction_attributes[i^.opc].class = class$trap_cond) then
+              locked := test_p1_trapcc_lock(i, addr(op));
+          end;
+        end
+        else if op.h.unconsumed then begin
+          if op.h.kind = operand$ip_condition_codes then
+            sc_ip_cc_live := true;
+          if op.h.kind = operand$fp_condition_codes then
+            sc_fp_cc_live := true;
+          if lr^.f2.locked then
+            locked := true;
         end;
-        if not locked then begin
-          if get_phys_lr_num(lr, n) and then not (op^.h.kind in sc_ccs) and then
-             not (instruction_attributes[i^.opc].class in sc_call_like) then
-            locked := test_p1_call_lock(op^.lts^.refs)
-          else if (op^.h.kind in sc_ccs) and then
-                  (instruction_attributes[i^.opc].class = class$trap_cond) then
-            locked := test_p1_trapcc_lock(i, op);
-        end;
-      end
-      else if op^.h.unconsumed then begin
-        if op^.h.kind = operand$ip_condition_codes then
-          sc_ip_cc_live := true;
-        if op^.h.kind = operand$fp_condition_codes then
-          sc_fp_cc_live := true;
-        if lr^.f2.locked then
-          locked := true;
       end;
     end;
-  end;
 
   if check_clobbered_registers(i) then
     locked := true;
@@ -1548,7 +1544,6 @@ var
   nxt: sc_instr_ptr_t;
   cls: instr_class_t;
   branch: sc_instr_ptr_t;
-  op: sc_opnd_ptr_t;
   lts: sc_lts_ptr_t;
   lr: sc_lr_ptr_t;
   k: integer32;
@@ -1602,62 +1597,62 @@ begin
         bug_check('SCHED_$PASS1: RETURN instruction after a conditional branch%$');
     end
     else begin
-      if cls in [class$branch, class$fp_branch] then begin
-        op := addr(i^.opnds[i^.h.nopnds]);
-        sc_branch_cc := op^.lts;
-        if op^.h.kind = operand$ip_condition_codes then
-          sc_ip_cc_start := sc_branch_cc
-        else
-          sc_fp_cc_start := sc_branch_cc;
-        lts := sc_branch_cc;
-        if lts^.refs^.h.write or else lts^.refs^.h.modify then begin
-          if lts^.refs^.link <> op then
-            bug_check('SCHED_$PASS1: Improperly formed CC chain%$');
-          sc_branch_cc^.refs^.link := nil;
-        end
-        else begin
-          if not lts^.f2.exposed or else (lts^.refs <> op) then
-            bug_check('SCHED_$PASS1: Improperly formed CC chain%$');
-          sc_branch_cc^.refs := nil;
-        end;
-        lts := sc_branch_cc;
-        if lts^.f2.final then
-          if sc_bb^.finals = lts then
-            sc_bb^.finals := lts^.next_final
+      if cls in [class$branch, class$fp_branch] then
+        with i^.opnds[i^.h.nopnds]: op do begin
+          sc_branch_cc := op.lts;
+          if op.h.kind = operand$ip_condition_codes then
+            sc_ip_cc_start := sc_branch_cc
           else
-            remove_lts_from_final_list(lts);
-        op^.link := nil;
-      end;
+            sc_fp_cc_start := sc_branch_cc;
+          lts := sc_branch_cc;
+          if lts^.refs^.h.write or else lts^.refs^.h.modify then begin
+            if lts^.refs^.link <> addr(op) then
+              bug_check('SCHED_$PASS1: Improperly formed CC chain%$');
+            sc_branch_cc^.refs^.link := nil;
+          end
+          else begin
+            if not lts^.f2.exposed or else (lts^.refs <> addr(op)) then
+              bug_check('SCHED_$PASS1: Improperly formed CC chain%$');
+            sc_branch_cc^.refs := nil;
+          end;
+          lts := sc_branch_cc;
+          if lts^.f2.final then
+            if sc_bb^.finals = lts then
+              sc_bb^.finals := lts^.next_final
+            else
+              remove_lts_from_final_list(lts);
+          op.link := nil;
+        end;
       branch := i;
     end;
     i^.h.modify := 2;
     if cls in [class$branch, class$fp_branch] then
       i^.opnds[i^.h.nopnds].h.kind := operand$none;
     if cls <> class$return then begin
-      for k := 1 to i^.h.nopnds do begin
-        op := addr(i^.opnds[k]);
-        if (op^.h.kind in [operand$ip_reg .. operand$fp_reg_pair_physical]) and then
-           op^.h.read then begin
-          lr := op^.lts^.lr;
-          if op^.lts^.f2.final then
-            remove_lts_from_final_list(op^.lts);
-          if not op^.lts^.f2.setup then begin
-            p1_setup_lts(op^.lts);
-            if op^.lts^.f2.locked then
-              instr_bug_check('SCHED_$PASS1: LTS lock bit was already on - initial jump scan near line %LD%$',
-                              i^);
-            if lr^.f2.locked then
-              instr_bug_check('SCHED_$PASS1: LR lock bit was already on - initial jump scan near line %LD%$',
-                              i^);
-            op^.lts^.f2.locked := true;
-            lr^.f2.locked := true;
+      for k := 1 to i^.h.nopnds do
+        with i^.opnds[k]: op do begin
+          if (op.h.kind in [operand$ip_reg .. operand$fp_reg_pair_physical]) and then
+             op.h.read then begin
+            lr := op.lts^.lr;
+            if op.lts^.f2.final then
+              remove_lts_from_final_list(op.lts);
+            if not op.lts^.f2.setup then begin
+              p1_setup_lts(op.lts);
+              if op.lts^.f2.locked then
+                instr_bug_check('SCHED_$PASS1: LTS lock bit was already on - initial jump scan near line %LD%$',
+                                i^);
+              if lr^.f2.locked then
+                instr_bug_check('SCHED_$PASS1: LR lock bit was already on - initial jump scan near line %LD%$',
+                                i^);
+              op.lts^.f2.locked := true;
+              lr^.f2.locked := true;
+            end;
+            if op.lts^.ec = 0 then
+              bug_check('SCHED_$PASS1: segment EC about to go negative%$');
+            op.lts^.ec := op.lts^.ec - 1;
+            p1_touch_segment(op.lts);
           end;
-          if op^.lts^.ec = 0 then
-            bug_check('SCHED_$PASS1: segment EC about to go negative%$');
-          op^.lts^.ec := op^.lts^.ec - 1;
-          p1_touch_segment(op^.lts);
         end;
-      end;
       if sc_branches = nil then
         sc_branches := i
       else
@@ -1742,34 +1737,34 @@ begin
       end;
     end;
     i^.mark := i^.mark ! 3;
-    for k := i^.h.nopnds downto 1 do begin
-      op := addr(i^.opnds[k]);
-      if (op^.h.kind in sc_regs_and_memory) and then op^.h.read then begin
-        lts := op^.lts;
-        if not lts^.f2.setup then begin
-          lr := lts^.lr;
-          if op^.lts^.f2.locked then
-            instr_bug_check('SCHED_$PASS1: LTS lock bit was already on near line %LD%$',
-                            i^);
-          if lr^.f2.locked then
-            instr_bug_check('SCHED_$PASS1: LR lock bit was already on near line %LD%$',
-                            i^);
-          op^.lts^.f2.locked := true;
-          lr^.f2.locked := true;
+    for k := i^.h.nopnds downto 1 do
+      with i^.opnds[k]: op do begin
+        if (op.h.kind in sc_regs_and_memory) and then op.h.read then begin
+          lts := op.lts;
+          if not lts^.f2.setup then begin
+            lr := lts^.lr;
+            if op.lts^.f2.locked then
+              instr_bug_check('SCHED_$PASS1: LTS lock bit was already on near line %LD%$',
+                              i^);
+            if lr^.f2.locked then
+              instr_bug_check('SCHED_$PASS1: LR lock bit was already on near line %LD%$',
+                              i^);
+            op.lts^.f2.locked := true;
+            lr^.f2.locked := true;
+          end;
+          i^.enable := i^.enable + 1;
+          if not op.lts^.f2.setup then
+            p1_setup_lts(op.lts);
+          h := (i^.height & 16#FFFC) + op.h.b2_3_0 * 4;
+          if h <= op.lts^.w32 then
+            h := op.lts^.w32;
+          op.lts^.w32 := h;
+          if op.lts^.ec = 0 then
+            bug_check('SCHED_$PASS1: segment EC about to go negative%$');
+          op.lts^.ec := op.lts^.ec - 1;
+          p1_touch_segment(op.lts);
         end;
-        i^.enable := i^.enable + 1;
-        if not op^.lts^.f2.setup then
-          p1_setup_lts(op^.lts);
-        h := (i^.height & 16#FFFC) + op^.h.b2_3_0 * 4;
-        if h <= op^.lts^.w32 then
-          h := op^.lts^.w32;
-        op^.lts^.w32 := h;
-        if op^.lts^.ec = 0 then
-          bug_check('SCHED_$PASS1: segment EC about to go negative%$');
-        op^.lts^.ec := op^.lts^.ec - 1;
-        p1_touch_segment(op^.lts);
       end;
-    end;
     if i^.enable = 0 then
       p2_temp_act_instr(i);
   end;
@@ -1881,36 +1876,35 @@ procedure init_p2_instr_update(
     i: sc_instr_ptr_t); options(val_param, internal);
 var
   k: integer32;
-  op: sc_opnd_ptr_t;
   r: sc_opnd_ptr_t;
   ri: sc_instr_ptr_t;
 begin
-  for k := 1 to i^.h.nopnds do begin
-    op := addr(i^.opnds[k]);
-    if (op^.h.kind in sc_regs_and_memory) and then not op^.h.unconsumed then
-      if op^.h.read then begin
-        if op^.lts^.ec = 1 then begin
-          r := op;
-          while r^.link <> nil do
-            r := r^.link;
-          if r^.h.intend_to_modify then begin
-            ri := sc_instr_ptr_t(integer32(r) - 32 - r^.h.num * 12);
-            ri^.enable := ri^.enable - 1;
-            if ri^.enable = 0 then
-              p2_temp_act_instr(ri);
+  for k := 1 to i^.h.nopnds do
+    with i^.opnds[k]: op do begin
+      if (op.h.kind in sc_regs_and_memory) and then not op.h.unconsumed then
+        if op.h.read then begin
+          if op.lts^.ec = 1 then begin
+            r := addr(op);
+            while r^.link <> nil do
+              r := r^.link;
+            if r^.h.intend_to_modify then begin
+              ri := sc_instr_ptr_t(integer32(r) - 32 - r^.h.num * 12);
+              ri^.enable := ri^.enable - 1;
+              if ri^.enable = 0 then
+                p2_temp_act_instr(ri);
+            end;
           end;
-        end;
-        op^.lts^.ec := op^.lts^.ec + 1;
-      end
-      else
-        p2_process_lts(op^.lts);
-  end;
-  for k := 1 to i^.h.nopnds do begin
-    op := addr(i^.opnds[k]);
-    if (op^.h.kind in sc_regs_and_memory) and then not op^.h.unconsumed and then
-       op^.h.read then
-      op^.lts^.ec := op^.lts^.ec - 1;
-  end;
+          op.lts^.ec := op.lts^.ec + 1;
+        end
+        else
+          p2_process_lts(op.lts);
+    end;
+  for k := 1 to i^.h.nopnds do
+    with i^.opnds[k]: op do begin
+      if (op.h.kind in sc_regs_and_memory) and then not op.h.unconsumed and then
+         op.h.read then
+        op.lts^.ec := op.lts^.ec - 1;
+    end;
 end;
 
 { undo_p2_lock_test - what test_p2_lock did to i's inputs put back: a
@@ -1924,29 +1918,28 @@ procedure undo_p2_lock_test(
     i: sc_instr_ptr_t); options(val_param, internal);
 var
   k: integer32;
-  op: sc_opnd_ptr_t;
   r: sc_opnd_ptr_t;
   rmw: sc_instr_ptr_t;
 begin
-  for k := 1 to i^.h.nopnds do begin
-    op := addr(i^.opnds[k]);
-    if (op^.h.kind in sc_regs_and_memory) and then op^.h.read then begin
-      if op^.lts^.ec = 0 then begin
-        op^.lts^.f2.locked := true;
-        op^.lts^.lr^.f2.locked := true;
+  for k := 1 to i^.h.nopnds do
+    with i^.opnds[k]: op do begin
+      if (op.h.kind in sc_regs_and_memory) and then op.h.read then begin
+        if op.lts^.ec = 0 then begin
+          op.lts^.f2.locked := true;
+          op.lts^.lr^.f2.locked := true;
+        end;
+        rmw := nil;
+        if not op.h.intend_to_modify then begin
+          r := addr(op);
+          while r^.link <> nil do
+            r := r^.link;
+          if r^.h.intend_to_modify then
+            rmw := sc_instr_ptr_t(integer32(r) - 32 - r^.h.num * 12);
+        end;
+        if i <> rmw then
+          op.lts^.ec := op.lts^.ec + 1;
       end;
-      rmw := nil;
-      if not op^.h.intend_to_modify then begin
-        r := op;
-        while r^.link <> nil do
-          r := r^.link;
-        if r^.h.intend_to_modify then
-          rmw := sc_instr_ptr_t(integer32(r) - 32 - r^.h.num * 12);
-      end;
-      if i <> rmw then
-        op^.lts^.ec := op^.lts^.ec + 1;
     end;
-  end;
 end;
 
 { all_inputs_available - whether the instruction of op (a reader of a
@@ -1967,7 +1960,6 @@ label
 var
   t: sc_instr_ptr_t;
   k: integer32;
-  o: sc_opnd_ptr_t;
   lts: sc_lts_ptr_t;
 begin
   t := sc_instr_ptr_t(utils_ins_$operands_instruction(opnd_ptr_t(op)));
@@ -1977,23 +1969,23 @@ begin
   all_inputs_available := true;
   if instruction_attributes[t^.opc].class <> class$trap_cond then
     goto 99;
-  for k := 1 to t^.h.nopnds do begin
-    o := addr(t^.opnds[k]);
-    if o^.h.read and then
-       (o^.h.kind in [operand$ip_reg .. operand$fp_reg_pair_physical,
-                      operand$argument_block_memory ..
-                      operand$well_behaved_memory]) then begin
-      lts := o^.lts;
-      if (lts^.rrp * [rrp$modify, rrp$write]) <> [] then
-        if sc_instr_ptr_t(utils_ins_$operands_instruction(opnd_ptr_t(lts^.refs))) = instr then
-          next;
-      if not lts^.f2.locked or else
-         (o^.h.intend_to_modify and then (lts^.ec <> 1)) then begin
-        all_inputs_available := false;
-        goto 99;
+  for k := 1 to t^.h.nopnds do
+    with t^.opnds[k]: o do begin
+      if o.h.read and then
+         (o.h.kind in [operand$ip_reg .. operand$fp_reg_pair_physical,
+                       operand$argument_block_memory ..
+                       operand$well_behaved_memory]) then begin
+        lts := o.lts;
+        if (lts^.rrp * [rrp$modify, rrp$write]) <> [] then
+          if sc_instr_ptr_t(utils_ins_$operands_instruction(opnd_ptr_t(lts^.refs))) = instr then
+            next;
+        if not lts^.f2.locked or else
+           (o.h.intend_to_modify and then (lts^.ec <> 1)) then begin
+          all_inputs_available := false;
+          goto 99;
+        end;
       end;
     end;
-  end;
 99:
 end;
 
@@ -2025,7 +2017,6 @@ var
   regs: sc_regs_t;
   k: integer32;
   j: integer32;
-  o: sc_opnd_ptr_t;
   r: sc_opnd_ptr_t;
   d: sc_instr_ptr_t;
   lr: sc_lr_ptr_t;
@@ -2043,103 +2034,103 @@ begin
   regs := [];
 
   { An unavailable input that is not a free physical register. }
-  for k := c^.h.nopnds downto 1 do begin
-    o := addr(c^.opnds[k]);
-    if (o^.h.kind in sc_regs_and_memory) and then o^.h.read then
-      if not o^.lts^.f2.locked then begin
-        lr := o^.lts^.lr;
-        if not get_phys_lr_num(lr, n) or else lr^.f2.locked then begin
-          test_p2_call_lock := true;
-          return;
+  for k := c^.h.nopnds downto 1 do
+    with c^.opnds[k]: o do begin
+      if (o.h.kind in sc_regs_and_memory) and then o.h.read then
+        if not o.lts^.f2.locked then begin
+          lr := o.lts^.lr;
+          if not get_phys_lr_num(lr, n) or else lr^.f2.locked then begin
+            test_p2_call_lock := true;
+            return;
+          end;
         end;
-      end;
-  end;
+    end;
 
-  for k := 1 to c^.h.nopnds do begin
-    o := addr(c^.opnds[k]);
-    if (o^.h.kind in sc_regs_and_memory) and then o^.h.read then
-      o^.lts^.ec := o^.lts^.ec - 1;
-  end;
+  for k := 1 to c^.h.nopnds do
+    with c^.opnds[k]: o do begin
+      if (o.h.kind in sc_regs_and_memory) and then o.h.read then
+        o.lts^.ec := o.lts^.ec - 1;
+    end;
 
   { Its physical inputs' definitions. }
-  for k := 1 to c^.h.nopnds do begin
-    o := addr(c^.opnds[k]);
-    if (o^.h.kind in sc_regs_and_memory) and then o^.h.read then begin
-      lr := o^.lts^.lr;
-      if get_phys_lr_num(lr, n) then begin
-        regs := regs + [n];
-        if not o^.lts^.f2.locked and then not lr^.f2.locked then begin
-          r := o^.lts^.refs;
-          if r^.h.read then
-            bug_check('SCHED_$TEST_P2_CALL_LOCK: Ran off top of basic block with physical register%$');
-          d := sc_instr_ptr_t(integer32(r) - 32 - r^.h.num * 12);
-          if d^.next = nil then
-            locked := true
-          else if d <> instr then
-            for j := 1 to d^.h.nopnds do
-              if (d^.opnds[j].h.kind in sc_regs_and_memory) and then
-                 d^.opnds[j].h.read then
-                d^.opnds[j].lts^.ec := d^.opnds[j].lts^.ec - 1;
-        end;
-      end;
-    end;
-  end;
-
-  { A value it reads and means to modify before its last reader. }
-  for k := 1 to c^.h.nopnds do begin
-    o := addr(c^.opnds[k]);
-    if (o^.h.kind in sc_regs_and_memory) and then o^.h.read then
-      if o^.lts^.f2.locked and then o^.h.intend_to_modify and then (o^.lts^.ec <> 0) then
-        locked := true;
-  end;
-
-  { The registers it writes. }
-  for k := 1 to c^.h.nopnds do begin
-    o := addr(c^.opnds[k]);
-    if (o^.h.kind in sc_regs_and_memory) and then not o^.h.read then begin
-      lr := o^.lts^.lr;
-      if lr^.f2.locked then begin
+  for k := 1 to c^.h.nopnds do
+    with c^.opnds[k]: o do begin
+      if (o.h.kind in sc_regs_and_memory) and then o.h.read then begin
+        lr := o.lts^.lr;
         if get_phys_lr_num(lr, n) then begin
-          if not (n in regs) then
-            locked := true;
-        end
-        else begin
-          for j := 1 to k - 1 do begin
-            r := addr(c^.opnds[j]);
-            if (r^.h.kind in sc_regs_and_memory) and then r^.h.read then
-              if r^.lts^.lr = lr then
-                goto 20;
-          end;
-          locked := true;
-        end;
-      end;
-20:
-    end;
-  end;
-
-  { The counts put back. }
-  for k := 1 to c^.h.nopnds do begin
-    o := addr(c^.opnds[k]);
-    if (o^.h.kind in sc_regs_and_memory) and then o^.h.read then
-      o^.lts^.ec := o^.lts^.ec + 1;
-  end;
-  for k := 1 to c^.h.nopnds do begin
-    o := addr(c^.opnds[k]);
-    if (o^.h.kind in sc_regs_and_memory) and then o^.h.read then begin
-      lr := o^.lts^.lr;
-      if get_phys_lr_num(lr, n) then
-        if not o^.lts^.f2.locked and then not lr^.f2.locked then begin
-          r := o^.lts^.refs;
-          d := sc_instr_ptr_t(integer32(r) - 32 - r^.h.num * 12);
-          if d^.next <> nil then
-            if d <> instr then
+          regs := regs + [n];
+          if not o.lts^.f2.locked and then not lr^.f2.locked then begin
+            r := o.lts^.refs;
+            if r^.h.read then
+              bug_check('SCHED_$TEST_P2_CALL_LOCK: Ran off top of basic block with physical register%$');
+            d := sc_instr_ptr_t(integer32(r) - 32 - r^.h.num * 12);
+            if d^.next = nil then
+              locked := true
+            else if d <> instr then
               for j := 1 to d^.h.nopnds do
                 if (d^.opnds[j].h.kind in sc_regs_and_memory) and then
                    d^.opnds[j].h.read then
-                  d^.opnds[j].lts^.ec := d^.opnds[j].lts^.ec + 1;
+                  d^.opnds[j].lts^.ec := d^.opnds[j].lts^.ec - 1;
+          end;
         end;
+      end;
     end;
-  end;
+
+  { A value it reads and means to modify before its last reader. }
+  for k := 1 to c^.h.nopnds do
+    with c^.opnds[k]: o do begin
+      if (o.h.kind in sc_regs_and_memory) and then o.h.read then
+        if o.lts^.f2.locked and then o.h.intend_to_modify and then (o.lts^.ec <> 0) then
+          locked := true;
+    end;
+
+  { The registers it writes. }
+  for k := 1 to c^.h.nopnds do
+    with c^.opnds[k]: o do begin
+      if (o.h.kind in sc_regs_and_memory) and then not o.h.read then begin
+        lr := o.lts^.lr;
+        if lr^.f2.locked then begin
+          if get_phys_lr_num(lr, n) then begin
+            if not (n in regs) then
+              locked := true;
+          end
+          else begin
+            for j := 1 to k - 1 do begin
+              r := addr(c^.opnds[j]);
+              if (r^.h.kind in sc_regs_and_memory) and then r^.h.read then
+                if r^.lts^.lr = lr then
+                  goto 20;
+            end;
+            locked := true;
+          end;
+        end;
+  20:
+      end;
+    end;
+
+  { The counts put back. }
+  for k := 1 to c^.h.nopnds do
+    with c^.opnds[k]: o do begin
+      if (o.h.kind in sc_regs_and_memory) and then o.h.read then
+        o.lts^.ec := o.lts^.ec + 1;
+    end;
+  for k := 1 to c^.h.nopnds do
+    with c^.opnds[k]: o do begin
+      if (o.h.kind in sc_regs_and_memory) and then o.h.read then begin
+        lr := o.lts^.lr;
+        if get_phys_lr_num(lr, n) then
+          if not o.lts^.f2.locked and then not lr^.f2.locked then begin
+            r := o.lts^.refs;
+            d := sc_instr_ptr_t(integer32(r) - 32 - r^.h.num * 12);
+            if d^.next <> nil then
+              if d <> instr then
+                for j := 1 to d^.h.nopnds do
+                  if (d^.opnds[j].h.kind in sc_regs_and_memory) and then
+                     d^.opnds[j].h.read then
+                    d^.opnds[j].lts^.ec := d^.opnds[j].lts^.ec + 1;
+          end;
+      end;
+    end;
 
   { The registers it clobbers. }
   if instruction_attributes[c^.opc].class in sc_calls then begin
@@ -2187,7 +2178,6 @@ var
   ip_read: boolean;
   fp_read: boolean;
   k: integer32;
-  op: sc_opnd_ptr_t;
   r: sc_opnd_ptr_t;
   rmw: sc_instr_ptr_t;
   lts: sc_lts_ptr_t;
@@ -2203,91 +2193,91 @@ begin
     locked := true;
 
   { Its inputs. }
-  for k := 1 to i^.h.nopnds do begin
-    op := addr(i^.opnds[k]);
-    if (op^.h.kind in sc_regs_and_memory) and then op^.h.read then begin
-      lts := op^.lts;
-      lr := lts^.lr;
-      if op^.h.kind = operand$ip_condition_codes then
-        ip_read := true
-      else if op^.h.kind = operand$fp_condition_codes then
-        fp_read := true;
-      rmw := nil;
-      if not op^.h.intend_to_modify then begin
-        r := op^.link;
-        if r <> nil then begin
-          while r^.link <> nil do
-            r := r^.link;
-          if r^.h.intend_to_modify then
-            rmw := sc_instr_ptr_t(integer32(r) - 32 - r^.h.num * 12);
+  for k := 1 to i^.h.nopnds do
+    with i^.opnds[k]: op do begin
+      if (op.h.kind in sc_regs_and_memory) and then op.h.read then begin
+        lts := op.lts;
+        lr := lts^.lr;
+        if op.h.kind = operand$ip_condition_codes then
+          ip_read := true
+        else if op.h.kind = operand$fp_condition_codes then
+          fp_read := true;
+        rmw := nil;
+        if not op.h.intend_to_modify then begin
+          r := op.link;
+          if r <> nil then begin
+            while r^.link <> nil do
+              r := r^.link;
+            if r^.h.intend_to_modify then
+              rmw := sc_instr_ptr_t(integer32(r) - 32 - r^.h.num * 12);
+          end;
         end;
-      end;
-      if rmw <> i then
-        op^.lts^.ec := op^.lts^.ec - 1;
-      if op^.lts^.ec < 0 then
-        bug_check('SCHED_$TEST_P2_LOCK: Segment EC has gone negative - %WD, op %LD%.',
-                  i^.num, k);
-      lts := op^.lts;
-      if lts^.ec = 0 then begin
-        if not lts^.f2.locked then begin
-          n := lts^.f2.num;
-          instr_bug_check('SCHED_$TEST_P2_LOCK: LTS lock bit was already off: near line %LD, LTS %3ZWD.%2ZLD, inst %3ZWD:%3ZWD%$',
-                          i^, lr^.num, n, sc_bb_ptr_t(i^.bb)^.num, i^.num);
+        if rmw <> i then
+          op.lts^.ec := op.lts^.ec - 1;
+        if op.lts^.ec < 0 then
+          bug_check('SCHED_$TEST_P2_LOCK: Segment EC has gone negative - %WD, op %LD%.',
+                    i^.num, k);
+        lts := op.lts;
+        if lts^.ec = 0 then begin
+          if not lts^.f2.locked then begin
+            n := lts^.f2.num;
+            instr_bug_check('SCHED_$TEST_P2_LOCK: LTS lock bit was already off: near line %LD, LTS %3ZWD.%2ZLD, inst %3ZWD:%3ZWD%$',
+                            i^, lr^.num, n, sc_bb_ptr_t(i^.bb)^.num, i^.num);
+          end;
+          if not lr^.f2.locked then begin
+            n := op.lts^.f2.num;
+            instr_bug_check('SCHED_$TEST_P2_LOCK: LR lock bit was already off: near line %LD, LTS %3ZWD.%2ZLD, inst %3ZWD:%3ZWD%$',
+                            i^, lr^.num, n, sc_bb_ptr_t(i^.bb)^.num, i^.num);
+          end;
+          op.lts^.f2.locked := false;
+          lr^.f2.locked := false;
         end;
-        if not lr^.f2.locked then begin
-          n := op^.lts^.f2.num;
-          instr_bug_check('SCHED_$TEST_P2_LOCK: LR lock bit was already off: near line %LD, LTS %3ZWD.%2ZLD, inst %3ZWD:%3ZWD%$',
-                          i^, lr^.num, n, sc_bb_ptr_t(i^.bb)^.num, i^.num);
-        end;
-        op^.lts^.f2.locked := false;
-        lr^.f2.locked := false;
       end;
     end;
-  end;
 
   { Its results. }
-  for k := 1 to i^.h.nopnds do begin
-    op := addr(i^.opnds[k]);
-    if (op^.h.kind in sc_regs_and_memory) and then not op^.h.read then begin
-      lts := op^.lts;
-      lr := lts^.lr;
-      if op^.h.kind = operand$ip_condition_codes then
-        if lts = sc_ip_cc_start then begin
-          if sc_ip_cc_clobbers <> 0 then
-            locked := true;
-        end
-        else begin
-          sc_ip_cc_live := true;
-          r := op^.link;
-          while r <> nil do begin
-            if not all_inputs_available(r, i) then
+  for k := 1 to i^.h.nopnds do
+    with i^.opnds[k]: op do begin
+      if (op.h.kind in sc_regs_and_memory) and then not op.h.read then begin
+        lts := op.lts;
+        lr := lts^.lr;
+        if op.h.kind = operand$ip_condition_codes then
+          if lts = sc_ip_cc_start then begin
+            if sc_ip_cc_clobbers <> 0 then
               locked := true;
-            r := r^.link;
+          end
+          else begin
+            sc_ip_cc_live := true;
+            r := op.link;
+            while r <> nil do begin
+              if not all_inputs_available(r, i) then
+                locked := true;
+              r := r^.link;
+            end;
           end;
-        end;
-      if op^.h.kind = operand$fp_condition_codes then
-        if op^.lts = sc_fp_cc_start then begin
-          if sc_fp_cc_clobbers <> 0 then
-            locked := true;
-        end
-        else begin
-          sc_fp_cc_live := true;
-          r := op^.link;
-          while r <> nil do begin
-            if not all_inputs_available(r, i) then
+        if op.h.kind = operand$fp_condition_codes then
+          if op.lts = sc_fp_cc_start then begin
+            if sc_fp_cc_clobbers <> 0 then
               locked := true;
-            r := r^.link;
+          end
+          else begin
+            sc_fp_cc_live := true;
+            r := op.link;
+            while r <> nil do begin
+              if not all_inputs_available(r, i) then
+                locked := true;
+              r := r^.link;
+            end;
           end;
-        end;
-      if lr^.f2.locked then
-        locked := true
-      else if not op^.h.unconsumed then
-        if get_phys_lr_num(lr, n) and then not (op^.h.kind in sc_ccs) and then
-           not (instruction_attributes[i^.opc].class in sc_call_like) then
-          if test_p2_call_lock(op^.lts^.refs^.link, i) then
-            locked := true;
+        if lr^.f2.locked then
+          locked := true
+        else if not op.h.unconsumed then
+          if get_phys_lr_num(lr, n) and then not (op.h.kind in sc_ccs) and then
+             not (instruction_attributes[i^.opc].class in sc_call_like) then
+            if test_p2_call_lock(op.lts^.refs^.link, i) then
+              locked := true;
+      end;
     end;
-  end;
 
   if check_clobbered_registers(i) then
     locked := true;
@@ -2315,20 +2305,19 @@ label
   99;
 var
   k: integer32;
-  op: sc_opnd_ptr_t;
   slot: integer32;
   j: integer32;
 begin
   instr_would_stall := true;
   if not (instruction_attributes[i^.opc].class in sc_no_slot) then
-    for k := 1 to i^.h.nopnds do begin
-      op := addr(i^.opnds[k]);
-      if (op^.h.kind in sc_regs_and_memory) and then op^.h.read then
-        for slot := 0 to 15 do
-          for j := 1 to sc_ring_count[slot] do
-            if sc_ring[slot][j] = op^.lts then
-              goto 99;
-    end;
+    for k := 1 to i^.h.nopnds do
+      with i^.opnds[k]: op do begin
+        if (op.h.kind in sc_regs_and_memory) and then op.h.read then
+          for slot := 0 to 15 do
+            for j := 1 to sc_ring_count[slot] do
+              if sc_ring[slot][j] = op.lts then
+                goto 99;
+      end;
   instr_would_stall := false;
 99:
 end;
@@ -2973,7 +2962,6 @@ label
   20, 99;
 var
   k: integer32;
-  op: sc_opnd_ptr_t;
   lts: sc_lts_ptr_t;
   lr: sc_lr_ptr_t;
   n: integer32;
@@ -2992,35 +2980,35 @@ begin
   i^.mark := i^.mark & 16#FFFFFFFE;
 
   { Its results locked. }
-  for k := 1 to i^.h.nopnds do begin
-    op := addr(i^.opnds[k]);
-    if op^.h.kind in sc_regs_and_memory then
-      if op^.h.rrp * [rrp$read, rrp$unconsumed] = [] then begin
-        lts := op^.lts;
-        lr := lts^.lr;
-        if lts^.f2.locked then begin
-          n := lts^.f2.num;
-          instr_bug_check('SCHED_$FIT_INSTR: LTS lock bit was already on: near line %LD, LTS %3ZWD.%2ZLD, inst %3ZWD:%3ZWD%$',
-                          i^, lr^.num, n, sc_bb_ptr_t(i^.bb)^.num, i^.num);
+  for k := 1 to i^.h.nopnds do
+    with i^.opnds[k]: op do begin
+      if op.h.kind in sc_regs_and_memory then
+        if op.h.rrp * [rrp$read, rrp$unconsumed] = [] then begin
+          lts := op.lts;
+          lr := lts^.lr;
+          if lts^.f2.locked then begin
+            n := lts^.f2.num;
+            instr_bug_check('SCHED_$FIT_INSTR: LTS lock bit was already on: near line %LD, LTS %3ZWD.%2ZLD, inst %3ZWD:%3ZWD%$',
+                            i^, lr^.num, n, sc_bb_ptr_t(i^.bb)^.num, i^.num);
+          end;
+          if lr^.f2.locked then begin
+            n := op.lts^.f2.num;
+            instr_bug_check('SCHED_$FIT_INSTR: LR lock bit was already on: near line %LD, LTS %3ZWD.%2ZLD, inst %3ZWD:%3ZWD%$',
+                            i^, lr^.num, n, sc_bb_ptr_t(i^.bb)^.num, i^.num);
+          end;
+          op.lts^.f2.locked := true;
+          lr^.f2.locked := true;
         end;
-        if lr^.f2.locked then begin
-          n := op^.lts^.f2.num;
-          instr_bug_check('SCHED_$FIT_INSTR: LR lock bit was already on: near line %LD, LTS %3ZWD.%2ZLD, inst %3ZWD:%3ZWD%$',
-                          i^, lr^.num, n, sc_bb_ptr_t(i^.bb)^.num, i^.num);
-        end;
-        op^.lts^.f2.locked := true;
-        lr^.f2.locked := true;
-      end;
-  end;
+    end;
 
   { Its inputs locked. }
-  for k := 1 to i^.h.nopnds do begin
-    op := addr(i^.opnds[k]);
-    if (op^.h.kind in sc_regs_and_memory) and then op^.h.read then begin
-      op^.lts^.f2.locked := true;
-      op^.lts^.lr^.f2.locked := true;
+  for k := 1 to i^.h.nopnds do
+    with i^.opnds[k]: op do begin
+      if (op.h.kind in sc_regs_and_memory) and then op.h.read then begin
+        op.lts^.f2.locked := true;
+        op.lts^.lr^.f2.locked := true;
+      end;
     end;
-  end;
 
   if sc_ip_cc_live then
     sc_ip_cc_clobbers := sc_ip_cc_clobbers - 1;
@@ -3215,26 +3203,25 @@ procedure final_p2_instr_update(
     i: sc_instr_ptr_t); options(val_param, internal);
 var
   k: integer32;
-  op: sc_opnd_ptr_t;
   cls: instr_class_t;
   slot: integer32;
 begin
-  for k := 1 to i^.h.nopnds do begin
-    op := addr(i^.opnds[k]);
-    if (op^.h.kind in sc_regs_and_memory) and then op^.h.read then
-      if op^.lts^.ec = 0 then begin
-        op^.lts^.f2.locked := false;
-        op^.lts^.lr^.f2.locked := false;
-      end;
-  end;
-  for k := 1 to i^.h.nopnds do begin
-    op := addr(i^.opnds[k]);
-    if op^.h.kind in sc_regs_and_memory then
-      if op^.h.rrp * [rrp$read, rrp$unconsumed] = [] then begin
-        op^.lts^.f2.locked := true;
-        op^.lts^.lr^.f2.locked := true;
-      end;
-  end;
+  for k := 1 to i^.h.nopnds do
+    with i^.opnds[k]: op do begin
+      if (op.h.kind in sc_regs_and_memory) and then op.h.read then
+        if op.lts^.ec = 0 then begin
+          op.lts^.f2.locked := false;
+          op.lts^.lr^.f2.locked := false;
+        end;
+    end;
+  for k := 1 to i^.h.nopnds do
+    with i^.opnds[k]: op do begin
+      if op.h.kind in sc_regs_and_memory then
+        if op.h.rrp * [rrp$read, rrp$unconsumed] = [] then begin
+          op.lts^.f2.locked := true;
+          op.lts^.lr^.f2.locked := true;
+        end;
+    end;
   cls := ord(instruction_attributes[i^.opc].class);
   if cls in [class$seq, class$join_bp] then
     return;
@@ -3252,15 +3239,15 @@ begin
     return;
   sc_cycle_used := true;
   i^.h.stalls := (sc_clock - sc_last_cycle) & 15;
-  for k := 1 to i^.h.nopnds do begin
-    op := addr(i^.opnds[k]);
-    if (op^.h.kind in sc_regs_and_memory) and then not op^.h.read and then
-       (op^.link <> nil) and then not (op^.h.kind in sc_memory) then begin
-      slot := (op^.h.b2_3_0 + sc_clock + 1) & 15;
-      sc_ring[slot][sc_ring_count[slot] + 1] := op^.link^.lts;
-      sc_ring_count[slot] := sc_ring_count[slot] + 1;
+  for k := 1 to i^.h.nopnds do
+    with i^.opnds[k]: op do begin
+      if (op.h.kind in sc_regs_and_memory) and then not op.h.read and then
+         (op.link <> nil) and then not (op.h.kind in sc_memory) then begin
+        slot := (op.h.b2_3_0 + sc_clock + 1) & 15;
+        sc_ring[slot][sc_ring_count[slot] + 1] := op.link^.lts;
+        sc_ring_count[slot] := sc_ring_count[slot] + 1;
+      end;
     end;
-  end;
 end;
 
 { PASS2 - the block's instructions issued cycle by cycle from the

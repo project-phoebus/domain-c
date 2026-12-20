@@ -1389,7 +1389,6 @@ var
   c: instr_ptr_t;
   d: instr_ptr_t;
   k: integer;
-  op: opnd_ptr_t;
 begin
   changed := false;
 1:
@@ -1435,27 +1434,27 @@ begin
                                   class$jump, class$trap, class$svc,
                                   class$return]) then
                         if not instruction_attributes[d^.opc].sets_cc and then
-                           not instruction_attributes[d^.opc].fp_ccs then begin
-                          op := addr(d^.opnds[d^.h.nopnds]);
-                          if not op^.lts^.f2.final then
-                            if op^.h.kind in [operand$ip_condition_codes,
-                                              operand$fp_condition_codes] then
-                              if op^.link = nil then begin
-                                k := ord(op^.h.kind);
-                                if k = ord(operand$ip_condition_codes) then
-                                  d^.h.sets_cc := false
-                                else if k = ord(operand$fp_condition_codes) then
-                                  d^.h.fp_ccs := false
-                                else
-                                  bug_check('FG_UTILS_$forward_empty_blocks:  unknown CC type%$');
-                                utils_$excise_lts_cleanly(op^.lts, changed);
-                                op^.h.kind := operand$none;
-                                op^.h.num := 0;
-                                op^.lts := nil;
-                                op^.h.rrp := [];
-                                d^.h.preference := instruction_attributes[d^.opc].b6_0;
-                              end;
-                        end;
+                           not instruction_attributes[d^.opc].fp_ccs then
+                          with d^.opnds[d^.h.nopnds]: op do begin
+                            if not op.lts^.f2.final then
+                              if op.h.kind in [operand$ip_condition_codes,
+                                               operand$fp_condition_codes] then
+                                if op.link = nil then begin
+                                  k := ord(op.h.kind);
+                                  if k = ord(operand$ip_condition_codes) then
+                                    d^.h.sets_cc := false
+                                  else if k = ord(operand$fp_condition_codes) then
+                                    d^.h.fp_ccs := false
+                                  else
+                                    bug_check('FG_UTILS_$forward_empty_blocks:  unknown CC type%$');
+                                  utils_$excise_lts_cleanly(op.lts, changed);
+                                  op.h.kind := operand$none;
+                                  op.h.num := 0;
+                                  op.lts := nil;
+                                  op.h.rrp := [];
+                                  d^.h.preference := instruction_attributes[d^.opc].b6_0;
+                                end;
+                          end;
                 end;
         end;
     b := b^.next114;

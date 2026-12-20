@@ -1809,7 +1809,9 @@ cc.m68k unless marked.
     says that the source lists labels with nothing to do, and so does a
     last entry that goes to the default: paramclass 2, 4, 5
     (0x0E23F8), call_status 1, 2 (0x09338E), lst_$procedure_entry 0
-    (cc.a88k 0x24F0F8).  Not explained: dense cases left as compares in
+    (cc.a88k 0x24F0F8).  The table starts at the first label and ends at
+    the last, so a first or last entry that goes to the default is
+    always such a label.  Not explained: dense cases left as compares in
     create_use_def_ob, define_constant, add_tn, kfold_$general,
     assign_proc and end_statement.
 236. **A signed number taken apart with a mask and a shift.**  `moveq
@@ -1830,3 +1832,25 @@ cc.m68k unless marked.
     the odd one after the loop (255 = 3 * 85, 59 = 2 * 29 + 1, 32 = 4 *
     8).  Copies stay in line to 8 longwords, fills to 5.  dpc does so
     for copies, not for the blanks of a string (gap 78).
+239. **An array element: pointer, `with' or direct reference.**  The three
+    are told apart by the array's offset in the record (32 for an
+    instruction's operands: `opnds' at 44, elements of 12 from 1).
+    - `o := addr(i^.opnds[k])': the offset is in the `lea', `lea
+      (32,A0,D0.l),A1', and the fields are at their own offsets,
+      `(3,A1)' (ixr_$induction_expression, cc.a88k 0x23E182).
+    - `with i^.opnds[k]: o do': `lea (0,A0,D0.l),A2', once, where the
+      `with' stands, and the offset is in the fields, `(35,A2)'.
+      destroy_instr (0x22B074) forms the addresses of both instructions'
+      operands at the head of its loop, before a test of com_level and
+      long before their first uses.  `addr(o)' is then `lea (32,A2)'.
+    - Direct references, `props^.args[k].size := ...': no address at all,
+      the scaled index kept in a register, `(62,A2,D3.l)' each time
+      (at_call_conv 0x0B5458); one reference alone also so.
+    The offset 0 says `with' only where the direct form was possible: the
+    base in a register and the field's offset within -128..127.  A
+    larger one (opt_4009c, 22144 into its section) needs the `lea'
+    anyway, and over a base loaded from memory it may be a shared
+    address (dpc-gaps 94).
+    Through a pointer cc.a88k has 934 `lea's with the offset 0 and 130
+    with another (an array that starts its record has 0 in any form).
+    Some 130 pointers of ours were a `with'.

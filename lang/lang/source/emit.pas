@@ -794,6 +794,8 @@ begin
               else
                 goto 1;
             end;
+            fpa_reg_reg_instyp, fpa_load_instyp, fpa_store_instyp,
+                fpa_mem_2reg_instyp, fpa_cmp_instyp: ;
             otherwise
               ;
           end;

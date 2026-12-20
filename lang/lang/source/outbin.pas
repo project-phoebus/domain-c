@@ -2840,6 +2840,7 @@ var
           write_proc(fpa_ext[fpa_reg]);
         end;
         15: reloc_proc_addr(il_$node_ptr_t(a.x), a.y);
+        0, 1, 8, 9, 10, 13, 14: ;
         otherwise
       end;
     end;

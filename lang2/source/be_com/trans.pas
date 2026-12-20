@@ -327,7 +327,7 @@ procedure trans_branches(
 var
   i, d, e: instr_ptr_t;
   cls: instr_class_t;
-  cc, ccop: opnd_ptr_t;
+  cc: opnd_ptr_t;
   l, l3, l1: lts_ptr_t;
   k: operand$t;
   lr3: lr_ptr_t;
@@ -388,62 +388,63 @@ begin
   v := d^.opnds[1].value;
   if d^.opc = ord(opc$add) then
     v := -v;
-  ccop := addr(d^.opnds[d^.h.nopnds]);
-  case i^.opc of
-    18, 19: begin                       { bne, beq }
-      if v <> -1 then
+  with d^.opnds[d^.h.nopnds]: ccop do begin
+    case i^.opc of
+      18, 19: begin                       { bne, beq }
+        if v <> -1 then
+          return;
+        l1 := d^.opnds[2].lts;
+        if l1^.f2.exposed then
+          return;
+        e := utils_ins_$operands_instruction(l1^.refs);
+        if e^.opnds[1].h.kind <> operand$immediate then
+          return;
+        if e^.h.sets_cc then
+          return;
+        if not (((e^.opc = ord(opc$sub)) and (e^.opnds[1].value = 1))
+                or else ((e^.opc = ord(opc$add)) and then (e^.opnds[1].value = -1))) then
+          return;
+        e^.h.sets_cc := true;
+        e^.h.nopnds := 4;
+        e^.opnds[4].h.num := 4;
+        copy_operand(addr(e^.opnds[4]), addr(ccop), false);
+        utils_$excise_instruction_cleanly(d, true);
+        if i^.opc = ord(opc$bne) then
+          utils_$set_instruction_opcode(i, ord(opc$bhs))
+        else
+          utils_$set_instruction_opcode(i, ord(opc$blo));
         return;
-      l1 := d^.opnds[2].lts;
-      if l1^.f2.exposed then
+      end;
+      8: begin                            { bgt }
+        if v <> -1 then
+          return;
+        utils_$set_instruction_opcode(i, ord(opc$bge));
+      end;
+      9: begin                            { ble }
+        if v <> -1 then
+          return;
+        utils_$set_instruction_opcode(i, ord(opc$blt));
+      end;
+      10: begin                           { bge }
+        if v <> 1 then
+          return;
+        utils_$set_instruction_opcode(i, ord(opc$bgt));
+      end;
+      11: begin                           { blt }
+        if v <> 1 then
+          return;
+        utils_$set_instruction_opcode(i, ord(opc$ble));
+      end;
+      15: begin                           { bhs }
+        if v <> 1 then
+          return;
+        utils_$set_instruction_opcode(i, ord(opc$bne));
+      end;
+      otherwise
         return;
-      e := utils_ins_$operands_instruction(l1^.refs);
-      if e^.opnds[1].h.kind <> operand$immediate then
-        return;
-      if e^.h.sets_cc then
-        return;
-      if not (((e^.opc = ord(opc$sub)) and (e^.opnds[1].value = 1))
-              or else ((e^.opc = ord(opc$add)) and then (e^.opnds[1].value = -1))) then
-        return;
-      e^.h.sets_cc := true;
-      e^.h.nopnds := 4;
-      e^.opnds[4].h.num := 4;
-      copy_operand(addr(e^.opnds[4]), ccop, false);
-      utils_$excise_instruction_cleanly(d, true);
-      if i^.opc = ord(opc$bne) then
-        utils_$set_instruction_opcode(i, ord(opc$bhs))
-      else
-        utils_$set_instruction_opcode(i, ord(opc$blo));
-      return;
     end;
-    8: begin                            { bgt }
-      if v <> -1 then
-        return;
-      utils_$set_instruction_opcode(i, ord(opc$bge));
-    end;
-    9: begin                            { ble }
-      if v <> -1 then
-        return;
-      utils_$set_instruction_opcode(i, ord(opc$blt));
-    end;
-    10: begin                           { bge }
-      if v <> 1 then
-        return;
-      utils_$set_instruction_opcode(i, ord(opc$bgt));
-    end;
-    11: begin                           { blt }
-      if v <> 1 then
-        return;
-      utils_$set_instruction_opcode(i, ord(opc$ble));
-    end;
-    15: begin                           { bhs }
-      if v <> 1 then
-        return;
-      utils_$set_instruction_opcode(i, ord(opc$bne));
-    end;
-    otherwise
-      return;
+    convert_compare_to_test(d, addr(ccop));
   end;
-  convert_compare_to_test(d, ccop);
 end;
 
 { oprs_high_bits_known - how many of operand o's high bits are known,
@@ -631,7 +632,6 @@ function validate_instr(
     motion: integer): instr_ptr_t; options(val_param); internal;
 var
   j, m: integer32;
-  o, q: opnd_ptr_t;
   k: operand$t;
   l: lts_ptr_t;
   lr: lr_ptr_t;
@@ -640,86 +640,86 @@ var
   found: boolean;
 begin
   validate_instr := nil;
-  for j := 1 to instr^.h.nopnds do begin
-    o := addr(instr^.opnds[j]);
-    k := o^.h.kind;
-    if not (k in [operand$none..operand$fp_reg_pair,
-                  operand$ip_condition_codes, operand$fp_condition_codes,
-                  operand$inscrutable_memory..operand$fp_reg_pair_like,
-                  operand$displacement_routine..operand$immediate]) then
-      return;
-    if k in [operand$ip_reg..operand$well_behaved_memory] then begin
-      l := o^.lts;
-      lr := l^.lr;
-      if motion = 0 then begin
-        if l^.next <> nil then
-          if l^.bb = l^.next^.bb then
-            if not o^.h.modify then
-              return;
-        if o^.h.intend_to_modify then
-          if o <> l^.refs then
-            return;
-      end
-      else if lr^.id <> 0 then begin
-        if not l^.f2.first_in_bb then begin
-          found := false;
-          for m := j + 1 to instr^.h.nopnds do begin
-            q := addr(instr^.opnds[m]);
-            if q^.h.kind in [operand$ip_reg..operand$well_behaved_memory] then
-              if q^.h.rrp * [rrp$modify, rrp$write] <> [] then
-                if q^.lts^.lr = lr then begin
-                  found := true;
-                  exit;
-                end;
-          end;
-          if not found then
-            return;
-        end;
-      end
-      else begin
-        pb := nil;
-        l := lr^.ltss;
-        while l <> o^.lts do begin
-          pb := l^.bb;
-          l := l^.next;
-        end;
-        if o^.lts^.bb = pb then
-          return;
-      end;
-      if o^.h.read then
+  for j := 1 to instr^.h.nopnds do
+    with instr^.opnds[j]: o do begin
+      k := o.h.kind;
+      if not (k in [operand$none..operand$fp_reg_pair,
+                    operand$ip_condition_codes, operand$fp_condition_codes,
+                    operand$inscrutable_memory..operand$fp_reg_pair_like,
+                    operand$displacement_routine..operand$immediate]) then
+        return;
+      if k in [operand$ip_reg..operand$well_behaved_memory] then begin
+        l := o.lts;
+        lr := l^.lr;
         if motion = 0 then begin
-          if lr^.id = 0 then
-            return;
-          if not o^.lts^.f2.exposed then
-            return;
-        end;
-      if o^.h.rrp * [rrp$modify, rrp$write] <> [] then begin
-        if lr^.mate <> nil then
-          if not (k in [operand$fp_reg_pair, operand$fp_reg_pair_physical,
-                        operand$fp_reg_pair_like]) then
-            return;
-        if motion = 0 then begin
-          if lr^.id <> 0 then
-            if not o^.h.modify then
-              if bv_$test(to_bb^.live_out, lr) then
+          if l^.next <> nil then
+            if l^.bb = l^.next^.bb then
+              if not o.h.modify then
                 return;
+          if o.h.intend_to_modify then
+            if addr(o) <> l^.refs then
+              return;
+        end
+        else if lr^.id <> 0 then begin
+          if not l^.f2.first_in_bb then begin
+            found := false;
+            for m := j + 1 to instr^.h.nopnds do
+              with instr^.opnds[m]: q do begin
+                if q.h.kind in [operand$ip_reg..operand$well_behaved_memory] then
+                  if q.h.rrp * [rrp$modify, rrp$write] <> [] then
+                    if q.lts^.lr = lr then begin
+                      found := true;
+                      exit;
+                    end;
+              end;
+            if not found then
+              return;
+          end;
         end
         else begin
-          if o^.link <> nil then
+          pb := nil;
+          l := lr^.ltss;
+          while l <> o.lts do begin
+            pb := l^.bb;
+            l := l^.next;
+          end;
+          if o.lts^.bb = pb then
             return;
-          if lr^.id = 0 then
-            return;
-          e := from_bb^.succs;
-          while e <> nil do begin
-            if e^.target <> to_bb then
-              if bv_$test(e^.target^.live_in, o^.lts^.lr) then
-                return;
-            e := e^.next_succ;
+        end;
+        if o.h.read then
+          if motion = 0 then begin
+            if lr^.id = 0 then
+              return;
+            if not o.lts^.f2.exposed then
+              return;
+          end;
+        if o.h.rrp * [rrp$modify, rrp$write] <> [] then begin
+          if lr^.mate <> nil then
+            if not (k in [operand$fp_reg_pair, operand$fp_reg_pair_physical,
+                          operand$fp_reg_pair_like]) then
+              return;
+          if motion = 0 then begin
+            if lr^.id <> 0 then
+              if not o.h.modify then
+                if bv_$test(to_bb^.live_out, lr) then
+                  return;
+          end
+          else begin
+            if o.link <> nil then
+              return;
+            if lr^.id = 0 then
+              return;
+            e := from_bb^.succs;
+            while e <> nil do begin
+              if e^.target <> to_bb then
+                if bv_$test(e^.target^.live_in, o.lts^.lr) then
+                  return;
+              e := e^.next_succ;
+            end;
           end;
         end;
       end;
     end;
-  end;
   validate_instr := instr;
 end;
 
@@ -733,19 +733,19 @@ function other_consumers_same_lr(
     lr: lr_ptr_t;
     o: opnd_ptr_t): boolean; options(val_param); internal;
 var
-  p, q: opnd_ptr_t;
+  p: opnd_ptr_t;
   pi: instr_ptr_t;
 begin
   p := o;
   while p <> nil do begin
     pi := utils_ins_$operands_instruction(p);
-    if pi = i1 then begin
-      q := addr(i2^.opnds[p^.h.num]);
-      if (q^.h.kind <> p^.h.kind) or else (q^.lts^.lr <> lr) then begin
-        other_consumers_same_lr := false;
-        return;
+    if pi = i1 then
+      with i2^.opnds[p^.h.num]: q do begin
+        if (q.h.kind <> p^.h.kind) or else (q.lts^.lr <> lr) then begin
+          other_consumers_same_lr := false;
+          return;
+        end;
       end;
-    end;
     p := p^.link;
   end;
   other_consumers_same_lr := true;
@@ -810,7 +810,6 @@ var
   fp_lo, fp_hi, ip: bv_word_t;
   base: integer;
   is_call: boolean;
-  o1, o2: opnd_ptr_t;
   lr1, lr2: lr_ptr_t;
   cr: call_regs_ptr_t;
   j, k: integer32;
@@ -835,86 +834,85 @@ begin
   end
   else
     is_call := false;
-  for j := 1 to i1^.h.nopnds do begin
-    o1 := addr(i1^.opnds[j]);
-    o2 := addr(i2^.opnds[j]);
-    if o1^.h.rrp <> o2^.h.rrp then
-      return;
-    if o1^.h.kind <> o2^.h.kind then
-      return;
-    if o1^.h.count <> o2^.h.count then
-      return;
-    case o1^.h.kind of
-      operand$none:
-        ;
-      operand$ip_reg_like, operand$fp_reg_like, operand$fp_reg_pair_like:
-        if o1^.lts <> o2^.lts then
-          return;
-      operand$ip_reg, operand$fp_reg, operand$fp_reg_pair,
-      operand$ip_condition_codes, operand$fp_condition_codes,
-      operand$inscrutable_memory, operand$well_behaved_memory: begin
-        lr2 := o2^.lts^.lr;
-        lr1 := o1^.lts^.lr;
-        if lr1^.id <> lr2^.id then
-          return;
-        if (lr2^.mate = nil) <> (lr1^.mate = nil) then
-          return;
-        if lr1 <> lr2 then begin
-          if utils_$find_last_lts_in_bb(lr1, i2^.bb, prev) <> nil then
+  for j := 1 to i1^.h.nopnds do
+    with i1^.opnds[j]: o1, i2^.opnds[j]: o2 do begin
+      if o1.h.rrp <> o2.h.rrp then
+        return;
+      if o1.h.kind <> o2.h.kind then
+        return;
+      if o1.h.count <> o2.h.count then
+        return;
+      case o1.h.kind of
+        operand$none:
+          ;
+        operand$ip_reg_like, operand$fp_reg_like, operand$fp_reg_pair_like:
+          if o1.lts <> o2.lts then
             return;
-          if o2^.link <> nil then
-            if not other_consumers_same_lr(i2, i1, lr1, o2^.link) then
+        operand$ip_reg, operand$fp_reg, operand$fp_reg_pair,
+        operand$ip_condition_codes, operand$fp_condition_codes,
+        operand$inscrutable_memory, operand$well_behaved_memory: begin
+          lr2 := o2.lts^.lr;
+          lr1 := o1.lts^.lr;
+          if lr1^.id <> lr2^.id then
+            return;
+          if (lr2^.mate = nil) <> (lr1^.mate = nil) then
+            return;
+          if lr1 <> lr2 then begin
+            if utils_$find_last_lts_in_bb(lr1, i2^.bb, prev) <> nil then
               return;
-          if o1^.link <> nil then
-            if not other_consumers_same_lr(i1, i2, lr2, o1^.link) then
-              return;
-        end;
-        if lr2^.f2.physical_register then
-          if not (rrp$unique_value in lr2^.rrp) then begin
-            if o1^.h.kind in [operand$fp_reg, operand$fp_reg_pair] then begin
-              if lr2^.f2.physical_register_number > 31 then
-                fp_hi := fp_hi - [lr2^.f2.physical_register_number + 31]
-              else
-                fp_lo := fp_lo - [lr2^.f2.physical_register_number];
-            end
-            else
-              ip := ip - [lr2^.f2.physical_register_number];
-            if not at_backend_switches.sw10 then
-              return;
-            if lr2^.id = 0 then
-              return;
-            if motion = 0 then begin
-              if o2^.h.write then
-                if bv_$test(i2^.bb^.live_in, lr2)
-                    or else bv_$test(bb^.live_out, lr2) then
-                  return;
-            end
-            else if o2^.h.rrp * [rrp$read, rrp$intend_to_modify] = [rrp$read] then
-              if bv_$test(i2^.bb^.live_out, lr2)
-                  or else bv_$test(bb^.live_in, lr2) then
+            if o2.link <> nil then
+              if not other_consumers_same_lr(i2, i1, lr1, o2.link) then
+                return;
+            if o1.link <> nil then
+              if not other_consumers_same_lr(i1, i2, lr2, o1.link) then
                 return;
           end;
+          if lr2^.f2.physical_register then
+            if not (rrp$unique_value in lr2^.rrp) then begin
+              if o1.h.kind in [operand$fp_reg, operand$fp_reg_pair] then begin
+                if lr2^.f2.physical_register_number > 31 then
+                  fp_hi := fp_hi - [lr2^.f2.physical_register_number + 31]
+                else
+                  fp_lo := fp_lo - [lr2^.f2.physical_register_number];
+              end
+              else
+                ip := ip - [lr2^.f2.physical_register_number];
+              if not at_backend_switches.sw10 then
+                return;
+              if lr2^.id = 0 then
+                return;
+              if motion = 0 then begin
+                if o2.h.write then
+                  if bv_$test(i2^.bb^.live_in, lr2)
+                      or else bv_$test(bb^.live_out, lr2) then
+                    return;
+              end
+              else if o2.h.rrp * [rrp$read, rrp$intend_to_modify] = [rrp$read] then
+                if bv_$test(i2^.bb^.live_out, lr2)
+                    or else bv_$test(bb^.live_in, lr2) then
+                  return;
+            end;
+        end;
+        operand$displacement_routine, operand$displacement_arg_block,
+        operand$displacement_stack_frame, operand$displacement_XSB_base,
+        operand$immediate: begin
+          if o1.link <> o2.link then
+            return;
+          if o1.value <> o2.value then
+            return;
+        end;
+        operand$displacement_literal_pool: begin
+          if o1.value <> o2.value then
+            return;
+          if opnd_v_ptr_t(addr(o1))^.b3_hi <> opnd_v_ptr_t(addr(o2))^.b3_hi then
+            return;
+          if univ_ptr_ptr_t(o1.link)^ <> univ_ptr_ptr_t(o2.link)^ then
+            return;
+        end;
+        otherwise
+          bug_check('TRANS_$instrs_ok_for_motion:  illegal operand kind%$');
       end;
-      operand$displacement_routine, operand$displacement_arg_block,
-      operand$displacement_stack_frame, operand$displacement_XSB_base,
-      operand$immediate: begin
-        if o1^.link <> o2^.link then
-          return;
-        if o1^.value <> o2^.value then
-          return;
-      end;
-      operand$displacement_literal_pool: begin
-        if o1^.value <> o2^.value then
-          return;
-        if opnd_v_ptr_t(o1)^.b3_hi <> opnd_v_ptr_t(o2)^.b3_hi then
-          return;
-        if univ_ptr_ptr_t(o1^.link)^ <> univ_ptr_ptr_t(o2^.link)^ then
-          return;
-      end;
-      otherwise
-        bug_check('TRANS_$instrs_ok_for_motion:  illegal operand kind%$');
     end;
-  end;
   if instruction_attributes[i2^.opc].class
       in [class$call, class$entry, class$enable, class$seq, class$synch,
           class$limit, class$trap, class$load_pair, class$load, class$svc,
@@ -1022,7 +1020,7 @@ var
   old_bb: bb_ptr_t;
   i, jb: instr_ptr_t;
   j: integer32;
-  o, p: opnd_ptr_t;
+  p: opnd_ptr_t;
   l, f, x: lts_ptr_t;
   lr: lr_ptr_t;
   created: boolean;
@@ -1050,104 +1048,104 @@ begin
   end;
   instr^.next := i;
   i^.prev := instr;
-  for j := instr^.h.nopnds downto 1 do begin
-    o := addr(instr^.opnds[j]);
-    if o^.h.kind in [operand$ip_reg..operand$well_behaved_memory] then begin
-      l := o^.lts;
-      lr := l^.lr;
-      if o^.h.read then begin
-        if l^.refs = o then
-          l^.refs := o^.link
-        else begin
-          p := l^.refs;
-          while p^.link <> o do
-            p := p^.link;
-          p^.link := o^.link;
-        end;
-        if lr^.id = 0 then begin
-          make_lr_complex(rtn, lr);
-          f := o^.lts;
-        end
-        else begin
-          if not o^.lts^.f2.first_in_bb then
-            bug_check('TRANS_$move_base_instr_to_head_of_new_bb: new complex LR not final%$');
-          f := o^.lts;
-          if f^.f2.exposed then
-            f := f^.l44;
-        end;
-        bv_$set(old_bb^.live_out, lr);
-        x := o^.lts;
-        if not x^.f2.final then
-          utils_$put_lts_on_final_list(x);
-        l := utils_$get_exposed_lts(lr, new_bb, created);
-        if created then begin
-          l^.l44 := f;
-          if f <> nil then begin
-            l^.l28 := f^.l28;
-            f^.l28 := l;
+  for j := instr^.h.nopnds downto 1 do
+    with instr^.opnds[j]: o do begin
+      if o.h.kind in [operand$ip_reg..operand$well_behaved_memory] then begin
+        l := o.lts;
+        lr := l^.lr;
+        if o.h.read then begin
+          if l^.refs = addr(o) then
+            l^.refs := o.link
+          else begin
+            p := l^.refs;
+            while p^.link <> addr(o) do
+              p := p^.link;
+            p^.link := o.link;
           end;
-          if bv_$test(new_bb^.live_out, lr) then
-            if utils_$find_final_lts(lr, new_bb) = nil then
-              utils_$put_lts_on_final_list(l);
-        end
-        else begin
-          jb := utils_$find_join_bp(l);
-          if jb <> nil then
-            l := jb^.opnds[2].lts;
-        end;
-        l^.rrp := l^.rrp + o^.h.rrp;
-        o^.lts := l;
-        if l^.rrp * [rrp$modify, rrp$write] = [] then begin
-          o^.link := l^.refs;
-          l^.refs := o;
-          bv_$set(new_bb^.live_in, lr);
-          bv_$set(new_bb^.live_gen, lr);
-        end
-        else begin
-          o^.link := l^.refs^.link;
-          l^.refs^.link := o;
-        end;
-      end
-      else if o^.h.rrp * [rrp$modify, rrp$write] <> [] then begin
-        if lr^.id = 0 then
-          bug_check('TRANS_$move_base_instr_to_head_of_new_bb: written LR not complex%$');
-        utils_$excise_lts_cleanly(o^.lts, false);
-        bv_$clear(old_bb^.transparent, lr);
-        bv_$clear(old_bb^.live_out, lr);
-        l := utils_$find_exposed_lts(lr, new_bb);
-        if l <> nil then begin
-          jb := utils_$find_join_bp(l);
-          if jb <> nil then begin
-            l := jb^.opnds[2].lts;
-            if (l = nil) or else (l^.lr <> lr) then
-              bug_check('TRANS_$move_base_instr_to_head_of_new_bb: JOIN_BP has illegal form%$');
-            l^.rrp := l^.rrp - [rrp$modify, rrp$write];
-            l^.refs := l^.refs^.link;
-            jb^.opnds[3].h.kind := operand$none;
-            utils_$excise_instruction_cleanly(jb, false);
+          if lr^.id = 0 then begin
+            make_lr_complex(rtn, lr);
+            f := o.lts;
           end
-          else
-            utils_$remove_lts_from_exposed_list(l);
-        end
-        else begin
-          l := utils_$get_new_lts(lr, new_bb, true);
-          if l^.f2.first_in_bb then
+          else begin
+            if not o.lts^.f2.first_in_bb then
+              bug_check('TRANS_$move_base_instr_to_head_of_new_bb: new complex LR not final%$');
+            f := o.lts;
+            if f^.f2.exposed then
+              f := f^.l44;
+          end;
+          bv_$set(old_bb^.live_out, lr);
+          x := o.lts;
+          if not x^.f2.final then
+            utils_$put_lts_on_final_list(x);
+          l := utils_$get_exposed_lts(lr, new_bb, created);
+          if created then begin
+            l^.l44 := f;
+            if f <> nil then begin
+              l^.l28 := f^.l28;
+              f^.l28 := l;
+            end;
             if bv_$test(new_bb^.live_out, lr) then
-              utils_$put_lts_on_final_list(l);
+              if utils_$find_final_lts(lr, new_bb) = nil then
+                utils_$put_lts_on_final_list(l);
+          end
+          else begin
+            jb := utils_$find_join_bp(l);
+            if jb <> nil then
+              l := jb^.opnds[2].lts;
+          end;
+          l^.rrp := l^.rrp + o.h.rrp;
+          o.lts := l;
+          if l^.rrp * [rrp$modify, rrp$write] = [] then begin
+            o.link := l^.refs;
+            l^.refs := addr(o);
+            bv_$set(new_bb^.live_in, lr);
+            bv_$set(new_bb^.live_gen, lr);
+          end
+          else begin
+            o.link := l^.refs^.link;
+            l^.refs^.link := addr(o);
+          end;
+        end
+        else if o.h.rrp * [rrp$modify, rrp$write] <> [] then begin
+          if lr^.id = 0 then
+            bug_check('TRANS_$move_base_instr_to_head_of_new_bb: written LR not complex%$');
+          utils_$excise_lts_cleanly(o.lts, false);
+          bv_$clear(old_bb^.transparent, lr);
+          bv_$clear(old_bb^.live_out, lr);
+          l := utils_$find_exposed_lts(lr, new_bb);
+          if l <> nil then begin
+            jb := utils_$find_join_bp(l);
+            if jb <> nil then begin
+              l := jb^.opnds[2].lts;
+              if (l = nil) or else (l^.lr <> lr) then
+                bug_check('TRANS_$move_base_instr_to_head_of_new_bb: JOIN_BP has illegal form%$');
+              l^.rrp := l^.rrp - [rrp$modify, rrp$write];
+              l^.refs := l^.refs^.link;
+              jb^.opnds[3].h.kind := operand$none;
+              utils_$excise_instruction_cleanly(jb, false);
+            end
+            else
+              utils_$remove_lts_from_exposed_list(l);
+          end
+          else begin
+            l := utils_$get_new_lts(lr, new_bb, true);
+            if l^.f2.first_in_bb then
+              if bv_$test(new_bb^.live_out, lr) then
+                utils_$put_lts_on_final_list(l);
+          end;
+          o.lts := l;
+          o.link := l^.refs;
+          l^.refs := addr(o);
+          l^.rrp := l^.rrp + o.h.rrp * [rrp$modify, rrp$write];
+          bv_$clear(new_bb^.live_in, lr);
+          bv_$clear(new_bb^.live_gen, lr);
+          bv_$set(new_bb^.transparent, lr);
+          x := lr^.exposed;
+          while x <> nil do
+            x := x^.next_exposed;
         end;
-        o^.lts := l;
-        o^.link := l^.refs;
-        l^.refs := o;
-        l^.rrp := l^.rrp + o^.h.rrp * [rrp$modify, rrp$write];
-        bv_$clear(new_bb^.live_in, lr);
-        bv_$clear(new_bb^.live_gen, lr);
-        bv_$set(new_bb^.transparent, lr);
-        x := lr^.exposed;
-        while x <> nil do
-          x := x^.next_exposed;
       end;
     end;
-  end;
 end;
 
 { combine_instr_with_omega_base - instr (in a predecessor of the block
@@ -1169,60 +1167,59 @@ procedure combine_instr_with_omega_base(
     base: instr_ptr_t); options(val_param); internal;
 var
   j: integer32;
-  o: opnd_ptr_t;
   lr, blr: lr_ptr_t;
   f, l, rest: lts_ptr_t;
   bb: bb_ptr_t;
 begin
-  for j := instr^.h.nopnds downto 1 do begin
-    o := addr(instr^.opnds[j]);
-    if o^.h.kind in [operand$ip_reg..operand$well_behaved_memory] then begin
-      lr := o^.lts^.lr;
-      bb := instr^.bb;
-      if o^.h.read then begin
-        blr := base^.opnds[j].lts^.lr;
-        if lr^.id = 0 then begin
-          if blr^.id = 0 then
-            bug_check('TRANS_$combine_instr_with_omega_base: expected complex LR%$');
-          if blr^.mate <> nil then
-            if not (o^.h.kind in [operand$fp_reg_pair,
-                                  operand$fp_reg_pair_physical,
-                                  operand$fp_reg_pair_like]) then
-              if lr^.mate <> nil then
-                merge_mate_lr(o^.lts, blr);
-          o^.lts^.f2.final := true;
-          split_lts_for_merge(o^.lts, rest);
-          tr_utils_$merge_lrs(blr, o^.lts^.lr, nil, false, true);
-          reattach_split_lts(rest);
-          f := o^.lts;
-          bv_$set(bb^.transparent, blr);
-          bv_$set(bb^.live_out, blr);
+  for j := instr^.h.nopnds downto 1 do
+    with instr^.opnds[j]: o do begin
+      if o.h.kind in [operand$ip_reg..operand$well_behaved_memory] then begin
+        lr := o.lts^.lr;
+        bb := instr^.bb;
+        if o.h.read then begin
+          blr := base^.opnds[j].lts^.lr;
+          if lr^.id = 0 then begin
+            if blr^.id = 0 then
+              bug_check('TRANS_$combine_instr_with_omega_base: expected complex LR%$');
+            if blr^.mate <> nil then
+              if not (o.h.kind in [operand$fp_reg_pair,
+                                   operand$fp_reg_pair_physical,
+                                   operand$fp_reg_pair_like]) then
+                if lr^.mate <> nil then
+                  merge_mate_lr(o.lts, blr);
+            o.lts^.f2.final := true;
+            split_lts_for_merge(o.lts, rest);
+            tr_utils_$merge_lrs(blr, o.lts^.lr, nil, false, true);
+            reattach_split_lts(rest);
+            f := o.lts;
+            bv_$set(bb^.transparent, blr);
+            bv_$set(bb^.live_out, blr);
+          end
+          else begin
+            l := o.lts;
+            if l^.f2.exposed then
+              f := l^.l44
+            else
+              f := l;
+            l^.f2.first_in_bb := true;
+            l := o.lts;
+            if not l^.f2.final then
+              utils_$put_lts_on_final_list(l);
+            bv_$set(bb^.live_out, o.lts^.lr);
+            if o.lts^.rrp * [rrp$modify, rrp$write] <> [] then
+              bv_$set(bb^.transparent, o.lts^.lr);
+          end;
+          utils_$add_birthpoint(f, base^.bb, true);
+          if blr^.node20 = nil then
+            blr^.node20 := lr^.node20;
         end
-        else begin
-          l := o^.lts;
-          if l^.f2.exposed then
-            f := l^.l44
-          else
-            f := l;
-          l^.f2.first_in_bb := true;
-          l := o^.lts;
-          if not l^.f2.final then
-            utils_$put_lts_on_final_list(l);
-          bv_$set(bb^.live_out, o^.lts^.lr);
-          if o^.lts^.rrp * [rrp$modify, rrp$write] <> [] then
-            bv_$set(bb^.transparent, o^.lts^.lr);
+        else if o.h.rrp * [rrp$modify, rrp$write] <> [] then begin
+          utils_$excise_lts_cleanly(o.lts, false);
+          bv_$clear(bb^.transparent, lr);
+          bv_$clear(bb^.live_out, lr);
         end;
-        utils_$add_birthpoint(f, base^.bb, true);
-        if blr^.node20 = nil then
-          blr^.node20 := lr^.node20;
-      end
-      else if o^.h.rrp * [rrp$modify, rrp$write] <> [] then begin
-        utils_$excise_lts_cleanly(o^.lts, false);
-        bv_$clear(bb^.transparent, lr);
-        bv_$clear(bb^.live_out, lr);
       end;
     end;
-  end;
   utils_$maybe_merge_source_statements(base, instr);
   utils_$excise_instruction_cleanly(instr, false);
 end;
@@ -1416,7 +1413,7 @@ var
   old_bb: bb_ptr_t;
   i: instr_ptr_t;
   j: integer32;
-  o, p: opnd_ptr_t;
+  p: opnd_ptr_t;
   l, f: lts_ptr_t;
   lr: lr_ptr_t;
   created: boolean;
@@ -1450,86 +1447,86 @@ begin
     i^.next := instr;
     instr^.prev := i;
   end;
-  for j := 1 to instr^.h.nopnds do begin
-    o := addr(instr^.opnds[j]);
-    if o^.h.kind in [operand$ip_reg..operand$well_behaved_memory] then begin
-      l := o^.lts;
-      lr := l^.lr;
-      if l^.refs = o then
-        l^.refs := o^.link
-      else begin
-        p := l^.refs;
-        while p^.link <> o do
-          p := p^.link;
-        p^.link := o^.link;
-      end;
-      if o^.h.read then begin
-        if not o^.lts^.f2.exposed then
-          bug_check('TRANS_$move_instr_to_tail_of_new_bb: expected exposed LTS%$');
-        l := o^.lts;
-        f := l^.l44;
-        if l^.refs = nil then begin
-          utils_$excise_lts_cleanly(l, false);
-          bv_$clear(old_bb^.live_gen, lr);
-          if not bv_$test(old_bb^.live_out, lr) then
-            bv_$clear(old_bb^.live_in, lr);
-        end;
-        l := utils_$find_final_lts(lr, new_bb);
-        if l = nil then begin
-          l := utils_$get_exposed_lts(lr, new_bb, created);
-          if not l^.f2.first_in_bb then
-            bug_check('TRANS_$move_instr_to_tail_of_new_bb: expected final LTS%$');
-          l^.rrp := l^.rrp + [rrp$read];
-          utils_$put_lts_on_final_list(l);
-          if f <> nil then begin
-            l^.l28 := f^.l28;
-            f^.l28 := l;
-          end
-          else
-            l^.l28 := nil;
-          l^.l44 := f;
-        end;
-        o^.lts := l;
-        o^.link := nil;
-        l^.rrp := l^.rrp + o^.h.rrp;
-        if l^.refs = nil then
-          l^.refs := o
+  for j := 1 to instr^.h.nopnds do
+    with instr^.opnds[j]: o do begin
+      if o.h.kind in [operand$ip_reg..operand$well_behaved_memory] then begin
+        l := o.lts;
+        lr := l^.lr;
+        if l^.refs = addr(o) then
+          l^.refs := o.link
         else begin
           p := l^.refs;
-          while p^.link <> nil do
+          while p^.link <> addr(o) do
             p := p^.link;
-          p^.link := o;
+          p^.link := o.link;
         end;
-      end
-      else if o^.h.rrp * [rrp$modify, rrp$write] <> [] then begin
-        if lr^.id = 0 then
-          make_lr_complex(rtn, lr);
-        l := o^.lts;
-        l^.rrp := l^.rrp - [rrp$modify, rrp$write];
-        utils_$put_lts_on_exposed_list(o^.lts);
-        bv_$set(old_bb^.live_in, lr);
-        bv_$set(old_bb^.live_gen, lr);
-        if o^.lts^.f2.first_in_bb then
-          bv_$clear(old_bb^.transparent, lr)
-        else
-          bv_$set(old_bb^.transparent, lr);
-        l := utils_$get_final_lts(lr, new_bb, created);
-        if not created then begin
-          if not o^.h.modify then
-            bug_check('TRANS_$move_instr_to_tail_of_new_bb: expected modify cycle%$');
-          utils_$remove_lts_from_final_list(l);
+        if o.h.read then begin
+          if not o.lts^.f2.exposed then
+            bug_check('TRANS_$move_instr_to_tail_of_new_bb: expected exposed LTS%$');
+          l := o.lts;
+          f := l^.l44;
+          if l^.refs = nil then begin
+            utils_$excise_lts_cleanly(l, false);
+            bv_$clear(old_bb^.live_gen, lr);
+            if not bv_$test(old_bb^.live_out, lr) then
+              bv_$clear(old_bb^.live_in, lr);
+          end;
+          l := utils_$find_final_lts(lr, new_bb);
+          if l = nil then begin
+            l := utils_$get_exposed_lts(lr, new_bb, created);
+            if not l^.f2.first_in_bb then
+              bug_check('TRANS_$move_instr_to_tail_of_new_bb: expected final LTS%$');
+            l^.rrp := l^.rrp + [rrp$read];
+            utils_$put_lts_on_final_list(l);
+            if f <> nil then begin
+              l^.l28 := f^.l28;
+              f^.l28 := l;
+            end
+            else
+              l^.l28 := nil;
+            l^.l44 := f;
+          end;
+          o.lts := l;
+          o.link := nil;
+          l^.rrp := l^.rrp + o.h.rrp;
+          if l^.refs = nil then
+            l^.refs := addr(o)
+          else begin
+            p := l^.refs;
+            while p^.link <> nil do
+              p := p^.link;
+            p^.link := addr(o);
+          end;
+        end
+        else if o.h.rrp * [rrp$modify, rrp$write] <> [] then begin
+          if lr^.id = 0 then
+            make_lr_complex(rtn, lr);
+          l := o.lts;
+          l^.rrp := l^.rrp - [rrp$modify, rrp$write];
+          utils_$put_lts_on_exposed_list(o.lts);
+          bv_$set(old_bb^.live_in, lr);
+          bv_$set(old_bb^.live_gen, lr);
+          if o.lts^.f2.first_in_bb then
+            bv_$clear(old_bb^.transparent, lr)
+          else
+            bv_$set(old_bb^.transparent, lr);
           l := utils_$get_final_lts(lr, new_bb, created);
+          if not created then begin
+            if not o.h.modify then
+              bug_check('TRANS_$move_instr_to_tail_of_new_bb: expected modify cycle%$');
+            utils_$remove_lts_from_final_list(l);
+            l := utils_$get_final_lts(lr, new_bb, created);
+          end;
+          utils_$move_definition(o.lts, l, true);
+          o.link := nil;
+          o.lts := l;
+          l^.refs := addr(o);
+          l^.rrp := l^.rrp + o.h.rrp;
+          bv_$set(new_bb^.transparent, lr);
+          bv_$set(new_bb^.live_out, lr);
         end;
-        utils_$move_definition(o^.lts, l, true);
-        o^.link := nil;
-        o^.lts := l;
-        l^.refs := o;
-        l^.rrp := l^.rrp + o^.h.rrp;
-        bv_$set(new_bb^.transparent, lr);
-        bv_$set(new_bb^.live_out, lr);
       end;
     end;
-  end;
 end;
 
 { combine_instr_with_alpha_base - instr (in a successor of the block
@@ -1552,62 +1549,61 @@ procedure combine_instr_with_alpha_base(
     base: instr_ptr_t); options(val_param); internal;
 var
   j: integer32;
-  o: opnd_ptr_t;
   lr, blr: lr_ptr_t;
   bl, rest, l: lts_ptr_t;
   bb: bb_ptr_t;
 begin
-  for j := 1 to instr^.h.nopnds do begin
-    o := addr(instr^.opnds[j]);
-    if o^.h.kind in [operand$ip_reg..operand$well_behaved_memory] then
-      if o^.h.read then begin
-        if o^.lts^.refs = o then
-          if o^.link = nil then begin
-            bb := instr^.bb;
-            lr := o^.lts^.lr;
-            bv_$clear(bb^.live_gen, lr);
-            if not bv_$test(bb^.live_out, lr) then
-              bv_$clear(bb^.live_in, lr);
-            utils_$excise_lts_cleanly(o^.lts, false);
-            opnd_bytes_ptr_t(o)^.num := 0;
-            o^.h.rrp := [];
-            o^.lts := nil;
-            o^.h.kind := operand$none;
-          end;
-      end
-      else if o^.h.rrp * [rrp$modify, rrp$write] <> [] then begin
-        if o^.lts^.refs <> o then
-          bug_check('TRANS_$combine_instr_with_alpha_base:  write operand not first%$');
-        o^.lts^.refs := o^.link;
-        lr := o^.lts^.lr;
-        bl := base^.opnds[j].lts;
-        if lr^.id = 0 then begin
-          blr := bl^.lr;
-          if blr^.mate <> nil then
-            if not (o^.h.kind in [operand$fp_reg_pair,
-                                  operand$fp_reg_pair_physical,
-                                  operand$fp_reg_pair_like]) then
-              if lr^.mate <> nil then
-                merge_mate_lr(o^.lts, blr);
-          split_lts_for_merge(o^.lts, rest);
-          tr_utils_$merge_lrs(blr, lr, base^.bb, false, true);
-          reattach_split_lts(rest);
-          lr := blr;
+  for j := 1 to instr^.h.nopnds do
+    with instr^.opnds[j]: o do begin
+      if o.h.kind in [operand$ip_reg..operand$well_behaved_memory] then
+        if o.h.read then begin
+          if o.lts^.refs = addr(o) then
+            if o.link = nil then begin
+              bb := instr^.bb;
+              lr := o.lts^.lr;
+              bv_$clear(bb^.live_gen, lr);
+              if not bv_$test(bb^.live_out, lr) then
+                bv_$clear(bb^.live_in, lr);
+              utils_$excise_lts_cleanly(o.lts, false);
+              opnd_bytes_ptr_t(addr(o))^.num := 0;
+              o.h.rrp := [];
+              o.lts := nil;
+              o.h.kind := operand$none;
+            end;
         end
-        else if lr <> bl^.lr then
-          bug_check('TRANS_$combine_instr_with_alpha_base:  LRs don''t match%$');
-        utils_$move_definition(o^.lts, bl, true);
-        l := o^.lts;
-        l^.rrp := l^.rrp - [rrp$modify, rrp$write];
-        utils_$put_lts_on_exposed_list(o^.lts);
-        bv_$set(instr^.bb^.live_in, lr);
-        bv_$set(instr^.bb^.live_gen, lr);
-        if o^.lts^.f2.first_in_bb then
-          bv_$clear(instr^.bb^.transparent, lr)
-        else
-          bv_$set(instr^.bb^.transparent, lr);
-      end;
-  end;
+        else if o.h.rrp * [rrp$modify, rrp$write] <> [] then begin
+          if o.lts^.refs <> addr(o) then
+            bug_check('TRANS_$combine_instr_with_alpha_base:  write operand not first%$');
+          o.lts^.refs := o.link;
+          lr := o.lts^.lr;
+          bl := base^.opnds[j].lts;
+          if lr^.id = 0 then begin
+            blr := bl^.lr;
+            if blr^.mate <> nil then
+              if not (o.h.kind in [operand$fp_reg_pair,
+                                   operand$fp_reg_pair_physical,
+                                   operand$fp_reg_pair_like]) then
+                if lr^.mate <> nil then
+                  merge_mate_lr(o.lts, blr);
+            split_lts_for_merge(o.lts, rest);
+            tr_utils_$merge_lrs(blr, lr, base^.bb, false, true);
+            reattach_split_lts(rest);
+            lr := blr;
+          end
+          else if lr <> bl^.lr then
+            bug_check('TRANS_$combine_instr_with_alpha_base:  LRs don''t match%$');
+          utils_$move_definition(o.lts, bl, true);
+          l := o.lts;
+          l^.rrp := l^.rrp - [rrp$modify, rrp$write];
+          utils_$put_lts_on_exposed_list(o.lts);
+          bv_$set(instr^.bb^.live_in, lr);
+          bv_$set(instr^.bb^.live_gen, lr);
+          if o.lts^.f2.first_in_bb then
+            bv_$clear(instr^.bb^.transparent, lr)
+          else
+            bv_$set(instr^.bb^.transparent, lr);
+        end;
+    end;
   utils_$maybe_merge_source_statements(base, instr);
   utils_$excise_instruction_cleanly(instr, false);
 end;
@@ -1624,21 +1620,20 @@ procedure collect_unprecedented_instrs(
 var
   i: instr_ptr_t;
   j: integer32;
-  o: opnd_ptr_t;
   reads: boolean;
 begin
   if trans_bb_v_ptr_t(from_bb)^.unprec = nil then begin
     i := from_bb^.first;
     while i <> nil do begin
       reads := false;
-      for j := 1 to i^.h.nopnds do begin
-        o := addr(i^.opnds[j]);
-        if o^.h.read then
-          if o^.h.kind in [operand$ip_reg..operand$well_behaved_memory] then begin
-            reads := true;
-            exit;
-          end;
-      end;
+      for j := 1 to i^.h.nopnds do
+        with i^.opnds[j]: o do begin
+          if o.h.read then
+            if o.h.kind in [operand$ip_reg..operand$well_behaved_memory] then begin
+              reads := true;
+              exit;
+            end;
+        end;
       if not reads then
         if validate_instr(from_bb, to_bb, i, 0) <> nil then begin
           i^.l24 := integer32(trans_bb_v_ptr_t(from_bb)^.unprec);

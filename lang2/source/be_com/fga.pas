@@ -278,7 +278,6 @@ var
   call: instr_ptr_t;
   res: opnd_ptr_t;
   k: integer32;
-  op: opnd_ptr_t;
   ld: instr_ptr_t;
   n: fga_node_ptr_t;
   count: integer;
@@ -365,14 +364,14 @@ begin
   if call^.opc <> ord(opc$call) then
     goto 99;
   res := nil;
-  for k := 1 to call^.h.nopnds do begin
-    op := addr(call^.opnds[k]);
-    if (op^.lts^.lr^.f2.physical_register_number = 0) and then op^.lts^.lr^.f2.physical_register
-       and then op^.h.write and then (op^.h.kind = operand$ip_reg) then begin
-      res := op;
-      exit;
+  for k := 1 to call^.h.nopnds do
+    with call^.opnds[k]: op do begin
+      if (op.lts^.lr^.f2.physical_register_number = 0) and then op.lts^.lr^.f2.physical_register
+         and then op.h.write and then (op.h.kind = operand$ip_reg) then begin
+        res := addr(op);
+        exit;
+      end;
     end;
-  end;
   if res = nil then
     goto 99;
   if pred^.f.pfm_cleanup then begin

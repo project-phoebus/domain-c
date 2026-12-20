@@ -336,22 +336,21 @@ function find_operand_of_kind(
     mask: rrp$set_t): opnd_ptr_t; options(val_param); internal;
 var
   k: integer32;
-  o: opnd_ptr_t;
 begin
-  for k := 1 to instr^.h.nopnds do begin
-    o := addr(instr^.opnds[k]);
-    if ord(o^.h.kind) = kind then begin
-      if kind = 0 then begin
-        o^.h.num := k;
-        find_operand_of_kind := o;
-        return;
-      end;
-      if o^.h.rrp * mask <> [] then begin
-        find_operand_of_kind := o;
-        return;
+  for k := 1 to instr^.h.nopnds do
+    with instr^.opnds[k]: o do begin
+      if ord(o.h.kind) = kind then begin
+        if kind = 0 then begin
+          o.h.num := k;
+          find_operand_of_kind := addr(o);
+          return;
+        end;
+        if o.h.rrp * mask <> [] then begin
+          find_operand_of_kind := addr(o);
+          return;
+        end;
       end;
     end;
-  end;
   find_operand_of_kind := nil;
 end;
 
@@ -501,7 +500,6 @@ var
   marked: lr_ptr_t;
   p, stop: instr_ptr_t;
   k: integer32;
-  o: opnd_ptr_t;
   cls: instr_class_t;
   found: boolean;
   lr, unused: lr_ptr_t;
@@ -516,18 +514,18 @@ begin
     stop := nil
   else
     stop := last^.next;
-  for k := 1 to instr^.h.nopnds do begin
-    o := addr(instr^.opnds[k]);
-    if (o^.h.kind in [operand$ip_reg_physical..operand$fp_reg_pair_physical])
-       or else ((o^.h.kind in [operand$ip_reg..operand$fp_reg_pair_physical])
-           and then o^.lts^.lr^.f2.physical_register) then begin
-      while p <> stop do begin
-        p^.l16 := mark;
-        p := p^.next;
+  for k := 1 to instr^.h.nopnds do
+    with instr^.opnds[k]: o do begin
+      if (o.h.kind in [operand$ip_reg_physical..operand$fp_reg_pair_physical])
+         or else ((o.h.kind in [operand$ip_reg..operand$fp_reg_pair_physical])
+             and then o.lts^.lr^.f2.physical_register) then begin
+        while p <> stop do begin
+          p^.l16 := mark;
+          p := p^.next;
+        end;
+        return;
       end;
-      return;
     end;
-  end;
   while p <> stop do begin
     cls := instruction_attributes[p^.opc].class;
     if (cls in [class$branch, class$fp_branch, class$jump, class$return])
@@ -536,51 +534,51 @@ begin
       found := true
     else begin
       found := false;
-      for k := 1 to p^.h.nopnds do begin
-        o := addr(p^.opnds[k]);
-        if o^.h.kind in [operand$ip_reg..operand$well_behaved_memory] then begin
-          if o^.h.read and then o^.lts^.lr^.f2.b3_2 then begin
-            found := true;
-            exit;
-          end;
-          if (o^.h.rrp * [rrp$modify, rrp$write] <> [])
-             and then (o^.lts^.lr^.l40 = serial) then begin
-            found := true;
-            exit;
+      for k := 1 to p^.h.nopnds do
+        with p^.opnds[k]: o do begin
+          if o.h.kind in [operand$ip_reg..operand$well_behaved_memory] then begin
+            if o.h.read and then o.lts^.lr^.f2.b3_2 then begin
+              found := true;
+              exit;
+            end;
+            if (o.h.rrp * [rrp$modify, rrp$write] <> [])
+               and then (o.lts^.lr^.l40 = serial) then begin
+              found := true;
+              exit;
+            end;
           end;
         end;
-      end;
     end;
     if found then begin
       p^.l16 := mark;
-      for k := 1 to p^.h.nopnds do begin
-        o := addr(p^.opnds[k]);
-        if o^.h.kind in [operand$ip_reg..operand$well_behaved_memory] then begin
-          if not (o^.h.kind in [operand$ip_condition_codes,
-                                operand$fp_condition_codes]) then
-            o^.lts^.lr^.l40 := serial;
-          if o^.h.rrp * [rrp$modify, rrp$write] <> [] then begin
-            if o^.h.kind in [operand$ip_condition_codes,
-                             operand$fp_condition_codes] then begin
-              r := o^.link;
-              if r <> nil then
-                repeat
-                  utils_ins_$operands_instruction(r)^.l16 := mark;
-                  r := r^.link;
-                until r = nil;
-            end
-            else begin
-              lr := o^.lts^.lr;
-              if not lr^.f2.b3_2 then begin
-                unused := lr;
-                lr^.f2.b3_2 := true;
-                lr^.l52 := marked;
-                marked := lr;
+      for k := 1 to p^.h.nopnds do
+        with p^.opnds[k]: o do begin
+          if o.h.kind in [operand$ip_reg..operand$well_behaved_memory] then begin
+            if not (o.h.kind in [operand$ip_condition_codes,
+                                 operand$fp_condition_codes]) then
+              o.lts^.lr^.l40 := serial;
+            if o.h.rrp * [rrp$modify, rrp$write] <> [] then begin
+              if o.h.kind in [operand$ip_condition_codes,
+                              operand$fp_condition_codes] then begin
+                r := o.link;
+                if r <> nil then
+                  repeat
+                    utils_ins_$operands_instruction(r)^.l16 := mark;
+                    r := r^.link;
+                  until r = nil;
+              end
+              else begin
+                lr := o.lts^.lr;
+                if not lr^.f2.b3_2 then begin
+                  unused := lr;
+                  lr^.f2.b3_2 := true;
+                  lr^.l52 := marked;
+                  marked := lr;
+                end;
               end;
             end;
           end;
         end;
-      end;
     end;
     p := p^.next;
   end;
@@ -613,7 +611,6 @@ var
   mark: integer32;
   p, stop, nxt: instr_ptr_t;
   k: integer32;
-  o: opnd_ptr_t;
   prev: lts_ptr_t;
   l: lts_ptr_t;
   q: lts_ptr_t;
@@ -641,49 +638,49 @@ begin
         p^.bb^.first := p;
       p^.next := instr;
       instr^.prev := p;
-      for k := 1 to p^.h.nopnds do begin
-        o := addr(p^.opnds[k]);
-        if (o^.h.kind in [operand$ip_reg..operand$well_behaved_memory])
-           and then (o^.h.rrp * [rrp$modify, rrp$write] <> [])
-           and then o^.lts^.lr^.f2.b3_2 then begin
-          if o^.lts^.f2.final then
-            bug_check('TR_UTILS_$separate_partitions: LTS was active on exit%$');
-          l := utils_$find_last_lts_in_bb(o^.lts^.lr, p^.bb, prev);
-          o^.lts^.f2.first_in_bb := false;
-          l^.f2.first_in_bb := true;
-          while l <> o^.lts do begin
-            prev := l;
+      for k := 1 to p^.h.nopnds do
+        with p^.opnds[k]: o do begin
+          if (o.h.kind in [operand$ip_reg..operand$well_behaved_memory])
+             and then (o.h.rrp * [rrp$modify, rrp$write] <> [])
+             and then o.lts^.lr^.f2.b3_2 then begin
+            if o.lts^.f2.final then
+              bug_check('TR_UTILS_$separate_partitions: LTS was active on exit%$');
+            l := utils_$find_last_lts_in_bb(o.lts^.lr, p^.bb, prev);
+            o.lts^.f2.first_in_bb := false;
+            l^.f2.first_in_bb := true;
+            while l <> o.lts do begin
+              prev := l;
+              l := l^.next;
+            end;
+            if prev = nil then
+              l^.lr^.ltss := l^.next
+            else
+              prev^.next := l^.next;
             l := l^.next;
+            while l^.next <> nil do begin
+              if not l^.next^.f2.b3_2 then
+                exit;
+              l := l^.next;
+            end;
+            o.lts^.next := l^.next;
+            l^.next := o.lts;
           end;
-          if prev = nil then
-            l^.lr^.ltss := l^.next
-          else
-            prev^.next := l^.next;
-          l := l^.next;
-          while l^.next <> nil do begin
-            if not l^.next^.f2.b3_2 then
-              exit;
-            l := l^.next;
-          end;
-          o^.lts^.next := l^.next;
-          l^.next := o^.lts;
         end;
-      end;
     end
     else
-      for k := 1 to p^.h.nopnds do begin
-        o := addr(p^.opnds[k]);
-        if (o^.h.kind in [operand$ip_reg..operand$well_behaved_memory])
-           and then (o^.h.rrp * [rrp$modify, rrp$write] <> []) then begin
-          o^.lts^.f2.b3_2 := true;
-          lr := o^.lts^.lr;
-          if not lr^.f2.b3_2 then begin
-            lr^.f2.b3_2 := true;
-            lr^.l52 := marked;
-            marked := lr;
+      for k := 1 to p^.h.nopnds do
+        with p^.opnds[k]: o do begin
+          if (o.h.kind in [operand$ip_reg..operand$well_behaved_memory])
+             and then (o.h.rrp * [rrp$modify, rrp$write] <> []) then begin
+            o.lts^.f2.b3_2 := true;
+            lr := o.lts^.lr;
+            if not lr^.f2.b3_2 then begin
+              lr^.f2.b3_2 := true;
+              lr^.l52 := marked;
+              marked := lr;
+            end;
           end;
         end;
-      end;
     p := nxt;
   end;
   lr := marked;
@@ -966,88 +963,88 @@ procedure copy$simple_dest(
     instr: instr_ptr_t); options(val_param); internal;
 var
   k, j: integer32;
-  o, r, o3: opnd_ptr_t;
+  r: opnd_ptr_t;
   lts, src: lts_ptr_t;
   lr: lr_ptr_t;
   l: lts_ptr_t;
   i: instr_ptr_t;
 begin
-  for k := 1 to instr^.h.nopnds do begin
-    o := addr(instr^.opnds[k]);
-    if o^.h.kind in [operand$ip_reg..operand$fp_reg_pair_physical] then begin
-      lts := o^.lts;
-      lr := lts^.lr;
-      if lr^.f2.physical_register then
-        return;
-      if not lts^.f2.first_in_bb and then (lr^.ltss <> lts) then begin
-        if lr^.id = 0 then begin
-          l := lr^.ltss;
-          while l^.bb <> instr^.bb do
-            l := l^.next;
-          if l <> o^.lts then
-            return;
-        end
-        else if not simple_ends_before_next_complex(instr^.opnds[k + 1].lts,
-                                                    lts) then
+  for k := 1 to instr^.h.nopnds do
+    with instr^.opnds[k]: o do begin
+      if o.h.kind in [operand$ip_reg..operand$fp_reg_pair_physical] then begin
+        lts := o.lts;
+        lr := lts^.lr;
+        if lr^.f2.physical_register then
           return;
-      end;
-      if o^.h.write then begin
-        if o^.link = nil then
-          return;
-        i := utils_ins_$operands_instruction(o^.link);
-        if (o^.link^.link = nil) and then i^.h.preference
-           and then (instr^.opnds[k - 1].h.kind
-                in [operand$ip_reg..operand$well_behaved_memory])
-           and then ((rrp$intend_to_modify in instr^.opnds[k - 1].lts^.rrp)
-                or else (instr^.opnds[k - 1].lts^.lr^.id <> 0)) then begin
-          o3 := addr(i^.opnds[o^.link^.h.num]);
-          if o3^.h.kind in [operand$ip_reg..operand$well_behaved_memory] then
-            if o3^.lts^.lr^.f2.physical_register then
+        if not lts^.f2.first_in_bb and then (lr^.ltss <> lts) then begin
+          if lr^.id = 0 then begin
+            l := lr^.ltss;
+            while l^.bb <> instr^.bb do
+              l := l^.next;
+            if l <> o.lts then
               return;
+          end
+          else if not simple_ends_before_next_complex(instr^.opnds[k + 1].lts,
+                                                      lts) then
+            return;
+        end;
+        if o.h.write then begin
+          if o.link = nil then
+            return;
+          i := utils_ins_$operands_instruction(o.link);
+          if (o.link^.link = nil) and then i^.h.preference
+             and then (instr^.opnds[k - 1].h.kind
+                  in [operand$ip_reg..operand$well_behaved_memory])
+             and then ((rrp$intend_to_modify in instr^.opnds[k - 1].lts^.rrp)
+                  or else (instr^.opnds[k - 1].lts^.lr^.id <> 0)) then
+            with i^.opnds[o.link^.h.num]: o3 do begin
+              if o3.h.kind in [operand$ip_reg..operand$well_behaved_memory] then
+                if o3.lts^.lr^.f2.physical_register then
+                  return;
+            end;
         end;
       end;
     end;
-  end;
-  for k := 1 to instr^.h.nopnds do begin
-    o := addr(instr^.opnds[k]);
-    if (o^.h.kind in [operand$ip_reg..operand$fp_reg_pair_physical])
-       and then o^.h.write then begin
-      src := instr^.opnds[k - 1].lts;
-      r := o;
-      repeat
-        r := r^.link;
-        r^.lts := src;
-        src^.rrp := src^.rrp + r^.h.rrp;
-      until r^.link = nil;
-      r^.link := instr^.opnds[k - 1].link;
-      instr^.opnds[k - 1].link := o^.link;
-      lr := src^.lr;
-      lr^.rrp := lr^.rrp + src^.rrp;
-      if lr^.node20 = nil then
-        if (lr^.mate = nil) = (o^.lts^.lr^.mate = nil) then
-          lr^.node20 := o^.lts^.lr^.node20;
-      utils_$excise_lts_cleanly(o^.lts, true);
-      tr_utils_$guarantee_operand_order(src);
-      r := src^.refs;
-      while r^.link <> nil do
-        r := r^.link;
-      i := utils_ins_$operands_instruction(r);
-      for j := r^.h.num + 1 to i^.h.nopnds do begin
-        o3 := addr(i^.opnds[j]);
-        if (o3^.h.kind in [operand$ip_reg..operand$fp_reg_pair_physical])
-           and then (o3^.h.rrp * [rrp$modify, rrp$write] <> [])
-           and then (o3^.lts^.lr = lr) then begin
-          r^.h.intend_to_modify := true;
-          r^.lts^.rrp := r^.lts^.rrp + [rrp$intend_to_modify];
-          o3^.h.write := false;
-          o3^.h.modify := true;
-          o3^.lts^.rrp := o3^.lts^.rrp - [rrp$write] + [rrp$modify];
-          lr^.rrp := lr^.rrp + [rrp$modify, rrp$intend_to_modify];
-          exit;
-        end;
+  for k := 1 to instr^.h.nopnds do
+    with instr^.opnds[k]: o do begin
+      if (o.h.kind in [operand$ip_reg..operand$fp_reg_pair_physical])
+         and then o.h.write then begin
+        src := instr^.opnds[k - 1].lts;
+        r := addr(o);
+        repeat
+          r := r^.link;
+          r^.lts := src;
+          src^.rrp := src^.rrp + r^.h.rrp;
+        until r^.link = nil;
+        r^.link := instr^.opnds[k - 1].link;
+        instr^.opnds[k - 1].link := o.link;
+        lr := src^.lr;
+        lr^.rrp := lr^.rrp + src^.rrp;
+        if lr^.node20 = nil then
+          if (lr^.mate = nil) = (o.lts^.lr^.mate = nil) then
+            lr^.node20 := o.lts^.lr^.node20;
+        utils_$excise_lts_cleanly(o.lts, true);
+        tr_utils_$guarantee_operand_order(src);
+        r := src^.refs;
+        while r^.link <> nil do
+          r := r^.link;
+        i := utils_ins_$operands_instruction(r);
+        for j := r^.h.num + 1 to i^.h.nopnds do
+          with i^.opnds[j]: o3 do begin
+            if (o3.h.kind in [operand$ip_reg..operand$fp_reg_pair_physical])
+               and then (o3.h.rrp * [rrp$modify, rrp$write] <> [])
+               and then (o3.lts^.lr = lr) then begin
+              r^.h.intend_to_modify := true;
+              r^.lts^.rrp := r^.lts^.rrp + [rrp$intend_to_modify];
+              o3.h.write := false;
+              o3.h.modify := true;
+              o3.lts^.rrp := o3.lts^.rrp - [rrp$write] + [rrp$modify];
+              lr^.rrp := lr^.rrp + [rrp$modify, rrp$intend_to_modify];
+              exit;
+            end;
+          end;
       end;
     end;
-  end;
   write_cc_or_delete_instr(instr);
 end;
 
@@ -1074,81 +1071,81 @@ procedure copy$simple_complex(
     instr: instr_ptr_t); options(val_param); internal;
 var
   k, j: integer32;
-  o, o2, r, o3: opnd_ptr_t;
+  o2, r: opnd_ptr_t;
   lts, nxt, src: lts_ptr_t;
   i: instr_ptr_t;
   lr: lr_ptr_t;
 begin
-  for k := 1 to instr^.h.nopnds do begin
-    o := addr(instr^.opnds[k]);
-    if (o^.h.kind in [operand$ip_reg..operand$fp_reg_pair_physical])
-       and then o^.h.read then begin
-      lts := o^.lts;
-      if lts^.lr^.f2.physical_register then
-        return;
-      nxt := instr^.opnds[k + 1].lts;
-      if nxt^.lr^.f2.physical_register then
-        return;
-      if (lts^.rrp * [rrp$modify, rrp$intend_to_modify]) <> [] then
-        return;
-      if not (rrp$write in lts^.rrp) then
-        return;
-      if nxt^.next <> nil then
-        if nxt^.next^.bb = instr^.bb then begin
-          tr_utils_$guarantee_operand_order(nxt^.next);
-          r := instr^.opnds[k + 1].lts^.next^.refs;
-          if r <> nil then begin
-            while r^.link <> nil do
-              r := r^.link;
-            tr_utils_$guarantee_operand_order(o^.lts);
-            if r^.h.rrp * [rrp$modify, rrp$write] <> [] then
-              return;
-            if tr_utils_$relative_instr_position(
-                   utils_ins_$operands_instruction(r),
-                   utils_ins_$operands_instruction(o^.lts^.refs)) < 0 then
-              return;
+  for k := 1 to instr^.h.nopnds do
+    with instr^.opnds[k]: o do begin
+      if (o.h.kind in [operand$ip_reg..operand$fp_reg_pair_physical])
+         and then o.h.read then begin
+        lts := o.lts;
+        if lts^.lr^.f2.physical_register then
+          return;
+        nxt := instr^.opnds[k + 1].lts;
+        if nxt^.lr^.f2.physical_register then
+          return;
+        if (lts^.rrp * [rrp$modify, rrp$intend_to_modify]) <> [] then
+          return;
+        if not (rrp$write in lts^.rrp) then
+          return;
+        if nxt^.next <> nil then
+          if nxt^.next^.bb = instr^.bb then begin
+            tr_utils_$guarantee_operand_order(nxt^.next);
+            r := instr^.opnds[k + 1].lts^.next^.refs;
+            if r <> nil then begin
+              while r^.link <> nil do
+                r := r^.link;
+              tr_utils_$guarantee_operand_order(o.lts);
+              if r^.h.rrp * [rrp$modify, rrp$write] <> [] then
+                return;
+              if tr_utils_$relative_instr_position(
+                     utils_ins_$operands_instruction(r),
+                     utils_ins_$operands_instruction(o.lts^.refs)) < 0 then
+                return;
+            end;
           end;
-        end;
-      if not simple_ends_before_next_complex(o^.lts,
-                                             instr^.opnds[k + 1].lts) then
-        return;
-    end;
-  end;
-  for k := 1 to instr^.h.nopnds do begin
-    o := addr(instr^.opnds[k]);
-    if (o^.h.kind in [operand$ip_reg..operand$fp_reg_pair_physical])
-       and then o^.h.write then begin
-      src := instr^.opnds[k - 1].lts;
-      r := src^.refs;
-      o^.lts^.refs := r;
-      i := utils_ins_$operands_instruction(r);
-      lr := o^.lts^.lr;
-      for j := r^.h.num - 1 downto 1 do begin
-        o3 := addr(i^.opnds[j]);
-        if (o3^.h.kind in [operand$ip_reg..operand$fp_reg_pair_physical])
-           and then o3^.h.read and then (o3^.lts^.lr = lr) then begin
-          o3^.h.intend_to_modify := true;
-          o3^.lts^.rrp := o3^.lts^.rrp + [rrp$intend_to_modify];
-          r^.h.write := false;
-          r^.h.modify := true;
-          o^.lts^.rrp := o^.lts^.rrp - [rrp$write] + [rrp$modify];
-          lr^.rrp := lr^.rrp + [rrp$modify, rrp$intend_to_modify];
-          exit;
-        end;
+        if not simple_ends_before_next_complex(o.lts,
+                                               instr^.opnds[k + 1].lts) then
+          return;
       end;
-      repeat
-        r^.lts := o^.lts;
-        o^.lts^.rrp := o^.lts^.rrp + r^.h.rrp;
-        if r^.link = nil then
-          exit;
-        r := r^.link;
-      until false;
-      r^.link := o^.link;
-      lr^.rrp := lr^.rrp + o^.lts^.rrp;
-      src^.refs := nil;
-      utils_$excise_lts_cleanly(src, true);
     end;
-  end;
+  for k := 1 to instr^.h.nopnds do
+    with instr^.opnds[k]: o do begin
+      if (o.h.kind in [operand$ip_reg..operand$fp_reg_pair_physical])
+         and then o.h.write then begin
+        src := instr^.opnds[k - 1].lts;
+        r := src^.refs;
+        o.lts^.refs := r;
+        i := utils_ins_$operands_instruction(r);
+        lr := o.lts^.lr;
+        for j := r^.h.num - 1 downto 1 do
+          with i^.opnds[j]: o3 do begin
+            if (o3.h.kind in [operand$ip_reg..operand$fp_reg_pair_physical])
+               and then o3.h.read and then (o3.lts^.lr = lr) then begin
+              o3.h.intend_to_modify := true;
+              o3.lts^.rrp := o3.lts^.rrp + [rrp$intend_to_modify];
+              r^.h.write := false;
+              r^.h.modify := true;
+              o.lts^.rrp := o.lts^.rrp - [rrp$write] + [rrp$modify];
+              lr^.rrp := lr^.rrp + [rrp$modify, rrp$intend_to_modify];
+              exit;
+            end;
+          end;
+        repeat
+          r^.lts := o.lts;
+          o.lts^.rrp := o.lts^.rrp + r^.h.rrp;
+          if r^.link = nil then
+            exit;
+          r := r^.link;
+        until false;
+        r^.link := o.link;
+        lr^.rrp := lr^.rrp + o.lts^.rrp;
+        src^.refs := nil;
+        utils_$excise_lts_cleanly(src, true);
+      end;
+    end;
   write_cc_or_delete_instr(instr);
 end;
 
@@ -1168,25 +1165,24 @@ procedure copy$complex_complex(
     instr: instr_ptr_t); options(val_param); internal;
 var
   k: integer32;
-  o: opnd_ptr_t;
   lts: lts_ptr_t;
   lr: lr_ptr_t;
   bb: bb_ptr_t;
 begin
   return;
-  for k := 1 to instr^.h.nopnds do begin
-    o := addr(instr^.opnds[k]);
-    if o^.h.kind in [operand$ip_reg..operand$fp_reg_pair_physical] then begin
-      lts := o^.lts;
-      lr := lts^.lr;
-      if lr^.f2.physical_register then
-        return;
-      if not lr^.f2.b3_1 then
-        return;
-      if not lts^.f2.first_in_bb then
-        return;
+  for k := 1 to instr^.h.nopnds do
+    with instr^.opnds[k]: o do begin
+      if o.h.kind in [operand$ip_reg..operand$fp_reg_pair_physical] then begin
+        lts := o.lts;
+        lr := lts^.lr;
+        if lr^.f2.physical_register then
+          return;
+        if not lr^.f2.b3_1 then
+          return;
+        if not lts^.f2.first_in_bb then
+          return;
+      end;
     end;
-  end;
   lts := instr^.opnds[1].lts;
   if ((lts^.rrp * [rrp$modify, rrp$write]) = []) and then (lts^.l44 <> nil) then
     bb := lts_ptr_t(lts^.l44)^.bb
@@ -1569,7 +1565,6 @@ function convert_move_to_add(
     instr: instr_ptr_t): instr_ptr_t; options(val_param); internal;
 var
   add: instr_ptr_t;
-  o: opnd_ptr_t;
 begin
   add := lir_$optimizer_new_instruction(instr, ord(opc$add), true);
   add^.opnds[1].h.num := 1;
@@ -1579,12 +1574,12 @@ begin
   move_operand(addr(instr^.opnds[2]), addr(add^.opnds[3]));
   add^.opnds[1].h.kind := operand$immediate;
   add^.opnds[1].h.rrp := [rrp$read];
-  if instr^.h.sets_cc then begin
-    o := addr(add^.opnds[add^.h.nopnds]);
-    o^.h.num := add^.h.nopnds;
-    move_operand(addr(instr^.opnds[instr^.h.nopnds]), o);
-    add^.h.sets_cc := true;
-  end;
+  if instr^.h.sets_cc then
+    with add^.opnds[add^.h.nopnds]: o do begin
+      o.h.num := add^.h.nopnds;
+      move_operand(addr(instr^.opnds[instr^.h.nopnds]), addr(o));
+      add^.h.sets_cc := true;
+    end;
   add^.num := instr^.num;
   lir_utils_$excise_inst(instr);
   convert_move_to_add := add;
@@ -1622,7 +1617,7 @@ function adjustable_creation_point(
 var
   result: boolean;
   i, add: instr_ptr_t;
-  x, last, res: opnd_ptr_t;
+  x: opnd_ptr_t;
   value: integer32;
   newop: integer;
   ok: boolean;
@@ -1650,13 +1645,13 @@ begin
               end;
           end;
         end;
-  if i^.h.sets_cc then begin
-    last := addr(i^.opnds[i^.h.nopnds]);
-    if last^.lts^.f2.final or else (last^.link <> nil) then begin
-      adjustable_creation_point := result;
-      return;
+  if i^.h.sets_cc then
+    with i^.opnds[i^.h.nopnds]: last do begin
+      if last.lts^.f2.final or else (last.link <> nil) then begin
+        adjustable_creation_point := result;
+        return;
+      end;
     end;
-  end;
   if i^.opc = ord(opc$join_bp) then
     result := true
   else if (i^.opc = ord(opc$sub)) or else (i^.opc = ord(opc$add)) then begin
@@ -1665,76 +1660,76 @@ begin
             in [operand$ip_reg..operand$well_behaved_memory])
        and then (i^.opnds[2].lts^.lr = o^.lts^.lr) then
       result := true
-    else if addr(i^.opnds[3]) = o then begin
-      res := addr(i^.opnds[3]);
-      ok := false;
-      if i^.opnds[1].h.kind = operand$immediate then begin
-        if i^.opc = ord(opc$add) then begin
-          value := i^.opnds[1].value - disp;
-          if tm_utils_$can_encode_as_immediate_operand(value, ord(opc$add),
-                                                       1) then
-            ok := true;
-          newop := ord(opc$add);
-        end
-        else begin
-          value := disp + i^.opnds[1].value;
-          if tm_utils_$can_encode_as_immediate_operand(value, ord(opc$sub),
-                                                       1) then begin
-            newop := ord(opc$sub);
-            ok := true;
+    else if addr(i^.opnds[3]) = o then
+      with i^.opnds[3]: res do begin
+        ok := false;
+        if i^.opnds[1].h.kind = operand$immediate then begin
+          if i^.opc = ord(opc$add) then begin
+            value := i^.opnds[1].value - disp;
+            if tm_utils_$can_encode_as_immediate_operand(value, ord(opc$add),
+                                                         1) then
+              ok := true;
+            newop := ord(opc$add);
           end
           else begin
-            neg := -value;
+            value := disp + i^.opnds[1].value;
+            if tm_utils_$can_encode_as_immediate_operand(value, ord(opc$sub),
+                                                         1) then begin
+              newop := ord(opc$sub);
+              ok := true;
+            end
+            else begin
+              neg := -value;
+              if tm_utils_$can_encode_as_immediate_operand(neg, ord(opc$add),
+                                                           1) then begin
+                newop := ord(opc$add);
+                value := neg;
+                ok := true;
+              end;
+            end;
+          end;
+        end;
+        if ok then begin
+          result := true;
+          if apply then
+            if value <> 0 then begin
+              utils_$set_instruction_opcode(i, newop);
+              i^.opnds[1].value := value;
+            end
+            else
+              convert_add_to_move(i);
+        end
+        else if creator <> nil then
+          if i^.bb^.f.depth < creator^.bb^.f.depth then begin
+            neg := -disp;
             if tm_utils_$can_encode_as_immediate_operand(neg, ord(opc$add),
                                                          1) then begin
-              newop := ord(opc$add);
-              value := neg;
-              ok := true;
+              result := true;
+              if apply then begin
+                add := lir_$optimizer_new_instruction(i, ord(opc$add), true);
+                add^.opnds[1].h.num := 1;
+                add^.opnds[2].h.num := 2;
+                add^.opnds[3].h.num := 3;
+                move_operand(addr(res), addr(add^.opnds[3]));
+                add^.opnds[1].h.kind := operand$immediate;
+                add^.opnds[1].value := neg;
+                add^.opnds[1].h.rrp := [rrp$read];
+                lr := lir_$new_live_range_ip_reg;
+                lir_utils_$add_lts_to_lr([rrp$write, rrp$read], lr, i^.bb, lts);
+                lts^.refs := addr(res);
+                i^.opnds[3].h.kind := operand$ip_reg;
+                i^.opnds[3].lts := lts;
+                i^.opnds[3].link := addr(add^.opnds[2]);
+                i^.opnds[3].h.rrp := [rrp$write];
+                i^.opnds[2].h.intend_to_modify := false;
+                i^.opnds[1].h.intend_to_modify := false;
+                add^.opnds[2].h.kind := operand$ip_reg;
+                add^.opnds[2].lts := lts;
+                add^.opnds[2].h.rrp := [rrp$read];
+              end;
             end;
           end;
-        end;
       end;
-      if ok then begin
-        result := true;
-        if apply then
-          if value <> 0 then begin
-            utils_$set_instruction_opcode(i, newop);
-            i^.opnds[1].value := value;
-          end
-          else
-            convert_add_to_move(i);
-      end
-      else if creator <> nil then
-        if i^.bb^.f.depth < creator^.bb^.f.depth then begin
-          neg := -disp;
-          if tm_utils_$can_encode_as_immediate_operand(neg, ord(opc$add),
-                                                       1) then begin
-            result := true;
-            if apply then begin
-              add := lir_$optimizer_new_instruction(i, ord(opc$add), true);
-              add^.opnds[1].h.num := 1;
-              add^.opnds[2].h.num := 2;
-              add^.opnds[3].h.num := 3;
-              move_operand(res, addr(add^.opnds[3]));
-              add^.opnds[1].h.kind := operand$immediate;
-              add^.opnds[1].value := neg;
-              add^.opnds[1].h.rrp := [rrp$read];
-              lr := lir_$new_live_range_ip_reg;
-              lir_utils_$add_lts_to_lr([rrp$write, rrp$read], lr, i^.bb, lts);
-              lts^.refs := res;
-              i^.opnds[3].h.kind := operand$ip_reg;
-              i^.opnds[3].lts := lts;
-              i^.opnds[3].link := addr(add^.opnds[2]);
-              i^.opnds[3].h.rrp := [rrp$write];
-              i^.opnds[2].h.intend_to_modify := false;
-              i^.opnds[1].h.intend_to_modify := false;
-              add^.opnds[2].h.kind := operand$ip_reg;
-              add^.opnds[2].lts := lts;
-              add^.opnds[2].h.rrp := [rrp$read];
-            end;
-          end;
-        end;
-    end;
   end
   else if i^.opc = ord(opc$move) then begin
     kind := ord(i^.opnds[1].h.kind);
@@ -1781,7 +1776,6 @@ function can_preserve_operation(
     new: integer32): boolean; options(val_param); internal;
 var
   i: instr_ptr_t;
-  last: opnd_ptr_t;
   opc: opc$w_t;
   x: opnd_ptr_t;
 begin
@@ -1789,11 +1783,11 @@ begin
   if not o^.h.read then
     return;
   i := utils_ins_$operands_instruction(o);
-  if i^.h.sets_cc then begin
-    last := addr(i^.opnds[i^.h.nopnds]);
-    if last^.lts^.f2.final or else (last^.link <> nil) then
-      return;
-  end;
+  if i^.h.sets_cc then
+    with i^.opnds[i^.h.nopnds]: last do begin
+      if last.lts^.f2.final or else (last.link <> nil) then
+        return;
+    end;
   opc := i^.opc;
   if instruction_attributes[opc].class in [class$load, class$store] then begin
     if not is_base_operand(i, o) then

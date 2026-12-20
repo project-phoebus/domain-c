@@ -310,12 +310,20 @@ type
       w2: 0..65535);
   end;
   opnd_t = record
-    h: opnd_hdr_t;                      { +0 }
-    link: opnd_ptr_t;                   { +4 }
-    case integer of                     { +8 }
-      1: (value: integer32);
-      2: (lts: lts_ptr_t);
-      3: (ptr: univ_ptr);
+    case integer of
+      1: (h: opnd_hdr_t;                { +0 }
+          case integer of
+            1: (link: opnd_ptr_t;       { +4 }
+                case integer of         { +8 }
+                  1: (value: integer32);
+                  2: (lts: lts_ptr_t);
+                  3: (ptr: univ_ptr));
+            2: (rrp: rrp$set_t;         { +4: a register operand before }
+                w6: integer;            {   lir_$complete_instruction }
+                lr: lr_ptr_t));         {   makes its segment }
+      2: (fp_hi: bv_word_t;             { the registers a call or SVC }
+          fp_lo: bv_word_t;             {   clobbers: the slot after its }
+          ip: bv_word_t);               {   operands }
   end;
 
   { An instruction (lir's opt_new_instruction: 44 bytes and 12 for each

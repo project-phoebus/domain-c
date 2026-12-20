@@ -479,14 +479,6 @@ type
 
   ra_title_t = array [1..20] of char;
 
-  { The sets a call or SVC clobbers, after its n operands. }
-  ra_clob_ptr_t = ^ra_clob_t;
-  ra_clob_t = record
-    fp_hi: bv_word_t;                   { +44 + 12n }
-    fp_lo: bv_word_t;                   { +48 + 12n }
-    ip: bv_word_t;                      { +52 + 12n }
-  end;
-
 var
   ra_titles: array [ra_ip .. ra_pair] of ra_title_t
       := ['IP REGISTERS:%.     ', 'FP REGISTERS:%.     ',
@@ -982,10 +974,8 @@ var
   i: instr_ptr_t;
   attr: instr_attr_ptr_t;
   k: integer;
-  op, res: opnd_ptr_t;
   lts: ra_lts_ptr_t;
   lr: ra_lr_ptr_t;
-  clob: ra_clob_ptr_t;
   rtn: rtn_ptr_t;
   v: ra_var_ptr_t;
   fs: ra_fsym_ptr_t;
@@ -1010,123 +1000,125 @@ begin
         rtn^.f226.contains_call := true;
         rtn^.f226.save_rpc := true;
       end;
-      clob := univ_ptr(addr(i^.opnds[i^.h.nopnds + 1]));
-      ra_fp_clobbered.hi := (clob^.fp_hi + ra_fp_clobbered.hi) -
-          ra_fp_reserved.hi;
-      ra_fp_clobbered.lo := (clob^.fp_lo + ra_fp_clobbered.lo) -
-          ra_fp_reserved.lo;
-      ra_ip_clobbered := (clob^.ip + ra_ip_clobbered) - ra_ip_reserved;
+      with i^.opnds[i^.h.nopnds + 1]: clob do begin
+        ra_fp_clobbered.hi := (clob.fp_hi + ra_fp_clobbered.hi) -
+            ra_fp_reserved.hi;
+        ra_fp_clobbered.lo := (clob.fp_lo + ra_fp_clobbered.lo) -
+            ra_fp_reserved.lo;
+        ra_ip_clobbered := (clob.ip + ra_ip_clobbered) - ra_ip_reserved;
+      end;
     end
     else if i^.opc = ord(opc$return) then
       ra_return_bb := bb
     else if i^.opc = ord(opc$entry) then
       ra_entry_bb := bb;
-    for k := 1 to i^.h.nopnds do begin
-      op := addr(i^.opnds[k]);
-      case op^.h.kind of
-        operand$ip_reg, operand$fp_reg, operand$fp_reg_pair:
-          if ra_$process_operand_on_this_pass(op, [ra_class]) then begin
-            if (k < attr^.nresults) and then op^.h.intend_to_modify and then
-               (ra_attr_view_ptr_t(attr)^.opnds[k].kind2 = 0) then begin
-              op^.h.intend_to_modify := false;
-              res := addr(i^.opnds[attr^.nresults]);
-              if not res^.h.modify then
-                bug_check('RA_$INITIALIZE_BASIC_BLOCK -- destination is not a modify access%$');
-              res^.h.modify := false;
-              res^.h.write := true;
-            end;
-            lts := ra_lts_ptr_t(op^.lts);
-            lr := lts^.lr;
-            if lr_safely_unconsumed(op) then begin
-              op^.h.kind := operand$ip_reg_like;
-              lr^.f2.physical_register := true;
-              lr^.f2.physical_register_number := ra_ip_zero;
-            end
-            else begin
-              reload.r := lr^.x44.r;
-              cost := lr^.cost;
-              free := false;
-              if attr^.b6_0 and then
-                 (i^.opnds[1].h.kind = i^.opnds[2].h.kind) and then
-                 (i^.opnds[1].h.count = 0) then
-                free := not (i^.h.sets_cc or i^.h.fp_ccs);
-              if not free and (i^.opc <> ord(opc$tst)) then begin
-                absorbed := false;
-                if (i^.opc = ord(opc$tstw)) or else (i^.opc = ord(opc$tstb)) then
-                  absorbed := true
-                else if ((i^.opc = ord(opc$extend7)) or else
-                         (i^.opc = ord(opc$extend15))) and then
-                        i^.h.sets_cc then begin
-                  if i^.opnds[2].h.unconsumed then
-                    absorbed := true
-                  else if (i^.opnds[2].h.kind = operand$ip_reg_like) and then
-                          (integer32(i^.opnds[2].lts) = lir_main_c4c) then
-                    absorbed := true;
-                end;
-                if not absorbed and then (i^.opc = ord(opc$extractu)) and then
-                   (i^.opnds[1].h.kind = operand$ip_reg) and then
-                   (i^.opnds[1].lts = lts_ptr_t(lts)) and then
-                   (i^.opnds[2].h.kind = operand$immediate) and then
-                   (i^.opnds[2].value = 0) and then
-                   ((i^.h.width = 8) or else (i^.h.width = 16)) then
-                  absorbed := true;
-                if absorbed then
-                  reload.r := reload.r + weight.r
-                else if (attr^.class = class$fp_control) and then
-                        (op^.h.read or else i^.h.sets_cc) then begin
-                  reload.r := reload.r + weight.r * 2.0;
-                  cost.r := cost.r - weight.r;
-                end
-                else if op^.h.modify then
-                  cost.r := weight.r * 2.0 + cost.r
-                else begin
-                  if not op^.h.read then
-                    reload.r := reload.r - weight.r * 2.0;
-                  cost.r := cost.r + weight.r;
+    for k := 1 to i^.h.nopnds do
+      with i^.opnds[k]: op do begin
+        case op.h.kind of
+          operand$ip_reg, operand$fp_reg, operand$fp_reg_pair:
+            if ra_$process_operand_on_this_pass(addr(op), [ra_class]) then begin
+              if (k < attr^.nresults) and then op.h.intend_to_modify and then
+                 (ra_attr_view_ptr_t(attr)^.opnds[k].kind2 = 0) then begin
+                op.h.intend_to_modify := false;
+                with i^.opnds[attr^.nresults]: res do begin
+                  if not res.h.modify then
+                    bug_check('RA_$INITIALIZE_BASIC_BLOCK -- destination is not a modify access%$');
+                  res.h.modify := false;
+                  res.h.write := true;
                 end;
               end;
-              lr^.x44.r := reload.r;
-              lr^.cost := cost;
-              if (lr^.id = 0) and then op^.h.write then
-                nsimple := nsimple + 1;
-            end;
-          end;
-        operand$ip_reg_like:
-          ra_ip_like := ra_ip_like +
-              [ra_lts_ptr_t(op^.lts)^.lr^.f2.physical_register_number & 31];
-        operand$displacement_stack_frame:
-          if ra_final then begin
-            v := ra_var_ptr_t(op^.link);
-            case v^.kind of
-              var_name:
-                if v^.flags * [8, 27] = [] then begin
-                  v^.flags := v^.flags - [18] + [27];
-                  if 17 in v^.flags then begin
-                    if v^.size <= 32 then
-                      v^.align := 2
-                    else
-                      v^.align := 3;
+              lts := ra_lts_ptr_t(op.lts);
+              lr := lts^.lr;
+              if lr_safely_unconsumed(addr(op)) then begin
+                op.h.kind := operand$ip_reg_like;
+                lr^.f2.physical_register := true;
+                lr^.f2.physical_register_number := ra_ip_zero;
+              end
+              else begin
+                reload.r := lr^.x44.r;
+                cost := lr^.cost;
+                free := false;
+                if attr^.b6_0 and then
+                   (i^.opnds[1].h.kind = i^.opnds[2].h.kind) and then
+                   (i^.opnds[1].h.count = 0) then
+                  free := not (i^.h.sets_cc or i^.h.fp_ccs);
+                if not free and (i^.opc <> ord(opc$tst)) then begin
+                  absorbed := false;
+                  if (i^.opc = ord(opc$tstw)) or else (i^.opc = ord(opc$tstb)) then
+                    absorbed := true
+                  else if ((i^.opc = ord(opc$extend7)) or else
+                           (i^.opc = ord(opc$extend15))) and then
+                          i^.h.sets_cc then begin
+                    if i^.opnds[2].h.unconsumed then
+                      absorbed := true
+                    else if (i^.opnds[2].h.kind = operand$ip_reg_like) and then
+                            (integer32(i^.opnds[2].lts) = lir_main_c4c) then
+                      absorbed := true;
+                  end;
+                  if not absorbed and then (i^.opc = ord(opc$extractu)) and then
+                     (i^.opnds[1].h.kind = operand$ip_reg) and then
+                     (i^.opnds[1].lts = lts_ptr_t(lts)) and then
+                     (i^.opnds[2].h.kind = operand$immediate) and then
+                     (i^.opnds[2].value = 0) and then
+                     ((i^.h.width = 8) or else (i^.h.width = 16)) then
+                    absorbed := true;
+                  if absorbed then
+                    reload.r := reload.r + weight.r
+                  else if (attr^.class = class$fp_control) and then
+                          (op.h.read or else i^.h.sets_cc) then begin
+                    reload.r := reload.r + weight.r * 2.0;
+                    cost.r := cost.r - weight.r;
                   end
-                  else if v^.align > 3 then
-                    bug_check('RA_$INITIALIZE_BASIC_BLOCK -- alignment greater than quadword%$');
-                  v^.next := ra_frame_objs;
-                  ra_frame_objs := v;
+                  else if op.h.modify then
+                    cost.r := weight.r * 2.0 + cost.r
+                  else begin
+                    if not op.h.read then
+                      reload.r := reload.r - weight.r * 2.0;
+                    cost.r := cost.r + weight.r;
+                  end;
                 end;
-              fortran_symbol: begin
-                fs := ra_fsym_ptr_t(v);
-                if fs^.flags * [8, 27] = [] then begin
-                  fs^.flags := fs^.flags - [18] + [27];
-                  fs^.next := ra_frame_objs;
-                  ra_frame_objs := v;
-                end;
-                end;
-              otherwise
-                bug_check('RA_$INITIALIZE_BASIC_BLOCK -- displacement_stack_frame to unknown object%$');
+                lr^.x44.r := reload.r;
+                lr^.cost := cost;
+                if (lr^.id = 0) and then op.h.write then
+                  nsimple := nsimple + 1;
+              end;
             end;
-          end;
-        otherwise
+          operand$ip_reg_like:
+            ra_ip_like := ra_ip_like +
+                [ra_lts_ptr_t(op.lts)^.lr^.f2.physical_register_number & 31];
+          operand$displacement_stack_frame:
+            if ra_final then begin
+              v := ra_var_ptr_t(op.link);
+              case v^.kind of
+                var_name:
+                  if v^.flags * [8, 27] = [] then begin
+                    v^.flags := v^.flags - [18] + [27];
+                    if 17 in v^.flags then begin
+                      if v^.size <= 32 then
+                        v^.align := 2
+                      else
+                        v^.align := 3;
+                    end
+                    else if v^.align > 3 then
+                      bug_check('RA_$INITIALIZE_BASIC_BLOCK -- alignment greater than quadword%$');
+                    v^.next := ra_frame_objs;
+                    ra_frame_objs := v;
+                  end;
+                fortran_symbol: begin
+                  fs := ra_fsym_ptr_t(v);
+                  if fs^.flags * [8, 27] = [] then begin
+                    fs^.flags := fs^.flags - [18] + [27];
+                    fs^.next := ra_frame_objs;
+                    ra_frame_objs := v;
+                  end;
+                  end;
+                otherwise
+                  bug_check('RA_$INITIALIZE_BASIC_BLOCK -- displacement_stack_frame to unknown object%$');
+              end;
+            end;
+          otherwise
+        end;
       end;
-    end;
     i := i^.next;
   end;
   if nsimple > ra_max_simple then
@@ -2571,7 +2563,6 @@ var
   pl: ra_pend_ptr_t;
   depth: integer32;
   mismatch: boolean;
-  clob: ra_clob_ptr_t;
   hdr: ra_lr_ptr_t;
   live: ra_lr_t;
   reads: array [0..255] of ra_read_t;
@@ -2933,40 +2924,40 @@ begin
           ra_instr_ptr_t(instr0)^.fp_peak := chr(instr_fp);
         end;
         { The clobbers of a call or SVC. }
-        if call <> nil then begin
-          clob := univ_ptr(addr(call^.opnds[call^.h.nopnds + 1]));
-          clob_ip := clob^.ip;
-          clob_lo := clob^.fp_lo;
-          clob_hi := clob^.fp_hi;
-          if ip then begin
-            if clob_ip - ra_ip_reserved <> [] then
-              ra_dropped := true;
-            bbx^.written_ip := bbx^.written_ip + clob_ip;
-            instr_ip := ra_$call_or_svc_ip_clobbers(clob_ip, hdr) +
-                nip;
-            if ord(ra_instr_ptr_t(instr0)^.ip_peak) < instr_ip then
-              ra_instr_ptr_t(instr0)^.ip_peak := chr(instr_ip);
-            if instr_ip > peak_ip then
-              peak_ip := instr_ip;
+        if call <> nil then
+          with call^.opnds[call^.h.nopnds + 1]: clob do begin
+            clob_ip := clob.ip;
+            clob_lo := clob.fp_lo;
+            clob_hi := clob.fp_hi;
+            if ip then begin
+              if clob_ip - ra_ip_reserved <> [] then
+                ra_dropped := true;
+              bbx^.written_ip := bbx^.written_ip + clob_ip;
+              instr_ip := ra_$call_or_svc_ip_clobbers(clob_ip, hdr) +
+                  nip;
+              if ord(ra_instr_ptr_t(instr0)^.ip_peak) < instr_ip then
+                ra_instr_ptr_t(instr0)^.ip_peak := chr(instr_ip);
+              if instr_ip > peak_ip then
+                peak_ip := instr_ip;
+            end;
+            if fp then begin
+              if clob_lo - ra_fp_reserved.lo <> [] then
+                ra_dropped := true;
+              bbx^.written_lo := bbx^.written_lo + clob_lo;
+              if clob_hi - ra_fp_reserved.hi <> [] then
+                ra_dropped := true;
+              bbx^.written_hi := bbx^.written_hi + clob_hi;
+              instr_fp := ra_$call_or_svc_fp_clobbers(integer32(clob_lo),
+                  integer32(clob_hi), hdr) + nfp;
+              if ord(ra_instr_ptr_t(instr0)^.fp_peak) < instr_fp then
+                ra_instr_ptr_t(instr0)^.fp_peak := chr(instr_fp);
+              if instr_fp > peak_fp then
+                peak_fp := instr_fp;
+            end;
+            call := nil;
+            ra_bb_last := num;
+            ra_bb_late := num;
           end;
-          if fp then begin
-            if clob_lo - ra_fp_reserved.lo <> [] then
-              ra_dropped := true;
-            bbx^.written_lo := bbx^.written_lo + clob_lo;
-            if clob_hi - ra_fp_reserved.hi <> [] then
-              ra_dropped := true;
-            bbx^.written_hi := bbx^.written_hi + clob_hi;
-            instr_fp := ra_$call_or_svc_fp_clobbers(integer32(clob_lo),
-                integer32(clob_hi), hdr) + nfp;
-            if ord(ra_instr_ptr_t(instr0)^.fp_peak) < instr_fp then
-              ra_instr_ptr_t(instr0)^.fp_peak := chr(instr_fp);
-            if instr_fp > peak_fp then
-              peak_fp := instr_fp;
-          end;
-          call := nil;
-          ra_bb_last := num;
-          ra_bb_late := num;
-        end;
         { Ready for the next instruction. }
         nreads := 0;
         continued := false;
@@ -4843,7 +4834,6 @@ var
   bb: bb_ptr_t;
   i: instr_ptr_t;
   attr: instr_attr_ptr_t;
-  clob: ra_clob_ptr_t;
   k: integer32;
   r: integer;
   bits: bv_word_t;
@@ -4853,12 +4843,12 @@ begin
     i := bb^.first;
     while i <> nil do begin
       attr := addr(instruction_attributes[i^.opc]);
-      if attr^.class in [class$call, class$svc] then begin
-        clob := univ_ptr(addr(i^.opnds[i^.h.nopnds + 1]));
-        rtn^.written_ip := rtn^.written_ip ! integer32(clob^.ip);
-        rtn^.written_fp[0] := rtn^.written_fp[0] ! integer32(clob^.fp_hi);
-        rtn^.written_fp[1] := rtn^.written_fp[1] ! integer32(clob^.fp_lo);
-      end;
+      if attr^.class in [class$call, class$svc] then
+        with i^.opnds[i^.h.nopnds + 1]: clob do begin
+          rtn^.written_ip := rtn^.written_ip ! integer32(clob.ip);
+          rtn^.written_fp[0] := rtn^.written_fp[0] ! integer32(clob.fp_hi);
+          rtn^.written_fp[1] := rtn^.written_fp[1] ! integer32(clob.fp_lo);
+        end;
       if attr^.b6_0 and then
          (i^.opnds[1].h.kind in [operand$ip_reg ..
               operand$fp_reg_pair_physical]) and then

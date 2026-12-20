@@ -711,7 +711,6 @@ var
   len_max: integer32;
   reg_max: integer;
   j: integer32;
-  arg: call_conv_$arg_ptr_t;
   sym: il_$node_ptr_t;
   p: il_$node_ptr_t;
 begin
@@ -737,57 +736,57 @@ begin
         if blk^.kind = entry_blk then
           lir_main_c8b := true;
         conv := call_conv_$ptr_t(blk^.xp[32]);
-        for j := 1 to conv^.nargs do begin
-          arg := addr(conv^.args[j]);
-          if (arg^.w6 = 0) and then (arg^.f20.kind < 7) then
-            case arg^.f20.kind of
-              0, 1, 2: begin
-                sym := arg^.sym;
-                if not (var_$already_seen_this_formal in sym^.fs_attr)
-                then begin
-                  sym^.xb[12].b3 := true;
-                  sym^.xl2[14] := arg^.offset;
+        for j := 1 to conv^.nargs do
+          with conv^.args[j]: arg do begin
+            if (arg.w6 = 0) and then (arg.f20.kind < 7) then
+              case arg.f20.kind of
+                0, 1, 2: begin
+                  sym := arg.sym;
+                  if not (var_$already_seen_this_formal in sym^.fs_attr)
+                  then begin
+                    sym^.xb[12].b3 := true;
+                    sym^.xl2[14] := arg.offset;
+                  end;
+                  if (var_$uplevel in sym^.fs_attr) or else (sym^.xl2[14] <> arg.offset) then
+                    sym^.xb[12].b14 := true;
                 end;
-                if (var_$uplevel in sym^.fs_attr) or else (sym^.xl2[14] <> arg^.offset) then
-                  sym^.xb[12].b14 := true;
-              end;
-              3, 4: begin
-                p := arg^.sym;
-                if arg^.f18.loc = 0 then begin
-                  if arg^.f20.kind = 4 then
+                3, 4: begin
+                  p := arg.sym;
+                  if arg.f18.loc = 0 then begin
+                    if arg.f20.kind = 4 then
+                      p^.xl2[15] := 4
+                    else
+                      p^.xl2[15] := sz_fsym(p);
+                    if mem_max < p^.xl2[15] then begin
+                      mem_max := p^.xl2[15];
+                      ent_mem := conv;
+                    end;
+                    p^.xp[7] := mems;
+                    mems := p;
+                  end
+                  else begin
+                    if (ent_reg = nil) or else (arg.f18.loc > reg_max) then begin
+                      reg_max := arg.f18.loc;
+                      ent_reg := conv;
+                    end;
+                    p^.xp[7] := regs;
+                    regs := p;
+                  end;
+                end;
+                5, 6: begin
+                  p := arg.sym;
+                  if arg.f20.kind = 4 then
                     p^.xl2[15] := 4
                   else
                     p^.xl2[15] := sz_fsym(p);
-                  if mem_max < p^.xl2[15] then begin
-                    mem_max := p^.xl2[15];
-                    ent_mem := conv;
-                  end;
-                  p^.xp[7] := mems;
-                  mems := p;
-                end
-                else begin
-                  if (ent_reg = nil) or else (arg^.f18.loc > reg_max) then begin
-                    reg_max := arg^.f18.loc;
-                    ent_reg := conv;
-                  end;
-                  p^.xp[7] := regs;
-                  regs := p;
+                  if p^.xl2[15] > len_max then
+                    len_max := p^.xl2[15];
+                  if lens <> p then
+                    p^.xp[7] := lens;
+                  lens := p;
                 end;
               end;
-              5, 6: begin
-                p := arg^.sym;
-                if arg^.f20.kind = 4 then
-                  p^.xl2[15] := 4
-                else
-                  p^.xl2[15] := sz_fsym(p);
-                if p^.xl2[15] > len_max then
-                  len_max := p^.xl2[15];
-                if lens <> p then
-                  p^.xp[7] := lens;
-                lens := p;
-              end;
-            end;
-        end;
+          end;
       end;
       blk := blk^.xp[1];
     until (blk = nil)
@@ -912,7 +911,6 @@ var
   s2: bv_word_t;
   r: integer;
   j: integer32;
-  arg: call_conv_$arg_ptr_t;
   v: il_$node_ptr_t;
   first: boolean;
   prev: integer32;
@@ -984,132 +982,133 @@ begin
     if not conv^.b30 then
       lir_$simple_instruction(inh, ord(opc$move), 0, lir_3e60[conv^.w12],
                               isc_user_routines_32c, nil, nil);
-    for j := 1 to conv^.nargs do begin
-      arg := addr(conv^.args[j]);
-      if not arg^.by_value or else (arg^.num <> 0) then begin
-        lir_main_760.literal_32_bits_value := arg^.offset + 16;
-        lir_main_400.kind := 11;
-        lir_main_400.live_range := nil;
-        lir_main_250.object_with_name := arg^.sym;
-        if arg^.w6 = 0 then begin
-          v := arg^.sym;
-          if v^.kind = var_name then
-            v^.xl[14] := arg^.offset + 16
-          else
-            v^.xl[3] := arg^.offset + 16;
-        end;
-        done := false;
-        case formal_local_transfer_setup(addr(lm_prolog_xfer), arg,
-                                         addr(lm_loads), addr(lm_stores)) of
-          1: begin
-            lir_$load_instruction(inh, ord(opc$loadl), 0, addr(lir_main_760),
-                                  isc_user_routines_33c, addr(lir_main_400), nil, 0, 0, 7);
-            lir_$store_instruction(inh, ord(opc$storel), 0, addr(lir_main_400),
-                                   addr(lir_main_250), isc_user_routines_340,
-                                   arg^.sym, arg^.w6, arg^.w6, 7);
-            done := true;
+    for j := 1 to conv^.nargs do
+      with conv^.args[j]: arg do begin
+        if not arg.by_value or else (arg.num <> 0) then begin
+          lir_main_760.literal_32_bits_value := arg.offset + 16;
+          lir_main_400.kind := 11;
+          lir_main_400.live_range := nil;
+          lir_main_250.object_with_name := arg.sym;
+          if arg.w6 = 0 then begin
+            v := arg.sym;
+            if v^.kind = var_name then
+              v^.xl[14] := arg.offset + 16
+            else
+              v^.xl[3] := arg.offset + 16;
           end;
-          6: begin
-            lir_$store_instruction(inh, ord(opc$storel), 0, addr(lir_main_5b0),
-                                   addr(lir_main_250), isc_user_routines_340,
-                                   arg^.sym, arg^.w6, arg^.w6, 7);
-            done := true;
-          end;
-          3: begin
-            lir_main_760.il := arg^.sym;
-            lir_$load_instruction(inh, lm_prolog_xfer.ldst, 0, addr(lir_main_760),
-                                  isc_user_routines_33c, lm_prolog_xfer.sol,
-                                  arg^.sym, arg^.w6, arg^.w6, 7);
-            lir_main_760.il := nil;
-            if lm_prolog_xfer.b11 then
-              lir_$store_instruction(inh, ord(opc$storel), 0, lm_prolog_xfer.sol,
+          done := false;
+          case formal_local_transfer_setup(addr(lm_prolog_xfer), addr(arg),
+                                           addr(lm_loads), addr(lm_stores)) of
+            1: begin
+              lir_$load_instruction(inh, ord(opc$loadl), 0, addr(lir_main_760),
+                                    isc_user_routines_33c, addr(lir_main_400), nil, 0, 0, 7);
+              lir_$store_instruction(inh, ord(opc$storel), 0, addr(lir_main_400),
                                      addr(lir_main_250), isc_user_routines_340,
-                                     nil, 0, 0, 7);
-            done := true;
-          end;
-          2: begin
-            lir_main_760.il := arg^.sym;
-            if arg^.w6 = 0 then begin
-              lir_main_400.kind := 2;
+                                     arg.sym, arg.w6, arg.w6, 7);
+              done := true;
+            end;
+            6: begin
+              lir_$store_instruction(inh, ord(opc$storel), 0, addr(lir_main_5b0),
+                                     addr(lir_main_250), isc_user_routines_340,
+                                     arg.sym, arg.w6, arg.w6, 7);
+              done := true;
+            end;
+            3: begin
+              lir_main_760.il := arg.sym;
+              lir_$load_instruction(inh, lm_prolog_xfer.ldst, 0, addr(lir_main_760),
+                                    isc_user_routines_33c, lm_prolog_xfer.sol,
+                                    arg.sym, arg.w6, arg.w6, 7);
+              lir_main_760.il := nil;
+              if lm_prolog_xfer.b11 then
+                lir_$store_instruction(inh, ord(opc$storel), 0, lm_prolog_xfer.sol,
+                                       addr(lir_main_250), isc_user_routines_340,
+                                       nil, 0, 0, 7);
+              done := true;
+            end;
+            2: begin
+              lir_main_760.il := arg.sym;
+              if arg.w6 = 0 then begin
+                lir_main_400.kind := 2;
+                lir_$load_instruction(inh, lm_prolog_xfer.ldst, 0, addr(lir_main_760),
+                                      isc_user_routines_33c, addr(lir_main_400),
+                                      arg.sym, arg.w6, lir_main_760.literal_32_bits_value,
+                                      7);
+                lir_main_760.literal_32_bits_value := lir_main_760.literal_32_bits_value + 4;
+              end;
+              lir_main_400.kind := 3;
               lir_$load_instruction(inh, lm_prolog_xfer.ldst, 0, addr(lir_main_760),
                                     isc_user_routines_33c, addr(lir_main_400),
-                                    arg^.sym, arg^.w6, lir_main_760.literal_32_bits_value,
+                                    arg.sym, arg.w6, lir_main_760.literal_32_bits_value,
                                     7);
-              lir_main_760.literal_32_bits_value := lir_main_760.literal_32_bits_value + 4;
+              lir_main_760.il := nil;
+              done := true;
             end;
-            lir_main_400.kind := 3;
-            lir_$load_instruction(inh, lm_prolog_xfer.ldst, 0, addr(lir_main_760),
-                                  isc_user_routines_33c, addr(lir_main_400),
-                                  arg^.sym, arg^.w6, lir_main_760.literal_32_bits_value,
-                                  7);
-            lir_main_760.il := nil;
-            done := true;
+            4: begin
+              lir_$store_instruction(inh, lm_prolog_xfer.ldst, 0, addr(lir_main_5b0),
+                                     addr(lir_main_250), isc_user_routines_33c,
+                                     arg.sym, arg.w6, arg.w6, 7);
+              done := true;
+            end;
+            5: begin
+              lir_$simple_instruction(inh, ord(opc$copyd), 0, addr(lir_main_5b0),
+                                      addr(lir_main_400), nil, nil);
+              lir_main_400.kind := 2;
+              lir_$store_instruction(inh, ord(opc$stores), 0, addr(lir_main_400),
+                                     addr(lir_main_250), isc_user_routines_33c,
+                                     arg.sym, arg.w6, arg.w6, 7);
+              lir_main_400.kind := 3;
+              lir_main_250.literal_32_bits_value := 4;
+              lir_$store_instruction(inh, ord(opc$stores), 0, addr(lir_main_400),
+                                     addr(lir_main_250), isc_user_routines_33c,
+                                     arg.sym, arg.w6 + 4, arg.w6 + 4,
+                                     7);
+              lir_main_250.literal_32_bits_value := 0;
+              done := true;
+            end;
+            7:
+              lir_$simple_instruction(inh, lm_prolog_xfer.opc, 0, addr(lir_main_5b0),
+                                      lm_prolog_xfer.sol, nil, nil);
+            8: begin
+              lir_$simple_instruction(inh, ord(opc$mtfp), 0, addr(lir_main_5b0),
+                                      addr(lir_main_400), nil, nil);
+              if (lm_prolog_xfer.sol^.kind = 9) and then (arg.w6 = 0) and
+                  then (arg.size <= 4) then
+                if conv^.args[j + 1].f18.loc <> 4 then
+                  done := true;
+            end;
+            0:
+              done := true;
+            otherwise begin
+              bug_check('LIR_MAIN_$BEGIN_ROUTINE -- unexpected result from formal_local_transfer_setup%$');
+              done := true;
+            end;
           end;
-          4: begin
-            lir_$store_instruction(inh, lm_prolog_xfer.ldst, 0, addr(lir_main_5b0),
-                                   addr(lir_main_250), isc_user_routines_33c,
-                                   arg^.sym, arg^.w6, arg^.w6, 7);
-            done := true;
+          if not done and then arg.b25 then begin
+            if lm_prolog_xfer.split then begin
+              lir_main_760.il := arg.sym;
+              lir_main_400.kind := 2;
+              lir_$store_instruction(inh, ord(opc$stores), 0, addr(lir_main_400),
+                                     addr(lir_main_760), isc_user_routines_33c,
+                                     arg.sym, arg.w6, arg.w6, 7);
+              lir_main_400.kind := 3;
+              lir_main_760.literal_32_bits_value := lir_main_760.literal_32_bits_value + 4;
+              lir_$store_instruction(inh, ord(opc$stores), 0, addr(lir_main_400),
+                                     addr(lir_main_760), isc_user_routines_33c,
+                                     arg.sym, arg.w6 + 4, arg.w6 + 4,
+                                     7);
+              lir_main_760.il := nil;
+            end
+            else if lm_prolog_xfer.b11 then
+              lir_$store_instruction(inh, ord(opc$storel), 0, lm_prolog_xfer.sol,
+                                     addr(lir_main_250), isc_user_routines_340,
+                                     nil, 0, 0, 7)
+            else
+              lir_$store_instruction(inh, lm_prolog_xfer.ldst, 0, lm_prolog_xfer.sol,
+                                     addr(lir_main_760), isc_user_routines_33c,
+                                     nil, 0, 0, 7);
           end;
-          5: begin
-            lir_$simple_instruction(inh, ord(opc$copyd), 0, addr(lir_main_5b0),
-                                    addr(lir_main_400), nil, nil);
-            lir_main_400.kind := 2;
-            lir_$store_instruction(inh, ord(opc$stores), 0, addr(lir_main_400),
-                                   addr(lir_main_250), isc_user_routines_33c,
-                                   arg^.sym, arg^.w6, arg^.w6, 7);
-            lir_main_400.kind := 3;
-            lir_main_250.literal_32_bits_value := 4;
-            lir_$store_instruction(inh, ord(opc$stores), 0, addr(lir_main_400),
-                                   addr(lir_main_250), isc_user_routines_33c,
-                                   arg^.sym, arg^.w6 + 4, arg^.w6 + 4,
-                                   7);
-            lir_main_250.literal_32_bits_value := 0;
-            done := true;
-          end;
-          7:
-            lir_$simple_instruction(inh, lm_prolog_xfer.opc, 0, addr(lir_main_5b0),
-                                    lm_prolog_xfer.sol, nil, nil);
-          8: begin
-            lir_$simple_instruction(inh, ord(opc$mtfp), 0, addr(lir_main_5b0),
-                                    addr(lir_main_400), nil, nil);
-            if (lm_prolog_xfer.sol^.kind = 9) and then (arg^.w6 = 0) and then (arg^.size <= 4) then
-              if conv^.args[j + 1].f18.loc <> 4 then
-                done := true;
-          end;
-          0:
-            done := true;
-          otherwise begin
-            bug_check('LIR_MAIN_$BEGIN_ROUTINE -- unexpected result from formal_local_transfer_setup%$');
-            done := true;
-          end;
-        end;
-        if not done and then arg^.b25 then begin
-          if lm_prolog_xfer.split then begin
-            lir_main_760.il := arg^.sym;
-            lir_main_400.kind := 2;
-            lir_$store_instruction(inh, ord(opc$stores), 0, addr(lir_main_400),
-                                   addr(lir_main_760), isc_user_routines_33c,
-                                   arg^.sym, arg^.w6, arg^.w6, 7);
-            lir_main_400.kind := 3;
-            lir_main_760.literal_32_bits_value := lir_main_760.literal_32_bits_value + 4;
-            lir_$store_instruction(inh, ord(opc$stores), 0, addr(lir_main_400),
-                                   addr(lir_main_760), isc_user_routines_33c,
-                                   arg^.sym, arg^.w6 + 4, arg^.w6 + 4,
-                                   7);
-            lir_main_760.il := nil;
-          end
-          else if lm_prolog_xfer.b11 then
-            lir_$store_instruction(inh, ord(opc$storel), 0, lm_prolog_xfer.sol,
-                                   addr(lir_main_250), isc_user_routines_340,
-                                   nil, 0, 0, 7)
-          else
-            lir_$store_instruction(inh, lm_prolog_xfer.ldst, 0, lm_prolog_xfer.sol,
-                                   addr(lir_main_760), isc_user_routines_33c,
-                                   nil, 0, 0, 7);
         end;
       end;
-    end;
     v := blk^.xp[45];
     while v <> nil do begin
       make_xsb_a_register_candidate(v);
@@ -1497,7 +1496,6 @@ var
   n: integer32;
   e: integer32;
   j: integer32;
-  arg: call_conv_$arg_ptr_t;
   sym: il_$node_ptr_t;
   ret: instr_ptr_t;
   num: integer32;
@@ -1527,25 +1525,25 @@ begin
     end;
   n := n + 4;
   for e := 1 to lm_nconvs do
-    for j := 1 to lm_convs[e]^.nargs do begin
-      arg := addr(lm_convs[e]^.args[j]);
-      if (arg^.num = 0) and arg^.by_value then
-        if arg^.f18.loc <> ord(arg_loc$memory) then begin
-          sym := arg^.sym;
-          if (sym^.kind = fortran_symbol)
-             or else ((sym^.kind = var_name)
-                 and then (sym^.vr_attr * [var_$volatile, var_$initialized,
-                                      var_$force_to_memory, var_$isc_was_here,
-                                      var_$mentioned_in_sym_disp] <> []))
-                 then
-            if arg^.f18.loc = ord(arg_loc$fp_reg_quad) then
-              n := n + 4
-            else if arg^.f18.loc = ord(arg_loc$fp_reg_pair) then
-              n := n + 2
-            else
-              n := n + 1;
-        end;
-    end;
+    for j := 1 to lm_convs[e]^.nargs do
+      with lm_convs[e]^.args[j]: arg do begin
+        if (arg.num = 0) and arg.by_value then
+          if arg.f18.loc <> ord(arg_loc$memory) then begin
+            sym := arg.sym;
+            if (sym^.kind = fortran_symbol)
+               or else ((sym^.kind = var_name)
+                   and then (sym^.vr_attr * [var_$volatile, var_$initialized,
+                                        var_$force_to_memory, var_$isc_was_here,
+                                        var_$mentioned_in_sym_disp] <> []))
+                   then
+              if arg.f18.loc = ord(arg_loc$fp_reg_quad) then
+                n := n + 4
+              else if arg.f18.loc = ord(arg_loc$fp_reg_pair) then
+                n := n + 2
+              else
+                n := n + 1;
+          end;
+      end;
   ret := lir_$get_new_instruction_no_exceptions(nil, ord(opc$return), 0, nil, n);
   rtn^.return_instr := ret;
   lir_$build_operand(addr(ret^.opnds[1]), lir_main_da0,
@@ -1555,85 +1553,89 @@ begin
   num := 3;
   for e := 1 to lm_nconvs do begin
     conv := lm_convs[e];
-    for j := 1 to conv^.nargs do begin
-      arg := addr(conv^.args[j]);
-      takes := false;
-      if (arg^.num = 0) and arg^.by_value then
-        if arg^.f18.loc <> ord(arg_loc$memory) then begin
-          sym := arg^.sym;
-          takes := (sym^.kind = fortran_symbol)
-                   or else ((sym^.kind = var_name)
-                       and then (sym^.vr_attr * [var_$volatile, var_$initialized,
-                                            var_$force_to_memory,
-                                            var_$isc_was_here,
-                                            var_$mentioned_in_sym_disp]
-                            <> []));
-        end;
-      if takes then begin
-        case formal_local_transfer_setup(addr(lm_epilog_xfer), arg,
-                                         addr(lm_stores), addr(lm_loads)) of
-          4:
-            lir_$load_instruction(addr(lir_3b80), lm_epilog_xfer.ldst, 0,
-                                  addr(lir_main_250), isc_user_routines_33c,
-                                  addr(lir_main_5b0),
-                                  arg^.sym,
-                                  arg^.w6, arg^.w6, 7);
-          6: begin
-            lir_$load_instruction(addr(lir_3b80), lm_epilog_xfer.ldst, 0,
-                                  addr(lir_main_250), isc_user_routines_340,
-                                  addr(lir_main_5b0),
-                                  arg^.sym,
-                                  arg^.w6, arg^.w6, 7);
-            if lm_epilog_xfer.quad then begin
-              lir_main_5b0.f78.physical_register_number := lir_main_5b0.f78.physical_register_number + 2;
-              lir_main_5b0.live_range := nil;
-              lir_main_250.literal_32_bits_value := 8;
+    for j := 1 to conv^.nargs do
+      with conv^.args[j]: arg do begin
+        takes := false;
+        if (arg.num = 0) and arg.by_value then
+          if arg.f18.loc <> ord(arg_loc$memory) then begin
+            sym := arg.sym;
+            takes := (sym^.kind = fortran_symbol)
+                     or else ((sym^.kind = var_name)
+                         and then (sym^.vr_attr * [var_$volatile, var_$initialized,
+                                              var_$force_to_memory,
+                                              var_$isc_was_here,
+                                              var_$mentioned_in_sym_disp]
+                              <> []));
+          end;
+        if takes then begin
+          case formal_local_transfer_setup(addr(lm_epilog_xfer), addr(arg),
+                                           addr(lm_stores), addr(lm_loads)) of
+            4:
+              lir_$load_instruction(addr(lir_3b80), lm_epilog_xfer.ldst, 0,
+                                    addr(lir_main_250), isc_user_routines_33c,
+                                    addr(lir_main_5b0),
+                                    arg.sym,
+                                    arg.w6, arg.w6, 7);
+            6: begin
               lir_$load_instruction(addr(lir_3b80), lm_epilog_xfer.ldst, 0,
                                     addr(lir_main_250), isc_user_routines_340,
                                     addr(lir_main_5b0),
-                                    arg^.sym,
-                                    arg^.w6, arg^.w6, 7);
-              lir_main_250.literal_32_bits_value := 0;
+                                    arg.sym,
+                                    arg.w6, arg.w6, 7);
+              if lm_epilog_xfer.quad then begin
+                lir_main_5b0.f78.physical_register_number :=
+                    lir_main_5b0.f78.physical_register_number + 2;
+                lir_main_5b0.live_range := nil;
+                lir_main_250.literal_32_bits_value := 8;
+                lir_$load_instruction(addr(lir_3b80), lm_epilog_xfer.ldst, 0,
+                                      addr(lir_main_250), isc_user_routines_340,
+                                      addr(lir_main_5b0),
+                                      arg.sym,
+                                      arg.w6, arg.w6, 7);
+                lir_main_250.literal_32_bits_value := 0;
+              end;
             end;
-          end;
-          7: begin
-            lir_$simple_instruction(addr(lir_3b80), lm_epilog_xfer.opc, 0,
-                                    lm_epilog_xfer.sol, addr(lir_main_5b0), nil, nil);
-            if lm_epilog_xfer.quad then begin
-              lir_main_5b0.f78.physical_register_number := lir_main_5b0.f78.physical_register_number + 2;
-              lir_main_5b0.live_range := nil;
-              lir_main_400.live_range := lir_main_400.live_range_of_imaginary_part;
+            7: begin
               lir_$simple_instruction(addr(lir_3b80), lm_epilog_xfer.opc, 0,
-                                      addr(lir_main_400), addr(lir_main_5b0), nil, nil);
+                                      lm_epilog_xfer.sol, addr(lir_main_5b0), nil, nil);
+              if lm_epilog_xfer.quad then begin
+                lir_main_5b0.f78.physical_register_number :=
+                    lir_main_5b0.f78.physical_register_number + 2;
+                lir_main_5b0.live_range := nil;
+                lir_main_400.live_range := lir_main_400.live_range_of_imaginary_part;
+                lir_$simple_instruction(addr(lir_3b80), lm_epilog_xfer.opc, 0,
+                                        addr(lir_main_400), addr(lir_main_5b0), nil, nil);
+              end;
             end;
+            otherwise
+              bug_check('LIR_MAIN_$BUILD_INITIAL_EPILOG -- unexpected result from formal_local_transfer_setup%$');
           end;
-          otherwise
-            bug_check('LIR_MAIN_$BUILD_INITIAL_EPILOG -- unexpected result from formal_local_transfer_setup%$');
-        end;
-        if lm_epilog_xfer.quad then begin
-          lir_main_5b0.f78.physical_register_number := lir_main_5b0.f78.physical_register_number - 2;
-          lir_main_5b0.live_range := lir_3f90[lir_main_5b0.f78.physical_register_number];
+          if lm_epilog_xfer.quad then begin
+            lir_main_5b0.f78.physical_register_number :=
+                lir_main_5b0.f78.physical_register_number - 2;
+            lir_main_5b0.live_range := lir_3f90[lir_main_5b0.f78.physical_register_number];
+            num := num + 1;
+            lm_forms[6].num := num;
+            lm_forms[6].form := lm_form_by_loc[arg.f18.loc];
+            lir_$build_operand(addr(ret^.opnds[num]), addr(lir_main_5b0), lm_forms[6]);
+            build_fp_reg_pair_odd_operand(univ_ptr(addr(ret^.opnds[num])),
+                                          univ_ptr(addr(ret^.opnds[num + 1])));
+            num := num + 1;
+            lir_main_5b0.f78.physical_register_number :=
+                lir_main_5b0.f78.physical_register_number + 2;
+            lir_main_5b0.live_range := lir_3f90[lir_main_5b0.f78.physical_register_number];
+          end;
           num := num + 1;
           lm_forms[6].num := num;
-          lm_forms[6].form := lm_form_by_loc[arg^.f18.loc];
+          lm_forms[6].form := lm_form_by_loc[arg.f18.loc];
           lir_$build_operand(addr(ret^.opnds[num]), addr(lir_main_5b0), lm_forms[6]);
-          build_fp_reg_pair_odd_operand(univ_ptr(addr(ret^.opnds[num])),
-                                        univ_ptr(addr(ret^.opnds[num + 1])));
-          num := num + 1;
-          lir_main_5b0.f78.physical_register_number := lir_main_5b0.f78.physical_register_number + 2;
-          lir_main_5b0.live_range := lir_3f90[lir_main_5b0.f78.physical_register_number];
-        end;
-        num := num + 1;
-        lm_forms[6].num := num;
-        lm_forms[6].form := lm_form_by_loc[arg^.f18.loc];
-        lir_$build_operand(addr(ret^.opnds[num]), addr(lir_main_5b0), lm_forms[6]);
-        if lir_main_5b0.kind = 9 then begin
-          build_fp_reg_pair_odd_operand(univ_ptr(addr(ret^.opnds[num])),
-                                        univ_ptr(addr(ret^.opnds[num + 1])));
-          num := num + 1;
+          if lir_main_5b0.kind = 9 then begin
+            build_fp_reg_pair_odd_operand(univ_ptr(addr(ret^.opnds[num])),
+                                          univ_ptr(addr(ret^.opnds[num + 1])));
+            num := num + 1;
+          end;
         end;
       end;
-    end;
   end;
   conv := rtn^.conv;
   if rrp$read in rtn^.ap_lr^.rrp then begin
@@ -1889,7 +1891,6 @@ procedure complete_epilog_load(
     instr: instr_ptr_t); options(val_param, internal);
 var
   n: integer;
-  op: opnd_ptr_t;
   b: bb_ptr_t;
 begin
   n := instr^.h.nopnds;
@@ -1900,12 +1901,13 @@ begin
   instr^.opnds[n].h.num := n;
   instr^.opnds[n].lts := lm_mem_lts;
   instr^.opnds[n].link := nil;
-  op := addr(instr^.opnds[n]);
-  if lm_last_ref <> nil then
-    lm_last_ref^.link := op
-  else
-    lm_mem_lts^.refs := op;
-  lm_last_ref := op;
+  with instr^.opnds[n]: op do begin
+    if lm_last_ref <> nil then
+      lm_last_ref^.link := addr(op)
+    else
+      lm_mem_lts^.refs := addr(op);
+    lm_last_ref := addr(op);
+  end;
   b := lm_ret_bb;
   instr^.bb := b;
   if b^.last = nil then

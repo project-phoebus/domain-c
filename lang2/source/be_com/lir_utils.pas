@@ -286,8 +286,6 @@ var
   rd: opnd_ptr_t;
   mop: opnd_ptr_t;
   mdef: opnd_ptr_t;
-  d: opnd_ptr_t;
-  s: opnd_ptr_t;
   new_lts: lts_ptr_t;
   other_lts: lts_ptr_t;
   rrp: rrp$set_t;
@@ -351,25 +349,27 @@ begin
     if pair then begin
       mi := lir_$optimizer_new_instruction(instr,
               move_opcode[operand$fp_reg_pair], false);
-      d := addr(mi^.opnds[k + 1]);
-      d^.h.kind := op^.h.kind;
-      d^.h.rrp := [rrp$write] + rrp *
-          [rrp$fp_reg_even_only, rrp$fp_reg_odd_only];
-      d^.lts := new_lts;
-      d^.link := op;
-      new_lts^.refs := d;
-      d^.h.num := k + 1;
-      s := addr(mi^.opnds[k]);
-      s^.h.kind := def^.h.kind;
-      s^.h.rrp := [rrp$read] + rrp *
-          [rrp$fp_reg_even_only, rrp$fp_reg_odd_only];
-      s^.lts := op^.lts;
-      s^.link := nil;
-      s^.h.num := k;
-      if def = op then
-        op^.lts^.refs := s
-      else
-        def^.link := s;
+      with mi^.opnds[k + 1]: d do begin
+        d.h.kind := op^.h.kind;
+        d.h.rrp := [rrp$write] + rrp *
+            [rrp$fp_reg_even_only, rrp$fp_reg_odd_only];
+        d.lts := new_lts;
+        d.link := op;
+        new_lts^.refs := addr(d);
+        d.h.num := k + 1;
+      end;
+      with mi^.opnds[k]: s do begin
+        s.h.kind := def^.h.kind;
+        s.h.rrp := [rrp$read] + rrp *
+            [rrp$fp_reg_even_only, rrp$fp_reg_odd_only];
+        s.lts := op^.lts;
+        s.link := nil;
+        s.h.num := k;
+        if def = op then
+          op^.lts^.refs := addr(s)
+        else
+          def^.link := addr(s);
+      end;
       op^.lts := new_lts;
       if op^.h.kind = operand$fp_reg_pair then begin
         mop := utils_$find_mate_operand(op);
@@ -389,28 +389,30 @@ begin
                           instr^, op^.lts^.lr^.num, n, instr^.bb^.num, instr^.num);
         end;
       end;
-      d := addr(mi^.opnds[5 - k]);
-      if mop = nil then
-        d^.h.kind := operand$fp_reg
-      else
-        d^.h.kind := mop^.h.kind;
-      d^.h.rrp := [rrp$write] + orrp *
-          [rrp$fp_reg_even_only, rrp$fp_reg_odd_only];
-      d^.lts := other_lts;
-      d^.link := mop;
-      other_lts^.refs := d;
-      d^.h.num := 5 - k;
-      s := addr(mi^.opnds[4 - k]);
-      s^.h.kind := mdef^.h.kind;
-      s^.h.rrp := [rrp$read] + orrp *
-          [rrp$fp_reg_even_only, rrp$fp_reg_odd_only];
-      s^.lts := mdef^.lts;
-      s^.link := nil;
-      s^.h.num := 4 - k;
-      if mdef = mop then
-        mop^.lts^.refs := s
-      else
-        mdef^.link := s;
+      with mi^.opnds[5 - k]: d do begin
+        if mop = nil then
+          d.h.kind := operand$fp_reg
+        else
+          d.h.kind := mop^.h.kind;
+        d.h.rrp := [rrp$write] + orrp *
+            [rrp$fp_reg_even_only, rrp$fp_reg_odd_only];
+        d.lts := other_lts;
+        d.link := mop;
+        other_lts^.refs := addr(d);
+        d.h.num := 5 - k;
+      end;
+      with mi^.opnds[4 - k]: s do begin
+        s.h.kind := mdef^.h.kind;
+        s.h.rrp := [rrp$read] + orrp *
+            [rrp$fp_reg_even_only, rrp$fp_reg_odd_only];
+        s.lts := mdef^.lts;
+        s.link := nil;
+        s.h.num := 4 - k;
+        if mdef = mop then
+          mop^.lts^.refs := addr(s)
+        else
+          mdef^.link := addr(s);
+      end;
       if mop <> nil then
         mop^.lts := other_lts;
     end
@@ -489,24 +491,27 @@ begin
     if pair then begin
       mi := lir_$optimizer_new_instruction(instr,
               move_opcode[operand$fp_reg_pair], true);
-      d := addr(mi^.opnds[k + 1]);
-      d^.h := op^.h;
-      d^.h.kind := rd^.h.kind;
-      d^.lts := op^.lts;
-      d^.link := op^.link;
-      d^.lts^.refs := d;
-      d^.h.rrp := d^.h.rrp - [rrp$modify, rrp$spare_1] + [rrp$write];
-      d^.h.num := k + 1;
-      d^.h.b2_3_0 := 0;
-      s := addr(mi^.opnds[k]);
-      s^.h := rd^.h;
-      s^.h.kind := op^.h.kind;
-      s^.h.rrp := s^.h.rrp - [rrp$modify, rrp$write, rrp$intend_to_modify, rrp$unconsumed, rrp$spare_1] + [rrp$read];
-      s^.h.count := 0;
-      s^.h.num := k;
-      s^.lts := new_lts;
-      s^.link := nil;
-      op^.link := s;
+      with mi^.opnds[k + 1]: d do begin
+        d.h := op^.h;
+        d.h.kind := rd^.h.kind;
+        d.lts := op^.lts;
+        d.link := op^.link;
+        d.lts^.refs := addr(d);
+        d.h.rrp := d.h.rrp - [rrp$modify, rrp$spare_1] + [rrp$write];
+        d.h.num := k + 1;
+        d.h.b2_3_0 := 0;
+      end;
+      with mi^.opnds[k]: s do begin
+        s.h := rd^.h;
+        s.h.kind := op^.h.kind;
+        s.h.rrp := s.h.rrp - [rrp$modify, rrp$write, rrp$intend_to_modify,
+            rrp$unconsumed, rrp$spare_1] + [rrp$read];
+        s.h.count := 0;
+        s.h.num := k;
+        s.lts := new_lts;
+        s.link := nil;
+        op^.link := addr(s);
+      end;
       new_lts^.refs := op;
       op^.lts := new_lts;
       if op^.h.kind = operand$fp_reg_pair then begin
@@ -531,24 +536,27 @@ begin
         if (mdef^.link <> mop) or else (mop^.link <> nil) then
           instr_bug_check('LIR_UTILS_$TRANS_INSERT_MOVE: badly formed LTS on register pair near line %LD%$',
                           mi^);
-        d := addr(mi^.opnds[5 - k]);
-        d^.h := mdef^.h;
-        d^.h.kind := mop^.h.kind;
-        d^.lts := mdef^.lts;
-        d^.link := mdef^.link;
-        d^.lts^.refs := d;
-        d^.h.rrp := d^.h.rrp - [rrp$modify, rrp$spare_1] + [rrp$write];
-        d^.h.num := 5 - k;
-        d^.h.b2_3_0 := 0;
-        s := addr(mi^.opnds[4 - k]);
-        s^.h := mop^.h;
-        s^.h.kind := mdef^.h.kind;
-        s^.h.rrp := s^.h.rrp - [rrp$modify, rrp$write, rrp$intend_to_modify, rrp$unconsumed, rrp$spare_1] + [rrp$read];
-        s^.h.count := 0;
-        s^.h.num := 4 - k;
-        s^.lts := other_lts;
-        s^.link := nil;
-        mdef^.link := s;
+        with mi^.opnds[5 - k]: d do begin
+          d.h := mdef^.h;
+          d.h.kind := mop^.h.kind;
+          d.lts := mdef^.lts;
+          d.link := mdef^.link;
+          d.lts^.refs := addr(d);
+          d.h.rrp := d.h.rrp - [rrp$modify, rrp$spare_1] + [rrp$write];
+          d.h.num := 5 - k;
+          d.h.b2_3_0 := 0;
+        end;
+        with mi^.opnds[4 - k]: s do begin
+          s.h := mop^.h;
+          s.h.kind := mdef^.h.kind;
+          s.h.rrp := s.h.rrp - [rrp$modify, rrp$write, rrp$intend_to_modify,
+              rrp$unconsumed, rrp$spare_1] + [rrp$read];
+          s.h.count := 0;
+          s.h.num := 4 - k;
+          s.lts := other_lts;
+          s.link := nil;
+          mdef^.link := addr(s);
+        end;
         other_lts^.refs := mdef;
         mdef^.lts := other_lts;
         mi^.opnds[1].h.fp_reg_even_only := true;
@@ -736,28 +744,27 @@ procedure add_new_operand(
     rrp: rrp$set_t;
     lts: lts_ptr_t;
     var last: opnd_ptr_t); options(val_param); internal;
-var
-  op: opnd_ptr_t;
 begin
-  op := addr(instr^.opnds[k]);
-  opnd_bytes_ptr_t(op)^.num := 0;
-  op^.h.rrp := [];
-  opnd_bytes_ptr_t(op)^.b2 := 0;
-  opnd_bytes_ptr_t(op)^.b3 := 0;
-  op^.link := nil;
-  op^.value := 0;
-  op^.h.num := k;
-  op^.h.rrp := rrp;
-  op^.h.b2_3_0 := 0;
-  op^.h.kind := kind;
-  op^.link := nil;
-  op^.lts := lts;
-  lts^.rrp := lts^.rrp + rrp;
-  if lts^.refs = nil then
-    lts^.refs := op;
-  if last <> nil then
-    last^.link := op;
-  last := op;
+  with instr^.opnds[k]: op do begin
+    opnd_bytes_ptr_t(addr(op))^.num := 0;
+    op.h.rrp := [];
+    opnd_bytes_ptr_t(addr(op))^.b2 := 0;
+    opnd_bytes_ptr_t(addr(op))^.b3 := 0;
+    op.link := nil;
+    op.value := 0;
+    op.h.num := k;
+    op.h.rrp := rrp;
+    op.h.b2_3_0 := 0;
+    op.h.kind := kind;
+    op.link := nil;
+    op.lts := lts;
+    lts^.rrp := lts^.rrp + rrp;
+    if lts^.refs = nil then
+      lts^.refs := addr(op);
+    if last <> nil then
+      last^.link := addr(op);
+    last := addr(op);
+  end;
 end;
 
 { lir_utils_$flesh_out_new_load_or_store - the operands of a new load or
@@ -1051,7 +1058,6 @@ var
   prev: instr_ptr_t;
   ni: instr_ptr_t;
   at: instr_ptr_t;
-  op: opnd_ptr_t;
   def: opnd_ptr_t;
   desc: spill_desc_ptr_t;
   edge: fg_edge_ptr_t;
@@ -1322,128 +1328,128 @@ begin
             db_lts^.refs := nil;
           end;
         end;
-        for j := 1 to instr^.h.nopnds do begin
-          op := addr(instr^.opnds[j]);
-          l := op^.lts;
-          if (op^.h.kind = operand$inscrutable_memory)
-             and then (l^.lr = addr(lir_3ba8)) then begin
-            if op^.h.rrp * [rrp$modify, rrp$write] <> [] then
-              xlts := l
-            else begin
-              op^.lts := xlts;
-              if xlast = nil then
-                xlts^.refs := op
-              else
-                xlast^.link := op;
+        for j := 1 to instr^.h.nopnds do
+          with instr^.opnds[j]: op do begin
+            l := op.lts;
+            if (op.h.kind = operand$inscrutable_memory)
+               and then (l^.lr = addr(lir_3ba8)) then begin
+              if op.h.rrp * [rrp$modify, rrp$write] <> [] then
+                xlts := l
+              else begin
+                op.lts := xlts;
+                if xlast = nil then
+                  xlts^.refs := addr(op)
+                else
+                  xlast^.link := addr(op);
+              end;
+              xlast := addr(op);
+              op.link := nil;
+              xlts^.rrp := xlts^.rrp + op.h.rrp;
             end;
-            xlast := op;
-            op^.link := nil;
-            xlts^.rrp := xlts^.rrp + op^.h.rrp;
-          end;
-          if (op^.h.kind = operand$ip_reg) and then (op^.lts^.lr = db_lr) then begin
-            if op^.h.rrp * [rrp$modify, rrp$write] <> [] then
-              db_lts := l
-            else begin
-              op^.lts := db_lts;
-              if db_last = nil then
-                db_lts^.refs := op
-              else
-                db_last^.link := op;
+            if (op.h.kind = operand$ip_reg) and then (op.lts^.lr = db_lr) then begin
+              if op.h.rrp * [rrp$modify, rrp$write] <> [] then
+                db_lts := l
+              else begin
+                op.lts := db_lts;
+                if db_last = nil then
+                  db_lts^.refs := addr(op)
+                else
+                  db_last^.link := addr(op);
+              end;
+              db_last := addr(op);
+              op.link := nil;
+              db_lts^.rrp := db_lts^.rrp + op.h.rrp;
             end;
-            db_last := op;
-            op^.link := nil;
-            db_lts^.rrp := db_lts^.rrp + op^.h.rrp;
-          end;
-          if op^.h.kind in [operand$ip_reg..operand$well_behaved_memory] then begin
-            lr := l^.lr;
-            head := lr^.ltss;
-            if l <> head then begin
-              l^.next := head;
-              lr^.ltss := l;
-              lr^.w56 := lr^.w56 + 1;
-              l^.f2.num := lr^.w56;
+            if op.h.kind in [operand$ip_reg..operand$well_behaved_memory] then begin
+              lr := l^.lr;
+              head := lr^.ltss;
+              if l <> head then begin
+                l^.next := head;
+                lr^.ltss := l;
+                lr^.w56 := lr^.w56 + 1;
+                l^.f2.num := lr^.w56;
+              end;
             end;
           end;
-        end;
         { The stores after the instruction. }
-        for j := 1 to instr^.h.nopnds do begin
-          op := addr(instr^.opnds[j]);
-          kind := op^.h.kind;
-          if op^.h.rrp * [rrp$modify, rrp$write] = [] then
-            next;
-          if not (kind in [operand$ip_reg..operand$fp_reg_pair_physical]) then
-            next;
-          e1 := op^.lts;
-          lr := e1^.lr;
-          if not (rrp$store_through in lr^.rrp) then
-            next;
-          if lr = rtn^.ap_lr then
-            next;
-          if kind = operand$fp_reg_pair then
-            if op^.h.fp_reg_odd_only then
+        for j := 1 to instr^.h.nopnds do
+          with instr^.opnds[j]: op do begin
+            kind := op.h.kind;
+            if op.h.rrp * [rrp$modify, rrp$write] = [] then
               next;
-          bv_$set(bb^.transparent, addr(lir_3ba8));
-          if op^.h.kind = operand$fp_reg_pair then
-            desc := spill_instr_forms.store_ptrs[0]
-          else if op^.h.kind = operand$ip_reg then
-            desc := spill_instr_forms.store_ptrs[4]
-          else if rrp$fp_reg_even_only in e1^.rrp then
-            desc := spill_instr_forms.store_ptrs[1]
-          else if rrp$fp_reg_odd_only in e1^.rrp then
-            desc := spill_instr_forms.store_ptrs[2]
-          else
-            desc := spill_instr_forms.store_ptrs[3];
-          ni := lir_$get_new_instruction_no_exceptions(nil, desc^.opc,
-                  16#2000, lr^.memory_home, 0);
-          ni^.bb := bb;
-          if op^.h.kind <> operand$fp_reg_pair then
-            e2 := nil
-          else
-            e2 := utils_$find_mate_operand(op)^.lts;
-          lir_utils_$flesh_out_new_load_or_store(addr(ni^.opnds[1]),
-            addr(ni^.opnds[4]), addr(ni^.opnds[2]), addr(ni^.opnds[3]),
-            lr^.memory_home, e1, e2, desc, ni, instr, db_lts, db_last,
-            new_db_lts);
-          ni^.opnds[1].link := op^.link;
-          op^.link := addr(ni^.opnds[1]);
-          if db_lts = ni^.opnds[1].lts then
-            db_last := addr(ni^.opnds[1]);
-          if e2 <> nil then begin
-            def := e2^.refs;
-            ni^.opnds[4].link := def^.link;
-            def^.link := addr(ni^.opnds[4]);
+            if not (kind in [operand$ip_reg..operand$fp_reg_pair_physical]) then
+              next;
+            e1 := op.lts;
+            lr := e1^.lr;
+            if not (rrp$store_through in lr^.rrp) then
+              next;
+            if lr = rtn^.ap_lr then
+              next;
+            if kind = operand$fp_reg_pair then
+              if op.h.fp_reg_odd_only then
+                next;
+            bv_$set(bb^.transparent, addr(lir_3ba8));
+            if op.h.kind = operand$fp_reg_pair then
+              desc := spill_instr_forms.store_ptrs[0]
+            else if op.h.kind = operand$ip_reg then
+              desc := spill_instr_forms.store_ptrs[4]
+            else if rrp$fp_reg_even_only in e1^.rrp then
+              desc := spill_instr_forms.store_ptrs[1]
+            else if rrp$fp_reg_odd_only in e1^.rrp then
+              desc := spill_instr_forms.store_ptrs[2]
+            else
+              desc := spill_instr_forms.store_ptrs[3];
+            ni := lir_$get_new_instruction_no_exceptions(nil, desc^.opc,
+                    16#2000, lr^.memory_home, 0);
+            ni^.bb := bb;
+            if op.h.kind <> operand$fp_reg_pair then
+              e2 := nil
+            else
+              e2 := utils_$find_mate_operand(addr(op))^.lts;
+            lir_utils_$flesh_out_new_load_or_store(addr(ni^.opnds[1]),
+              addr(ni^.opnds[4]), addr(ni^.opnds[2]), addr(ni^.opnds[3]),
+              lr^.memory_home, e1, e2, desc, ni, instr, db_lts, db_last,
+              new_db_lts);
+            ni^.opnds[1].link := op.link;
+            op.link := addr(ni^.opnds[1]);
+            if db_lts = ni^.opnds[1].lts then
+              db_last := addr(ni^.opnds[1]);
+            if e2 <> nil then begin
+              def := e2^.refs;
+              ni^.opnds[4].link := def^.link;
+              def^.link := addr(ni^.opnds[4]);
+            end;
+            if xlts = nil then
+              xlts := utils_$get_exposed_lts(addr(lir_3ba8), bb, created);
+            xlts^.f2.first_in_bb := false;
+            xlts^.f2.final := false;
+            add_new_operand(ni, ni^.h.nopnds - 1, operand$inscrutable_memory,
+                            [rrp$read], xlts, xlast);
+            if xlts <> lir_3ba8.ltss then begin
+              xlts^.next := lir_3ba8.ltss;
+              lir_3ba8.ltss := xlts;
+              lir_3ba8.w56 := lir_3ba8.w56 + 1;
+              xlts^.f2.num := lir_3ba8.w56;
+            end;
+            lir_utils_$add_lts_to_lr([], addr(lir_3ba8), bb, xlts);
+            xlts^.rrp := [];
+            xlast := nil;
+            add_new_operand(ni, ni^.h.nopnds, operand$inscrutable_memory,
+                [rrp$write],
+                            xlts, xlast);
+            at := instr;
+            while at^.h.grouped
+                  or else (at^.h.atomic_update and then (at^.next <> nil)
+                      and then at^.next^.h.atomic_update) do
+              at := at^.next;
+            if trace then
+              vfmt_$write('   Inserting %ZA%.', instruction_mnemonic[ni^.opc], 12);
+            ni^.next := at^.next;
+            if ni^.next <> nil then
+              ni^.next^.prev := ni;
+            at^.next := ni;
+            ni^.prev := at;
           end;
-          if xlts = nil then
-            xlts := utils_$get_exposed_lts(addr(lir_3ba8), bb, created);
-          xlts^.f2.first_in_bb := false;
-          xlts^.f2.final := false;
-          add_new_operand(ni, ni^.h.nopnds - 1, operand$inscrutable_memory,
-                          [rrp$read], xlts, xlast);
-          if xlts <> lir_3ba8.ltss then begin
-            xlts^.next := lir_3ba8.ltss;
-            lir_3ba8.ltss := xlts;
-            lir_3ba8.w56 := lir_3ba8.w56 + 1;
-            xlts^.f2.num := lir_3ba8.w56;
-          end;
-          lir_utils_$add_lts_to_lr([], addr(lir_3ba8), bb, xlts);
-          xlts^.rrp := [];
-          xlast := nil;
-          add_new_operand(ni, ni^.h.nopnds, operand$inscrutable_memory,
-              [rrp$write],
-                          xlts, xlast);
-          at := instr;
-          while at^.h.grouped
-                or else (at^.h.atomic_update and then (at^.next <> nil)
-                    and then at^.next^.h.atomic_update) do
-            at := at^.next;
-          if trace then
-            vfmt_$write('   Inserting %ZA%.', instruction_mnemonic[ni^.opc], 12);
-          ni^.next := at^.next;
-          if ni^.next <> nil then
-            ni^.next^.prev := ni;
-          at^.next := ni;
-          ni^.prev := at;
-        end;
         { The stores done. }
       end;
       if prev = nil then

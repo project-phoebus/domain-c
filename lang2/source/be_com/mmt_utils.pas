@@ -930,7 +930,6 @@ var
   i: instr_ptr_t;
   d, k: integer32;
   lr: lr_ptr_t;
-  p: ^mu_desc_t;
 begin
   if (o = nil) = (l = nil) then
     bug_check('MMT_UTILS_$allocate_descriptor:  illegal arguments%$');
@@ -962,23 +961,24 @@ begin
       d := mmt_count;
       l^.mark := d;
     end;
-    p := addr(mu_descs^[d]);
-    p^.lr := l^.lr;
-    if l^.f2.exposed then begin
-      p^.exposed := l;
-      p^.f36.flag := true;
-      if (p^.lr^.l40 <> 0) and then (p^.lr^.l40 <> d) then
-        bug_check('MMT_UTILS_$allocate_descriptors:  exposed LTS must be allocated before final%$');
-      p^.lr^.l40 := d;
-    end;
-    if l^.f2.final then begin
-      p^.final := l;
-      p^.last := l;
-      p^.f36.flag := true;
-      if p^.lr^.l40 = 0 then
-        p^.lr^.l40 := d
-      else
-        mu_descs^[p^.lr^.l40].last := l;
+    with mu_descs^[d]: p do begin
+      p.lr := l^.lr;
+      if l^.f2.exposed then begin
+        p.exposed := l;
+        p.f36.flag := true;
+        if (p.lr^.l40 <> 0) and then (p.lr^.l40 <> d) then
+          bug_check('MMT_UTILS_$allocate_descriptors:  exposed LTS must be allocated before final%$');
+        p.lr^.l40 := d;
+      end;
+      if l^.f2.final then begin
+        p.final := l;
+        p.last := l;
+        p.f36.flag := true;
+        if p.lr^.l40 = 0 then
+          p.lr^.l40 := d
+        else
+          mu_descs^[p.lr^.l40].last := l;
+      end;
     end;
   end;
   if mmt_count > mu_ndescs then
@@ -1408,29 +1408,28 @@ procedure bind_new_tokens_to_operands(
 var
   d, j: integer32;
   t: mmt_token_ptr_t;
-  p: ^mu_desc_t;
   l: lr_ptr_t;
   i: instr_ptr_t;
 begin
   mmt_count := mmt_count + 1;
   if mmt_count > mu_ndescs then
     bug_check('MMT_UTILS_$bind_new_tokens_to_operands:  too many descriptors%$');
-  for d := mmt_count downto 1 do begin
-    p := addr(mu_descs^[d]);
-    t := mrh_$alloc_fixed(mmt_token_heap);
-    mmt_token_map^[d] := t;
-    t^.related := p^.related;
-    t^.compared := p^.compared;
-    t^.id := d;
-    t^.f.equivalent := p^.equiv <> 0;
-    if p^.lr = nil then
-      p^.lr := mmt_utils_$get_mem_lr;
-    t^.lr := p^.lr;
-    p^.num := p^.lr^.id;
-    p^.lr^.id := d;
-    mmt_lr_v_ptr_t(p^.lr)^.token := t;
-    mmt_lr_v_ptr_t(p^.lr)^.uses := nil;
-  end;
+  for d := mmt_count downto 1 do
+    with mu_descs^[d]: p do begin
+      t := mrh_$alloc_fixed(mmt_token_heap);
+      mmt_token_map^[d] := t;
+      t^.related := p.related;
+      t^.compared := p.compared;
+      t^.id := d;
+      t^.f.equivalent := p.equiv <> 0;
+      if p.lr = nil then
+        p.lr := mmt_utils_$get_mem_lr;
+      t^.lr := p.lr;
+      p.num := p.lr^.id;
+      p.lr^.id := d;
+      mmt_lr_v_ptr_t(p.lr)^.token := t;
+      mmt_lr_v_ptr_t(p.lr)^.uses := nil;
+    end;
   mmt_connector.t := mmt_token_map^[mmt_count]^;
   for d := 1 to mmt_count do
     if mu_descs^[d].lr^.id <> d then begin
@@ -1478,24 +1477,23 @@ procedure insert_mmt_seqs(
     bb: bb_ptr_t); options(val_param); internal;
 var
   d, e, j: integer32;
-  p: ^mu_desc_t;
   i, seq: instr_ptr_t;
   lr: lr_ptr_t;
   t: mmt_token_ptr_t;
   after: boolean;
   bv: bv_ptr_t;
 begin
-  for d := 1 to mmt_count do begin
-    p := addr(mu_descs^[d]);
-    if p^.exposed <> nil then begin
-      for e := 1 to mmt_count do
-        if d <> e then
-          if bv_$test(p^.related, mmt_token_map^[e]^.lr) then
-            bv_$set(mu_descs^[e].compared, p^.lr);
-      if p^.exposed <> p^.final then
-        bv_$set(mmt_140, p^.lr);
+  for d := 1 to mmt_count do
+    with mu_descs^[d]: p do begin
+      if p.exposed <> nil then begin
+        for e := 1 to mmt_count do
+          if d <> e then
+            if bv_$test(p.related, mmt_token_map^[e]^.lr) then
+              bv_$set(mu_descs^[e].compared, p.lr);
+        if p.exposed <> p.final then
+          bv_$set(mmt_140, p.lr);
+      end;
     end;
-  end;
   mmt_$insert_blocks_intra_bb_seq(bb);
   i := bb^.first;
   while i <> nil do begin
@@ -1531,42 +1529,42 @@ begin
   end;
   seq := nil;
   bv := mmt_scratch;
-  for d := 1 to mmt_count do begin
-    p := addr(mu_descs^[d]);
-    if p^.lr = nil then
-      exit;
-    if (p^.final <> nil) and then (p^.exposed = nil) then begin
-      bv_$and_to(mu_bv_bits, p^.related, p^.compared, bv);
-      discard(mmt_utils_$mmt_seq_add_tokens_from_bv(bv, true, false));
-      bv_$and_to(mu_bv_bits, mmt_140, p^.related, bv);
-      discard(mmt_utils_$mmt_seq_add_tokens_from_bv(bv, true, true));
-      mmt_utils_$mmt_seq_add_token(mmt_token_map^[p^.lr^.l40], false, true);
-      if mmt_active^.next = nil then begin
-        mmt_active^.f.read := false;
-        mmt_active^.f.written := false;
-        mmt_active := nil;
-      end
-      else begin
-        if seq <> nil then
-          if mmt_utils_$can_combine_mmt_seqs(seq, nil, nil) then begin
-            mmt_utils_$mmt_seq_add_tokens_from_instr(seq);
-            i := mmt_utils_$mmt_seq_emit(seq, true);
-            lir_utils_$excise_inst(seq);
-            seq := i;
-          end
+  for d := 1 to mmt_count do
+    with mu_descs^[d]: p do begin
+      if p.lr = nil then
+        exit;
+      if (p.final <> nil) and then (p.exposed = nil) then begin
+        bv_$and_to(mu_bv_bits, p.related, p.compared, bv);
+        discard(mmt_utils_$mmt_seq_add_tokens_from_bv(bv, true, false));
+        bv_$and_to(mu_bv_bits, mmt_140, p.related, bv);
+        discard(mmt_utils_$mmt_seq_add_tokens_from_bv(bv, true, true));
+        mmt_utils_$mmt_seq_add_token(mmt_token_map^[p.lr^.l40], false, true);
+        if mmt_active^.next = nil then begin
+          mmt_active^.f.read := false;
+          mmt_active^.f.written := false;
+          mmt_active := nil;
+        end
+        else begin
+          if seq <> nil then
+            if mmt_utils_$can_combine_mmt_seqs(seq, nil, nil) then begin
+              mmt_utils_$mmt_seq_add_tokens_from_instr(seq);
+              i := mmt_utils_$mmt_seq_emit(seq, true);
+              lir_utils_$excise_inst(seq);
+              seq := i;
+            end
+            else begin
+              i := mmt_utils_$mmt_seq_emit(i, after);
+              seq := i;
+            end
           else begin
             i := mmt_utils_$mmt_seq_emit(i, after);
             seq := i;
-          end
-        else begin
-          i := mmt_utils_$mmt_seq_emit(i, after);
-          seq := i;
+          end;
+          after := true;
+          bv_$subtract(mu_bv_bits, bv, mmt_140);
         end;
-        after := true;
-        bv_$subtract(mu_bv_bits, bv, mmt_140);
       end;
     end;
-  end;
 end;
 
 { fill_in_ltss - lifetime segments for the block's memory references
@@ -1595,7 +1593,7 @@ var
   src, dst: longs_ptr_t;
   l, prev, s: lts_ptr_t;
   lr, nlr: lr_ptr_t;
-  o, q: opnd_ptr_t;
+  q: opnd_ptr_t;
   done: boolean;
 begin
   i := bb^.first;
@@ -1634,46 +1632,46 @@ begin
   end;
   i := bb^.first;
   while i <> nil do begin
-    for j := 1 to i^.h.nopnds do begin
-      o := addr(i^.opnds[j]);
-      if o^.h.kind in [operand$inscrutable_memory,
-                       operand$well_behaved_memory] then begin
-        lr := o^.ptr;
-        if o^.h.read then begin
-          if mmt_lr_v_ptr_t(lr)^.cur <> nil then begin
-            l := mmt_lr_v_ptr_t(lr)^.cur;
-            opnd_ptr_t(l^.l40)^.link := o;
-            o^.lts := l;
+    for j := 1 to i^.h.nopnds do
+      with i^.opnds[j]: o do begin
+        if o.h.kind in [operand$inscrutable_memory,
+                        operand$well_behaved_memory] then begin
+          lr := o.ptr;
+          if o.h.read then begin
+            if mmt_lr_v_ptr_t(lr)^.cur <> nil then begin
+              l := mmt_lr_v_ptr_t(lr)^.cur;
+              opnd_ptr_t(l^.l40)^.link := addr(o);
+              o.lts := l;
+            end
+            else begin
+              l := mu_descs^[lr^.id].exposed;
+              if l = nil then
+                bug_check('MMT_UTILS_$fill_in_ltss: LTS shouldn''t be exposed%$');
+              mmt_lr_v_ptr_t(lr)^.cur := l;
+              l^.refs := addr(o);
+              o.lts := l;
+            end;
           end
           else begin
-            l := mu_descs^[lr^.id].exposed;
+            if mmt_lr_v_ptr_t(lr)^.cur <> nil then
+              mmt_lr_v_ptr_t(lr)^.cur^.l40 := 0;
+            l := mu_descs^[lr^.id].last;
             if l = nil then
-              bug_check('MMT_UTILS_$fill_in_ltss: LTS shouldn''t be exposed%$');
+              lir_utils_$add_lts_to_lr([], lr, bb, l)
+            else
+              l := lir_utils_$add_lts_after_lts(l, [], bb);
+            o.lts := l;
+            l^.refs := addr(o);
             mmt_lr_v_ptr_t(lr)^.cur := l;
-            l^.refs := o;
-            o^.lts := l;
           end;
-        end
-        else begin
-          if mmt_lr_v_ptr_t(lr)^.cur <> nil then
-            mmt_lr_v_ptr_t(lr)^.cur^.l40 := 0;
-          l := mu_descs^[lr^.id].last;
-          if l = nil then
-            lir_utils_$add_lts_to_lr([], lr, bb, l)
-          else
-            l := lir_utils_$add_lts_after_lts(l, [], bb);
-          o^.lts := l;
-          l^.refs := o;
-          mmt_lr_v_ptr_t(lr)^.cur := l;
+          o.link := nil;
+          o.lts^.l40 := integer32(addr(o));
+          o.lts^.rrp := o.lts^.rrp + o.h.rrp *
+              [rrp$modify, rrp$write, rrp$read, rrp$intend_to_modify];
+          o.lts^.lr^.rrp := o.lts^.lr^.rrp + o.h.rrp *
+              [rrp$modify, rrp$write, rrp$read, rrp$intend_to_modify];
         end;
-        o^.link := nil;
-        o^.lts^.l40 := integer32(o);
-        o^.lts^.rrp := o^.lts^.rrp + o^.h.rrp *
-            [rrp$modify, rrp$write, rrp$read, rrp$intend_to_modify];
-        o^.lts^.lr^.rrp := o^.lts^.lr^.rrp + o^.h.rrp *
-            [rrp$modify, rrp$write, rrp$read, rrp$intend_to_modify];
       end;
-    end;
     i := i^.next;
   end;
   for d := 1 to mmt_count do begin

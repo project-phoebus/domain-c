@@ -230,6 +230,7 @@ begin
          not ((v^.vr_vat = param_vat) and then (v^.xp[7]^.kind = param_name)) then
         type_exp(v, addr(info));
       case il_utl_$classify_variable(v, info, b, next) of
+        0, 2, 3, 10: ;
         1:
           v^.xw[37] := 0;
         4, 5, 6: begin

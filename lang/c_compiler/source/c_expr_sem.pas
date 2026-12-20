@@ -732,6 +732,7 @@ begin { coerce }
               common_enum_code;
             typ := t;
           end;
+          ptr_type, real_type: ;
           otherwise ;
         end
       else
@@ -924,6 +925,7 @@ begin
           offset := offset + v^.var_offset;
           node := get_xdynm_ptr(il_$node_ptr_t(cdef_50), offset);
         end;
+        vat_dynm, vat_based, vat_abs: ;
         otherwise ;
       end;
     end;
@@ -1894,9 +1896,9 @@ end;
   (coerce_as_usual); a pointer mixed with an integer or enumeration
   other than the constant 0 is diagnostic 78.
 
-  0x04C448, 0x1D2 bytes, link #-32; expr_op's frame from (A6); the
-  kinds compared in turn (129, 122, 130), the -XANSI tests compiled
-  once for each.
+  0x04C448, 0x1D2 bytes, link #-32; expr_op's frame from (A6); two
+  cases one inside the other (129, 122, 130), every arm with its own
+  copy of the test.
 
   Not known from the original:
   - the names. }
@@ -1904,7 +1906,6 @@ end;
 procedure double_coerce;
 var
   lo, hi: integer32;                    { -12, -8 }
-  ka, kb: il_$kind_t;
 
 { fixup_bounds - after a conversion, a constant first operand and a
   second that is not keep the saved (wider) bounds.
@@ -2070,29 +2071,64 @@ begin
 end;
 
 begin { double_coerce }
-  ka := cexs_stack[ia].typ.base^.kind;
-  kb := cexs_stack[ib].typ.base^.kind;
-  if (ka = enum_type) or else (ka = integer_type) then begin
-    if (kb = enum_type) or else (kb = integer_type) then begin
-      if cargs_$options.xansi then begin
-        value_preserve;
-        return;
+  case cexs_stack[ia].typ.base^.kind of
+    enum_type:
+      case cexs_stack[ib].typ.base^.kind of
+        enum_type:
+          if cargs_$options.xansi then begin
+            value_preserve;
+            return;
+          end;
+        integer_type:
+          if cargs_$options.xansi then begin
+            value_preserve;
+            return;
+          end;
+        ptr_type:
+          if not (cexs_stack[ia].node^.kind in
+                  [sinteger_ob..ubinteger_ob, binteger_ob]) or else
+              (cexs_stack[ia].node^.int_value <> 0) then
+            error3(78, name^.line, cexs_stack[ia].sym, cexs_stack[ib].sym,
+                   name^.id);
+        otherwise ;
       end;
-    end
-    else if kb = ptr_type then
-      if not (cexs_stack[ia].node^.kind in [sinteger_ob..ubinteger_ob,
-                                            binteger_ob]) or else
-         (cexs_stack[ia].node^.int_value <> 0) then
-        error3(78, name^.line, cexs_stack[ia].sym, cexs_stack[ib].sym,
-               name^.id);
-  end
-  else if ka = ptr_type then begin
-    if (kb = enum_type) or else (kb = integer_type) then
-      if not (cexs_stack[ib].node^.kind in [sinteger_ob..ubinteger_ob,
-                                            binteger_ob]) or else
-         (cexs_stack[ib].node^.int_value <> 0) then
-        error3(78, name^.line, cexs_stack[ia].sym, cexs_stack[ib].sym,
-               name^.id);
+    integer_type:
+      case cexs_stack[ib].typ.base^.kind of
+        enum_type:
+          if cargs_$options.xansi then begin
+            value_preserve;
+            return;
+          end;
+        integer_type:
+          if cargs_$options.xansi then begin
+            value_preserve;
+            return;
+          end;
+        ptr_type:
+          if not (cexs_stack[ia].node^.kind in
+                  [sinteger_ob..ubinteger_ob, binteger_ob]) or else
+              (cexs_stack[ia].node^.int_value <> 0) then
+            error3(78, name^.line, cexs_stack[ia].sym, cexs_stack[ib].sym,
+                   name^.id);
+        otherwise ;
+      end;
+    ptr_type:
+      case cexs_stack[ib].typ.base^.kind of
+        enum_type:
+          if not (cexs_stack[ib].node^.kind in
+                  [sinteger_ob..ubinteger_ob, binteger_ob]) or else
+              (cexs_stack[ib].node^.int_value <> 0) then
+            error3(78, name^.line, cexs_stack[ia].sym, cexs_stack[ib].sym,
+                   name^.id);
+        integer_type:
+          if not (cexs_stack[ib].node^.kind in
+                  [sinteger_ob..ubinteger_ob, binteger_ob]) or else
+              (cexs_stack[ib].node^.int_value <> 0) then
+            error3(78, name^.line, cexs_stack[ia].sym, cexs_stack[ib].sym,
+                   name^.id);
+        otherwise ;
+      end;
+    otherwise ;
   end;
   coerce_as_usual;
 end;
