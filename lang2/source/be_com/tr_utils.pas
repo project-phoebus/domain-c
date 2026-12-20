@@ -3003,7 +3003,7 @@ end;
 function try_autoincrement(
     add: instr_ptr_t;
     try_both: boolean;
-    disp: integer32): boolean;
+    disp: integer32): boolean; options(val_param);
 var
   lts, l3: lts_ptr_t;
   r, first, op2, last, t: opnd_ptr_t;

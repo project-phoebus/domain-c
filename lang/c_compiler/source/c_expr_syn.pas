@@ -303,7 +303,7 @@ end;
   - the names. }
 
 function get_builtin_func(
-    in sym: il_$node_ptr_t;
+    var sym: il_$node_ptr_t;
     out code: integer): boolean; internal;
 var
   i: integer;

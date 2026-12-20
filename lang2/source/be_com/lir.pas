@@ -2813,7 +2813,7 @@ procedure lir_$trap_instruction(
     attrs: lir_inherited_ptr_t;
     opc: opc$w_t;
     flags: integer32;
-    sol: solution_ptr_t);
+    sol: solution_ptr_t); options(val_param);
 var
   a: instr_attr_view_ptr_t;
   handled: boolean;

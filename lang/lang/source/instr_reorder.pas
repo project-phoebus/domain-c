@@ -253,9 +253,9 @@ var
 
   procedure adjust_links(
       var c: codegen_$cell_ptr_t;
-      in a: codegen_$cell_ptr_t;
-      in b: codegen_$cell_ptr_t;
-      in x: codegen_$cell_ptr_t;
+      var a: codegen_$cell_ptr_t;
+      var b: codegen_$cell_ptr_t;
+      var x: codegen_$cell_ptr_t;
       lines: boolean;
       back: boolean); options(val_param);
   begin

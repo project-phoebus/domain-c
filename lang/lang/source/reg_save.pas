@@ -210,9 +210,9 @@ end;
 
 procedure get_extra_temp_regs(
     var regs: reg_save_$regs_t;
-    in a: integer;
-    in d: integer;
-    in f: integer); internal;
+    var a: integer;
+    var d: integer;
+    var f: integer); internal;
 begin
   if a > 0 then
     get_extra_regs_from_set(regs, a, [27..29]);
