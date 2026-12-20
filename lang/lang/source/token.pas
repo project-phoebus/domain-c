@@ -62,6 +62,8 @@ type
 function smcontk(
     kind: il_$kind_t;
     value: integer32): il_$node_ptr_t;
+label
+  10;
 var
   h: integer32;
   first: boolean;
@@ -76,10 +78,8 @@ begin
   first := true;
   p := token_integer_chains[h];
   while p <> nil do begin
-    if (value = p^.int_value) and then (kind = p^.kind) then begin
-      smcontk := p;
-      return;
-    end;
+    if (value = p^.int_value) and then (kind = p^.kind) then
+      goto 10;
     if value < p^.int_value then
       exit;
     first := false;
@@ -92,9 +92,11 @@ begin
     token_integer_chains[h] := t
   else
     prev^.int_next := t;
-  t^.kind := kind;
-  t^.int_value := value;
-  smcontk := t;
+  p := t;
+  p^.kind := kind;
+  p^.int_value := value;
+10:
+  smcontk := p;
 end;
 
 { floating_token - the real constant node of kind (88 single, else
@@ -456,6 +458,8 @@ end;
 function strtk(
     in s: univ strings_$bytes_t;
     len: integer): il_$node_ptr_t;
+label
+  10;
 var
   first: boolean;
   c: integer;
@@ -467,10 +471,8 @@ begin
   while p <> nil do begin
     if len = p^.str_len then begin
       c := compare_bytes(s, len, p^.str_chars, p^.str_len);
-      if c = 0 then begin
-        strtk := p;
-        return;
-      end;
+      if c = 0 then
+        goto 10;
       if c < 0 then
         exit;
     end
@@ -489,10 +491,12 @@ begin
     token_string_chain := t
   else
     prev^.str_next := t;
-  t^.kind := char_string_ob;
-  t^.str_unused_8 := 0;
-  t^.str_unused_12 := 0;
-  strtk := t;
+  p := t;
+  p^.kind := char_string_ob;
+  p^.str_unused_8 := 0;
+  p^.str_unused_12 := 0;
+10:
+  strtk := p;
 end;
 
 { token_$make_string_token - strtk of a varying string.

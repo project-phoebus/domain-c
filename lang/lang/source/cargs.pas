@@ -474,7 +474,7 @@ var
   var
     required: boolean;
     found: boolean;
-    j: integer;
+    j: 0..31;
   begin
     required := true;
     repeat

@@ -99,7 +99,7 @@ type
     conflict: reg_conflict_t;           { +12 }
     first: reg_num_t;                   { +18 }
     last: reg_num_t;                    { +20 }
-    reg: integer;                       { +22 }
+    reg: 0..31;                         { +22 }
     w24: integer;                       { +24 }
     w26: integer;                       { +26 }
     prefer: reg_regset_t;               { +28 }

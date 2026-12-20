@@ -235,7 +235,7 @@ function dfetch(
 var
   s: integer;
 begin
-  if (len < 0) or else (len > 4) then
+  if len > 4 then
     dfetch := v
   else begin
     v := v & masks[len];

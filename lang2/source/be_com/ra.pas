@@ -3083,7 +3083,7 @@ end;
 procedure enter_lr_in_appropriate_work_list(
     lr: ra_lr_ptr_t); options(val_param); internal;
 label
-  10;
+  10, 20;
 var
   idx, key, d: integer32;
   old, prv: ra_lr_ptr_t;
@@ -3106,27 +3106,28 @@ begin
     key := lr^.aps^.pref - lr^.aps^.avoid;
     d := ord(lr^.aps^.depth);
     old := ra_cand^[d];
-    if old <> nil then
-      if old^.aps^.pref - old^.aps^.avoid < key then begin
-        repeat
-          prv := old;
-          old := old^.x52.lr;
-          if old = nil then
-            goto 10;
-        until old^.aps^.pref - old^.aps^.avoid >= key;
-        old^.prev := lr;
-10:
-        lr^.prev := prv;
-        lr^.x52.lr := old;
-        prv^.x52.lr := lr;
-        return;
-      end;
+    if (old <> nil) and then
+       (old^.aps^.pref - old^.aps^.avoid < key) then
+      goto 20;
     ra_cand^[d] := lr;
   end;
   if old <> nil then
     old^.prev := lr;
   lr^.x52.lr := old;
   lr^.prev := nil;
+  return;
+20:
+  repeat
+    prv := old;
+    old := old^.x52.lr;
+    if old = nil then
+      goto 10;
+  until old^.aps^.pref - old^.aps^.avoid >= key;
+  old^.prev := lr;
+10:
+  lr^.prev := prv;
+  lr^.x52.lr := old;
+  prv^.x52.lr := lr;
 end;
 
 { remove_lr_from_current_work_list - an unassigned live range taken off
@@ -4193,15 +4194,19 @@ end;
 
 procedure ra_$zero_closure_next_fields(
     ap: ra_ap_ptr_t); options(val_param); internal;
+label
+  10;
 var
   nxt: ra_ap_ptr_t;
 begin
-  while ap <> nil do begin
+10:
+  if ap <> nil then begin
     nxt := ap^.closure;
     ap^.closure := nil;
-    if nxt = ap then
-      exit;
-    ap := nxt;
+    if nxt <> ap then begin
+      ap := nxt;
+      goto 10;
+    end;
   end;
 end;
 
@@ -4833,7 +4838,7 @@ var
   i: instr_ptr_t;
   attr: instr_attr_ptr_t;
   k: integer32;
-  r: integer;
+  r: 0..255;
   bits: bv_word_t;
 begin
   bb := rtn^.bbs;
@@ -4864,7 +4869,7 @@ begin
                 r := ra_lts_ptr_t(op.lts)^.lr^.f2.physical_register_number;
                 bits := [r & 31];
                 if op.h.kind = operand$fp_reg_pair then
-                  bits := bits + [(xor(r, 1)) mod 32];
+                  bits := bits + [xor(r, 1) & 31];
                 if op.h.kind = operand$ip_reg then
                   rtn^.written_ip := rtn^.written_ip ! integer32(bits)
                 else if r <= 31 then

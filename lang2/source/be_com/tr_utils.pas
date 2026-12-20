@@ -1481,11 +1481,8 @@ begin
   while s <> nil do begin
     for k := 1 to s^.count do begin
       b := s^.entries[k].bb;
-      if not all and then (b^.mark146 = m) then begin
-        solutions_dont_interfere := false;
-        return;
-      end;
-      if not validate(b, lr, serial, m, all) then begin
+      if (not all and then (b^.mark146 = m)) or else
+         not validate(b, lr, serial, m, all) then begin
         solutions_dont_interfere := false;
         return;
       end;
@@ -4085,11 +4082,8 @@ begin
       fin := i;
   end;
   d := find_driver_for_tst(a^.tst, l, lts, true);
-  if d = nil then begin
-    validate_lts_for_tst := 0;
-    return;
-  end;
-  if a^.v_bit and then (d^.opc in [77, 79..83]) then begin
+  if (d = nil) or else
+     (a^.v_bit and then (d^.opc in [77, 79..83])) then begin
     validate_lts_for_tst := 0;
     return;
   end;

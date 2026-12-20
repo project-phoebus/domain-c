@@ -1758,6 +1758,8 @@ end;
 
 function check_dindex(
     t: il_$node_ptr_t): boolean; options(val_param); internal;
+label
+  10;
 var
   te: g_opt_vtype_t;
   c: g_opt_chain_ptr_t;
@@ -1773,10 +1775,8 @@ begin
           if opt_var_types^[v].base^.kind = ptr_type then begin
             c := opt_4009c[g_opt_tree_ptr_t(t)^.owner^.hdr.region]^.vars^[v]^.ud;
             while c <> nil do begin
-              if c^.stmt^.block^.serial = cur_loop^.serial then begin
-                check_dindex := false;
-                return;
-              end;
+              if c^.stmt^.block^.serial = cur_loop^.serial then
+                goto 10;
               c := c^.next;
             end;
           end;
@@ -1791,6 +1791,7 @@ begin
       else
         r := true;
     end;
+10:
   check_dindex := r;
 end;
 

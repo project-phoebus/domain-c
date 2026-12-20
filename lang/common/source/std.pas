@@ -96,7 +96,7 @@ begin
     std_$round_up_to_multiple_of := value
   else
     std_$round_up_to_multiple_of :=
-      ((value + multiple - 1) div multiple) * multiple;
+      ((value + (multiple - 1)) div multiple) * multiple;
 end;
 
 { std_$diag_dump_boolean - `true' or `false' to the diagnostic output.

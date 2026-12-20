@@ -473,13 +473,15 @@ type
 var
   p: ^lir_inherited_t;
   il: univ_ptr;
+  res: univ_ptr;
 begin
   p := attrs;
   il := p^.il;
   if flag_ptr_t(il)^.b7 then
-    true_il := univ_ptr(p^.original_il)
+    res := univ_ptr(p^.original_il)
   else
-    true_il := il;
+    res := il;
+  true_il := res;
 end;
 
 { zero - n bytes from p cleared, a longword at a time ((n + 3) div 4 of

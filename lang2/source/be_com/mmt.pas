@@ -361,7 +361,7 @@ procedure record_routines_memory_usage(
 var
   c, cc: mmt_classes_t;
   t: mmt_token_ptr_t;
-  k: integer;
+  k: alias_$class_t;
   f, done: boolean;
 begin
   if doit then begin
@@ -2038,7 +2038,7 @@ end;
 
 procedure mmt_$begin_compilation;
 var
-  c: integer;
+  c: alias_$class_t;
 begin
   mmt_stats[10] := 0;
   mmt_stats[8] := 0;

@@ -647,11 +647,8 @@ begin
     k := bv_$find_next_val(mmt_rtn, bv, 0);
     while k <> 0 do begin
       t := mmt_token_map^[k];
-      if t^.f.written then begin
-        mmt_utils_$can_combine_mmt_seqs := false;
-        return;
-      end;
-      if bv_$test(live, t^.lr) and then t^.f.read then begin
+      if t^.f.written or else
+         (bv_$test(live, t^.lr) and then t^.f.read) then begin
         mmt_utils_$can_combine_mmt_seqs := false;
         return;
       end;

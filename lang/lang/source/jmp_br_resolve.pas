@@ -423,12 +423,13 @@ var
 
   procedure make_long_jmp(
       ads: jb_cell_ptr_t); options(val_param);
+  label
+    10;
   var
     l: jb_cell_ptr_t;
     node: il_$node_ptr_t;
     r: jb_ref_ptr_t;
     c: jb_cell_ptr_t;
-    b: jb_cell_ptr_t;
     blk: il_$node_ptr_t;
     blk192: il_$node_ptr_t;
     con: il_$node_ptr_t;
@@ -447,11 +448,13 @@ var
         r := r^.next;
       until r = l^.ref1y;
     end;
-    b := l;
-    while (b^.kind <> block_start_instyp) or else
-          (il_$node_ptr_t(b^.pc)^.kind = inner_blk) do
-      b := b^.prev;
-    blk := il_$node_ptr_t(b^.pc);
+10:
+    if (l^.kind <> block_start_instyp) or else
+       (il_$node_ptr_t(l^.pc)^.kind = inner_blk) then begin
+      l := l^.prev;
+      goto 10;
+    end;
+    blk := il_$node_ptr_t(l^.pc);
     if not blk^.blk_atts.use_db then
       cgerr_no_source(28, integer32(strtk('DB not valid', 12)));
     blk192 := blk^.xp[48];

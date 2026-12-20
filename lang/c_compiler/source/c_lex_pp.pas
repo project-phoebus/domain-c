@@ -959,12 +959,13 @@ var
 
     procedure systype_sem;
     begin
-      if not more_data_on_line then begin
+      if more_data_on_line then
+        get
+      else begin
         error1(185, lex_line, lex_token);
         skip_line := true;
         return;
       end;
-      get;
       if token_kind <> ctk_string then begin
         error1(169, lex_line, lex_token);
         skip_line := true;

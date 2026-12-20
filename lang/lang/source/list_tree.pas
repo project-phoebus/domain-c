@@ -2783,6 +2783,8 @@ end;
 
 function begins_inline_block(
     in p: lt_ptr_t): boolean;
+label
+  10;
 var
   q: lt_ptr_t;
 begin
@@ -2790,17 +2792,16 @@ begin
   q := p;
   if (q <> nil) and then (q^.kind = label_node) then begin
     q := q^.xp[2];
-    while q <> nil do begin
-      if not ((q^.kind = block_entry_node)
-                          or else (q^.kind = reg_list_ob)) then
-        exit;
-      if q^.kind = block_entry_node then begin
-        if (q^.xp[12]^.kind = inner_blk)
-            and then (q^.xp[12]^.bk_atts.inline_block) then
-          begins_inline_block := true;
-        return;
+10:
+    if (q <> nil) and then
+       ((q^.kind = block_entry_node) or else (q^.kind = reg_list_ob)) then begin
+      if q^.kind <> block_entry_node then begin
+        q := q^.xp[2];
+        goto 10;
       end;
-      q := q^.xp[2];
+      if (q^.xp[12]^.kind = inner_blk)
+          and then (q^.xp[12]^.bk_atts.inline_block) then
+        begins_inline_block := true;
     end;
   end;
 end;

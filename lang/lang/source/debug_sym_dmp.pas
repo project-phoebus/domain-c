@@ -1320,20 +1320,23 @@ begin
   if sp^.kind = id_ob then begin
     len := sp^.idnt_len;
     if sp^.idnt_name[len] = chr(0) then
-      len := len - 1;
-    get_name_rep := pds_$make_name(sp^.idnt_name, len);
+      get_name_rep := pds_$make_name(sp^.idnt_name, len - 1)
+    else
+      get_name_rep := pds_$make_name(sp^.idnt_name, len);
   end
   else if sp^.kind = char_string_ob then begin
     len := sp^.str_len;
     if sp^.str_chars[len] = chr(0) then
-      len := len - 1;
-    get_name_rep := pds_$make_name(sp^.str_chars, len);
+      get_name_rep := pds_$make_name(sp^.str_chars, len - 1)
+    else
+      get_name_rep := pds_$make_name(sp^.str_chars, len);
   end
   else if sp^.kind = fortran_symbol then begin
     len := sp^.xw[35];
     if sp^.xc[71 + len] = chr(0) then
-      len := len - 1;
-    get_name_rep := pds_$make_name(sp^.xc[72], len);
+      get_name_rep := pds_$make_name(sp^.xc[72], len - 1)
+    else
+      get_name_rep := pds_$make_name(sp^.xc[72], len);
   end
   else
     bug_check('\\DEBUG_SYM_DMP_\GET_STRING_REP -- sp must be an id_ob or char_string_ob.%$');
@@ -2803,8 +2806,10 @@ begin
   first := b;
   head := nil;
   while b <> nil do begin
-    if (b^.kind <> blockdata_blk) and then
-       (b^.blk_atts.coded or else (b = first)) then begin
+    if (b^.kind = blockdata_blk) or else
+       (not b^.blk_atts.coded and then (b <> first)) then
+      b := b^.xp[1]
+    else begin
       e := mrh_$alloc_fixed(block_heap);
       e^.block := b;
       e^.child := nil;
@@ -2824,8 +2829,8 @@ begin
           p^.child := e;
         end;
       end;
+      b := b^.xp[1];
     end;
-    b := b^.xp[1];
   end;
 end;
 

@@ -505,7 +505,7 @@ begin
   t^.xp[2] := sym;
   t^.xl[3] := 0;
   t^.xl[6] := value;
-  if (kind = 6) or else (kind = 12) then
+  if kind in [6, 12] then
     sect^.xl[4] := sect^.xl[4] - 4
   else if kind = 7 then
     sect^.xl[4] := sect^.xl[4] - 8

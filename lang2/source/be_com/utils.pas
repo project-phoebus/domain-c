@@ -2597,25 +2597,25 @@ end;
 procedure utils_$strip_may_gen_exception(
     instr: instr_ptr_t);
 var
-  cls: instr_class_t;
   kind: operand$t;
   base: lts_ptr_t;
 begin
-  cls := instruction_attributes[instr^.opc].class;
-  if cls = class$load then begin
-    kind := instr^.opnds[1].h.kind;
-    base := instr^.opnds[2].lts;
-  end
-  else if cls = class$store then begin
-    kind := instr^.opnds[2].h.kind;
-    base := instr^.opnds[3].lts;
-  end
-  else if cls = class$load_pair then begin
-    kind := operand$immediate;
-    base := instr^.opnds[1].lts;
-  end
-  else
-    return;
+  case instruction_attributes[instr^.opc].class of
+    class$load: begin
+      kind := instr^.opnds[1].h.kind;
+      base := instr^.opnds[2].lts;
+    end;
+    class$store: begin
+      kind := instr^.opnds[2].h.kind;
+      base := instr^.opnds[3].lts;
+    end;
+    class$load_pair: begin
+      kind := operand$immediate;
+      base := instr^.opnds[1].lts;
+    end;
+    otherwise
+      return;
+  end;
   if (kind in [operand$none, operand$ip_reg_like..operand$fp_reg_pair_like,
                operand$flow_graph_edge..operand$immediate,
                operand$exception_information])

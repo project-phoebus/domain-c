@@ -447,12 +447,17 @@ end;
   0x045622, 0x2E bytes, link #-8. }
 
 function def_drop_tnames;
+label
+  10;
 var
   r: c_type_ptr_t;
 begin
   r := t;
-  while (r <> nil) and then (r^.kind = type_name) do
+10:
+  if (r <> nil) and then (r^.kind = type_name) then begin
     r := c_sym_ptr_t(r)^.td_type;
+    goto 10;
+  end;
   def_drop_tnames := r;
 end;
 
@@ -911,7 +916,11 @@ begin
     end;
     if (cnt = 0) and then (l^.types[1]^.kind = void_type) then
       goto 9;
-    if ((cnt > n) and then not ell) or else (cnt < n) then begin
+    if (cnt > n) and then not ell then begin
+      error0(212, lex_line);
+      ok := false;
+    end
+    else if cnt < n then begin
       error0(212, lex_line);
       ok := false;
     end

@@ -685,16 +685,12 @@ begin
   if not o^.lts^.lr^.f2.physical_register or else (o^.link^.link <> nil) then
     bug_check('COM_$find_calls_snuggle_move:  physical operand looks funny.%$');
   i := utils_ins_$operands_instruction(o^.link);
-  if i^.h.preference then begin
-    if not (o^.h.kind in [operand$fp_reg_pair, operand$fp_reg_pair_physical,
-                          operand$fp_reg_pair_like]) then begin
-      find_calls_snuggle_move := i;
-      return;
-    end;
-    if instruction_attributes[i^.opc].log2_size = 3 then begin
-      find_calls_snuggle_move := i;
-      return;
-    end;
+  if i^.h.preference and then
+     (not (o^.h.kind in [operand$fp_reg_pair, operand$fp_reg_pair_physical,
+                         operand$fp_reg_pair_like]) or else
+      (instruction_attributes[i^.opc].log2_size = 3)) then begin
+    find_calls_snuggle_move := i;
+    return;
   end;
   lir_utils_$trans_insert_move(o^.link);
   i := utils_ins_$operands_instruction(o^.link);

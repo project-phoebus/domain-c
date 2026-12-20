@@ -1177,7 +1177,7 @@ procedure attr_compute_routine_options(
     parent: il_$node_ptr_t);
 var
   pb: attr_block_ptr_t;
-  conv: integer;
+  conv: 0..31;
   all: set of 0..31;
   all64: set of 0..63;                  { -8 }
 begin

@@ -392,6 +392,8 @@ var
 
   function availcolors(
       r: reg_range_ptr_t): integer; options(val_param);
+  label
+    10;
   var
     res: integer;
     av: reg_regset_t;
@@ -419,16 +421,15 @@ var
       left := count_regs(free * [0..23]) - used;
       if left < fewest then
         fewest := left;
-      if fewest <= 0 then begin
-        availcolors := res;
-        return;
-      end;
+      if fewest <= 0 then
+        goto 10;
       av := av * free;
     end;
     av := av - [24..31];
     r^.avail := av;
     if av <> [] then
       res := fewest;
+10:
     availcolors := res;
   end;
 

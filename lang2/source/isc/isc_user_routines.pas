@@ -1795,14 +1795,22 @@ end;
 
 function il_node_is_literal_sequence_of_ones;
 begin
-  case node^.kind of
-    blogical_ob, slogical_ob, llogical_ob, sinteger_ob, integer_ob,
-        linteger_ob, usinteger_ob, uinteger_ob, ulinteger_ob, ubinteger_ob,
-        char_ob, binteger_ob:
-      il_node_is_literal_sequence_of_ones :=
-          is_sequence_of_ones(il_$node_ptr_t(node)^.int_value);
-    otherwise il_node_is_literal_sequence_of_ones := false;
-  end;
+  if (node^.kind = char_ob) or else
+     (node^.kind = integer_ob) or else
+     (node^.kind = uinteger_ob) or else
+     (node^.kind = ulinteger_ob) or else
+     (node^.kind = linteger_ob) or else
+     (node^.kind = usinteger_ob) or else
+     (node^.kind = sinteger_ob) or else
+     (node^.kind = ubinteger_ob) or else
+     (node^.kind = binteger_ob) or else
+     (node^.kind = llogical_ob) or else
+     (node^.kind = slogical_ob) or else
+     (node^.kind = blogical_ob) then
+    il_node_is_literal_sequence_of_ones :=
+        is_sequence_of_ones(il_$node_ptr_t(node)^.int_value)
+  else
+    il_node_is_literal_sequence_of_ones := false;
 end;
 
 { il_node_is_literal_sequence_of_zeroes - whether node is an integer
