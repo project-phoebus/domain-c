@@ -121,7 +121,7 @@ var
   my_compiler: 0..15;                   { +0x2BDA: 1 C, 2 FORTRAN, 3 Modula-2,
                                           4 Pascal, 5 the Ada code
                                           generator }
-  kap_count: integer;                   { +0x2BDC }
+  kap_count: 0..65535;                  { +0x2BDC }
   my_name_length: integer;              { +0x2BE0 }
   p_option: boolean;                    { +0x2BE2: -P }
   opt_names: array [0..29] of cargs_opt_name_t := [ { +0x2BE8 }

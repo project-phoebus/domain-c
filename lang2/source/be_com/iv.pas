@@ -271,7 +271,7 @@ var
 
   { +0x650: the instruction operand each child of an expression of each
     kind becomes. }
-  iv_opnd_pos: array [0..13, 1..2] of integer := [
+  iv_opnd_pos: array [0..13, 1..2] of iv_pos_t := [
     [0, 0], [0, 0], [0, 0], [0, 0], [1, 0], [2, 1], [2, 1], [2, 1],
     [2, 1], [1, 0], [1, 0], [0, 0], [1, 2], [0, 0]];
 

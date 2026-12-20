@@ -78,7 +78,7 @@ type
       { A tree node (137 TREE_NODE, 138, 143). }
       1: (phase: add_node_$phase_t;     { +4 }
           w8: integer;                  { +8 }
-          regs: integer;                { +10: its class once delayed }
+          regs: 0..65535;               { +10: its class once delayed }
           l12: integer32;               { +12 }
           uses: integer;                { +16 }
           w18: integer;                 { +18 }
@@ -117,7 +117,7 @@ type
 
   { A division strategy (68 bytes): 33 words and two flags. }
   dl_strategy_t = record
-    w: array [0..32] of integer;        { +0 }
+    w: array [0..32] of 0..65535;       { +0 }
     b66: boolean;                       { +66 }
     b67: boolean;                       { +67 }
   end;

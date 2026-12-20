@@ -783,7 +783,7 @@ procedure spos_$diag_dump_source_region(
     region: spos_$region_t;
     full: boolean);
 var
-  old_length: integer;
+  old_length: diag_$length_t;
   v: integer32;
 begin
   diag_$assure_fresh_line;
@@ -863,7 +863,7 @@ procedure spos_$diag_dump_source_position_database(
     full: boolean);
 var
   v: integer32;
-  old_length: integer;
+  old_length: diag_$length_t;
   r: spos_$region_t;
 begin
   diag_$assure_fresh_line;

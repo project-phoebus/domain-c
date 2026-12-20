@@ -2481,7 +2481,7 @@ var
     0x0E8FFC, 0x66 bytes: nested, the parent's frame not used. }
 
   function not_on_ud_chain(
-      k: integer;
+      k: g_opt_num_t;
       r: g_opt_num_t;
       v: integer): boolean; options(val_param);
   var

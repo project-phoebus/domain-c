@@ -721,12 +721,12 @@ begin
           if (arg^.kind = var_name) and then
              (var_$strength_reduction in arg^.vr_attr) and then
              (arg^.xp[14] = nil) and then (cls >= 7) and then
-             (chk_assign(arg, call_link_ptr_t(arg^.xp[13]^.xp[2])^.p^.xw[26])
+             (chk_assign(arg, call_link_ptr_t(arg^.xp[13]^.xp[2])^.p^.xu[26])
               <> 31) then begin
             t := nil;
-            t := allocate_temp(call_link_ptr_t(arg^.xp[13]^.xp[2])^.p^.xw[26],
+            t := allocate_temp(call_link_ptr_t(arg^.xp[13]^.xp[2])^.p^.xu[26],
                                true, t);
-            r := peek(arg, call_link_ptr_t(arg^.xp[13]^.xp[2])^.p^.xw[26]);
+            r := peek(arg, call_link_ptr_t(arg^.xp[13]^.xp[2])^.p^.xu[26]);
             address_reg(r, areg);
             address(t, 4, op1);
             emit(0, 5, op1, areg, 0);

@@ -587,7 +587,7 @@ end;
 
 procedure compress_graph(
     r: reg_ranges_ptr_t;
-    var n: integer); internal;
+    var n: reg_range_num_t); internal;
 var
   i: integer;
   j: integer;

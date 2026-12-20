@@ -475,8 +475,8 @@ begin
   end
   else begin
     b := il_$node_ptr_t(texp.base);
-    if (b^.kind = set_type) and then (b^.xw[6] <= 32) then
-      bits := b^.xw[6]
+    if (b^.kind = set_type) and then (b^.xu[6] <= 32) then
+      bits := b^.xu[6]
     else if not scalar then begin
       if b^.kind = record_type then
         bits := b^.xl[3]
@@ -921,9 +921,9 @@ begin
     end
     else if texp.base^.kind = set_type then begin
       if (attr.size > 256) or else
-          (il_$node_ptr_t(texp.base)^.xw[6] > attr.size) then begin
+          (il_$node_ptr_t(texp.base)^.xu[6] > attr.size) then begin
         error1(cerr_code_map[68], lex_line, smcontk(integer_ob, attr.size));
-        attr.size := il_$node_ptr_t(texp.base)^.xw[6];
+        attr.size := il_$node_ptr_t(texp.base)^.xu[6];
       end;
     end
     else if texp.base^.kind = real_type then begin

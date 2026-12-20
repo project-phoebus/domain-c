@@ -111,8 +111,8 @@ var
   sys_v1: integer;                      { +0xDAA }
   run_v1: integer;                      { +0xDAC }
   severity: integer;                    { +0xDAE }
-  nundefs: integer;                     { +0xDB0 }
-  ndefs: integer;                       { +0xDB2 }
+  nundefs: 0..65535;                    { +0xDB0 }
+  ndefs: 0..65535;                      { +0xDB2 }
   i: integer;                           { +0xDB8: preprocess's loop }
   cpp_temp: boolean;                    { +0xDBA: argv[3], the
                                           preprocessor's output, is to

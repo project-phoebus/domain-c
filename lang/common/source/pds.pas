@@ -1865,7 +1865,7 @@ end;
 
 procedure process_symbols_rec(
     r: rec_p_t;
-    bucket_index: integer); options(val_param); internal;
+    bucket_index: pds_$index_t); options(val_param); internal;
 var
   index: integer;
   i: 0..65535;

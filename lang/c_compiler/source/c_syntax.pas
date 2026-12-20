@@ -2000,7 +2000,11 @@ begin
     get;
     tag := lookup_su(nm.id);
     if tag <> nil then begin
-      if tag^.kind = ctk_enum then begin
+      if tag^.kind <> ctk_enum then begin
+        st := tag^.body.stype;
+        d.dtype := st;
+      end
+      else begin
         if cargs_$options.usrch then
           error1(258, lex_line, nm.id)
         else
@@ -2013,8 +2017,6 @@ begin
           return;
         goto body;
       end;
-      st := tag^.body.stype;
-      d.dtype := st;
       if token_kind <> ctk_lbrace then
         return;
       if (tag^.body.block = c_blk_ptr_t(il_180)) and then

@@ -390,7 +390,7 @@ type
       { An identifier (il.ins.pas's idnt_len, idnt_name): a variable's
         name. }
       21: (idnt_x4: array [1..3] of integer32;      { +4 }
-           idnt_len: integer;           { +16 }
+           idnt_len: 0..32767;          { +16 }
            idnt_name: array [1..4096] of char);     { +18 }
       { A record constant (176 rec_const_ob), as print_tree_ref names
         its fields ('linkp=', ',size='). }
@@ -1921,7 +1921,7 @@ begin
     inner_blk: print_string('  inner_blk     ', 16);
     otherwise
   end;
-  print_string(b^.bk_name^.xc[18], b^.bk_name^.xw[8]);
+  print_string(b^.bk_name^.xc[18], b^.bk_name^.idnt_len);
   print_string('    line nr ', 12);
   print_integer(b^.xw[150], 5, true);
   fresh_ln(0);
@@ -1931,7 +1931,7 @@ begin
   fresh_ln(m);
   if b^.bk_alias <> nil then begin
     print_string('alias name: ', 12);
-    print_string(b^.bk_alias^.xc[18], b^.bk_alias^.xw[8]);
+    print_string(b^.bk_alias^.xc[18], b^.bk_alias^.idnt_len);
     fresh_ln(m);
   end;
   print_string('-temp base = ', 13);
@@ -2056,13 +2056,13 @@ begin
         print_string('NIL', 3)
       else if e^.callee^.kind in [program_blk..function_blk, inner_blk,
                                   blockdata_blk] then begin
-        print_string(e^.callee^.bk_name^.xc[18], e^.callee^.bk_name^.xw[8]);
-        print_string(blanks, 18 - e^.callee^.bk_name^.xw[8]);
+        print_string(e^.callee^.bk_name^.xc[18], e^.callee^.bk_name^.idnt_len);
+        print_string(blanks, 18 - e^.callee^.bk_name^.idnt_len);
         if (e^.entry <> nil) and then (e^.entry <> e^.callee) then begin
           print_string('  entry ', 8);
           print_hex(integer32(e^.entry), 8);
           print_char(' ');
-          print_string(e^.entry^.bk_name^.xc[18], e^.entry^.bk_name^.xw[8]);
+          print_string(e^.entry^.bk_name^.xc[18], e^.entry^.bk_name^.idnt_len);
         end;
         print_string('  caller_ib: ', 13);
         print_hex(integer32(e^.caller_ib), 8);
@@ -2091,8 +2091,8 @@ begin
       print_string(blanks, 2);
       print_hex(integer32(e^.caller), 8);
       print_char(' ');
-      print_string(e^.caller^.bk_name^.xc[18], e^.caller^.bk_name^.xw[8]);
-      print_string(blanks, 18 - e^.caller^.bk_name^.xw[8]);
+      print_string(e^.caller^.bk_name^.xc[18], e^.caller^.bk_name^.idnt_len);
+      print_string(blanks, 18 - e^.caller^.bk_name^.idnt_len);
       e := e^.next_caller;
     end;
   end;
@@ -2199,7 +2199,7 @@ begin
       for i := 1 to il_180^.xw[145] do
         if (t^.st_vars <> nil) and then (t^.st_vars^[i] <> nil) and then (i in t^.st_used^) then begin
           if il_180^.blk_atts.call <> call_ftn then
-            print_string(t^.st_vars^[i]^^.vr_name^.xc[18], t^.st_vars^[i]^^.vr_name^.xw[8])
+            print_string(t^.st_vars^[i]^^.vr_name^.xc[18], t^.st_vars^[i]^^.vr_name^.idnt_len)
           else
             print_string(t^.st_vars^[i]^^.fs_name, t^.st_vars^[i]^^.fs_len);
           print_char(' ');
@@ -2490,7 +2490,7 @@ begin
         if e <> nil then
           if (e^.kind = fortran_symbol) or else (e^.kind = var_name) then begin
             if e^.kind = var_name then
-              for i := 1 to e^.vr_name^.xw[8] do
+              for i := 1 to e^.vr_name^.idnt_len do
                 print_char(e^.vr_name^.xc[17 + i])
             else
               for i := 1 to e^.fs_len do
@@ -2504,7 +2504,7 @@ begin
               print_string('addr over ', 10);
             print_string('Node', 4);
             if e^.kind = cse_parent_ob then
-              num := e^.xw[8]
+              num := e^.xu[8]
             else if e^.kind in [tree_node..gen_tree_node, cmp_tree_node,
                                 dindex_node..disp_node] then
               num := e^.cse_parent;
@@ -3126,7 +3126,7 @@ var
       sanity_check_countdown := false;
       return;
     end;
-    v := il_180^.xp[74]^.xw[8];
+    v := il_180^.xp[74]^.idnt_len;
     vfmt_$write('Routine: %A%$', il_180^.xp[74]^.xc[18], v);
     if (t^.kind in [tree_node..gen_tree_node, cmp_tree_node,
                     dindex_node..disp_node, cs_node, cc_call, pf_call,

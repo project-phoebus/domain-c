@@ -184,7 +184,7 @@ var
   tree_asn: cg_asn_t;                   { +0x248 }
 
   { mul_proc's result class while it multiplies words (+0x294). }
-  tree_rlen: integer;                   { +0x294 }
+  tree_rlen: 0..65535;                  { +0x294 }
 
 define
   cg_zero_ads;                          { +0x188 }
@@ -1593,7 +1593,7 @@ var
 
   procedure shift_proc(
       n: cg_tree_ptr_t;
-      how: integer); options(val_param);
+      how: cg_count_t); options(val_param);
   begin
     load_result(il_$node_ptr_t(n), -1, opr);
     if n^.opnd[2]^.kind in [blogical_ob..char_ob, char16_ob, binteger_ob] then
@@ -4471,7 +4471,7 @@ var
 
   procedure evaluate_subtree(
       t: il_$node_ptr_t;
-      i: integer;
+      i: cg_count_t;
       in out first: boolean); options(val_param);
   var
     p: il_$node_ptr_t;

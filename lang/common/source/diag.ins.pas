@@ -66,11 +66,11 @@ function diag_$current_column: integer32; extern;
   old_length is what to give DIAG_$DROP_PREFIX to undo it.  0x068676. }
 procedure diag_$set_prefix(
     in s: univ diag_$vstring_t;
-    out old_length: integer); options(val_param); extern;
+    out old_length: diag_$length_t); options(val_param); extern;
 
 { DIAG_$DROP_PREFIX - cut the prefix back to old_length.  0x0686DC. }
 procedure diag_$drop_prefix(
-    old_length: integer); options(val_param); extern;
+    old_length: diag_$length_t); options(val_param); extern;
 
 { DIAG_$DROP_AND_YIELD_PREFIX - cut the prefix back to old_length and
   give what is cut.  0x0686F8. }
@@ -82,7 +82,7 @@ procedure diag_$drop_and_yield_prefix(
   characters); old_length as DIAG_$SET_PREFIX's.  0x068754. }
 procedure diag_$indent(
     n: integer32;
-    out old_length: integer); options(val_param); extern;
+    out old_length: diag_$length_t); options(val_param); extern;
 
 { DIAG_$BANNER - title on a fresh line, a blank, then `=' to column 83.
   0x0687BE. }

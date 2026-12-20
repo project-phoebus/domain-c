@@ -589,7 +589,7 @@ var
                                           (.rwdi: initially 7) }
   oli_mem_dep: integer;                 { +0x2E6E: what the memory
                                           references' analysis found }
-  oli_dep: integer;                     { +0x2E70: analyze_dependencies'
+  oli_dep: 0..65535;                    { +0x2E70: analyze_dependencies'
                                           answer }
   oli_cfg_changed: boolean;             { +0x2E72: a loop was rebuilt
                                           (the bit vectors released) }

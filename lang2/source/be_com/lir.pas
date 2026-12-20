@@ -1815,7 +1815,6 @@ begin
   access := form.access;
   rrp := rrp + build_access[access];
   disp := sol^.literal_32_bits_value + sol^.advancing_displacement;
-  readmod := false;
   case action of
     5: goto 50;
     6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18: goto 10;
@@ -1968,22 +1967,31 @@ begin
         goto 80;
       end;
       lr^.rrp := lr^.rrp + lir_4216;
-      if not (rrp$write in rrp) then
+      if not (rrp$write in rrp) then begin
+        readmod := false;
         goto 30;
+      end;
       if not (instruction_attributes[lir_2f58.opc].class in
-              [0, 3, 8, 12, 15, 16, 17, 21, 22, 23]) then
+              [0, 3, 8, 12, 15, 16, 17, 21, 22, 23]) then begin
+        readmod := false;
         goto 30;
-      nd := sol^.il;
-      if nd <> nil then
-        if nd^.kind = physical_register_ob then
-          if ((build_arg_loc[action].v = nd^.w4) and (sol^.f78.physical_register_number = nd^.w6))
-             or else ((nd^.w6 = (sol^.f78.physical_register_number & 16#FE)) and then (action = 27)
-                 and then (nd^.w4 = 2)) then begin
-            lir_2f58.l28 := lir_2f58.l28 ! 16#8000;
-            goto 30;
-          end;
-      if not lr^.f2.physical_register_user_declared then
+      end;
+      if sol^.il <> nil then begin
+        nd := sol^.il;
+        if (nd^.kind = physical_register_ob) and then
+           (((build_arg_loc[action].v = nd^.w4) and
+             (sol^.f78.physical_register_number = nd^.w6)) or else
+            ((nd^.w6 = (sol^.f78.physical_register_number & 16#FE)) and then
+             (action = 27) and then (nd^.w4 = 2))) then begin
+          lir_2f58.l28 := lir_2f58.l28 ! 16#8000;
+          readmod := false;
+          goto 30;
+        end;
+      end;
+      if not lr^.f2.physical_register_user_declared then begin
+        readmod := false;
         goto 30;
+      end;
       rrp := rrp - [rrp$write];
       k := form.num - 1;
       while k > 0 do begin
@@ -1992,6 +2000,7 @@ begin
            and then lir_2f58.opnds[k].h.read then begin
           convert_to_intend_to_modify(addr(lir_2f58.opnds[k]));
           rrp := rrp + [rrp$modify];
+          readmod := false;
           goto 30;
         end;
         k := k - 1;
@@ -2003,6 +2012,7 @@ begin
       if action = 20 then
         op^.h.count := sol^.f78.scale;
       lr := sol^.live_range;
+      readmod := false;
       if lr <> nil then
         goto 40;
       if not (rrp$write in rrp) then
@@ -3535,7 +3545,7 @@ begin
         bug_check('LIR_$EMIT_CALL_OR_SVC -- input spine has a non-assign_node.%$');
       loc := arg^.xp[16];
       if loc^.kind = physical_register_ob then begin
-        sol := call_or_svc_argument_register(loc^.xw[3], loc^.xw[2], true, n,
+        sol := call_or_svc_argument_register(loc^.xu[3], loc^.xw[2], true, n,
                                              regs^);
         lir_$build_operand(addr(instr^.opnds[n.l]), sol, lir_419c);
       end;
@@ -3559,7 +3569,7 @@ begin
       if arg^.kind <> assign_node then
         bug_check('LIR_$EMIT_CALL_OR_SVC -- output spine has a non-assign_node.%$');
       if loc^.kind = physical_register_ob then begin
-        sol := call_or_svc_argument_register(loc^.xw[3], loc^.xw[2], false, n,
+        sol := call_or_svc_argument_register(loc^.xu[3], loc^.xw[2], false, n,
                                              regs^);
         lir_$build_operand(addr(instr^.opnds[n.l]), sol, lir_4190);
       end;

@@ -212,7 +212,7 @@ end;
 
 procedure diag_$set_prefix(
     in s: univ diag_$vstring_t;
-    out old_length: integer);
+    out old_length: diag_$length_t);
 var
   n: integer32;
   i: integer32;
@@ -231,7 +231,7 @@ end;
   0x0686DC, 0x1C bytes: `move.w (8,A6),D0; move.w D0,(0x1a0,A5)'. }
 
 procedure diag_$drop_prefix(
-    old_length: integer);
+    old_length: diag_$length_t);
 begin
   prefix.length := old_length;
 end;
@@ -268,7 +268,7 @@ end;
 
 procedure diag_$indent(
     n: integer32;
-    out old_length: integer);
+    out old_length: diag_$length_t);
 var
   i: integer32;
 begin

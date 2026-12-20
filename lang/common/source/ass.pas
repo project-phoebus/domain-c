@@ -224,7 +224,7 @@ procedure ass_$warning(
     in a1, a2, a3, a4, a5, a6, a7, a8, a9, a10:
        univ ass_$arg_t);
 var
-  old_length: integer;                  { (-2,A6) }
+  old_length: diag_$length_t;           { (-2,A6) }
 begin
   show_context;
   error_$std_format(0, control_string, a1, a2, a3, a4, a5, a6, a7, a8,
@@ -250,7 +250,7 @@ end;
 procedure ass_$describe(
     in s: univ ass_$description_t);
 var
-  old_length: integer;                  { (-2,A6) }
+  old_length: diag_$length_t;           { (-2,A6) }
 begin
   diag_$assure_fresh_line;
   if not described then begin

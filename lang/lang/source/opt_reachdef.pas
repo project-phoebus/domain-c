@@ -320,7 +320,7 @@ end;
 
 function assert_this_definition_on_ud_chain(
     c: g_opt_chain_ptr_t;
-    r: integer): boolean; options(val_param); internal;
+    r: g_opt_num_t): boolean; options(val_param); internal;
 begin
   assert_this_definition_on_ud_chain := false;
   while c <> nil do begin
@@ -824,7 +824,7 @@ end;
 
 procedure make_motioned_ud_chain(
     in v: g_opt_varnum_t;
-    in r: integer;
+    in r: g_opt_num_t;
     in s: g_opt_stmt_ptr_t);
 begin
   make_ud_chain(opt_4009c[r]^.block^.num, s, v);

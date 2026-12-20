@@ -160,6 +160,9 @@ type
     16#0A68, 0x0BD60C). }
   ob_reg_num_t = 0..65535;
 
+  { An operand size or a register mask, widened unsigned. }
+  ob_word_t = 0..65535;
+
   { Opcode ranges tested with in_range (`subi.l #304,D0; cmpi.l #5,D0;
     bhi').  The names are ours. }
   ops_224_229_t = 224..229;
@@ -995,7 +998,7 @@ begin
           case rs^.regs[r].node^.kind of
             gen_tree_node, dindex_node, ptr_node, disp_node: begin
               prtcats(s, 'CSE ', 4);
-              prtint(s, rs^.regs[r].node^.xw[5], 5, false);
+              prtint(s, rs^.regs[r].node^.xu[5], 5, false);
             end;
             otherwise
               prtobj(s, rs^.regs[r].node);
@@ -1351,7 +1354,7 @@ end;
 procedure prt_expr_bit_field(
     in out s: prtsub_$line_t;
     in p: il_$node_ptr_t;
-    in reg: integer;
+    in reg: ob_reg_num_t;
     in mode: integer);
 var
   off: 0..65535;
@@ -1530,7 +1533,7 @@ end;
   0x0BD85E, 0x2E bytes, no A5: a `dbf' of 8. }
 
 function fp_get_sin_regname(
-    mask: integer): integer; options(val_param); internal;
+    mask: ob_word_t): integer; options(val_param); internal;
 var
   i: integer;
 begin
@@ -1767,7 +1770,7 @@ end;
 
 procedure prtsiz(
     in out s: prtsub_$line_t;
-    in size: integer);
+    in size: ob_word_t);
 var
   name: array [1..4] of char;
 begin

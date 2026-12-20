@@ -28,6 +28,10 @@ type
   { Statement numbers (opt_4009c's), compared unsigned. }
   reg_num_t = 0..65535;
 
+  { A range's number: widened unsigned, compared signed (cc.m68k
+    0x0C7782, 0x0C7774). }
+  reg_range_num_t = 0..32767;
+
   { A set of registers: 0..7 D0..D7, 8..15 A0..A7, 16.. the floating
     registers (cg.ins.pas's cg_regset_t). }
   reg_regset_t = set of 0..31;
@@ -131,7 +135,7 @@ var
     by reg_color_68k, reg_life and reg_vars. }
   reg_pool: extern reg_chunk_ptr_t;     { +0x0: the current chunk }
   reg_ranges: extern reg_ranges_ptr_t;  { +0x4 }
-  reg_nranges: extern integer;          { +0x8 }
+  reg_nranges: extern reg_range_num_t;  { +0x8 }
   reg_nest: extern integer;             { +0xA: the ranges the routine
                                           may need (reg_alloc's count) }
   reg_words: extern integer;            { +0xC: the longwords of a bit

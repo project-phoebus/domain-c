@@ -735,7 +735,7 @@ procedure reachingdefinitions; extern;
   opt_loop's fixupchildren: all three by address, v and r words). }
 procedure make_motioned_ud_chain(
     in v: g_opt_varnum_t;
-    in r: integer;
+    in r: g_opt_num_t;
     in s: g_opt_stmt_ptr_t); extern;
 
 { opt_strength.pas (cc.m68k 0x0E5E8C, cc.a88k 0x2B307C). }

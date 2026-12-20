@@ -1152,12 +1152,13 @@ var
     end;
     p := lex_token;
     if compare_bytes(p^.idnt_name, p^.idnt_len, 'pragma', 6) = 0 then begin
-      if not more_data_on_line then begin
+      if more_data_on_line then
+        get
+      else begin
         error1(185, lex_line, lex_token);
         skip_line := true;
         return;
       end;
-      get;
       do_pragma;
     end
     else if compare_bytes(p^.idnt_name, p^.idnt_len, 'include', 7) = 0 then begin
@@ -1174,12 +1175,13 @@ var
       include_name := lex_token;
     end
     else if compare_bytes(p^.idnt_name, p^.idnt_len, 'line', 4) = 0 then begin
-      if not more_data_on_line then begin
+      if more_data_on_line then
+        get
+      else begin
         error1(185, lex_line, lex_token);
         skip_line := true;
         return;
       end;
-      get;
       discard(line_sem);
     end
     else if compare_bytes(p^.idnt_name, p^.idnt_len, 'ident', 5) = 0 then
@@ -1976,9 +1978,8 @@ begin { get }
         if (lex_text.body[tok_start] <> ' ') and then (lex_text.body[tok_start] <> chr(9)) and then
            (lex_text.body[tok_start] <> chr(12)) then
           goto 1;
-      if pp_get_line then
-        goto 99;
-    until false;
+    until pp_get_line;
+    goto 99;
   1:
     lex_pos := tok_start + 1;
     ch := lex_text.body[tok_start];

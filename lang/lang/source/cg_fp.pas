@@ -47,7 +47,7 @@ type
     previous result) of class size. }
   fp_fop_t = record
     op: 0..65535;                       { +0 }
-    size: integer;                      { +2 }
+    size: 0..65535;                     { +2 }
     node: il_$node_ptr_t;               { +4 }
   end;
 
