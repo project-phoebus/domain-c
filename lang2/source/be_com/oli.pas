@@ -1378,7 +1378,8 @@ var
 begin
   is_exposed_reduction := false;
   if not cargs_$options.fpra then
-    if (integer(s^.rrp) & 16#4003) <> 0 then
+    if s^.rrp * [rrp$fp_reg_even_only, rrp$fp_reg_odd_only, rrp$fp_reg] <>
+        [] then
       goto 99;
   oli_red_lts := s;
   i := utils_ins_$operands_instruction(s^.refs);
@@ -2025,8 +2026,9 @@ function parity_matches(
     j: integer32;
     k: integer32): boolean; options(val_param); internal;
 begin
-  parity_matches := (opnd_bytes_ptr_t(addr(i^.opnds[j]))^.rrp & 3)
-      = (opnd_bytes_ptr_t(addr(i^.opnds[k]))^.rrp & 3);
+  parity_matches := (i^.opnds[j].h.rrp * [rrp$fp_reg_even_only,
+      rrp$fp_reg_odd_only]) = (i^.opnds[k].h.rrp * [rrp$fp_reg_even_only,
+      rrp$fp_reg_odd_only]);
 end;
 
 { can_join - segments a and b, of simple live ranges (no complex id),
@@ -3839,7 +3841,7 @@ begin
       get_live_exposed_lr := p^.new;
       goto 99;
     end;
-    if (integer(p^.lr^.rrp) & 3) <> 0 then
+    if p^.lr^.rrp * [rrp$fp_reg_even_only, rrp$fp_reg_odd_only] <> [] then
       if p^.lr^.mate = lr then begin
         get_live_exposed_lr := p^.new^.mate;
         goto 99;
@@ -3850,7 +3852,7 @@ begin
   p^.next := oli_exposed^[k];
   oli_exposed^[k] := p;
   p^.lr := lr;
-  if (integer(lr^.rrp) & 3) <> 0 then begin
+  if lr^.rrp * [rrp$fp_reg_even_only, rrp$fp_reg_odd_only] <> [] then begin
     x := lir_$new_live_range_fp_reg_pair;
     if rrp$fp_reg_even_only in lr^.rrp then
       nl := x
@@ -4256,7 +4258,7 @@ end;
 procedure copys_in_prolog(
     a: lr_ptr_t;
     b: lr_ptr_t;
-    rrp: integer); options(val_param); internal;
+    rrp: rrp$set_t); options(val_param); internal;
 var
   i: instr_ptr_t;
 begin
@@ -4265,7 +4267,7 @@ begin
   i^.opnds[1].h.kind := operand$fp_reg;
   i^.opnds[1].h.num := 1;
   i^.opnds[1].ptr := a;
-  opnd_bytes_ptr_t(addr(i^.opnds[2]))^.rrp := rrp ! 8;
+  i^.opnds[2].h.rrp := rrp + [rrp$write];
   i^.opnds[2].h.kind := operand$fp_reg;
   i^.opnds[2].h.num := 2;
   i^.opnds[2].ptr := b;
@@ -4329,7 +4331,7 @@ begin
               r.kind := 1;
               r.ptr := lr_ptr_t(c^.opnds[s^.refs^.h.num].ptr)^.mate;
               copys_in_prolog(o^.lts^.lr, r.ptr,
-                  opnd_bytes_ptr_t(o)^.rrp & 3);
+                  o^.h.rrp * [rrp$fp_reg_even_only, rrp$fp_reg_odd_only]);
               goto 99;
             end;
     r.kind := 1;

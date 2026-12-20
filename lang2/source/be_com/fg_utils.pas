@@ -1423,7 +1423,7 @@ begin
                   d := nil;
                   if c^.opnds[2].h.kind in [operand$ip_condition_codes,
                                             operand$fp_condition_codes] then
-                    if (integer(c^.opnds[2].lts^.rrp) & 12) <> 0 then
+                    if c^.opnds[2].lts^.rrp * [rrp$modify, rrp$write] <> [] then
                       d := utils_ins_$operands_instruction(c^.opnds[2].lts^.refs);
                   utils_$excise_instruction_cleanly(c, true);
                   again := true;
@@ -1784,12 +1784,15 @@ begin
   ni^.bb := bb;
   ni^.opnds[1].h.kind := operand$t(kind);
   ni^.opnds[1].h.num := 1;
-  opnd_bytes_ptr_t(addr(ni^.opnds[1]))^.rrp := (opnd_bytes_ptr_t(lts)^.rrp & 3) ! 16#30;
+  ni^.opnds[1].h.rrp := lts^.rrp *
+      [rrp$fp_reg_even_only, rrp$fp_reg_odd_only] +
+      [rrp$read, rrp$intend_to_modify];
   ni^.opnds[1].lts := lts;
   lts^.refs := addr(ni^.opnds[1]);
   ni^.opnds[2].h.kind := operand$t(kind);
   ni^.opnds[2].h.num := 2;
-  opnd_bytes_ptr_t(addr(ni^.opnds[2]))^.rrp := (opnd_bytes_ptr_t(fin)^.rrp & 3) ! 4;
+  ni^.opnds[2].h.rrp := fin^.rrp *
+      [rrp$fp_reg_even_only, rrp$fp_reg_odd_only] + [rrp$modify];
   ni^.opnds[2].lts := fin;
   ni^.opnds[2].link := fin^.refs;
   fin^.refs := addr(ni^.opnds[2]);
@@ -2177,7 +2180,7 @@ begin
     while lr <> nil do begin
       s := lr^.finals;
       while s <> nil do begin
-        if (integer(s^.rrp) & 12) <> 0 then begin
+        if s^.rrp * [rrp$modify, rrp$write] <> [] then begin
           s^.bb^.l134 := s;
           s^.bb^.next142 := bb_ptr_t(lr);
         end;
@@ -2530,7 +2533,7 @@ begin
   end;
   s := lr^.ltss;
   while s <> nil do begin
-    if (integer(s^.rrp) & 12) <> 0 then
+    if s^.rrp * [rrp$modify, rrp$write] <> [] then
       s^.bb^.f20.b20_4 := true;
     s := s^.next;
   end;
@@ -2744,7 +2747,7 @@ begin
         if s = nil then
           bug_check('FG_UTILS_$RECOMPUTE_SSA_FORM_FOR_LR: can''t find final LTS%$');
         if b^.f20.b20_4 then
-          if (integer(s^.rrp) & 12) = 0 then
+          if s^.rrp * [rrp$modify, rrp$write] = [] then
             discard(fg_utils_$insert_join_birthpoint(lr, b));
         if not s^.f2.final then
           utils_$put_lts_on_final_list(s);

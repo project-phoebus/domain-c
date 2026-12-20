@@ -306,7 +306,7 @@ var
   bits: bv_word_t;
 begin
   i := k + 1;
-  w := i div 32;
+  w := rshft(i, 5);
   if w >= dl_spill_words then
     goto 99;
   b := i & 31;
@@ -456,11 +456,9 @@ end;
 
 function instr_is_pmove(
     instr: instr_ptr_t): boolean; options(val_param); internal;
-var
-  a: instr_attr_t;
 begin
-  a := instruction_attributes[instr^.opc];
-  instr_is_pmove := a.b6_0 or (a.class = class$pmove);
+  instr_is_pmove := instruction_attributes[instr^.opc].b6_0 or
+      (instruction_attributes[instr^.opc].class = class$pmove);
 end;
 
 { interesting_variable - whether lr holds a variable the debugger is
@@ -608,7 +606,7 @@ var
     ip_phys: dbg_phys_ptr_t;
     fp_phys: dbg_phys_ptr_t;
   begin
-    n := (rtn^.l192 + 32) div 32;
+    n := rshft(rtn^.l192 + 32, 5);
     size := n * 504;
     p := rws_$alloc_heap(size);
     heap := p;
@@ -1605,8 +1603,8 @@ var
 begin
   if cargs_$options.db >= 2 then begin
     mrh_$initialize(dl_heap, 1, 12, 'DBG_LIFE heap%');
-    dl_lr_words := (rtn^.l192 + 32) div 32;
-    dl_spill_words := (rtn^.spills + 32) div 32;
+    dl_lr_words := rshft(rtn^.l192 + 32, 5);
+    dl_spill_words := rshft(rtn^.spills + 32, 5);
     bv_$initialize_bit_vectors(rtn, (dl_spill_words + dl_lr_words) * 32, 7, false);
     size := (rtn^.spills * 28 + 3) & (~3);
     if size <> 0 then begin

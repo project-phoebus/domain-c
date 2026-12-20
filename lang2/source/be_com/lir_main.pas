@@ -394,14 +394,14 @@ begin
       end
       else if arg^.f18.loc = ord(arg_loc$fp_reg_pair) then begin
         if lir_3f90[r]^.f2.physical_register_is_no_modify then
-          if lir_3f90[r ! 1 - (r & 1)]^.f2.physical_register_is_no_modify then
+          if lir_3f90[xor(r, 1)]^.f2.physical_register_is_no_modify then
             sol := lir_3d60[r & 16#FFFE];
       end
       else if xfer^.quad then begin
         if lir_3f90[r]^.f2.physical_register_is_no_modify then
-          if lir_3f90[r ! 1 - (r & 1)]^.f2.physical_register_is_no_modify then
+          if lir_3f90[xor(r, 1)]^.f2.physical_register_is_no_modify then
             if lir_3f90[r + 2]^.f2.physical_register_is_no_modify then
-              if lir_3f90[(r ! 1 - (r & 1)) + 2]^.f2.physical_register_is_no_modify then
+              if lir_3f90[xor(r, 1) + 2]^.f2.physical_register_is_no_modify then
                 sol := lir_3d60[r & 16#FFFE];
       end;
       if sol <> nil then begin
@@ -724,7 +724,7 @@ begin
   lm_nconvs := 1;
   lm_convs[1] := call_conv_$ptr_t(blk^.xp[32]);
   if (blk^.blk_atts.call = call_ftn)
-     and then not ((ord(blk^.xc[294]) > 0) and then (ord(blk^.xc[294]) < 128)) then begin
+     and then (blk^.slevel <= 0) then begin
     ent_reg := nil;
     ent_mem := nil;
     lens := nil;
@@ -733,7 +733,7 @@ begin
     mems := nil;
     mem_max := 0;
     repeat
-      if not ((ord(blk^.xc[294]) > 0) and then (ord(blk^.xc[294]) < 128)) then begin
+      if (blk^.slevel <= 0) then begin
         if blk^.kind = entry_blk then
           lir_main_c8b := true;
         conv := call_conv_$ptr_t(blk^.xp[32]);
@@ -792,7 +792,7 @@ begin
       blk := blk^.xp[1];
     until (blk = nil)
           or else ((blk^.kind <> entry_blk)
-              and then not ((ord(blk^.xc[294]) > 0) and then (ord(blk^.xc[294]) < 128)));
+              and then (blk^.slevel <= 0));
     if (ent_reg <> nil) or else (ent_mem <> nil) then begin
       lm_nconvs := 0;
       if ent_reg <> nil then begin
@@ -940,7 +940,7 @@ begin
     ins^.opnds[1].h.kind := operand$symbol_definition;
     ins^.opnds[1].h.num := 1;
     ins^.opnds[1].link := opnd_ptr_t(blk);
-    lir_4216 := 0;
+    lir_4216 := [];
     lm_forms[0].num := 2;
     lir_$build_operand(addr(ins^.opnds[2]), lir_main_da0, lm_forms[0]);
     for k := 0 to 29 do begin
@@ -975,7 +975,7 @@ begin
     ins2 := lir_$get_new_instruction_no_exceptions(nil, ord(opc$limit), 0, nil, 96);
     ins^.opnds[1].ptr := ins2;
     lir_$complete_instruction(ins2);
-    lir_4216 := 1024;
+    lir_4216 := [rrp$true_write];
     lir_$simple_instruction(inh, ord(opc$move), 16#2000000, lir_3e60[1],
                             isc_user_routines_33c, nil, nil);
     if not rtn^.db_lr^.f2.physical_register_is_no_modify then
@@ -1266,13 +1266,13 @@ var
   v: il_$node_ptr_t;
   nm: il_$node_ptr_t;
   rn: il_$node_ptr_t;
-  acc: integer;
+  acc: rrp$set_t;
   prev: lts_ptr_t;
   first_ref: opnd_ptr_t;
   a: opnd_ptr_t;
-  bits: integer;
+  bits: rrp$set_t;
   k: integer32;
-  t: integer;
+  t: rrp$set_t;
 begin
   changed := false;
   lr := rtn^.lrs;
@@ -1327,10 +1327,10 @@ begin
       lr := lr^.next;
     end;
     prev := nil;
-    acc := 0;
+    acc := [];
     lts := rtn^.lr140^.ltss;
     while lts <> nil do begin
-      if (integer(lts^.rrp) & 12) <> 0 then begin
+      if lts^.rrp * [rrp$modify, rrp$write] <> [] then begin
         first_ref := lts^.refs;
         instr := instr_ptr_t(integer32(first_ref) - 32 - 12 * first_ref^.h.num);
         if instruction_attributes[instr^.opc].class = class$store then
@@ -1338,25 +1338,26 @@ begin
             lts := lts^.next;
             prev^.next := lts;
             a := lts^.refs;
-            bits := 0;
+            bits := [];
             if a^.link = nil then begin
               a := first_ref^.link;
               lts^.refs := a;
             end
             else begin
               while a^.link^.link <> nil do begin
-                bits := bits ! opnd_bytes_ptr_t(a)^.rrp;
+                bits := bits + a^.h.rrp;
                 a := a^.link;
               end;
               a^.link := first_ref^.link;
             end;
             while a <> nil do begin
-              bits := bits ! opnd_bytes_ptr_t(a)^.rrp;
+              bits := bits + a^.h.rrp;
               a^.lts := lts;
               a := a^.link;
             end;
-            bits := (integer(lts^.rrp) & 16#FFC3) ! (bits & 60);
-            lts^.rrp := rrp$set_t(bits);
+            lts^.rrp := lts^.rrp - [rrp$modify, rrp$write, rrp$read,
+                rrp$intend_to_modify] + bits *
+                [rrp$modify, rrp$write, rrp$read, rrp$intend_to_modify];
             if lts^.refs = nil then
               prev^.next := lts^.next;
             for k := instr^.h.nopnds downto 1 do
@@ -1364,20 +1365,20 @@ begin
                 instr^.opnds[k].lts := nil;
                 instr^.opnds[k].h.kind := operand$none;
                 instr^.opnds[k].h.num := 0;
-                t := opnd_bytes_ptr_t(addr(instr^.opnds[k]))^.rrp;
+                t := instr^.opnds[k].h.rrp;
                 instr^.opnds[k].h.rrp := [];
-                if (t & 16) <> 0 then
+                if rrp$read in t then
                   exit;
               end;
             lts := prev;
           end;
       end;
-      acc := acc ! integer(lts^.rrp);
+      acc := acc + lts^.rrp;
       prev := lts;
       lts := lts^.next;
     end;
-    acc := (integer(rtn^.lr140^.rrp) & 16#FFC3) ! acc;
-    rtn^.lr140^.rrp := rrp$set_t(acc);
+    rtn^.lr140^.rrp := rtn^.lr140^.rrp - [rrp$modify, rrp$write, rrp$read,
+        rrp$intend_to_modify] + acc;
   end;
 end;
 
@@ -1458,7 +1459,6 @@ procedure build_fp_reg_pair_odd_operand(
     dst: lm_opw_ptr_t); options(val_param, internal);
 var
   m: lr_ptr_t;
-  bits: integer;
 begin
   dst^.h := src^.h;
   dst^.h.num := src^.h.num + 1;
@@ -1466,8 +1466,7 @@ begin
   dst^.rrp := (src^.rrp & 16#FFFE) ! 2;
   m := src^.lr^.mate;
   dst^.lr := m;
-  bits := integer(m^.rrp) ! lir_4216;
-  m^.rrp := rrp$set_t(bits);
+  m^.rrp := m^.rrp + lir_4216;
 end;
 
 { lir_main_$build_initial_epilog - the routine's RETURN (rtn +96): its
@@ -1641,7 +1640,7 @@ begin
     lm_forms[3].num := 3;
     lir_$build_operand(addr(ret^.opnds[3]), isc_user_routines_33c, lm_forms[3]);
   end;
-  lir_4216 := 0;
+  lir_4216 := [];
   for k := 0 to 29 do begin
     takes := true;
     if lir_4090[k]^.f2.physical_register_user_declared then
@@ -1805,7 +1804,7 @@ begin
   else
     def^.h.kind := operand$fp_reg;
   op^.h := def^.h;
-  opnd_bytes_ptr_t(op)^.rrp := (opnd_bytes_ptr_t(def)^.rrp & 16#F7) ! 16;
+  op^.h.rrp := def^.h.rrp - [rrp$write] + [rrp$read];
   op^.lts := lts;
   def^.link := op;
   lim^.h := op^.h;
@@ -1959,7 +1958,7 @@ begin
     use^.h.kind := operand$fp_reg;
   end;
   op^.h := use^.h;
-  opnd_bytes_ptr_t(op)^.rrp := (opnd_bytes_ptr_t(use)^.rrp & 16#EF) ! 8;
+  op^.h.rrp := use^.h.rrp - [rrp$read] + [rrp$write];
   op^.lts := lts;
   op^.link := use;
   use^.h.rrp := use^.h.rrp - [rrp$write] + [rrp$read];

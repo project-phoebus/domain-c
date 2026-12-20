@@ -283,7 +283,8 @@ begin
     count := src^.h.count;
     src^.h.count := 0;
     move_operand(src, addr(mv^.opnds[1]));
-    lir_utils_$add_lts_to_lr(24, lir_$new_live_range_ip_reg, mv^.bb, lts);
+    lir_utils_$add_lts_to_lr([rrp$write, rrp$read],
+        lir_$new_live_range_ip_reg, mv^.bb, lts);
     lts^.refs := addr(mv^.opnds[2]);
     mv^.opnds[2].h.num := 2;
     mv^.opnds[2].h.rrp := [rrp$write];
@@ -332,7 +333,7 @@ end;
 function find_operand_of_kind(
     instr: instr_ptr_t;
     kind: integer;
-    mask: integer): opnd_ptr_t; options(val_param); internal;
+    mask: rrp$set_t): opnd_ptr_t; options(val_param); internal;
 var
   k: integer32;
   o: opnd_ptr_t;
@@ -345,7 +346,7 @@ begin
         find_operand_of_kind := o;
         return;
       end;
-      if (opnd_bytes_ptr_t(o)^.rrp & mask) <> 0 then begin
+      if o^.h.rrp * mask <> [] then begin
         find_operand_of_kind := o;
         return;
       end;
@@ -885,12 +886,12 @@ var
 begin
   if instr^.h.sets_cc or else instr^.h.fp_ccs then begin
     lr := lir_$new_live_range_for_kind(ord(instr^.opnds[2].h.kind));
-    lir_utils_$add_lts_to_lr(8, lr, instr^.bb, lts);
+    lir_utils_$add_lts_to_lr([rrp$write], lr, instr^.bb, lts);
     instr^.opnds[2].lts := lts;
     lts^.refs := addr(instr^.opnds[2]);
     instr^.opnds[2].link := nil;
     if lr^.mate <> nil then begin
-      lir_utils_$add_lts_to_lr(8, lr^.mate, instr^.bb, lts);
+      lir_utils_$add_lts_to_lr([rrp$write], lr^.mate, instr^.bb, lts);
       instr^.opnds[4].lts := lts;
       lts^.refs := addr(instr^.opnds[4]);
       instr^.opnds[4].link := nil;
@@ -1016,7 +1017,7 @@ begin
       repeat
         r := r^.link;
         r^.lts := src;
-        src^.rrp := rrp$set_t(integer(src^.rrp) ! opnd_bytes_ptr_t(r)^.rrp);
+        src^.rrp := src^.rrp + r^.h.rrp;
       until r^.link = nil;
       r^.link := instr^.opnds[k - 1].link;
       instr^.opnds[k - 1].link := o^.link;
@@ -1137,8 +1138,7 @@ begin
       end;
       repeat
         r^.lts := o^.lts;
-        o^.lts^.rrp := rrp$set_t(integer(o^.lts^.rrp)
-                                 ! opnd_bytes_ptr_t(r)^.rrp);
+        o^.lts^.rrp := o^.lts^.rrp + r^.h.rrp;
         if r^.link = nil then
           exit;
         r := r^.link;
@@ -1720,7 +1720,7 @@ begin
               add^.opnds[1].value := neg;
               add^.opnds[1].h.rrp := [rrp$read];
               lr := lir_$new_live_range_ip_reg;
-              lir_utils_$add_lts_to_lr(24, lr, i^.bb, lts);
+              lir_utils_$add_lts_to_lr([rrp$write, rrp$read], lr, i^.bb, lts);
               lts^.refs := res;
               i^.opnds[3].h.kind := operand$ip_reg;
               i^.opnds[3].lts := lts;
@@ -2100,8 +2100,9 @@ begin
         end
         else if x <> nil then begin
           x^.h.kind := operand$t(kind);
-          opnd_bytes_ptr_t(x)^.rrp :=
-            (integer(src^.rrp) & 16#D3) ! 16;
+          x^.h.rrp := src^.rrp *
+              [rrp$fp_reg_even_only, rrp$fp_reg_odd_only, rrp$read,
+              rrp$unconsumed, rrp$spare_1] + [rrp$read];
           x^.lts := src;
           x^.h.count := count;
           if (src^.refs <> nil)
@@ -2160,7 +2161,7 @@ begin
       x^.value := 0;
   end
   else begin
-    n := find_operand_of_kind(mem, 0, 0);
+    n := find_operand_of_kind(mem, 0, []);
     move_operand(addr(add^.opnds[3]), n);
     n^.h.write := false;
     n^.h.modify := true;
@@ -2926,7 +2927,7 @@ begin
           bug_check('TR_UTILS_$apply_autoincrement:  can''t find final LTS%$');
         utils_$remove_lts_from_final_list(lts);
         nl := utils_$get_final_lts(lr, s^.entries[k].bb, created);
-        n := find_operand_of_kind(mem, 0, 0);
+        n := find_operand_of_kind(mem, 0, []);
         n^.h.kind := operand$ip_reg;
         n^.link := nil;
         n^.h.rrp := [rrp$modify];
@@ -3344,8 +3345,7 @@ begin
     f^.refs := addr(add^.opnds[3]);
     add^.opnds[3].lts := f;
     add^.opnds[3].link := nil;
-    f^.rrp := rrp$set_t(integer(f^.rrp)
-                        ! (opnd_bytes_ptr_t(addr(add^.opnds[3]))^.rrp & 12));
+    f^.rrp := f^.rrp + add^.opnds[3].h.rrp * [rrp$modify, rrp$write];
   end
   else begin
     l3 := utils_$get_exposed_lts(add^.opnds[3].lts^.lr, bb, created);
@@ -3373,8 +3373,7 @@ begin
     add^.opnds[3].lts := l3;
     add^.opnds[3].link := l3^.refs;
     l3^.refs := addr(add^.opnds[3]);
-    l3^.rrp := rrp$set_t(integer(l3^.rrp)
-                         ! (opnd_bytes_ptr_t(addr(add^.opnds[3]))^.rrp & 12));
+    l3^.rrp := l3^.rrp + add^.opnds[3].h.rrp * [rrp$modify, rrp$write];
     l2 := utils_$get_exposed_lts(add^.opnds[2].lts^.lr, bb, created);
     f := add^.opnds[2].lts;
     if (f^.rrp * [rrp$modify, rrp$write]) = [] then
@@ -4160,7 +4159,8 @@ begin
   end;
   f^.rrp := f^.rrp + [rrp$read];
   n^.opnds[1].h.num := 1;
-  opnd_bytes_ptr_t(addr(n^.opnds[1]))^.rrp := (integer(f^.rrp) & 3) ! 16;
+  n^.opnds[1].h.rrp := f^.rrp * [rrp$fp_reg_even_only, rrp$fp_reg_odd_only] +
+      [rrp$read];
   n^.opnds[1].lts := f;
   n^.opnds[1].h.kind := lts^.refs^.h.kind;
   if f^.refs = nil then
@@ -4191,7 +4191,8 @@ begin
     else
       k := 2;
     n^.opnds[k].h.num := k;
-    opnd_bytes_ptr_t(addr(n^.opnds[k]))^.rrp := (integer(f^.rrp) & 3) ! 16;
+    n^.opnds[k].h.rrp := f^.rrp *
+        [rrp$fp_reg_even_only, rrp$fp_reg_odd_only] + [rrp$read];
     n^.opnds[k].lts := f;
     n^.opnds[k].h.kind := n^.opnds[1].h.kind;
     if f^.refs = nil then
@@ -4213,16 +4214,18 @@ begin
       nlr := lir_$new_live_range_fp_reg
     else
       nlr := lir_$new_live_range;
-    lir_utils_$add_lts_to_lr(8, nlr, bb, nl);
+    lir_utils_$add_lts_to_lr([rrp$write], nlr, bb, nl);
     n^.opnds[2].h.num := 2;
-    opnd_bytes_ptr_t(addr(n^.opnds[2]))^.rrp := (integer(nl^.rrp) & 3) ! 8;
+    n^.opnds[2].h.rrp := nl^.rrp *
+        [rrp$fp_reg_even_only, rrp$fp_reg_odd_only] + [rrp$write];
     n^.opnds[2].lts := nl;
     n^.opnds[2].h.kind := n^.opnds[1].h.kind;
     nl^.refs := addr(n^.opnds[2]);
     if nlr^.mate <> nil then begin
-      lir_utils_$add_lts_to_lr(8, nlr^.mate, bb, nl);
+      lir_utils_$add_lts_to_lr([rrp$write], nlr^.mate, bb, nl);
       n^.opnds[4].h.num := 4;
-      opnd_bytes_ptr_t(addr(n^.opnds[4]))^.rrp := (integer(nl^.rrp) & 3) ! 8;
+      n^.opnds[4].h.rrp := nl^.rrp *
+          [rrp$fp_reg_even_only, rrp$fp_reg_odd_only] + [rrp$write];
       n^.opnds[4].lts := nl;
       n^.opnds[4].h.kind := n^.opnds[3].h.kind;
       nl^.refs := addr(n^.opnds[4]);
@@ -4396,7 +4399,7 @@ begin
         if cc^.refs^.link = nil then
           nl := nil
         else begin
-          nl := lir_utils_$add_lts_after_lts(cc, 16, cc^.bb);
+          nl := lir_utils_$add_lts_after_lts(cc, [rrp$read], cc^.bb);
           nl^.refs := old^.refs;
           nl^.rrp := old^.rrp;
           old^.refs := nil;

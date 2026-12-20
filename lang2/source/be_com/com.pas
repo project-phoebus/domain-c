@@ -276,7 +276,7 @@ function local_replace_output(
 var
   res, res2, nl, nl2: lts_ptr_t;
   m, p, def, def2: opnd_ptr_t;
-  eo, rrp: integer;
+  eo, rrp: rrp$set_t;
   mv, a, i: instr_ptr_t;
   lr, nlr: lr_ptr_t;
   after, done, ok: boolean;
@@ -294,31 +294,32 @@ begin
         or else (rrp$fp_reg_even_only in res2^.rrp) or else o^.h.fp_reg_odd_only
         or else m^.h.fp_reg_even_only then
       bug_check('COM_$local_replace_output: unreasonable reg_pair requirements.%$');
-    eo := 0;
+    eo := [];
   end
   else if o^.h.kind in [operand$fp_reg, operand$fp_reg_physical,
                         operand$fp_reg_like] then begin
     if o^.lts^.f2.final then
-      eo := opnd_bytes_ptr_t(o)^.rrp & 3
+      eo := o^.h.rrp * [rrp$fp_reg_even_only, rrp$fp_reg_odd_only]
     else begin
-      eo := 0;
+      eo := [];
       p := o^.link;
       while p <> nil do begin
-        eo := eo ! (opnd_bytes_ptr_t(p)^.rrp & 3);
+        eo := eo + p^.h.rrp * [rrp$fp_reg_even_only, rrp$fp_reg_odd_only];
         p := p^.link;
       end;
-      if eo = 3 then
+      if eo = [rrp$fp_reg_even_only, rrp$fp_reg_odd_only] then
         bug_check('COM_$local_replace_output: unreasonable fp_reg requirements.%$');
     end;
     m := o;
   end
   else begin
     m := o;
-    eo := 0;
+    eo := [];
   end;
   repeat
     done := true;
-    ok := ((~eo & integer(res^.rrp) & 3) = 0) or (eo = 0);
+    ok := (res^.rrp * [rrp$fp_reg_even_only, rrp$fp_reg_odd_only] - eo =
+        []) or (eo = []);
     if ok then
       if (rrp$intend_to_modify in res2^.rrp)
           or else (rrp$intend_to_modify in res^.rrp) then
@@ -358,11 +359,12 @@ begin
             p := p^.link;
           p^.link := o^.link;
         end;
-        rrp := integer(res^.rrp) & 3;
+        rrp := res^.rrp * [rrp$fp_reg_even_only, rrp$fp_reg_odd_only];
         o^.link := nil;
         while p <> nil do begin
           p^.lts := res;
-          opnd_bytes_ptr_t(p)^.rrp := (opnd_bytes_ptr_t(p)^.rrp & 16#FC) ! rrp;
+          p^.h.rrp := p^.h.rrp - [rrp$fp_reg_even_only,
+              rrp$fp_reg_odd_only] + rrp;
           p := p^.link;
         end;
         if o <> m then begin
@@ -401,8 +403,7 @@ begin
           mv^.opnds[1].h.kind := k;
           mv^.h.preference := false;
         end;
-        opnd_bytes_ptr_t(addr(mv^.opnds[2]))^.rrp :=
-            opnd_bytes_ptr_t(addr(mv^.opnds[2]))^.rrp ! eo;
+        mv^.opnds[2].h.rrp := mv^.opnds[2].h.rrp + eo;
         mv^.opnds[2].link := o^.link;
         mv^.opnds[2].lts := o^.lts;
         o^.lts^.refs := addr(mv^.opnds[2]);
@@ -492,12 +493,12 @@ begin
         nlr := lir_$new_live_range_fp_reg
       else
         nlr := lir_$new_live_range;
-      lir_utils_$add_lts_to_lr(24, nlr, o^.lts^.bb, nl);
+      lir_utils_$add_lts_to_lr([rrp$write, rrp$read], nlr, o^.lts^.bb, nl);
       if nlr^.mate <> nil then
-        lir_utils_$add_lts_to_lr(24, nlr^.mate, o^.lts^.bb, nl2);
+        lir_utils_$add_lts_to_lr([rrp$write, rrp$read], nlr^.mate,
+            o^.lts^.bb, nl2);
       mv^.opnds[2].link := nil;
-      opnd_bytes_ptr_t(addr(mv^.opnds[2]))^.rrp :=
-          opnd_bytes_ptr_t(addr(mv^.opnds[2]))^.rrp ! eo;
+      mv^.opnds[2].h.rrp := mv^.opnds[2].h.rrp + eo;
       mv^.opnds[2].lts := nl;
       nl^.refs := addr(mv^.opnds[2]);
       if nlr^.mate <> nil then begin
@@ -829,9 +830,9 @@ begin
         nlr := lir_$new_live_range_fp_reg_pair
       else
         nlr := lir_$new_live_range;
-      lir_utils_$add_lts_to_lr(8, nlr, new^.lts^.bb, nl);
+      lir_utils_$add_lts_to_lr([rrp$write], nlr, new^.lts^.bb, nl);
       if nlr^.mate <> nil then
-        lir_utils_$add_lts_to_lr(8, nlr^.mate, new^.lts^.bb, nl2);
+        lir_utils_$add_lts_to_lr([rrp$write], nlr^.mate, new^.lts^.bb, nl2);
       bv_$make_live_range_complex(com_rtn, nlr);
       nl^.f2.first_in_bb := true;
       nlr^.f2.b3_1 := true;
@@ -847,9 +848,8 @@ begin
       end;
       mv := lir_utils_$create_preference_move(new^.h.kind,
           utils_ins_$operands_instruction(new), true);
-      opnd_bytes_ptr_t(addr(mv^.opnds[1]))^.rrp :=
-          opnd_bytes_ptr_t(addr(mv^.opnds[1]))^.rrp
-          ! (opnd_bytes_ptr_t(new)^.rrp & 3);
+      mv^.opnds[1].h.rrp := mv^.opnds[1].h.rrp + new^.h.rrp *
+          [rrp$fp_reg_even_only, rrp$fp_reg_odd_only];
       mv^.opnds[1].lts := new^.lts;
       mv^.opnds[1].link := new^.link;
       new^.link := addr(mv^.opnds[1]);
@@ -2352,7 +2352,7 @@ begin
             o^.link := ex^.refs;
             ex^.refs := o;
             o^.lts := ex;
-            ex^.rrp := rrp$set_t(integer(ex^.rrp) ! opnd_bytes_ptr_t(o)^.rrp);
+            ex^.rrp := ex^.rrp + o^.h.rrp;
           end;
         end;
     8:  i := prv;
@@ -2701,7 +2701,7 @@ begin
   x^.opnds[1].h.read := true;
   x^.opnds[1].h.kind := ld^.opnds[3].h.kind;
   nlr := lir_$new_live_range_ip_reg;
-  lir_utils_$add_lts_to_lr(24, nlr, x^.bb, x^.opnds[1].lts);
+  lir_utils_$add_lts_to_lr([rrp$write, rrp$read], nlr, x^.bb, x^.opnds[1].lts);
   ld^.opnds[3].lts := x^.opnds[1].lts;
   ld^.opnds[3].link := addr(x^.opnds[1]);
   x^.opnds[1].lts^.refs := addr(ld^.opnds[3]);
@@ -2750,8 +2750,7 @@ begin
       bug_check('COM_$eliminate_load: losing LOAD.CC into reg_like object.%$');
     t^.opnds[1].h.num := 1;
     t^.opnds[1].h.kind := ld^.opnds[3].h.kind;
-    opnd_bytes_ptr_t(addr(t^.opnds[1]))^.rrp :=
-        (opnd_bytes_ptr_t(addr(ld^.opnds[3]))^.rrp & 16#F7) ! 16;
+    t^.opnds[1].h.rrp := ld^.opnds[3].h.rrp - [rrp$write] + [rrp$read];
     t^.opnds[1].lts := ld^.opnds[3].lts;
     t^.opnds[1].link := ld^.opnds[3].link;
     ld^.opnds[3].link := addr(t^.opnds[1]);
@@ -2759,8 +2758,7 @@ begin
       m := utils_$find_mate_operand(addr(ld^.opnds[3]));
       t^.opnds[2].h.num := 2;
       t^.opnds[2].h.kind := m^.h.kind;
-      opnd_bytes_ptr_t(addr(t^.opnds[2]))^.rrp :=
-          (opnd_bytes_ptr_t(m)^.rrp & 16#F7) ! 16;
+      t^.opnds[2].h.rrp := m^.h.rrp - [rrp$write] + [rrp$read];
       t^.opnds[2].lts := m^.lts;
       t^.opnds[2].link := m^.link;
       m^.link := addr(t^.opnds[2]);
@@ -3600,9 +3598,10 @@ begin
         end;
         if x = nil then
           x := make_entering_lts(s^.lr, tgt, s^.l44);
-        x^.rrp := rrp$set_t(integer(x^.rrp) ! (opnd_bytes_ptr_t(o)^.rrp & 3));
-        opnd_bytes_ptr_t(o)^.rrp := opnd_bytes_ptr_t(o)^.rrp
-                                    ! (integer(x^.rrp) & 3);
+        x^.rrp := x^.rrp + o^.h.rrp *
+            [rrp$fp_reg_even_only, rrp$fp_reg_odd_only];
+        o^.h.rrp := o^.h.rrp + x^.rrp *
+            [rrp$fp_reg_even_only, rrp$fp_reg_odd_only];
         o^.lts := x;
         if x^.refs = nil then begin
           x^.refs := o;
@@ -3618,7 +3617,8 @@ begin
         if lr^.id = 0 then
           bv_$make_live_range_complex(com_rtn, lr);
         f := utils_$get_final_lts(lr, tgt, created);
-        f^.rrp := rrp$set_t(integer(f^.rrp) ! ((integer(s^.rrp) & 3) ! 8));
+        f^.rrp := f^.rrp + s^.rrp *
+            [rrp$fp_reg_even_only, rrp$fp_reg_odd_only] + [rrp$write];
         o^.lts := f;
         o^.link := nil;
         f^.refs := o;
@@ -3653,8 +3653,8 @@ begin
     r^.link := dst^.link;
     r^.lts := dst^.lts;
     dst^.link := r;
-    opnd_bytes_ptr_t(r)^.rrp := (opnd_bytes_ptr_t(r)^.rrp & 16#FC)
-                                ! (opnd_bytes_ptr_t(dst)^.rrp & 3);
+    r^.h.rrp := r^.h.rrp - [rrp$fp_reg_even_only, rrp$fp_reg_odd_only] +
+        dst^.h.rrp * [rrp$fp_reg_even_only, rrp$fp_reg_odd_only];
   end;
 end;
 
@@ -3702,13 +3702,15 @@ begin
   if a^.h.b3_1_0 <> 3 then begin
     flags := com_int_ptr_t(integer32(a) + 48 + 12 * a^.h.nopnds);
     if pair then begin
-      lir_utils_$add_lts_to_lr(24, lr_ptr_t(lir_3f98), a^.bb, l);
+      lir_utils_$add_lts_to_lr([rrp$write, rrp$read], lr_ptr_t(lir_3f98),
+          a^.bb, l);
       a^.opnds[7].h.kind := operand$fp_reg_pair;
       a^.opnds[7].h.num := 7;
       a^.opnds[7].h.rrp := [rrp$fp_reg_even_only, rrp$write];
       a^.opnds[7].lts := l;
       l^.refs := addr(a^.opnds[7]);
-      lir_utils_$add_lts_to_lr(24, lr_ptr_t(lir_3f9c), a^.bb, l);
+      lir_utils_$add_lts_to_lr([rrp$write, rrp$read], lr_ptr_t(lir_3f9c),
+          a^.bb, l);
       a^.opnds[8].h.kind := operand$fp_reg_pair;
       a^.opnds[8].h.num := 8;
       a^.opnds[8].h.rrp := [rrp$fp_reg_odd_only, rrp$write];
@@ -3717,7 +3719,8 @@ begin
       flags^ := flags^ & ~12;
     end
     else begin
-      lir_utils_$add_lts_to_lr(24, lr_ptr_t(lir_3f94), a^.bb, l);
+      lir_utils_$add_lts_to_lr([rrp$write, rrp$read], lr_ptr_t(lir_3f94),
+          a^.bb, l);
       a^.opnds[5].h.kind := operand$fp_reg;
       a^.opnds[5].h.num := 5;
       a^.opnds[5].h.rrp := [rrp$fp_reg_odd_only, rrp$write];
@@ -3760,8 +3763,8 @@ begin
     if r1^.link <> nil then begin
       r := r1^.link;
       r^.lts := s1^.lts;
-      opnd_bytes_ptr_t(r)^.rrp := (opnd_bytes_ptr_t(r)^.rrp & 16#FC)
-                                  ! (opnd_bytes_ptr_t(s1)^.rrp & 3);
+      r^.h.rrp := r^.h.rrp - [rrp$fp_reg_even_only, rrp$fp_reg_odd_only] +
+          s1^.h.rrp * [rrp$fp_reg_even_only, rrp$fp_reg_odd_only];
       s1^.link := r1^.link;
       r1^.link := nil;
     end;
@@ -3769,8 +3772,8 @@ begin
       if r2^.link <> nil then begin
         r := r2^.link;
         r^.lts := s2^.lts;
-        opnd_bytes_ptr_t(r)^.rrp := (opnd_bytes_ptr_t(r)^.rrp & 16#FC)
-                                    ! (opnd_bytes_ptr_t(s2)^.rrp & 3);
+        r^.h.rrp := r^.h.rrp - [rrp$fp_reg_even_only, rrp$fp_reg_odd_only] +
+            s2^.h.rrp * [rrp$fp_reg_even_only, rrp$fp_reg_odd_only];
         s2^.link := r2^.link;
         r2^.link := nil;
       end;
@@ -3854,7 +3857,8 @@ begin
   n^.opnds[3].h.num := 3;
   n^.opnds[3].h.kind := operand$ip_reg;
   n^.opnds[3].h.rrp := [rrp$write];
-  lir_utils_$add_lts_to_lr(24, lir_$new_live_range_ip_reg, a^.bb, l);
+  lir_utils_$add_lts_to_lr([rrp$write, rrp$read], lir_$new_live_range_ip_reg,
+      a^.bb, l);
   n^.opnds[3].lts := l;
   l^.refs := addr(n^.opnds[3]);
   n^.opnds[3].link := o1;
@@ -4223,7 +4227,7 @@ begin
           else begin
             if a2^.h.count <> a3^.h.count then
               goto 20;
-            if opnd_bytes_ptr_t(a2)^.rrp <> opnd_bytes_ptr_t(a3)^.rrp then
+            if a2^.h.rrp <> a3^.h.rrp then
               goto 20;
           end;
           case kind of

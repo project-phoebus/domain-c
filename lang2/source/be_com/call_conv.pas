@@ -89,7 +89,7 @@ type
     lev: packed record                  { +292 }
       b292: 0..255;
       nparms: 0..255;                   { +293 }
-      level: -128..127;                 { +294 }
+      slevel: -128..127;                { +294 }
       b295: 0..255;
       end;
     name: c_name_t;                     { +296 }
@@ -727,9 +727,9 @@ begin
     else
       preset := addr(preset_1);
     if conv = 3 then
-      nested := (b^.lev.level > 0) and not b^.blk_atts.save_db
+      nested := (b^.lev.slevel > 0) and not b^.blk_atts.save_db
     else
-      nested := b^.lev.level > 0;
+      nested := b^.lev.slevel > 0;
     if conv in [1, 3, 5] then begin
       opr := b^.parms;
       vats := addr(b^.vats);
@@ -765,17 +765,17 @@ begin
         preset := addr(blk^.preset)
       else
         preset := addr(preset_1);
-      lvl := blk^.lev.level;
+      lvl := blk^.lev.slevel;
       nested := lvl > 0;
       if conv in [1, 5] then begin
         vats := addr(blk^.vats);
         if blk^.blk_atts.pass_display then begin
           cur := cc_blk_ptr_t(il_180);
-          if lvl > cur^.lev.level then
+          if lvl > cur^.lev.slevel then
             link := il_node_153
           else begin
             link := cur^.chain;
-            for k := 1 to cur^.lev.level - blk^.lev.level do
+            for k := 1 to cur^.lev.slevel - blk^.lev.slevel do
               link := link^.xp[3];
           end;
         end;
@@ -788,7 +788,7 @@ begin
         end;
         if blk^.blk_atts.pass_display then begin
           cur := cc_blk_ptr_t(il_180);
-          if lvl > cur^.lev.level then
+          if lvl > cur^.lev.slevel then
             link := il_node_153
           else
             link := cur^.chain;
@@ -838,7 +838,7 @@ begin
       t := callee^.xp[4];
       if (t^.kind = function_blk) or else (t^.kind = procedure_blk) then begin
         blk := cc_blk_ptr_t(t);
-        nested := (blk^.lev.level > 0) and not blk^.blk_atts.save_db;
+        nested := (blk^.lev.slevel > 0) and not blk^.blk_atts.save_db;
       end
       else
         blk := cc_blk_ptr_t(link);
@@ -997,9 +997,10 @@ begin
       rlen_r4: d^.f18.loc := 1;
       rlen_r8: d^.f18.loc := 2;
       otherwise
-        if (blk <> nil) and then (blk^.lev.level > 0) and then (rlen = rlen_c8) then
+        if (blk <> nil) and then (blk^.lev.slevel > 0) and then
+            (rlen = rlen_c8) then
           d^.f18.loc := 2
-        else if (blk <> nil) and then (blk^.lev.level > 0)
+        else if (blk <> nil) and then (blk^.lev.slevel > 0)
                 and then (rlen = rlen_c16) then
           d^.f18.loc := 3
         else begin
@@ -1061,7 +1062,7 @@ begin
     goto 60;
   end;
   if (opr^.kind = param_name)
-     or else ((opr^.kind = param_list) and then (blk^.lev.level > 0)) then begin
+     or else ((opr^.kind = param_list) and then (blk^.lev.slevel > 0)) then begin
     { The parameters (121, chained) or a prototype's entries (168). }
     if (opr^.kind = param_list) and then (rlen = rlen_cs) then begin
       d := addr(props^.args[1]);

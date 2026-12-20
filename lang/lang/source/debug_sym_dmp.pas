@@ -206,14 +206,8 @@ type
   { The bytes of a node as booleans (`tst.b; bmi', `st'). }
   dsd_$bools_p_t = ^array [0..399] of boolean;
 
-  { A block's nesting level (the signed byte at +294) and its tags (the
-    structures and enumerations declared in it, +388). }
-  dsd_$block_p_t = ^dsd_$block_t;
-  dsd_$block_t = packed record
-    pad: packed array [0..293] of char;
-    level: -128..127;                   { +294 }
-  end;
-
+  { A block's tags (the structures and enumerations declared in it,
+    +388). }
   dsd_$tags_p_t = ^dsd_$tags_t;
   dsd_$tags_t = record
     pad: array [0..387] of char;
@@ -1153,7 +1147,7 @@ begin
       program_blk, procedure_blk, function_blk: begin
         r := f^.blk;
         if not has_ecb(f^.blk) or (r^.xl[27] = 0) or else
-           (dsd_$block_p_t(r)^.level > 0) then
+           (r^.slevel > 0) then
           loc := get_sect_rel_location_rep(r^.xp[47]^.xw[31], r^.xl[39])
         else
           loc := get_sect_rel_location_rep(r^.xp[48]^.xw[21], r^.xl[27]);
@@ -2868,7 +2862,7 @@ begin
   first := b;
   while b <> nil do begin
     if b^.blk_atts.coded or else (b = first) then
-      if (dsd_$block_p_t(b)^.level > 0) or else
+      if (b^.slevel > 0) or else
          (b^.blk_atts.bat = extern_bat) then
         add_string(strings_27, b^.xp[74])
       else

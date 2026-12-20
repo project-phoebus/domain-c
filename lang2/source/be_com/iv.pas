@@ -1928,24 +1928,24 @@ end;
 procedure add_operand_to_segment(
     o: opnd_ptr_t;
     s: lts_ptr_t;
-    rrp: integer;
+    rrp: rrp$set_t;
     kind: integer); options(val_param); internal;
 var
   p: ^opnd_ptr_t;
 begin
-  s^.rrp := rrp$set_t(integer(s^.rrp) ! rrp);
-  opnd_bytes_ptr_t(o)^.rrp := rrp;
+  s^.rrp := s^.rrp + rrp;
+  o^.h.rrp := rrp;
   o^.h.count := 0;
   opnd_bytes_ptr_t(o)^.b3 := (opnd_bytes_ptr_t(o)^.b3 & 16#E0) ! kind;
   o^.lts := s;
   o^.link := nil;
-  s^.lr^.rrp := rrp$set_t(integer(s^.lr^.rrp) ! rrp);
+  s^.lr^.rrp := s^.lr^.rrp + rrp;
   p := addr(s^.refs);
-  if (rrp & 16#20) <> 0 then begin
+  if rrp$intend_to_modify in rrp then begin
     while p^ <> nil do
       p := addr(p^^.link);
   end
-  else if (rrp & 16#10) <> 0 then
+  else if rrp$read in rrp then
     if p^ <> nil then
       if p^^.h.rrp * [rrp$modify, rrp$write] <> [] then
         p := addr(p^^.link);
@@ -2008,7 +2008,7 @@ begin
             utils_$put_lts_on_final_list(d);
         utils_$add_birthpoint(d, use_bb, true);
       end;
-      add_operand_to_segment(o, s, 16, e^.rclass);
+      add_operand_to_segment(o, s, [rrp$read], e^.rclass);
     end;
     iv_operand: begin
       k := o^.h.num;
@@ -2109,9 +2109,9 @@ begin
       o^.h.rrp := [rrp$read];
       opnd_bytes_ptr_t(o)^.b3 := (opnd_bytes_ptr_t(o)^.b3 & 16#E0) ! e^.rclass;
       lr := lir_$new_live_range_for_kind(e^.rclass);
-      lr^.rrp := rrp$set_t(integer(lr^.rrp) ! 24);
+      lr^.rrp := lr^.rrp + [rrp$write, rrp$read];
       if use_bb = code_bb then begin
-        lir_utils_$add_lts_to_lr(24, lr, code_bb, s);
+        lir_utils_$add_lts_to_lr([rrp$write, rrp$read], lr, code_bb, s);
         r^.lts := s;
         r^.link := o;
         o^.lts := s;
@@ -2818,7 +2818,7 @@ begin
   b := nil;
   while s <> nil do begin
     if s^.bb <> b then
-      if (integer(s^.rrp) & 12) <> 0 then begin
+      if s^.rrp * [rrp$modify, rrp$write] <> [] then begin
         b := s^.bb;
         b^.l134 := s;
         b^.mark146 := yes;
@@ -4584,9 +4584,9 @@ procedure ixt_$create_increment_instruction(
     e: iv_expr_ptr_t;
     rclass: iv_rclass_t;
     src: lts_ptr_t;
-    src_rrp: integer;
+    src_rrp: rrp$set_t;
     dst: lts_ptr_t;
-    dst_rrp: integer;
+    dst_rrp: rrp$set_t;
     at: instr_ptr_t;
     after: boolean;
     src_bb: bb_ptr_t;
@@ -4749,9 +4749,11 @@ begin
             end;
             after := false;
           end;
-          lir_utils_$add_lts_to_lr(8, lir_$new_live_range_for_kind(v^.f48.kind),
+          lir_utils_$add_lts_to_lr([rrp$write],
+              lir_$new_live_range_for_kind(v^.f48.kind),
                                    s^.bb, t);
-          ixt_$create_increment_instruction(e, v^.f48.kind, s, 16, t, 8, at,
+          ixt_$create_increment_instruction(e, v^.f48.kind, s, [rrp$read], t,
+              [rrp$write], at,
                                             after, s^.bb, v^.head^.l54);
           ix := ixr_$find_induction_expr(pv, e, 1);
           nl := create_induction_lts(4, t, v);
@@ -4809,7 +4811,7 @@ begin
                 utils_$put_lts_on_final_list(u);
             end;
           end;
-          add_operand_to_segment(a^.opnd, u, 16, v^.f48.kind);
+          add_operand_to_segment(a^.opnd, u, [rrp$read], v^.f48.kind);
           iv_utils_$create_operand_from_expression(a^.base, nil, iv_head^.l54,
                                                    e, 1);
           iv_utils_$delete_induction_addr(a);
@@ -4970,7 +4972,8 @@ begin
     else if s^.f2.final and then (bb <> prevbb) then
       t := utils_$get_final_lts(lr, bb, created)
     else
-      t := lir_utils_$add_lts_after_lts(t, 36, bb);
+      t := lir_utils_$add_lts_after_lts(t,
+          [rrp$modify, rrp$intend_to_modify], bb);
     nl := create_induction_lts(2, t, nv);
     nl^.h.used_known := false;
     y := l;
@@ -5023,7 +5026,7 @@ begin
                                       iv_incr_opc2[0, kind], false);
   for k := 1 to i^.h.nopnds do
     i^.opnds[k].h.num := k;
-  add_operand_to_segment(addr(i^.opnds[2]), f, 8, kind);
+  add_operand_to_segment(addr(i^.opnds[2]), f, [rrp$write], kind);
   iv_utils_$create_operand_from_expression(addr(i^.opnds[1]), i, dom,
                                            nv^.init, kind);
   l := pv^.ltss;
@@ -5053,7 +5056,8 @@ begin
       else if l^.step <> nil then
         if l^.next^.sec <> nl then
           ixt_$create_increment_instruction(nl^.step, kind,
-              l^.next^.sec^.lts, 48, nl^.lts, 4,
+              l^.next^.sec^.lts, [rrp$read, rrp$intend_to_modify], nl^.lts,
+                  [rrp$modify],
               utils_ins_$operands_instruction(s^.refs), false, bbl, dom);
     l := l^.next;
   end;

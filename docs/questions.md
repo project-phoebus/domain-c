@@ -2096,6 +2096,12 @@ answered by this policy and needs no reply.
    Translated as the image does it; a Rev 8.89 miscompilation of a
    set difference on the conventions' two-longword floating sets, or a
    slip of the original?
+   Answered 2026-12-19: neither, a misreading.  The difference loops
+   share their destination pointer, so the first difference (regs.s4 -
+   [reg]) goes to the frame longword (-60,A6) and the second, of that
+   and [r2], to the next one, (-56,A6), which is stored into regs.s4
+   (0x247CC0 .. 0x247CE4; the same with regs.s0 from 0x247D1C).  The
+   source is `regs.s4 := regs.s4 - [reg & 31] - [r2 & 31]'.
 249. Translator PA7, lir: backend.ins.pas declares lir_3f94, lir_3f98 and
    lir_3f9c (com's) as cells of their own, but they are lir_3f90's
    elements 1..3 (the floating registers' physical live ranges, a

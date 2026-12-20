@@ -150,16 +150,16 @@ procedure drop_operand_from_lts(
     o: opnd_ptr_t;
     l: lts_ptr_t); options(val_param); internal;
 var
-  r: integer;
+  r: rrp$set_t;
   p: opnd_ptr_ptr_t;
   q: opnd_ptr_t;
 begin
   if o^.h.kind = operand$ip_reg then
-    r := -32768                         { 16#8000 }
+    r := [rrp$ip_reg]
   else if o^.h.kind in [operand$fp_reg, operand$fp_reg_pair] then
-    r := 16#4000
+    r := [rrp$fp_reg]
   else
-    r := 0;
+    r := [];
   p := addr(l^.refs);
   q := l^.refs;
   while q <> nil do
@@ -168,11 +168,11 @@ begin
       p^ := q;
     end
     else begin
-      r := r ! opnd_bytes_ptr_t(q)^.rrp;
+      r := r + q^.h.rrp;
       p := addr(q^.link);
       q := q^.link;
     end;
-  l^.rrp := rrp$set_t(r);
+  l^.rrp := r;
 end;
 
 { copy_operand - dst (a register or memory operand dropped from its
@@ -591,7 +591,7 @@ procedure make_lr_complex(
     l := lr^.ltss;
     while l <> nil do begin
       b := l^.bb;
-      if (integer(l^.rrp) & 12) <> 0 then
+      if l^.rrp * [rrp$modify, rrp$write] <> [] then
         bv_$set(b^.transparent, lr);
       if b <> prev then
         l^.f2.first_in_bb := true;
@@ -838,7 +838,7 @@ begin
   for j := 1 to i1^.h.nopnds do begin
     o1 := addr(i1^.opnds[j]);
     o2 := addr(i2^.opnds[j]);
-    if opnd_bytes_ptr_t(o1)^.rrp <> opnd_bytes_ptr_t(o2)^.rrp then
+    if o1^.h.rrp <> o2^.h.rrp then
       return;
     if o1^.h.kind <> o2^.h.kind then
       return;
@@ -1095,9 +1095,9 @@ begin
           if jb <> nil then
             l := jb^.opnds[2].lts;
         end;
-        l^.rrp := rrp$set_t(integer(l^.rrp) ! opnd_bytes_ptr_t(o)^.rrp);
+        l^.rrp := l^.rrp + o^.h.rrp;
         o^.lts := l;
-        if (integer(l^.rrp) & 12) = 0 then begin
+        if l^.rrp * [rrp$modify, rrp$write] = [] then begin
           o^.link := l^.refs;
           l^.refs := o;
           bv_$set(new_bb^.live_in, lr);
@@ -1138,7 +1138,7 @@ begin
         o^.lts := l;
         o^.link := l^.refs;
         l^.refs := o;
-        l^.rrp := rrp$set_t(integer(l^.rrp) ! (opnd_bytes_ptr_t(o)^.rrp & 12));
+        l^.rrp := l^.rrp + o^.h.rrp * [rrp$modify, rrp$write];
         bv_$clear(new_bb^.live_in, lr);
         bv_$clear(new_bb^.live_gen, lr);
         bv_$set(new_bb^.transparent, lr);
@@ -1209,7 +1209,7 @@ begin
           if not l^.f2.final then
             utils_$put_lts_on_final_list(l);
           bv_$set(bb^.live_out, o^.lts^.lr);
-          if (integer(o^.lts^.rrp) & 12) <> 0 then
+          if o^.lts^.rrp * [rrp$modify, rrp$write] <> [] then
             bv_$set(bb^.transparent, o^.lts^.lr);
         end;
         utils_$add_birthpoint(f, base^.bb, true);
@@ -1491,7 +1491,7 @@ begin
         end;
         o^.lts := l;
         o^.link := nil;
-        l^.rrp := rrp$set_t(integer(l^.rrp) ! opnd_bytes_ptr_t(o)^.rrp);
+        l^.rrp := l^.rrp + o^.h.rrp;
         if l^.refs = nil then
           l^.refs := o
         else begin
@@ -1524,7 +1524,7 @@ begin
         o^.link := nil;
         o^.lts := l;
         l^.refs := o;
-        l^.rrp := rrp$set_t(integer(l^.rrp) ! opnd_bytes_ptr_t(o)^.rrp);
+        l^.rrp := l^.rrp + o^.h.rrp;
         bv_$set(new_bb^.transparent, lr);
         bv_$set(new_bb^.live_out, lr);
       end;

@@ -32,18 +32,21 @@ module c_general_utl;
 
   0x052F08, 0x42 bytes: b (10) to D2, a (8) sign-extended; M$OIS$WLW
   (0x052F2C, a longword by a word; the 6 bytes of arguments padded to
-  8); `tst.w D0; bpl', `add.w D2,D0'.
+  8), so a goes through a longword variable: `a mod b' of the two words
+  is a `divs.w'; `tst.w D0; bpl', `add.w D2,D0'.
 
   Not known from the original:
-  - the local's name (the image keeps it in D0). }
+  - the locals' names (the image keeps them in D3 and D0). }
 
 function math_mod(
     a: integer;
     b: integer): integer;
 var
+  dividend: integer32;
   m: integer;
 begin
-  m := a mod b;
+  dividend := a;
+  m := dividend mod b;
   if m < 0 then
     m := m + b;
   math_mod := m;

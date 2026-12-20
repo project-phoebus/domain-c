@@ -300,7 +300,7 @@ begin
     ok := (n^.kind = function_blk) or (n^.kind = procedure_blk);
   if not ok then
     bug_check('reg_save\registers_consumed_by_routine_block -- not a procedure_blk or function_blk%$');
-  if (n^.blk_atts.bat = extern_bat) and then (ord(n^.xc[294]) = 254) and then
+  if (n^.blk_atts.bat = extern_bat) and then (n^.slevel = -2) and then
      not cargs_$options.xrs then
     registers_consumed_by_routine_block := [0..23]
   else if n^.blk_atts.nosave_regs then

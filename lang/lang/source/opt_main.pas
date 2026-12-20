@@ -1977,9 +1977,9 @@ begin
           if (r^.kind = procedure_blk) or else (r^.kind = entry_blk)
               or else (r^.kind = function_blk) then
             if r^.blk_atts.pass_display then
-              if ord(r^.xc[294]) <= ord(il_180^.xc[294]) then begin
+              if r^.slevel <= il_180^.slevel then begin
                 v := il_180^.xp[60];
-                for k := 1 to ord(il_180^.xc[294]) - ord(r^.xc[294]) do
+                for k := 1 to il_180^.slevel - r^.slevel do
                   v := v^.xp[3];
                 if assert_is_var_name(v) then
                   n := find_var(v);

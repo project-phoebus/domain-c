@@ -158,7 +158,7 @@ begin
   with nop^.opnds[2].lts^ do
     rrp := rrp - [rrp$write] + [rrp$modify];
   nop^.opnds[2].lts^.refs := addr(nop^.opnds[2]);
-  lts := lir_utils_$add_lts_after_lts(cc^.lts, 0, instr^.bb);
+  lts := lir_utils_$add_lts_after_lts(cc^.lts, [], instr^.bb);
   nop^.opnds[1].lts := lts;
   with nop^.opnds[1] do begin
     h.kind := operand$ip_condition_codes;

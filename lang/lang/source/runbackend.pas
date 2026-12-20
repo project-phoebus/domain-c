@@ -107,13 +107,6 @@ type
     caller_next: rb_edge_ptr_t;         { +32: the caller's edges out }
   end;
 
-  { A block's nesting level, the signed byte at +294 (`move.b; ext.w'). }
-  rb_level_ptr_t = ^rb_level_t;
-  rb_level_t = packed record
-    pad: packed array [0..293] of char;
-    level: -128..127;                   { +294 }
-  end;
-
 define
   runbackend_08;                        { +0x8 }
   runbackend_0c := nil;                 { +0xC }
@@ -714,7 +707,7 @@ begin
     b^.xw[132] := 0;
     if (b^.kind = program_blk) or else (b^.kind = function_blk)
         or else (b^.kind = procedure_blk) then
-      if rb_level_ptr_t(b)^.level = 0 then
+      if b^.slevel = 0 then
         if not b^.xb[185].b7 then
           b^.blk_atts.visible := true;
     b := b^.xp[1];
@@ -786,8 +779,8 @@ begin
       repeat
         n := n^.xp[1];
       until (n = nil) or else
-            (rb_level_ptr_t(n)^.level < rb_level_ptr_t(b)^.level) or
-            ((rb_level_ptr_t(n)^.level = rb_level_ptr_t(b)^.level) and then
+            (n^.slevel < b^.slevel) or
+            ((n^.slevel = b^.slevel) and then
              (n^.kind <> entry_blk));
       first := b^.xp[25];
       prev_stmt := first^.xp[1];

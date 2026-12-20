@@ -930,7 +930,7 @@ begin
               j := j + 1;
             end;
           while j <= param^.len do begin
-            if (param^.chars[j] < '0') or (param^.chars[j] > '7') then
+            if (param^.chars[j] < '0') or else (param^.chars[j] > '7') then
               exit;
             v := lshft(v, 3) ! (ord(param^.chars[j]) - ord('0'));
             j := j + 1;

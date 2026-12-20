@@ -54,25 +54,27 @@ var
       2: (w: array [0..3] of 0..65535);
   end;
   negative: boolean;
-  a_high, a_low, b_high, b_low: integer32;
+  a_high, a_low, b_high, b_low: 0..65535;
 
   { add_middle - m * 65536 added to the product.
 
     0x07530C, 0x44 bytes, nested: the parent's frame through (A6); m's
     low word added to the low longword's high word (-4), the carry
-    (`lsr.l #16') and m's high word (`clr.w; swap') to the high
-    longword's low word (-6), that carry to its high word (-8). }
+    and m's high word to the high longword's low word (-6), that carry
+    to its high word (-8).  The carry is `moveq #16; lsr.l', m's high
+    word `clr.w; swap' as every shift right by 16 in the images is, so
+    the carry is read here as a division of an unsigned longword. }
 
   procedure add_middle(
       m: integer32); options(val_param);
   var
-    sum: integer32;
+    sum: 0..max_integer32;
   begin
     sum := (m & 16#FFFF) + product.w[2];
-    product.w[2] := sum & 16#FFFF;
-    sum := rshft(sum, 16) + rshft(m, 16) + product.w[1];
-    product.w[1] := sum & 16#FFFF;
-    product.w[0] := (product.w[0] + rshft(sum, 16)) & 16#FFFF;
+    product.w[2] := sum;
+    sum := sum div 65536 + rshft(m, 16) + product.w[1];
+    product.w[1] := sum;
+    product.w[0] := product.w[0] + sum div 65536;
   end;
 
 begin
@@ -114,9 +116,9 @@ begin
       if b < 0 then
         b := -b;
       a_high := rshft(a, 16);
-      a_low := a & 16#FFFF;
+      a_low := a;
       b_high := rshft(b, 16);
-      b_low := b & 16#FFFF;
+      b_low := b;
       product.high := a_high * b_high;
       product.low := a_low * b_low;
       add_middle(a_high * b_low);

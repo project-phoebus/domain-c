@@ -152,13 +152,6 @@ type
 
   { A set of properties as its two bytes (an operand's +1 is the low
     byte). }
-  lir_set_bytes_t = record
-    case integer of
-      1: (s: rrp$set_t);
-      2: (hi: 0..255;
-          lo: 0..255);
-  end;
-
   { An instruction's +32 as words: the line add_instruction_to_basic_block
     keeps (the inherited attributes' stmt_number an instruction is
     made with). }
@@ -1575,7 +1568,6 @@ var
   n: integer32;
   r: rtn_ptr_t;
   s: lts_ptr_t;
-  sb: lir_set_bytes_t;
 begin
   if ord(op^.h.kind) <> 0 then begin
     n := op^.h.num;
@@ -1597,8 +1589,7 @@ begin
     lr^.f2.b3_3 := true;
   end;
   s := get_lts_in_current_bb(lr, rrp);
-  sb.s := rrp;
-  opnd_bytes_ptr_t(op)^.rrp := opnd_bytes_ptr_t(op)^.rrp ! sb.lo;
+  op^.h.rrp := op^.h.rrp + rrp;
   op^.lts := s;
   op^.link := nil;
   if s^.l40 <> 0 then
@@ -1692,7 +1683,6 @@ var
   action: 0..31;
   n: integer32;
   rrp: rrp$set_t;
-  sb: lir_set_bytes_t;
   access: 0..3;
   disp: integer32;
   mask: integer32;
@@ -1986,7 +1976,7 @@ begin
         op^.lts := lts;
         goto 80;
       end;
-      lr^.rrp := rrp$set_t(integer(lr^.rrp) ! lir_4216);
+      lr^.rrp := lr^.rrp + lir_4216;
       if not (rrp$write in rrp) then
         goto 30;
       if not (instruction_attributes[lir_2f58.opc].class in
@@ -2056,8 +2046,7 @@ begin
       pre^.lr := lr;
       pre^.rrp := rrp;
       if readmod then begin
-        sb.s := rrp;
-        opnd_bytes_ptr_t(op)^.rrp := sb.lo;
+        op^.h.rrp := rrp;
         if access = 3 then begin
           lir_41a4.l := lir_41a4.l + 12;
           lir_2f58.h.nopnds := lir_2f58.h.nopnds + 1;
@@ -2072,8 +2061,7 @@ begin
                 of_string[form.form], of_string_length[form.form],
                 instruction_mnemonic[lir_2f58.opc], 12);
 80:
-  sb.s := rrp;
-  opnd_bytes_ptr_t(op)^.rrp := sb.lo;
+  op^.h.rrp := rrp;
   goto 99;
 90:
   v3 := disp;
@@ -2365,7 +2353,7 @@ begin
       q^.h.fp_reg_odd_only := true;
       q^.rrp := (op^.rrp - [rrp$fp_reg_even_only]) + [rrp$fp_reg_odd_only];
       q^.lr := op^.lr^.mate;
-      q^.lr^.rrp := rrp$set_t(integer(q^.lr^.rrp) ! lir_4216);
+      q^.lr^.rrp := q^.lr^.rrp + lir_4216;
       op^.h.fp_reg_even_only := true;
       op^.rrp := op^.rrp + [rrp$fp_reg_even_only];
       if q^.h.intend_to_modify then
@@ -3361,12 +3349,10 @@ end;
   call's clobbered sets (regs: +8 the integer registers, +4 and +0 the
   floating ones 0..31 and 32..63).
 
-  0x247BDC, 0x172 bytes, internal: the floating registers' sets are
-  updated as the image does it, `regs.s4 := regs.s8 - [r2]' for 0..31
-  and `regs.s0 := regs.s4 - [r2]' for 32..63 (r2 the pair's odd
-  register): an eight-byte set difference stored from its second
-  longword, the register's own bit computed and never used
-  (docs/questions.md 248). }
+  0x247BDC, 0x172 bytes, internal: a floating register leaves its set
+  with the pair's odd register, r2 (the register itself when there is
+  no pair).  The two differences are formed in one frame longword each,
+  the second loop storing after the first's (docs/questions.md 248). }
 
 function call_or_svc_argument_register(
     reg: integer32;
@@ -3404,9 +3390,9 @@ begin
     else begin
       r2 := reg ! ord(kind = 2);
       if reg < 32 then
-        regs.s4 := regs.s8 - [r2 & 31]
+        regs.s4 := regs.s4 - [reg & 31] - [r2 & 31]
       else
-        regs.s0 := regs.s4 - [r2 & 31];
+        regs.s0 := regs.s0 - [reg & 31] - [r2 & 31];
     end;
   end;
   call_or_svc_argument_register := sol;

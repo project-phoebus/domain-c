@@ -890,7 +890,6 @@ label
 var
   total, i, n, pool_end, pool_begin: integer32;
   strategy: integer;
-  lim: integer32;
   j: instr_ptr_t;
   p: instr_ptr_t;
   e: fg_edge_ptr_t;
@@ -904,21 +903,15 @@ begin
     if (ltorg_cand[i].inst = nil)
        or else (total + pending^.hi - target_properties.p_5c > ltorg_cand[i].loc) then
       goto 1;
-  strategy := 0;
-  if ltorg_cand[-1].inst <> nil then begin
-    n := total + location_counter - start;
-    lim := target_properties.p_5c - 32;
-    if lim > n then begin
-      pool_end := start - committed^.lo + total;
-      if (pool_end < lim) or else (committed^.lo < 0) then
-        strategy := 3;
-    end;
-  end;
-  if strategy = 0 then
-    if committed^.lo >= 0 then
-      strategy := 12
-    else
-      strategy := 5;
+  if (ltorg_cand[-1].inst <> nil) and then
+     (total + location_counter - start < target_properties.p_5c - 32) and then
+     ((start - committed^.lo + total < target_properties.p_5c - 32) or else
+      (committed^.lo < 0)) then
+    strategy := 3
+  else if committed^.lo >= 0 then
+    strategy := 12
+  else
+    strategy := 5;
   if at_backend_switches.sw10 then begin
     vfmt_$write('%/dump_literal_pool():  dumping in middle of routine, strategy = %4wd  loop_depth = %4ld%.',
                 strategy, i);
@@ -945,7 +938,7 @@ begin
       vfmt_$write('    best recent:  i = %4LD   location = %8ZLH   pool_begin = %8ZLH%.',
                   i, ltorg_cand[i].loc, pool_begin);
       if i >= 0 then begin
-        n := ord(ltorg_cand[i].this_bb^.f.sequential_flow_out) & 1;
+        n := ord(ltorg_cand[i].this_bb^.f.sequential_flow_out);
         vfmt_$write('        this_bb = BB#%3ZWD %8ZLH  .seq_out = %2LD    target = BB#%3ZWD %8ZLH   target^.inst_head^.loc = %8ZLH%.',
                     ltorg_cand[i].this_bb^.num, ltorg_cand[i].this_bb, n,
                     ltorg_cand[i].target^.num, ltorg_cand[i].target);

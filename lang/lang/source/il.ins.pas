@@ -939,8 +939,13 @@ type
         a variable's +32: il_utils_$is_strength_reduction_temp). }
       17: (fs_x4: array [1..5] of integer32;        { +4 }
            fs_attr: il_$var_attrs_t);               { +24 }
-      { A block (105..108, 167, 172, 209): its attributes (+374). }
-      18: (blk_x4: array [4..373] of char;          { +4 }
+      { A block (105..108, 167, 172, 209): its static nesting level
+        (+294: list_tree's 'slevel = '; 0 the outermost, -2 a library
+        routine's) and its attributes (+374). }
+      18: (blk_x4: array [4..293] of char;          { +4 }
+           slevel: [byte] -128..127;                { +294 }
+           blk_x295: char;                          { +295 }
+           blk_x296: array [296..373] of char;      { +296 }
            blk_atts: il_$blk_atts_t);               { +374 }
       29: (blk_s4: array [4..373] of char;          { +4 }
            blk_set: il_$blk_att_set_t);             { +374 }

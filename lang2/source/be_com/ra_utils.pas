@@ -624,14 +624,14 @@ begin
             instr^.opnds[3].h.num := 3;
             instr^.opnds[3].h.kind := kind;
             instr^.opnds[3].ptr := lr;
-            opnd_bytes_ptr_t(addr(instr^.opnds[3]))^.rrp :=
-                (ru_bytes_ptr_t(lr)^.b1 & 3) ! 8;
+            instr^.opnds[3].h.rrp := lr^.rrp *
+                [rrp$fp_reg_even_only, rrp$fp_reg_odd_only] + [rrp$write];
             if opc = ord(opc$loadd) then begin
               instr^.opnds[4].h.num := 4;
               instr^.opnds[4].h.kind := kind;
               instr^.opnds[4].ptr := lr^.mate;
-              opnd_bytes_ptr_t(addr(instr^.opnds[4]))^.rrp :=
-                  (ru_bytes_ptr_t(lr^.mate)^.b1 & 3) ! 8;
+              instr^.opnds[4].h.rrp := lr^.mate^.rrp *
+                  [rrp$fp_reg_even_only, rrp$fp_reg_odd_only] + [rrp$write];
             end;
             utils_$complete_copied_instr_at_bb_head(instr);
           end;
@@ -664,14 +664,14 @@ begin
           instr^.opnds[1].h.num := 1;
           instr^.opnds[1].h.kind := kind;
           instr^.opnds[1].ptr := lr;
-          opnd_bytes_ptr_t(addr(instr^.opnds[1]))^.rrp :=
-              (ru_bytes_ptr_t(lr)^.b1 & 3) ! 16;
+          instr^.opnds[1].h.rrp := lr^.rrp *
+              [rrp$fp_reg_even_only, rrp$fp_reg_odd_only] + [rrp$read];
           if opc = ord(opc$stored) then begin
             instr^.opnds[4].h.num := 4;
             instr^.opnds[4].h.kind := kind;
             instr^.opnds[4].ptr := lr^.mate;
-            opnd_bytes_ptr_t(addr(instr^.opnds[4]))^.rrp :=
-                (ru_bytes_ptr_t(lr^.mate)^.b1 & 3) ! 16;
+            instr^.opnds[4].h.rrp := lr^.mate^.rrp *
+                [rrp$fp_reg_even_only, rrp$fp_reg_odd_only] + [rrp$read];
           end;
           utils_$complete_copied_instr(instr);
         end;
@@ -1496,7 +1496,7 @@ function get_new_spill_lts(
 var
   lts: lts_ptr_t;
 begin
-  lir_utils_$add_lts_to_lr(0, lr, nil, lts);
+  lir_utils_$add_lts_to_lr([], lr, nil, lts);
   get_new_spill_lts := lts;
 end;
 
@@ -1579,7 +1579,7 @@ begin
       end;
 10:
       if s = nil then begin
-        lir_utils_$add_lts_to_lr(opnd_bytes_ptr_t(o)^.rrp, o^.lts^.lr, bb, s);
+        lir_utils_$add_lts_to_lr(o^.h.rrp, o^.lts^.lr, bb, s);
         s^.f2.exposed := true;
         s^.lr^.f2.b3_4 := true;
       end;
@@ -2102,8 +2102,8 @@ begin
             mv^.prev^.h.grouped := true;
       s := look_for_lts(lr, bbv);
       mv^.opnds[1].lts := s;
-      opnd_bytes_ptr_t(addr(mv^.opnds[1]))^.rrp :=
-          opnd_bytes_ptr_t(addr(mv^.opnds[1]))^.rrp ! (ru_bytes_ptr_t(s)^.b1 & 3);
+      mv^.opnds[1].h.rrp := mv^.opnds[1].h.rrp + s^.rrp *
+          [rrp$fp_reg_even_only, rrp$fp_reg_odd_only];
       if s^.refs = nil then
         s^.refs := addr(mv^.opnds[1])
       else begin
@@ -2114,14 +2114,14 @@ begin
       end;
       ns := get_new_spill_lts(nl);
       mv^.opnds[2].lts := ns;
-      opnd_bytes_ptr_t(addr(mv^.opnds[2]))^.rrp :=
-          opnd_bytes_ptr_t(addr(mv^.opnds[2]))^.rrp ! (ru_bytes_ptr_t(ns)^.b1 & 3);
+      mv^.opnds[2].h.rrp := mv^.opnds[2].h.rrp + ns^.rrp *
+          [rrp$fp_reg_even_only, rrp$fp_reg_odd_only];
       ns^.refs := addr(mv^.opnds[2]);
       if m <> nil then begin
         s := look_for_lts(m, bbv);
         mv^.opnds[3].lts := s;
-        opnd_bytes_ptr_t(addr(mv^.opnds[3]))^.rrp :=
-            opnd_bytes_ptr_t(addr(mv^.opnds[3]))^.rrp ! (ru_bytes_ptr_t(s)^.b1 & 3);
+        mv^.opnds[3].h.rrp := mv^.opnds[3].h.rrp + s^.rrp *
+            [rrp$fp_reg_even_only, rrp$fp_reg_odd_only];
         if s^.refs = nil then
           s^.refs := addr(mv^.opnds[3])
         else begin
@@ -2132,8 +2132,8 @@ begin
         end;
         ns := get_new_spill_lts(nl^.mate);
         mv^.opnds[4].lts := ns;
-        opnd_bytes_ptr_t(addr(mv^.opnds[4]))^.rrp :=
-            opnd_bytes_ptr_t(addr(mv^.opnds[4]))^.rrp ! (ru_bytes_ptr_t(ns)^.b1 & 3);
+        mv^.opnds[4].h.rrp := mv^.opnds[4].h.rrp + ns^.rrp *
+            [rrp$fp_reg_even_only, rrp$fp_reg_odd_only];
         ns^.refs := addr(mv^.opnds[4]);
       end;
     end;
@@ -2196,8 +2196,8 @@ begin
   i := utils_ins_$operands_instruction(op);
   for k := 1 to i^.h.nopnds do
     if i^.opnds[k].h.intend_to_modify then
-      if (opnd_bytes_ptr_t(addr(i^.opnds[k]))^.rrp & 3) =
-         (opnd_bytes_ptr_t(op)^.rrp & 3) then begin
+      if (i^.opnds[k].h.rrp * [rrp$fp_reg_even_only, rrp$fp_reg_odd_only]) =
+          (op^.h.rrp * [rrp$fp_reg_even_only, rrp$fp_reg_odd_only]) then begin
         find_modify_opr := addr(i^.opnds[k]);
         return;
       end;
@@ -2354,7 +2354,7 @@ var
   first: boolean;
   c: integer32;
   mo: opnd_ptr_t;
-  w: integer;
+  w: rrp$set_t;
   j: integer32;
   o: opnd_ptr_t;
   t: lr_ptr_t;
@@ -2435,9 +2435,9 @@ begin
       if instruction_attributes[x^.opc].class in ru_branchy then
         goto 99;
       if d <> 0 then
-        w := 28
+        w := [rrp$modify, rrp$write, rrp$read]
       else
-        w := 16;
+        w := [rrp$read];
       for j := 1 to x^.h.nopnds do begin
         o := addr(x^.opnds[j]);
         if o^.h.kind in ru_reg_or_mem then begin
@@ -2457,7 +2457,7 @@ begin
             goto 99;
           if t = lr^.mate then
             goto 99;
-          if (opnd_bytes_ptr_t(o)^.rrp & w) <> 0 then
+          if o^.h.rrp * w <> [] then
             if t = lr then
               goto 99;
         end;
@@ -2678,12 +2678,12 @@ begin
                 goto 70;
               end;
               nl := get_new_spill_lr(l);
-              lir_utils_$add_lts_to_lr(8, nl, bb, ns);
+              lir_utils_$add_lts_to_lr([rrp$write], nl, bb, ns);
               i^.opnds[3].lts := ns;
               i^.opnds[3].link := nil;
               ns^.refs := addr(i^.opnds[3]);
               if i^.opnds[3].h.kind = operand$fp_reg_pair then begin
-                lir_utils_$add_lts_to_lr(8, nl^.mate, bb, ns);
+                lir_utils_$add_lts_to_lr([rrp$write], nl^.mate, bb, ns);
                 i^.opnds[5].lts := ns;
                 i^.opnds[5].link := nil;
                 ns^.refs := addr(i^.opnds[5]);

@@ -378,13 +378,13 @@ procedure add_operand(
     instr: instr_ptr_t;
     var count: integer32;
     lr: lr_ptr_t;
-    rrp: integer); options(val_param); internal;
+    rrp: rrp$set_t); options(val_param); internal;
 begin
   count := count + 1;
   if instr^.h.nopnds < count then
     bug_check('MMT_$add_operand: too many operands%$');
   instr^.opnds[count].h.num := count;
-  opnd_bytes_ptr_t(addr(instr^.opnds[count]))^.rrp := rrp;
+  instr^.opnds[count].h.rrp := rrp;
   instr^.opnds[count].ptr := lr;
   instr^.opnds[count].h.kind := operand$inscrutable_memory;
 end;
@@ -432,7 +432,7 @@ var
   t, nxt: mmt_token_ptr_t;
   i: instr_ptr_t;
   last: lr_ptr_t;
-  rb, wb: integer;
+  rb, wb: rrp$set_t;
 begin
   if mmt_active = nil then begin
     mmt_utils_$mmt_seq_emit := nil;
@@ -474,7 +474,7 @@ begin
       nxt := t^.next;
       if r <> 0 then begin
         if t^.f.read and then not t^.f.written then begin
-          add_operand(i, k, t^.lr, 16);
+          add_operand(i, k, t^.lr, [rrp$read]);
           t^.f.read := false;
           r := r - 1;
           n := n - 1;
@@ -489,13 +489,13 @@ begin
           if rw * 2 > 255 - k then begin
             if k = 254 then
               exit;
-            add_operand(i, k, t^.lr, 16);
+            add_operand(i, k, t^.lr, [rrp$read]);
             n := n - 1;
             w := w + 1;
           end
           else begin
-            add_operand(i, k, t^.lr, 16#30);
-            add_operand(i, k, t^.lr, 4);
+            add_operand(i, k, t^.lr, [rrp$read, rrp$intend_to_modify]);
+            add_operand(i, k, t^.lr, [rrp$modify]);
             n := n - 2;
             last := t^.lr;
             t^.f.written := false;
@@ -510,7 +510,7 @@ begin
         if w = 0 then
           bug_check('MMT_UTILS_$MMT_SEQ_EMIT:  ran out of tokens%$');
         if t^.f.written and then not t^.f.read then begin
-          add_operand(i, k, t^.lr, 8);
+          add_operand(i, k, t^.lr, [rrp$write]);
           last := t^.lr;
           n := n - 1;
           t^.f.written := false;
@@ -521,31 +521,31 @@ begin
     until k >= 254;
     if last = nil then begin
       last := mmt_connector.t.lr;
-      add_operand(i, k, last, 8);
+      add_operand(i, k, last, [rrp$write]);
     end;
     m := n + 1;
     if m > 255 then
       m := 255;
     i := build_mmt_seq_instr(i, true, m);
     k := 0;
-    add_operand(i, k, last, 16);
+    add_operand(i, k, last, [rrp$read]);
   end;
   t := mmt_active;
   repeat
     if t^.f.read then begin
       if t^.f.written then begin
-        rb := 16#30;
-        wb := 4;
+        rb := [rrp$read, rrp$intend_to_modify];
+        wb := [rrp$modify];
       end
       else begin
-        rb := 16;
-        wb := 8;
+        rb := [rrp$read];
+        wb := [rrp$write];
       end;
       add_operand(i, k, t^.lr, rb);
       t^.f.read := false;
     end
     else
-      wb := 8;
+      wb := [rrp$write];
     if t^.f.written then begin
       add_operand(i, k, t^.lr, wb);
       t^.f.written := false;
@@ -1659,19 +1659,19 @@ begin
             mmt_lr_v_ptr_t(lr)^.cur^.l40 := 0;
           l := mu_descs^[lr^.id].last;
           if l = nil then
-            lir_utils_$add_lts_to_lr(0, lr, bb, l)
+            lir_utils_$add_lts_to_lr([], lr, bb, l)
           else
-            l := lir_utils_$add_lts_after_lts(l, 0, bb);
+            l := lir_utils_$add_lts_after_lts(l, [], bb);
           o^.lts := l;
           l^.refs := o;
           mmt_lr_v_ptr_t(lr)^.cur := l;
         end;
         o^.link := nil;
         o^.lts^.l40 := integer32(o);
-        o^.lts^.rrp := rrp$set_t(integer(o^.lts^.rrp)
-                                 ! (opnd_bytes_ptr_t(o)^.rrp & 60));
-        o^.lts^.lr^.rrp := rrp$set_t(integer(o^.lts^.lr^.rrp)
-                                     ! (opnd_bytes_ptr_t(o)^.rrp & 60));
+        o^.lts^.rrp := o^.lts^.rrp + o^.h.rrp *
+            [rrp$modify, rrp$write, rrp$read, rrp$intend_to_modify];
+        o^.lts^.lr^.rrp := o^.lts^.lr^.rrp + o^.h.rrp *
+            [rrp$modify, rrp$write, rrp$read, rrp$intend_to_modify];
       end;
     end;
     i := i^.next;
@@ -1683,7 +1683,7 @@ begin
     l := mu_descs^[d].final;
     if (l <> mmt_lr_v_ptr_t(lr)^.cur) and then (l <> nil)
         and then (mmt_lr_v_ptr_t(lr)^.cur <> nil) then begin
-      if (integer(mmt_lr_v_ptr_t(lr)^.cur^.rrp) & 12) = 0 then
+      if mmt_lr_v_ptr_t(lr)^.cur^.rrp * [rrp$modify, rrp$write] = [] then
         bug_check('MMT_UTILS_$fill_in_ltss: this active on exit LTS must be written locally%$');
       if l^.next <> mmt_lr_v_ptr_t(lr)^.cur then
         bug_check('MMT_UTILS_$fill_in_ltss: LTS list out of order%$');

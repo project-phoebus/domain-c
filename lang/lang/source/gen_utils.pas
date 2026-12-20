@@ -261,10 +261,10 @@ begin
             buf2[i + 1] := q^.xc[12 + 2 * q^.xw[5] + i];
         end;
         for i := 1 to len1 do
-          if buf1[i] in ['A'..'Z'] then
+          if (buf1[i] >= 'A') and then (buf1[i] <= 'Z') then
             buf1[i] := chr(ord(buf1[i]) + 32);
         for i := 1 to len2 do
-          if buf2[i] in ['A'..'Z'] then
+          if (buf2[i] >= 'A') and then (buf2[i] <= 'Z') then
             buf2[i] := chr(ord(buf2[i]) + 32);
         if compare_bytes(buf1, len1, buf2, len2) = 0 then begin
           check_for_addr_con := p;
@@ -325,7 +325,7 @@ begin
   if not cargs_$options.u then begin
     for i := 1 to id^.idnt_len do begin
       c := id^.idnt_name[i];
-      if c in ['A'..'Z'] then
+      if (c >= 'A') and then (c <= 'Z') then
         buf[i] := chr(ord(c) + 32)
       else
         buf[i] := c;
@@ -663,9 +663,11 @@ var
         c := a^.idnt_name[i];
         if not (0 in cargs_$options.flags_286) then begin
           d := b^.idnt_name[i];
-          if (c in ['A'..'Z']) and then (d in ['a'..'z']) then
+          if (c >= 'A') and then (c <= 'Z') and then (d >= 'a') and then
+              (d <= 'z') then
             c := chr(ord(c) + 32)
-          else if (c in ['a'..'z']) and then (d in ['A'..'Z']) then
+          else if (c >= 'a') and then (c <= 'z') and then (d >= 'A') and then
+              (d <= 'Z') then
             c := chr(ord(c) - 32);
         end;
         if c <> b^.idnt_name[i] then

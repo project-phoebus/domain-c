@@ -366,6 +366,9 @@ cc.m68k unless marked.
     primary_expr's postfix loop compare in turn; sets whose elements
     pass 111 (token or node kinds up to 207) are `btst' on a 26-byte
     constant (docs/dpc-gaps.md 8).  Written here as `or' chains.
+    The order is not the source's: a constant set of up to four
+    elements is compared ascending with the last two exchanged (21, 65,
+    66 as 21, 66, 65), so these are sets (docs/dpc-gaps.md 96).
 47. **A function of a record returns through a hidden address.**
     c_expr_syn's alloc_builtins (0x04FCF0) stores its 10-byte result
     through (8,A6) and the caller passes a frame temporary (`pea

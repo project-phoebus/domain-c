@@ -2761,20 +2761,20 @@ end;
 
 procedure fix_even_odd_property(
     lr: sc_lr_ptr_t;
-    bits: integer); options(val_param, internal);
+    bits: rrp$set_t); options(val_param, internal);
 var
   lts: sc_lts_ptr_t;
   op: sc_opnd_ptr_t;
 begin
-  sc_rrp_ptr_t(lr)^.w := sc_rrp_ptr_t(lr)^.w ! bits;
+  sc_rrp_ptr_t(lr)^.s := sc_rrp_ptr_t(lr)^.s + bits;
   lts := lr^.ltss;
   while lts <> nil do begin
     op := lts^.refs;
     while op <> nil do begin
-      opnd_bytes_ptr_t(op)^.rrp := opnd_bytes_ptr_t(op)^.rrp ! bits;
+      op^.h.rrp := op^.h.rrp + bits;
       op := op^.link;
     end;
-    sc_rrp_ptr_t(lts)^.w := sc_rrp_ptr_t(lts)^.w ! bits;
+    sc_rrp_ptr_t(lts)^.s := sc_rrp_ptr_t(lts)^.s + bits;
     lts := lts^.next;
   end;
 end;
@@ -2867,7 +2867,7 @@ var
   lts_b: sc_lts_ptr_t;
   lra: sc_lr_ptr_t;
   lrb: sc_lr_ptr_t;
-  bits: integer;
+  bits: rrp$set_t;
   s: sc_lts_ptr_t;
   last: sc_lts_ptr_t;
   p: sc_lts_ptr_t;
@@ -2876,8 +2876,9 @@ begin
   lts_b := i^.opnds[k + 1].lts;
   lra := lts_a^.lr;
   lrb := lts_b^.lr;
-  bits := (sc_rrp_ptr_t(lra)^.w ! sc_rrp_ptr_t(lrb)^.w) & 3;
-  if bits <> 0 then begin
+  bits := (sc_rrp_ptr_t(lra)^.s + sc_rrp_ptr_t(lrb)^.s) *
+      [rrp$fp_reg_even_only, rrp$fp_reg_odd_only];
+  if bits <> [] then begin
     fix_even_odd_property(lra, bits);
     fix_even_odd_property(lrb, bits);
   end;

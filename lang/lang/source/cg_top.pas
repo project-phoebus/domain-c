@@ -1060,7 +1060,7 @@ var
       emit(27, 5, cg_null_ads, cg_null_ads, 0);
     end;
     cg_addr_$init_regs(false);
-    if cg_level_ptr_t(il_180)^.level > 0 then
+    if il_180^.slevel > 0 then
       if ord(il_180^.xc[292]) <> 0 then begin
         cg_addr_used[9] := true;
         setresult(9, il_node_155, 5);
@@ -1236,11 +1236,11 @@ var
         else begin
           if first then begin
             first := false;
-            if cg_level_ptr_t(il_180)^.level > 0 then
+            if il_180^.slevel > 0 then
               if ord(il_180^.xc[292]) <> 0 then
                 cg_addr_locks[9] := cg_addr_locks[9] + 1;
             get_register(nil, 5, ra);
-            if cg_level_ptr_t(il_180)^.level > 0 then
+            if il_180^.slevel > 0 then
               if ord(il_180^.xc[292]) <> 0 then
                 cg_addr_locks[9] := cg_addr_locks[9] - 1;
             emit(0, 5, ra, sp_a, 0);
@@ -1883,8 +1883,8 @@ begin
               address(cg_stmt^.xp[12]^.xp[7], 0, cg_top_f8);
               emit(23, 5, cg_top_f8, cg_null_ads, 0);
               p := il_180^.xp[60];
-              for k := 2 to cg_level_ptr_t(il_180)^.level -
-                  cg_level_ptr_t(cg_stmt^.xp[12]^.xp[5])^.level do
+              for k := 2 to il_180^.slevel -
+                  cg_stmt^.xp[12]^.xp[5]^.slevel do
                 p := p^.xp[3];
               address(p, 5, cg_top_f8);
               unlock(cg_top_f8);

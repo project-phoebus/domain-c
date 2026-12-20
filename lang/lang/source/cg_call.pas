@@ -855,16 +855,16 @@ begin
         end;
       end;
     if not cg_call_$att_in_any_entry(att_save_db, callee) and
-        (cg_level_ptr_t(callee)^.level > 0) then
+        (callee^.slevel > 0) then
       if callee^.xp[48] <> il_180^.xp[48] then
         cgerr(27, cg_line, callee);
     if callee^.blk_atts.pass_display then begin
-      if cg_level_ptr_t(callee)^.level > cg_level_ptr_t(il_180)^.level then
+      if callee^.slevel > il_180^.slevel then
         address_reg(14, op1)
       else begin
         t := il_180^.xp[60];
-        for k := 1 to cg_level_ptr_t(il_180)^.level -
-            cg_level_ptr_t(callee)^.level do
+        for k := 1 to il_180^.slevel -
+            callee^.slevel do
           t := t^.xp[3];
         address(t, 5, op1);
       end;

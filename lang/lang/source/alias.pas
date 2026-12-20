@@ -44,8 +44,8 @@
   docs/rev889-patterns.md 16); build_alias_desc is global and called
   only here.
 
-  The IL nodes are read by offset (il.ins.pas's views; alias_blk_t for
-  a routine block's level and flags, alias_sig_t for kind 159).  The
+  The IL nodes are read by offset (il.ins.pas's views; alias_sig_t
+  for kind 159).  The
   cargs fields read are x27d_0 (the long at +0x27C, `andi.l #0x18000;
   lsr 15'), x27e_6 (+0x27E, `andi.b #0x60; lsr #5') and b27e_3: the
   -ALIAS settings (their defaults 2, 2, true).
@@ -67,28 +67,6 @@ type
   alias_bits_t = set of 0..31;
   alias_name_t = array [1..20] of char;
   alias_table_t = array [0..16, 0..16] of integer;
-
-  { A routine block (107, 108) as related_call and
-    formal_may_alias_actual read it: the nesting level (a signed byte,
-    `move.b; ext.w') and bits of +376 and +379. }
-  alias_blk_ptr_t = ^alias_blk_t;
-  alias_blk_t = packed record
-    unused_0: array [0..293] of char;   { +0 }
-    level: -128..127;                   { +294 }
-    unused_295: char;
-    unused_296: array [296..375] of char;
-    b376_7: boolean;                    { +376.7 }
-    b376_6: boolean;
-    b376_5: boolean;                    { .5: calls nothing outside? }
-    b376_x: 0..31;
-    unused_377: char;                   { single characters (an array }
-    unused_378: char;                   { would start on a word) }
-    b379_7: boolean;                    { +379.7 }
-    b379_6: boolean;
-    b379_5: boolean;
-    b379_4: boolean;                    { .4 }
-    b379_x: 0..15;
-  end;
 
   { A kind 159 node (a call through a routine type?): the number of
     parameter entries (+10) and two bytes per parameter from +12: bit 7
@@ -894,7 +872,7 @@ begin
   if assert_is_fortran_external_routine_parameter(a.base) or else
       assert_is_fortran_external_routine_parameter(b.base) then
     formal_may_alias_actual := true
-  else if alias_blk_ptr_t(ra)^.level > alias_blk_ptr_t(rb)^.level then begin
+  else if ra^.slevel > rb^.slevel then begin
     if (b.class in [0, 4, 6, 8, 10]) and then not b.f19_3 then
       formal_may_alias_actual := false
     else
@@ -903,7 +881,7 @@ begin
   else if b.class in [7..11, 15, 16] then
     formal_may_alias_actual := false
   else if (b.class in [0, 4, 6, 8, 10]) and then
-      (not b.f19_3 or else alias_blk_ptr_t(rb)^.b379_4) then
+      (not b.f19_3 or else rb^.blk_atts.never_entered_recursively) then
     formal_may_alias_actual := false
   else
     formal_may_alias_actual := true;
@@ -1205,9 +1183,9 @@ begin
   all_args := false;
   case f^.kind of
     function_blk, procedure_blk: begin
-      if alias_blk_ptr_t(f)^.b376_5 then
+      if f^.blk_atts.abnorm then
         return;
-      if alias_blk_ptr_t(f)^.level >= 0 then begin
+      if f^.slevel >= 0 then begin
         v := d.base;
         if v^.kind = var_name then begin
           if (8 in alias_bits_t(v^.xl[8])) or else
@@ -1221,7 +1199,7 @@ begin
             end;
           end;
         end
-        else if (alias_blk_ptr_t(f)^.level > 0) and then (v^.kind = fortran_symbol)
+        else if (f^.slevel > 0) and then (v^.kind = fortran_symbol)
             and then
             (8 in alias_bits_t(v^.xl[6])) then
           return;
@@ -1282,7 +1260,7 @@ begin
     cc_call: begin
       r := f^.xp[4];
       if ((r^.kind = function_blk) or else (r^.kind = procedure_blk)) and then
-          alias_blk_ptr_t(r)^.b376_5 then
+          r^.blk_atts.abnorm then
         return;
       for i := 0 to n^.xw[19] - n^.xu[13] - 2 do begin
         a := n^.xp[11 + i];

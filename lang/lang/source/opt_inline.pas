@@ -193,13 +193,6 @@ type
     flags: integer32;                   { +24 }
   end;
 
-  { A block's nesting level, the signed byte at +294. }
-  oi_level_ptr_t = ^oi_level_t;
-  oi_level_t = packed record
-    pad: packed array [0..293] of char;
-    level: -128..127;                   { +294 }
-  end;
-
   { A name's characters (assign_name), the pattern of the names made. }
   oi_chars_ptr_t = ^oi_chars_t;
   oi_chars_t = array [1..4096] of char;
@@ -399,12 +392,12 @@ begin
     if ((n^.kind = function_blk) or else (n^.kind = procedure_blk))
         and then (n^.xw[132] = 0) and then
        (not n^.blk_atts.visible) then begin
-      lev := oi_level_ptr_t(n)^.level;
+      lev := n^.slevel;
       repeat
         n := n^.xp[1];
-        if (n = nil) or else (oi_level_ptr_t(n)^.level < lev) then
+        if (n = nil) or else (n^.slevel < lev) then
           lev := -1000
-        else if oi_level_ptr_t(n)^.level = lev then
+        else if n^.slevel = lev then
           if n^.kind <> entry_blk then
             lev := -1000;
       until lev = -1000;
@@ -2243,8 +2236,8 @@ begin
           more := true;
           while more do
             if (q = nil) or else (q^.xp[1] = d^.xp[1])
-                or else (oi_level_ptr_t(find_block(e^.caller,
-                  q^.xp[1]))^.level < oi_level_ptr_t(blk)^.level) then
+                or else (find_block(e^.caller,
+                  q^.xp[1])^.slevel < blk^.slevel) then
               more := false
             else begin
               prev := q;
@@ -2739,8 +2732,8 @@ var
       end
       else if (n^.kind = fortran_symbol) and then
               (var_$display_ptr in n^.fs_attr) and then
-              (oi_level_ptr_t(e^.caller)^.level <
-               oi_level_ptr_t(e^.callee)^.level) then begin
+              (e^.caller^.slevel <
+               e^.callee^.slevel) then begin
         boff := b.v^.xl[3];
         cls := b.v^.xn[5].n2;
         aoff := a.v^.xl[3];
@@ -2904,8 +2897,8 @@ var
       done := false;
       if (t^.kind = ptr_node) and then (base^.kind = fortran_symbol) and then
          (var_$display_ptr in base^.fs_attr) and then
-         (oi_level_ptr_t(e^.caller)^.level <
-          oi_level_ptr_t(e^.callee)^.level) then begin
+         (e^.caller^.slevel <
+          e^.callee^.slevel) then begin
         if ctx.sdn = nil then begin
           d := disp_offset(ctx.dnode) - off;
           adjust_disp(d, sub.sym, orig, r);
@@ -2939,8 +2932,8 @@ var
               (ctx.sdn <> nil) and then (ctx.sdn^.xp[8]^.kind = fortran_symbol) and then
               (ctx.sdn^.xp[8]^.xn[5].n2 in [2, 5]) and then
               (ctx.sdn^.xp[8]^.xl[3] > 0) and then
-              (oi_level_ptr_t(e^.caller)^.level <
-               oi_level_ptr_t(e^.callee)^.level) then begin
+              (e^.caller^.slevel <
+               e^.callee^.slevel) then begin
         t := ctx.sdn^.xp[8];
         ctx.sdn^.xp[8] := nil;
         process_operand(e, x, t, ctx, r);
@@ -3362,13 +3355,13 @@ begin
   caller_blk^.blk_atts.sb_display := true;
   caller_blk^.xp[47] := cal^.xp[47];
   caller_blk^.xp[48] := cal^.xp[48];
-  oi_level_ptr_t(caller_blk)^.level := oi_level_ptr_t(cal)^.level;
+  caller_blk^.slevel := cal^.slevel;
   caller_blk^.xp[25] := cal^.xp[25];
   caller_blk^.xp[26] := cal^.xp[26];
   put_hash_info(e, cal, caller_blk, [], empty_info);
   put_hash_info(e, cal^.xp[25], stream_head, [], empty_info);
   put_hash_info(e, cal^.xp[26], nil, [4], empty_info);
-  dl := oi_level_ptr_t(e^.scope)^.level + 1 - oi_level_ptr_t(cal)^.level;
+  dl := e^.scope^.slevel + 1 - cal^.slevel;
   b := next_contained_block(e^.callee, e^.callee);
   while b <> nil do begin
     case language of
@@ -3392,7 +3385,7 @@ begin
   save := e^.scope^.xp[1];
   e^.scope^.xp[1] := caller_blk;
   caller_blk^.xp[2] := e^.scope;
-  oi_level_ptr_t(caller_blk)^.level := oi_level_ptr_t(caller_blk)^.level + dl;
+  caller_blk^.slevel := caller_blk^.slevel + dl;
   last := caller_blk;
   p := caller_blk;
   b := next_contained_block(e^.callee, e^.callee);
@@ -3403,7 +3396,7 @@ begin
       last^.xp[2] := caller_blk
     else
       get_hash_info(e, b^.xp[2], last^.xp[2], fl, info);
-    oi_level_ptr_t(last)^.level := oi_level_ptr_t(last)^.level + dl;
+    last^.slevel := last^.slevel + dl;
     p := p^.xp[1];
     b := next_contained_block(e^.callee, b);
   end;
@@ -3986,8 +3979,8 @@ begin
       return;
   n := b^.xp[1];
   while n <> nil do
-    if (oi_level_ptr_t(n)^.level < oi_level_ptr_t(b)^.level)
-        or else ((oi_level_ptr_t(n)^.level = oi_level_ptr_t(b)^.level)
+    if (n^.slevel < b^.slevel)
+        or else ((n^.slevel = b^.slevel)
         and then (n^.kind <> entry_blk)) then
       n := nil
     else if n^.kind = entry_blk then begin

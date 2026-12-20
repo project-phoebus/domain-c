@@ -106,14 +106,6 @@ type
   cg_words_t = array [0..16383] of integer;
   cg_words_ptr_t = ^cg_words_t;
 
-  { A block's static nesting level, the signed byte at +294 (as
-    runbackend.pas's rb_level_t). }
-  cg_level_ptr_t = ^cg_level_t;
-  cg_level_t = packed record
-    pad: packed array [0..293] of char;
-    level: -128..127;                   { +294 }
-  end;
-
   { cg_addr's record of what a register holds (+0x120, 16 bytes each):
     obj the node whose value it holds (setresult; a 190 or 189 node's
     object), obj2 a second node with the same value (a variable the

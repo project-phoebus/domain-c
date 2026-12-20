@@ -1928,3 +1928,120 @@ an_kind_t(...), '>')', PAS_$WRITE with the run time's name table).
     units.  dpc widens the byte first, `andi.l #65535,D0; lsl.l #2; ...
     add.l'; for `32 + num * 12' it does form the product in words, but
     extends it signed, `ext.l'.  Test: scratch for-t21/wmul.pas.
+
+92. **A signed `[byte]' field is compared as a byte.**  The images never
+    compare a signed byte: every one is loaded and widened, `move.b
+    (294,A0),D0; move.b (294,A1),D1; ext.w D0; ext.w D1; cmp.w'
+    (delete_unreferenced_blocks, cc.a88k 0x0B30BC), against 0 `move.b;
+    ext.w; ble' (88 such loads in cc.a88k), equality too
+    (instrs_are_identical 0x261B7E); no `cmp.b' there has a signed
+    branch, and unsigned bytes are compared in bytes.  dpc does this for
+    a -128..127 field of a packed record; for a `[byte] -128..127' field
+    it writes `cmp.b' and `tst.b'.  Test: scratch for-t21/sbyte.pas.
+
+93. **A local passed by reference still lives in a register.**  The
+    images keep such a local in a data or address register, store it in
+    its own frame slot before the pushes of a call that takes its
+    address, and go on using the register.
+    - An `in' argument: the store only.  obj_$open_r (cc.a88k
+      0x08B65E), s in D2: `move.w D2,(-18,A6); pea (A3); pea (8,A2); pea
+      (-18,A6); jsr' at 0x08B71E, the same store again at 0x08B762,
+      0x08B79E and 0x08B7D2 though the slot already has the value, and
+      `move.w D2,(32,A2)' between them.  dmp_$memory_usage (0x23474A)
+      stores two, `move.l D3,(-8,A6); move.l D4,(-4,A6)', then pushes
+      both addresses, then compares D4.
+    - A `var' argument: the store, and the register loaded again after
+      the call.  call_or_svc_argument_register's cnt in
+      lir_$emit_call_or_svc (0x247FFC): `move.l D2,(-12,A6); ...; pea
+      (-12,A6); ...; bsr; lea (16,SP),SP; move.l A0,(-20,A6); move.l
+      (-12,A6),D2'; a pointer in A2, tr_utils' adjust_hammock_contents
+      (0x27FFAE .. 0x27FFC0).
+    In cc.a88k 79 locals in 58 routines are stored so at two places or
+    more, 280 places together, and some 50 are loaded again after a
+    `var' argument.  A few locals with many such uses stay in memory
+    (emit_addr_con's sym, 0x09C462); what decides is not known.  dpc
+    keeps every local that is passed by reference in memory throughout,
+    and a pointer is then loaded again at each use.  Test: scratch
+    for-t21/inreg2.pas.
+
+94. **A subscripted element's address is formed once for several
+    statements.**  Consecutive statements on `a[i].f', i a variable: the
+    images form the element's address once and use it with each field's
+    offset.
+    - push_lbl (cc.a88k 0x05CAEA): `lbl_stack[cst_5fa].cont, .brk, .top
+      := il_178', one `lea'.  spos_$init_source_position (0x073650): ten
+      fields of `db.regions[db.last_region]', one address, although the
+      index is a module variable; the ten values are parameters with the
+      fields' own names, so the source had no `with'.
+    - The base is shared by `opnds[n]' and `opnds[n + 1]' at offsets 12
+      apart (complete_prolog_store 0x24AF86, get_instr_and_build_
+      address_mode 0x26E410), by `addr(opnds[n])' (complete_epilog_load
+      0x24B2D0 .. 0x24B2F8), and by statements with others between them
+      (fix_silly_register_candidates 0x24A44E).
+    - add_operand (0x2554E2) does it with an index passed by reference,
+      across a store through another pointer.
+    It is formed again after a store that could change what it is made
+    of: add_solution (0x27D6FC .. 0x27D72E) and add_use_def (0x286E90)
+    index by a field of the record they store into, and load pointer,
+    count and all again for each field.  close_spill_pc_range (0x22D3A6)
+    loads the base pointer again after a store through it but keeps the
+    scaled index in D3.  dpc keeps the scaled index when the index is a local in a
+    register (two in the test), indexing each time, `(-6,A0,D2.l)',
+    where the images add the base once, `lea (0,A0,D1.w),A1', and use
+    displacements; with the index in memory, a module variable or a
+    parameter by reference, it forms everything again for every
+    statement.  Written with a `with' some twenty of ours come closer,
+    up to 0.15 each, so the plain sources wait for this.  Test: scratch
+    for-t21/elem.pas.
+
+95. **A value parameter that the routine assigns is kept in memory.**
+    set_end_pc (cc.a88k 0x22346A) walks up from its parameter: `movea.l
+    (4,SP),A0; bra; ...; cmpa.l (104,A5),A0; beq; movea.l (8,A0),A0;
+    cmpa.w #0,A0; bne', no frame at all, so no local copy either.  dpc
+    works in the parameter's slot, `movea.l (8,A6),A0' before each use
+    and `move.l (8,A0),(8,A6)' to assign.  140 of our routines for
+    cc.a88k store into a parameter's slot so; the images do it in 16 of
+    them, the larger ones (add_tn, lir_$build_operand), and keep a
+    register in the other 124.  A parameter in a register passed on by
+    reference is stored in its own slot first, as a local is (entry 93):
+    mrh_$alloc, `move.w D2,(12,A6)' at 0x0896D6.  Test: scratch
+    for-t21/valasg.pas.
+
+96. **`in' with a constant set of up to four elements is a compare
+    chain.**  The images load the value once and compare it with each
+    element, not in the order of any source: ascending with the last
+    two exchanged.  `t^.kind in [80..82]' is `move.w (2,A0),D0; cmpi.w
+    #80; beq then; cmpi.w #82; beq then; cmpi.w #81; bne else'
+    (do_coerce, cc.a88k 0x04C1F8); [105, 107, 108, 167] is compared as
+    105, 107, 167, 108 (number_coff_syms 0x0A84D0), [6, 7, 8, 12] as 6,
+    7, 12, 8 (assign 0x09230A), [12, 23, 24, 40] as 12, 23, 40, 24
+    (test_ne_zero 0x04FD5E, a loop's test).
+    - Conditions that are one such chain and end in `bne': of three
+      elements 68 of 86 in cc.a88k and 89 of 111 in cc.m68k have that
+      order, of four 63 of 67 and 69 of 76.  The others are in the order
+      of some `or else' chain.  With two, the larger comes first in 190
+      of 299 and 272 of 381.
+    - Of some 1100 `btst' on a constant set in the two images none has
+      fewer than four elements.  Those with four are one set, [0, 24,
+      32, 33] (nineteen, cc.m68k: prvcc 0x108BD8), and one other,
+      [23, 24, 35, 36] (print_top_node, cc.a88k 0x085924), not
+      explained; [1, 2, 34, 35] and [9, 10, 12, 32] are chains.  Five
+      and more are `btst'.
+    - Where the test is one term of a longer condition, descending order
+      is frequent ([108, 107, 105], [33, 32, 24], [145 .. 147, 205] as
+      205, 147, 146, 145), so the branch to the true side may reverse
+      it; weaker evidence.
+    dpc uses `btst' on a constant for every such set.  Our sources have
+    187 `or else' chains of three and four terms written in this order
+    because the images showed it; they are to become sets when dpc does
+    this (rev889-patterns 46 was the wrong reading).  Test: scratch
+    for-t21/setin.pas.
+
+97. **Arithmetic on `ord' of a character or a byte, stored in a byte, is
+    done in bytes.**  `c := chr(ord(c) + 32)' with c in a register is
+    `addi.b #32,D2' (cc.a88k 0x07E388; `subi.b #32' at 0x05329C and
+    0x06E896), and a byte field's value one up, stored in another byte,
+    `addq.b #1,D0; move.b D0,(44,A2)' (0x24AFD8, `subq.b' at 0x26E418).
+    About thirty places in cc.a88k.  dpc widens, `clr.w D0; move.b
+    (A0),D0; addi.w #32,D0; move.b D0,(A0)'.  Test: scratch
+    for-t21/bytearith.pas.

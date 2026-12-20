@@ -157,8 +157,8 @@ type
     (before the POST phase) or the live range (after it), the edge. }
   dmp_opnd_ptr_t = ^dmp_opnd_t;
   dmp_opnd_t = packed record
-    num: 0..255;                        { +0 }
-    rrp: 0..255;                        { +1 }
+    num: [byte] 0..255;                 { +0 }
+    rrp: rrp$opnd_set_t;                { +1 }
     last_use: boolean;                  { +2 .7 }
     b2_6: boolean;
     count: 0..3;                        { .5..4 }
@@ -1110,7 +1110,7 @@ begin
                   25 - integer32(operand_string_length[kind]) - 2);
     vfmt_$write(' %ld  %$', integer32(op^.bias));
     sep := '[';
-    rv.w := op^.rrp;
+    rv.s := op^.rrp;
     for j := 0 to 13 do
       if (j <= 15) and then (rrp$t(j) in rv.s) then begin
         vfmt_$write('%m1a %a%$', sep, rrp_string[rrp$t(j)],
@@ -1292,7 +1292,7 @@ var
   hi, lo, c, sep: char;
   off, v: integer32;
   lname: lit_name_t;
-  rrp: integer;
+  rrp: rrp$set_t;
   i28: dmp_i28_ptr_t;
   clob: dmp_clob_ptr_t;
 begin
@@ -1406,21 +1406,21 @@ begin
     if op^.num <> k then
       bad := true;
     rrp := op^.rrp;
-    if (rrp & 16#20) <> 0 then
+    if rrp$intend_to_modify in rrp then
       vfmt_$write('i%$')
-    else if (rrp & 16#10) <> 0 then
+    else if rrp$read in rrp then
       vfmt_$write('r%$');
-    if (rrp & 4) <> 0 then
+    if rrp$modify in rrp then
       vfmt_$write('m%$');
-    if (rrp & 16#40) <> 0 then
+    if rrp$unconsumed in rrp then
       vfmt_$write('u%$')
-    else if (rrp & 8) <> 0 then
+    else if rrp$write in rrp then
       vfmt_$write('w%$');
-    if (rrp & 28) = 0 then
+    if rrp * [rrp$modify, rrp$write, rrp$read] = [] then
       vfmt_$write('-%$');
-    if (rrp & 1) <> 0 then
+    if rrp$fp_reg_even_only in rrp then
       c := 'e'
-    else if (rrp & 2) <> 0 then
+    else if rrp$fp_reg_odd_only in rrp then
       c := 'o'
     else if op^.count <> 0 then
       c := chr(op^.count + ord('0'))
@@ -1697,7 +1697,7 @@ var
   tag: packed array [1..4] of char;
   k: dmp_konst_ptr_t;
   c: char;
-  rrp: integer;
+  rrp: rrp$set_t;
   j: dmp_join_ptr_t;
 begin
   if lts <> nil then begin
@@ -1761,18 +1761,18 @@ begin
       op := lts^.refs;
       while op <> nil do begin
         instr := instr_ptr_t(integer32(op) - 32 - 12 * op^.h.num);
-        rrp := opnd_bytes_ptr_t(op)^.rrp;
+        rrp := op^.h.rrp;
         if not instr^.h.b2_6 and then (at_backend_phase >= phase$dfa) then
           c := '*'
-        else if (rrp & 16#10) <> 0 then begin
-          if (rrp & 16#20) <> 0 then
+        else if rrp$read in rrp then begin
+          if rrp$intend_to_modify in rrp then
             c := 'i'
           else
             c := 'r';
         end
-        else if (rrp & 4) <> 0 then
+        else if rrp$modify in rrp then
           c := 'm'
-        else if (rrp & 8) <> 0 then
+        else if rrp$write in rrp then
           c := 'w'
         else
           c := ' ';

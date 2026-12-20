@@ -1508,7 +1508,7 @@ begin
         op^.lts := utils_$get_final_lts(op^.ptr, instr^.bb, created);
       end;
       op^.lts^.rrp := op^.lts^.rrp
-                      + rrp$set_t(integer(ut_opnd_bytes_ptr_t(op)^.rrp));
+                      + op^.h.rrp;
       if op^.lts^.refs = nil then
         op^.lts^.refs := op
       else begin
@@ -1616,7 +1616,7 @@ begin
       l^.refs := op;
 20:
       op^.lts^.rrp := op^.lts^.rrp
-                      + rrp$set_t(integer(ut_opnd_bytes_ptr_t(op)^.rrp));
+                      + op^.h.rrp;
     end;
   end;
 end;
@@ -2404,7 +2404,8 @@ begin
   instr_bug_check('UTILS_$FIND_MATE_OPERAND -- search failed: near line %LD, LTS %3ZWD.%2ZLD, inst %3ZWD:%3ZWD%$',
                   i^, op^.lts^.lr^.num, ln, i^.bb^.num, i^.num);
 10:
-  if ut_opnd_bytes_ptr_t(a)^.rrp & 60 <> ut_opnd_bytes_ptr_t(b)^.rrp & 60 then begin
+  if a^.h.rrp * [rrp$modify, rrp$write, rrp$read, rrp$intend_to_modify] <>
+      b^.h.rrp * [rrp$modify, rrp$write, rrp$read, rrp$intend_to_modify] then begin
     ln := op^.lts^.f2.num;
     instr_bug_check('UTILS_$FIND_MATE_OPERAND -- found operand but properties don''t match: near line %LD, LTS %3ZWD.%2ZLD, inst %3ZWD:%3ZWD%$',
                     i^, op^.lts^.lr^.num, ln, i^.bb^.num, i^.num);
@@ -2540,7 +2541,7 @@ begin
     o1 := addr(a^.opnds[k]);
     o2 := addr(b^.opnds[k]);
     if (o1^.h.kind <> o2^.h.kind) or else (o1^.h.count <> o2^.h.count)
-       or else (ut_opnd_bytes_ptr_t(o1)^.rrp <> ut_opnd_bytes_ptr_t(o2)^.rrp) then begin
+       or else (o1^.h.rrp <> o2^.h.rrp) then begin
       utils_$instrs_consume_identical_symbols := false;
       return;
     end;

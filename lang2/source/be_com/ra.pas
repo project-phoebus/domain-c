@@ -839,7 +839,6 @@ var
   op: opnd_ptr_t;
   lts, l: ra_lts_ptr_t;
   lr: ra_lr_ptr_t;
-  w: integer;
   s: rrp$set_t;
 begin
   n := 1;
@@ -894,8 +893,7 @@ begin
               lts^.w34 := 0;
             end;
             lts^.num := i^.num;
-            w := opnd_bytes_ptr_t(op)^.rrp;
-            s := rrp$set_t(w);
+            s := op^.h.rrp;
             if s * [rrp$modify, rrp$write] <> [] then begin
               if not i^.h.preference and then (i^.opc <> ord(opc$entry)) then
                 s := s + [rrp$true_write];

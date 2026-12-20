@@ -556,10 +556,8 @@ begin
         lts := op^.lts;
         lr := lts^.lr;
         bb := lts^.bb;
-        lts^.rrp := rrp$set_t(integer(lts^.rrp)
-                              ! opnd_bytes_ptr_t(op)^.rrp);
-        lr^.rrp := rrp$set_t(integer(lr^.rrp)
-                             ! opnd_bytes_ptr_t(op)^.rrp);
+        lts^.rrp := lts^.rrp + op^.h.rrp;
+        lr^.rrp := lr^.rrp + op^.h.rrp;
         if lr^.id <> 0 then begin
           if op^.h.read then begin
             if lts^.refs^.h.read then

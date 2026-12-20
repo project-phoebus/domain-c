@@ -1069,10 +1069,6 @@ var
     v: il_$node_ptr_t;
     s: il_$node_ptr_t;
     a: il_$node_ptr_t;
-    sect: il_$node_ptr_t;
-    value: integer32;
-    off: integer32;
-    sym: integer32;
   begin
     sum := 0;
     t := p^.xp[10];
@@ -1089,26 +1085,42 @@ var
       v := t;
       s := v^.xp[5]^.xp[48];
       if (v^.vr_vat = xstatic_vat) or else (v^.vr_vat = xextrndef_vat) then begin
-        value := sum + v^.xl[14] + s^.xl[5] - s^.xl[4];
-        emit_32(value);
+        emit_32(sum + v^.xl[14] + s^.xl[5] - s^.xl[4]);
+        if direct then begin
+          store_fixup_info(s, uobj_direct_index + uobj_direct_base - 4,
+                           sum + v^.xl[14] + s^.xl[5] - s^.xl[4]);
+          store_rel_info(data_section_node, uobj_direct_index +
+              uobj_direct_base - 4,
+                         get_reloc_symndx(v, 0))
+        end
+        else begin
+          store_fixup_info(s, uobj_obj_pos + data_count + 6,
+                           sum + v^.xl[14] + s^.xl[5] - s^.xl[4]);
+          store_rel_info(data_section_node, uobj_obj_pos + data_count + 6,
+                         get_reloc_symndx(v, 0))
+        end;
       end
       else if (v^.vr_vat = static_vat) or else
               (v^.vr_vat = externdef_vat) then begin
-        value := sum + v^.xl[14] - s^.xl[4];
-        emit_32(value);
+        emit_32(sum + v^.xl[14] - s^.xl[4]);
+        if direct then begin
+          store_fixup_info(s, uobj_direct_index + uobj_direct_base - 4,
+                           sum + v^.xl[14] - s^.xl[4]);
+          store_rel_info(data_section_node, uobj_direct_index +
+              uobj_direct_base - 4,
+                         get_reloc_symndx(v, 0))
+        end
+        else begin
+          store_fixup_info(s, uobj_obj_pos + data_count + 6,
+                           sum + v^.xl[14] - s^.xl[4]);
+          store_rel_info(data_section_node, uobj_obj_pos + data_count + 6,
+                         get_reloc_symndx(v, 0))
+        end;
       end
       else begin
         cgerr_no_source(20, integer32(idntk(id_ob, 'var_name', 8)));
         return;
       end;
-      sect := s;
-      if direct then
-        off := uobj_direct_index + uobj_direct_base - 4
-      else
-        off := uobj_obj_pos + data_count + 6;
-      store_fixup_info(sect, off, value);
-      sym := get_reloc_symndx(v, 0);
-      store_rel_info(data_section_node, off, sym);
       nrelocs_5c58 := nrelocs_5c58 + 1;
     end
     else if t^.kind = addr_con then begin
@@ -1127,16 +1139,20 @@ var
       end;
       cgerr_no_source(20, integer32(idntk(id_ob, 'addr_con', 8)));
     found:
-      value := sum + t^.xl[4] - s^.xl[4];
-      emit_32(value);
-      sect := s;
-      if direct then
-        off := uobj_direct_index + uobj_direct_base - 4
-      else
-        off := uobj_obj_pos + data_count + 6;
-      store_fixup_info(sect, off, value);
-      sym := s^.xw[22];
-      store_rel_info(data_section_node, off, sym);
+      emit_32(sum + t^.xl[4] - s^.xl[4]);
+      if direct then begin
+        store_fixup_info(s, uobj_direct_index + uobj_direct_base - 4,
+                         sum + t^.xl[4] - s^.xl[4]);
+        store_rel_info(data_section_node, uobj_direct_index +
+            uobj_direct_base - 4,
+                       s^.xw[22])
+      end
+      else begin
+        store_fixup_info(s, uobj_obj_pos + data_count + 6,
+                         sum + t^.xl[4] - s^.xl[4]);
+        store_rel_info(data_section_node, uobj_obj_pos + data_count + 6,
+                       s^.xw[22])
+      end;
       nrelocs_5c58 := nrelocs_5c58 + 1;
     end
     else
@@ -1342,9 +1358,6 @@ var
     s: il_$node_ptr_t;
     id: integer;
     k: integer;
-    v: integer32;
-    off: integer32;
-    sym: integer32;
   begin
     value := p^.xl[4] + offset;
     blk := 0;
@@ -1364,55 +1377,48 @@ var
                 (t^.vr_vat = xextrndef_vat) then begin
           s := t^.xp[5]^.xp[48];
           value := value + t^.xl[14] + s^.xl[5] - s^.xl[4];
-          v := value;
           if direct then
-            off := uobj_direct_index + uobj_direct_base
+            store_fixup_info(s, uobj_direct_index + uobj_direct_base, value)
           else
-            off := uobj_obj_pos + data_count + 10;
-          store_fixup_info(s, off, v);
+            store_fixup_info(s, uobj_obj_pos + data_count + 10, value);
         end
         else if (t^.vr_vat = static_vat) or else
                 (t^.vr_vat = externdef_vat) then begin
           s := t^.xp[5]^.xp[48];
           value := value + t^.xl[14] - s^.xl[4];
-          v := value;
           if direct then
-            off := uobj_direct_index + uobj_direct_base
+            store_fixup_info(s, uobj_direct_index + uobj_direct_base, value)
           else
-            off := uobj_obj_pos + data_count + 10;
-          store_fixup_info(s, off, v);
+            store_fixup_info(s, uobj_obj_pos + data_count + 10, value);
         end
         else if t^.vr_vat = sect_vat then begin
           value := value + t^.xl[14];
-          v := value;
           if direct then
-            off := uobj_direct_index + uobj_direct_base
+            store_fixup_info(t^.xp[20], uobj_direct_index + uobj_direct_base,
+                value)
           else
-            off := uobj_obj_pos + data_count + 10;
-          store_fixup_info(t^.xp[20], off, v);
+            store_fixup_info(t^.xp[20], uobj_obj_pos + data_count + 10, value);
         end
         else
           cgerr_no_source(20, integer32(idntk(id_ob, 'var_name', 8)));
       external_ref:
         ;
       common_block_name: begin
-        v := value;
         if direct then
-          off := uobj_direct_index + uobj_direct_base
+          store_fixup_info(p^.xp[3], uobj_direct_index + uobj_direct_base,
+              value)
         else
-          off := uobj_obj_pos + data_count + 10;
-        store_fixup_info(p^.xp[3], off, v);
+          store_fixup_info(p^.xp[3], uobj_obj_pos + data_count + 10, value);
       end;
       function_blk, procedure_blk: begin
         k := ord(t^.blk_atts.bat);
         if k = 0 then begin
           value := value + t^.xp[25]^.xl[14];
-          v := value;
           if direct then
-            off := uobj_direct_index + uobj_direct_base
+            store_fixup_info(t^.xp[47], uobj_direct_index + uobj_direct_base,
+                value)
           else
-            off := uobj_obj_pos + data_count + 10;
-          store_fixup_info(t^.xp[47], off, v);
+            store_fixup_info(t^.xp[47], uobj_obj_pos + data_count + 10, value);
         end
         else if k = 2 then begin
           if il_$node_ptr_t(il_184)^.blk_atts.call = 6 then
@@ -1427,24 +1433,23 @@ var
         value := value - t^.xl[4];
         if p^.xw[10] = 1 then
           value := value + t^.xl[5];
-        v := value;
         if direct then
-          off := uobj_direct_index + uobj_direct_base
+          store_fixup_info(p^.xp[3], uobj_direct_index + uobj_direct_base,
+              value)
         else
-          off := uobj_obj_pos + data_count + 10;
-        store_fixup_info(p^.xp[3], off, v);
+          store_fixup_info(p^.xp[3], uobj_obj_pos + data_count + 10, value);
       end;
       otherwise
         cgerr_no_source(20, integer32(idntk(id_ob, 'CASE', 4)));
     end;
-    v := value;
-    emit_32(v);
-    sym := get_reloc_symndx(p^.xp[3], 0);
+    emit_32(value);
     if direct then
-      off := uobj_direct_index + uobj_direct_base - 4
+      store_rel_info(data_section_node, uobj_direct_index +
+          uobj_direct_base - 4,
+                     get_reloc_symndx(p^.xp[3], 0))
     else
-      off := uobj_obj_pos + data_count + 6;
-    store_rel_info(data_section_node, off, sym);
+      store_rel_info(data_section_node, uobj_obj_pos + data_count + 6,
+                     get_reloc_symndx(p^.xp[3], 0));
     nrelocs_5c58 := nrelocs_5c58 + 1;
   end;
   { emit_addr_con - the longword (or other form) of address constant p
@@ -1483,8 +1488,6 @@ var
   var
     value: integer32;
     sym: integer32;
-    v: integer32;
-    off: integer32;
     t: il_$node_ptr_t;
     s: il_$node_ptr_t;
     k: integer32;
@@ -1507,12 +1510,12 @@ var
           s := t^.xp[5]^.xp[48];
           value := value - s^.xl[4];
           sym := get_reloc_symndx(s, sym);
-          v := value;
           if direct then
-            off := uobj_direct_index + uobj_direct_base
+            store_fixup_info(p^.xp[2]^.xp[5]^.xp[48], uobj_direct_index +
+                uobj_direct_base, value)
           else
-            off := uobj_obj_pos + data_count + 10;
-          store_fixup_info(p^.xp[2]^.xp[5]^.xp[48], off, v);
+            store_fixup_info(p^.xp[2]^.xp[5]^.xp[48], uobj_obj_pos +
+                data_count + 10, value);
         end
         else if (t^.kind = var_name) and then (t^.vr_vat = extern_vat) and then
                 (11 in cargs_$options.flags_286) and then
@@ -1520,40 +1523,36 @@ var
           value := value + t^.xl[14];
         t := p^.xp[2];
         if (t^.kind = var_name) and then (t^.vr_vat = sect_vat) then begin
-          v := value;
           if direct then
-            off := uobj_direct_index + uobj_direct_base
+            store_fixup_info(t^.xp[20], uobj_direct_index + uobj_direct_base,
+                value)
           else
-            off := uobj_obj_pos + data_count + 10;
-          store_fixup_info(t^.xp[20], off, v);
+            store_fixup_info(t^.xp[20], uobj_obj_pos + data_count + 10, value);
         end;
       end;
       1: begin
         t := p^.xp[2];
         value := value + t^.xl[5] - t^.xl[4];
-        v := value;
         if direct then
-          off := uobj_direct_index + uobj_direct_base
+          store_fixup_info(p^.xp[2], uobj_direct_index + uobj_direct_base,
+              value)
         else
-          off := uobj_obj_pos + data_count + 10;
-        store_fixup_info(p^.xp[2], off, v);
+          store_fixup_info(p^.xp[2], uobj_obj_pos + data_count + 10, value);
       end;
       10: begin
         value := value - p^.xp[2]^.xl[4];
-        v := value;
         if direct then
-          off := uobj_direct_index + uobj_direct_base
+          store_fixup_info(p^.xp[2], uobj_direct_index + uobj_direct_base,
+              value)
         else
-          off := uobj_obj_pos + data_count + 10;
-        store_fixup_info(p^.xp[2], off, v);
+          store_fixup_info(p^.xp[2], uobj_obj_pos + data_count + 10, value);
       end;
       3: begin
-        v := value;
         if direct then
-          off := uobj_direct_index + uobj_direct_base
+          store_fixup_info(p^.xp[2], uobj_direct_index + uobj_direct_base,
+              value)
         else
-          off := uobj_obj_pos + data_count + 10;
-        store_fixup_info(p^.xp[2], off, v);
+          store_fixup_info(p^.xp[2], uobj_obj_pos + data_count + 10, value);
       end;
       4: begin
         t := p^.xp[2];
@@ -1563,56 +1562,53 @@ var
           if has_ecb(t) then begin
             t := p^.xp[2];
             value := t^.xl[27] - t^.xp[48]^.xl[4];
-            v := value;
             if direct then
-              off := uobj_direct_index + uobj_direct_base
+              store_fixup_info(t^.xp[48], uobj_direct_index +
+                  uobj_direct_base, value)
             else
-              off := uobj_obj_pos + data_count + 10;
-            store_fixup_info(t^.xp[48], off, v);
+              store_fixup_info(t^.xp[48], uobj_obj_pos + data_count + 10,
+                  value);
           end
           else begin
             t := p^.xp[2];
             value := t^.xp[25]^.xl[14];
-            v := value;
             if direct then
-              off := uobj_direct_index + uobj_direct_base
+              store_fixup_info(t^.xp[47], uobj_direct_index +
+                  uobj_direct_base, value)
             else
-              off := uobj_obj_pos + data_count + 10;
-            store_fixup_info(t^.xp[47], off, v);
+              store_fixup_info(t^.xp[47], uobj_obj_pos + data_count + 10,
+                  value);
           end;
       end;
       5:
         if has_ecb(p^.xp[2]) then begin
           t := p^.xp[2];
           value := t^.xl[27] - t^.xp[48]^.xl[4];
-          v := value;
           if direct then
-            off := uobj_direct_index + uobj_direct_base
+            store_fixup_info(t^.xp[48], uobj_direct_index + uobj_direct_base,
+                value)
           else
-            off := uobj_obj_pos + data_count + 10;
-          store_fixup_info(t^.xp[48], off, v);
+            store_fixup_info(t^.xp[48], uobj_obj_pos + data_count + 10, value);
         end
         else begin
           t := p^.xp[2];
           value := t^.xp[25]^.xl[14];
-          v := value;
           if direct then
-            off := uobj_direct_index + uobj_direct_base
+            store_fixup_info(t^.xp[47], uobj_direct_index + uobj_direct_base,
+                value)
           else
-            off := uobj_obj_pos + data_count + 10;
-          store_fixup_info(t^.xp[47], off, v);
+            store_fixup_info(t^.xp[47], uobj_obj_pos + data_count + 10, value);
         end;
       6: begin
         t := p^.xp[2];
         if (t^.kind = procedure_blk) or else (t^.kind = function_blk) then begin
           value := t^.xp[25]^.xl[14];
           sym := t^.xp[47]^.xw[32];
-          v := value;
           if direct then
-            off := uobj_direct_index + uobj_direct_base
+            store_fixup_info(t^.xp[47], uobj_direct_index + uobj_direct_base,
+                value)
           else
-            off := uobj_obj_pos + data_count + 10;
-          store_fixup_info(t^.xp[47], off, v);
+            store_fixup_info(t^.xp[47], uobj_obj_pos + data_count + 10, value);
         end
         else begin
           if (t^.kind = label_node) or else (t^.kind = case_node_range_check)
@@ -1625,24 +1621,29 @@ var
             value := t^.xp[2]^.xl[3]
           else
             cgerr(7, il_d0, t);
-          v := value;
           if direct then
-            off := uobj_direct_index + uobj_direct_base
+            store_fixup_info(p^.xp[6], uobj_direct_index + uobj_direct_base,
+                value)
           else
-            off := uobj_obj_pos + data_count + 10;
-          store_fixup_info(p^.xp[6], off, v);
+            store_fixup_info(p^.xp[6], uobj_obj_pos + data_count + 10, value);
         end;
       end;
       7: begin
         emit_16(16#4EF9);
-        v := p^.xp[2]^.xl[14];
-        emit_32(v);
-        if direct then
-          off := uobj_direct_index + uobj_direct_base - 4
-        else
-          off := uobj_obj_pos + data_count + 6;
-        store_fixup_info(p^.xp[6], off, v);
-        store_rel_info(data_section_node, off, sym);
+        emit_32(p^.xp[2]^.xl[14]);
+        if direct then begin
+          store_fixup_info(p^.xp[6], uobj_direct_index + uobj_direct_base - 4,
+                           p^.xp[2]^.xl[14]);
+          store_rel_info(data_section_node, uobj_direct_index +
+              uobj_direct_base - 4,
+                         sym)
+        end
+        else begin
+          store_fixup_info(p^.xp[6], uobj_obj_pos + data_count + 6,
+                           p^.xp[2]^.xl[14]);
+          store_rel_info(data_section_node, uobj_obj_pos + data_count + 6,
+                         sym)
+        end;
         nrelocs_5c58 := nrelocs_5c58 + 1;
         emit_16(0);
         return;
@@ -1655,22 +1656,20 @@ var
         if has_ecb(p^.xp[2]) then begin
           t := p^.xp[2];
           value := t^.xl[27] - t^.xp[48]^.xl[4];
-          v := value;
           if direct then
-            off := uobj_direct_index + uobj_direct_base
+            store_fixup_info(t^.xp[48], uobj_direct_index + uobj_direct_base,
+                value)
           else
-            off := uobj_obj_pos + data_count + 10;
-          store_fixup_info(t^.xp[48], off, v);
+            store_fixup_info(t^.xp[48], uobj_obj_pos + data_count + 10, value);
         end
         else begin
           t := p^.xp[2];
           value := t^.xp[25]^.xl[14];
-          v := value;
           if direct then
-            off := uobj_direct_index + uobj_direct_base
+            store_fixup_info(t^.xp[47], uobj_direct_index + uobj_direct_base,
+                value)
           else
-            off := uobj_obj_pos + data_count + 10;
-          store_fixup_info(t^.xp[47], off, v);
+            store_fixup_info(t^.xp[47], uobj_obj_pos + data_count + 10, value);
         end;
       11: begin
         t := p^.xp[2];
@@ -1692,23 +1691,23 @@ var
           cgerr_no_source(28, integer32(strtk(
             'EMIT_ADDR_CON --- Not supported on this hardware platform', 57)));
         value := sym_$displacement_literal_pool(p^.xp[2], p^.xp[6]^.xp[22]);
-        v := value;
         if direct then
-          off := uobj_direct_index + uobj_direct_base
+          store_fixup_info(p^.xp[6], uobj_direct_index + uobj_direct_base,
+              value)
         else
-          off := uobj_obj_pos + data_count + 10;
-        store_fixup_info(p^.xp[6], off, v);
+          store_fixup_info(p^.xp[6], uobj_obj_pos + data_count + 10, value);
       end;
       otherwise
         cgerr_no_source(20, integer32(idntk(id_ob, 'CASE', 4)));
     end;
-    v := value;
-    emit_32(v);
+    emit_32(value);
     if direct then
-      off := uobj_direct_index + uobj_direct_base - 4
+      store_rel_info(data_section_node, uobj_direct_index +
+          uobj_direct_base - 4,
+                     sym)
     else
-      off := uobj_obj_pos + data_count + 6;
-    store_rel_info(data_section_node, off, sym);
+      store_rel_info(data_section_node, uobj_obj_pos + data_count + 6,
+                     sym);
     nrelocs_5c58 := nrelocs_5c58 + 1;
   end;
   { emit_ecb - the entry control block of routine r (in section sect)
@@ -1753,9 +1752,6 @@ var
   var
     size: integer32;
     start: integer32;
-    v: integer32;
-    off: integer32;
-    sym: integer32;
     w: integer;
   begin
     if r^.xp[47]^.xw[32] <= 0 then
@@ -1777,11 +1773,8 @@ var
           emit_32(16#13FF001F);
         end
         else begin
-          if (r^.xw[185] & 16#2000) <> 0 then begin
-            v := r^.xu[186];
-            v := v ! 16#103F0000;
-            emit_32(v);
-          end
+          if (r^.xw[185] & 16#2000) <> 0 then
+            emit_32(16#103F0000 ! r^.xu[186])
           else if (r^.blk_atts.call = call_c) and then
                   (15 in cargs_$options.flags_286) then
             emit_32(16#103F201A)
@@ -1790,57 +1783,71 @@ var
           emit_32(16#24300000);
           if size <= 128 then begin
             if (r^.xw[185] & 16#2000) <> 0 then
-              v := (lshft(r^.xu[186], 16) ! 16#38200000) +
-                   (128 - size)
+              emit_32((lshft(r^.xu[186], 16) ! 16#38200000) +
+                      (128 - size))
             else if (r^.blk_atts.call = call_c) and then
                     (15 in cargs_$options.flags_286) then
-              v := 128 - size + 16#383A0000
+              emit_32(128 - size + 16#383A0000)
             else
-              v := 128 - size + 16#38370000;
+              emit_32(128 - size + 16#38370000);
           end
           else
-            v := 65536 - rshft(size, 3) + 16#181F0000;
-          emit_32(v);
+            emit_32(65536 - rshft(size, 3) + 16#181F0000);
         end;
         start := r^.xw[143] + r^.xp[25]^.xl[14];
         emit_32(start);
-        if direct then
-          off := uobj_direct_index + uobj_direct_base - 4
-        else
-          off := uobj_obj_pos + data_count + 6;
-        store_fixup_info(r^.xp[47], off, start);
-        sym := r^.xp[47]^.xw[32];
-        store_rel_info(data_section_node, off, sym);
+        if direct then begin
+          store_fixup_info(r^.xp[47], uobj_direct_index + uobj_direct_base - 4,
+                           start);
+          store_rel_info(data_section_node, uobj_direct_index +
+              uobj_direct_base - 4,
+                         r^.xp[47]^.xw[32])
+        end
+        else begin
+          store_fixup_info(r^.xp[47], uobj_obj_pos + data_count + 6,
+                           start);
+          store_rel_info(data_section_node, uobj_obj_pos + data_count + 6,
+                         r^.xp[47]^.xw[32])
+        end;
         nrelocs_5c58 := nrelocs_5c58 + 1;
       end;
       0: begin
-        if (ord(r^.xc[294]) > 127) or (ord(r^.xc[294]) = 0) or
-           r^.blk_atts.save_db then begin
+        if (r^.slevel <= 0) or r^.blk_atts.save_db then begin
           emit_16(16#41F9);
-          v := r^.xp[48]^.xl[9] - r^.xp[48]^.xl[4];
-          emit_32(v);
-          v := -r^.xp[48]^.xl[4];
-          if direct then
-            off := uobj_direct_index + uobj_direct_base - 4
-          else
-            off := uobj_obj_pos + data_count + 6;
-          store_fixup_info(r^.xp[48], off, v);
-          sym := sect^.xw[22];
-          store_rel_info(data_section_node, off, sym);
+          emit_32(r^.xp[48]^.xl[9] - r^.xp[48]^.xl[4]);
+          if direct then begin
+            store_fixup_info(r^.xp[48], uobj_direct_index +
+                uobj_direct_base - 4,
+                             -r^.xp[48]^.xl[4]);
+            store_rel_info(data_section_node, uobj_direct_index +
+                uobj_direct_base - 4,
+                           sect^.xw[22])
+          end
+          else begin
+            store_fixup_info(r^.xp[48], uobj_obj_pos + data_count + 6,
+                             -r^.xp[48]^.xl[4]);
+            store_rel_info(data_section_node, uobj_obj_pos + data_count + 6,
+                           sect^.xw[22])
+          end;
           nrelocs_5c58 := nrelocs_5c58 + 1;
         end;
         emit_16(16#4EF9);
         emit_32(r^.xp[25]^.xl[14]);
-        if direct then
-          off := uobj_direct_index + uobj_direct_base - 4
-        else
-          off := uobj_obj_pos + data_count + 6;
-        store_fixup_info(r^.xp[47], off, r^.xp[25]^.xl[14]);
-        sym := r^.xp[47]^.xw[32];
-        store_rel_info(data_section_node, off, sym);
+        if direct then begin
+          store_fixup_info(r^.xp[47], uobj_direct_index + uobj_direct_base - 4,
+                           r^.xp[25]^.xl[14]);
+          store_rel_info(data_section_node, uobj_direct_index +
+              uobj_direct_base - 4,
+                         r^.xp[47]^.xw[32])
+        end
+        else begin
+          store_fixup_info(r^.xp[47], uobj_obj_pos + data_count + 6,
+                           r^.xp[25]^.xl[14]);
+          store_rel_info(data_section_node, uobj_obj_pos + data_count + 6,
+                         r^.xp[47]^.xw[32])
+        end;
         nrelocs_5c58 := nrelocs_5c58 + 1;
-        if (ord(r^.xc[294]) > 0) and then (ord(r^.xc[294]) <= 127) and then
-           (not r^.blk_atts.save_db) then begin
+        if (r^.slevel > 0) and then (not r^.blk_atts.save_db) then begin
           emit_16(0);
           emit_32(0);
         end;
@@ -1854,23 +1861,34 @@ var
         emit_32(16#4BBD0018);
         start := r^.xw[143] + r^.xp[25]^.xl[14];
         emit_32(0);
-        if direct then
-          off := uobj_direct_index + uobj_direct_base - 4
-        else
-          off := uobj_obj_pos + data_count + 6;
-        store_fixup_info(r^.xp[47], off, start);
-        sym := r^.xp[47]^.xw[32];
-        store_rel_info(data_section_node, off, sym);
+        if direct then begin
+          store_fixup_info(r^.xp[47], uobj_direct_index + uobj_direct_base - 4,
+                           start);
+          store_rel_info(data_section_node, uobj_direct_index +
+              uobj_direct_base - 4,
+                         r^.xp[47]^.xw[32])
+        end
+        else begin
+          store_fixup_info(r^.xp[47], uobj_obj_pos + data_count + 6,
+                           start);
+          store_rel_info(data_section_node, uobj_obj_pos + data_count + 6,
+                         r^.xp[47]^.xw[32])
+        end;
         nrelocs_5c58 := nrelocs_5c58 + 1;
         emit_32(0);
-        v := -r^.xp[48]^.xl[4];
-        if direct then
-          off := uobj_direct_index + uobj_direct_base - 4
-        else
-          off := uobj_obj_pos + data_count + 6;
-        store_fixup_info(r^.xp[48], off, v);
-        sym := r^.xp[48]^.xw[22];
-        store_rel_info(data_section_node, off, sym);
+        if direct then begin
+          store_fixup_info(r^.xp[48], uobj_direct_index + uobj_direct_base - 4,
+                           -r^.xp[48]^.xl[4]);
+          store_rel_info(data_section_node, uobj_direct_index +
+              uobj_direct_base - 4,
+                         r^.xp[48]^.xw[22])
+        end
+        else begin
+          store_fixup_info(r^.xp[48], uobj_obj_pos + data_count + 6,
+                           -r^.xp[48]^.xl[4]);
+          store_rel_info(data_section_node, uobj_obj_pos + data_count + 6,
+                         r^.xp[48]^.xw[22])
+        end;
         nrelocs_5c58 := nrelocs_5c58 + 1;
       end;
       otherwise

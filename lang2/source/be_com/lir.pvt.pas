@@ -27,8 +27,8 @@ type
     form2: instr_attr_opnd_t;           { +4 }
     kind: integer;                      { +8 }
     opc: opc$w_t;                       { +10 }
-    rrp: 0..65535;                      { +12 }
-    rrp2: 0..65535;                     { +14 }
+    rrp: rrp$set_t;                     { +12 }
+    rrp2: rrp$set_t;                    { +14 }
   end;
 
   { The section spill_instr_forms (cc.a88k 0x513E30, 264 bytes,
@@ -123,7 +123,7 @@ var
   lir_41fc: extern bb_ptr_t;            { +0x41FC: the current block (the
                                           last made: lir_main's return
                                           block; PA7) }
-  lir_4216: extern integer;             { +0x4216: rrp bits new register
+  lir_4216: extern rrp$set_t;           { +0x4216: rrp bits new register
                                           operands' live ranges get }
   lir_3ba8: extern lr_t;                { +0x3BA8 (0x48AD28): the live
                                           range of the memory the

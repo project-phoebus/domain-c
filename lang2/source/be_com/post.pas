@@ -799,7 +799,7 @@ begin
   for k := 1 to a^.h.nopnds do begin
     oa := addr(a^.opnds[k]);
     ob := addr(b^.opnds[k]);
-    if opnd_bytes_ptr_t(oa)^.rrp <> opnd_bytes_ptr_t(ob)^.rrp then
+    if oa^.h.rrp <> ob^.h.rrp then
       goto 9;
     if oa^.h.kind <> ob^.h.kind then
       goto 9;

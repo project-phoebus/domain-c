@@ -55,16 +55,16 @@ procedure sanity_$repair_lts_properties(
 var
   lr: lr_ptr_t;
   count: integer32;
-  acc: integer;
+  acc: rrp$set_t;
   lts: lts_ptr_t;
   n: integer32;
   op: opnd_ptr_t;
-  bits: integer;
+  bits: rrp$set_t;
 begin
   lr := rtn^.lrs;
   while lr <> nil do begin
     count := 0;
-    acc := 0;
+    acc := [];
     lr^.f2.b3_2 := false;
     lts := lr^.ltss;
     while lts <> nil do begin
@@ -75,24 +75,24 @@ begin
       end;
       lts^.f2.b3_2 := false;
       op := lts^.refs;
-      bits := 0;
+      bits := [];
       if op <> nil then begin
-        bits := opnd_bytes_ptr_t(op)^.rrp;
-        if (bits & 12) <> 0 then
+        bits := op^.h.rrp;
+        if bits * [rrp$modify, rrp$write] <> [] then
           count := count + 1;
         op := op^.link;
         while op <> nil do begin
-          bits := bits ! opnd_bytes_ptr_t(op)^.rrp;
+          bits := bits + op^.h.rrp;
           op := op^.link;
         end;
       end;
       lts^.rrp := lts^.rrp - [rrp$modify..rrp$intend_to_modify]
-                  + (rrp$set_t(bits) * [rrp$modify..rrp$intend_to_modify]);
-      acc := acc ! bits;
+                  + (bits * [rrp$modify..rrp$intend_to_modify]);
+      acc := acc + bits;
       lts := lts^.next;
     end;
     lr^.rrp := lr^.rrp - [rrp$modify..rrp$intend_to_modify]
-               + (rrp$set_t(acc) * [rrp$modify..rrp$intend_to_modify]);
+               + (acc * [rrp$modify..rrp$intend_to_modify]);
     lr^.f2.b3_1 := count = 1;
     lr := lr^.next;
   end;
@@ -285,6 +285,7 @@ var
   sc: integer32;
   v: integer32;
   m: integer;
+  props: rrp$set_t;
   ix: 0..7;
   kind: operand$t;
   form: integer;
@@ -433,8 +434,8 @@ begin
             end;
 
             { Its properties: read, write or modify. }
-            m := opnd_bytes_ptr_t(op)^.rrp & 16#1C;
-            if m = 16#10 then begin
+            props := op^.h.rrp * [rrp$modify, rrp$write, rrp$read];
+            if props = [rrp$read] then begin
               if op^.h.intend_to_modify then begin
                 while not instr^.opnds[j].h.modify do begin
                   j := j + 1;
@@ -451,7 +452,7 @@ begin
                 j := j + 1;
               end;
             end
-            else if (m = 8) or else (m = 4) then begin
+            else if (props = [rrp$write]) or else (props = [rrp$modify]) then begin
               if op^.lts^.refs <> op then
                 phase_instr_bug_check('[%M12A]_$CHECK_ENTIRE_ROUTINE: Anomalous LTS head: near line %LD%$',
                                       instr^);
@@ -491,8 +492,12 @@ begin
                    or else (lr2^.mate <> lr) or else (lr^.mate <> lr2) then
                   phase_instr_bug_check('[%M12A]\SANITY_$CHECK_ENTIRE_ROUTINE: (near line %LD, instr %3ZWD:%3ZWD), fp_reg_pair operands #%LD and #%LD are not well-mated LRs%$',
                                         instr^, bb^.num, instr^.num, i, k);
-                if (opnd_bytes_ptr_t(addr(instr^.opnds[i]))^.rrp & 60)
-                   <> (opnd_bytes_ptr_t(op)^.rrp & 60) then
+                if (instr^.opnds[i].h.rrp *
+                    [rrp$modify, rrp$write, rrp$read,
+                    rrp$intend_to_modify]) <>
+                    (op^.h.rrp *
+                    [rrp$modify, rrp$write, rrp$read,
+                    rrp$intend_to_modify]) then
                   phase_instr_bug_check('[%M12A]\SANITY_$CHECK_ENTIRE_ROUTINE: (near line %LD, instr %3ZWD:%3ZWD), fp_reg_pair operands #%LD and #%LD have different access properties%$',
                                         instr^, bb^.num, instr^.num, i, k);
               end

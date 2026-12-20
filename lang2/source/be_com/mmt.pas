@@ -598,7 +598,7 @@ var
   j, k, state: integer32;
   lr: lr_ptr_t;
   t: mmt_token_ptr_t;
-  r: integer;
+  r: rrp$set_t;
 begin
   if mmt_rtn_v_ptr_t(mmt_rtn)^.f227.has_async then begin
     bv_$initialize_bit_vectors(mmt_rtn, mmt_bits, 4, false);
@@ -613,12 +613,13 @@ begin
                                         operand$well_behaved_memory] then begin
                 lr := i^.opnds[j].ptr;
                 t := mmt_lr_v_ptr_t(lr)^.token;
-                r := opnd_bytes_ptr_t(addr(i^.opnds[j]))^.rrp;
-                if (r & 48) = 16 then begin
+                r := i^.opnds[j].h.rrp;
+                if r * [rrp$read, rrp$intend_to_modify] = [rrp$read] then begin
                   bv_$and_to(mmt_bits, bb^.transparent, t^.related, mmt_392);
                   bv_$or(mmt_bits, mmt_392, bb^.live_gen);
                 end
-                else if ((r & 12) <> 0) and then t^.f.from_alias
+                else if (r * [rrp$modify, rrp$write] <> []) and then
+                    t^.f.from_alias
                     and then not t^.desc.inexact then
                   bv_$clear(bb^.transparent, lr);
               end;
@@ -1849,7 +1850,7 @@ begin
     l^.bb := bb;
   end
   else begin
-    lir_utils_$add_lts_to_lr(0, lr, bb, l);
+    lir_utils_$add_lts_to_lr([], lr, bb, l);
     mmt_stats[7] := mmt_stats[7] + 1;
   end;
   get_new_lts := l;
@@ -1960,8 +1961,8 @@ begin
           end;
           l^.l40 := integer32(o);
           lr := o^.ptr;
-          lr^.rrp := rrp$set_t(integer(lr^.rrp) ! opnd_bytes_ptr_t(o)^.rrp);
-          l^.rrp := rrp$set_t(integer(l^.rrp) ! opnd_bytes_ptr_t(o)^.rrp);
+          lr^.rrp := lr^.rrp + o^.h.rrp;
+          l^.rrp := l^.rrp + o^.h.rrp;
           o^.lts := l;
           o^.link := nil;
         end;

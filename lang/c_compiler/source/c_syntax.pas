@@ -685,8 +685,8 @@ begin
   avoid_void := true;
   last := nil;
   t := d.dtype;
-  while t^.kind in [char_array_type, array_type, ptr_type,
-                    cc_func_returning_type] do begin
+  while (t^.kind = char_array_type) or else (t^.kind = array_type) or else
+      (t^.kind = ptr_type) or else (t^.kind = cc_func_returning_type) do begin
     last := t;
     if t^.kind = ptr_type then
       t := t^.ptr_to

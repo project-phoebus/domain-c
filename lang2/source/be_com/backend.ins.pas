@@ -2411,7 +2411,7 @@ function lir_utils_$create_preference_move(
   (16#C003), +2 lr's +57, +12 bb, +48 lr; lr's rrp gets the bits; the
   segment stored through lts (tr_utils' reading). }
 procedure lir_utils_$add_lts_to_lr(
-    rrp: integer;
+    rrp: rrp$set_t;
     lr: lr_ptr_t;
     bb: bb_ptr_t;
     out lts: lts_ptr_t); options(val_param); extern;
@@ -2421,7 +2421,7 @@ procedure lir_utils_$add_lts_to_lr(
   A04). }
 function lir_utils_$add_lts_after_lts(
     lts: lts_ptr_t;
-    rrp: integer;
+    rrp: rrp$set_t;
     bb: bb_ptr_t): lts_ptr_t; options(val_param); extern;
 
 { LIR_UTILS_$TRANS_INSERT_MOVE - op's physical segment separated from
