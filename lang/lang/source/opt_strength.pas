@@ -623,7 +623,7 @@ procedure opt_str_$add_substitution_point(
     var new: il_$node_ptr_t;
     var old: il_$node_ptr_t);
 var
-  n, o, x: il_$node_ptr_t;
+  n, o: il_$node_ptr_t;
   t: sr_temp_ptr_t;
   p: sr_point_ptr_t;
 begin
@@ -644,8 +644,7 @@ begin
   else begin
     if n^.kind = tree_node then
       if g_opt_tree_ptr_t(n)^.op = extend_top then begin
-        x := o;
-        opt_str_$add_substitution_point(g_opt_tree_ptr_t(n)^.opnd[1], x);
+        opt_str_$add_substitution_point(g_opt_tree_ptr_t(n)^.opnd[1], o);
       end;
     return;
   end;

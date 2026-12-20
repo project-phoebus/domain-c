@@ -492,7 +492,6 @@ var
   mode: integer;
   rl: integer;
   sz: integer32;
-  a: il_$node_ptr_t;
 begin
   mode := 0;
   d.f20.kind := 0;
@@ -552,8 +551,7 @@ begin
       end;
       if (n^.kind = tree_node) or else (n^.kind = gen_tree_node) then
         if (n^.tr_op = call_top) or else (n^.tr_op = func_call_top) then begin
-          a := n^.xp[10 + d.num];
-          get_rlen_and_size(a, rl, sz);
+          get_rlen_and_size(n^.xp[10 + d.num], rl, sz);
           ftn_param_vat_check(n^.xp[10 + d.num], rl, sz);
           if rl <> 0 then begin
             d.f16.rlen := rl;

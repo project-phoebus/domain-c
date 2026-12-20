@@ -190,7 +190,6 @@ type
 var
   x: bits_t;
   a: double;
-  r: double;
   c: il_$node_ptr_t;
   ok: boolean;
 begin
@@ -209,8 +208,7 @@ begin
                   if (x.lo = 0) and then ((x.hi & 16#FFFFF) = 0) then
                     ok := true
                   else begin
-                    r := 1.0 / x.d;
-                    x.d := r;
+                    x.d := 1.0 / x.d;
                     if (x.lo = 0) and then ((x.hi & 16#FFFFF) = 0) then
                       ok := true;
                   end;

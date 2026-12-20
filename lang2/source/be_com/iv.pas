@@ -4465,15 +4465,14 @@ end;
 procedure ixt_$mark_primary_used_fields(
     x: iv_iexpr_ptr_t); options(val_param); internal;
 var
-  l, ln, t: iv_lts_ptr_t;
+  l, ln: iv_lts_ptr_t;
   a, an: iv_addr_ptr_t;
 begin
   l := x^.ltss;
   while l <> nil do begin
     ln := l^.next;
     if not ixt_$induction_segment_exists(l) then begin
-      t := l;
-      iv_utils_$delete_induction_lts(t);
+      iv_utils_$delete_induction_lts(l);
     end
     else if l^.h.known then
       l^.cur^.h.used_known := true
@@ -4859,7 +4858,7 @@ end;
 procedure ixt_$cleanup_induction_expr(
     x: iv_iexpr_ptr_t); options(val_param); internal;
 var
-  l, ln, t: iv_lts_ptr_t;
+  l, ln: iv_lts_ptr_t;
   s, y, yn: lts_ptr_t;
 begin
   l := x^.ltss;
@@ -4878,8 +4877,7 @@ begin
     if ixt_$induction_segment_exists(l) then
       ixt_$cleanup_segment_references(s)
     else begin
-      t := l;
-      iv_utils_$delete_induction_lts(t);
+      iv_utils_$delete_induction_lts(l);
     end;
     l := ln;
   end;
@@ -5296,15 +5294,14 @@ end;
 procedure iv_$locate_induction_variables_at_loop_end(
     var bb: bb_ptr_t);
 var
-  b, t: bb_ptr_t;
+  b: bb_ptr_t;
   f: iv_state_ptr_t;
 begin
   b := bb;
   ivr_$finalize_induction_variables(b);
   if iv_vars <> nil then
     if not b^.f.irreducible then begin
-      t := b;
-      iv_$walk_basic_blocks_in_order(t, nil,
+      iv_$walk_basic_blocks_in_order(b, nil,
           addr(ixr_$scan_basic_block_for_induction_expressions), nil);
       ixt_$process_induction_transformations;
     end;

@@ -244,11 +244,8 @@ end;
 
 function get_reciprocal(
     t: il_$node_ptr_t): il_$node_ptr_t;
-var
-  r: double;
 begin
-  r := 1.0 / t^.real_value;
-  get_reciprocal := floating_token(r, t^.kind);
+  get_reciprocal := floating_token(1.0 / t^.real_value, t^.kind);
 end;
 
 { cmplxtk - the node of a single-precision complex (kind 90).

@@ -1128,7 +1128,6 @@ var
   r, s: il_$node_ptr_t;
   loc, aux, list: univ_ptr;
   regval: integer;
-  n: integer32;
 begin
   f := fixups;
   while f <> nil do begin
@@ -1174,8 +1173,7 @@ begin
             list := loc_build__open_list(loc_pool, 0, false);
             loc := loc_build__register_loc(14);
             loc_build__default(list, loc);
-            n := loc_build__close_list(list);
-            loc := pds_$make_loc(loc_pool, n);
+            loc := pds_$make_loc(loc_pool, loc_build__close_list(list));
             aux := pds_$make_aux_reg_val_rec(regval, loc);
             pds_$add_aux_rec(f^.rec, aux);
           end;

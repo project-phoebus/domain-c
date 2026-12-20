@@ -655,7 +655,6 @@ var
   found: boolean;
   h: univ_ptr;
   k: integer32;
-  n: integer32;
 begin
   if not enquiry then
     ass_$precondition_fail(
@@ -682,8 +681,7 @@ begin
     return;
   end;
   found := false;
-  n := walk_handler^.nnames;
-  for k := 1 to n do
+  for k := 1 to walk_handler^.nnames do
     found := bvs_$test_and_clear(raised,
                exception_name_index(walk_handler^.names[k])) or else found;
   if found then

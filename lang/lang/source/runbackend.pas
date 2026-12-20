@@ -280,7 +280,6 @@ var
   ref: il_$node_ptr_t;
   blk: il_$node_ptr_t;
   k: 0..15;
-  is_routine: boolean;
 begin
   if n^.kind = reloc_absolute_addr_con then begin
     k := n^.xw[10];
@@ -295,8 +294,7 @@ begin
     return;
   end;
   if k in [4, 5, 6, 9] then begin
-    is_routine := routine_reference_class(target, blk, ref) = 0;
-    if is_routine then begin
+    if routine_reference_class(target, blk, ref) = 0 then begin
       blk^.blk_atts.visible := true;
       is_routine_reference_addr_con := true;
       return;
@@ -654,15 +652,13 @@ end;
 
 procedure build_call_graph_walk_block;
 var
-  is_routine: boolean;
   ref: il_$node_ptr_t;
   saved_block: il_$node_ptr_t;
   saved_ref_stmt: il_$node_ptr_t;
   saved_stmt: il_$node_ptr_t;
   s: il_$node_ptr_t;
 begin
-  is_routine := routine_reference_class(b, b, ref) = 0;
-  if is_routine then
+  if routine_reference_class(b, b, ref) = 0 then
     if not b^.blk_atts.visited_depth_first then begin
       b^.blk_atts.visited_depth_first := true;
       if b^.xp[25] <> nil then
@@ -1117,7 +1113,6 @@ var
   e: rb_edge_ptr_t;
   blk: il_$node_ptr_t;
   ref: il_$node_ptr_t;
-  is_routine: boolean;
 begin
   b^.blk_atts.visited_depth_first := true;
   e := rb_edge_ptr_t(b^.xp[61]);
@@ -1126,8 +1121,7 @@ begin
       if e^.callee^.kind in [program_blk, module_blk, procedure_blk,
                              function_blk, inner_blk, blockdata_blk] then
         if not e^.callee^.blk_atts.visited_depth_first then begin
-          is_routine := routine_reference_class(e^.callee, blk, ref) = 0;
-          if is_routine then
+          if routine_reference_class(e^.callee, blk, ref) = 0 then
             optimize_and_code_depth_first(e^.callee);
         end;
     e := e^.caller_next;

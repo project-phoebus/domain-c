@@ -3398,7 +3398,6 @@ var
   bb, head: bb_ptr_t;
   l: lts_ptr_t;
   any: boolean;
-  ok: boolean;
 begin
   move_add_to_hammock_head := false;
   bb := add^.bb;
@@ -3416,8 +3415,7 @@ begin
   if head^.f14.kind = 1 then
     return;
   any := false;
-  ok := could_adjust_hammock_contents(head^.l102, l^.lr, disp, any);
-  if not ok or else not (force or any) then
+  if not could_adjust_hammock_contents(head^.l102, l^.lr, disp, any) or else not (force or any) then
     return;
   adjust_hammock_contents(head^.l102, add^.opnds[3].lts, disp);
   move_add_to_new_bb(add, head, nil, true);

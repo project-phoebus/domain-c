@@ -676,13 +676,11 @@ end;
 procedure iosub_$selected_io_term;
 var
   st: status_$t;
-  len: integer32;
 begin
   if (iosub_$object_open in iosub_$state) and then (severity <= 2) then begin
     obj_$close(obj_chan, st);
     if st.all <> 0 then begin
-      len := 11;
-      error_$std_format(st, '"%LA"%$', 'binary file', len);
+      error_$std_format(st, '"%LA"%$', 'binary file', 11);
       severity := 4;
     end;
   end;

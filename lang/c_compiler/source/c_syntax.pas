@@ -2253,7 +2253,6 @@ label
 var
   es: c_enumset_t;
   nm: c_name_t;
-  t: c_type_ptr_t;
   tag: c_tag_ptr_t;
   err: boolean;
   et: c_type_ptr_t;
@@ -2326,8 +2325,7 @@ body:
     if token_kind = ctk_semicolon then
       return;
   end;
-  t := et;
-  enum_list(es, t);
+  enum_list(es, et);
   if err then
     return;
 define:

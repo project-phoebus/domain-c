@@ -864,15 +864,14 @@ function all_promoted_types(
     l: c_parlist_ptr_t): boolean; options(val_param); internal;
 var
   i: integer;
-  t, u: c_type_ptr_t;
+  t: c_type_ptr_t;
 begin
   all_promoted_types := false;
   if l <> nil then begin
     for i := 1 to l^.count do begin
       t := def_drop_tnames(l^.types[i]);
       if t^.kind <> label_ob then begin
-        u := promote_type(t);
-        if u <> t then
+        if promote_type(t) <> t then
           return;
       end;
     end;
@@ -2675,7 +2674,6 @@ var
   p: c_parm_ptr_t;
   b, blk, enc: c_blk_ptr_t;
   v: c_sym_ptr_t;
-  o: il_$att_set_t;
 begin
   nm := name;
   s := c_sym_ptr_t(il_178);
@@ -2784,8 +2782,7 @@ begin
         b^.lev.nparms := n;
         b^.lev.level := level_val;
         b^.name.line := nm.line;
-        o := b^.bits.opts;
-        b^.bits.opts := o + fl + opts;
+        b^.bits.opts := b^.bits.opts + fl + opts;
         goto 7;
       end;
 8:
