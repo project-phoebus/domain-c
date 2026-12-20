@@ -1959,3 +1959,38 @@ cc.m68k unless marked.
     (`&', `!' and xor: lir_main_$save_and_restore_code, 0x24B6AC to
     0x24BF00), where booleans would be tested by `tst.b' and joined
     before the conversion.
+253. **A run of `cmp #a,X; beq' ended by one `bra' is a `case'.**  The
+    compares stand in the order of the labels, the arms in the order of
+    the source.  Two arms with the same statement stay two arms; a label
+    whose compare goes to the end of the case has an empty arm; one
+    label is enough for a `case'.  `cmp; beq end; bra set' before an
+    assignment is `if ... then return' in front of it, and `seq; seq;
+    or' a plain `or' where branches would be `or else'.
+254. **Where a boolean function's result is loaded.**  `st' at the head,
+    branches to the end and a `clr.b' there: `f := true; if ... then
+    return; ...; f := false'.  `clr.b D0; bra' at each failure, not
+    merged: `f := false; return' at each.  A branch out of a loop to an
+    `st D0' after it: `exit', then `f := true'.
+255. **Loops closed by a `bra' back** have their test at the head or in
+    the middle: `repeat if not c then exit; ... until false', `repeat x
+    := f(..); if x = nil then exit; ... until false'.  A loop entered
+    at code that stands before its bottom test is `goto 10; repeat ...;
+    10: get; until c'.
+256. **Counted loops.**  `dbf' is a `for'.  The others are written out:
+      - `subq; tst.l; bgt' entered by a `ble' past it: `while k > 0 do
+        begin ...; k := k - 1 end'
+      - `subq; bne': `repeat ... k := k - 1 until k = 0'
+      - `subq; bpl': `until k < 0', or `while k >= 0'
+      - `addq; cmp; bne' and `addq; cmp; ble': `until k = n', `until
+        k > n'
+      - `bra' to the test, `addq; cmp; blt' or `ble': `while k < n',
+        `while k <= n'
+    A step before the use is in the source: `k := k - 1; use t[k]'.
+257. **`(An)+' is a pointer stepped by the source:** `p^ := x; p :=
+    univ_ptr(integer32(p) + 4)'.  `p := addr(p^[1])' gives `lea
+    (4,An),An'.  `cmpm.l (A0)+,(A1)+; dbne' compares two records.
+258. **A word's widening shows its sign.**  For a comparison or a sum with
+    a longword an integer is widened by `move.w; ext.l', an unsigned
+    subrange by `clr.l; move.w' (and then `bhi', `bls', `bcc', `bcs'
+    when both sides are unsigned).  Two words compared with `bhi' and
+    its like are both unsigned subranges (docs/dpc-gaps.md 119).

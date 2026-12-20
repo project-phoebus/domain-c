@@ -2237,6 +2237,7 @@ an_kind_t(...), '>')', PAS_$WRITE with the run time's name table).
     and builds in the frame as an integer32's.  The images: `and.w D0,D3;
     ...; clr.l D4; bset D3,D4' (opt_reachdef's bset and bclr, cc.m68k and
     cc.a88k).  Test: scratch for-t21/and31.pas, by_long.
+    **Fixed in 93cb63e**.
 
 111. **A dead branch left by the jump merging.**  Where the first arm of a
     `case' is the same as a later one its code goes, but its `bra' stays
@@ -2244,6 +2245,7 @@ an_kind_t(...), '>')', PAS_$WRITE with the run time's name table).
     exact before; token_$constant_byte_size; after a `bra.w' in
     find_driver_for_tst).  No label leads to it.  New in dpc 9a5fd4d.
     Test: scratch for-t21/deadbra.pas.
+    **Fixed in 93cb63e**.
 
 112. **The value of an `and then' or `or else' expression.**  The images
     branch on every operand but the last, whose value goes into the
@@ -2262,6 +2264,7 @@ an_kind_t(...), '>')', PAS_$WRITE with the run time's name table).
     26; a value followed by the `clr.b' alone at 91 and 76, which an `if'
     with an assignment in each arm gives too.  Test: scratch
     for-t21/shortval.pas.
+    **Fixed in 93cb63e**.
 
 113. **A signed field within one byte.**  A packed field of a subrange
     with negative values, read as an integer: `move.b (-12,A2),D0;
@@ -2275,6 +2278,7 @@ an_kind_t(...), '>')', PAS_$WRITE with the run time's name table).
     asr.w #3' (a best effort by its own warning, "its sign extension is
     not catalogued").  Compiles, and the code is right; it differs.
     Test: scratch for-t21/signfield.pas.
+    **Fixed in 93cb63e**.
 
 114. **`in' with an integer on a set of 256 is checked.**  The member's
     declared type decides, as in 70 and 105: an integer gets `move.w
@@ -2289,6 +2293,7 @@ an_kind_t(...), '>')', PAS_$WRITE with the run time's name table).
     more.  dpc checks neither ("unguarded", after an SR10 binary).  The
     code is right where the member is in range.  Test: scratch
     for-t21/inwide.pas.
+    **Fixed in 93cb63e**.
 
 115. **A pointer function's value shares A0 with the local it comes
     from.**  With no call after it the value is in A0 from the start,
@@ -2337,3 +2342,15 @@ an_kind_t(...), '>')', PAS_$WRITE with the run time's name table).
     (0x0D612E), or the 1 in a register (propagate_up_cost, 0x23A9AA
     `sub.w D2,D0').  dpc always has `dbf'.  Everywhere else the
     images have `dbf' too (1100 and 1700 of them); low priority.
+
+119. **A small unsigned subrange is widened by `ext.l' in a comparison.**
+    `i > last' with `i: 0..1023' and `last' a longword: the images have
+    `clr.l D0; move.w D1,D0; cmp.l D2,D0' (bv_$or, cc.a88k 0x224FAA, and
+    eleven more routines of bv; spill_find_next), with `bls' where
+    `last' is unsigned (0..16#7FFFFFFF) and `ble' where it is an
+    integer32 (0x225710).  dpc has `move.w D1,D0; ext.l D0' and `ble' in
+    both, `clr.l' only from 0..65535.  Over both images: of the words
+    widened for a longword comparison the sign-extended ones are
+    integers here, the zero-extended ones unsigned subranges.  As a
+    value (`f := r^.n') dpc does zero-extend.  Test: scratch
+    for-t21/subwiden.pas.
