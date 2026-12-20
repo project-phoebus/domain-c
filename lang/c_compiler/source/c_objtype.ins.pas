@@ -161,8 +161,8 @@ type
           enum_unused_24: integer32;    { +24 }
           enum_high: integer32;         { +28 }
           enum_low: integer32;          { +32 }
-          enum_uhigh: integer32;        { +36: compared unsigned }
-          enum_ulow: integer32);        { +40: compared unsigned }
+          enum_uhigh: 0..16#7FFFFFFF;   { +36 }
+          enum_ulow: 0..16#7FFFFFFF);   { +40 }
       { A pointer (130; 36 bytes from def_ptr): the type pointed to, its
         attributes (+20 the alignment add_pn is given when the pointer
         is dereferenced, +16 bits 19 const and 0 volatile), and a

@@ -931,8 +931,6 @@ label
   10, 20;
 var
   b: bb_ptr_t;
-  t: bb_ptr_t;
-  e: fg_edge_ptr_t;
   k: integer32;
 begin
   if edge = nil then begin
@@ -946,19 +944,16 @@ begin
   repeat
     b := edge^.target;
     if b^.f.asynchronous_return then begin
-      if not b^.f.asynchronous_path then begin
-        e := b^.succs;
-        t := e^.target;
-        if t^.f.asynchronous_path then begin
-          if not e^.next_succ^.target^.f.asynchronous_path then
-            b := t;
-        end
-        else begin
-          b := b^.succs^.next_succ^.target;
-          if not b^.f.asynchronous_path then
-            bug_check('LIR_UTILS_$GET_NEXT_ASYNC_EXPOSED_LR:  not asynchronous path%$');
-        end;
-      end;
+      if not b^.f.asynchronous_path then
+        if not (b^.succs^.target^.f.asynchronous_path
+            and then b^.succs^.next_succ^.target^.f.asynchronous_path) then
+          if b^.succs^.target^.f.asynchronous_path then
+            b := b^.succs^.target
+          else begin
+            b := b^.succs^.next_succ^.target;
+            if not b^.f.asynchronous_path then
+              bug_check('LIR_UTILS_$GET_NEXT_ASYNC_EXPOSED_LR:  not asynchronous path%$');
+          end;
       if lr = nil then
         k := 0
       else

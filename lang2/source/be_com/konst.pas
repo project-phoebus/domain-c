@@ -401,9 +401,7 @@ begin
     dd.sym := nil
   else
     dd.sym := a^.sym;
-  k := ord(a^.k.kind);
-  if ord(b^.k.kind) < k then
-    k := ord(b^.k.kind);
+  k := min(ord(a^.k.kind), ord(b^.k.kind));
   case k of
     4:
       if a^.r.lo <> b^.r.lo then begin
@@ -434,12 +432,8 @@ begin
   end;
   goto 30;
 10:
-  dd.r.lo := a^.r.lo;
-  if dd.r.lo > b^.r.lo then
-    dd.r.lo := b^.r.lo;
-  dd.r.hi := a^.r.hi;
-  if dd.r.hi < b^.r.hi then
-    dd.r.hi := b^.r.hi;
+  dd.r.lo := min(a^.r.lo, b^.r.lo);
+  dd.r.hi := max(a^.r.hi, b^.r.hi);
   x := xor(a^.b.value, b^.b.value);
 20:
   dd.b.value := (~x) & a^.b.value;

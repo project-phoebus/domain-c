@@ -221,13 +221,9 @@ var
   st: g_opt_stmt_ptr_t;
   lv: rl_longs_ptr_t;
 begin
-  s := rshft(p1, 1);
-  if s > r^.first then
-    s := r^.first;
+  s := min(rshft(p1, 1), r^.first);
   r^.first := s;
-  s := rshft(p2, 1);
-  if s <= r^.last then
-    s := r^.last;
+  s := max(rshft(p2, 1), r^.last);
   r^.last := s;
   s := rshft(p1, 1);
   idx := p1 - opt_region - opt_region + 34;
@@ -303,13 +299,9 @@ begin
   if f < a^.first then
     if a^.first > b^.last then
       return;
-  lo := a^.first;
-  if lo <= f then
-    lo := f;
+  lo := max(a^.first, f);
   lo := rshft(lo - opt_region + 1, 4) + 1;
-  hi := a^.last;
-  if hi > b^.last then
-    hi := b^.last;
+  hi := min(a^.last, b^.last);
   hi := rshft(hi - opt_region + 1, 4) + 1;
   for i := hi downto lo do
     if a^.live^[i - 1] * b^.live^[i - 1] <> [] then begin

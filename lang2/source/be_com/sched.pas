@@ -1001,9 +1001,7 @@ begin
          in sc_calls then
         if r^.h.read and then (r^.h.num > 1) then
           op^.h.b2_3_0 := 0;
-  h := lts^.w32 + (op^.h.b2_3_0 + 1) * 4;
-  if h <= i^.height then
-    h := i^.height;
+  h := max(lts^.w32 + (op^.h.b2_3_0 + 1) * 4, i^.height);
   i^.height := h;
   i^.enable := i^.enable - 1;
   if i^.enable = 0 then
@@ -1757,9 +1755,7 @@ begin
           i^.enable := i^.enable + 1;
           if not op.lts^.f2.setup then
             p1_setup_lts(op.lts);
-          h := (i^.height & 16#FFFC) + op.h.b2_3_0 * 4;
-          if h <= op.lts^.w32 then
-            h := op.lts^.w32;
+          h := max((i^.height & 16#FFFC) + op.h.b2_3_0 * 4, op.lts^.w32);
           op.lts^.w32 := h;
           if op.lts^.ec = 0 then
             bug_check('SCHED_$PASS1: segment EC about to go negative%$');

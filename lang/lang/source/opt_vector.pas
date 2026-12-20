@@ -1501,27 +1501,21 @@ end;
 procedure opt_vec_$process_loop(
     s: il_$node_ptr_t;
     b: boolean); options(val_param);
-var
-  c: il_$node_ptr_t;
-  l: il_$node_ptr_t;
 begin
   if 19 in cargs_$options.opt_on then
     if il_180^.blk_atts.call = call_ftn then
-      if s^.kind = cbranch_node then begin
-        c := ov_stmt_ptr_t(s)^.br_cond;
-        if c^.kind = cmp_tree_node then
-          if ov_tree_ptr_t(c)^.op = compare_top then begin
-            l := il_$node_ptr_t(ov_stmt_ptr_t(s)^.br_target);
-            if l^.kind = label_node then
-              if l^.lab_atts.class = lbl_for_exit then begin
-                c := ov_tree_ptr_t(c)^.opnd[1];
-                if c^.kind = fortran_symbol then
-                  if var_$temporary in c^.fs_attr then
-                    if var_$loop_trip_count in c^.fs_attr then
-                      process_candidate(ov_stmt_ptr_t(s));
-              end;
-          end;
-      end;
+      if s^.kind = cbranch_node then
+        if il_$node_ptr_t(ov_stmt_ptr_t(s)^.br_cond)^.kind = cmp_tree_node then
+          if ov_tree_ptr_t(ov_stmt_ptr_t(s)^.br_cond)^.op = compare_top then
+              if il_$node_ptr_t(ov_stmt_ptr_t(s)^.br_target)^.kind = label_node then
+                if il_$node_ptr_t(ov_stmt_ptr_t(s)^.br_target)^.lab_atts.class
+                    = lbl_for_exit then
+                  if ov_tree_ptr_t(ov_stmt_ptr_t(s)^.br_cond)^.opnd[1]^.kind = fortran_symbol then
+                    if var_$temporary in
+                       ov_tree_ptr_t(ov_stmt_ptr_t(s)^.br_cond)^.opnd[1]^.fs_attr then
+                      if var_$loop_trip_count in
+                         ov_tree_ptr_t(ov_stmt_ptr_t(s)^.br_cond)^.opnd[1]^.fs_attr then
+                        process_candidate(ov_stmt_ptr_t(s));
 end;
 
 { opt_vec_$process_routine - under opt_on 19, each branch (142) of the

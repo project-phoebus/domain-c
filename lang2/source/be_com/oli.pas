@@ -1678,7 +1678,8 @@ end;
   sizes, or a remainder (d mod (b - a), or (b - a) mod d when b - a is
   not below d) beyond the larger size; or a zero remainder with d and
   b - a of opposite signs.  0x2592D4, 0xE8 bytes: m$ois$lll the
-  remainder. }
+  remainder.  The remainders are compared by min(-r, r), never above 0
+  (max, or abs, meant), as found. }
 
 function simple_test(
     a: integer32;
@@ -1694,9 +1695,7 @@ var
 begin
   simple_test := false;
   if iv_expressions_differ_by_const(e1, e2, d) then begin
-    m := x;
-    if m < y then
-      m := y;
+    m := max(x, y);
     if abs(d) >= m then
       if a = b then
         if d <> 0 then begin
@@ -1713,11 +1712,12 @@ begin
         goto 99;
       end;
       if diff < d then
-        if abs(r) > m then begin
+        if min(-r, r) > m then begin
           simple_test := true;
           goto 99;
         end;
-      if abs(diff mod d) > m then
+      r := diff mod d;
+      if min(-r, r) > m then
         simple_test := true;
     end
     else if ((d > 0) and (diff < 0)) or else ((d < 0) and then (diff > 0)) then
@@ -1738,19 +1738,14 @@ function gcd_test(
     x: integer32;
     y: integer32): boolean; options(val_param); internal;
 var
-  d, m: integer32;
+  d: integer32;
 begin
   gcd_test := false;
   if iv_expressions_differ_by_const(e1, e2, d) then
     if ((d mod gcd(a, b)) <> 0) and then (x = y) then
       gcd_test := true
-    else begin
-      m := x;
-      if m < y then
-        m := y;
-      if d mod gcd(a, b) >= m then
-        gcd_test := true;
-    end;
+    else if d mod gcd(a, b) >= max(x, y) then
+      gcd_test := true;
 end;
 
 { slope_test - references with increments a and b and initial addresses
@@ -1771,9 +1766,7 @@ var
 begin
   dep := false;
   if iv_expressions_differ_by_const(e1, e2, d) then begin
-    m := x;
-    if m < y then
-      m := y;
+    m := max(x, y);
     if (abs(d) >= m) and then (((a < 0) and (b > 0) and (d < 0)) or else
         ((d > 0) and then (a > 0) and then (b < 0))) then
       dep := true

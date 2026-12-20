@@ -320,10 +320,7 @@ begin
         'SPOS_$RESUME_FILE -- resumming main source region when still %lsd include files active%$',
         include_depth);
     spos_$line := db.regions[0].line;
-    if spos_$line > 32767 then
-      spos_$position := 32767
-    else
-      spos_$position := spos_$line;
+    spos_$position := min(spos_$line, 32767);
     spos_$region := 0;
   end
   else begin
@@ -397,10 +394,7 @@ begin
     db.regions[0].dtm := dtm;
   end;
   spos_$line := line - 1;
-  if spos_$line > 32767 then
-    spos_$position := 32767
-  else
-    spos_$position := spos_$line;
+  spos_$position := min(spos_$line, 32767);
 end;
 
 { spos_$is_main_source_file - region = 0.

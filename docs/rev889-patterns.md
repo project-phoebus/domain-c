@@ -2035,3 +2035,19 @@ cc.m68k unless marked.
     out any local moves the others' offsets, and the plain score rises
     even when the local was the original's.  Compare with the offsets
     masked, require the image's frame, and read the image as well.
+266. **`min' and `max' are built in, and leave their own code.**  The
+    first operand copied, compared with the second, the second loaded
+    over it, the result stored always: `move.l D3,D2; cmp.l (32,A3),D2;
+    ble; move.l (32,A3),D2; move.l D2,(32,A3)' is `low := min(sv, low)'
+    (def_enum_list, cc.a88k).  `if low > sv then low := sv' stores in
+    one arm only.  The branches are `ble' and `bge' signed, `bls' and
+    `bhi' unsigned: the unsigned `max' takes the second operand when
+    both are equal, so `if a <= b then a := b' in a reading is
+    `a := max(a, b)'.  Operands of different types are widened first;
+    the images' comparison of two words means both were unsigned words.
+    Not every clamp is one: `n := len; if n > 513 then n := 513' stands
+    in write_ln, `min(len, 513)' in iosub_$write.
+267. **`min(-r, r)' for `abs(r)'.**  simple_test of oli has `neg.l D6;
+    cmp.l D3,D6; ble; move.l D3,D6', the smaller of r and -r, compared
+    with a maximum by `>': never true for a positive one.  An original
+    slip (`max' meant), kept.  `abs' is `tst; bpl; neg' (195).

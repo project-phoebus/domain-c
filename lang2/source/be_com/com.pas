@@ -527,8 +527,8 @@ function find_exit_writer(
 var
   pair: boolean;
   l: lts_ptr_t;
-  lr2, lr: lr_ptr_t;
-  i, ip, iq: instr_ptr_t;
+  lr2: lr_ptr_t;
+  ip, iq: instr_ptr_t;
   b: bb_ptr_t;
   p, q: opnd_ptr_t;
   r: lts_ptr_t;
@@ -547,11 +547,9 @@ begin
     return;
   end;
   if not (rrp$modify in lr2^.rrp) and then (lr2^.id = 0) then begin
-    lr := o^.lts^.lr;
-    if (lr^.id = 0) and then not (rrp$modify in lr^.rrp) then begin
-      bv_$make_live_range_complex(com_rtn^, lr);
-      i := utils_ins_$operands_instruction(o);
-      b := i^.bb;
+    if (o^.lts^.lr^.id = 0) and then not (rrp$modify in o^.lts^.lr^.rrp) then begin
+      bv_$make_live_range_complex(com_rtn^, o^.lts^.lr);
+      b := utils_ins_$operands_instruction(o)^.bb;
       l := o^.lts;
       l^.f2.final := true;
       l^.lr^.f2.b3_1 := true;
@@ -2118,31 +2116,29 @@ label
   9;
 var
   r, found: boolean;
-  lr: lr_ptr_t;
-  prev, x: lts_ptr_t;
+  d, prev, x: lts_ptr_t;
   j, q: com_jbi_ptr_t;
-  ji: instr_ptr_t;
 begin
-  lr := l^.lr;
-  if lr^.id = 0 then
+  if l^.lr^.id = 0 then
     r := not (rrp$intend_to_modify in l^.rrp)
   else begin
     r := false;
     if not l^.f2.first_in_bb then
-      if utils_$find_last_lts_in_bb(lr, l^.bb, prev) <> l then
+      if utils_$find_last_lts_in_bb(l^.lr, l^.bb, prev) <> l then
         goto 9;
     if l^.rrp * [rrp$modify, rrp$write] = [] then begin
-      l := l^.l44;
-      if l = nil then
+      d := l^.l44;
+      if d = nil then
         goto 9;
     end
     else
-    if l^.lr^.f2.b3_1 or else (l^.bb^.mark146 <> mark) then begin
+      d := l;
+    if d^.lr^.f2.b3_1 or else (d^.bb^.mark146 <> mark) then begin
       r := true;
       goto 9;
     end;
-    if l^.f2.final then begin
-      x := l^.l28;
+    if d^.f2.final then begin
+      x := d^.l28;
       while x <> nil do begin
         if x^.bb^.mark146 <> mark then begin
           r := true;
@@ -2150,14 +2146,13 @@ begin
         end;
         x := x^.l28;
       end;
-      j := com_jbi_ptr_t(l^.l44);
+      j := com_jbi_ptr_t(d^.l44);
       while j <> nil do begin
-        ji := j^.instr;
-        if ji^.bb^.mark146 = mark then begin
-          if l^.bb^.f20.b20_2 then
-            if ji^.bb^.f.distinguished_entry then
-              if not ji^.bb^.f.irreducible then begin
-                q := com_jbi_ptr_t(ji^.opnds[3].link);
+        if j^.instr^.bb^.mark146 = mark then begin
+          if d^.bb^.f20.b20_2 then
+            if j^.instr^.bb^.f.distinguished_entry then
+              if not j^.instr^.bb^.f.irreducible then begin
+                q := com_jbi_ptr_t(j^.instr^.opnds[3].link);
                 found := false;
                 while q <> nil do begin
                   if q <> j then
@@ -2173,7 +2168,7 @@ begin
                 end;
               end;
         end
-        else if ji^.bb <> exit_bb then begin
+        else if j^.instr^.bb <> exit_bb then begin
           r := true;
           goto 9;
         end;
@@ -2210,7 +2205,7 @@ label
   8;
 var
   b: bb_ptr_t;
-  i, prv, j, p: instr_ptr_t;
+  i, prv, j: instr_ptr_t;
   found, r, created: boolean;
   k: integer32;
   q: opnd_ptr_t;
@@ -2267,12 +2262,11 @@ begin
         while (j <> nil) and then
               not ((j^.opc <> ord(opc$join_bp)) and then (j^.opc <> ord(opc$label))) do
           j := j^.next;
-        p := j^.prev;
-        i^.prev := p;
-        if p = nil then
+        i^.prev := j^.prev;
+        if j^.prev = nil then
           exits^.first := i
         else
-          p^.next := i;
+          j^.prev^.next := i;
         i^.next := j;
         j^.prev := i;
         i^.bb := exits;

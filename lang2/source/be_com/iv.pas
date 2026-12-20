@@ -628,56 +628,51 @@ end;
 function get_canonical_compare_node(
     e: iv_expr_ptr_t): iv_expr_ptr_t; options(val_param); internal;
 var
-  r, x, y: iv_expr_ptr_t;
+  x: iv_expr_ptr_t;
 begin
-  r := nil;
+  get_canonical_compare_node := nil;
   if e <> nil then
     case e^.kind of
       iv_value, iv_lts, iv_operand:
-        r := e;
+        get_canonical_compare_node := e;
       iv_add, iv_sub: begin
         x := e^.right;
         case x^.kind of
           iv_value, iv_lts, iv_operand:
-            r := x;
-          iv_neg: begin
-            y := x^.left;
-            case y^.kind of
+            get_canonical_compare_node := x;
+          iv_neg:
+            case x^.left^.kind of
               iv_lts, iv_operand:
-                r := y;
+                get_canonical_compare_node := x^.left;
               iv_mul:
-                if y^.left^.kind = iv_lts then
-                  r := y^.left;
+                if x^.left^.left^.kind = iv_lts then
+                  get_canonical_compare_node := x^.left^.left;
               otherwise
                 ;
             end;
-          end;
           iv_mul:
             if x^.left^.kind = iv_lts then
-              r := x^.left;
+              get_canonical_compare_node := x^.left;
           otherwise
             ;
         end;
       end;
-      iv_neg: begin
-        y := e^.left;
-        case y^.kind of
+      iv_neg:
+        case e^.left^.kind of
           iv_lts, iv_operand:
-            r := y;
+            get_canonical_compare_node := e^.left;
           iv_mul:
-            if y^.left^.kind = iv_lts then
-              r := y^.left;
+            if e^.left^.left^.kind = iv_lts then
+              get_canonical_compare_node := e^.left^.left;
           otherwise
             ;
         end;
-      end;
       iv_mul:
         if e^.left^.kind = iv_lts then
-          r := e^.left;
+          get_canonical_compare_node := e^.left;
       otherwise
         ;
     end;
-  get_canonical_compare_node := r;
 end;
 
 { get_canonical_base_node - a sum's or difference's right child, any
@@ -741,7 +736,7 @@ function build_multiplier_from_base(
     e: iv_expr_ptr_t;
     positive: boolean): iv_expr_ptr_t; options(val_param); internal;
 var
-  r, x: iv_expr_ptr_t;
+  r: iv_expr_ptr_t;
 begin
   r := nil;
   case e^.kind of
@@ -753,12 +748,11 @@ begin
         r := iv_utils_$canonicalize_expression(iv_utils_$create_neg_expression(r));
     end;
     iv_neg: begin
-      x := e^.left;
-      case x^.kind of
+      case e^.left^.kind of
         iv_value, iv_lts, iv_operand:
           r := iv_utils_$create_value_expression(1 - ord(positive) * 2);
         iv_mul: begin
-          r := x^.right;
+          r := e^.left^.right;
           if positive then
             r := iv_utils_$canonicalize_expression(iv_utils_$create_neg_expression(r));
         end;
@@ -1011,56 +1005,51 @@ end;
 function clean_up_additive_canonical_result(
     e: iv_expr_ptr_t): iv_expr_ptr_t; options(val_param); internal;
 var
-  r, a, b, d, t, t2: iv_expr_ptr_t;
+  a, b, d: iv_expr_ptr_t;
 begin
-  r := e;
   if (e^.kind = iv_add) or else (e^.kind = iv_sub) then begin
     a := e^.left;
     b := e^.right;
     if iv_utils_$expression_is_zero(b) then begin
-      t := b;
-      free_expression(t);
+      free_expression(b);
       free_expression(e);
-      r := a;
+      e := a;
     end
     else if b^.kind = iv_neg then begin
       a := b^.left;
-      t := b;
-      free_expression(t);
-      if r^.kind = iv_add then
-        r^.kind := iv_sub
+      free_expression(b);
+      if e^.kind = iv_add then
+        e^.kind := iv_sub
       else
-        r^.kind := iv_add;
-      r^.right := a;
+        e^.kind := iv_add;
+      e^.right := a;
     end
     else if b^.kind = iv_operand then begin
-      if (r^.kind = iv_sub) and then same_base_operand(a, b) then begin
+      if (e^.kind = iv_sub) and then same_base_operand(a, b) then begin
         a := operand_offset_difference(a, b);
         iv_utils_$delete_expression(e);
-        r := a;
+        e := a;
       end
-      else if (r^.kind = iv_add) and then (a^.kind = iv_neg)
+      else if (e^.kind = iv_add) and then (a^.kind = iv_neg)
           and then same_base_operand(a^.left, b) then begin
         a := operand_offset_difference(b, a^.left);
         iv_utils_$delete_expression(e);
-        r := a;
+        e := a;
       end
       else begin
         d := nil;
-        if (r^.kind = iv_sub) and then (a^.kind = iv_add)
+        if (e^.kind = iv_sub) and then (a^.kind = iv_add)
             and then same_base_operand(a^.right, b) then
           d := operand_offset_difference(a^.right, b)
-        else if (r^.kind = iv_add) and then (a^.kind = iv_sub)
+        else if (e^.kind = iv_add) and then (a^.kind = iv_sub)
             and then same_base_operand(b, a^.right) then
           d := operand_offset_difference(b, a^.right);
         if d <> nil then begin
           free_expression(e);
-          r := iv_utils_$create_add_expression(a^.left, d);
+          e := iv_utils_$create_add_expression(a^.left, d);
           free_expression(a^.right);
-          t := a;
-          free_expression(t);
-          t2 := b;
-          free_expression(t2);
+          free_expression(a);
+          free_expression(b);
         end;
       end;
     end
@@ -1068,45 +1057,40 @@ begin
         and then (b^.left^.kind <> iv_lts) and then (a^.left^.kind <> iv_lts)
         and then (b^.right^.kind = iv_lts) and then (a^.right^.kind = iv_lts)
         and then (b^.right^.lts = a^.right^.lts) then begin
-      r := iv_utils_$create_mul_expression(
+      e := iv_utils_$create_mul_expression(
           iv_utils_$canonicalize_expression(
-              create_add_or_sub_expression(r^.kind = iv_add, a^.left, b^.left)),
+              create_add_or_sub_expression(e^.kind = iv_add, a^.left, b^.left)),
           a^.right);
       free_expression(b^.right);
-      t := b;
-      free_expression(t);
-      t2 := a;
-      free_expression(t2);
+      free_expression(b);
+      free_expression(a);
     end
     else if (b^.kind = iv_mul) and then (a^.kind = iv_mul)
         and then (b^.left^.kind <> iv_lts) and then (a^.left^.kind <> iv_lts)
         and then (a^.right^.kind = iv_value) and then (b^.right^.kind = iv_value)
         and then (-a^.right^.value = b^.right^.value) then begin
-      r := iv_utils_$create_mul_expression(
+      e := iv_utils_$create_mul_expression(
           iv_utils_$canonicalize_expression(
-              create_add_or_sub_expression(r^.kind <> iv_add, a^.left, b^.left)),
+              create_add_or_sub_expression(e^.kind <> iv_add, a^.left, b^.left)),
           a^.right);
       free_expression(b^.right);
-      t := b;
-      free_expression(t);
-      t2 := a;
-      free_expression(t2);
+      free_expression(b);
+      free_expression(a);
     end
     else if (b^.kind = iv_mul) and then (a^.kind = iv_mul)
         and then iv_utils_$compare_expressions(b, a) then
-      if r^.kind = iv_sub then begin
-        iv_utils_$delete_expression(r);
-        r := iv_utils_$create_value_expression(0);
+      if e^.kind = iv_sub then begin
+        iv_utils_$delete_expression(e);
+        e := iv_utils_$create_value_expression(0);
       end
       else begin
-        t := a;
-        iv_utils_$delete_expression(t);
-        free_expression(r);
-        r := iv_utils_$canonicalize_expression(
+        iv_utils_$delete_expression(a);
+        free_expression(e);
+        e := iv_utils_$canonicalize_expression(
             iv_utils_$create_mul_expression(b, iv_utils_$create_value_expression(2)));
       end;
   end;
-  clean_up_additive_canonical_result := r;
+  clean_up_additive_canonical_result := e;
 end;
 
 { canonicalize_add_expression - a sum in canonical form: the children

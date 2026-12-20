@@ -1138,16 +1138,16 @@ procedure ra_$allocate_stack_frame(
 label
   10;
 var
-  off, size, align, max, half, low, t, k, m: integer32;
+  off, size, align, biggest, half, low, t, k, m: integer32;
   obj, next: ra_var_ptr_t;
   fs, p: ra_fsym_ptr_t;
 begin
   off := ra_rtn_ptr_t(rtn)^.frame_size;
   while level >= 0 do begin
-    max := lshft(1, level);
-    half := rshft(max, 1);
+    biggest := lshft(1, level);
+    half := rshft(biggest, 1);
     if level = 3 then
-      max := 16#7FFFFFFF;
+      biggest := 16#7FFFFFFF;
     obj := ra_frame_objs;
     while obj <> nil do begin
       fs := ra_fsym_ptr_t(obj);
@@ -1175,11 +1175,8 @@ begin
             size := sz_fsym(il_$node_ptr_t(fs)) + fs^.offset;
             p := fs^.ring;
             while p <> fs do begin
-              if low > p^.offset then
-                low := p^.offset;
-              t := sz_fsym(il_$node_ptr_t(p)) + p^.offset;
-              if size < t then
-                size := t;
+              low := min(low, p^.offset);
+              size := max(size, sz_fsym(il_$node_ptr_t(p)) + p^.offset);
               p := p^.ring;
             end;
             size := size - low;
@@ -1198,8 +1195,8 @@ begin
       end;
       if size > room then
         goto 10;
-      if not ((level = align) and (size <= max)) then begin
-        if size > max then
+      if not ((level = align) and (size <= biggest)) then begin
+        if size > biggest then
           goto 10;
         if level <= align then
           goto 10;
@@ -3450,19 +3447,13 @@ begin
   until k > ra_max_depth;
   case ra_class of
     ra_ip: begin
-      ra_unconstrained := ord(lir_main_c89);
-      if ra_unconstrained > nregs then
-        ra_unconstrained := nregs;
+      ra_unconstrained := min(ord(lir_main_c89), nregs);
       end;
     ra_fp: begin
-      ra_unconstrained := ord(lir_main_c88);
-      if ra_unconstrained > nregs then
-        ra_unconstrained := nregs;
+      ra_unconstrained := min(ord(lir_main_c88), nregs);
       end;
     ra_pair: begin
-      ra_unconstrained := rshft(ord(lir_main_c88), 1);
-      if ra_unconstrained > nregs then
-        ra_unconstrained := nregs;
+      ra_unconstrained := min(rshft(ord(lir_main_c88), 1), nregs);
       end;
   end;
   ra_unconstrained := ra_unconstrained - 1;

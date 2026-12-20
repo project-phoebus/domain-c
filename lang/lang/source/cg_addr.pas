@@ -450,8 +450,7 @@ begin
         w2 := w8 + 2;
     end;
   end;
-  if w1 <= w2 then
-    w1 := w2;
+  w1 := max(w1, w2);
   if (w1 = 0) and then not (r in cg_addr_2b0) then
     w1 := 1;
   weight := w1;

@@ -1008,8 +1008,7 @@ begin
     end;
   end;
 
-  if attr.align < attr.min_align then
-    attr.align := attr.min_align;
+  attr.align := max(attr.align, attr.min_align);
   if not (11 in attr.bits) then begin
     if attr.natural > 0 then begin
       mask := lshft(8, attr.natural) - 1;
@@ -1020,11 +1019,7 @@ begin
     end
     else
       pad_natural := attr.size;
-    n := 1;
-    if n < attr.min_align then
-      n := attr.min_align;
-    if n > attr.align then
-      n := attr.align;
+    n := min(max(1, attr.min_align), attr.align);
     if n > 0 then begin
       mask := lshft(8, n) - 1;
       if (attr.size & mask) <> 0 then

@@ -4397,11 +4397,9 @@ var
               opt_max_stmts := om_stmt_num - opt_region + 1;
             opt_4009c[om_stmt_num]^.hdr.ends_proc := true;
             opt_4009c[om_stmt_num]^.hdr.ends_basic_block := true;
-            if max_blocks <= nblk then
-              max_blocks := nblk;
+            max_blocks := max(max_blocks, nblk);
             k := cnt - g_opt_blocks_ptr_t(il_11c)^[rtn_block]^.first;
-            if max_nodes <= k then
-              max_nodes := k;
+            max_nodes := max(max_nodes, k);
             blk^.flags.last := true;
           end;
         use_def_ob:

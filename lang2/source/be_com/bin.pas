@@ -540,16 +540,13 @@ end;
 procedure bin_$emit_literal_pool(
     cell: cell_ptr_t); options(val_param); internal;
 var
-  r: real;
   rv: record
     case integer of
       1: (r: real);
       2: (l: integer32);
   end;
   e: lpe_ptr_t;
-  lit: lit_ptr_t;
   i: integer32;
-  nd: nl_desc_ptr_t;
 begin
   if listing then
     lst_$new_line;
@@ -560,45 +557,42 @@ begin
                   e^.lit, e^.next, e^.size, e^.addr, e^.lit^.value);
     if emitting then begin
       bin_$advance_to_location(e^.addr);
-      lit := e^.lit;
-      case lit^.kind of
+      case e^.lit^.kind of
         0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11:
           if e^.size = 1 then
-            bin_$put_byte_to_pure_text(lit^.value)
+            bin_$put_byte_to_pure_text(e^.lit^.value)
           else if e^.size = 2 then
-            bin_$put_word_to_pure_text(lit^.value)
+            bin_$put_word_to_pure_text(e^.lit^.value)
           else
-            bin_$put_long_to_pure_text(lit^.value);
+            bin_$put_long_to_pure_text(e^.lit^.value);
         12: begin
-          r := lit^.d;
-          rv.r := r;
+          rv.r := e^.lit^.d;
           bin_$put_long_to_pure_text(rv.l);
           end;
         13: begin
-          bin_$put_long_to_pure_text(lit^.value);
-          bin_$put_long_to_pure_text(lit^.l12);
+          bin_$put_long_to_pure_text(e^.lit^.value);
+          bin_$put_long_to_pure_text(e^.lit^.l12);
           end;
         14: begin
-          bin_$put_long_to_pure_text(lit^.value);
-          bin_$put_long_to_pure_text(lit^.l12);
+          bin_$put_long_to_pure_text(e^.lit^.value);
+          bin_$put_long_to_pure_text(e^.lit^.l12);
           end;
         15: begin
-          bin_$put_long_to_pure_text(lit^.value);
-          bin_$put_long_to_pure_text(lit^.l12);
-          bin_$put_long_to_pure_text(lit^.l16);
-          bin_$put_long_to_pure_text(lit^.l20);
+          bin_$put_long_to_pure_text(e^.lit^.value);
+          bin_$put_long_to_pure_text(e^.lit^.l12);
+          bin_$put_long_to_pure_text(e^.lit^.l16);
+          bin_$put_long_to_pure_text(e^.lit^.l20);
           end;
         18, 19, 20:
-          for i := 1 to lit^.len do
-            bin_$put_byte_to_pure_text(ord(lit^.chars[i]));
+          for i := 1 to e^.lit^.len do
+            bin_$put_byte_to_pure_text(ord(e^.lit^.chars[i]));
         16: begin
-          nd := lit^.p0;
-          for i := 1 to (nd^.len + 1) div 2 do
-            bin_$put_word_to_pure_text(nd^.words[i]);
+          for i := 1 to (nl_desc_ptr_t(e^.lit^.p0)^.len + 1) div 2 do
+            bin_$put_word_to_pure_text(nl_desc_ptr_t(e^.lit^.p0)^.words[i]);
           end;
         otherwise
           bug_check('BIN_$EMIT_LITERAL_POOL -- literal object kind %4wd%$',
-                    lit^.kind);
+                    e^.lit^.kind);
       end;
     end;
     if listing then

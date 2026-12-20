@@ -1922,9 +1922,8 @@ var
   arr: ^c_enum_list_t;
   i: integer;
   k: integer;
-  c: il_$node_ptr_t;
-  sv, uv, m: integer32;
-  s: c_sym_ptr_t;
+  sv: integer32;
+  uv: 0..16#7FFFFFFF;
 begin
   if list.count <> 0 then begin
     t^.enum_high := -2147483647 - 1;
@@ -1934,30 +1933,17 @@ begin
     arr := gspace(list.count * 4);
     for i := 1 to list.count do begin
       arr^[i] := il_$node_ptr_t(list.syms[i]);
-      c := list.syms[i]^.con_value;
-      sv := c^.int_value;
+      sv := list.syms[i]^.con_value^.int_value;
       uv := sv;
       if sv < 0 then
-        if c^.kind in [usinteger_ob..ubinteger_ob] then
+        if list.syms[i]^.con_value^.kind in [usinteger_ob..ubinteger_ob] then
           sv := 0
         else
           uv := 0;
-      m := sv;
-      if m > t^.enum_low then
-        m := t^.enum_low;
-      t^.enum_low := m;
-      if sv < t^.enum_high then
-        sv := t^.enum_high;
-      t^.enum_high := sv;
-      { TODO(pascal) the unsigned extremes: the image compares them
-        unsigned (`bls', `bhi'); written signed here. }
-      m := uv;
-      if m > t^.enum_ulow then
-        m := t^.enum_ulow;
-      t^.enum_ulow := m;
-      if uv < t^.enum_uhigh then
-        uv := t^.enum_uhigh;
-      t^.enum_uhigh := uv;
+      t^.enum_low := min(sv, t^.enum_low);
+      t^.enum_high := max(sv, t^.enum_high);
+      t^.enum_ulow := min(uv, t^.enum_ulow);
+      t^.enum_uhigh := max(uv, t^.enum_uhigh);
     end;
     case t^.enum_int^.len of
       1:
@@ -1975,7 +1961,7 @@ begin
         else
           k := 80;
       otherwise
-        if (t^.enum_low >= 0) and then (t^.enum_uhigh < 0) then begin
+        if (t^.enum_low >= 0) and then (t^.enum_uhigh >= 16#80000000) then begin
           t^.enum_int := uint_type;
           k := 85;
         end
@@ -1983,30 +1969,37 @@ begin
           k := 82;
     end;
     for i := 1 to list.count do begin
-      s := list.syms[i];
-      c := s^.con_value;
-      sv := c^.int_value;
+      sv := list.syms[i]^.con_value^.int_value;
+      uv := sv;
       case k of
         87, 200:
           if (sv < -128) or else (sv > 127) then
-            error1(28, s^.line, c);
+            error1(28, list.syms[i]^.line,
+                list.syms[i]^.con_value);
         86:
-          if (sv < 0) or else (sv > 255) then
-            error1(28, s^.line, c);
+          if uv > 255 then
+            error1(28, list.syms[i]^.line,
+                list.syms[i]^.con_value);
         80:
           if (sv < -32768) or else (sv > 32767) then
-            error1(28, s^.line, c);
+            error1(28, list.syms[i]^.line,
+                list.syms[i]^.con_value);
         83:
-          if (sv < 0) or else (sv > 65535) then
-            error1(28, s^.line, c);
+          if uv > 65535 then
+            error1(28, list.syms[i]^.line,
+                list.syms[i]^.con_value);
         82:
-          if (c^.kind in [usinteger_ob..ubinteger_ob]) and then (sv < 0) then
-            error1(28, s^.line, c);
+          if (list.syms[i]^.con_value^.kind in [usinteger_ob..ubinteger_ob]) and then
+             (uv >= 16#80000000) then
+            error1(28, list.syms[i]^.line,
+                list.syms[i]^.con_value);
         85:
-          if not ((c^.kind = ubinteger_ob) or (c^.kind = ulinteger_ob)
-                  or (c^.kind = uinteger_ob) or
-                  (c^.kind = usinteger_ob)) and then (sv < 0) then
-            error1(28, s^.line, c);
+          if not ((list.syms[i]^.con_value^.kind = ubinteger_ob)
+                  or (list.syms[i]^.con_value^.kind = ulinteger_ob)
+                  or (list.syms[i]^.con_value^.kind = uinteger_ob) or
+                  (list.syms[i]^.con_value^.kind = usinteger_ob)) and then (sv < 0) then
+            error1(28, list.syms[i]^.line,
+                list.syms[i]^.con_value);
         otherwise
           ;
       end;
@@ -2293,9 +2286,7 @@ begin
           al := -1;
       end
       else if attr_curr_align_env = cargs_$natural_alignment then begin
-        al := a.align;
-        if al < a.x12 then
-          al := a.x12;
+        al := max(a.align, a.x12);
         a.align := al;
       end
       else begin
@@ -2303,8 +2294,7 @@ begin
           al := 0
         else
           al := 1;
-        if al < a.x12 then
-          al := a.x12;
+        al := max(al, a.x12);
       end;
     if al = -1 then begin
       off := st.size;
@@ -2357,8 +2347,7 @@ begin
       x := x div 2;
       fal := fal + 1;
     end;
-    if fal > a.align then
-      fal := a.align;
+    fal := min(fal, a.align);
   end;
   if (6 in cargs_$options.cpu) <> cargs_$options.alnchk then
     if not isbf then begin
@@ -2394,14 +2383,11 @@ begin
       fflags := c_flags_t(merge_attribs_natural(a, il_$node_ptr_t(ftype)));
     end;
   st.attr.flags := st.attr.flags + (a.flags * [3, 4]);
-  if st.attr.x12 < a.x12 then
-    st.attr.x12 := a.x12;
+  st.attr.x12 := max(st.attr.x12, a.x12);
   if not (12 in a.flags) then
     a.w10 := fal;
-  if st.attr.w10 < a.w10 then
-    st.attr.w10 := a.w10;
-  if st.attr.align < a.w10 then
-    st.attr.align := a.w10;
+  st.attr.w10 := max(st.attr.w10, a.w10);
+  st.attr.align := max(st.attr.align, a.w10);
   if not st.has_bf then
     st.has_bf := isbf;
   if (ftype^.kind = array_type) or else (ftype^.kind = char_array_type) then
@@ -2526,7 +2512,7 @@ label
 var
   te, ti: type_exp_t;
   a: c_dattr_t;
-  al2, x, n: integer;
+  al2, n: integer;
   m, r, sz, old, y: integer32;
   arr: c_type_ptr_t;
   holder: c_tag_ptr_t;
@@ -2537,21 +2523,11 @@ begin
   al2 := a.w10;
   if not (12 in a.flags) then
     if word_env then begin
-      x := 1;
-      if x < a.x12 then
-        x := a.x12;
-      if x > al2 then
-        x := al2;
-      a.w10 := x;
+      a.w10 := min(max(1, a.x12), al2);
       if (6 in cargs_$options.cpu) = cargs_$options.alnchk then
-        al2 := x;
+        al2 := a.w10;
     end
-    else begin
-      x := a.align;
-      if x < a.x12 then
-        x := a.x12;
-      a.w10 := x;
-    end;
+    else a.w10 := max(a.align, a.x12);
   m := lshft(8, a.w10);
   if a.w10 >= 0 then begin
     r := a.size_bits mod m;
@@ -2590,9 +2566,7 @@ begin
       y := y div 2;
       n := n + 1;
     end;
-    if n > a.align then
-      n := a.align;
-    a.w10 := n;
+    a.w10 := min(n, a.align);
   end;
   if into <> nil then
     arr := into

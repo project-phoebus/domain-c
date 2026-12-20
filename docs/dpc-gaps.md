@@ -2380,3 +2380,16 @@ an_kind_t(...), '>')', PAS_$WRITE with the run time's name table).
     can say so, both are declared with an integer32 result.  Test:
     scratch for-t21/d0proctype.pas.
     **Fixed in a1ff2e9a**: the types and both functions have it now.
+
+122. **A pointer field used again later is overwritten by the next load.**
+    OPT_VEC_$PROCESS_LOOP (cc.m68k 0x0967C0, cc.a88k the same) has
+    `link #0', so no local and no `with', and tests s^.br_cond^ twice,
+    s^.br_target^ twice, then s^.br_cond^.opnd[1]^: `movea.l
+    (56,A2),A0; ...; movea.l (48,A2),A1; ...; movea.l (40,A0),A1': the
+    first pointer stays in A0 for its later use, the next goes to A1.
+    dpc loads the second into A0 and then the first again (`movea.l
+    (56,A2),A0; movea.l (40,A0),A0').  The same for a word: `move.w
+    (26,A1),D0; btst #14,D0; beq; btst #9,D0', where dpc loads pointer
+    and word twice.  Also lr_value_same_on_loop_exit (cc.a88k 0x228836:
+    `movea.l D1,A0' kept, (48,A0) and (12,A0) into A1).  No store and no
+    call stands between.  Test: scratch for-t21/fieldagain.pas.

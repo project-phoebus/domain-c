@@ -321,13 +321,9 @@ procedure end_statement;
 var
   q: lir_request_ptr_t;
   p: lir_request_ptr_t;
-  attr: instr_attr_view_ptr_t;
   nres: integer32;
   res: isc_solution_ptr_t;
-  lr: isc_lr_ptr_t;
   n: integer32;
-  dst: isc_solution_ptr_t;
-  s: isc_solution_ptr_t;
 begin
   if at_backend_switches.sw3 then begin
     writeln(tl_rule);
@@ -340,7 +336,6 @@ begin
   q := isc_user_routines_1cc[isc_user_routines_30c]^.next;
   while q <> nil do begin
     p := q^.prev;
-    attr := instr_attr_view_ptr_t(addr(instruction_attributes[p^.opc]));
     nres := instruction_attributes[p^.opc].nresults;
     case p^.kind of
       8: res := p^.op3;
@@ -360,53 +355,43 @@ begin
        and then ((q^.requests & request$preference_move) <> 0)
        and then (p <> isc_user_routines_1cc[isc_user_routines_30c])
        and then (p^.kind in [1, 5, 8, 10, 11, 12, 15, 16])
-       and (attr^.opnds[nres].access = 3)
+       and (instr_attr_view_ptr_t(addr(instruction_attributes[p^.opc]))^
+           .opnds[nres].access = 3)
        and then (res <> nil) then begin
-      dst := q^.op1;
-      lr := isc_lr_ptr_t(res^.live_range);
-      if (res^.live_range = dst^.live_range) and then not lr^.f10.isc_is_cse then begin
+      if (res^.live_range = q^.op1^.live_range)
+         and then not isc_lr_ptr_t(res^.live_range)^.f10.isc_is_cse then begin
         n := 0;
-        s := isc_solution_ptr_t(p^.linkage_reg);
-        if s <> nil then
-          if s^.f114.builtin_could_deadlock_sched then
+        if isc_solution_ptr_t(p^.linkage_reg) <> nil then
+          if isc_solution_ptr_t(p^.linkage_reg)^.f114.builtin_could_deadlock_sched then
             n := n + 1;
-        s := p^.op1;
-        if s <> nil then
-          if s^.f114.builtin_could_deadlock_sched then
+        if p^.op1 <> nil then
+          if p^.op1^.f114.builtin_could_deadlock_sched then
             n := n + 1;
-        s := p^.op2;
-        if s <> nil then
-          if s^.f114.builtin_could_deadlock_sched then
+        if p^.op2 <> nil then
+          if p^.op2^.f114.builtin_could_deadlock_sched then
             n := n + 1;
-        s := p^.op3;
-        if s <> nil then
-          if s^.f114.builtin_could_deadlock_sched then
+        if p^.op3 <> nil then
+          if p^.op3^.f114.builtin_could_deadlock_sched then
             n := n + 1;
-        s := p^.op4;
-        if s <> nil then
-          if s^.f114.builtin_could_deadlock_sched then
+        if p^.op4 <> nil then
+          if p^.op4^.f114.builtin_could_deadlock_sched then
             n := n + 1;
-        s := p^.index;
-        if s <> nil then
-          if s^.f114.builtin_could_deadlock_sched then
+        if p^.index <> nil then
+          if p^.index^.f114.builtin_could_deadlock_sched then
             n := n + 1;
-        s := p^.base;
-        if s <> nil then
-          if s^.f114.builtin_could_deadlock_sched then
+        if p^.base <> nil then
+          if p^.base^.f114.builtin_could_deadlock_sched then
             n := n + 1;
-        s := p^.result;
-        if s <> nil then
-          if s^.f114.builtin_could_deadlock_sched then
+        if p^.result <> nil then
+          if p^.result^.f114.builtin_could_deadlock_sched then
             n := n + 1;
-        s := isc_solution_ptr_t(p^.l92);
-        if s <> nil then
-          if s^.f114.builtin_could_deadlock_sched then
+        if isc_solution_ptr_t(p^.l92) <> nil then
+          if isc_solution_ptr_t(p^.l92)^.f114.builtin_could_deadlock_sched then
             n := n + 1;
-        s := p^.source;
-        if s <> nil then
-          if s^.f114.builtin_could_deadlock_sched then
+        if p^.source <> nil then
+          if p^.source^.f114.builtin_could_deadlock_sched then
             n := n + 1;
-        if dst^.f114.builtin_could_deadlock_sched then
+        if q^.op1^.f114.builtin_could_deadlock_sched then
           n := n + 1;
         if q^.op2^.f114.builtin_could_deadlock_sched then
           n := n + 1;
@@ -443,7 +428,7 @@ begin
             write('ISC:   ');
             write(opc$t(q^.opc):1);
             write(' <LR ');
-            write(dst^.live_range^.num:1);
+            write(q^.op1^.live_range^.num:1);
             write('>, ...');
             writeln;
             writeln('ISC: the preference move was eliminated.');

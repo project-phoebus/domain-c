@@ -463,9 +463,7 @@ begin
     bug_check('MMT_UTILS_$MMT_SEQ_EMIT:  no inputs%$');
   if n = 0 then
     bug_check('MMT_UTILS_$MMT_SEQ_EMIT:  n_operands = 0%$');
-  m := n;
-  if m > 255 then
-    m := 255;
+  m := min(n, 255);
   i := build_mmt_seq_instr(anchor, after, m);
   k := 0;
   while n + k > 255 do begin
@@ -524,9 +522,7 @@ begin
       last := mmt_connector.t.lr;
       add_operand(i, k, last, [rrp$write]);
     end;
-    m := n + 1;
-    if m > 255 then
-      m := 255;
+    m := min(n + 1, 255);
     i := build_mmt_seq_instr(i, true, m);
     k := 0;
     add_operand(i, k, last, [rrp$read]);

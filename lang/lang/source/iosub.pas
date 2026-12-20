@@ -790,9 +790,7 @@ begin
   if ((stream = library_stream) and iosub_$generating_library) or else
      ((iosub_$listing_open in iosub_$state) and then
       (stream = listing_stream)) then begin
-    n := len;
-    if n > 513 then
-      n := 513;
+    n := min(len, 513);
     lib_$data_move(buf, addr(put_buf), n);
     ios_$put(streams[stream].sid, [], put_buf, n, st);
     if st.all <> 0 then

@@ -245,8 +245,7 @@ begin
         leaf := n;
         if t^.op = extend_top then begin
           if narrow then begin
-            if t^.desc.w6 <= size then
-              size := t^.desc.w6;
+            size := min(delay_$rlen_t(t^.desc.w6), size);
             delay_$find_size_and_signed(t^.opnd[1], narrow, leaf, size, sgn);
           end
           else
@@ -255,8 +254,7 @@ begin
         end
         else if t^.op in [nop_top, value_top, extend_top] then begin
           if narrow then begin
-            if t^.desc.rlen <= size then
-              size := t^.desc.rlen;
+            size := min(delay_$rlen_t(t^.desc.rlen), size);
             delay_$find_size_and_signed(t^.opnd[1], narrow, leaf, size, sgn);
           end
           else
@@ -265,8 +263,7 @@ begin
         end
         else begin
           if narrow then begin
-            if t^.desc.rlen <= size then
-              size := t^.desc.rlen;
+            size := min(delay_$rlen_t(t^.desc.rlen), size);
           end
           else
             size := t^.desc.rlen;
@@ -587,9 +584,7 @@ begin
       delay_$tailor_operands_to_hardware := w66;
     end;
     mul_top: begin
-      w := t^.desc.w6;
-      if w <= t^.desc.w8 then
-        w := t^.desc.w8;
+      w := max(delay_$rlen_t(t^.desc.w6), delay_$rlen_t(t^.desc.w8));
       if target_properties.p_85 >= chr(128) then
         w := 4;
       if w > t^.desc.w6 then
@@ -993,11 +988,7 @@ begin
   sg := dl_ptr_t(n)^.desc.flags.signed;
   delay_$find_size_and_signed(o, true, leaf, sz, sg);
   r := sz;
-  m := size;
-  if m > w then
-    m := w;
-  if m > r then
-    m := r;
+  m := min(min(size, delay_$rlen_t(w)), delay_$rlen_t(r));
   r := delay(o, w, m, doit);
   if not doit then
     return;
@@ -1481,20 +1472,14 @@ begin
           goto 99;
         if doit then begin
           if a < 4 then begin
-            if maxw < 2 then
-              w := 2
-            else
-              w := maxw;
+            w := max(2, maxw);
             discard(delay(n^.opnd[1], 4, w, true));
             il_utils_$do_substitution(t, n^.opnd[1],
                 delay_$splice(n^.opnd[1], 4, n^.desc.flags.signed, b,
                               false));
           end;
           if b < 4 then begin
-            if maxw < 2 then
-              w := 2
-            else
-              w := maxw;
+            w := max(2, maxw);
             x := delay(n^.opnd[2], 4, w, true);
             il_utils_$do_substitution(t, n^.opnd[2],
                 delay_$splice(n^.opnd[2], 4, n^.desc.flags.signed, x,

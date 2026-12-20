@@ -3654,10 +3654,10 @@ end;
 
 procedure dfs_walk(
     b: il_$node_ptr_t); options(val_param); internal;
+label
+  10;
 var
   ed: oi_edge_ptr_t;
-  c: il_$node_ptr_t;
-  st: integer;
   x: oi_call_t;
   l: oi_site_list_ptr_t;
   expanded: boolean;
@@ -3675,22 +3675,19 @@ begin
   ed := oi_edge_ptr_t(b^.xp[61]);
   while ed <> nil do begin
     x.line := current_ln(ed^.stmt);
-    st := 0;
     if ed^.callee <> nil then
       if ed^.callee^.kind in [program_blk..function_blk, inner_blk,
                               blockdata_blk] then begin
-        c := ed^.callee;
-        if c^.blk_atts.visited_depth_first then begin
-          if c^.blk_atts.inline or else cargs_$options.force_inline then
-            if c^.blk_atts.inlineable then
+        if ed^.callee^.blk_atts.visited_depth_first then begin
+          if ed^.callee^.blk_atts.inline or else cargs_$options.force_inline then
+            if ed^.callee^.blk_atts.inlineable then
               if x.line <> 0 then
-                cgerr(38, x.line, c^.xp[74]);
+                cgerr(38, x.line, ed^.callee^.xp[74]);
         end
         else begin
-          dfs_walk(c);
-          st := call_status(ed, x);
-          status := st;
-          if st = 63 then begin
+          dfs_walk(ed^.callee);
+          status := call_status(ed, x);
+          if status = 63 then begin
             expanded := true;
             start_il_stream(ed, x);
             process_blocks(ed);
@@ -3702,18 +3699,18 @@ begin
             patch_il(ed, x, l);
             cleanup_hash(b, 0);
             remove_call_graph_edge(ed);
+            goto 10;
           end
-          else if st <> 27 then begin
-            c := ed^.callee;
-            if c^.blk_atts.inline or else cargs_$options.force_inline then
-              if c^.blk_atts.inlineable then
+          else if status <> 27 then begin
+            if ed^.callee^.blk_atts.inline or else cargs_$options.force_inline then
+              if ed^.callee^.blk_atts.inlineable then
                 if x.line <> 0 then
-                  cgerr(st, x.line, c^.xp[74]);
+                  cgerr(status, x.line, ed^.callee^.xp[74]);
           end;
         end;
       end;
-    if st <> 63 then
-      inline_$mark_reference_params(ed^.call, ed^.stmt);
+    inline_$mark_reference_params(ed^.call, ed^.stmt);
+10:
     ed := ed^.caller_next;
   end;
   if expanded then begin

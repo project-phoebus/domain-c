@@ -262,10 +262,7 @@ begin
                      line1.body, l1, class_names[t^.desc.class]);
       end;
     end;
-    if len > 45 then
-      tab := len
-    else
-      tab := 45;
+    tab := max(45, len);
     if t^.f.from_alias then
       vfmt_$encode('%A%T  LR %3ZWD  (disp = %LD, size = %LD%M9A)%$', out,
                    128, outlen, name, len, tab, t^.lr^.num, t^.desc.disp,

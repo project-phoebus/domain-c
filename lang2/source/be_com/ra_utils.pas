@@ -708,7 +708,6 @@ var
   pass: bv_ptr_t;
   c: ru_ham_ptr_t;
   ip, fp: integer;
-  t: bb_ptr_t;
 begin
   changed := false;
   pass := h^.pass;
@@ -734,15 +733,14 @@ begin
         if c^.tail <> c^.prev^.head then
           changed := true
         else begin
-          t := c^.tail;
-          bv_$and(ru_bits, t^.transparent, pass);
-          bv_$and(ru_bits, t^.live_in, pass);
-          bv_$and(ru_bits, t^.live_out, pass);
-          bv_$subtract(ru_bits, t^.live_gen, pass);
-          if ru_bb_ptr_t(t)^.max_ip > ip then
-            ip := ru_bb_ptr_t(t)^.max_ip;
-          if ru_bb_ptr_t(t)^.max_fp > fp then
-            fp := ru_bb_ptr_t(t)^.max_fp;
+          bv_$and(ru_bits, c^.tail^.transparent, pass);
+          bv_$and(ru_bits, c^.tail^.live_in, pass);
+          bv_$and(ru_bits, c^.tail^.live_out, pass);
+          bv_$subtract(ru_bits, c^.tail^.live_gen, pass);
+          if ru_bb_ptr_t(c^.tail)^.max_ip > ip then
+            ip := ru_bb_ptr_t(c^.tail)^.max_ip;
+          if ru_bb_ptr_t(c^.tail)^.max_fp > fp then
+            fp := ru_bb_ptr_t(c^.tail)^.max_fp;
         end;
       end;
       c := c^.next;
@@ -2360,20 +2358,14 @@ var
   mo: opnd_ptr_t;
   w: rrp$set_t;
   j: integer32;
-  t: lr_ptr_t;
-  h: univ_ptr;
 begin
   ok := true;
   def_i := utils_ins_$operands_instruction(new^.opnds[1].lts^.refs);
-  d := sched_utils_$operand_delay(def_i, op, []);
-  d := d + sched_utils_$operand_delay(new, addr(new^.opnds[1]), []);
+  d := sched_utils_$operand_delay(def_i, op, [])
+   + sched_utils_$operand_delay(new, addr(new^.opnds[1]), []);
   pos := utils_ins_$operands_instruction(op);
-  gap := pos^.num - def_i^.num;
-  if gap < 0 then
-    gap := 0;
-  d := d - gap;
-  if d < 0 then
-    d := 0;
+  gap := max(pos^.num - def_i^.num, 0);
+  d := max(d - gap, 0);
   if instruction_attributes[def_i^.opc].b6_0 or else (pass = 2) then
     d := 0;
   while pos^.h.grouped or
@@ -2454,15 +2446,13 @@ begin
       for j := 1 to x^.h.nopnds do
         with x^.opnds[j]: o do begin
           if o.h.kind in ru_reg_or_mem then begin
-            t := o.lts^.lr;
-            h := t^.memory_home;
-            if ((m2 <> nil) and (h = m2)) or else
-               (h = src_lr^.memory_home) or else
-               ((m1 <> nil) and (h = m1)) or else
-               (h = lr^.memory_home) or else
-               (t = src_lr^.mate) or else (t = src_lr) or else
-               (t = lr^.mate) or else
-               ((o.h.rrp * w <> []) and then (t = lr)) then begin
+            if ((m2 <> nil) and (o.lts^.lr^.memory_home = m2)) or else
+               (o.lts^.lr^.memory_home = src_lr^.memory_home) or else
+               ((m1 <> nil) and (o.lts^.lr^.memory_home = m1)) or else
+               (o.lts^.lr^.memory_home = lr^.memory_home) or else
+               (o.lts^.lr = src_lr^.mate) or else (o.lts^.lr = src_lr) or else
+               (o.lts^.lr = lr^.mate) or else
+               ((o.h.rrp * w <> []) and then (o.lts^.lr = lr)) then begin
               choose_store_position := pos;
               return;
             end;

@@ -218,9 +218,7 @@ var
   i: integer32;
 begin
   old_length := prefix.length;
-  n := s.length;
-  if n > diag_max_line - old_length then
-    n := diag_max_line - old_length;
+  n := min(s.length, diag_max_line - old_length);
   for i := 1 to n do
     prefix.body[old_length + i] := s.body[i];
   prefix.length := old_length + n;

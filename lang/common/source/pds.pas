@@ -3698,9 +3698,7 @@ begin
   pos := b^.first_offset;
   size := b^.size;
   while size <> 0 do begin
-    chunk := size;
-    if chunk > max_dst_rec_size then
-      chunk := max_dst_rec_size;
+    chunk := min(size, max_dst_rec_size);
     len := pos;
     addr := alloc_obj_func^(pos, chunk);
     len := pos - len;

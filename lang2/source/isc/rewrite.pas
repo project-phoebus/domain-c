@@ -1866,7 +1866,6 @@ var
   src: rw_ptr_t;
   p: rw_ptr_t;
   t: rw_ptr_t;
-  u: rw_ptr_t;
   d: rw_ptr_t;
   k32: rw_ptr_t;
   kw: rw_ptr_t;
@@ -1898,12 +1897,11 @@ begin
     p^.kind := cse_parent_ob;
     p^.rewritten := true;
     isc_node_ptr_t(p)^.cp_tree := isc_node_ptr_t(t);
-    u := mrh_$alloc(isc_preserve_heap, 36);
-    u^.kind := cse_use_ob;
-    u^.rewritten := true;
-    isc_node_ptr_t(u)^.cu_tree := isc_node_ptr_t(t);
-    isc_node_ptr_t(u)^.cu_parent := isc_node_ptr_t(p);
-    dst := u;
+    dst := mrh_$alloc(isc_preserve_heap, 36);
+    dst^.kind := cse_use_ob;
+    dst^.rewritten := true;
+    isc_node_ptr_t(dst)^.cu_tree := isc_node_ptr_t(t);
+    isc_node_ptr_t(dst)^.cu_parent := isc_node_ptr_t(p);
   end;
   d := mrh_$alloc(isc_preserve_heap, 36);
   d^.kind := disp_node;
