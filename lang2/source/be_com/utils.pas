@@ -2397,20 +2397,20 @@ begin
       end;
       ln := op^.lts^.f2.num;
       instr_bug_check('UTILS_$FIND_MATE_OPERAND -- fp_reg_pair odd_only operand not found: near line %LD, LTS %3ZWD.%2ZLD, inst %3ZWD:%3ZWD%$',
-                      i^, op^.lts^.lr^.num, ln, i^.bb^.num, i^.num);
+                      i, op^.lts^.lr^.num, ln, i^.bb^.num, i^.num);
     end;
 20:
     a := opnd_ptr_t(integer32(a) + 12);
   end;
   ln := op^.lts^.f2.num;
   instr_bug_check('UTILS_$FIND_MATE_OPERAND -- search failed: near line %LD, LTS %3ZWD.%2ZLD, inst %3ZWD:%3ZWD%$',
-                  i^, op^.lts^.lr^.num, ln, i^.bb^.num, i^.num);
+                  i, op^.lts^.lr^.num, ln, i^.bb^.num, i^.num);
 10:
   if a^.h.rrp * [rrp$modify, rrp$write, rrp$read, rrp$intend_to_modify] <>
       b^.h.rrp * [rrp$modify, rrp$write, rrp$read, rrp$intend_to_modify] then begin
     ln := op^.lts^.f2.num;
     instr_bug_check('UTILS_$FIND_MATE_OPERAND -- found operand but properties don''t match: near line %LD, LTS %3ZWD.%2ZLD, inst %3ZWD:%3ZWD%$',
-                    i^, op^.lts^.lr^.num, ln, i^.bb^.num, i^.num);
+                    i, op^.lts^.lr^.num, ln, i^.bb^.num, i^.num);
   end;
   utils_$find_mate_operand := res;
 end;

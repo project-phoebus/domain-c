@@ -718,7 +718,7 @@ var
 begin
   if instr^.next <> nil then
     instr_bug_check('SCHED_$ENQUEUE_INSTRUCTION: Enqueueing an instruction with non-nil next pointer: near line %LD%$',
-                    instr^);
+                    instr);
   p := q^.head;
   if p = nil then begin
     instr^.next := instr;
@@ -844,7 +844,7 @@ begin
     i := walker_excise_current_item(addr(sc_temp));
     if (i^.mark & 3) = 0 then
       instr_bug_check('SCHED_$PROMOTE_P2_TEMP_ACTIVES: State bits off: near line %LD%$',
-                      i^);
+                      i);
     enqueue_instruction(addr(sc_ready), i, true);
   end;
 end;
@@ -868,7 +868,7 @@ procedure p1_activate(
 begin
   if i^.next <> nil then
     instr_bug_check('SCHED_$P1_ACTIVATE: Losing in p1_activate: near line %LD%$',
-                    i^);
+                    i);
   enqueue_instruction(addr(sc_active), i, false);
 end;
 
@@ -1207,10 +1207,10 @@ begin
   i := sc_instr_ptr_t(utils_ins_$operands_instruction(opnd_ptr_t(op)));
   if op^.link^.link <> nil then
     instr_bug_check('SCHED_$TEST_P1_CALL_LOCK: Physical input does not go to exactly one destination: near line %LD%$',
-                    i^);
+                    i);
   if not (instruction_attributes[i^.opc].class in sc_call_like) then
     instr_bug_check('SCHED_$TEST_P1_CALL_LOCK: Physical input does not come from a call-type instruction: near line %LD%$',
-                    i^);
+                    i);
   p1_initial_touch_instruction(i);
 
   { The physical registers it writes. }
@@ -1644,10 +1644,10 @@ begin
               p1_setup_lts(op.lts);
               if op.lts^.f2.locked then
                 instr_bug_check('SCHED_$PASS1: LTS lock bit was already on - initial jump scan near line %LD%$',
-                                i^);
+                                i);
               if lr^.f2.locked then
                 instr_bug_check('SCHED_$PASS1: LR lock bit was already on - initial jump scan near line %LD%$',
-                                i^);
+                                i);
               op.lts^.f2.locked := true;
               lr^.f2.locked := true;
             end;
@@ -1724,7 +1724,7 @@ begin
     end;
 50:
     if sc_active.cur = nil then
-      instr_bug_check('SCHED_$PASS1: Deadlocked: near line %LD%$', q.head^);
+      instr_bug_check('SCHED_$PASS1: Deadlocked: near line %LD%$', q.head);
     i := walker_excise_current_item(addr(sc_active));
     sc_final_call := nil;
     i^.height := i^.height + register_pressure(i);
@@ -1749,10 +1749,10 @@ begin
             lr := lts^.lr;
             if op.lts^.f2.locked then
               instr_bug_check('SCHED_$PASS1: LTS lock bit was already on near line %LD%$',
-                              i^);
+                              i);
             if lr^.f2.locked then
               instr_bug_check('SCHED_$PASS1: LR lock bit was already on near line %LD%$',
-                              i^);
+                              i);
             op.lts^.f2.locked := true;
             lr^.f2.locked := true;
           end;
@@ -1821,11 +1821,11 @@ begin
     if i^.h.b2_6 then begin
       if not op^.h.read then
         instr_bug_check('SCHED_$P2_PROCESS_LTS: Write access is not first: near line %LD%$',
-                        i^);
+                        i);
       if op^.h.intend_to_modify then begin
         if (op^.link <> nil) or else live_out then
           instr_bug_check('SCHED_$P2_PROCESS_LTS: RI access is not last: near line %LD%$',
-                          i^);
+                          i);
         if lts^.ec = 0 then begin
           i^.enable := i^.enable - 1;
           if i^.enable = 0 then
@@ -1850,17 +1850,17 @@ begin
     lts^.ec := lts^.ec + 1;
   if lts^.ec + nbranches = 0 then
     instr_bug_check('SCHED_$P2_PROCESS_LTS: LTS doesn''t go anywhere: near line %LD%$',
-                    i^);
+                    i);
   if lts^.ec = 0 then begin
     if not lts^.f2.locked then begin
       n := lts^.f2.num;
       instr_bug_check('SCHED_$P2_PROCESS_LTS: LTS lock bit was already off on branch: near line %LD, LTS %3ZWD.%2ZLD, inst %3ZWD:%3ZWD%$',
-                      i^, lts^.lr^.num, n, sc_bb_ptr_t(i^.bb)^.num, i^.num);
+                      i, lts^.lr^.num, n, sc_bb_ptr_t(i^.bb)^.num, i^.num);
     end;
     if not lts^.lr^.f2.locked then begin
       n := lts^.f2.num;
       instr_bug_check('SCHED_$P2_PROCESS_LTS: LR lock bit was already off on branch: near line %LD, LTS %3ZWD.%2ZLD, inst %3ZWD:%3ZWD%$',
-                      i^, lts^.lr^.num, n, sc_bb_ptr_t(i^.bb)^.num, i^.num);
+                      i, lts^.lr^.num, n, sc_bb_ptr_t(i^.bb)^.num, i^.num);
     end;
     lts^.f2.locked := false;
     lts^.lr^.f2.locked := false;
@@ -2230,12 +2230,12 @@ begin
           if not lts^.f2.locked then begin
             n := lts^.f2.num;
             instr_bug_check('SCHED_$TEST_P2_LOCK: LTS lock bit was already off: near line %LD, LTS %3ZWD.%2ZLD, inst %3ZWD:%3ZWD%$',
-                            i^, lr^.num, n, sc_bb_ptr_t(i^.bb)^.num, i^.num);
+                            i, lr^.num, n, sc_bb_ptr_t(i^.bb)^.num, i^.num);
           end;
           if not lr^.f2.locked then begin
             n := op.lts^.f2.num;
             instr_bug_check('SCHED_$TEST_P2_LOCK: LR lock bit was already off: near line %LD, LTS %3ZWD.%2ZLD, inst %3ZWD:%3ZWD%$',
-                            i^, lr^.num, n, sc_bb_ptr_t(i^.bb)^.num, i^.num);
+                            i, lr^.num, n, sc_bb_ptr_t(i^.bb)^.num, i^.num);
           end;
           op.lts^.f2.locked := false;
           lr^.f2.locked := false;
@@ -2887,10 +2887,10 @@ begin
   lrb^.rrp := lrb^.rrp + [rrp$modify];
   if not lra^.f2.locked or else not lts_a^.f2.locked then
     instr_bug_check('SCHED_$MAKE_RMW: Input LR/LTS is not locked: near line %LD%$',
-                    i^);
+                    i);
   if not lrb^.f2.locked or else not lts_b^.f2.locked then
     instr_bug_check('SCHED_$MAKE_RMW: Output LR/LTS is not locked: near line %LD%$',
-                    i^);
+                    i);
   if kind = 0 then begin
     lra^.rrp := (lra^.rrp + lrb^.rrp) - [rrp$unique_value];
     lra^.f2.b3_1 := false;
@@ -2996,12 +2996,12 @@ begin
           if lts^.f2.locked then begin
             n := lts^.f2.num;
             instr_bug_check('SCHED_$FIT_INSTR: LTS lock bit was already on: near line %LD, LTS %3ZWD.%2ZLD, inst %3ZWD:%3ZWD%$',
-                            i^, lr^.num, n, sc_bb_ptr_t(i^.bb)^.num, i^.num);
+                            i, lr^.num, n, sc_bb_ptr_t(i^.bb)^.num, i^.num);
           end;
           if lr^.f2.locked then begin
             n := op.lts^.f2.num;
             instr_bug_check('SCHED_$FIT_INSTR: LR lock bit was already on: near line %LD, LTS %3ZWD.%2ZLD, inst %3ZWD:%3ZWD%$',
-                            i^, lr^.num, n, sc_bb_ptr_t(i^.bb)^.num, i^.num);
+                            i, lr^.num, n, sc_bb_ptr_t(i^.bb)^.num, i^.num);
           end;
           op.lts^.f2.locked := true;
           lr^.f2.locked := true;
@@ -3059,7 +3059,7 @@ begin
         end;
         otherwise
           instr_bug_check('SCHED_$FIT_INSTR: Losing MUL_ADD conversion: near line %LD%$',
-                          i^);
+                          i);
       end;
       if f.existing_rmw then begin
         canonicalize_existing_rmw(sc_fp_add);
@@ -3068,7 +3068,7 @@ begin
       pp := f.cur.opnd_pp;
       if pp^ <> addr(sc_fp_add^.opnds[f.which]) then
         instr_bug_check('SCHED_$FIT_INSTR: MUL_ADD conversion failing, seem to have wrong instr: near line %LD%$',
-                        i^);
+                        i);
       mpp := f.cur.mate_pp;
       o := pp^;
       if o^.link <> nil then begin
@@ -3106,11 +3106,11 @@ begin
       end;
       if f.last_seg <> sc_fp_add^.opnds[2].lts then
         instr_bug_check('SCHED_$FIT_INSTR: Fitter.fivop.last_seg has wrong stuff: near line %LD%$',
-                        i^);
+                        i);
       if f.last_seg_mate <> nil then
         if f.last_seg_mate <> sc_fp_add^.opnds[5].lts then
           instr_bug_check('SCHED_$FIT_INSTR: Fitter.fivop.last_seg_mate has wrong stuff: near line %LD%$',
-                          i^);
+                          i);
       make_into_rmw_and_combine_lts(sc_fp_add, 2, f.rmw_kind);
       if mpp <> nil then
         make_into_rmw_and_combine_lts(sc_fp_add, 5, f.rmw_kind);
@@ -3444,7 +3444,7 @@ var
     end;
     if not tried then
       instr_bug_check('SCHED_$PASS2: Deadlocked: near line %LD%$',
-                      sc_ready.head^);
+                      sc_ready.head);
   90:
     select_first_instruction := true;
     return;
@@ -3622,13 +3622,13 @@ begin
     if not lts^.f2.locked then begin
       n := lts^.f2.num;
       instr_bug_check('SCHED_$PASS2: P2 LTS lock bit was already off: near line %LD, LTS %3ZWD.%2ZLD%$',
-                      sc_out^, lr^.num, n);
+                      sc_out, lr^.num, n);
     end;
     lts^.f2.locked := false;
     if not lr^.f2.locked then begin
       n := lts^.f2.num;
       instr_bug_check('SCHED_$PASS2: P2 LR lock bit was already off: near line %LD, LTS %3ZWD.%2ZLD%$',
-                      sc_out^, lr^.num, n);
+                      sc_out, lr^.num, n);
     end;
     lr^.f2.locked := false;
     lts := lts^.next_final;

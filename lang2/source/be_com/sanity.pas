@@ -140,13 +140,13 @@ begin
     if instr^.bb <> lts^.bb then begin
       n := lts^.f2.num;
       phase_instr_bug_check('[%M12A]\CHECK_LTS: Reference to LTS in wrong block, near line %LD, LTS %3ZWD.%2ZLD, inst %3ZWD:%3ZWD%$',
-                            instr^, lts^.lr^.num, n, instr^.bb^.num,
+                            instr, lts^.lr^.num, n, instr^.bb^.num,
                             instr^.num);
     end;
     if (op^.lts <> lts) or else not op^.h.read then begin
       n := lts^.f2.num;
       phase_instr_bug_check('[%M12A]\CHECK_LTS: Anomalous exposed LTS ref near line %LD, LTS %3ZWD.%2ZLD, inst %3ZWD:%3ZWD%$',
-                            instr^, lts^.lr^.num, n, instr^.bb^.num,
+                            instr, lts^.lr^.num, n, instr^.bb^.num,
                             instr^.num);
     end;
     if instr^.h.b2_6 then
@@ -327,7 +327,7 @@ begin
           instr^.h.b3_3 := false;
       if instr^.bb <> bb then
         phase_instr_bug_check('[%M12A]_$CHECK_ENTIRE_ROUTINE: instruction appears in wrong basic block: near line %LD, BB %3ZWD, inst %3ZWD%$',
-                              instr^, bb^.num, instr^.num);
+                              instr, bb^.num, instr^.num);
       if instr^.opc = ord(opc$join_bp) then begin
         lts := instr^.opnds[1].lts;
         if lts^.refs^.link <> nil then begin
@@ -410,13 +410,13 @@ begin
           if op.h.kind = operand$none then begin
             if k <= nexp then
               phase_instr_bug_check('[%M12A]_$CHECK_ENTIRE_ROUTINE: required (explicit) operand is missing: near line %LD, operand #%LD, inst %3ZWD:%3ZWD%$',
-                                    instr^, k, bb^.num, instr^.num);
+                                    instr, k, bb^.num, instr^.num);
           end
           else begin
             n := op.h.num;
             if n <> k then
               phase_instr_bug_check('[%M12A]_$CHECK_ENTIRE_ROUTINE: bad operand number: near line %LD, is %LD instead of %LD, inst %3ZWD:%3ZWD%$',
-                                    instr^, n, k, bb^.num, instr^.num);
+                                    instr, n, k, bb^.num, instr^.num);
             kind := op.h.kind;
             form := instr_attr_view_ptr_t(attr)^.opnds[k].form;
             if kind in [operand$ip_reg..operand$well_behaved_memory] then begin
@@ -445,21 +445,21 @@ begin
                     j := j + 1;
                     if j > instr^.h.nopnds then
                       phase_instr_bug_check('[%M12A]_$CHECK_ENTIRE_ROUTINE: intend-to-modify operand not paired with modify: near line %LD%$',
-                                            instr^);
+                                            instr);
                   until false;
                   if j <= k then
                     phase_instr_bug_check('[%M12A]_$CHECK_ENTIRE_ROUTINE: intend-to-modify operand and modify out of order: near line %LD%$',
-                                          instr^);
+                                          instr);
                   if op.lts^.lr <> instr^.opnds[j].lts^.lr then
                     phase_instr_bug_check('[%M12A]_$CHECK_ENTIRE_ROUTINE: intend-to-modify operand and modify have different LR: near line %LD%$',
-                                          instr^);
+                                          instr);
                   j := j + 1;
                 end;
               end
               else if (props = [rrp$write]) or else (props = [rrp$modify]) then begin
                 if op.lts^.refs <> addr(op) then
                   phase_instr_bug_check('[%M12A]_$CHECK_ENTIRE_ROUTINE: Anomalous LTS head: near line %LD%$',
-                                        instr^);
+                                        instr);
                 if lir_main_c8e then begin
                   lts := op.lts;
                   if lts^.f2.final then begin
@@ -480,7 +480,7 @@ begin
               end
               else
                 phase_instr_bug_check('[%M12A]_$CHECK_ENTIRE_ROUTINE: Anomalous operand properties (no read nor wrtie nor modify): near line %LD%$',
-                                      instr^);
+                                      instr);
 
               { An odd fp_reg_pair's even mate, earlier. }
               if (op.h.kind = operand$fp_reg_pair)
@@ -496,7 +496,7 @@ begin
                     if (lr2^.mate = nil) or else (lr^.mate = nil)
                        or else (lr2^.mate <> lr) or else (lr^.mate <> lr2) then
                       phase_instr_bug_check('[%M12A]\SANITY_$CHECK_ENTIRE_ROUTINE: (near line %LD, instr %3ZWD:%3ZWD), fp_reg_pair operands #%LD and #%LD are not well-mated LRs%$',
-                                            instr^, bb^.num, instr^.num, i, k);
+                                            instr, bb^.num, instr^.num, i, k);
                     if (p.h.rrp *
                         [rrp$modify, rrp$write, rrp$read,
                         rrp$intend_to_modify]) <>
@@ -504,11 +504,11 @@ begin
                         [rrp$modify, rrp$write, rrp$read,
                         rrp$intend_to_modify]) then
                       phase_instr_bug_check('[%M12A]\SANITY_$CHECK_ENTIRE_ROUTINE: (near line %LD, instr %3ZWD:%3ZWD), fp_reg_pair operands #%LD and #%LD have different access properties%$',
-                                            instr^, bb^.num, instr^.num, i, k);
+                                            instr, bb^.num, instr^.num, i, k);
                   end
                 else
                   phase_instr_bug_check('[%M12A]\SANITY_$CHECK_ENTIRE_ROUTINE: (near line %LD, instr %3ZWD:%3ZWD), no earlier even fp_reg_pair mate operand for odd fp_reg_pair operand #%LD%$',
-                                        instr^, bb^.num, instr^.num, k);
+                                        instr, bb^.num, instr^.num, k);
                 i := i + 1;
               end;
 
@@ -547,7 +547,7 @@ begin
       while j <= instr^.h.nopnds do begin
         if instr^.opnds[j].h.modify then
           phase_instr_bug_check('[%M12A]_$CHECK_ENTIRE_ROUTINE: modify operand not paired with intend-to-modify: near line %LD%$',
-                                instr^);
+                                instr);
         j := j + 1;
       end;
       instr := instr^.next;
@@ -646,7 +646,7 @@ begin
                     and then not def^.h.read and then (def^.link = nil)) then begin
               n := lts^.f2.num;
               phase_instr_bug_check('[%M12A]_$CHECK_ENTIRE_ROUTINE: Anomalous physical LTS at end of basic block: near line %LD, LTS %3ZWD.%2ZLD, inst %3ZWD:%3ZWD%$',
-                                    ins^, lts^.lr^.num, n, ins^.bb^.num,
+                                    ins, lts^.lr^.num, n, ins^.bb^.num,
                                     ins^.num);
             end;
             ins^.h.b3_3 := true;

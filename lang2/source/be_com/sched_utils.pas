@@ -543,12 +543,12 @@ begin
               if instr^.opc <> ord(opc$join_bp) then begin
                 n := op.lts^.f2.num;
                 instr_bug_check('COM_$PRESCAN_INST: Modify reference on physical register: near line %LD, LTS %3ZWD.%2ZLD, inst %3ZWD:%3ZWD%$',
-                                instr^, lr^.num, n, instr^.bb^.num, instr^.num);
+                                instr, lr^.num, n, instr^.bb^.num, instr^.num);
               end;
             if op.link^.link <> nil then begin
               n := op.lts^.f2.num;
               instr_bug_check('COM_$PRESCAN_INST: Multiple physical outputs: near line %LD, LTS %3ZWD.%2ZLD, inst %3ZWD:%3ZWD%$',
-                              instr^, op.lts^.lr^.num, n, instr^.bb^.num, instr^.num);
+                              instr, op.lts^.lr^.num, n, instr^.bb^.num, instr^.num);
             end;
             if seen then
               goto 50;
@@ -603,7 +603,7 @@ begin
                     lir_utils_$trans_insert_move(addr(op))
                   else if instr^.opc <> ord(opc$join_bp) then
                     instr_bug_check('COM_$PRESCAN_INST: Anomalous physical output: near line %LD%$',
-                                    instr^);
+                                    instr);
               end;
     end;
 end;
@@ -664,7 +664,7 @@ begin
           if test_phys_lr(op.lts^.lr) then begin
             if op.h.intend_to_modify then
               instr_bug_check('COM_$PRESCAN_INST: Modify reference on physical register: near line %LD%$',
-                              instr^);
+                              instr);
             d := utils_ins_$operands_instruction(op.lts^.refs);
             if (op.lts^.refs = addr(op)) or else
                (instruction_attributes[d^.opc].class in su_calls) or else
@@ -672,7 +672,7 @@ begin
               lir_utils_$trans_insert_move(addr(op))
             else if d^.opc <> ord(opc$join_bp) then
               instr_bug_check('COM_$PRESCAN_INST: Anomalous physical input: near line %LD%$',
-                              instr^);
+                              instr);
           end;
     end;
 end;

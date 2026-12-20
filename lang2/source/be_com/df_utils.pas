@@ -174,7 +174,7 @@ begin
       instr := instr_ptr_t(integer32(op) - 32 - op^.h.num * 12);
       if lts^.f2.exposed then
         instr_bug_check('DF_UTILS_$MARK_LTS: "exposed use" flag on, should be off, near line %LD%$',
-                        instr^);
+                        instr);
       enqueue_instruction(instr);
       return;
     end;

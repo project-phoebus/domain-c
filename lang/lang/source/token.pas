@@ -199,14 +199,11 @@ end;
 function rlcontk(
     in value: double): il_$node_ptr_t;
 var
-  pv: token_bits_ptr_t;
   r: token_bits_t;
   m, e: integer32;
   neg: boolean;
 begin
-  pv := addr(value);
-  r[1] := pv^[1];
-  r[2] := pv^[2];
+  r := token_bits_t(value);
   if cargs_$options.frnd then begin
     m := r[1] & 16#FFFFF;
     e := m & 16#7FF00000;

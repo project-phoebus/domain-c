@@ -273,7 +273,7 @@ var
   i: instr_ptr_t;
 begin
   line := 0;
-  i := addr(instr);
+  i := instr;
   if i <> nil then begin
     if i^.h.b0_1 then
       line := at_words_ptr_t(univ_ptr(i^.l32))^[2]
@@ -305,7 +305,7 @@ var
   i: instr_ptr_t;
 begin
   line := 0;
-  i := addr(instr);
+  i := instr;
   if i <> nil then begin
     if i^.h.b0_1 then
       line := at_words_ptr_t(univ_ptr(i^.l32))^[2]

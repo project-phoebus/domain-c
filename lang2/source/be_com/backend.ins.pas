@@ -1450,9 +1450,9 @@ type
   the rest passed on as they are. }
 procedure instr_bug_check(
     in control_string: univ backend_$bug_string_t;
-    in instr: univ instr_t;
+    instr: univ_ptr;
     in a1, a2, a3, a4, a5, a6, a7, a8, a9:
-       univ backend_$bug_arg_t); options(variable); extern;
+       univ backend_$bug_arg_t); options(variable, val_param); extern;
 
 { PHASE_BUG_CHECK - bug_check's message with the running phase's name
   (at_backend's table, by at_backend_phase) as the first argument.
@@ -1466,9 +1466,9 @@ procedure phase_bug_check(
   0x221B7E, 0xAC bytes; called from sanity. }
 procedure phase_instr_bug_check(
     in control_string: univ backend_$bug_string_t;
-    in instr: univ instr_t;
+    instr: univ_ptr;
     in a1, a2, a3, a4, a5, a6, a7, a8:
-       univ backend_$bug_arg_t); options(variable); extern;
+       univ backend_$bug_arg_t); options(variable, val_param); extern;
 
 { bin.pas (cc.a88k). }
 

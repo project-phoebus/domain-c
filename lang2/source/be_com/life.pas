@@ -162,7 +162,7 @@ begin
                      instr, utils_ins_$operands_instruction(last)) > 0 then begin
                 n := op.lts^.f2.num;
                 instr_bug_check('LIFE_$create_instrs_intend_modifies: Reference being made into intend/modify is not last: near line %LD, LTS %3ZWD.%2ZLD, inst %3ZWD:%3ZWD%$',
-                                instr^, op.lts^.lr^.num, n,
+                                instr, op.lts^.lr^.num, n,
                                 instr^.bb^.num, instr^.num);
               end;
               last^.link := addr(op);
