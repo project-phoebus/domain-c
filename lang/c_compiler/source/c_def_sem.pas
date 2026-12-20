@@ -213,19 +213,18 @@ end;
 
 function fnd_param;
 var
-  p, r: c_parm_ptr_t;
+  p: c_parm_ptr_t;
 begin
-  r := c_parm_ptr_t(il_178);
+  fnd_param := c_parm_ptr_t(il_178);
   p := list;
   while p <> nil do begin
     if compare_bytes(p^.pname.id^.idnt_name, p^.pname.id^.idnt_len,
                      name.id^.idnt_name, name.id^.idnt_len) = 0 then begin
-      r := p;
+      fnd_param := p;
       exit;
     end;
     p := p^.next;
   end;
-  fnd_param := r;
 end;
 
 { blk_fnd_name - see c_externs.ins.pas: the identifier's chain of

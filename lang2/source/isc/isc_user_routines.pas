@@ -594,10 +594,10 @@ procedure local_initialize_var_name(
     cand: boolean;
     b36: boolean); internal; options(val_param);
 var
-  addr_taken: boolean;
-  param: boolean;
   t: ur_type_exp_t;
   attr: il_$var_attrs_t;
+  param: boolean;
+  addr_taken: boolean;
 begin
   attr := sym^.vn_attr;
   if not (var_$isc_was_here in attr) then begin

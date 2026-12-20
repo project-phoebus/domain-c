@@ -228,21 +228,19 @@ function life_$equivalence_class_parent(
     lts: lts_ptr_t): lts_ptr_t; options(val_param); internal;
 var
   root: lts_ptr_t;
-  l: lts_ptr_t;
   up: lts_ptr_t;
 begin
-  l := lts;
   root := lts_ptr_t(lts^.lr);
   if root <> nil then begin
     while root <> lts_ptr_t(root^.lr) do
       root := lts_ptr_t(root^.lr);
-    while l <> root do begin
-      up := lts_ptr_t(l^.lr);
-      l^.lr := lr_ptr_t(root);
-      l := up;
+    while lts <> root do begin
+      up := lts_ptr_t(lts^.lr);
+      lts^.lr := lr_ptr_t(root);
+      lts := up;
     end;
   end;
-  life_$equivalence_class_parent := l;
+  life_$equivalence_class_parent := lts;
 end;
 
 { life_$union_lifetimes - a's and b's classes joined: b's root under

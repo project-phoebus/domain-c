@@ -154,7 +154,7 @@ procedure rws_alloc_chunk(
     name: name_ptr_t;
     size: integer32;
     out bytes: integer32;
-    out chunk: chunk_ptr_t); options(val_param); internal;
+    out chunk: univ chunk_ptr_t); options(val_param); internal;
 var
   name_length: integer32;               { (-16,A6) }
   q: ^integer32;
@@ -509,11 +509,9 @@ procedure mem_$open_pool(
     rws_only: boolean);
 var
   bytes: integer32;                     { (-4,A6) }
-  chunk: chunk_ptr_t;                   { (-8,A6) }
-  p: pool_ptr_t;
+  p: pool_ptr_t;                   { (-8,A6) }
 begin
-  rws_alloc_chunk(pool_chain, addr(pname), sizeof(pool_t), bytes, chunk);
-  p := univ_ptr(chunk);
+  rws_alloc_chunk(pool_chain, addr(pname), sizeof(pool_t), bytes, p);
   with p^ do begin
     name := addr(pname);
     use_rws := rws_only;

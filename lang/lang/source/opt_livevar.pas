@@ -540,9 +540,8 @@ var
   x: il_$node_ptr_t;
   rr: g_opt_num_t;
   nr: integer;
-  done: boolean;
 begin
-  done := true;
+  assign_elim := true;
   for i := opt_last_block downto opt_first_block do begin
     bn := opt_dfs_block^[i];
     b := g_opt_blocks_ptr_t(il_11c)^[bn];
@@ -702,7 +701,7 @@ begin
                   end;
                   if s^.vset <> nil then
                     if s^.vset^ <> [] then begin
-                      done := false;
+                      assign_elim := false;
                       elim_chains(s);
                     end;
                 end;
@@ -739,7 +738,7 @@ begin
       end;
       if s^.vset <> nil then
         if s^.vset^ <> [] then begin
-          done := false;
+          assign_elim := false;
           elim_chains(opt_4009c[r]);
         end;
       s^.prev^.next := s^.next;
@@ -758,7 +757,6 @@ begin
       end;
     end;
   end;
-  assign_elim := done;
 end;
 
 { addvaruse - variable v is used (flags f, or-ed into its entries): in

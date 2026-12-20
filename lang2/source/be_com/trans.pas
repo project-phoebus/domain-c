@@ -245,15 +245,15 @@ end;
 function immedify(
     var o: opnd_t): boolean; options(val_param); internal;
 var
-  r, ok: boolean;
-  i, d: instr_ptr_t;
   bp: utils_$birthpoint_t;
+  i, d: instr_ptr_t;
+  ok: boolean;
   v: integer32;
 begin
-  r := false;
+  immedify := false;
   case o.h.kind of
   operand$immediate:
-    r := true;
+    immedify := true;
   operand$ip_reg: begin
     i := utils_ins_$operands_instruction(addr(o));
     utils_$get_canonical_birthpoint(o.lts, 3, bp);
@@ -262,10 +262,10 @@ begin
       v := bp.base;
     end
     else if (bp.lts = nil) or else (bp.lts^.refs = nil) then
-      ok := r
+      ok := false
     else begin
       d := utils_ins_$operands_instruction(bp.lts^.refs);
-      ok := r;
+      ok := false;
       if (d^.opc = ord(opc$extend0)) or else (d^.opc = ord(opc$extend15))
           or else (d^.opc = ord(opc$extend7)) then begin
         utils_$get_canonical_birthpoint(d^.opnds[1].lts, 1, bp);
@@ -281,20 +281,19 @@ begin
     if ok then
       if lir_$can_encode_as_immediate_operand(v, i^.opc, 1) then begin
         make_immediate_operand(o, v);
-        r := true;
+        immedify := true;
       end
       else if i^.opc = ord(opc$sub) then
         if lir_$can_encode_as_immediate_operand(-v, ord(opc$add),
                                                 1) then begin
           utils_$set_instruction_opcode(i, ord(opc$add));
           make_immediate_operand(o, -v);
-          r := true;
+          immedify := true;
         end;
   end;
   otherwise
     ;
   end;
-  immedify := r;
 end;
 
 { convert_compare_to_test - a CMP made a TST of its first operand's
@@ -1987,8 +1986,6 @@ end;
 
 procedure massage_xor_to_tst(
     x: instr_ptr_t); options(val_param); internal;
-var
-  l: lts_ptr_t;
 begin
   if not (x^.opnds[3].h.kind in [operand$ip_reg..operand$well_behaved_memory]) then
     return;
@@ -2000,10 +1997,9 @@ begin
     return;
   if x^.h.nopnds <> 4 then
     return;
-  l := x^.opnds[3].lts;
-  if l^.refs^.link <> nil then
+  if x^.opnds[3].lts^.refs^.link <> nil then
     return;
-  if l^.lr^.id <> 0 then
+  if x^.opnds[3].lts^.lr^.id <> 0 then
     return;
   utils_$set_instruction_opcode(x, ord(opc$tst));
   copy_operand(x^.opnds[1], x^.opnds[2], false);

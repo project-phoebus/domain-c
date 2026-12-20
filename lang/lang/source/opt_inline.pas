@@ -383,12 +383,11 @@ function next_contained_block(
 label
   1;
 var
-  r: il_$node_ptr_t;
   n: il_$node_ptr_t;
   p: il_$node_ptr_t;
   lev: integer;
 begin
-  r := nil;
+  next_contained_block := nil;
   n := b^.xp[1];
 1:
   if n <> nil then
@@ -410,9 +409,8 @@ begin
         p := p^.xp[2];
       end;
       if p <> nil then
-        r := n;
+        next_contained_block := n;
     end;
-  next_contained_block := r;
 end;
 
 { find_block - the block of list l (through +8) whose name (+296) is
@@ -780,45 +778,35 @@ procedure inline_$mark_reference_params(
 
   function get_referenced_symbol(
       t: il_$node_ptr_t): il_$node_ptr_t; options(val_param);
-  var
-    r: il_$node_ptr_t;
   begin
     if t = nil then
       get_referenced_symbol := nil
     else
       case t^.kind of
-        fortran_symbol, var_name: begin
-          r := t;
-          get_referenced_symbol := r;
-        end;
+        fortran_symbol, var_name:
+          get_referenced_symbol := t;
         dindex_node, disp_node: begin
-          if t^.xp[7] <> nil then begin
-            r := t^.xp[7];
-            if (r^.kind = fortran_symbol) or else (r^.kind = var_name) then begin
-              get_referenced_symbol := r;
+          if t^.xp[7] <> nil then
+            if (t^.xp[7]^.kind = fortran_symbol) or else (t^.xp[7]^.kind = var_name) then begin
+              get_referenced_symbol := t^.xp[7];
               return;
             end;
-          end;
           get_referenced_symbol := get_referenced_symbol(t^.xp[6]);
         end;
         ptr_node: begin
-          if t^.xp[7] <> nil then begin
-            r := t^.xp[7];
-            if (r^.kind = fortran_symbol) or else (r^.kind = var_name) then begin
-              get_referenced_symbol := r;
+          if t^.xp[7] <> nil then
+            if (t^.xp[7]^.kind = fortran_symbol) or else (t^.xp[7]^.kind = var_name) then begin
+              get_referenced_symbol := t^.xp[7];
               return;
             end;
-          end;
           get_referenced_symbol := nil;
         end;
         sym_disp_node: begin
-          if t^.xp[8] <> nil then begin
-            r := t^.xp[8];
-            if (r^.kind = fortran_symbol) or else (r^.kind = var_name) then begin
-              get_referenced_symbol := r;
+          if t^.xp[8] <> nil then
+            if (t^.xp[8]^.kind = fortran_symbol) or else (t^.xp[8]^.kind = var_name) then begin
+              get_referenced_symbol := t^.xp[8];
               return;
             end;
-          end;
           get_referenced_symbol := get_referenced_symbol(t^.xp[6]);
         end;
         cs_node:
@@ -1380,7 +1368,6 @@ function actual_actual(
     out ind: il_$node_ptr_t): il_$node_ptr_t; options(val_param); internal;
 var
   r: il_$node_ptr_t;
-  p: il_$node_ptr_t;
 begin
   r := t;
   if (r^.kind = disp_node) or else (r^.kind = ptr_node) then begin
@@ -1388,11 +1375,10 @@ begin
       if r^.kind = disp_node then
         r := r^.xp[6];
       if r^.kind = ptr_node then begin
-        p := r^.xp[6];
-        if (p^.kind = reloc_absolute_addr_con) or else (p^.kind = addr_con) then
+        if (r^.xp[6]^.kind = reloc_absolute_addr_con) or else (r^.xp[6]^.kind = addr_con) then
           r := r^.xp[7]
         else
-          r := p;
+          r := r^.xp[6];
       end;
     end;
     ind := alias_$ind_for_captured_lvalue(t);
@@ -2559,16 +2545,16 @@ var
         n: il_$node_ptr_t;
         var ctx: oi_ctx_t): il_$node_ptr_t; options(val_param);
     var
+      info: oi_info_t;
       val: il_$node_ptr_t;
       flags: oi_flags_t;
-      info: oi_info_t;
       s: il_$node_ptr_t;
     begin
       get_hash_info(e, n^, val, flags, info);
       if (flags * [0, 1, 2]) <> [] then
         ctx.subst := true;
       if 1 in flags then
-        s := n
+        substitutee_sym_ind := n
       else begin
         s := n;
         if val <> nil then begin
@@ -2582,8 +2568,8 @@ var
           else if s^.kind = ptr_node then
             s := s^.xp[7];
         end;
+        substitutee_sym_ind := s;
       end;
-      substitutee_sym_ind := s;
     end;
 
   begin
@@ -4089,10 +4075,9 @@ end;
 
 function anything_to_expand: boolean; internal;
 var
-  any: boolean;
   b: il_$node_ptr_t;
 begin
-  any := false;
+  anything_to_expand := false;
   if il_d4 <> nil then
     if il_d4^.kind = label_node then
       if il_d4^.xp[2]^.kind = block_entry_node then begin
@@ -4105,7 +4090,7 @@ begin
               status := callee_status(b);
               if status = 63 then begin
                 b^.blk_atts.inlineable := true;
-                any := true;
+                anything_to_expand := true;
               end
               else if status <> 27 then
                 if b^.blk_atts.inline or else cargs_$options.force_inline then
@@ -4118,7 +4103,6 @@ begin
             end;
           end;
       end;
-  anything_to_expand := any;
 end;
 
 { inline_$inline_expand - runbackend's entry: the IL's block chain

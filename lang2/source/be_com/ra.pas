@@ -1544,17 +1544,16 @@ function ra_$calc_canonical_desc_bit(
     a: integer32;
     b: integer32): integer32; options(val_param); internal;
 var
-  t, bit: integer32;
+  t: integer32;
 begin
   if a > b then begin
     t := a;
     a := b;
     b := t;
   end;
-  bit := ((b - 2) * (b - 1)) div 2 + (a - 1);
+  ra_$calc_canonical_desc_bit := ((b - 2) * (b - 1)) div 2 + (a - 1);
   if (b = a) or else (a = 0) then
     bug_check('RA_$CALC_CANONICAL_DESC_BIT: indices may not be equal or 0.%$');
-  ra_$calc_canonical_desc_bit := bit;
 end;
 
 { ra_$init_descriptor - a conflict bit matrix of rows by cols: an
@@ -4301,11 +4300,11 @@ function ra_$pick_spill_lr(
     lr: ra_lr_ptr_t;
     out victim: ra_lr_ptr_t): boolean; options(val_param); internal;
 var
-  found, cheaper: boolean;
+  cheaper: boolean;
   c: ra_conf_ptr_t;
   other: ra_lr_ptr_t;
 begin
-  found := false;
+  ra_$pick_spill_lr := false;
   victim := nil;
   c := lr^.x44.conf;
   while c <> nil do begin
@@ -4318,7 +4317,7 @@ begin
       c := c^.f12.next_b;
     end;
     if not (rrp$life_mark in other^.rrp) then begin
-      found := true;
+      ra_$pick_spill_lr := true;
       if not other^.f2.spilled then
         if victim = nil then
           victim := other
@@ -4335,7 +4334,6 @@ begin
     end;
     c := ra_conf_ptr_t(integer32(c) & (~3));
   end;
-  ra_$pick_spill_lr := found;
 end;
 
 { ra_$try_opening_another_register - one more register added to regs (in

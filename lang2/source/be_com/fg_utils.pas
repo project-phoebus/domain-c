@@ -1562,7 +1562,6 @@ procedure reverse_depth_first_search(
 var
   prev: fg_edge_ptr_t;
   e: fg_edge_ptr_t;
-  s: bb_ptr_t;
 begin
   bb^.members := bb;
   bb^.l150 := bb;
@@ -1579,10 +1578,9 @@ begin
   prev := nil;
   e := bb^.preds;
   while e <> nil do begin
-    s := e^.source;
-    if s^.members = nil then
-      if s^.l150 <> nil then begin
-        s^.l106 := bb;
+    if e^.source^.members = nil then
+      if e^.source^.l150 <> nil then begin
+        e^.source^.l106 := bb;
         reverse_depth_first_search(e^.source);
         prev := e;
       end

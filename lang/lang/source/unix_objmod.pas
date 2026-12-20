@@ -2088,17 +2088,14 @@ var
 
   function get_section_id(
       p: il_$node_ptr_t): integer32; options(val_param);
-  var
-    k: integer;
   begin
     case p^.kind of
       var_name:
         get_section_id := p^.xp[5]^.xp[48]^.xw[23];
       fortran_symbol: begin
-        k := p^.xn[22].n0;
-        if k = 1 then
+        if p^.xn[22].n0 = 1 then
           get_section_id := p^.xp[10]^.xp[48]^.xw[23]
-        else if k = 3 then
+        else if p^.xn[22].n0 = 3 then
           if p^.xp2[14] <> nil then
             get_section_id := p^.xp2[14]^.xw[17]
           else

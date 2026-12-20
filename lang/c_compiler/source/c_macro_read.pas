@@ -330,7 +330,6 @@ var
   kind: integer;                                { -526 }
   tlen: integer;                                { -528 }
   qpos: integer;                                { -532 }
-  pos: integer;                                 { -534 }
   cur_len, p, i, m: integer;
   t: mu_$tle_ptr_t;
 begin
@@ -340,7 +339,7 @@ begin
   kind := 0;
   n := 0;
   p := str_locate_c_id(start, angles, false, quotes, len, line, idlen);
-  pos := p;
+  find_id := p;
   if p <> 0 then begin
     for i := 1 to idlen do
       buf[i] := line[p + i - 1];
@@ -390,7 +389,6 @@ begin
       n := n + m;
     end;
   end;
-  find_id := pos;
 end;
 
 { text_identical - the text lists a and b hold the same pieces.
@@ -1319,11 +1317,10 @@ var
       last: integer;
       cancel: boolean); options(val_param);
   var
-    ok: boolean;
     sm: mu_$macro_ptr_t;
   begin
-    ok := mu_$def_macro(name_len, name, val_len, val, true);
-    ok := mu_$lookup_name(name_len, name, sm);
+    discard(mu_$def_macro(name_len, name, val_len, val, true));
+    discard(mu_$lookup_name(name_len, name, sm));
     insert_q_tlp(mu_$merge_line_tlp(len, line, first, last,
                                     mu_$copy_text_list(sm^.body)));
     if cancel then

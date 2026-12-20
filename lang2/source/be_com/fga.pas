@@ -260,7 +260,6 @@ function conditionally_asynchronous(
 label
   99;
 var
-  result: boolean;
   instr: instr_ptr_t;
   br: instr_ptr_t;
   lts: lts_ptr_t;
@@ -282,7 +281,7 @@ var
   taken: fg_edge_ptr_t;
   other: fg_edge_ptr_t;
 begin
-  result := false;
+  conditionally_asynchronous := false;
   target := bb;
   instr := bb^.first;
   br := nil;
@@ -434,13 +433,12 @@ begin
     goto 99;
   if target^.preds^.next_pred <> nil then
     goto 99;
-  result := true;
+  conditionally_asynchronous := true;
 99:
   while instr <> nil do begin
     instr^.h.b2_6 := true;
     instr := instr^.next;
   end;
-  conditionally_asynchronous := result;
 end;
 
 { mark_asynchronous_path - bb and every block reachable from it marked

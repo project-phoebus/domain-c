@@ -2799,9 +2799,9 @@ function lir_$use_trap_for_exception_raise(
     frame: univ_ptr;
     site: univ_ptr): boolean;
 var
-  handled: boolean;
   exc: univ_ptr;
   handler: univ_ptr;
+  handled: boolean;
 begin
   exs_$exception_raise_strategy(frame, site, handled, exc, handler);
   if handled then

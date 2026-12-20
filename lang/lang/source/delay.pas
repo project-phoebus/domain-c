@@ -846,8 +846,6 @@ function delay_sets(
     n: integer32;
     doit: boolean): integer32; options(val_param); internal;
 var
-  res: integer32;                       { D5 }
-  x: dl_ptr_t;
   sz: integer32;                        { -8 }
   ok: boolean;
 
@@ -882,27 +880,27 @@ var
   end;
 
 begin { delay_sets }
-  res := want;
-  x := dl_ptr_t(t);
-  if x^.kind = set_con_ob then begin
-    res := n;
+  delay_sets := want;
+  if dl_ptr_t(t)^.kind = set_con_ob then begin
+    delay_sets := n;
     if doit then
-      if x^.set_len <> n then begin
+      if dl_ptr_t(t)^.set_len <> n then begin
         il_utils_$adjust_uc(t, -1);
         t := resize_set(t, n);
         il_utils_$adjust_uc(t, 1);
       end;
   end
   else if (n < want) and then
-          (x^.kind in [var_name, ptr_node, disp_node]) then begin
-    if x^.kind = var_name then
-      ok := not (var_$volatile in x^.vattr)
-    else if x^.kind = disp_node then
-      ok := not (phase_vol in x^.rf_phase)
+          (dl_ptr_t(t)^.kind in [var_name, ptr_node, disp_node]) then begin
+    if dl_ptr_t(t)^.kind = var_name then
+      ok := not (var_$volatile in dl_ptr_t(t)^.vattr)
+    else if dl_ptr_t(t)^.kind = disp_node then
+      ok := not (phase_vol in dl_ptr_t(t)^.rf_phase)
     else
-      ok := not (phase_vol in x^.rf_phase) and not (phase_volexpr in x^.rf_phase);
+      ok := not (phase_vol in dl_ptr_t(t)^.rf_phase)
+            and not (phase_volexpr in dl_ptr_t(t)^.rf_phase);
     if ok then begin
-      res := n;
+      delay_sets := n;
       if doit then begin
         il_utils_$adjust_uc(t, -1);
         if t^.kind <> disp_node then
@@ -913,13 +911,14 @@ begin { delay_sets }
       end;
     end;
   end
-  else if x^.kind = tree_node then
-    if x^.op in [set_and_top..set_extend_top, set_bit_in_set_top, set_range_in_set_top] then begin
-      sz := x^.desc.size;
-      case x^.op of
+  else if dl_ptr_t(t)^.kind = tree_node then
+    if dl_ptr_t(t)^.op in [set_and_top..set_extend_top, set_bit_in_set_top,
+                           set_range_in_set_top] then begin
+      sz := dl_ptr_t(t)^.desc.size;
+      case dl_ptr_t(t)^.op of
         set_range_in_set_top, set_bit_in_set_top:
-          if delay_sets(x^.opnd[1], sz, n, false) = n then begin
-            res := n;
+          if delay_sets(dl_ptr_t(t)^.opnd[1], sz, n, false) = n then begin
+            delay_sets := n;
             if doit then
               discard(delay_sets(dl_ptr_t(t)^.opnd[1], sz, n, true));
             dl_ptr_t(t)^.desc.size := n;
@@ -927,14 +926,14 @@ begin { delay_sets }
               dl_ptr_t(t)^.desc.flags.b2 := true;
           end;
         set_extend_top: begin
-          res := n;
+          delay_sets := n;
           if doit then
-            x^.desc.size := n;
+            dl_ptr_t(t)^.desc.size := n;
         end;
         set_or_top, set_and_top, set_diff_top:
-          if delay_sets(x^.opnd[1], sz, n, false) = n then
-            if delay_sets(x^.opnd[2], sz, n, false) = n then begin
-              res := n;
+          if delay_sets(dl_ptr_t(t)^.opnd[1], sz, n, false) = n then
+            if delay_sets(dl_ptr_t(t)^.opnd[2], sz, n, false) = n then begin
+              delay_sets := n;
               if doit then begin
                 discard(delay_sets(dl_ptr_t(t)^.opnd[1], sz, n, true));
                 discard(delay_sets(dl_ptr_t(t)^.opnd[2], sz, n, true));
@@ -944,7 +943,6 @@ begin { delay_sets }
         otherwise ;
       end;
     end;
-  delay_sets := res;
 end;
 
 function delay(

@@ -76,9 +76,6 @@ procedure inlib_error(
 var
   nlen, mlen: integer;
   s: prtsub_$line_t;
-  rb: il_$node_ptr_t;
-  code: integer;
-  t: il_$node_ptr_t;
 begin
   nlen := 1;
   while name[nlen] <> chr(0) do
@@ -99,18 +96,15 @@ begin
     end;
     prtcats(s, ')', 1);
   end;
-  rb := il_184;
-  if rb <> nil then
-    if rb^.blk_atts.call = call_c then
+  if il_184 <> nil then
+    if il_184^.blk_atts.call = call_c then
       prtcats(s, ' ', 1);
   if severity = 0 then
-    code := 30
+    cgerr_no_source(30, integer32(strtk(s.body, s.length)))
   else if severity = 1 then
-    code := 31
+    cgerr_no_source(31, integer32(strtk(s.body, s.length)))
   else
-    code := 32;
-  t := strtk(s.body, s.length);
-  cgerr_no_source(code, integer32(t));
+    cgerr_no_source(32, integer32(strtk(s.body, s.length)));
 end;
 
 { inlib_init - start reading the -inlib libraries.

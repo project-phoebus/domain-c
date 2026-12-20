@@ -1065,17 +1065,14 @@ end;
 
 function assert_reached_by_linear_flow_from_previous_basic_block(
     s: g_opt_stmt_ptr_t): boolean; options(val_param); internal;
-var
-  p: g_opt_stmt_ptr_t;
 begin
   if assert_is_top_level_statement(il_$node_ptr_t(s)) and then
      s^.hdr.begins_basic_block and then
      not assert_is_unconditional_branch(il_$node_ptr_t(s^.prev)) and then
      (s^.prev <> nil) then begin
-    p := s^.prev;
-    if p^.kind = blk_end_node then
+    if s^.prev^.kind = blk_end_node then
       assert_reached_by_linear_flow_from_previous_basic_block :=
-        p^.x48^.kind = inner_blk
+        s^.prev^.x48^.kind = inner_blk
     else
       assert_reached_by_linear_flow_from_previous_basic_block := true;
   end

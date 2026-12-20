@@ -1073,19 +1073,11 @@ end;
 function merge_attribs(
     var attr: univ attr_tattr_t;
     typ: il_$node_ptr_t): attr_bits_t;
-var
-  n: integer;
 begin
   merge_attribs := merge_attribs_natural(attr, typ);
   if ((6 in cargs_$options.cpu) = cargs_$options.alnchk) and then
-      (cargs_$options.align_env = cargs_$word_alignment) then begin
-    n := 1;
-    if n < attr.min_align then
-      n := attr.min_align;
-    if n > attr.align then
-      n := attr.align;
-    attr.align := n;
-  end;
+      (cargs_$options.align_env = cargs_$word_alignment) then
+    attr.align := min(max(1, attr.min_align), attr.align);
 end;
 
 { attr_push_align - save the alignment environment.

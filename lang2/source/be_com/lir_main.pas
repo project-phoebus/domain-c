@@ -366,7 +366,6 @@ var
   n: integer32;
   flags: integer32;
   in_reg: boolean;
-  result: integer;
 begin
   if arg^.b25 then
     lm_mem_formals := true;
@@ -450,20 +449,20 @@ begin
   if arg^.f18.loc = ord(arg_loc$memory) then begin
     if home = nil then begin
       if (flags & 16#40000000) <> 0 then
-        result := 1
+        formal_local_transfer_setup := 1
       else
-        result := 0;
+        formal_local_transfer_setup := 0;
     end
     else begin
       lir_main_400.object_with_name := home^.object_with_name;
       lir_main_400.live_range := home^.live_range;
       lir_main_400.live_range_of_imaginary_part := home^.live_range_of_imaginary_part;
       if xfer^.split then begin
-        result := 2;
+        formal_local_transfer_setup := 2;
         n := loads^[3];
       end
       else begin
-        result := 3;
+        formal_local_transfer_setup := 3;
         if xfer^.quad or else (home^.kind = 9) then
           n := loads^[4]
         else if home^.kind = 8 then
@@ -486,7 +485,7 @@ begin
       lir_main_400.live_range := home^.live_range;
       lir_main_400.live_range_of_imaginary_part := home^.live_range_of_imaginary_part;
       if (home^.kind = 8) and then (arg^.f18.loc = ord(arg_loc$ip_reg)) then
-        result := 8
+        formal_local_transfer_setup := 8
       else if (home^.kind = 9) and then (arg^.f18.loc = ord(arg_loc$ip_reg)) then begin
         if arg^.w6 = 0 then
           lir_main_400.kind := 2
@@ -495,24 +494,24 @@ begin
           lir_main_400.kind := 3;
         end;
         lir_main_400.live_range := home^.live_range;
-        result := 8;
+        formal_local_transfer_setup := 8;
       end
       else if home^.f78.physical_register then
-        result := 9
+        formal_local_transfer_setup := 9
       else begin
         if xfer^.quad then
           xfer^.sol := addr(lir_main_400);
-        result := 7;
+        formal_local_transfer_setup := 7;
       end;
     end
     else begin
       lm_mem_formals := true;
       if ((flags & 16#400) = 0) or else ((flags & 16#40000000) <> 0) then
-        result := 6
+        formal_local_transfer_setup := 6
       else if xfer^.split then
-        result := 5
+        formal_local_transfer_setup := 5
       else
-        result := 4;
+        formal_local_transfer_setup := 4;
     end;
     if not xfer^.split then
       if xfer^.quad or else (arg^.f18.loc = ord(arg_loc$fp_reg_pair)) then
@@ -537,7 +536,6 @@ begin
   lir_main_250.object_with_name := arg^.sym;
   lir_main_250.literal_32_bits_value := arg^.w6;
   xfer^.ldst := n;
-  formal_local_transfer_setup := result;
 end;
 
 { lir_main_$add_live_range - a new live range for sol, its node sol's;

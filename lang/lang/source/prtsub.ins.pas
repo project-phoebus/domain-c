@@ -1,14 +1,15 @@
 { lang/lang/source/prtsub.ins.pas - PRTSUB, building a printed line: a
-  varying string of at most 256 characters, appended to by character,
+  length word and at most 256 characters, appended to by character,
   string, boolean, decimal and hexadecimal number, and tab.
 
   No Apollo copy survives; the headings are read off prtsub.pas (cc.m68k
   0x09829C..0x09852A) and its callers.  Counts, widths and values by value
-  (val_param), the line and strings by address.  The line is univ: some
-  callers' lines are a length word and 256 characters, 258 bytes, not a
-  varying [256] of char's 262 (prfpkg's, opt_reachdef's: the next cell
-  260 bytes on; docs/questions.md 279); the routines read only the
-  length word and the characters.
+  (val_param), the line and strings by address.  The line is a record,
+  258 bytes, not a varying [256] of char's 262: print_integer's frame
+  (list_tree, its only local a line) is 264 bytes with the longword of
+  an internal routine, and put_es_line's (c_lex_pp) has the next local
+  right under it; the length is zero-extended (add_arrow).  So are the
+  lines in module data (docs/questions.md 279).
 
   Not known from the original: every type and parameter name here.
 }
@@ -17,7 +18,10 @@ const
   prtsub_$max_line = 256;               { every bound in prtsub.pas }
 
 type
-  prtsub_$line_t = varying [256] of char;
+  prtsub_$line_t = record
+    length: 0..65535;
+    body: array [1..256] of char;
+  end;
   prtsub_$chars_t = array [1..256] of char;
 
 { PRTCATC - c to the end of s, unless s is full.  0x09829C. }

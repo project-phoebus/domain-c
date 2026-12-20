@@ -806,7 +806,6 @@ var
   loc: src_loc_t;
   count: integer32;
   block: bin_node_ptr_t;
-  line: integer32;
 begin
   if stmt <> 0 then
     if stmt <> last_stmt then begin
@@ -814,9 +813,8 @@ begin
       map_statement_to_src_loc_and_offset(stmt, loc, count, block);
       if block <> cur_block then
         set_current_block(block, pc);
-      line := loc.line;
-      if line <> 0 then
-        gen_debug_$lines_def(loc.file_index, line, count, pc);
+      if loc.line <> 0 then
+        gen_debug_$lines_def(loc.file_index, loc.line, count, pc);
     end;
   set_end_pc(cur_block, pc + size);
 end;

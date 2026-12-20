@@ -1330,7 +1330,6 @@ function ra_utils_$rematerialize;
 label
   99;
 var
-  result: instr_ptr_t;
   mdef: lts_ptr_t;
   def: lts_ptr_t;
   m: lr_ptr_t;
@@ -1345,7 +1344,7 @@ var
   desc: alias_$desc_t;
   av, ao: ru_attr_ptr_t;
 begin
-  result := nil;
+  ra_utils_$rematerialize := nil;
   mdef := nil;
   m := lr^.mate;
   if m <> nil then begin
@@ -1358,7 +1357,7 @@ begin
       goto 99;
   end;
   if lr^.home_lr <> nil then begin
-    result := ru_lr_ptr_t(lr^.home_lr)^.remat;
+    ra_utils_$rematerialize := ru_lr_ptr_t(lr^.home_lr)^.remat;
     goto 99;
   end;
   def := ru_lr_ptr_t(lr)^.defs;
@@ -1379,14 +1378,14 @@ begin
           if not i^.h.fp_ccs then begin
             src := i^.opnds[2].lts^.lr;
             if (ru_depth > 20) or else (src = lr) then begin
-              result := nil;
+              ra_utils_$rematerialize := nil;
               goto 99;
             end;
             if not src^.f2.physical_register then
               if (src^.rrp * [rrp$life_mark, rrp$unique_value]) <>
                  [rrp$life_mark, rrp$unique_value] then begin
                 ru_depth := ru_depth + 1;
-                result := ra_utils_$rematerialize(rtn, src, any_load);
+                ra_utils_$rematerialize := ra_utils_$rematerialize(rtn, src, any_load);
                 ru_depth := ru_depth - 1;
                 goto 99;
               end;
@@ -1448,9 +1447,8 @@ begin
       goto 99;
     def := ru_lts_ptr_t(def)^.next_def;
   end;
-  result := i;
+  ra_utils_$rematerialize := i;
 99:
-  ra_utils_$rematerialize := result;
 end;
 
 { get_new_spill_lr - a new live range of lr's register file (a pair's

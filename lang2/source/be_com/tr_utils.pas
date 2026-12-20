@@ -3802,7 +3802,6 @@ label
 var
   op: integer;
   lr: lr_ptr_t;
-  driver: instr_ptr_t;
   l: lts_ptr_t;
   i, t: instr_ptr_t;
   ok: boolean;
@@ -3816,7 +3815,7 @@ begin
   else if op = ord(opc$widenb) then
     op := ord(opc$tstb);
   lr := tst^.opnds[tst^.h.nopnds].lts^.lr;
-  driver := nil;
+  find_driver_for_tst := nil;
   l := find_suitable_driving_lts_for_tst(lts);
   if l = nil then
     goto 99;
@@ -3824,7 +3823,7 @@ begin
   if i^.h.sets_cc or else i^.h.fp_ccs then begin
     if allow_set then
       if safe_to_move_cc(lr, after, i) then
-        driver := i;
+        find_driver_for_tst := i;
   end
   else begin
     attr := addr(instruction_attributes[i^.opc]);
@@ -3855,7 +3854,7 @@ begin
         ok := false;
       if ok then
         if safe_to_move_cc(lr, after, i) then
-          driver := i;
+          find_driver_for_tst := i;
     end
     else begin
       if (attr^.b14_0 and then attr^.b19_7)
@@ -3865,20 +3864,19 @@ begin
             if safe_to_move_cc(lr, after, i) then begin
               if i^.opc = ord(opc$copyd) then
                 utils_$set_instruction_opcode(i, ord(opc$moved));
-              driver := i;
+              find_driver_for_tst := i;
             end;
         end
         else if op = ord(opc$tsts) then
           if safe_to_move_cc(lr, after, i) then begin
             if i^.opc = ord(opc$copys) then
               utils_$set_instruction_opcode(i, ord(opc$moves));
-            driver := i;
+            find_driver_for_tst := i;
           end;
       end;
     end;
   end;
 99:
-  find_driver_for_tst := driver;
 end;
 
 { excise_tst_instr - a test whose condition codes another instruction
@@ -4005,7 +4003,6 @@ function ok_to_add_tst(
     arg: univ_ptr;
     out pair: tr_pair_t): integer; options(val_param);
 var
-  p: instr_ptr_t;
   l: lts_ptr_t;
 begin
   if bb^.f.atomic then begin
@@ -4013,13 +4010,11 @@ begin
     return;
   end;
   if bb^.last <> nil then
-    if bb^.last^.prev <> nil then begin
-      p := bb^.last^.prev;
-      if p^.h.b3_3 or else p^.h.b3_5 then begin
+    if bb^.last^.prev <> nil then
+      if bb^.last^.prev^.h.b3_3 or else bb^.last^.prev^.h.b3_5 then begin
         ok_to_add_tst := 0;
         return;
       end;
-    end;
   l := tr_tst_arg_ptr_t(arg)^.lr^.ltss;
   while l <> nil do begin
     if l^.bb = bb then

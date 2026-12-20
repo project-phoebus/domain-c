@@ -1761,20 +1761,18 @@ function slope_test(
     x: integer32;
     y: integer32): boolean; options(val_param); internal;
 var
-  dep: boolean;
   d, m: integer32;
 begin
-  dep := false;
+  slope_test := false;
   if iv_expressions_differ_by_const(e1, e2, d) then begin
     m := max(x, y);
     if (abs(d) >= m) and then (((a < 0) and (b > 0) and (d < 0)) or else
         ((d > 0) and then (a > 0) and then (b < 0))) then
-      dep := true
+      slope_test := true
     else if (d = 0) and (abs(a) >= m) and (abs(b) >= m) then
       if ((a > 0) and (b > 0)) or else ((a < 0) and then (b < 0)) then
-        dep := true;
+        slope_test := true;
   end;
-  slope_test := dep;
 end;
 
 { constant_trip_count - n the loop's trip count when the counter's

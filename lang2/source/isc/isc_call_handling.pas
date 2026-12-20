@@ -280,7 +280,6 @@ var
   r_nonlocal: integer32;
   r_pfm: integer32;
   requests: integer32;
-  depth1: integer;
   temp: isc_solution_ptr_t;
 begin
   if async then
@@ -302,8 +301,7 @@ begin
     r_pfm := 0;
   requests := r_pfm + r_nonlocal + r_async + r_ftn_io;
   apply_pass_2_to_list(node^.cl_input_solutions);
-  depth1 := depth + 1;
-  pass_2(node^.cl_solution, depth1);
+  pass_2(node^.cl_solution, depth + 1);
   if isc_user_routines_356 or isc_user_routines_354 then begin
     writeln('pass_2_isc_call:');
     writeln;
@@ -316,7 +314,7 @@ begin
       node^.cl_solution, lir_3e60[node^.tr_opmod1]);
   if node^.tr_op = isc_func_call_hidden_temp_top then begin
     temp := node^.cl_temp_solution;
-    pass_2(temp, depth1);
+    pass_2(temp, depth + 1);
     if isc_user_routines_356 or isc_user_routines_354 then begin
       writeln('pass_2_isc_call:');
       writeln;

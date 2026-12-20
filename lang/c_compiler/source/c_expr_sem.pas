@@ -1116,21 +1116,19 @@ var
 function find_field(
     t: c_type_ptr_t): c_field_ptr_t; options(val_param);
 var
-  res: c_field_ptr_t;
   m: c_field_ptr_t;
 begin
-  res := c_field_ptr_t(il_178);
+  find_field := c_field_ptr_t(il_178);
   if (t <> c_type_ptr_t(il_178)) and then (name^.id <> il_178) then begin
     m := t^.su_fields;
     while m <> nil do
       if m^.name = name^.id then begin
-        res := m;
+        find_field := m;
         m := nil;
       end
       else
         m := m^.next;
   end;
-  find_field := res;
 end;
 
 { find_field_member - the field of t named name^.id, or one of an
@@ -2159,15 +2157,14 @@ function power_of_two: boolean;
 label
   10;
 var
-  r: boolean;
   v, w: integer32;
   k: integer;
   n: il_$node_ptr_t;
 begin
-  r := false;
+  power_of_two := false;
   if cargs_$options.xansi then begin
     adjust_uc(cexs_stack[cexs_23bc].node, 1);
-    cc_walk_it(cexs_stack[cexs_23bc].node, addr(call_kfold), r);
+    cc_walk_it(cexs_stack[cexs_23bc].node, addr(call_kfold), false);
     adjust_uc(cexs_stack[cexs_23bc].node, -1);
   end;
   with cexs_stack[cexs_23bc] do
@@ -2177,7 +2174,7 @@ begin
   if n^.kind in [sinteger_ob..linteger_ob] then begin
     v := n^.int_value;
     if v >= 0 then
-      neg := r
+      neg := false
     else begin
       v := -v;
       if v < 0 then
@@ -2191,12 +2188,11 @@ begin
         w := rshft(w, 1);
         k := k + 1;
       end;
-      r := true;
+      power_of_two := true;
       shift := k;
     end;
   end;
 10:
-  power_of_two := r;
 end;
 
 { build_builtin_tree - the tree of a builtin's call (op 0x20..0x3D,

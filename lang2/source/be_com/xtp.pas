@@ -218,7 +218,6 @@ procedure xtp_$process_routine(
     rtn: rtn_ptr_t); options(val_param);
 var
   lr: lr_ptr_t;
-  sym: xtp_sym_ptr_t;
   flags: integer32;
   changed: boolean;
   bb: bb_ptr_t;
@@ -229,11 +228,10 @@ begin
   lr := rtn^.lrs;
   while lr <> nil do begin
     if lr^.memory_home <> nil then begin
-      sym := lr^.memory_home;
-      if sym^.kind = var_name then
-        flags := sym^.flags32
+      if xtp_sym_ptr_t(lr^.memory_home)^.kind = var_name then
+        flags := xtp_sym_ptr_t(lr^.memory_home)^.flags32
       else
-        flags := sym^.flags24;
+        flags := xtp_sym_ptr_t(lr^.memory_home)^.flags24;
       if (flags & 16#2000) <> 0 then
         lr^.memory_home := nil;
     end;

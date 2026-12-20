@@ -2051,3 +2051,21 @@ cc.m68k unless marked.
     cmp.l D3,D6; ble; move.l D3,D6', the smaller of r and -r, compared
     with a maximum by `>': never true for a positive one.  An original
     slip (`max' meant), kept.  `abs' is `tst; bpl; neg' (195).
+
+268. **A function's result assigned directly.**  A local that is only
+    written and, as the last statement, copied to the function's name is
+    not in the images: their frames have a longword less, the result's
+    own.  The result stays in a register over calls and loops like a
+    local (obj_alloc, cc.a88k 0xA9E5A: the call's value also stored at
+    (-4,A6), never read).  life_$equivalence_class_parent 0.550 to 0.976
+    (no local at all: the parameter moves up the chain),
+    next_contained_block 0.505 to 0.824, ra_$calc_canonical_desc_bit
+    0.568 to 0.811.  Functions whose local is read as well (spill_something's
+    count, sum_sect_buffers's total, ra_$close_live_range_preferences's
+    last) have the same missing longword; how they were written is open,
+    a function's name cannot be read.
+
+269. **A printed line is a record.**  prtsub_$line_t is an unsigned length
+    word and 256 characters (258 bytes), not a varying [256] of char
+    (262): the frames of list_tree's print_integer, print_hex and
+    print_object_ptr and c_lex_pp's put_es_line.

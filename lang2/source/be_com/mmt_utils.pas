@@ -327,7 +327,6 @@ function mmt_utils_$get_mmt_seq_instruction(
     n: integer32): instr_ptr_t; options(val_param); internal;
 var
   i, prev, best: instr_ptr_t;
-  c: integer32;
 begin
   if n <= 20 then begin
     i := mu_seqs[n];
@@ -339,13 +338,12 @@ begin
     prev := nil;
     best := nil;
     while i <> nil do begin
-      c := i^.h.nopnds;
-      if c = n then begin
+      if i^.h.nopnds = n then begin
         i^.prev := prev;
         best := i;
         exit;
       end;
-      if c > n then
+      if i^.h.nopnds > n then
         if (best = nil) or else (best^.h.nopnds > i^.h.nopnds) then begin
           i^.prev := prev;
           best := i;

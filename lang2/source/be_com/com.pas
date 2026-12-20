@@ -930,7 +930,7 @@ label
   1;
 var
   kind: operand$t;
-  nlr, res: lr_ptr_t;
+  nlr: lr_ptr_t;
   i, ld, j, s, c: instr_ptr_t;
   d: alias_$desc_ptr_t;
   mate_num, total, k, n, nk, idx, m: integer32;
@@ -954,7 +954,7 @@ begin
     kind := instrs^.opnds[1].h.kind;
   nlr := lir_$new_live_range_for_kind(ord(no_reg_like_kinds(kind)));
   bv_$make_live_range_complex(com_rtn^, nlr);
-  res := nlr;
+  build_loads := nlr;
   i := instrs;
   while i <> nil do begin
     if i^.h.b2_7 then begin
@@ -1070,7 +1070,6 @@ begin
     end;
     b := com_bb_v_ptr_t(b)^.next142;
   end;
-  build_loads := res;
 end;
 
 { build_stores - for the same class: at the head of each exit block a
@@ -1657,7 +1656,7 @@ function consider_mem_dependents(
 label
   9;
 var
-  ok, simple: boolean;
+  simple: boolean;
   lr: lr_ptr_t;
   j, s, x: lts_ptr_t;
   ji, i: instr_ptr_t;
@@ -1665,7 +1664,7 @@ var
   o: opnd_ptr_t;
   k: integer32;
 begin
-  ok := true;
+  consider_mem_dependents := true;
   lr := l^.lr;
   simple := (lr^.rrp * [rrp$fp_reg, rrp$ip_reg] = []) and not lr^.f2.physical_register;
   if l^.mark = m3 then
@@ -1718,7 +1717,7 @@ begin
   while o <> nil do begin
     i := utils_ins_$operands_instruction(o);
     if i^.l16 = m2 then begin
-      ok := false;
+      consider_mem_dependents := false;
       goto 9;
     end;
     if i^.l16 <> m3 then begin
@@ -1737,12 +1736,12 @@ begin
         i^.l16 := m3
       else if simple then
         if not l^.f2.exposed then begin
-          ok := false;
+          consider_mem_dependents := false;
           goto 9;
         end
         else if l^.l44 <> nil then
           if lts_ptr_t(l^.l44)^.bb^.mark146 = mark then begin
-            ok := false;
+            consider_mem_dependents := false;
             goto 9;
           end;
       for k := 1 to i^.h.nopnds do
@@ -1751,7 +1750,7 @@ begin
               and then (p.h.rrp * [rrp$modify, rrp$write] <> []) then begin
             if not consider_mem_dependents(p.lts, mark, l42, m3, m2, invar,
                                            variant, lrs, marked) then begin
-              ok := false;
+              consider_mem_dependents := false;
               i^.l16 := m2;
               goto 9;
             end;
@@ -1765,7 +1764,7 @@ begin
                   s := s^.l44;
             if not consider_mem_dependents(s, mark, l42, m3, m2, invar,
                                            variant, lrs, marked) then begin
-              ok := false;
+              consider_mem_dependents := false;
               i^.l16 := m2;
               goto 9;
             end;
@@ -1781,7 +1780,7 @@ begin
         if x^.bb^.mark146 = mark then begin
           if not consider_mem_dependents(x, mark, l42, m3, m2, invar,
                                          variant, lrs, marked) then begin
-            ok := false;
+            consider_mem_dependents := false;
             goto 9;
           end;
         end
@@ -1800,7 +1799,7 @@ begin
           if not consider_mem_dependents(ji^.opnds[2].lts, mark, l42, m3,
                                          m2, invar, variant, lrs,
                                          marked) then begin
-            ok := false;
+            consider_mem_dependents := false;
             goto 9;
           end;
         end
@@ -1814,7 +1813,6 @@ begin
       end;
     end;
 9:
-  consider_mem_dependents := ok;
 end;
 
 { partition_memory - the loads and stores that depend on l (a JOIN_BP's
@@ -2901,11 +2899,11 @@ function simple_mmt_seq_input(
 label
   9;
 var
-  res, l: lts_ptr_t;
+  l: lts_ptr_t;
   rd, wr: opnd_ptr_t;
   k: integer32;
 begin
-  res := nil;
+  simple_mmt_seq_input := nil;
   if s^.opc = ord(opc$mmt_seq) then begin
     rd := nil;
     wr := nil;
@@ -2927,11 +2925,10 @@ begin
       l := rd^.lts;
       if l^.rrp * [rrp$modify, rrp$write] <> [] then
         if l^.refs^.link^.link = nil then
-          res := l;
+          simple_mmt_seq_input := l;
     end;
   end;
 9:
-  simple_mmt_seq_input := res;
 end;
 
 { ltss_on_stores_to_same_addr - a and b (memory segments) are written by
@@ -2948,7 +2945,6 @@ function ltss_on_stores_to_same_addr(
 label
   9;
 var
-  r: boolean;
   ia, ib: instr_ptr_t;
   disp: integer32;
 
@@ -2975,7 +2971,7 @@ var
   end;
 
 begin
-  r := false;
+  ltss_on_stores_to_same_addr := false;
   if a^.refs = nil then
     goto 9;
   if b^.refs = nil then
@@ -2996,9 +2992,8 @@ begin
     goto 9;
   if ((a^.refs^.h.kind = operand$well_behaved_memory) and then (a^.lr = b^.lr)) or else
      (mmt_utils_$addr_compare(ia, ib, false, disp) = 1) then
-    r := true;
+    ltss_on_stores_to_same_addr := true;
 9:
-  ltss_on_stores_to_same_addr := r;
 end;
 
 { store_is_redundant - always true (go on with the walk): when the
@@ -3397,11 +3392,10 @@ end;
 function def_dominates_use(
     l: lts_ptr_t): boolean; options(val_param); internal;
 var
-  r: boolean;
   b, d: bb_ptr_t;
   f: lts_ptr_t;
 begin
-  r := false;
+  def_dominates_use := false;
   b := l^.bb;
   f := l^.lr^.ltss;
   if f^.f2.exposed then begin
@@ -3412,11 +3406,10 @@ begin
       d := d^.l54;
     end;
     if d <> nil then
-      r := true;
+      def_dominates_use := true;
   end
   else
-    r := true;
-  def_dominates_use := r;
+    def_dominates_use := true;
 end;
 
 { bb_postdominates - a is on b's postdominator chain (l58) and has its

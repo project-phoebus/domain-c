@@ -467,14 +467,11 @@ end;
   (3,A2)', `addq.l #1'; A0 moved to D0. }
 
 function obj_alloc;
-var
-  p: univ_ptr;
 begin
-  p := putobj(pos, size);
+  obj_alloc := putobj(pos, size);
   pos := pos + size;
   if odd(pos) then
     pos := pos + 1;
-  obj_alloc := p;
 end;
 
 { add_symbols_section - a .symbols section made (PDS_$CREATE_SYMBOLS_
@@ -551,7 +548,6 @@ function varn_from_fortran_symbol;
 var
   v: il_$node_ptr_t;
   b: il_$node_ptr_t;
-  k: integer;
 begin
   if sym = nil then begin
     varn_from_fortran_symbol := nil;
@@ -575,13 +571,12 @@ begin
     if b^.kind = entry_blk then
       b := b^.xp[37];
   v^.xp[5] := b;
-  k := sym^.xn[5].n2;
-  if k = 3 then
+  if sym^.xn[5].n2 = 3 then
     v^.vr_vat := sect_vat
-  else if (k = 5) and then sym^.xb[22].b9 then
+  else if (sym^.xn[5].n2 = 5) and then sym^.xb[22].b9 then
     v^.vr_vat := dynm_vat
   else
-    v^.vr_vat := il_$vat_t(k);
+    v^.vr_vat := il_$vat_t(sym^.xn[5].n2);
   v^.xl[8] := sym^.xl[6];
   v^.xl[10] := 0;
   v^.xl[13] := sym^.xl2[11];
@@ -607,8 +602,6 @@ end;
 function label_from_fortran_symbol(
     sym: il_$node_ptr_t;
     blk: il_$node_ptr_t): il_$node_ptr_t; options(val_param); internal;
-var
-  l: il_$node_ptr_t;
 begin
   if sym = nil then begin
     label_from_fortran_symbol := nil;
@@ -618,15 +611,14 @@ begin
     fortran_label := gspace(40);
     fortran_label^.kind := label_name;
   end;
-  l := fortran_label;
-  l^.xp[1] := sym;
-  l^.xw[4] := 0;
-  l^.xp[5] := blk;
-  l^.xp[7] := sym^.xp[12];
-  l^.xw[16] := 0;
-  l^.xb[18].b7 := sym^.xb[22].b9;
-  l^.xb[18].b6 := sym^.xb[22].b8;
-  label_from_fortran_symbol := l;
+  fortran_label^.xp[1] := sym;
+  fortran_label^.xw[4] := 0;
+  fortran_label^.xp[5] := blk;
+  fortran_label^.xp[7] := sym^.xp[12];
+  fortran_label^.xw[16] := 0;
+  fortran_label^.xb[18].b7 := sym^.xb[22].b9;
+  fortran_label^.xb[18].b6 := sym^.xb[22].b8;
+  label_from_fortran_symbol := fortran_label;
 end;
 
 { get_include_file_index - the file (its mark, 1 beyond 32767) and the
