@@ -138,8 +138,8 @@ type
     ansi: boolean;
     nansi: boolean;
     stdc: boolean;
-    natural: boolean;
-    b28b_0: boolean;
+    natural: 0..1;
+    align_env: 0..1;
     systype: cargs_$name_t;
     runtype: cargs_$name_t;
     l_name: cargs_$name_t;

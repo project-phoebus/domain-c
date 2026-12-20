@@ -1582,6 +1582,13 @@ var
 
   procedure label_proc(
       lab: il_$node_ptr_t); options(val_param);
+  type
+    { A register state from +4 on: without and with the floating-point
+      registers (260 and 392 bytes). }
+    state_t = array [1..65] of integer32;
+    state_ptr_t = ^state_t;
+    ext_state_t = array [1..98] of integer32;
+    ext_state_ptr_t = ^ext_state_t;
   var
     a24: codegen_$uads_t;               { -24 }
     a48: codegen_$uads_t;               { -48 }
@@ -1629,27 +1636,13 @@ var
           lab^.xp[17] := gspace(396);
           lab^.xp[17]^.kind := ext_state_save;
           c := cg_state_ptr_t(lab^.xp[17]);
-          c^.b4 := s^.b4;
-          c^.b5 := s^.b5;
-          c^.b6 := s^.b6;
-          c^.b7 := s^.b7;
-          for i := 0 to 15 do
-            c^.regs[i] := s^.regs[i];
-          c^.w264 := s^.w264;
-          c^.w266 := s^.w266;
-          for i := 16 to 23 do
-            c^.fp_regs[i] := s^.fp_regs[i];
+          ext_state_ptr_t(addr(c^.b4))^ := ext_state_ptr_t(addr(s^.b4))^;
         end
         else begin
           lab^.xp[17] := gspace(264);
           lab^.xp[17]^.kind := state_save;
           c := cg_state_ptr_t(lab^.xp[17]);
-          c^.b4 := s^.b4;
-          c^.b5 := s^.b5;
-          c^.b6 := s^.b6;
-          c^.b7 := s^.b7;
-          for i := 0 to 15 do
-            c^.regs[i] := s^.regs[i];
+          state_ptr_t(addr(c^.b4))^ := state_ptr_t(addr(s^.b4))^;
         end;
       end
       else begin

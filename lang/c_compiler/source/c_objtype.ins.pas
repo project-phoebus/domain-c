@@ -472,13 +472,13 @@ type
     attr: c_dattr_t);                   { +12..+31 }
   end;
 
-  { An entry of c_expr_sem's expression stack (cexs_stack, 64 bytes;
+  { An entry of c_expr_sem's expression stack (cexs_stack, 62 bytes, 64 apart;
     cexs_23bc the top).  c_expr_syn reads and sets these fields;
     c_expr_sem's reference_operand turns the address parts (offset,
     index, base, the flags at +57) into the node.
 
     Not known from the original: the names; +54, +56, +62. }
-  c_exp_t = record
+  c_exp_t = [aligned(2)] record
     node: il_$node_ptr_t;               { +0: the operand's tree (a
                                           constant node, a variable
                                           symbol (109), a tree node
@@ -527,7 +527,6 @@ type
                                           been extracted (expr_op) }
     flag_61: boolean;                   { +61: `tst.b; bpl' in
                                           unary_expr's `*' }
-    unused_62: integer;                 { +62 }
   end;
 
   { A constant expression's value as c_syntax's constant_expr gives it

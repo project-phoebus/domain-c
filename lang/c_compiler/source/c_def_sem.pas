@@ -556,7 +556,7 @@ begin
         el.name := tag.name.id;
         el.flags := t^.arr_attr.bits;
         discard(def_arr(ix, el, c_type_ptr_t(tag.incomplete^.rvar),
-                        attr_curr_align_env = 0));
+                        attr_curr_align_env = cargs_$word_alignment));
       end;
       var_name: begin
         s := c_sym_ptr_t(n);
@@ -2267,7 +2267,7 @@ begin
         else
           al := -1;
       end
-      else if attr_curr_align_env = 1 then begin
+      else if attr_curr_align_env = cargs_$natural_alignment then begin
         al := a.align;
         if al < a.x12 then
           al := a.x12;
@@ -2460,7 +2460,7 @@ begin
   t^.su_size := st.size;
   if st.bitoff <> 0 then
     t^.su_size := t^.su_size + 2;
-  if attr_curr_align_env = 1 then begin
+  if attr_curr_align_env = cargs_$natural_alignment then begin
     al := st.attr.x12;
     if al < st.attr.align then
       al := st.attr.align;

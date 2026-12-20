@@ -140,7 +140,7 @@ type
                                           il_180) }
           vn_l24: integer32;            { +24 }
           vn_type: isc_node_ptr_t;      { +28 }
-          vn_attr: integer32;           { +32 }
+          vn_attr: il_$var_attrs_t;           { +32 }
           vn_bits: integer32;           { +36 }
           vn_l40: integer32;            { +40 }
           vn_align: integer;            { +44 }
@@ -171,7 +171,7 @@ type
              end;
            fs_disp: integer32;          { +12 }
            fs_x16: array [4..5] of integer32;       { +16 }
-           fs_attr: integer32;          { +24 }
+           fs_attr: il_$var_attrs_t;          { +24 }
            fs_l28: integer32;           { +28 }
            fs_l32: integer32;           { +32 }
            fs_home: isc_solution_ptr_t; { +36 }

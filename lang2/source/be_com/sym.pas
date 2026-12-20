@@ -204,8 +204,13 @@ end;
 function sym_$initialize_this_local_symbol(
     rtn: rtn_ptr_t;
     node: il_$node_ptr_t): il_$node_ptr_t;
+const
+  { The attributes the back end sets itself: cleared here. }
+  sym_set_later = [var_$allocated, var_$already_seen_this_formal,
+                   var_$isc_was_here, var_$is_a_register_candidate,
+                   var_$seen_in_ra, var_$spilled_to_memory];
 var
-  f: integer32;
+  f: il_$var_attrs_t;
   b3: boolean;
   vat: integer;
   lr: lr_ptr_t;
@@ -221,14 +226,15 @@ begin
         node^.xp[10] := rtn^.node;
       case node^.xn[22].n0 of
         3: begin
-          f := node^.xl[6] & 16#D1F3FFFF;
-          if (f & 16#01000000) <> 0 then
-            node^.xl[6] := f
+          f := node^.fs_attr - sym_set_later;
+          if var_$wasbound in f then
+            node^.fs_attr := f
           else begin
-            f := f ! 16#01000000;
-            node^.xl[6] := f;
+            f := f + [var_$wasbound];
+            node^.fs_attr := f;
             b3 := node^.xb[22].b11;
-            if ((f & 16#2000) = 0) and then (node^.xl[7] = 0) and then not b3 then
+            if not (var_$passed_by_reference in f) and then
+               (node^.xl[7] = 0) and then not b3 then
               if node^.xb[22].b10
                  or else (il_180^.blk_atts.never_entered_recursively
                      and then (node^.xn[5].n2 = 1)) then begin
@@ -236,7 +242,7 @@ begin
                 vat := node^.xn[5].n2;
                 node^.xn[5].n2 := 2;
                 node^.xb[22].b11 := false;
-                node^.xl[6] := f & 16#FFFFFFBF;
+                node^.fs_attr := f - [var_$initialized];
                 lr := isc_$get_il_live_range(node);
                 if lr = nil then
                   copy := node
@@ -264,10 +270,12 @@ begin
                 end;
                 copy^.xn[5].n2 := vat;
                 copy^.xb[22].b11 := b3;
-                copy^.xl[6] := (copy^.xl[6] & 16#FBFFFFFF) ! (f & 64)
-                               ! 16#00400000;
+                copy^.fs_attr := copy^.fs_attr
+                                 - [var_$is_a_register_candidate]
+                                 + f * [var_$initialized]
+                                 + [var_$force_to_memory];
               end;
-            if (f & 16#100) <> 0 then
+            if var_$uplevel in f then
               if (node^.xn[5].n2 = 2)
                  or else (var_$local_copy in node^.fs_attr) then begin
                 sym_n66_ptr_t(node)^.next66 := rtn^.l12;
@@ -300,13 +308,13 @@ begin
       sym_$initialize_this_local_symbol := node^.xp[1];
     end;
     var_name: begin
-      f := node^.xl[8] & 16#D1F3FFFF;
-      if (f & 16#01000000) <> 0 then
-        node^.xl[8] := f
+      f := node^.vr_attr - sym_set_later;
+      if var_$wasbound in f then
+        node^.vr_attr := f
       else begin
-        node^.xl[8] := f ! 16#01000000;
-        if ((f & 16#100) <> 0) and then (node^.vr_vat = dynm_vat)
-           and then ((f & 16#400) = 0) then begin
+        node^.vr_attr := f + [var_$wasbound];
+        if (var_$uplevel in f) and then (node^.vr_vat = dynm_vat)
+           and then not (var_$is_formal_parameter in f) then begin
           node^.xp[19] := rtn^.l12;
           rtn^.l12 := node;
           if node^.xw[22] > 3 then
@@ -499,8 +507,8 @@ begin
     if node^.xp[74] <> nil then
       goto 10;
   if node^.kind = addr_con then
-    if node^.xp[2]^.kind in [case_node_range_check,
-                             case_node_no_range_check] then begin
+    if (node^.xp[2]^.kind = case_node_range_check) or else
+       (node^.xp[2]^.kind = case_node_no_range_check) then begin
       add_arrow(s);
       prtcats(s^, '<displacement table>', 20);
       goto 20;

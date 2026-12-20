@@ -466,20 +466,9 @@ function get_instr_and_build_address_mode(
     tok: lr_ptr_t): instr_ptr_t; options(val_param); internal;
 label
   10;
-type
-  ru_node_ptr_t = ^ru_node_t;
-  ru_node_t = record
-    space0: array [0..1] of char;
-    kind: il_$kind_t;                   { +2 }
-    space4: array [4..25] of char;
-    b26: char;                          { +26 (FORTRAN symbol) }
-    b27: char;
-    space28: array [28..33] of char;
-    b34: char;                          { +34 (VAR_NAME) }
-  end;
 var
   home: univ_ptr;
-  h: ru_node_ptr_t;
+  h: il_$node_ptr_t;
   instr: instr_ptr_t;
   a: instr_ptr_t;
   p: instr_ptr_t;
@@ -502,9 +491,9 @@ begin
     else begin
       h := lr^.memory_home;
       if h^.kind = var_name then
-        h^.b34 := chr(ord(h^.b34) ! 8)
+        h^.vr_attr := h^.vr_attr + [var_$unique_value]
       else if h^.kind = fortran_symbol then
-        h^.b26 := chr(ord(h^.b26) ! 8);
+        h^.fs_attr := h^.fs_attr + [var_$unique_value];
     end;
   end;
   home := ru_homes^[lr^.id];

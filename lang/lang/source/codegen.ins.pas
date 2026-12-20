@@ -174,6 +174,10 @@ type
           op: 0..32767;                 { +48: the instruction (outbin's
                                           tables are indexed by it) }
           c5_50: integer);              { +50 }
+      { A code cell's two descriptors together
+        (final_$cmp_branch_becomes_eor copies them as 24 bytes). }
+      7: (c7_8: array [1..8] of integer;    { +8 }
+          both_ads: array [1..2] of codegen_$ads_t);    { +24 }
       { A cell as final.pas's scans chain it: +20 links the cells a scan
         has visited (scancc, testcc: nil when not visited). }
       6: (c6_8: integer;                { +8 }

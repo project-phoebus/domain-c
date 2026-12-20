@@ -642,7 +642,7 @@ var
   name: univ_ptr;
   sz: integer32;
   newsz: integer32;
-  f: integer32;
+  f: il_$var_attrs_t;
 begin
   if rrp$fp_reg_odd_only in lr^.rrp then
     lr := lr^.mate;
@@ -662,11 +662,11 @@ begin
     if sz < 4 then
       goto 10;
     m^.xp[5] := il_180;
-    f := m^.xl[8];
-    if (f & 16#20000000) = 0 then
+    f := m^.vr_attr;
+    if not (var_$spilled_to_memory in f) then
       assign_spill_id(rtn, m^.xw[37]);
-    f := (f & 16#F7FBFFFF) ! 16#20000000;
-    m^.xl[8] := f;
+    f := f - [var_$allocated, var_$seen_in_ra] + [var_$spilled_to_memory];
+    m^.vr_attr := f;
     if m^.xw[22] < 2 then
       m^.xw[22] := 2;
   end
@@ -675,11 +675,11 @@ begin
       name := idntk(id_ob, m^.xc[72], m^.xw[35]);
       goto 10;
     end;
-    f := m^.xl[6];
-    if (f & 16#20000000) = 0 then
+    f := m^.fs_attr;
+    if not (var_$spilled_to_memory in f) then
       assign_spill_id(rtn, m^.xw[8]);
-    f := (f & 16#F7FBFFFF) ! 16#20000000;
-    m^.xl[6] := f;
+    f := f - [var_$allocated, var_$seen_in_ra] + [var_$spilled_to_memory];
+    m^.fs_attr := f;
   end
   else
     bug_check('LIR_UTILS_$ADD_MEMORY_HOME -- unexpected object in LR^.memory_home%$');
@@ -1038,7 +1038,7 @@ var
   j: integer32;
   k: integer32;
   count: integer32;
-  f: integer32;
+  f: il_$var_attrs_t;
   kind: operand$t;
 
   { new_db_lts - the DB register's exposed segment in the parent's bb,
@@ -1454,18 +1454,18 @@ begin
       if node <> nil then begin
         if node^.kind = var_name then begin
           vat := ord(node^.vr_vat);
-          f := node^.xl[8];
+          f := node^.vr_attr;
         end
         else if node^.kind = fortran_symbol then begin
           vat := node^.xn[5].n2;
-          f := node^.xl[6];
+          f := node^.fs_attr;
         end
         else begin
           vat := 2;
-          f := 0;
+          f := [];
         end;
         if vat <> 2 then
-          if (f & 16#10000000) <> 0 then
+          if var_$mentioned_in_sym_disp in f then
             any := true
           else
             lr^.memory_home := nil;

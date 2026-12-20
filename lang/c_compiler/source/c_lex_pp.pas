@@ -1055,9 +1055,9 @@ var
       else begin
         p := lex_token;
         if compare_bytes(p^.idnt_name, p^.idnt_len, 'natural_alignment', 17) = 0 then
-          attr_set_align_env(1)
+          attr_set_align_env(cargs_$natural_alignment)
         else if compare_bytes(p^.idnt_name, p^.idnt_len, 'word_alignment', 14) = 0 then
-          attr_set_align_env(0)
+          attr_set_align_env(cargs_$word_alignment)
         else if compare_bytes(p^.idnt_name, p^.idnt_len, 'push_alignment', 14) = 0 then
           attr_push_align
         else if compare_bytes(p^.idnt_name, p^.idnt_len, 'pop_alignment', 13) = 0 then

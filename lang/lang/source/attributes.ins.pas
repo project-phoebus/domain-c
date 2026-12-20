@@ -183,12 +183,12 @@ function attr_al_stk_empty: boolean; extern;
   (#pragma natural_alignment, word_alignment).  0x0A63C4 (cc.a88k
   0x0A7DA4): a word by value. }
 procedure attr_set_align_env(
-    env: integer); options(val_param); extern;
+    env: cargs_$align_env_t); options(val_param); extern;
 
 { ATTR_CURR_ALIGN_ENV - the alignment environment (1 natural, 0 word).
   0x0A63F6 (cc.a88k 0x0A7DD6): a word in D0 (7 callers:
   def_resolve_incomplete_types, def_fld, ...). }
-function attr_curr_align_env: integer; extern;
+function attr_curr_align_env: cargs_$align_env_t; extern;
 
 { ATTR_COMPUTE_ROUTINE_OPTIONS - complete a routine's options from its
   enclosing block's (or the target's).  0x0A6412 (cc.a88k 0x0A7DF2):

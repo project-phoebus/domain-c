@@ -40,12 +40,10 @@
   other routine is global and loads A5.  attr_packed_size is called
   only here and is declared here.
 
-  The alignment environment is cargs_$options.b28b_0 (cargs +0x28B
-  bit 0, true for natural alignment): the image moves it as a 0/1 value
+  The alignment environment is cargs_$options.align_env (cargs +0x28B
+  bit 0, a one-bit enumeration): the image moves it as a 0/1 value
   (`moveq #1; and.b' into a word result, compares `cmpi.w #1', `tst.w')
-  and stores attr_set_align_env's word into it unchanged, as for a
-  one-bit enumeration (docs/questions.md); it is written here with
-  the boolean cargs.ins.pas declares.
+  and stores attr_set_align_env's word into it unchanged.
 
   Diagnostics: the codes are cerr_code_map[64..81] (c_data.asm's
   table), reported at lex_line; error1..error3's arguments name the
@@ -102,7 +100,7 @@ type
   { An entry of the alignment stack: a byte at the entry's first byte
     (`move.b' to (2,A0,D0.w) with D0 twice the index). }
   attr_al_entry_t = record
-    natural: boolean;
+    env: [byte] cargs_$align_env_t;
   end;
 
 var
@@ -1042,7 +1040,8 @@ begin
     end
     else
       pad_align := attr.size;
-    if cargs_$options.b28b_0 and then not (12 in attr.bits) then
+    if (cargs_$options.align_env = cargs_$natural_alignment) and then
+       not (12 in attr.bits) then
       attr.size := pad_natural
     else
       attr.size := pad_align;
@@ -1090,7 +1089,7 @@ var
 begin
   merge_attribs := merge_attribs_natural(attr, typ);
   if ((6 in cargs_$options.cpu) = cargs_$options.alnchk) and then
-      not cargs_$options.b28b_0 then begin
+      (cargs_$options.align_env = cargs_$word_alignment) then begin
     n := 1;
     if n < attr.min_align then
       n := attr.min_align;
@@ -1111,7 +1110,7 @@ procedure attr_push_align;
 begin
   if al_top < 255 then begin
     al_top := al_top + 1;
-    al_stack[al_top].natural := cargs_$options.b28b_0;
+    al_stack[al_top].env := cargs_$options.align_env;
   end
   else
     error0(cerr_code_map[78], lex_line);
@@ -1125,7 +1124,7 @@ end;
 procedure attr_pop_align;
 begin
   if al_top >= 0 then begin
-    cargs_$options.b28b_0 := al_stack[al_top].natural;
+    cargs_$options.align_env := al_stack[al_top].env;
     al_top := al_top - 1;
   end
   else
@@ -1147,18 +1146,18 @@ end;
   bit 0 is cleared (no test: the image takes env as 0 or 1). }
 
 procedure attr_set_align_env(
-    env: integer);
+    env: cargs_$align_env_t);
 begin
-  cargs_$options.b28b_0 := env <> 0;
+  cargs_$options.align_env := env;
 end;
 
 { attr_curr_align_env - the environment, 1 natural, 0 word.
 
   0x0A63F6, 0x1C bytes: `moveq #1; and.b' of cargs +0x28B, a word. }
 
-function attr_curr_align_env: integer;
+function attr_curr_align_env: cargs_$align_env_t;
 begin
-  attr_curr_align_env := ord(cargs_$options.b28b_0);
+  attr_curr_align_env := cargs_$options.align_env;
 end;
 
 { attr_compute_routine_options - complete opts, a routine's options,

@@ -647,28 +647,17 @@ begin
 end;
 
 { is_volatile_location - whether the IL node is a volatile location (nil
-  is): by its kind (+2), a reference (one of eleven kinds) whose +4
-  flags have 16#10019, a variable (109) or common member (110) whose
-  flags (+32, +24) have 27.
+  is): by its kind (+2), a reference (one of eleven kinds) whose phase
+  (+4, 16#10019) or a variable (109) or common member (110) whose
+  attributes (+32, +24, 27) say so.
 
   0x242E0C, 0x58 bytes, no frame: the kinds a constant set after the
   routine (`btst' of 0x242E64, the elements 207..0: pattern 102). }
 
 function is_volatile_location(
     node: univ_ptr): boolean; options(val_param, internal);
-type
-  node_v_ptr_t = ^node_v_t;
-  node_v_t = record
-    w0: integer;                        { +0 }
-    kind: il_$kind_t;                   { +2 }
-    l4: integer32;                      { +4 }
-    space8: array [8..23] of char;      { +8 }
-    l24: integer32;                     { +24 }
-    l28: integer32;                     { +28 }
-    l32: integer32;                     { +32 }
-  end;
 var
-  n: node_v_ptr_t;
+  n: il_$node_ptr_t;
 begin
   n := node;
   if n = nil then
@@ -677,11 +666,15 @@ begin
                       ptr_node, disp_node, cs_node, cc_call, pf_call,
                       cse_use_ob,
                       sym_disp_node] then
-    is_volatile_location := (n^.l4 & 16#10019) <> 0
+    is_volatile_location := add_node_$phase_t(n^.xl[1])
+                            * [phase_atm, phase_devrd, phase_devwt,
+                               phase_voldecl] <> []
   else if n^.kind = var_name then
-    is_volatile_location := (n^.l32 & 27) <> 0
+    is_volatile_location := n^.vr_attr * [var_$volatile, var_$atomic,
+                                var_$dev_read, var_$dev_write] <> []
   else if n^.kind = fortran_symbol then
-    is_volatile_location := (n^.l24 & 27) <> 0
+    is_volatile_location := n^.fs_attr * [var_$volatile, var_$atomic,
+                                var_$dev_read, var_$dev_write] <> []
   else
     is_volatile_location := false;
 end;
@@ -1681,9 +1674,9 @@ type
                                           symbol's storage class }
     l12: integer32;                     { +12 }
     space16: array [16..23] of char;    { +16 }
-    l24: integer32;                     { +24 }
+    l24: il_$var_attrs_t;               { +24 }
     space28: array [28..31] of char;    { +28 }
-    l32: integer32;                     { +32 }
+    l32: il_$var_attrs_t;               { +32 }
     space36: array [36..55] of char;    { +36 }
     l56: integer32;                     { +56 }
     space60: array [60..71] of char;    { +60 }
@@ -1705,7 +1698,7 @@ var
   mask: integer32;
   al: integer;
   nd: node_v_ptr_t;
-  flags: integer32;
+  flags: il_$var_attrs_t;
   lr: lr_ptr_t;
   m: lr_ptr_t;
   pre: lir_pre_opnd_ptr_t;
@@ -1871,8 +1864,8 @@ begin
             goto 10;
           end;
           flags := nd^.l32;
-          if (flags & 16#400) = 0 then
-            flags := flags ! 16#10000000;
+          if not (var_$is_formal_parameter in flags) then
+            flags := flags + [var_$mentioned_in_sym_disp];
           nd^.l32 := flags;
         end
         else if nd^.kind = fortran_symbol then begin
@@ -1884,14 +1877,15 @@ begin
             goto 10;
           end;
           flags := nd^.l24;
-          if (flags & 16#400) = 0 then
-            flags := flags ! 16#10000000;
+          if not (var_$is_formal_parameter in flags) then
+            flags := flags + [var_$mentioned_in_sym_disp];
           nd^.l24 := flags;
         end
         else
-          flags := 0;
+          flags := [];
         op^.link := sol^.object_with_name;
-        if ((flags & 16#400) <> 0) and then ((flags & 16#40000000) = 0) then
+        if (var_$is_formal_parameter in flags) and then
+           not (var_$local_copy in flags) then
           op^.h.kind := operand$displacement_arg_block
         else
           op^.h.kind := operand$displacement_stack_frame;

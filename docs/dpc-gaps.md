@@ -1631,8 +1631,8 @@ an_kind_t(...), '>')', PAS_$WRITE with the run time's name table).
     word set's low byte (0x22A5D4).  dpc refuses: `a set operation on
     sets of 2 and 1 bytes is not supported yet'.  Until it takes them
     the mixed places keep their casts (integer(l^.rrp), rrp$set_t(...)
-    and opnd_bytes_ptr_t's byte).  domain-pascal-gme0, fixed in 52648af
-    (not yet stable).  A word set's part into a byte set is two
+    and opnd_bytes_ptr_t's byte).  domain-pascal-gme0.  **Fixed in
+    8156335.**  A word set's part into a byte set is two
     statements, `b := b - [0, 1]; b := b + w * [0, 1]'.
 
 65. **A sum of a small range compared with a constant.**  The listing's
@@ -1642,16 +1642,15 @@ an_kind_t(...), '>')', PAS_$WRITE with the run time's name table).
     (print_char, cc.m68k 0x07E906, cc.a88k 0x0802E6; print_2_chars,
     print_3_chars), and index the characters as a word; dpc compared it
     signed, `blt'.  (First reported as an index width for a length of
-    0..65535: the range is what explains both.)  domain-pascal-4cqm,
-    fixed in 52648af (not yet stable); print_char is then identical.
+    0..65535: the range is what explains both.)  domain-pascal-4cqm.
+    **Fixed in 8156335**; print_char is then identical.
 
 66. **A signed loop to an unsigned limit, from a computed start.**  `for i
     := last_node + 2 to il_126', i and last_node integer and il_126
     0..65535: the image subtracts words, `move.w il_126,D0; sub.w D3,D0;
     bmi' (print_tree_ref, cc.m68k 0x07F9C4); dpc extended both and
     subtracted longwords, `sub.l D2,D3; blt'.  The guard goes by the
-    index's type alone.  domain-pascal-741l, fixed in 52648af (not yet
-    stable).
+    index's type alone.  domain-pascal-741l.  **Fixed in 8156335.**
 
 67. **A set in a register gets elements added in a copy.**  `r := r +
     [24]', r a local set held in a register: the image does it in place,
@@ -1659,8 +1658,8 @@ an_kind_t(...), '>')', PAS_$WRITE with the run time's name table).
     0x0EC76C, and eleven more there; def_blk_skeleton 0x0486BE; get_options
     0x0614B2); dpc copies, `move.l D3,D0; ori.l #2,D0; move.l D0,D3',
     for a word set too.  Taking elements away is in place already
-    (`andi.w #-0x201,D3').  domain-pascal-061i,
-    fixed (not yet stable).  Test: scratch repro-narrow/rs21.pas, rsw.pas.
+    (`andi.w #-0x201,D3').  domain-pascal-061i.
+    **Fixed in 8156335.**  Test: scratch repro-narrow/rs21.pas, rsw.pas.
 
 68. **A set of 21 elements in a packed record, changed and stored back.**
     `s := s - [11] + [10]' of the top 21 bits of a longword
@@ -1670,7 +1669,7 @@ an_kind_t(...), '>')', PAS_$WRITE with the run time's name table).
     #8; clr.l D1; lsl.l #3; or.l D0,D1; andi.l #2047,(374,A3); or.l
     D1,(374,A3)' (dpc adds `andi.l #-0x800,D0'): the shift leaves no bits
     below.  The same for a value made elsewhere (0x04887C, 0x048980).
-    domain-pascal-18um, fixed (not yet stable), but for one
+    domain-pascal-18um.  **Fixed in 8156335**, but for one
     `clr.l D1' that two branches share in the image and dpc writes in
     each.
 
@@ -1688,7 +1687,8 @@ an_kind_t(...), '>')', PAS_$WRITE with the run time's name table).
     unsigned range from 0 goes below it, less one: std_$append_integer
     (0x0734C4) has `clr.l D5; move.w D4,D5; move.b
     (0,A1,D5.l),(1,A1,D4.w)', so its index is 0..n (domain-pascal's
-    reading; 0..255 here).  domain-pascal-1kyph, in work.  Test: scratch for-t21/ixo.pas.
+    reading; 0..255 here).  domain-pascal-1kyph.  **Fixed in
+    8156335.**  Test: scratch for-t21/ixo.pas.
 
 70. **A set test that covers the operand's type needs no range check.**
     `kind in [...]' with a set constant of more than a longword: where
@@ -1702,7 +1702,8 @@ an_kind_t(...), '>')', PAS_$WRITE with the run time's name table).
     bare in all 31 tests of the two images, 159 to 223 checked in all
     the rest; of the 90 operators, 95 is bare in all 9, 47 to 79
     checked.  dpc has the rule for a set of one longword and for a set
-    variable.  Test: scratch for-t21/setg.pas.
+    variable.  **Fixed in
+    8156335.**  Test: scratch for-t21/setg.pas.
 
 71. **A shared tail ends at the last label in it.**  Two arms that end in
     the same statements get one copy of them, but where the alike part
@@ -1714,16 +1715,17 @@ an_kind_t(...), '>')', PAS_$WRITE with the run time's name table).
     into 137's arm (0x0F1E70, with a call).  For a tail without a
     branch, kind 3 into kind 1 of the same routine (0x07B1B4), dpc does
     the same as the image.  Test: scratch for-t21/tail.pas.
+    domain-pascal-dl92m.
 
 72. **The multiplication after an unsigned division is unsigned too, and
     a word's remainder by a variable is a call.**  (a) `(offset div
     page_size) * page_size' with page_size 0..2147483647: dpc calls
     M$DIU$LLL and then M$MIS$LLL, the image M$MIU$LLL (obj_$put cc.m68k
     0x088CF6, obj_$get); also `(il_124 + 1) * (opt_last_block + 1)' of
-    two unsigned words (compute_dominator_matrix).  (b) `a mod b' of two
-    integers: dpc `divs.w D0,D2', the image `ext.l' and M$OIS$WLW
-    (math_mod, 0x052F08).  Neither image has a `divs.w' or `divu.w'
-    whose divisor is not a constant.  Test: scratch for-t21/uns.pas.
+    two unsigned words (compute_dominator_matrix).  (b) Not a gap: math_mod's
+    `ext.l' and M$OIS$WLW (0x052F08), where `a mod b' of two integers
+    gives `divs.w D0,D2', is a longword local for a (domain-pascal's
+    reading; the source has it since).  Test: scratch for-t21/uns.pas.
     (c) One site: a longword times a 0..65535 is M$MIS$LLW with the word
     as it is (agg_assign_proc's `cnt * unit', cc.m68k 0x0F3AD2, unit
     zero-extended elsewhere); dpc extends it and calls M$MIS$LLL.
@@ -1743,6 +1745,7 @@ an_kind_t(...), '>')', PAS_$WRITE with the run time's name table).
     (mu_$free_tle, cc.m68k 0x059A9C).  Every `divs.w' by a constant in
     both images (10 and 8) divides a word extended with `ext.l'.
     Test: scratch for-t21/mulc.pas, m2.
+    domain-pascal-cex6e.
 
 75. **A longword times a constant is shifts and adds, always.**  No call
     of M$MIS or M$MIU in either image has a constant operand.  First the
@@ -1754,6 +1757,7 @@ an_kind_t(...), '>')', PAS_$WRITE with the run time's name table).
     add: -1 + 1024 + 4096, init_data cc.m68k 0x099E60); 26 is add x,x
     and then 13 (at_call_conv, cc.a88k 0x0B4B4A).  dpc calls M$MIS$LLL
     and M$MIS$LLW for the last two.  Test: mulc.pas, m1 and m4.
+    domain-pascal-sahm1.
 
 76. **`s + [n]' and `s - [n]' of a set of 256 build the set of one.**
     The image clears a 32-byte temporary in a loop (`moveq #7,D; clr.l
@@ -1770,12 +1774,14 @@ an_kind_t(...), '>')', PAS_$WRITE with the run time's name table).
     into a temporary, and then a copy (bit_and_expr, cc.m68k 0x052760);
     dpc copies and then does one `bset'.  34 routines of c_expr_syn and
     c_syntax.
+    domain-pascal-4ndb9.
 
 77. **An assignment leaves out a record's trailing pad.**  c_exp_t is 62
     bytes of fields in 64 (aligned on 4): the image copies fifteen
     longwords and a word, three longwords a pass (27 sites, e.g.
     swap_top cc.m68k 0x04BD74); dpc's `[aligned(2)] record' copies
     sixteen longwords.  Test: scratch for-t21/stride_aligned2.pas.
+    domain-pascal-1m05y.
 
 78. **Blank fills and literals.**  (a) The blanks that fill up a string go
     in passes of two to four longwords as copies do: 1023 longwords are
@@ -1784,6 +1790,7 @@ an_kind_t(...), '>')', PAS_$WRITE with the run time's name table).
     0x0B4734); dpc one at a time.  (b) A literal of 5 to 8 longwords is
     copied in line (init_lex 0x0535CE: six and a word); dpc uses a loop
     of single longwords.
+    domain-pascal-6fgdg.
 
 79. **A character array reached through a pointer is copied by
     longwords.**  dpc copies `q^ := p^', `l := p^.name' and `[aligned(1)]'
@@ -1793,6 +1800,7 @@ an_kind_t(...), '>')', PAS_$WRITE with the run time's name table).
     a pointer it takes longwords (open_include 0x054A80, preprocess
     0x05ACAC, search_apollo_section_tables, inlib_read_obj_inlib).
     Test: scratch for-t21/chcopy.pas.
+    domain-pascal-tsb8n.
 
 80. **A run of constant stores longer than 8 bytes is a block.**
     Consecutive statements that store constants to adjacent memory, in
@@ -1809,6 +1817,7 @@ an_kind_t(...), '>')', PAS_$WRITE with the run time's name table).
     initialize_legal_specs 0x060B46, ten words.  dpc with
     `--merge-constant-stores' joins two words and no more.  89 such
     runs in 53 of our routines.  Test: scratch for-t21/mcs.pas.
+    domain-pascal-2gdjs.
 
 81. **A varying string passed by value is copied by its length.**  The
     callee's copy of a `varying [1024] of char' value parameter is the
@@ -1816,3 +1825,106 @@ an_kind_t(...), '>')', PAS_$WRITE with the run time's name table).
     move.l (A)+,(A)+; dbf' (addarg, cc.m68k 0x05A5C0, cc.a88k 0x05A840);
     dpc copies all 1030 bytes.  Its assignment is right.  Test: scratch
     for-t21/vvarying.pas (byvalue, byassign).
+    domain-pascal-274pr.
+
+82. **`ord' of a boolean in a register.**  The images shift the sign
+    bit down and widen: `lsr.b #7,Dm; clr.l Dn; move.b Dm,Dn'
+    (at_call_conv 0x0B46B6, cc.m68k 0x047EBE; 13 more in cc.m68k), as
+    for a boolean stored in a field.  dpc: `ext.w; andi.w #1; ext.l'.
+    No `andi #1' of a boolean is in either image.  58 places of ours,
+    nearly all in cc.a88k (call_conv 15, lir_main 13, asm 11).  Test:
+    scratch for-t21/ordb.pas.
+    domain-pascal-6zsaq.
+
+83. **A set variable in a register updated by way of another.**
+    `f := f - [18, 27] + [29]' with f in D2: the images do it in place
+    (`andi.l #,D2; ori.l #,D2', lir_utils_$add_memory_home 0x24D192;
+    `ori.l #,D2', sym_$initialize_this_local_symbol 0x27A7EE); dpc:
+    `move.l D2,D0; andi.l; ori.l; move.l D0,D2'.  Neither image has the
+    form with the two moves; our output has it 65 times (get_options,
+    merge_attribs_natural, ra_$initialize_lr).  As integers, with `&'
+    and `!', dpc works in place.  One operation stays in place in the
+    test, scratch for-t21/setreg.pas, but not in those routines.
+    domain-pascal-4flwg.
+
+84. **Several elements put in or taken out of a packed set in memory.**
+    `outputs := outputs + [1, 2, 5]', a 7-bit set in bits 7..1 of a
+    byte: the images or the shifted mask into it (`moveq #76,D; or.b
+    D,(7202,A2)', parse_options 0x0B6F6C; `- [0, 1, 2]' `moveq #-15,D;
+    and.b D,(7202,A2)', 0x0B7C0C).  dpc does so for one element
+    (`bset', `bclr') but loads, shifts, masks and inserts the field for
+    more.  Five places in parse_options, at most five elsewhere.  Test:
+    scratch for-t21/packset.pas.
+    domain-pascal-xie4f.
+
+85. **A mask that clears bits of the low byte only.**  `(i + 7) & (-8)',
+    a longword in a register: the images mask the byte, `addq.l #7,D0;
+    andi.b #-8,D0' (emit_literal_pool, cc.a88k 0x21E434), -2 and -4
+    alike (0x21E494, 0x21E4A0); dpc `andi.l #-8,D0', though it has the
+    word form where the mask clears bits of the low word.  cc.m68k has
+    no such `andi.l' of a data register, our output 23; cc.a88k's nine
+    are all differences of sets of 32 (get_token_for_call,
+    ra_$spill_lr), so the rule is for integers.  Test: scratch
+    for-t21/andb.pas.
+
+86. **A constant set added to a wide set goes in by a loop.**  `s :=
+    follow + [...]' and `stat(follow + [...])', follow a set of 112
+    elements: the images keep the constant as a literal after the
+    routine and work a longword at a time into a temporary, `lea
+    lit(PC),A1; lea (-72,A6),A3; moveq #2,D1; move.l (A1)+,D0; or.l
+    (A0)+,D0; move.l D0,(A3)+; dbf; move.w (A1)+,D0; or.w (A0)+,D0;
+    move.w D0,(A3)+' (do_while_stat, cc.m68k 0x065E1A), for one element
+    too (`[ctk_lparen]', 0x065E62); an assignment then copies the
+    temporary (switch_stat, 0x065A36).  52 places in each image, and 4
+    with `and.l' for elements taken away or an intersection
+    (unary_expr 0x0518AE, floatop 0x10FE00).  dpc copies the set and
+    sets the bits one by one, up to 35 `bset's.  A set with one element
+    put into itself is a `bset' in the images as well (data_init
+    0x063D8C).  Test: scratch for-t21/bigset.pas.
+
+87. **One bit changed in an indexed byte.**  `buf[i] := chr(xor(ord(
+    buf[i]), 16#20))', buf a local array: the image has `bchg
+    #5,(-25,A6,D1.l)' (lst_$display_code_cell, cc.a88k 0x250F7E, the
+    only site); dpc loads the byte, `eori.w #32' and stores it.  For a
+    field at a fixed offset dpc has the `bchg'.  Test: scratch
+    for-t21/bchg2.pas.
+
+88. **A longword shifted by 16 or more goes through `swap'.**  The
+    images shift right by 16 with `clr.w D2; swap D2' (arith, cc.m68k
+    0x075416; get_memory_loc, cc.a88k 0x0AA8D6; asm 0x220B1A), by 20
+    with `lsr.l #4' after it (floating_token 0x09A6A8), by 30 with
+    `lsr.l #8; lsr.l #6' (check_register_conflicts 0x261538); left by 16
+    with `swap D0; clr.w D0' (get_const_rep 0x0AC6B8), by 24 with `lsl.l
+    #8' after it; and signed, the low word or byte extended, `swap;
+    clr.w; swap; ext.l' and `swap; clr.w; lsl.l #8; swap; ext.l; asr.l
+    #8' (sign_extend 0x212E1E).  No place has two shifts by 8.  dpc
+    writes `lsr.l #8' twice or three times.  Two places, both the carry
+    in arith's add_middle (0x075324, 0x07533C), have `moveq #16,D2;
+    lsr.l D2,D1': read as `div 65536' of an unsigned longword, since the
+    shift of another operand in the same expression is a `swap'.  Test:
+    scratch for-t21/sh16.pas.
+
+89. **A low-word mask into another register is a zero-extending move.**
+    `(v & 16#FFFF) = 0', v a longword kept in D5: `clr.l D1; move.w
+    D5,D1; tst.l D1' (asm, cc.a88k 0x220A9C, 0x220ADC, 0x220B10); `(m &
+    16#FFFF) + w' in arith's add_middle (cc.m68k 0x075318).  dpc:
+    `move.l D5,D1; andi.l #65535,D1'.  The images have `andi.l #65535'
+    only in place, on the register the value was in (19 in cc.a88k, all
+    of them).  Test: scratch for-t21/and1.pas, sh16.pas's manner.
+
+90. **A field already masked is masked again.**  A 16-bit field in bits
+    8..23 used as an index: the images `move.l #16776960,D0; and.l
+    (42,A1),D0; lsr.l #8,D0; lsl.l #2,D0' (add_cse_ranges, cc.m68k
+    0x0C7814); dpc puts `andi.l #65535,D0' after the `lsr.l'.  Nine of
+    ours in add_cse_ranges and add_range, and in opt_strength,
+    opt_loop, opt_livevar, some 25 in all; the images have none.
+
+91. **A small unsigned number times a constant, in a longword sum.**
+    `integer32(op) - 32 - op^.h.num * 12', num 0..255: the product fits
+    a word and the images form it in words, then zero-extend it, `clr.w
+    D0; move.b (A3),D0; lsl.w #2,D0; move.w D0,D1; add.w D1,D1; add.w
+    D1,D0; clr.l D1; move.w D0,D1; ...; subi.l #32,D2; sub.l D1,D2'
+    (ra_$assign_registers, cc.a88k 0x26CA02): all 53 places, in 20
+    units.  dpc widens the byte first, `andi.l #65535,D0; lsl.l #2; ...
+    add.l'; for `32 + num * 12' it does form the product in words, but
+    extends it signed, `ext.l'.  Test: scratch for-t21/wmul.pas.

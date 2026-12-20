@@ -3727,8 +3727,7 @@ begin
     e^.op := s1 + 45
   else
     e^.op := s1 + 42;
-  e^.ads1 := c^.ads1;
-  e^.ads2 := c^.ads2;
+  e^.both_ads := c^.both_ads;
   e^.size := ilength(e);
   x := getcodecell(logicize_instyp);
   x^.op := 131;

@@ -153,12 +153,13 @@ begin
     end;
 end;
 
-{ insert_stmt - link n before s, with s's +4..+25 (its line and block)
+{ insert_stmt - link n before s, with s's +4..+45 (its header)
   and flags but for the first and last marks, no region; before a label
   (144) that starts a block n ends the block before (its last), else
   n starts s's block.
 
-  0x0C254E, 0xD0 bytes: the copy `move.l' five times and a `move.w';
+  0x0C254E, 0xD0 bytes: the copy `move.l; move.l' five times and a
+  `move.w' (42 bytes);
   the flags of +41..+42 merged into one `andi.w #0x200A; ori.w #0x2000'
   of the word (docs/rev889-patterns.md 10), the region (+43) cleared
   with the longword +42 (`andi.l #0xFF0000FF'); the line
@@ -168,7 +169,7 @@ procedure insert_stmt(
     s: g_opt_stmt_ptr_t;
     n: g_opt_stmt_ptr_t); options(val_param); internal;
 type
-  head_t = array [1..11] of integer;    { +4..+25 }
+  head_t = array [1..21] of integer;    { +4..+45 }
   head_ptr_t = ^head_t;
 var
   p: g_opt_stmt_ptr_t;

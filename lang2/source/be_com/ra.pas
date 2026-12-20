@@ -4977,7 +4977,8 @@ label
   10;
 var
   map: ra_lrs_ptr_t;
-  start, pass, k, n, cheap, chrom, needed, w, t: integer32;
+  start, pass, k, n, cheap, chrom, needed: integer32;
+  atts: il_$att_set_t;
   flushed, order, lr, victim, ap: ra_lr_ptr_t;
   r: 0..65535;
   b_hi, b_lo: bv_word_t;
@@ -5136,12 +5137,10 @@ begin
     rtn^.f226.save_rpc := true;
   lr^.f2.physical_register_number := conv^.w14;
   conv^.needs_db := rtn^.f226.needs_db;
-  w := ra_longs_ptr_t(univ_ptr(integer32(rtn^.node) + 374))^[1];
-  t := rshft(w, 11) & (~16#100);
+  atts := il_$node_ptr_t(rtn^.node)^.blk_set.atts - [att_use_db];
   if conv^.needs_db then
-    t := t ! 16#100;
-  ra_longs_ptr_t(univ_ptr(integer32(rtn^.node) + 374))^[1] :=
-      (w & 2047) ! lshft(t, 11);
+    atts := atts + [att_use_db];
+  il_$node_ptr_t(rtn^.node)^.blk_set.atts := atts;
   ra_$accumulate_true_writes(rtn);
   lir_main_$save_and_restore_code(rtn);
   ra_$relocate_automatic_storage(rtn);

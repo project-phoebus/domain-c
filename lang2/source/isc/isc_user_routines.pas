@@ -380,7 +380,7 @@ end;
   tests of cargs' db (`and.l #16#18000' of +0x282) are the image's. }
 
 function local_initialize_symbol(
-    attr: integer32;
+    attr: il_$var_attrs_t;
     l12: integer32;
     reg: integer32;
     typ: ur_type_exp_ptr_t;
@@ -393,7 +393,8 @@ function local_initialize_symbol(
     b38: boolean;
     b40: boolean;
     sym: univ_ptr;
-    home: ur_solution_ptr_ptr_t): integer32; internal; options(val_param);
+    home: ur_solution_ptr_ptr_t): il_$var_attrs_t; internal;
+    options(val_param);
 var
   sol: isc_solution_ptr_t;
   lr: lr_ptr_t;
@@ -403,7 +404,7 @@ var
   is_struct: boolean;
   n: integer32;
 begin
-  attr := attr ! 16#02000000;
+  attr := attr + [var_$isc_was_here];
   if (l12 & 16#400) <> 0 then begin
     n := reg & 16#FFFF;
     case rshft(reg, 16) of
@@ -412,7 +413,7 @@ begin
       2: sol := isc_solution_ptr_t(lir_3c60[n]);
       otherwise bug_check('ISC: local_initialize_symbol: Unrecognized reg_types.%$');
     end;
-    attr := attr ! 16#04000000;
+    attr := attr + [var_$is_a_register_candidate];
   end
   else begin
     is_cand := false;
@@ -426,7 +427,7 @@ begin
          or else ((vat in [1, 7])
              and then (isc_node_ptr_t(il_180)^.kind = program_blk)) then
         if not big_struct and then not is_struct and then not b38 then
-          if (((attr & 16#4000) <> 0) or else (cargs_$options.db <> 3))
+          if ((var_$temporary in attr) or else (cargs_$options.db <> 3))
              and then (cargs_$options.db <> 3) then
             if bits > 0 then
               if (bits <= 32)
@@ -434,9 +435,11 @@ begin
                      and then ((bits = 64) or else (bits = 128))) then
                 if (typ^.base^.kind <> file_type)
                     and then (typ^.base^.kind <> char_array_type) then
-                  if ((attr & 16#10400041) = 0)
-                     or else (b40 and then ((attr & 16#10400040) = 0)) then
-                    if not ((((attr & 16#40) <> 0) or (2 in cargs_$options.flags_286))
+                  if (attr * [var_$volatile, var_$initialized,
+                           var_$force_to_memory, var_$mentioned_in_sym_disp] = [])
+                     or else (b40 and then (attr * [var_$initialized, var_$force_to_memory,
+                           var_$mentioned_in_sym_disp] = [])) then
+                    if not (((var_$initialized in attr) or (2 in cargs_$options.flags_286))
                             and (vat in [1, 7])) then
                       is_cand := true;
     end;
@@ -488,7 +491,7 @@ begin
         otherwise bug_check('ISC: local_initialize_symbol: Unrecognized home^.kind.%$');
       end;
       lr^.node20 := sym;
-      if (attr & 16#800) <> 0 then
+      if var_$unique_value in attr then
         lr^.rrp := lr^.rrp + [rrp$unique_value];
       sol^.live_range := lr;
       if (vat <> 5) and then (cls in [6, 13]) then begin
@@ -498,7 +501,7 @@ begin
           otherwise bug_check('ISC: local_initialize_symbol: Unrecognized home^.kind.%$');
         end;
         lr2^.node20 := sym;
-        if (attr & 16#800) <> 0 then
+        if var_$unique_value in attr then
           lr2^.rrp := lr2^.rrp + [rrp$unique_value];
         sol^.live_range_of_imaginary_part := lr2;
         if cls = 6 then begin
@@ -506,7 +509,7 @@ begin
           lr2^.mate := lr;
         end;
       end;
-      attr := attr ! 16#04000000;
+      attr := attr + [var_$is_a_register_candidate];
       if isc_user_routines_356 or isc_user_routines_354 then begin
         write('====>>>> local_initialize_symbol(');
         write(il_node_to_string(sym));
@@ -542,10 +545,10 @@ var
   addr_taken: boolean;
   aliased: boolean;
   bits: integer32;
-  attr: integer32;
+  attr: il_$var_attrs_t;
 begin
   attr := sym^.fs_attr;
-  if (attr & 16#02000000) = 0 then begin
+  if not (var_$isc_was_here in attr) then begin
     addr_taken := false;
     if sym^.fs_f10.cls = 13 then
       ur_fortran_type.base := isc_user_routines_344
@@ -591,10 +594,10 @@ var
   addr_taken: boolean;
   param: boolean;
   t: ur_type_exp_t;
-  attr: integer32;
+  attr: il_$var_attrs_t;
 begin
   attr := sym^.vn_attr;
-  if (attr & 16#02000000) = 0 then begin
+  if not (var_$isc_was_here in attr) then begin
     addr_taken := false;
     type_exp(sym, addr(t));
     if (sym^.vn_type^.kind = param_name) and then (sym^.vn_type^.vn_align = 2) then
@@ -602,7 +605,7 @@ begin
     else
       param := false;
     if sym^.vn_p4 <> nil then
-      if (sym^.vn_p4^.kind = addr_con) and then ((sym^.vn_attr & 16#100) = 0) then
+      if (sym^.vn_p4^.kind = addr_con) and then (not (var_$uplevel in sym^.vn_attr)) then
         cand := true;
     sym^.vn_attr := local_initialize_symbol(attr, sym^.vn_l40, sym^.vn_reg,
         addr(t), sym^.vn_bits, sym^.vn_vat, 0, cand, addr_taken, b36,
@@ -944,16 +947,16 @@ begin
         if il^.vn_vat = 5 then
           a := 2
         else begin
-          if ((il^.vn_attr & 16#10000000) <> 0)
-             or else (((il^.vn_attr & 16#400) = 0) and then (il^.vn_vat = 2)
-                 and then ((il^.vn_attr & 16#04000000) = 0)) then
+          if (var_$mentioned_in_sym_disp in il^.vn_attr)
+             or else ((not (var_$is_formal_parameter in il^.vn_attr)) and then (il^.vn_vat = 2)
+                 and then (not (var_$is_a_register_candidate in il^.vn_attr))) then
             if il^.vn_bits <= 16 then
               il^.vn_align := 1
             else if il^.vn_bits <= 32 then
               il^.vn_align := 2
             else
               il^.vn_align := 3;
-          if (il^.vn_attr & 16#400) <> 0 then
+          if var_$is_formal_parameter in il^.vn_attr then
             a := number_of_rightmost_zeroes(il^.vn_reg)
           else
             a := il^.vn_align;
@@ -1264,7 +1267,7 @@ var
   a: 0..32;
 begin
   s := sym;
-  if (s^.fs_attr & 16#20000) <> 0 then
+  if var_$strength_reduction in s^.fs_attr then
     a := alignment_from_sr_info(s^.fs_sr)
   else if isc_$is_a_register_candidate(s) then begin
     bits_trusted_of_fortran_symbol := 0;
@@ -1288,7 +1291,7 @@ var
   a: 0..32;
 begin
   s := sym;
-  if (s^.vn_attr & 16#20000) <> 0 then
+  if var_$strength_reduction in s^.vn_attr then
     a := alignment_from_sr_info(s^.vn_sr)
   else if isc_$is_a_register_candidate(s) then begin
     bits_trusted_of_var_name := 0;
@@ -2147,11 +2150,11 @@ begin
   s := sym;
   if s^.kind = var_name then begin
     isc_$initialize_symbol(s);
-    r := (s^.vn_attr & 16#04000000) <> 0;
+    r := var_$is_a_register_candidate in s^.vn_attr;
   end
   else if s^.kind = fortran_symbol then begin
     isc_$initialize_symbol(s);
-    r := (s^.fs_attr & 16#04000000) <> 0;
+    r := var_$is_a_register_candidate in s^.fs_attr;
   end
   else
     r := false;
@@ -3016,7 +3019,7 @@ begin
   v^.vn_block := il_180;
   v^.vn_type := t;
   v^.vn_vat := 2;
-  v^.vn_attr := 16#404000;
+  v^.vn_attr := [var_$temporary, var_$force_to_memory];
   v^.vn_bits := bits;
   if bits > 32 then
     v^.vn_align := 3
@@ -3672,7 +3675,7 @@ end;
 
 procedure side_effect_set_var_$address_exposed;
 begin
-  sym^.vn_attr := sym^.vn_attr ! 16#1000;
+  sym^.vn_attr := sym^.vn_attr + [var_$address_exposed];
 end;
 
 { side_effect_fortran_symbol_fill_in_size - a FORTRAN symbol's class
@@ -4723,7 +4726,7 @@ end;
 
 function vatt_rec_to_string;
 begin
-  if (v^.vn_attr & 16#20000) <> 0 then begin
+  if var_$strength_reduction in v^.vn_attr then begin
     write('<');
     write('initial = ');
     write(il_node_to_string(v^.vn_sr^.initial^.as_rhs));

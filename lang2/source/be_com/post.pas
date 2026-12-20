@@ -2595,7 +2595,7 @@ begin
           discard(pass_bundle(b, x, 2, addr(conf)));
           b := cand;
           if not pass_bundle(b, x2, 1, addr(conf)) then begin
-            br^.h.modify := 3;
+            br^.h.b3_6 := true;
             swap_bundles(cand, last, x, bb);
           end;
         end;
@@ -2676,7 +2676,7 @@ begin
           next_bundle(b, last);
           if b = nil then
             if last = jump then begin
-              if odd(jump^.h.modify) then
+              if jump^.h.b3_6 then
                 bug_check('POST_$FORWARD_EMPTY_BLOCK -- unconditional jump shadow is not .sf%$');
               if jump^.opnds[1].h.kind = operand$flow_graph_edge then begin
                 target := fg_edge_ptr_t(jump^.opnds[1].ptr)^.target;
@@ -2964,7 +2964,7 @@ begin
     i := first;
     next_bundle(i, last);
     if (i = nil) and then (last <> first) then begin
-      if odd(first^.h.modify) then
+      if first^.h.b3_6 then
         bug_check('POST_$BRANCH_SHADOW_TRUE -- unconditional jump shadow is not .sf%$');
       shadow := get_needed_inst(first^.next);
       shlast := last;
@@ -2974,7 +2974,7 @@ begin
         goto 1;
       if last <> first then
         goto 1;
-      if not odd(first^.h.modify) then
+      if not first^.h.b3_6 then
         goto 1;
       shadow := i;
       next_bundle(i, shlast);
@@ -3120,7 +3120,7 @@ begin
       while i <> nil do begin
         if instruction_attributes[i^.opc].class <> class$label then
           goto 8;
-        if i^.h.modify >= 2 then
+        if i^.h.b3_7 then
           goto 1;
         i := get_needed_inst(i^.next);
       end;
@@ -3158,7 +3158,7 @@ var
   i, br, last, b, nx, jmp, jlast, x, x3: instr_ptr_t;
   drop: boolean;
   tmp: opnd_t;
-  m: integer;
+  on_transfer: boolean;
 begin
   trace_pass_start('POST_$SEQUENTIAL_FLOW', 21);
   bb := post_rtn^.bbs72;
@@ -3186,7 +3186,7 @@ begin
     drop := droppable_jump_addr(br, bb);
     if instruction_attributes[br^.opc].class in post_jumps then begin
       if drop then begin
-        if odd(br^.h.modify) then begin
+        if br^.h.b3_6 then begin
           if nx = nil then
             bug_check('POST_$SEQUENTIAL_FLOW -- JUMP.SA has no shadow%$');
         end
@@ -3212,18 +3212,18 @@ begin
       goto 5;
     end;
     if nx = nil then begin
-      if odd(br^.h.modify) then
+      if br^.h.b3_6 then
         bug_check('POST_$SEQUENTIAL_FLOW -- Bcc.ST has no shadow%$');
       goto 5;
     end;
-    if odd(br^.h.modify) then begin
+    if br^.h.b3_6 then begin
       if instruction_attributes[nx^.opc].class in post_transfers then
         goto 1;
       b := nx;
       next_bundle(b, x);
       nx := b;
     end
-    else if br^.h.modify < 2 then
+    else if not br^.h.b3_7 then
       bug_check('POST_$SEQUENTIAL_FLOW -- Bcc.SN%$');
     if drop then begin
       if nx = nil then
@@ -3234,10 +3234,10 @@ begin
       b := nx;
       next_bundle(b, jlast);
       nx := b;
-      if odd(jmp^.h.modify) then begin
+      if jmp^.h.b3_6 then begin
         if nx = nil then
           bug_check('POST_$SEQUENTIAL_FLOW -- JUMP.ST has no shadow%$');
-        if odd(br^.h.modify) then begin
+        if br^.h.b3_6 then begin
           nx := jmp;
           goto 6;
         end;
@@ -3247,16 +3247,17 @@ begin
         next_bundle(b, x);
         nx := b;
       end
-      else if odd(br^.h.modify) and then (jlast <> jmp) then
+      else if br^.h.b3_6 and then (jlast <> jmp) then
         goto 1;
       if nx <> nil then
         goto 1;
       trace_message('Bcc goes to next block, swapping it with JUMP');
       br^.opnds[1] := jmp^.opnds[1];
       br^.opc := xor(br^.opc, 1);
-      if odd(jmp^.h.modify) or else odd(br^.h.modify) or else (jlast <> jmp) then begin
-        m := br^.h.modify;
-        br^.h.modify := (m div 2) + (m & 1) * 2;
+      if jmp^.h.b3_6 or else br^.h.b3_6 or else (jlast <> jmp) then begin
+        on_transfer := br^.h.b3_6;
+        br^.h.b3_6 := br^.h.b3_7;
+        br^.h.b3_7 := on_transfer;
       end;
       if jmp^.next <> nil then
         jmp^.next^.prev := jmp^.prev
@@ -3272,7 +3273,7 @@ begin
       goto 6;
     if not (instruction_attributes[nx^.opc].class in post_jumps) then
       goto 6;
-    if odd(br^.h.modify) then
+    if br^.h.b3_6 then
       goto 6;
     if droppable_jump_addr(nx, bb) then
       goto 6;
@@ -3293,7 +3294,7 @@ begin
 5:
     if nx = nil then
       goto 1;
-    if odd(br^.h.modify) then begin
+    if br^.h.b3_6 then begin
       if instruction_attributes[nx^.opc].class in post_transfers then
         goto 1;
       b := nx;
@@ -3317,14 +3318,14 @@ begin
     nx := b;
     if jlast <> jmp then
       goto 1;
-    if odd(jmp^.h.modify) then begin
+    if jmp^.h.b3_6 then begin
       if nx = nil then
         bug_check('POST_$SEQUENTIAL_FLOW -- JUMP.ST has no shadow%$');
       b := nx;
       next_bundle(b, x3);
       nx := b;
     end
-    else if odd(br^.h.modify) and then (jlast <> jmp) then
+    else if br^.h.b3_6 and then (jlast <> jmp) then
       goto 1;
     if nx <> nil then
       goto 1;
@@ -3333,7 +3334,7 @@ begin
     br^.opnds[1] := jmp^.opnds[1];
     jmp^.opnds[1] := tmp;
     br^.opc := xor(br^.opc, 1);
-    if odd(jmp^.h.modify) then begin
+    if jmp^.h.b3_6 then begin
       br^.h.modify := 1;
       jmp^.h.modify := 2;
       swap_bundles(jmp, jlast, x3, bb);
@@ -3624,7 +3625,7 @@ begin
       in_shadow := false;
       if instruction_attributes[i^.opc].class = class$call then begin
         restart := true;
-        if i^.h.modify >= 2 then begin
+        if i^.h.b3_7 then begin
           next_bundle(i, x);
           in_shadow := restart;
         end;

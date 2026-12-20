@@ -74,7 +74,16 @@
   listed; name them when those units are translated.  The sets' elements
   are numbers; the options that set each element are in the comments. }
 
+{ An alignment environment.  The original loads the options' bit as a
+  number, compares it with 0 or 1 as a word, keeps it as a byte in a
+  stack and stores a parameter in it without a test (attributes.pas).
+  The names are ours, the pragma's words. }
+const
+  cargs_$word_alignment = 0;
+  cargs_$natural_alignment = 1;
 type
+  cargs_$align_env_t = 0..1;
+
   { A name: 1026 bytes (the names are 0x402 apart; set_name stores at
     most 1024 characters and a null after a shorter name).  Not a
     `varying [1024] of char', which takes 1030 bytes (language reference
@@ -222,9 +231,10 @@ type
     nansi: boolean;             { .3: -NANSI }
     stdc: boolean;              { .2: -NSTDC, -NANSI, -NTYPE clear it,
                                   -ANSI sets it; default true }
-    natural: boolean;           { .1: -NATURAL }
-    b28b_0: boolean;            { .0: -NATURAL; set from natural by
-                                  the defaults; attributes changes it }
+    natural: cargs_$align_env_t;    { .1: -NATURAL }
+    align_env: cargs_$align_env_t;  { .0: the alignment environment:
+                                  -NATURAL; natural's by the defaults;
+                                  attributes changes it }
     { +0x28C }
     systype: cargs_$name_t;     { -SYSTYPE (c_main, prfpkg) }
     runtype: cargs_$name_t;     { +0x68E: -RUNTYPE (c_main, unix_objmod) }

@@ -653,10 +653,7 @@ begin
     addarg(arg);
   end;
   if not cargs_$options.warn then begin
-    arg.length := 2;
-    arg.body[1] := '-';
-    arg.body[2] := 'w';
-    arg.body[3] := chr(0);
+    arg := '-w';
     addarg(arg);
   end;
   found := 0;

@@ -157,9 +157,9 @@ type
         FORTRAN_SYMBOL (+24 its attributes, +40, +44 bits 7..4 its
         class, +48). }
       6: (vr_x4: array [1..5] of integer32;         { +4 }
-          fs_attr: integer32;           { +24 }
+          fs_attr: il_$var_attrs_t;           { +24 }
           vr_x28: integer32;            { +28 }
-          vr_attr: integer32;           { +32 }
+          vr_attr: il_$var_attrs_t;           { +32 }
           vr_x36: integer32;            { +36 }
           fs_p40: rw_ptr_t;             { +40 }
           fs_f44: packed record         { +44 }
@@ -273,6 +273,14 @@ type
 
   { The 12 bytes of a tree node from +4 that make_tree_node copies (a
     node's phase, +8, +10, +12). }
+  { A node from +4 on, as a whole: a statement's header or a
+    displacement node (+4..+45; 42 bytes, two more than a DISP_NODE
+    has), and an assignment (+4..+77). }
+  rw_body_ptr_t = ^rw_body_t;
+  rw_body_t = array [1..21] of integer;
+  rw_assign_ptr_t = ^rw_assign_t;
+  rw_assign_t = array [1..37] of integer;
+
   rw_hdr_ptr_t = ^rw_hdr_t;
   rw_hdr_t = record
     phase: add_node_$phase_t;           { +0 }
@@ -373,9 +381,9 @@ begin
     lir_main_c60 := h^.vr_link;
   end;
   if h^.kind = var_name then
-    h^.vr_attr := h^.vr_attr ! 16#402000
+    h^.vr_attr := h^.vr_attr + [var_$passed_by_reference, var_$force_to_memory]
   else
-    h^.fs_attr := h^.fs_attr ! 16#402000;
+    h^.fs_attr := h^.fs_attr + [var_$passed_by_reference, var_$force_to_memory];
   if bits >= 32 then begin
     get_home_or_temp := h;
     return;
@@ -617,7 +625,7 @@ begin
       first := 1;
       node^.opnd[1] := temp;
       if temp <> nil then begin
-        temp^.vr_attr := temp^.vr_attr ! 16#2000;
+        temp^.vr_attr := temp^.vr_attr + [var_$passed_by_reference];
         node^.phase := node^.phase + [phase_23];
       end;
     end
@@ -738,7 +746,7 @@ begin
          and then (conv^.args[j + 1].num = conv^.args[j].num)
          and then (arg^.desc.rlen = rlen_r8) then begin
         home := make_expression_temporary(123, 64);
-        home^.vr_attr := home^.vr_attr ! 16#2000;
+        home^.vr_attr := home^.vr_attr + [var_$passed_by_reference];
         size := 8;
         rlen := rlen_r8;
         value := home;
@@ -756,25 +764,17 @@ begin
       value := mrh_$alloc(rw_heap_ptr_t(addr(lir_3f60))^, 44);
       value^.kind := disp_node;
       value^.rewritten := true;
-      value^.rf_phase := arg^.rf_phase;
-      value^.rf_x8 := arg^.rf_x8;
-      value^.rf_uses := arg^.rf_uses;
-      value^.rf_w18 := arg^.rf_w18;
-      value^.rf_w20 := arg^.rf_w20;
-      value^.rf_f22 := arg^.rf_f22;
-      value^.rf_l28 := arg^.rf_l28;
-      value^.rf_disp := arg^.rf_disp;
-      value^.rf_index := arg^.rf_index;
-      value^.rf_l40 := arg^.rf_l40;
+      rw_body_ptr_t(addr(value^.rf_phase))^ :=
+          rw_body_ptr_t(addr(arg^.rf_phase))^;
       value^.rf_base := home;
       arg := arg^.rf_base;
     end
     else if ((arg^.kind = var_name) or else (arg^.kind = fortran_symbol))
         and then copy then begin
       if arg^.kind = var_name then
-        arg^.vr_attr := arg^.vr_attr ! 16#402000
+        arg^.vr_attr := arg^.vr_attr + [var_$passed_by_reference, var_$force_to_memory]
       else
-        arg^.fs_attr := arg^.fs_attr ! 16#402000;
+        arg^.fs_attr := arg^.fs_attr + [var_$passed_by_reference, var_$force_to_memory];
       value := arg;
     end
     else if copy
@@ -788,9 +788,9 @@ begin
       d := rw_ptr_t(alias_$ind_for_captured_lvalue(il_$node_ptr_t(arg)));
       if d <> nil then begin
         if d^.kind = var_name then
-          d^.vr_attr := d^.vr_attr ! 16#402000
+          d^.vr_attr := d^.vr_attr + [var_$passed_by_reference, var_$force_to_memory]
         else if d^.kind = fortran_symbol then
-          d^.fs_attr := d^.fs_attr ! 16#402000;
+          d^.fs_attr := d^.fs_attr + [var_$passed_by_reference, var_$force_to_memory];
       end;
       value := arg;
     end
@@ -932,22 +932,7 @@ begin
       o := mrh_$alloc(rw_heap_ptr_t(addr(lir_3f60))^, 80);
       o^.kind := assign_node;
       o^.rewritten := true;
-      o^.prev := an^.prev;
-      o^.next := an^.next;
-      o^.top := an^.top;
-      o^.st_l16 := an^.st_l16;
-      o^.line := an^.line;
-      o^.st_x22 := an^.st_x22;
-      o^.l42 := an^.l42;
-      o^.st_w46 := an^.st_w46;
-      o^.size := an^.size;
-      o^.rlen := an^.rlen;
-      o^.w54 := an^.w54;
-      o^.w56 := an^.w56;
-      o^.w58 := an^.w58;
-      o^.l60 := an^.l60;
-      o^.x72 := an^.x72;
-      o^.aop := an^.aop;
+      rw_assign_ptr_t(addr(o^.prev))^ := rw_assign_ptr_t(addr(an^.prev))^;
       o^.src := an^.dst;
       o^.dst := an^.src;
       o^.next := outputs;
@@ -1064,13 +1049,7 @@ begin
     d^.kind := eval_node;
     d^.rewritten := true;
     d^.ev_count := 1;
-    d^.prev := node^.prev;
-    d^.next := node^.next;
-    d^.top := node^.top;
-    d^.st_l16 := node^.st_l16;
-    d^.line := node^.line;
-    d^.st_x22 := node^.st_x22;
-    d^.l42 := node^.l42;
+    rw_body_ptr_t(addr(d^.prev))^ := rw_body_ptr_t(addr(node^.prev))^;
     d^.st_p52 := res;
     res := d;
   end;
@@ -1840,7 +1819,7 @@ begin
       a2^.aop := 0;
       a2^.src := x^.rf_base;
       tmp := make_expression_temporary(122, 32);
-      tmp^.vr_attr := tmp^.vr_attr ! 1;
+      tmp^.vr_attr := tmp^.vr_attr + [var_$volatile];
       a2^.dst := tmp;
       b^.bk_p72 := tmp;
       stmt := a2;

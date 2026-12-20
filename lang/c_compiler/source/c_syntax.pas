@@ -1548,7 +1548,8 @@ again:
               ix.line := lex_line;
               ix.name := strtk('<index>', 7);
               ix.flags := [];
-              discard(def_arr(ix, tmp, last, attr_curr_align_env = 0));
+              discard(def_arr(ix, tmp, last,
+                              attr_curr_align_env = cargs_$word_alignment));
             end;
             cc_func_returning_type:
               ;
@@ -1938,7 +1939,8 @@ subr:
     error1(18, lex_line, lex_token);
   if token_kind = ctk_lbracket then
     array_decl(src, elem, false);
-  dst.dtype := def_arr(ix, elem, nil, attr_curr_align_env = 0);
+  dst.dtype := def_arr(ix, elem, nil,
+                       attr_curr_align_env = cargs_$word_alignment);
   dst.flags := [];
 end;
 
@@ -2884,6 +2886,9 @@ procedure struct_init(
     t: c_type_ptr_t;
     base: integer32;
     var last: integer); options(val_param); internal;
+type
+  body_t = array [1..23] of integer;    { a field from +4 to +49 }
+  body_ptr_t = ^body_t;
 var
   fake: c_field_t;
   s: c_tokset_t;
@@ -2948,17 +2953,7 @@ begin
               (f^.next^.offset = cur^.offset) and then
               (f^.next^.bits.width = 8) then begin
         fake.kind := pfield_name;
-        fake.next := cur^.next;
-        fake.name := cur^.name;
-        fake.line := cur^.line;
-        fake.unused_14 := cur^.unused_14;
-        fake.ftype := cur^.ftype;
-        fake.flags := cur^.flags;
-        fake.attr := cur^.attr;
-        fake.unused_38 := cur^.unused_38;
-        fake.unused_40 := cur^.unused_40;
-        fake.offset := cur^.offset;
-        fake.bits := cur^.bits;
+        body_ptr_t(addr(fake.next))^ := body_ptr_t(addr(cur^.next))^;
         fake.bits.width := 0;
         fake.bits.at := 8;
         f := addr(fake);
@@ -4599,7 +4594,8 @@ again:
               ix.line := lex_line;
               ix.name := strtk('<index>', 7);
               ix.flags := [];
-              discard(def_arr(ix, tmp, last, attr_curr_align_env = 0));
+              discard(def_arr(ix, tmp, last,
+                              attr_curr_align_env = cargs_$word_alignment));
             end;
             cc_func_returning_type:
               ;

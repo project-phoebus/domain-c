@@ -350,7 +350,10 @@ answered by this policy and needs no reply.
    boolean (attributes writes `env <> 0', `ord(...)' (docs/dpc-gaps.md
    19) and boolean tests).  Typing it as an enumeration (word,
    natural) would change cargs.ins.pas, cargs.pas (three assignments)
-   and attributes; proposed, not done.
+   and attributes; proposed, not done.  Done 2026-12-19, as a
+   subrange: cargs_$align_env_t = 0..1 with two constants (a byte in
+   the alignment stack, which an enumeration cannot be), for the
+   option, `natural', the stack and the two routines.
 52. Translator M: c_objtype's c_attr_t names its +0 `other_bits' (a
    set), but +0 of the variable form is the size in bits
    (attr_tattr_to_vattr copies the type form's size there;

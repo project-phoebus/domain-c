@@ -511,7 +511,8 @@ begin
   end;
   elem.line := lex_line;
   elem.flags := [];
-  arr.dtype := def_arr(idx, elem, nil, attr_curr_align_env = 0);
+  arr.dtype := def_arr(idx, elem, nil,
+                       attr_curr_align_env = cargs_$word_alignment);
   arr.flags := [];
   arr.unused_28 := 0;
   arr.line := lex_line;

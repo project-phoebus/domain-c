@@ -524,13 +524,13 @@ begin
       end
       else if match('-NNATURAL.') then begin
         push_kap('nonatural', 9);
-        opts.natural := false;
-        opts.b28b_0 := false;
+        opts.natural := cargs_$word_alignment;
+        opts.align_env := cargs_$word_alignment;
       end
       else if match('-NATURAL.') then begin
         push_kap('natural', 7);
-        opts.natural := true;
-        opts.b28b_0 := true;
+        opts.natural := cargs_$natural_alignment;
+        opts.align_env := cargs_$natural_alignment;
       end
       else if match('-NINDEXL.') then
         opts.indexl := false
@@ -1322,8 +1322,8 @@ begin
     ansi := false;
     nansi := false;
     stdc := true;
-    natural := false;
-    b28b_0 := natural;
+    natural := cargs_$word_alignment;
+    align_env := natural;
     systype.length := 0;
     systype.body := ' ';
     runtype.length := 0;

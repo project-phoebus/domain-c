@@ -4859,7 +4859,8 @@ begin
   i^.opnds[4].h.rrp := [rrp$write];
   i^.opnds[4].h.kind := operand$ip_condition_codes;
   i := lir_$optimizer_new_instruction(i, 14, true);    { blo }
-  i^.h.modify := 2;
+  i^.h.b3_7 := true;
+  i^.h.b3_6 := false;
   for m := 1 to i^.h.nopnds do
     i^.opnds[m].h.num := m;
   e := oli_preheader^.succs;
@@ -4929,7 +4930,8 @@ begin
       (oli_instr_v_ptr_t(p)^.unum > n) do
     p := p^.prev;
   i := lir_$optimizer_new_instruction(p, 15, true);    { bhs }
-  i^.h.modify := 2;
+  i^.h.b3_7 := true;
+  i^.h.b3_6 := false;
   i^.num := n;
   for m := 1 to i^.h.nopnds do
     i^.opnds[m].h.num := m;
@@ -4965,7 +4967,8 @@ begin
   end;
   for k := 1 to oli_niters - 1 do begin
     i := lir_$optimizer_new_instruction(oli_epilog^[k - 1]^.first, 19, true);
-    i^.h.modify := 2;                   { beq }
+    i^.h.b3_7 := true;                  { beq }
+    i^.h.b3_6 := false;
     for m := 1 to i^.h.nopnds do
       i^.opnds[m].h.num := m;
     e := oli_epilog^[k - 1]^.succs;
