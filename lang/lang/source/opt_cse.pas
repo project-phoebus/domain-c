@@ -828,7 +828,7 @@ end;
 
 procedure cse;
 label
-  10, 20, 30, 90;
+  10, 20, 30, 40, 90;
 var
   k: g_opt_num_t;
   bn: g_opt_num_t;
@@ -856,8 +856,6 @@ var
   db: alias_$desc_t;
   sz: integer32;
   mark: g_opt_block_ptr_t;
-  deeper: boolean;
-  h: g_opt_block_ptr_t;
 begin
   serial := 0;
   for k := opt_first_block to opt_last_block do begin
@@ -941,6 +939,7 @@ begin
                 for m := 1 to xt^.count do
                   if xt^.opnd[m] <> tt^.opnd[m] then
                     goto 30;
+              40:
                 stop := true;
                 cse_$cse_two_nodes(i, j);
                 goto 20;
@@ -971,11 +970,8 @@ begin
                           (x^.xc[22] <> t^.xc[22])) then
                     if (x^.kind <> dindex_node) or else
                        ((x^.xw[21] = t^.xw[21]) and then (x^.xp[9] = t^.xp[9]) and then
-                        (x^.xw[20] = t^.xw[20])) then begin
-                      stop := true;
-                      cse_$cse_two_nodes(i, j);
-                      goto 20;
-                    end;
+                        (x^.xw[20] = t^.xw[20])) then
+                      goto 40;
           if not (16 in cargs_$options.opt_on) then
             for m := 1 to nopnds do
               if opnds[m] = x then begin
@@ -1085,18 +1081,16 @@ begin
                   if hoist[rel] <> 0 then
                     if hoist[rel] <> mark^.num then
                       if dom(xs^.block,
-                             g_opt_blocks_ptr_t(il_11c)^[hoist[rel]]) then begin
-                        h := g_opt_blocks_ptr_t(il_11c)^[hoist[rel]];
-                        deeper := false;
-                        if opt_loop_hoist^[i] <> 0 then
-                          deeper := h^.depth >
-                              g_opt_blocks_ptr_t(il_11c)^[opt_loop_hoist^[i]]^.depth
+                             g_opt_blocks_ptr_t(il_11c)^[hoist[rel]]) then
+                        if opt_loop_hoist^[i] <> 0 then begin
+                          if g_opt_blocks_ptr_t(il_11c)^[hoist[rel]]^.depth >
+                             g_opt_blocks_ptr_t(il_11c)^[opt_loop_hoist^[i]]^.depth then
+                            opt_loop_hoist^[i] := hoist[rel];
+                        end
                         else if g_opt_blocks_ptr_t(il_11c)^[bn]^.depth <> 0 then
-                          deeper := g_opt_blocks_ptr_t(il_11c)^[bn]^.depth >
-                                    h^.depth;
-                        if deeper then
-                          opt_loop_hoist^[i] := hoist[rel];
-                      end;
+                          if g_opt_blocks_ptr_t(il_11c)^[bn]^.depth >
+                             g_opt_blocks_ptr_t(il_11c)^[hoist[rel]]^.depth then
+                            opt_loop_hoist^[i] := hoist[rel];
                 for m := 1 to nopnds do
                   if opnds[m]^.kind in [tree_node, gen_tree_node,
                                         cmp_tree_node, dindex_node..disp_node,

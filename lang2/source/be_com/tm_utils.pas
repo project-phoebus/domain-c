@@ -284,6 +284,8 @@ end;
 function tm_utils_$can_increase_scale_by(
     by: integer32;
     op: opnd_ptr_t): boolean;
+label
+  10;
 var
   instr: instr_ptr_t;
   k: integer32;
@@ -291,29 +293,33 @@ var
 begin
   k := op^.h.num;
   instr := instr_ptr_t(integer32(op) - 32 - 12 * k);
+  if by <> 0 then begin
+    if instruction_attributes[instr^.opc].nresults < k then
+      goto 10;
+    if (by < 0) or else (by > 3) then
+      goto 10;
+    form := instr_attr_view_ptr_t(addr(instruction_attributes[instr^.opc]))^.opnds[k].form;
+    case form of
+      42:
+        if op^.h.count + by <> 1 then
+          goto 10;
+      36, 34:
+        if op^.h.count + by <> 2 then
+          goto 10;
+      39, 33:
+        if op^.h.count + by <> 3 then
+          goto 10;
+      21, 10, 7, 3:
+        if op^.h.count + by > 3 then
+          goto 10;
+      otherwise
+        goto 10;
+    end;
+  end;
   tm_utils_$can_increase_scale_by := true;
-  if by = 0 then
-    return;
+  return;
+10:
   tm_utils_$can_increase_scale_by := false;
-  if instruction_attributes[instr^.opc].nresults < k then
-    return;
-  if (by < 0) or else (by > 3) then
-    return;
-  form := instr_attr_view_ptr_t(addr(instruction_attributes[instr^.opc]))^.opnds[k].form;
-  if form <> 42 then begin
-    if not ((form = 36) or else (form = 34)) then begin
-      if not ((form = 39) or else (form = 33)) then begin
-        if (form = 21) or else (form = 10) or else (form = 7) or else (form = 3) then
-          tm_utils_$can_increase_scale_by := op^.h.count + by <= 3;
-      end
-      else
-        tm_utils_$can_increase_scale_by := op^.h.count + by = 3;
-    end
-    else
-      tm_utils_$can_increase_scale_by := op^.h.count + by = 2;
-  end
-  else
-    tm_utils_$can_increase_scale_by := op^.h.count + by = 1;
 end;
 
 { tm_utils_$can_postmodify_base_register_by - whether a load or store of
@@ -328,14 +334,15 @@ end;
 function tm_utils_$can_postmodify_base_register_by(
     disp: integer32;
     opc: opc$w_t): boolean;
+label
+  10;
 var
   k: integer32;
   a: 0..7;
 begin
-  tm_utils_$can_postmodify_base_register_by := false;
   a := instruction_attributes[opc].amse;
   if not (a in [1, 3, 4, 5, 6]) then
-    return;
+    goto 10;
   if instruction_attributes[opc].class in [class$load, class$mfpr] then
     k := 1
   else if instruction_attributes[opc].class in [class$store, class$mtpr] then
@@ -343,13 +350,16 @@ begin
   else
     bug_check('TM_UTILS_$CAN_POSTMODIFY_BASE_REGISTER_BY -- ia.class is neither load nor store%$');
   if disp > amse_postmod_immed_high[a] then
-    return;
+    goto 10;
   if disp < amse_postmod_immed_low[a] then
-    return;
+    goto 10;
   if (ord(operand_forms_mask[instr_attr_view_ptr_t(addr(instruction_attributes[opc]))^.opnds[k].form])
       & disp) <> 0 then
-    return;
+    goto 10;
   tm_utils_$can_postmodify_base_register_by := true;
+  return;
+10:
+  tm_utils_$can_postmodify_base_register_by := false;
 end;
 
 { tm_utils_$can_premodify_base_register_by - as postmodify's, for
@@ -360,14 +370,15 @@ end;
 function tm_utils_$can_premodify_base_register_by(
     disp: integer32;
     opc: opc$w_t): boolean;
+label
+  10;
 var
   k: integer32;
   a: 0..7;
 begin
-  tm_utils_$can_premodify_base_register_by := false;
   a := instruction_attributes[opc].amse;
   if not (a in [1, 2, 3, 4, 5, 6]) then
-    return;
+    goto 10;
   if instruction_attributes[opc].class in [class$load, class$mfpr] then
     k := 1
   else if instruction_attributes[opc].class in [class$store, class$mtpr] then
@@ -375,13 +386,16 @@ begin
   else
     bug_check('TM_UTILS_$CAN_PREMODIFY_BASE_REGISTER_BY -- ia.class is neither load nor store%$');
   if disp > amse_premod_immed_high[a] then
-    return;
+    goto 10;
   if disp < amse_premod_immed_low[a] then
-    return;
+    goto 10;
   if (ord(operand_forms_mask[instr_attr_view_ptr_t(addr(instruction_attributes[opc]))^.opnds[k].form])
       & disp) <> 0 then
-    return;
+    goto 10;
   tm_utils_$can_premodify_base_register_by := true;
+  return;
+10:
+  tm_utils_$can_premodify_base_register_by := false;
 end;
 
 { tm_utils_$interaction_distance_backward - the cycles instr needs from

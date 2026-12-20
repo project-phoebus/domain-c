@@ -997,13 +997,22 @@ cc.m68k unless marked.
     opens utils.ins.pas and has no copy of the insert's routine
     (pattern 98): written as the expression.
 132. **A call pushing fewer arguments than the callee reads.**
-    lir_$get_new_instruction_no_exceptions (0x2433C2) passes its five
-    frame longwords (8, 12:w, 14, 18, 22) on to begin_instruction, but
-    fix_store_through_lrs pushes three (`subq.l #2,SP; clr.l -(SP);
-    move.w (10,A3),-(SP); move.l #0x48AD00,-(SP)') or four (with the
-    memory home after `pea 0x2000'): the slots not pushed are read as
-    whatever lies above (begin_instruction reads 18 only under flag
-    bit 13).  dpc pushes every parameter (nil or 0 here).
+    The routine was declared `options(variable)'.  lir_$get_new_
+    instruction_no_exceptions (0x2433C2) passes its five frame slots (8,
+    12:w, 14, 18, 22) on to begin_instruction, but most callers push
+    three (`subq.l #2,SP; clr.l -(SP); move.w (10,A3),-(SP); move.l
+    #0x48AD00,-(SP)'), four with the memory home (after `pea 0x2000'),
+    and five where the operands are counted: the slots not pushed are
+    read as whatever lies above (begin_instruction reads 18 only under
+    flag bit 13).  Six routines of cc.a88k's back end are so:
+    lir_$get_new_instruction and .._no_exceptions, begin_instruction,
+    lir_$simple_instruction, prolog_store_instruction and
+    epilog_load_instruction.  An argument the source gives as nil or 0
+    is pushed (`clr.l -(SP)' twice in lir_$branch_instruction's call of
+    begin_instruction, 0x246992), so a short call says which were left
+    out.  The pad is of the arguments given: `subq.l #2,SP' for 10, 14
+    or 18 bytes.  To look for more: the pushes outstanding at each call
+    against the highest (n,A6) the callee reads.
 ## The induction variables (translator PC5, cc.a88k iv)
 
 133. **A function returning a 12-byte record through its caller's
@@ -1944,3 +1953,9 @@ cc.m68k unless marked.
     return' and one shared `false' (tm_utils_$can_increase_scale_by,
     0x27BB92), not a `false' preset at its head, which would show a
     `clr.b' there.
+252. **0 and 1 made of booleans, and no boolean.**  `shi D2; clr.l D7;
+    lsr.b #7,D2; move.b D2,D7' is ord of a set test kept as an integer32;
+    the two of a register pair then meet in `and.l', `or.l' and `eor.l'
+    (`&', `!' and xor: lir_main_$save_and_restore_code, 0x24B6AC to
+    0x24BF00), where booleans would be tested by `tst.b' and joined
+    before the conversion.

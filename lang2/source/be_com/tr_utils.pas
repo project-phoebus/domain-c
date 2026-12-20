@@ -4114,8 +4114,11 @@ var
   k: integer32;
   kind: 0..31;
 begin
-  copy := (tmpl^.opc = ord(opc$move)) or else (tmpl^.opc = ord(opc$copyd))
-          or else (tmpl^.opc = ord(opc$copys));
+  if (tmpl^.opc = ord(opc$move)) or else (tmpl^.opc = ord(opc$copyd))
+     or else (tmpl^.opc = ord(opc$copys)) then
+    copy := true
+  else
+    copy := false;
   n := lir_$optimizer_new_instruction(bb^.last, tmpl^.opc, false);
   utils_$resequence_inserted_instruction(n);
   lr := lts^.lr;

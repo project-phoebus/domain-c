@@ -634,11 +634,12 @@ begin
             while (instr <> nil) and then
                   (instruction_attributes[instr^.opc].class = class$seq) do
               instr := instr^.next;
-            if instr = nil then
+            if (instr = nil) or else
+               (instruction_attributes[instr^.opc].class
+                in [class$jump, class$trap, class$return]) then
               at_end := true
             else
-              at_end := instruction_attributes[instr^.opc].class
-                        in [class$jump, class$trap, class$return];
+              at_end := false;
             if not (at_end and then (ins^.opc = ord(opc$call))
                     and then not def^.h.read and then (def^.link = nil)) then begin
               n := lts^.f2.num;

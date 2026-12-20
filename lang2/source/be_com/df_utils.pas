@@ -207,10 +207,12 @@ function special_p(
     instr: instr_ptr_t;
     bb: bb_ptr_t): boolean; options(val_param); internal;
 begin
-  special_p := (instruction_attributes[instr^.opc].class in
-                [class$branch, class$fp_branch, class$jump, class$label,
-                 class$return])
-               or else bb^.f.atomic;
+  if (instruction_attributes[instr^.opc].class in
+      [class$branch, class$fp_branch, class$jump, class$label, class$return])
+     or else bb^.f.atomic then
+    special_p := true
+  else
+    special_p := false;
 end;
 
 { memory_home_is_initialized_fsym - whether sym (a live range's +24) is

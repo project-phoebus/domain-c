@@ -2575,7 +2575,6 @@ var
   fl: ru_fl_t;
   d7: lts_ptr_t;
   k2: operand$t;
-  b: boolean;
   mlts: lts_ptr_t;
   rlink: opnd_ptr_t;
   mop: opnd_ptr_t;
@@ -2730,20 +2729,17 @@ begin
                       d7 := lts_ptr_t(lir_main_c4c);
                       goto 30;
                     end;
-              b := i^.opc = ord(opc$tstw);
-              if not b then
-                if i^.h.sets_cc and (op.h.num = 1) then begin
-                  b := (i^.opnds[2].h.unconsumed or
-                        (integer32(i^.opnds[2].lts) = lir_main_c4c)) and
-                       (i^.opc = ord(opc$extend15));
-                  if not b then
-                    if i^.opnds[3].h.unconsumed or
-                       (integer32(i^.opnds[3].lts) = lir_main_c4c) then
-                      b := (i^.opnds[2].lts = nil) and then
-                           (i^.opnds[2].h.kind = operand$immediate) and then
-                           (i^.opc = ord(opc$extractu)) and then (i^.h.width = 16);
-                end;
-              if b then begin
+              if (i^.opc = ord(opc$tstw)) or else
+                 ((i^.h.sets_cc and (op.h.num = 1)) and then
+                  (((i^.opnds[2].h.unconsumed or
+                     (integer32(i^.opnds[2].lts) = lir_main_c4c)) and
+                    (i^.opc = ord(opc$extend15))) or else
+                   ((i^.opnds[3].h.unconsumed or
+                     (integer32(i^.opnds[3].lts) = lir_main_c4c)) and then
+                    (i^.opnds[2].lts = nil) and then
+                    (i^.opnds[2].h.kind = operand$immediate) and then
+                    (i^.opc = ord(opc$extractu)) and then
+                    (i^.h.width = 16)))) then begin
                 if remat <> nil then
                   goto 10;
                 fl.f.adjust := 2;
@@ -2751,20 +2747,17 @@ begin
                 d7 := lts_ptr_t(lir_main_c4c);
                 goto 30;
               end;
-              b := i^.opc = ord(opc$tstb);
-              if not b then
-                if i^.h.sets_cc and (op.h.num = 1) then begin
-                  b := (i^.opnds[2].h.unconsumed or
-                        (integer32(i^.opnds[2].lts) = lir_main_c4c)) and
-                       (i^.opc = ord(opc$extend7));
-                  if not b then
-                    if i^.opnds[3].h.unconsumed or
-                       (integer32(i^.opnds[3].lts) = lir_main_c4c) then
-                      b := (i^.opnds[2].lts = nil) and then
-                           (i^.opnds[2].h.kind = operand$immediate) and then
-                           (i^.opc = ord(opc$extractu)) and then (i^.h.width = 8);
-                end;
-              if b then begin
+              if (i^.opc = ord(opc$tstb)) or else
+                 ((i^.h.sets_cc and (op.h.num = 1)) and then
+                  (((i^.opnds[2].h.unconsumed or
+                     (integer32(i^.opnds[2].lts) = lir_main_c4c)) and
+                    (i^.opc = ord(opc$extend7))) or else
+                   ((i^.opnds[3].h.unconsumed or
+                     (integer32(i^.opnds[3].lts) = lir_main_c4c)) and then
+                    (i^.opnds[2].lts = nil) and then
+                    (i^.opnds[2].h.kind = operand$immediate) and then
+                    (i^.opc = ord(opc$extractu)) and then
+                    (i^.h.width = 8)))) then begin
                 if remat <> nil then
                   goto 10;
                 fl.f.adjust := 3;

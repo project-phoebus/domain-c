@@ -1167,7 +1167,10 @@ begin
     cg_addr_$addr_of_cse := true
   else if k = alloc_temp then begin
     k := n^.xp[4]^.kind;
-    cg_addr_$addr_of_cse := (k = cse_parent_ob) or else (k = cse_use_ob);
+    if (k = cse_parent_ob) or else (k = cse_use_ob) then
+      cg_addr_$addr_of_cse := true
+    else
+      cg_addr_$addr_of_cse := false;
   end
   else
     cg_addr_$addr_of_cse := false;

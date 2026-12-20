@@ -1077,18 +1077,19 @@ function assert_reached_by_linear_flow_from_previous_basic_block(
 var
   p: g_opt_stmt_ptr_t;
 begin
-  assert_reached_by_linear_flow_from_previous_basic_block := false;
-  if assert_is_top_level_statement(il_$node_ptr_t(s)) then
-    if s^.hdr.begins_basic_block then
-      if not assert_is_unconditional_branch(il_$node_ptr_t(s^.prev)) then
-        if s^.prev <> nil then begin
-          p := s^.prev;
-          if p^.kind = blk_end_node then
-            assert_reached_by_linear_flow_from_previous_basic_block :=
-              p^.x48^.kind = inner_blk
-          else
-            assert_reached_by_linear_flow_from_previous_basic_block := true;
-        end;
+  if assert_is_top_level_statement(il_$node_ptr_t(s)) and then
+     s^.hdr.begins_basic_block and then
+     not assert_is_unconditional_branch(il_$node_ptr_t(s^.prev)) and then
+     (s^.prev <> nil) then begin
+    p := s^.prev;
+    if p^.kind = blk_end_node then
+      assert_reached_by_linear_flow_from_previous_basic_block :=
+        p^.x48^.kind = inner_blk
+    else
+      assert_reached_by_linear_flow_from_previous_basic_block := true;
+  end
+  else
+    assert_reached_by_linear_flow_from_previous_basic_block := false;
 end;
 
 { mark_if_begins_basic_block - s starts a basic block (hdr.begins_basic_block) when
@@ -3715,15 +3716,15 @@ var
   procedure count_interior_nodes_for_postorder_node_list(
       t: il_$node_ptr_t;
       s: g_opt_stmt_ptr_t); options(val_param);
+  label
+    10;
   var
     m: g_opt_tree_ptr_t;
     f: il_$node_ptr_t;
     x: il_$node_ptr_t;
-    v: il_$node_ptr_t;
     e: g_opt_stmt_ptr_t;
     c: il_$node_ptr_t;
     j: integer;
-    abn: boolean;
     found: boolean;
     d: add_node_$desc_t;
     ops: array [1..1] of il_$node_ptr_t;
@@ -3773,76 +3774,73 @@ var
         il_126 := il_126 + 1;
         if assert_is_call_tree(t) then begin
           f := m^.opnd[1];
-          if not opt_track_lines then begin
-            abn := false;
+          if not opt_track_lines then
             case f^.kind of
               function_blk, procedure_blk:
-                abn := f^.blk_atts.abnorm;
+                if f^.blk_atts.abnorm then
+                  mark_begins_basic_block(s);
               cc_call: begin
                 x := f^.xp[4];
                 if not ((x^.kind = disp_node) or (x^.kind = ptr_node) or
                         (x^.kind = dindex_node) or (x^.kind = tree_node)) then
-                  abn := x^.blk_atts.abnorm;
+                  if x^.blk_atts.abnorm then
+                    mark_begins_basic_block(s);
               end;
               pf_call:
-                abn := (att_abnorm in f^.xp[5]^.rt_set.atts);
+                if att_abnorm in f^.xp[5]^.rt_set.atts then
+                  mark_begins_basic_block(s);
               fortran_symbol:
-                abn := f = opt_abnormal_routine;
+                if f = opt_abnormal_routine then
+                  mark_begins_basic_block(s);
               otherwise
                 ;
             end;
-            if abn then
-              mark_begins_basic_block(s);
-          end;
-          e := s;
           if (s^.kind = cbranch_node) and then not opt_track_lines
               and then s^.hdr.b42_6 then begin
             c := s^.br_cond;
-            found := false;
             if (c^.kind = tree_node) and then (c^.xw[8] > 1) then begin
               e := find_eval(s);
-              found := e <> nil;
+              if e <> nil then
+                goto 10;
             end;
-            if not found then begin
-              e := gspace(56);
-              e^.kind := eval_node;
-              e^.eval_count := 1;
-              e^.prev := s^.prev;
-              e^.next := s^.next;
-              e^.unused_12 := s^.unused_12;
-              e^.block := s^.block;
-              e^.line := s^.line;
-              e^.vars := s^.vars;
-              e^.cses := s^.cses;
-              e^.regs := s^.regs;
-              e^.vset := s^.vset;
-              e^.hdr := s^.hdr;
-              e^.next := s;
-              e^.prev^.next := e;
-              s^.prev := e;
-              s^.line := spos_$null_position;
-              s^.hdr.begins_basic_block := false;
-              c := s^.br_cond;
-              if c^.kind = cmp_tree_node then
-                c^.kind := tree_node
-              else begin
-                d.rlen := rlen_byte;
-                if s^.br_sense then
-                  d.w6 := 11
-                else
-                  d.w6 := 7;
-                d.w8 := 0;
-                d.size := 1;
-                d.flags.signed := false;
-                ops[1] := c;
-                c := buildtreenode(value_top, d, ops, 1);
-                s^.br_cond := c;
-                count_interior_nodes_for_postorder_node_list(c, s);
-              end;
-              e^.eval_opnd[1] := c;
-              c^.xw[8] := c^.xw[8] + 1;
-              il_126 := il_126 + 1;
+            e := gspace(56);
+            e^.kind := eval_node;
+            e^.eval_count := 1;
+            e^.prev := s^.prev;
+            e^.next := s^.next;
+            e^.unused_12 := s^.unused_12;
+            e^.block := s^.block;
+            e^.line := s^.line;
+            e^.vars := s^.vars;
+            e^.cses := s^.cses;
+            e^.regs := s^.regs;
+            e^.vset := s^.vset;
+            e^.hdr := s^.hdr;
+            e^.next := s;
+            e^.prev^.next := e;
+            s^.prev := e;
+            s^.line := spos_$null_position;
+            s^.hdr.begins_basic_block := false;
+            c := s^.br_cond;
+            if c^.kind = cmp_tree_node then
+              c^.kind := tree_node
+            else begin
+              d.rlen := rlen_byte;
+              if s^.br_sense then
+                d.w6 := 11
+              else
+                d.w6 := 7;
+              d.w8 := 0;
+              d.size := 1;
+              d.flags.signed := false;
+              ops[1] := c;
+              c := buildtreenode(value_top, d, ops, 1);
+              s^.br_cond := c;
+              count_interior_nodes_for_postorder_node_list(c, s);
             end;
+            e^.eval_opnd[1] := c;
+            c^.xw[8] := c^.xw[8] + 1;
+            il_126 := il_126 + 1;
           end
           else if (s^.kind = assign_node) and assert_is_a_variable(s^.asg_lhs)
               and then
@@ -3876,40 +3874,40 @@ var
               e^.eval_opnd[1] := t;
               m^.uses := m^.uses + 1;
               il_126 := il_126 + 1;
-            end;
-          end;
+            end
+            else
+              e := s;
+          end
+          else
+            e := s;
+10:
           for j := m^.count downto 2 do begin
             x := m^.opnd[j];
             if x^.kind in [var_name, fortran_symbol, ptr_node] then
               il_126 := il_126 + 1;
             x := m^.opnd[j];
-            v := nil;
             case x^.kind of
               fortran_symbol, var_name:
-                v := x;
+                add_use_defs_for_call_site(e, m, m^.opnd[1], x, j);
               disp_node:
                 if (x^.xp[6]^.kind = fortran_symbol)
                     or else (x^.xp[6]^.kind = var_name) then
-                  v := x^.xp[6];
+                  add_use_defs_for_call_site(e, m, m^.opnd[1], x^.xp[6], j);
               cs_node: begin
                 c := x^.xp[5];
                 if c^.kind = fortran_symbol then
-                  v := c
-                else if not ((c^.kind = dindex_node)
-                    and then (c^.xp[7]^.kind = fortran_symbol)) then begin
-                  if (c^.kind = disp_node) and then
-                          ((c^.xp[6]^.kind = fortran_symbol)
-                           or else (c^.xp[6]^.kind = var_name)) then
-                    v := c^.xp[6];
-                end
-                else
-                  v := c^.xp[7];
+                  add_use_defs_for_call_site(e, m, m^.opnd[1], c, j)
+                else if (c^.kind = dindex_node)
+                    and then (c^.xp[7]^.kind = fortran_symbol) then
+                  add_use_defs_for_call_site(e, m, m^.opnd[1], c^.xp[7], j)
+                else if (c^.kind = disp_node) and then
+                        ((c^.xp[6]^.kind = fortran_symbol)
+                         or else (c^.xp[6]^.kind = var_name)) then
+                  add_use_defs_for_call_site(e, m, m^.opnd[1], c^.xp[6], j);
               end;
               otherwise
                 ;
             end;
-            if v <> nil then
-              add_use_defs_for_call_site(e, m, m^.opnd[1], v, j);
           end;
         end;
         if m^.op in [sub_top, div_top..mod_top, bit_test_top, call_top..func_call_top, set_diff_top, f_sub_top, f_div_top] then

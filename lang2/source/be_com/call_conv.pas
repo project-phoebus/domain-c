@@ -372,9 +372,12 @@ end;
 function ftn_alt_rtn(
     in n: il_$node_ptr_t): boolean;
 begin
-  ftn_alt_rtn := (n^.kind = procedure_blk)
-                 and then (cc_blk_ptr_t(n)^.blk_atts.call = call_ftn)
-                 and then (cc_blk_ptr_t(n)^.ret_var <> nil);
+  if (n^.kind = procedure_blk)
+     and then (cc_blk_ptr_t(n)^.blk_atts.call = call_ftn)
+     and then (cc_blk_ptr_t(n)^.ret_var <> nil) then
+    ftn_alt_rtn := true
+  else
+    ftn_alt_rtn := false;
 end;
 
 { ftn_param_vat_check - a routine variable (110) of allocation 5 (a

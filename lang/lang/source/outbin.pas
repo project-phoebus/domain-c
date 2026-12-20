@@ -928,8 +928,11 @@ end;
 function bit_fld_op(
     op: integer): boolean; options(val_param); internal;
 begin
-  bit_fld_op := (op = 71) or else (op = 70) or else (op = 73) or else (op = 72) or else
-      (op = 77) or else (op = 76) or else (op = 74) or else (op = 75);
+  if (op = 71) or else (op = 70) or else (op = 73) or else (op = 72) or else
+     (op = 77) or else (op = 76) or else (op = 74) or else (op = 75) then
+    bit_fld_op := true
+  else
+    bit_fld_op := false;
 end;
 
 { show_assign - under -EXP, the start of basic block n listed and the

@@ -895,7 +895,10 @@ end;
 function iv_utils_$expression_is_zero(
     e: iv_expr_ptr_t): boolean; options(val_param); internal;
 begin
-  iv_utils_$expression_is_zero := (e^.kind = iv_value) and then (e^.value = 0);
+  if (e^.kind = iv_value) and then (e^.value = 0) then
+    iv_utils_$expression_is_zero := true
+  else
+    iv_utils_$expression_is_zero := false;
 end;
 
 { forward: the canonicalizations call each other. }

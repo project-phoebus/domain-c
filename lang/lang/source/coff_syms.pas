@@ -555,8 +555,6 @@ var
   s: il_$node_ptr_t;
   n: integer;
   db: integer;
-  form: integer;
-  undefined: boolean;
 
   { get_coff_type - a symbol's n_type: a variable's from its type (+28);
     else DT_FCN (32) for a routine (kinds 105, 107, 108, 159, 167, 208,
@@ -1180,12 +1178,10 @@ begin
       if a^.kind <> addr_con then
         a := a^.xp[29]
       else begin
-        form := ord(a^.xc[20]);
-        undefined := form = 2;
-        if not undefined and then (form = 4) then
-          undefined := (a^.xp[2]^.kind = fortran_symbol) or else
-                       (a^.xp[2]^.blk_atts.bat = extern_bat);
-        if undefined then
+        if (a^.xc[20] = chr(2)) or else
+           ((a^.xc[20] = chr(4)) and then (a^.xp[2]^.kind = fortran_symbol)) or else
+           (a^.xc[20] = chr(2)) or else
+           ((a^.xc[20] = chr(4)) and then (a^.xp[2]^.blk_atts.bat = extern_bat)) then
           put_global_sym(a^.xp[2], false);
         a := a^.xp[1];
       end;

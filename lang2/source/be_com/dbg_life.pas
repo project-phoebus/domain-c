@@ -769,34 +769,35 @@ begin
     eu := bb^.live_gen;
     instr := bb^.first;
     while instr <> nil do begin
-      spilled := false;
-      if instruction_attributes[instr^.opc].class in [class$load, class$store] then
-        if is_spill_instruction(instr, rtn, is_load, sym, var_sym, slot) then begin
-          if dl_spills^[slot].slot = 0 then begin
-            dl_spills^[slot].sym := sym;
-            dl_spills^[slot].var_sym := var_sym;
-            dl_spills^[slot].slot := slot;
-            if var_sym^.kind = var_name then begin
-              dl_spills^[slot].next := var_sym^.vspills;
-              var_sym^.vspills := addr(dl_spills^[slot]);
-              var_sym^.vlast_bb := nil;
-            end
-            else if var_sym^.kind = fortran_symbol then begin
-              dl_spills^[slot].next := var_sym^.fspills;
-              var_sym^.fspills := addr(dl_spills^[slot]);
-              var_sym^.flast_bb := nil;
-            end;
-          end;
-          if is_load then begin
-            dl_spills^[slot].f24.kind := ord(instr^.opnds[3].h.kind);
-            read_spilled_var(slot);
+      if (instruction_attributes[instr^.opc].class in [class$load, class$store]) and then
+         is_spill_instruction(instr, rtn, is_load, sym, var_sym, slot) then begin
+        if dl_spills^[slot].slot = 0 then begin
+          dl_spills^[slot].sym := sym;
+          dl_spills^[slot].var_sym := var_sym;
+          dl_spills^[slot].slot := slot;
+          if var_sym^.kind = var_name then begin
+            dl_spills^[slot].next := var_sym^.vspills;
+            var_sym^.vspills := addr(dl_spills^[slot]);
+            var_sym^.vlast_bb := nil;
           end
-          else begin
-            dl_spills^[slot].f24.kind := ord(instr^.opnds[1].h.kind);
-            write_spilled_var(slot);
+          else if var_sym^.kind = fortran_symbol then begin
+            dl_spills^[slot].next := var_sym^.fspills;
+            var_sym^.fspills := addr(dl_spills^[slot]);
+            var_sym^.flast_bb := nil;
           end;
-          spilled := true;
         end;
+        if is_load then begin
+          dl_spills^[slot].f24.kind := ord(instr^.opnds[3].h.kind);
+          read_spilled_var(slot);
+        end
+        else begin
+          dl_spills^[slot].f24.kind := ord(instr^.opnds[1].h.kind);
+          write_spilled_var(slot);
+        end;
+        spilled := true;
+      end
+      else
+        spilled := false;
       pm := instr_is_pmove(instr);
       for k := 1 to instruction_attributes[instr^.opc].nresults do
         with instr^.opnds[k] do

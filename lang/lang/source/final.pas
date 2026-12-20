@@ -1708,7 +1708,7 @@ begin
          (final_$sizeof(p, 2) = final_$sizeof(c, 2)) then
         found := true
       else
-        done := (p^.kind = def_lbl_instyp) or final_$is_call_or_branch(p) or else
+        done := (p^.kind = def_lbl_instyp) or else final_$is_call_or_branch(p) or else
                 sameaddr(p^.ads1, c^.ads2) or else involves(p^.ads1, c^.ads2.f2) or else
                 final_$reg_is_killed(p, c^.ads2.f2);
       done := done or (p = fn_sect^.head);
@@ -1725,7 +1725,7 @@ begin
          sameaddr(p^.ads2, c^.ads2) and then not involves(p^.ads1, c^.ads2.f2) then
         found := true
       else
-        done := (p^.kind = def_lbl_instyp) or final_$is_call_or_branch(p) or else
+        done := (p^.kind = def_lbl_instyp) or else final_$is_call_or_branch(p) or else
                 sameaddr(p^.ads1, c^.ads2) or else involves(p^.ads1, c^.ads2.f2) or else
                 final_$reg_is_killed(p, c^.ads2.f2);
       done := done or (p = fn_sect^.head);
@@ -5828,7 +5828,7 @@ var
            (p^.ads2.f2 <> c^.ads2.f2) then
           found := true
         else begin
-          done := (p^.kind = def_lbl_instyp) or final_$is_call_or_branch(p) or else
+          done := (p^.kind = def_lbl_instyp) or else final_$is_call_or_branch(p) or else
                   involves(p^.ads1, c^.ads2.f2) or else
                   final_$reg_is_killed(p, c^.ads1.f2) or else
                   final_$fp_reg_is_killed(p, c^.ads2.f2) or else assert_is_lea(p) or else
@@ -5881,6 +5881,7 @@ var
       found: boolean;
       done: boolean;
       killed: boolean;
+      ok: boolean;
       p: codegen_$cell_ptr_t;
       q: codegen_$cell_ptr_t;
       d: integer;
@@ -5902,16 +5903,19 @@ var
       until found or done;
       if found and then (p^.ads1.f1 = 13) then begin
         if c^.op = 430 then
-          return;
-        killed := false;
-        q := p;
-        repeat
-          q := nxtlcc(q);
-          if q <> c then
-            killed := ((q^.ads1.f1 = 13) and then (q^.ads1.f2 = p^.ads1.f2)) or else
-                      final_$fp_reg_is_killed(q, p^.ads1.f2);
-        until killed or else (q = c);
-        if not killed and then not has_untouchable_mem_attrs(p^.ads1) and then
+          ok := false
+        else begin
+          killed := false;
+          q := p;
+          repeat
+            q := nxtlcc(q);
+            if q <> c then
+              killed := ((q^.ads1.f1 = 13) and then (q^.ads1.f2 = p^.ads1.f2)) or else
+                        final_$fp_reg_is_killed(q, p^.ads1.f2);
+          until killed or else (q = c);
+          ok := not killed;
+        end;
+        if ok and then not has_untouchable_mem_attrs(p^.ads1) and then
            not has_untouchable_mem_attrs(c^.ads1) then begin
           c^.ads1 := p^.ads1;
           if p^.ads1.f1 <> 13 then begin
@@ -5969,7 +5973,7 @@ var
            not involves(p^.ads1, c^.ads2.f2) then
           found := true
         else
-          done := (p^.kind = def_lbl_instyp) or final_$is_call_or_branch(p) or else
+          done := (p^.kind = def_lbl_instyp) or else final_$is_call_or_branch(p) or else
                   involves(p^.ads1, c^.ads2.f2) or else
                   final_$reg_is_killed(p, c^.ads2.f2);
         done := done or (p = fn_sect^.head);
@@ -6065,23 +6069,17 @@ var
       while (oka or okb) and then (i <= 5) do begin
         p := nxtlcc(p);
         cells[i] := p;
-        if not (not (p^.kind in fn_fabs_a[i].kinds)
-            or else (fn_fabs_a[i].check_op
-            and then not (p^.op in fn_fabs_a[i].ops))) then begin
-          if fn_fabs_a[i].check_size then
-            if final_$sizeof(p, 1) <> final_$sizeof(c, 1) then
-              oka := false;
-        end
-        else
+        if not (p^.kind in fn_fabs_a[i].kinds) or else
+           (fn_fabs_a[i].check_op and then
+            not (p^.op in fn_fabs_a[i].ops)) or else
+           (fn_fabs_a[i].check_size and then
+            (final_$sizeof(p, 1) <> final_$sizeof(c, 1))) then
           oka := false;
-        if not (not (p^.kind in fn_fabs_b[i].kinds)
-            or else (fn_fabs_b[i].check_op
-            and then not (p^.op in fn_fabs_b[i].ops))) then begin
-          if fn_fabs_b[i].check_size then
-            if final_$sizeof(p, 1) <> final_$sizeof(c, 1) then
-              okb := false;
-        end
-        else
+        if not (p^.kind in fn_fabs_b[i].kinds) or else
+           (fn_fabs_b[i].check_op and then
+            not (p^.op in fn_fabs_b[i].ops)) or else
+           (fn_fabs_b[i].check_size and then
+            (final_$sizeof(p, 1) <> final_$sizeof(c, 1))) then
           okb := false;
         if oka or okb then
           i := i + 1;
@@ -6144,7 +6142,7 @@ var
            not involves(p^.ads1, c^.ads2.f2) then
           found := true
         else
-          done := (p^.kind = def_lbl_instyp) or final_$is_call_or_branch(p) or else
+          done := (p^.kind = def_lbl_instyp) or else final_$is_call_or_branch(p) or else
                   involves(p^.ads1, c^.ads2.f2);
         done := done or (p = fn_sect^.head);
       until found or done;

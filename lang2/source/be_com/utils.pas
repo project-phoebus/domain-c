@@ -1094,8 +1094,10 @@ begin
       utils_$compare_birthpoints := true;
       return;
     end;
-  utils_$compare_birthpoints := a.has_base and b.has_base
-                                and then (a.base = b.base);
+  if a.has_base and b.has_base and then (a.base = b.base) then
+    utils_$compare_birthpoints := true
+  else
+    utils_$compare_birthpoints := false;
 end;
 
 { unique_input - whether instr's reading operands all have the same

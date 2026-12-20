@@ -420,7 +420,10 @@ begin
     if cand or else (vat = 5) then
       is_cand := true
     else if not b34 then begin
-      big_struct := (typ^.base^.kind = record_type) and then typ^.base^.ty_f35.b7;
+      if (typ^.base^.kind = record_type) and then typ^.base^.ty_f35.b7 then
+        big_struct := true
+      else
+        big_struct := false;
       is_struct := (vat in [1, 7]) and ((typ^.base^.kind = array_type)
                                         or big_struct);
       if (vat in [2, 6])
