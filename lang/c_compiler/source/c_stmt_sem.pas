@@ -243,11 +243,10 @@ begin
     cexs_stack[i].node := walk_tree(cexs_stack[i].node, nil, nil);
   n := add_top_node(eval_node, (hi - lo + 1) * 4 + 52);
   c_top_ptr_t(n)^.eval_count := 0;
-  for i := lo to hi do
-    with c_top_ptr_t(n)^ do begin
-      eval_count := eval_count + 1;
-      eval_opnd[eval_count] := cexs_stack[i].node;
-    end;
+  for i := lo to hi do begin
+    c_top_ptr_t(n)^.eval_count := c_top_ptr_t(n)^.eval_count + 1;
+    c_top_ptr_t(n)^.eval_opnd[c_top_ptr_t(n)^.eval_count] := cexs_stack[i].node;
+  end;
   adjust_uc(n, 1);
   delay_$shrink_top_level_node(n);
 end;

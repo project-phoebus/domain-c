@@ -3191,25 +3191,24 @@ end;
 procedure ra_$remove_lr_from_graph(
     lr: ra_lr_ptr_t); options(val_param); internal;
 var
-  c, cn: ra_conf_ptr_t;
-  ap, an: ra_ap_ptr_t;
+  c: ra_conf_ptr_t;
+  ap: ra_ap_ptr_t;
   other: ra_lr_ptr_t;
   n: integer32;
 begin
-  c := lr^.x44.conf;
+  c := ra_conf_ptr_t(integer32(lr^.x44.conf) & (~3));
   n := lr^.w56;
-  c := ra_conf_ptr_t(integer32(c) & (~3));
-  while c <> nil do begin
-    if c^.a = lr then begin
-      other := c^.b;
-      cn := c^.next_a;
+  while c <> nil do with c^ do begin
+    if a = lr then begin
+      other := b;
+      c := next_a;
     end
     else begin
-      other := c^.a;
-      cn := c^.f12.next_b;
+      other := a;
+      c := f12.next_b;
     end;
-    if not c^.f12.f.removed then begin
-      c^.f12.f.removed := true;
+    if not f12.f.removed then begin
+      f12.f.removed := true;
       if other^.f8.b10_5 then
         other^.w56 := other^.w56 - 1
       else begin
@@ -3221,21 +3220,21 @@ begin
       if n = 0 then
         exit;
     end;
-    c := ra_conf_ptr_t(integer32(cn) & (~3));
+    c := ra_conf_ptr_t(integer32(c) & (~3));
   end;
   lr^.serial := 0;
   ap := lr^.aps;
-  while ap <> nil do begin
-    if ap^.a = lr then begin
-      other := ap^.b;
-      an := ap^.next_a;
+  while ap <> nil do with ap^ do begin
+    if a = lr then begin
+      other := b;
+      ap := next_a;
     end
     else begin
-      other := ap^.a;
-      an := ap^.next_b;
+      other := a;
+      ap := next_b;
     end;
-    if not ap^.done then begin
-      ap^.done := true;
+    if not done then begin
+      done := true;
       if other^.serial > 1 then
         other^.serial := other^.serial - 1
       else if other^.serial > 1 then begin
@@ -3244,7 +3243,6 @@ begin
         enter_lr_in_appropriate_work_list(other);
       end;
     end;
-    ap := an;
   end;
 end;
 

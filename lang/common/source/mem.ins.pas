@@ -37,8 +37,8 @@ procedure mem_$reset; extern;
   use_rws a byte at (16,A6). }
 procedure mem_$open_pool(
     out pool: mem_$pool_t;
-    in name: univ mem_$name_t;
-    use_rws: boolean); options(val_param); extern;
+    in pname: univ mem_$name_t;
+    rws_only: boolean); options(val_param); extern;
 
 { MEM_$ALLOC - size bytes from the pool.  0x0697DE. }
 function mem_$alloc(

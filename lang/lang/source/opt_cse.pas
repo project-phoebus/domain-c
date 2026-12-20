@@ -356,19 +356,19 @@ begin
               patch(s, s^.eval_opnd[j], il_$node_ptr_t(s));
               walkopr(s, s^.eval_opnd[j]);
             end;
-        assign_node: begin
-          patch(s, s^.asg_lhs, il_$node_ptr_t(s));
-          walkopr(s, s^.asg_lhs);
-          patch(s, s^.asg_rhs, il_$node_ptr_t(s));
-          walkopr(s, s^.asg_rhs);
-          if s^.asg_x <> nil then begin
-            patch(s, s^.asg_x, il_$node_ptr_t(s));
-            walkopr(s, s^.asg_x);
+        assign_node: with s^ do begin
+          patch(s, asg_lhs, il_$node_ptr_t(s));
+          walkopr(s, asg_lhs);
+          patch(s, asg_rhs, il_$node_ptr_t(s));
+          walkopr(s, asg_rhs);
+          if asg_x <> nil then begin
+            patch(s, asg_x, il_$node_ptr_t(s));
+            walkopr(s, asg_x);
           end;
         end;
-        cbranch_node: begin
-          patch(s, s^.br_cond, il_$node_ptr_t(s));
-          walkopr(s, s^.br_cond);
+        cbranch_node: with s^ do begin
+          patch(s, br_cond, il_$node_ptr_t(s));
+          walkopr(s, br_cond);
         end;
         return_node:
           if s^.br_target <> nil then begin

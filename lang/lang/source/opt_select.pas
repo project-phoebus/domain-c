@@ -286,20 +286,18 @@ begin
   b^.semi := b;
   b^.lbl := b;
   b^.post_prev := nil;
-  with g_opt_rtn_ptr_t(rtn)^ do begin
-    if pre_first = nil then begin
-      pre_first := b;
-      b^.sdno := 1;
-      b^.pre_depth := 1;
-    end
-    else begin
-      pre_last^.pre_next := b;
-      b^.sdno := pre_last^.sdno + 1;
-      b^.pre_depth := pre_last^.pre_depth + 1;
-    end;
-    b^.pre_prev := pre_last;
-    pre_last := b;
+  if g_opt_rtn_ptr_t(rtn)^.pre_first = nil then begin
+    g_opt_rtn_ptr_t(rtn)^.pre_first := b;
+    b^.sdno := 1;
+    b^.pre_depth := 1;
+  end
+  else begin
+    g_opt_rtn_ptr_t(rtn)^.pre_last^.pre_next := b;
+    b^.sdno := g_opt_rtn_ptr_t(rtn)^.pre_last^.sdno + 1;
+    b^.pre_depth := g_opt_rtn_ptr_t(rtn)^.pre_last^.pre_depth + 1;
   end;
+  b^.pre_prev := g_opt_rtn_ptr_t(rtn)^.pre_last;
+  g_opt_rtn_ptr_t(rtn)^.pre_last := b;
   e := b^.succs;
   if e^.dest <> nil then
     while e <> nil do begin
@@ -309,18 +307,16 @@ begin
       end;
       e := e^.next_succ;
     end;
-  with g_opt_rtn_ptr_t(rtn)^ do begin
-    if post_first = nil then begin
-      post_first := b;
-      b^.post_no := 1;
-    end
-    else begin
-      post_last^.post_next := b;
-      b^.post_no := post_last^.post_no + 1;
-    end;
-    b^.post_prev := post_last;
-    post_last := b;
+  if g_opt_rtn_ptr_t(rtn)^.post_first = nil then begin
+    g_opt_rtn_ptr_t(rtn)^.post_first := b;
+    b^.post_no := 1;
+  end
+  else begin
+    g_opt_rtn_ptr_t(rtn)^.post_last^.post_next := b;
+    b^.post_no := g_opt_rtn_ptr_t(rtn)^.post_last^.post_no + 1;
   end;
+  b^.post_prev := g_opt_rtn_ptr_t(rtn)^.post_last;
+  g_opt_rtn_ptr_t(rtn)^.post_last := b;
 end;
 
 { dominators - the immediate dominator (idom) of each of rtn's blocks

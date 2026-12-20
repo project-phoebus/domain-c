@@ -469,17 +469,19 @@ end;
 procedure mem_$reset;
 var
   pool: pool_ptr_t;
-  next: pool_ptr_t;
-  name: name_ptr_t;                     { (-4,A6) }
+  next_pool: pool_ptr_t;
+  pool_name: name_ptr_t;                    { (-4,A6) }
 begin
   mrh_$initialize_module;
   pool := pools;
   while pool <> nil do begin
-    rws_empty_pool(pool^.rws, pool^.name);
-    next := pool^.next;
-    name := pool^.name;
-    rws_dispose_chunk(pool_chain, name, pool, sizeof(pool_t));
-    pool := next;
+    with pool^ do begin
+      rws_empty_pool(rws, name);
+      next_pool := next;
+      pool_name := name;
+    end;
+    rws_dispose_chunk(pool_chain, pool_name, pool, sizeof(pool_t));
+    pool := next_pool;
   end;
   rws_bytes := 0;
   mrh_bytes := 0;
@@ -503,25 +505,27 @@ end;
 
 procedure mem_$open_pool(
     out pool: mem_$pool_t;
-    in name: univ mem_$name_t;
-    use_rws: boolean);
+    in pname: univ mem_$name_t;
+    rws_only: boolean);
 var
   bytes: integer32;                     { (-4,A6) }
   chunk: chunk_ptr_t;                   { (-8,A6) }
   p: pool_ptr_t;
 begin
-  rws_alloc_chunk(pool_chain, addr(name), sizeof(pool_t), bytes, chunk);
+  rws_alloc_chunk(pool_chain, addr(pname), sizeof(pool_t), bytes, chunk);
   p := univ_ptr(chunk);
-  p^.name := addr(name);
-  p^.use_rws := use_rws;
-  if use_rws then
-    p^.rws := empty_chain
-  else begin
-    mrh_$initialize(p^.mrh.heap, 1, 0, name);
-    p^.mrh.bytes := 0;
-    p^.big_rws := empty_chain;
+  with p^ do begin
+    name := addr(pname);
+    use_rws := rws_only;
+    if use_rws then
+      rws := empty_chain
+    else begin
+      mrh_$initialize(mrh.heap, 1, 0, pname);
+      mrh.bytes := 0;
+      big_rws := empty_chain;
+    end;
+    next := pools;
   end;
-  p^.next := pools;
   pools := p;
   pool := p;
 end;
@@ -644,12 +648,14 @@ begin
     ass_$precondition_fail('MEM_$RELEASE -- NIL mark%$');
   m := mark;
   p := m^.pool;
-  if not p^.use_rws then
-    mrh_release(p^.mrh, p^.name, m^.mrh);
-  item := m;
-  if p^.use_rws then
-    rws_release(p^.rws, p^.name, item)
-  else
-    rws_release(p^.big_rws, p^.name, item);
+  with m^: k, p^ do begin
+    if not use_rws then
+      mrh_release(mrh, name, k.mrh);
+    item := m;
+    if use_rws then
+      rws_release(rws, name, item)
+    else
+      rws_release(big_rws, name, item);
+  end;
   mark := nil;
 end;

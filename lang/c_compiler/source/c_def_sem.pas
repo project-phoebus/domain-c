@@ -298,9 +298,7 @@ begin
   if name.id^.kind = id_ob then begin
     old := blk_fnd_name(name, true, true, blk);
     if old = il_178 then begin
-      s^.name := name.id;
-      s^.line := name.line;
-      s^.unused_11 := name.unused_7;
+      c_name_ptr_t(addr(s^.name))^ := name;
       s^.uplevel := false;
       s^.next := c_sym_ptr_t(name.id^.idnt_unused_8);
       s^.blk_next := blk^.syms;
@@ -1582,15 +1580,17 @@ begin
   else
     v := gspace(84);
   v^.kind := var_name;
-  v^.var_type := decl.dtype;
-  v^.var_vat := vat;
-  a := decl.attr;
-  v^.var_flags := c_flags_t(merge_attribs(a, decl.dtype));
-  attr_tattr_to_vattr(a, v^.var_attr);
-  v^.var_78 := -1;
-  v^.name := name;
-  v^.blk_next := il_180^.xp[4];
-  v^.block := il_180;
+  with v^ do begin
+    var_type := decl.dtype;
+    var_vat := vat;
+    a := decl.attr;
+    var_flags := c_flags_t(merge_attribs(a, decl.dtype));
+    attr_tattr_to_vattr(a, var_attr);
+    var_78 := -1;
+    name := id;
+    blk_next := il_180^.xp[4];
+    block := il_180;
+  end;
   c_blk_ptr_t(il_180)^.syms := il_$node_ptr_t(v);
   add_varn := v;
 end;
@@ -1636,12 +1636,14 @@ var
   id: il_$node_ptr_t;
 begin
   p := gspace(56);
-  p^.kind := param_name;
-  p^.pname := name;
-  p^.ptype := decl.dtype;
-  p^.w44 := w44;
-  p^.attr.flags := decl.flags;
-  p^.b46 := b46;
+  with p^ do begin
+    kind := param_name;
+    pname := name;
+    ptype := decl.dtype;
+    w44 := w44_val;
+    attr.flags := decl.flags;
+    b46 := b46_val;
+  end;
   if list = nil then
     list := p
   else begin

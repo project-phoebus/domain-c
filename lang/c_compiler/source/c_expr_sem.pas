@@ -304,11 +304,10 @@ begin
     b^[i] := chr(0);
   d.rlen := get_rlen(t);
   d.flags.b2 := t.base^.kind = char_array_type;
-  with t.base^ do
-    if kind = integer_type then
-      d.flags.b6 := (kind = char_array_type) or else (t.base = double_type) or else
-                    (t.base = float_type) or else (t.base = int_type) or else
-                    (t.base = char_ptype) or else (t.base = short_type);
+  if t.base^.kind = integer_type then
+    d.flags.b6 := (t.base^.kind = char_array_type) or else (t.base = double_type) or else
+                  (t.base = float_type) or else (t.base = int_type) or else
+                  (t.base = char_ptype) or else (t.base = short_type);
   d.size := t.size;
 end;
 

@@ -166,7 +166,7 @@ function def_varn(
   attributes, allocated as vat, entered in il_180's chain.
   c_def_sem.pas 0x046D98 (cc.a88k 0x047018). }
 function add_varn(
-    name: il_$node_ptr_t;
+    id: il_$node_ptr_t;
     in decl: c_decl_t;
     vat: c_vat_t): c_sym_ptr_t; options(val_param); extern;
 
@@ -183,8 +183,8 @@ procedure add_parm(
     var list: c_parm_ptr_t;
     in name: c_name_t;
     in decl: c_decl_t;
-    w44: integer;
-    b46: boolean); options(val_param); extern;
+    w44_val: integer;
+    b46_val: boolean); options(val_param); extern;
 
 { LOOKUP_SU - the tag named id in il_180 or the blocks enclosing it,
   else nil.  c_def_sem.pas 0x046F7C (cc.a88k 0x0471FC). }
