@@ -2684,7 +2684,7 @@ procedure sym_$fully_qualified_routine_name(
   from dmp lst.  Frame 8:a; 12:al.  Result: D0. }
 function sym_$append_symbol_print_name(
     buf: univ_ptr;
-    nd: univ_ptr): boolean; options(val_param); extern;
+    node: il_$node_ptr_t): boolean; options(val_param); extern;
 
 { SYM_$DISPLAY_SYMBOL_PRINT_NAME - nd's print name written; whether it
   has one.  0x27AD88, 0x66 bytes; called from dbg_life dmp.  Frame

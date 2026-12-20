@@ -460,14 +460,12 @@ end;
 
 function sym_$append_symbol_print_name(
     buf: univ_ptr;
-    nd: univ_ptr): boolean;
+    node: il_$node_ptr_t): boolean;
 label
   10, 20;
 var
-  node: il_$node_ptr_t;
   n: integer32;
 begin
-  node := nd;
   if node = nil then begin
     sym_$append_symbol_print_name := false;
     return;
@@ -839,8 +837,8 @@ end;
 function sym_$reformat_literal(
     nd: univ_ptr): univ_ptr;
 var
-  k: il_$kind_t;
   l: lit_ptr_t;
+  k: il_$kind_t;
   lk: integer;
 begin
   k := il_$node_ptr_t(nd)^.kind;

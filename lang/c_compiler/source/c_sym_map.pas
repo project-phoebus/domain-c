@@ -251,12 +251,12 @@ var
       t: c_type_ptr_t;
       indent: integer); options(val_param);
   var
-    i, j: integer;
+    i: integer;
+    j: integer;
     start: integer;
     inner: integer;
     col: integer32;
     f: c_field_ptr_t;
-    e: il_$node_ptr_t;
   begin
     if t^.kind = param_name then
       t := t^.wrap_type;
@@ -300,9 +300,8 @@ var
                 line.body[j] := ' ';
               line.length := start;
             end;
-            e := t^.enum_list^[i];
-            if e <> il_178 then
-              prtobj(line, c_sym_ptr_t(e)^.name)
+            if t^.enum_list^[i] <> il_178 then
+              prtobj(line, c_sym_ptr_t(t^.enum_list^[i])^.name)
             else
               prtobj(line, il_178);
             if i = t^.enum_count then

@@ -2843,15 +2843,24 @@ end;
 
 procedure def_blk_params;
 var
-  b, blk: c_blk_ptr_t;
+  b: c_blk_ptr_t;
+  blk: c_blk_ptr_t;
   d: c_decl_t;
-  nopromo, proto: boolean;
-  rt, r: c_type_ptr_t;
-  pl, p: c_parm_ptr_t;
-  t, tp: type_exp_t;
+  nopromo: boolean;
+  proto: boolean;
+  rt: c_type_ptr_t;
+  r: c_type_ptr_t;
+  p: c_parm_ptr_t;
+  t: type_exp_t;
+  tp: type_exp_t;
   rl: 0..65535;
-  n, i, off, sz, total: integer;
-  v, rv: c_sym_ptr_t;
+  n: integer;
+  i: integer;
+  off: integer;
+  sz: integer;
+  total: integer;
+  v: c_sym_ptr_t;
+  rv: c_sym_ptr_t;
   ds: il_$node_ptr_t;
   vat: c_vat_t;
 begin
@@ -2871,7 +2880,6 @@ begin
       ;
     function_blk: begin
       rt := blk^.result;
-      pl := blk^.old_parms;
       blk^.code_sect := cdef_code_sect;
       blk^.data_sect := cdef_data_sect;
       type_exp(rt, addr(t));
@@ -2885,7 +2893,7 @@ begin
       end;
       rl := get_rlen(t);
       n := 0;
-      p := pl;
+      p := blk^.old_parms;
       while p <> nil do begin
         n := n + 1;
         p := p^.next;
@@ -2900,7 +2908,7 @@ begin
           error1(128, lex_line, rt);
         off := 12;
       end;
-      p := pl;
+      p := blk^.old_parms;
       total := 0;
       for i := 1 to n do begin
         if p^.ptype = c_type_ptr_t(il_178) then begin
@@ -2955,7 +2963,7 @@ begin
       blk^.parm_size := total;
       if cargs_$options.type_opt and then (blk^.params <> nil) and then
          not promote and then (blk^.params^.types[1]^.kind <> label_ob) then
-        if not check_oldef_proto(blk^.name.id, blk^.params, pl, n) then
+        if not check_oldef_proto(blk^.name.id, blk^.params, blk^.old_parms, n) then
           if cargs_$options.usrch then
             error1(258, blk^.name.line, blk^.name.id)
           else

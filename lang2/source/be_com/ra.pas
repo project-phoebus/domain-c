@@ -818,12 +818,14 @@ end;
 
 procedure ra_$clean_bb_and_init_bit_vectors;
 var
-  n: integer;
-  prev, i: instr_ptr_t;
-  k: integer;
-  lts, l: ra_lts_ptr_t;
+  prev: instr_ptr_t;
+  i: instr_ptr_t;
+  lts: ra_lts_ptr_t;
+  l: ra_lts_ptr_t;
   lr: ra_lr_ptr_t;
   s: rrp$set_t;
+  n: integer;
+  k: integer;
 begin
   n := 1;
   prev := nil;
@@ -1341,9 +1343,11 @@ var
   n: integer32;
   v: ra_var_ptr_t;
   bb: bb_ptr_t;
-  lr, m, ap: ra_lr_ptr_t;
+  m: ra_lr_ptr_t;
+  ap: ra_lr_ptr_t;
   conv: call_conv_$ptr_t;
-  ret, i: instr_ptr_t;
+  ret: instr_ptr_t;
+  i: instr_ptr_t;
   k: integer;
 begin
   if dmp_3c2.level > 1 then begin
@@ -1415,12 +1419,12 @@ begin
   end;
   ra_max_simple := (ra_max_simple + 81) & (~31);
   if ra_class = ra_pair then begin
-    lr := ra_lrs;
-    while lr <> nil do begin
-      m := lr^.mate;
+    ap := ra_lrs;
+    while ap <> nil do begin
+      m := ap^.mate;
       if m <> nil then
         if not (rrp$ra_marked in m^.rrp) then begin
-          ra_$initialize_lr(m, rrp$life_mark in lr^.rrp, true);
+          ra_$initialize_lr(m, rrp$life_mark in ap^.rrp, true);
           m^.rrp := m^.rrp + [rrp$ra_marked];
           m^.next := ra_lrs;
           ra_lrs := m;
@@ -1429,16 +1433,16 @@ begin
             m^.serial := ra_serial;
           end;
         end;
-      lr := lr^.next;
+      ap := ap^.next;
     end;
   end;
   if not ra_final then begin
     phys := univ_ptr(addr(lir_3f90));
     for k := 0 to 63 do begin
-      lr := phys^[k];
-      if (lr^.id <> 0) and then (lr^.serial = 0) then begin
+      ap := phys^[k];
+      if (ap^.id <> 0) and then (ap^.serial = 0) then begin
         ra_serial := ra_serial + 1;
-        lr^.serial := ra_serial;
+        ap^.serial := ra_serial;
       end;
     end;
     init_complex(ra_lts_ptr_t(lir_main_c50));
@@ -1447,10 +1451,10 @@ begin
   else begin
     phys := univ_ptr(addr(lir_4090));
     for k := 0 to 31 do begin
-      lr := phys^[k];
-      if (lr^.id <> 0) and then (lr^.serial = 0) then begin
+      ap := phys^[k];
+      if (ap^.id <> 0) and then (ap^.serial = 0) then begin
         ra_serial := ra_serial + 1;
-        lr^.serial := ra_serial;
+        ap^.serial := ra_serial;
       end;
     end;
     init_complex(ra_lts_ptr_t(lir_main_c48));
@@ -1469,12 +1473,12 @@ begin
     if bv_word_t(conv^.ip_preserved) - ra_ip_clobbered <> [] then
       rtn^.db_lr^.rrp := rtn^.db_lr^.rrp + [rrp$life_mark];
   rtn^.ap_lr^.rrp := rtn^.ap_lr^.rrp + [rrp$life_mark];
-  lr := ra_lrs;
-  while lr <> nil do begin
-    if ra_utils_$rematerialize(rtn, lr_ptr_t(lr), false) <> nil then
-      lr^.cost.r := lr^.cost.r + lr^.x44.r;
-    lr^.x44.r := 0.0;
-    lr := lr^.next;
+  ap := ra_lrs;
+  while ap <> nil do begin
+    if ra_utils_$rematerialize(rtn, lr_ptr_t(ap), false) <> nil then
+      ap^.cost.r := ap^.cost.r + ap^.x44.r;
+    ap^.x44.r := 0.0;
+    ap := ap^.next;
   end;
   if ra_final then begin
     ra_check_db := false;

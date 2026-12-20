@@ -965,12 +965,13 @@ end;
 procedure copy$simple_dest(
     var instr: instr_t); options(val_param); internal;
 var
-  k, j: integer32;
   r: opnd_ptr_t;
-  lts, src: lts_ptr_t;
+  lts: lts_ptr_t;
   lr: lr_ptr_t;
   l: lts_ptr_t;
   i: instr_ptr_t;
+  k: integer32;
+  j: integer32;
 begin
   for k := 1 to instr.h.nopnds do
     with instr.opnds[k]: o do begin
@@ -1012,23 +1013,23 @@ begin
     with instr.opnds[k]: o do begin
       if (o.h.kind in [operand$ip_reg..operand$fp_reg_pair_physical])
          and then o.h.write then begin
-        src := instr.opnds[k - 1].lts;
+        lts := instr.opnds[k - 1].lts;
         r := addr(o);
         repeat
           r := r^.link;
-          r^.lts := src;
-          src^.rrp := src^.rrp + r^.h.rrp;
+          r^.lts := lts;
+          lts^.rrp := lts^.rrp + r^.h.rrp;
         until r^.link = nil;
         r^.link := instr.opnds[k - 1].link;
         instr.opnds[k - 1].link := o.link;
-        lr := src^.lr;
-        lr^.rrp := lr^.rrp + src^.rrp;
+        lr := lts^.lr;
+        lr^.rrp := lr^.rrp + lts^.rrp;
         if lr^.node20 = nil then
           if (lr^.mate = nil) = (o.lts^.lr^.mate = nil) then
             lr^.node20 := o.lts^.lr^.node20;
         utils_$excise_lts_cleanly(o.lts, true);
-        tr_utils_$guarantee_operand_order(src);
-        r := src^.refs;
+        tr_utils_$guarantee_operand_order(lts);
+        r := lts^.refs;
         while r^.link <> nil do
           r := r^.link;
         i := utils_ins_$operands_instruction(r);
@@ -1073,11 +1074,11 @@ end;
 procedure copy$simple_complex(
     instr: instr_ptr_t); options(val_param); internal;
 var
-  k, j: integer32;
   r: opnd_ptr_t;
   lts, nxt, src: lts_ptr_t;
   i: instr_ptr_t;
   lr: lr_ptr_t;
+  k, j: integer32;
 begin
   for k := 1 to instr^.h.nopnds do
     with instr^.opnds[k]: o do begin
@@ -2312,11 +2313,12 @@ function mem_ref_positioned_for_preincrement(
     disp: integer32;
     offset: integer32): boolean; options(val_param); internal;
 var
-  base, x, r: opnd_ptr_t;
-  written: boolean;
+  base, r: opnd_ptr_t;
+  i: instr_ptr_t;
+  x: opnd_ptr_t;
   sum: integer32;
   mark: integer32;
-  i: instr_ptr_t;
+  written: boolean;
 begin
   mem_ref_positioned_for_preincrement := false;
   base := base_operand(mem);

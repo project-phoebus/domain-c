@@ -523,13 +523,10 @@ function assign_elim: boolean;
 label
   10;
 var
-  i: g_opt_num_t;
   bn: g_opt_num_t;
   b: g_opt_block_ptr_t;
   p: g_opt_stmt_ptr_t;
   first: integer;
-  last: integer;
-  r: integer;
   s: g_opt_stmt_ptr_t;
   t: g_opt_stmt_ptr_t;
   v: integer;
@@ -540,26 +537,28 @@ var
   x: il_$node_ptr_t;
   rr: g_opt_num_t;
   nr: integer;
+  i: g_opt_num_t;
+  r: integer;
 begin
   assign_elim := true;
   for i := opt_last_block downto opt_first_block do begin
     bn := opt_dfs_block^[i];
     b := g_opt_blocks_ptr_t(il_11c)^[bn];
     first := b^.first_stmt^.hdr.region;
-    last := b^.last_tree_ptr^.hdr.region;
+    r := b^.last_tree_ptr^.hdr.region;
     if (bn <> 1) and then (first = 0) then begin
       p := b^.first_stmt;
       while p^.hdr.region = 0 do
         p := p^.prev;
       first := p^.hdr.region;
     end;
-    if last = 0 then begin
+    if r = 0 then begin
       p := g_opt_blocks_ptr_t(il_11c)^[bn]^.last_tree_ptr;
       while p^.hdr.region = 0 do
         p := p^.next;
-      last := p^.hdr.region;
+      r := p^.hdr.region;
     end;
-    for r := last downto first do begin
+    for r := r downto first do begin
       v := opt_4009c[r]^.hdr.vnum;
       if v = 0 then
         next;

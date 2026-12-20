@@ -2104,3 +2104,16 @@ cc.m68k unless marked.
     Two words, or a byte and the function's boolean result, declared next
     to each other share a longword (process_eval_node 0.783 to 0.801,
     tr_utils_$attempt_autoincrement 0.847 to 0.932).
+
+273. **What a slot holds can show it is a temporary.**  ppio_$get_line
+    has the same slots (-20, -24) for a length in one lib_$data_move call
+    and for an address in the other, and dump_related_vectors keeps its
+    loop count and a line's length in one slot: these are the compiler's
+    temporaries for expressions passed to `in' parameters, not locals.
+    Passed directly, `integer32(line1.length)', `addr(lex_text.body)',
+    they give the image's frames (ppio_$get_line 0.513 to 0.563,
+    open_include 0.542 to 0.600, dump_related_vectors 0.640 to 0.761).
+    Where the image shows two 4-byte halves where an 8-byte record could
+    not lie (htm_$hash_quad's at -12, not a multiple of 8), they are two
+    variables: two crc_t's, l and h (htm_$hash_quad 0.301 to 0.386,
+    htm_$hash_running_quad_multiple 0.184 to 0.400).

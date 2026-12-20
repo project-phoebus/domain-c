@@ -1356,50 +1356,48 @@ var
   var
     value: integer32;
     blk: integer32;
-    t: il_$node_ptr_t;
     s: il_$node_ptr_t;
     id: integer;
     k: integer;
   begin
     value := p^.xl[4] + offset;
     blk := 0;
-    t := p^.xp[3];
-    case t^.kind of
+    case p^.xp[3]^.kind of
       var_name:
-        if t^.vr_vat = extern_vat then begin
+        if p^.xp[3]^.vr_vat = extern_vat then begin
           if il_$node_ptr_t(il_184)^.blk_atts.call = 6 then
-            blk := t^.xl[5];
-          if not find_global_id(t^.xp[1], id, univ_ptr(blk)) then
+            blk := p^.xp[3]^.xl[5];
+          if not find_global_id(p^.xp[3]^.xp[1], id, univ_ptr(blk)) then
             cgerr_no_source(20, integer32(idntk(id_ob, 'CASE', 4)))
           else if (11 in cargs_$options.flags_286) and then
-                  (var_$bss in t^.vr_attr) then
-            value := value + t^.xl[14];
+                  (var_$bss in p^.xp[3]^.vr_attr) then
+            value := value + p^.xp[3]^.xl[14];
         end
-        else if (t^.vr_vat = xstatic_vat) or else
-                (t^.vr_vat = xextrndef_vat) then begin
-          s := t^.xp[5]^.xp[48];
-          value := value + t^.xl[14] + s^.xl[5] - s^.xl[4];
+        else if (p^.xp[3]^.vr_vat = xstatic_vat) or else
+                (p^.xp[3]^.vr_vat = xextrndef_vat) then begin
+          s := p^.xp[3]^.xp[5]^.xp[48];
+          value := value + p^.xp[3]^.xl[14] + s^.xl[5] - s^.xl[4];
           if direct then
             store_fixup_info(s, uobj_direct_index + uobj_direct_base, value)
           else
             store_fixup_info(s, uobj_obj_pos + data_count + 10, value);
         end
-        else if (t^.vr_vat = static_vat) or else
-                (t^.vr_vat = externdef_vat) then begin
-          s := t^.xp[5]^.xp[48];
-          value := value + t^.xl[14] - s^.xl[4];
+        else if (p^.xp[3]^.vr_vat = static_vat) or else
+                (p^.xp[3]^.vr_vat = externdef_vat) then begin
+          s := p^.xp[3]^.xp[5]^.xp[48];
+          value := value + p^.xp[3]^.xl[14] - s^.xl[4];
           if direct then
             store_fixup_info(s, uobj_direct_index + uobj_direct_base, value)
           else
             store_fixup_info(s, uobj_obj_pos + data_count + 10, value);
         end
-        else if t^.vr_vat = sect_vat then begin
-          value := value + t^.xl[14];
+        else if p^.xp[3]^.vr_vat = sect_vat then begin
+          value := value + p^.xp[3]^.xl[14];
           if direct then
-            store_fixup_info(t^.xp[20], uobj_direct_index + uobj_direct_base,
+            store_fixup_info(p^.xp[3]^.xp[20], uobj_direct_index + uobj_direct_base,
                 value)
           else
-            store_fixup_info(t^.xp[20], uobj_obj_pos + data_count + 10, value);
+            store_fixup_info(p^.xp[3]^.xp[20], uobj_obj_pos + data_count + 10, value);
         end
         else
           cgerr_no_source(20, integer32(idntk(id_ob, 'var_name', 8)));
@@ -1413,28 +1411,28 @@ var
           store_fixup_info(p^.xp[3], uobj_obj_pos + data_count + 10, value);
       end;
       function_blk, procedure_blk: begin
-        k := ord(t^.blk_atts.bat);
+        k := ord(p^.xp[3]^.blk_atts.bat);
         if k = 0 then begin
-          value := value + t^.xp[25]^.xl[14];
+          value := value + p^.xp[3]^.xp[25]^.xl[14];
           if direct then
-            store_fixup_info(t^.xp[47], uobj_direct_index + uobj_direct_base,
+            store_fixup_info(p^.xp[3]^.xp[47], uobj_direct_index + uobj_direct_base,
                 value)
           else
-            store_fixup_info(t^.xp[47], uobj_obj_pos + data_count + 10, value);
+            store_fixup_info(p^.xp[3]^.xp[47], uobj_obj_pos + data_count + 10, value);
         end
         else if k = 2 then begin
           if il_$node_ptr_t(il_184)^.blk_atts.call = 6 then
-            blk := t^.xl[2];
-          if not find_global_id(t^.xp[74], id, univ_ptr(blk)) then
+            blk := p^.xp[3]^.xl[2];
+          if not find_global_id(p^.xp[3]^.xp[74], id, univ_ptr(blk)) then
             cgerr_no_source(20, integer32(idntk(id_ob, 'CASE', 4)));
         end
         else
           cgerr_no_source(20, integer32(idntk(id_ob, 'CASE', 4)));
       end;
       data_section: begin
-        value := value - t^.xl[4];
+        value := value - p^.xp[3]^.xl[4];
         if p^.xw[10] = 1 then
-          value := value + t^.xl[5];
+          value := value + p^.xp[3]^.xl[5];
         if direct then
           store_fixup_info(p^.xp[3], uobj_direct_index + uobj_direct_base,
               value)
@@ -1997,14 +1995,13 @@ var
 
   procedure write_transfer_vectors;
   var
-    n: integer;
-    i: integer;
     seen: unix_objmod_$words_ptr_t;
-    base: integer;
-    found: boolean;
     j: unix_objmod_$jmp_ptr_t;
     h: unix_objmod_$scnhdr_ptr_t;
-    s: il_$node_ptr_t;
+    n: integer;
+    base: integer;
+    found: boolean;
+    i: integer;
   begin
     n := 0;
     if uobj_ntvs.l <> 0 then begin
@@ -2042,8 +2039,7 @@ var
         uobj_obj_pos := (uobj_obj_pos & (-4)) + 4;
       h := putobj(uobj_scnhdr_pos, 40);
       scnhdr_map := h;
-      s := strtk('.aptv', 5);
-      unix_put_obj_name(h^.s_name, s);
+      unix_put_obj_name(h^.s_name, strtk('.aptv', 5));
       h^.s_paddr := tv_start + uobj_addr_bias + data_5c54;
       h^.s_vaddr := h^.s_paddr;
       h^.s_size := uobj_obj_pos - tv_start;

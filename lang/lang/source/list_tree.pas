@@ -2843,7 +2843,6 @@ procedure print_basic_block(
     n: integer;
     b: lt_bb_ptr_t); internal; options(val_param);
 var
-  w: 0..65535;
   i: integer;
   r: integer;
   x: lt_ptr_t;
@@ -2915,9 +2914,8 @@ begin
           print_integer(num, 5, true);
         end
         else if x^.kind = cse_use_ob then begin
-          w := x^.cse_parent;
           print_string('Node', 4);
-          print_integer(w, 5, true);
+          print_integer(x^.cse_parent, 5, true);
         end
         else
           print_object_ptr(x, true);

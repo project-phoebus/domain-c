@@ -1588,7 +1588,7 @@ begin
                           char32_string_ob, char16_ob, set_con_ob,
                           rec_const_ob, dpcomplex_ob, binteger_ob]) then
       dmp_line.length := 4;
-    if not sym_$append_symbol_print_name(addr(dmp_line), sym) then
+    if not sym_$append_symbol_print_name(addr(dmp_line), univ_ptr(sym)) then
       prtobj(dmp_line, sym);
   end
   else if lit <> nil then

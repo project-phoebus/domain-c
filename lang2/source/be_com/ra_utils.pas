@@ -1863,13 +1863,13 @@ procedure break_one_loop(
 label
   20, 30;
 var
-  none: boolean;
-  depth: integer32;
-  prev: lts_ptr_t;
   last: lts_ptr_t;
+  prev: lts_ptr_t;
   s: lts_ptr_t;
-  b: bb_ptr_t;
+  depth: integer32;
   d: bb_ptr_t;
+  b: bb_ptr_t;
+  none: boolean;
 begin
   none := best = nil;
   if best = nil then

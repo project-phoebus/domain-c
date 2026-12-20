@@ -1246,10 +1246,10 @@ procedure run_backend(
     in hook: univ unix_objmod_$lex_proc_t); options(val_param);
 var
   h: unix_objmod_$lex_proc_t;
-  l: integer;
   b: il_$node_ptr_t;
   first: il_$node_ptr_t;
   s: il_$node_ptr_t;
+  l: integer;
   fcw: boolean;
 begin
   h := hook;

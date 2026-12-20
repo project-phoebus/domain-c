@@ -239,7 +239,6 @@ procedure get_string(
     out len: integer;
     out status: status_$t); internal;
 var
-  chunk: integer32;
   want: integer;
   i: integer;
 begin
@@ -249,9 +248,8 @@ begin
     return;
   end;
   len := 0;
-  chunk := min(strtab_size - offset, 64);
   repeat
-    want := len + chunk;
+    want := len + min(strtab_size - offset, 64);
     if want <= len then begin
       status.all := obj_$outside_file;
       return;

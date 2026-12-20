@@ -3198,7 +3198,6 @@ var
   adv: integer32;
   save: integer32;
   d: integer32;
-  f: instr_attr_opnd_t;
 begin
   a := addr(instruction_attributes[opc]);
   if instruction_attributes[opc].class <> class$store then
@@ -3239,12 +3238,11 @@ begin
     lir_2f58.h.b2_2 := true;
   lir_$build_operand(addr(lir_2f58.opnds[1]), sol_a, a^.opnds[1]);
   if (flags & 16#200) = 0 then
-    f := a^.opnds[2]
+    lir_$build_operand(addr(lir_2f58.opnds[2]), sol_b, a^.opnds[2])
   else begin
     lir_4194.num := 2;
-    f := lir_4194;
+    lir_$build_operand(addr(lir_2f58.opnds[2]), sol_b, lir_4194);
   end;
-  lir_$build_operand(addr(lir_2f58.opnds[2]), sol_b, f);
   lir_$build_operand(addr(lir_2f58.opnds[3]), sol_c, a^.opnds[3]);
   if (flags & 48) <> 0 then
     convert_to_intend_to_modify(univ_ptr(addr(lir_2f58.opnds[3])))

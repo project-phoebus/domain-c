@@ -399,10 +399,10 @@ var
   sol: isc_solution_ptr_t;
   lr: lr_ptr_t;
   lr2: lr_ptr_t;
+  n: integer32;
   is_cand: boolean;
   big_struct: boolean;
   is_struct: boolean;
-  n: integer32;
 begin
   attr := attr + [var_$isc_was_here];
   if (l12 & 16#400) <> 0 then begin

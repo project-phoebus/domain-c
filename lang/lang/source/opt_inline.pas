@@ -2687,7 +2687,6 @@ var
   label
     10;
   var
-    n: il_$node_ptr_t;
     aoff: integer32;
     boff: integer32;
     d: integer32;
@@ -2696,8 +2695,7 @@ var
     if (a.v <> nil) and then (b.v <> nil) and then
        ((a.v^.kind = fortran_symbol) or (a.v^.kind = var_name)) and then
        ((b.v^.kind = fortran_symbol) or (b.v^.kind = var_name)) then begin
-      n := t;
-      if (n^.kind = sb_register) or else (n^.kind = ap_register) then begin
+      if (t^.kind = sb_register) or else (t^.kind = ap_register) then begin
         if a.v^.kind = fortran_symbol then
           aoff := a.v^.xl[3]
         else
@@ -2715,8 +2713,8 @@ var
         else
           d := disp_offset(ctx.dnode);
       end
-      else if (n^.kind = fortran_symbol) and then
-              (var_$display_ptr in n^.fs_attr) and then
+      else if (t^.kind = fortran_symbol) and then
+              (var_$display_ptr in t^.fs_attr) and then
               (e^.caller^.slevel <
                e^.callee^.slevel) then begin
         boff := b.v^.xl[3];
@@ -2727,8 +2725,8 @@ var
         else
           d := disp_offset(ctx.dnode);
       end
-      else if (n^.kind = var_name) and then (var_$display_ptr in n^.vr_attr) and then
-              (n^.xp[1] = e^.caller^.xp[74]) then begin
+      else if (t^.kind = var_name) and then (var_$display_ptr in t^.vr_attr) and then
+              (t^.xp[1] = e^.caller^.xp[74]) then begin
         aoff := a.v^.xl[14];
         boff := b.v^.xl[14];
         cls := ord(b.v^.vr_vat);
@@ -2737,14 +2735,14 @@ var
         else
           d := disp_offset(ctx.dnode);
       end
-      else if (n^.kind = tree_node) and then (n^.tr_op = addr_top) and then
-              (n^.xp[10]^.kind = fortran_symbol) then begin
+      else if (t^.kind = tree_node) and then (t^.tr_op = addr_top) and then
+              (t^.xp[10]^.kind = fortran_symbol) then begin
         cls := b.v^.xn[5].n2;
         boff := b.v^.xl[3];
         d := disp_offset(ctx.dnode);
       end
-      else if (n^.kind = tree_node) and then (n^.tr_op = addr_top) and then
-              (n^.xp[10]^.kind = var_name) then begin
+      else if (t^.kind = tree_node) and then (t^.tr_op = addr_top) and then
+              (t^.xp[10]^.kind = var_name) then begin
         boff := b.v^.xl[14];
         cls := ord(b.v^.vr_vat);
         d := disp_offset(ctx.dnode);

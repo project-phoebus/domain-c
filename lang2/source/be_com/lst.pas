@@ -799,14 +799,14 @@ begin
       tab_to_column(col_opcode);
       add_string('EXPORT', 6);
       tab_to_column(col_operand);
-      if not sym_$append_symbol_print_name(addr(line), rtn) then
+      if not sym_$append_symbol_print_name(addr(line), univ_ptr(rtn)) then
         bug_check('LST_$DISPLAY_ENTRY -- can''t print block name%$');
       n := line.length;
       vfmt_$ws(lst_140, '%a%/%.', line.body, n);
     end;
     line.length := 0;
     tab_to_column(col_label);
-    discard(sym_$append_symbol_print_name(addr(line), rtn));
+    discard(sym_$append_symbol_print_name(addr(line), univ_ptr(rtn)));
     tab_to_column(col_opcode - 1);
     add_string(' PROCEDURE ', 11);
     tab_to_column(col_operand);
@@ -902,7 +902,7 @@ begin
     tab_to_column(col_opcode);
     add_string('ENTRY', 5);
     tab_to_column(col_operand);
-    if not sym_$append_symbol_print_name(addr(line), rtn) then
+    if not sym_$append_symbol_print_name(addr(line), univ_ptr(rtn)) then
       bug_check('LST_$DISPLAY_ENTRY -- can''t print block name%$');
   end;
   if rtn^.kind = entry_blk then
@@ -999,7 +999,6 @@ procedure lst_$display_operand(
 var
   sym: univ_ptr;
   lab: label_cell_ptr_t;
-  attr: instr_attr_view_ptr_t;
 begin
   case cell^.opnds[k].h.kind of
     operand$ip_reg, operand$fp_reg, operand$fp_reg_pair,
@@ -1035,9 +1034,10 @@ begin
     operand$immediate:
       case format of
         0: begin
-          attr := addr(instruction_attributes[cell^.h.opc]);
           if (16 in cargs_$options.flags_286) and then
-             (attr^.opnds[k].form = ord(of$ip_compare_a_operand)) then
+             (instr_attr_view_ptr_t(addr(
+                  instruction_attributes[cell^.h.opc]))^.opnds[k].form
+                = ord(of$ip_compare_a_operand)) then
             add_integer(-cell^.opnds[k].value)
           else
             add_integer(cell^.opnds[k].value);
@@ -1048,7 +1048,7 @@ begin
           bug_check('LST_$DISPLAY_OPERAND -- unable to display immediate value%$');
       end;
     operand$displacement_routine:
-      if not sym_$append_symbol_print_name(addr(line), cell^.opnds[k].link) then
+      if not sym_$append_symbol_print_name(addr(line), univ_ptr(cell^.opnds[k].link)) then
         bug_check('LST_$DISPLAY_OPERAND -- unable to display routine name%$');
     operand$displacement_arg_block, operand$displacement_stack_frame:
       add_integer(cell^.opnds[k].value);
@@ -1129,7 +1129,6 @@ var
   buf: array [1..24] of char;
   c: integer32;
   quote: char;
-  n: integer32;
   lang: lang_node_ptr_t;
 begin
   case lit^.kind of
@@ -1222,14 +1221,14 @@ begin
       lang := univ_ptr(il_184);
       if (lang <> nil) and then (lang^.f377.language = 3) then begin
         quote := '"';
-        n := lit^.len - 1;
+        c := lit^.len - 1;
       end
       else begin
         quote := '''';
-        n := lit^.len;
+        c := lit^.len;
       end;
       prtcatc(s, quote);
-      prtcats(s, lit^.chars, n);
+      prtcats(s, lit^.chars, c);
       prtcatc(s, quote);
       end;
     18: begin

@@ -618,60 +618,58 @@ end;
 procedure movenode(
     in t: il_$node_ptr_t);
 var
-  n: il_$node_ptr_t;
   b: g_opt_block_ptr_t;
   m: g_opt_stmt_ptr_t;
   tmp: il_$node_ptr_t;
   rr: integer;
 begin
-  n := t;
-  if n^.kind in [tree_node, gen_tree_node, cmp_tree_node,
+  tmp := t;
+  if tmp^.kind in [tree_node, gen_tree_node, cmp_tree_node,
                  dindex_node..disp_node, cs_node, cc_call, pf_call, cse_use_ob,
                  sym_disp_node] then
-    if phase_sd_eff in g_opt_tree_ptr_t(n)^.flags then
+    if phase_sd_eff in g_opt_tree_ptr_t(tmp)^.flags then
       return;
-  if n^.kind in [ptr_node, disp_node, sym_disp_node] then
-    if (n^.xp[6]^.kind = fortran_symbol) or else (n^.xp[6]^.kind = var_name) then
-      if find_var(n^.xp[6]) <> 0 then
+  if tmp^.kind in [ptr_node, disp_node, sym_disp_node] then
+    if (tmp^.xp[6]^.kind = fortran_symbol) or else (tmp^.xp[6]^.kind = var_name) then
+      if find_var(tmp^.xp[6]) <> 0 then
         return;
-  if assert_contains_ref_to_sr_temp(n) then
+  if assert_contains_ref_to_sr_temp(tmp) then
     return;
-  if n^.kind = ptr_node then
-    if (n^.xp[6]^.kind = reloc_absolute_addr_con)
-        or else (n^.xp[6]^.kind = addr_con) then
-      if n^.xp[7] <> nil then
-        if n^.xp[7]^.kind = common_block_name then
+  if tmp^.kind = ptr_node then
+    if (tmp^.xp[6]^.kind = reloc_absolute_addr_con)
+        or else (tmp^.xp[6]^.kind = addr_con) then
+      if tmp^.xp[7] <> nil then
+        if tmp^.xp[7]^.kind = common_block_name then
           if il_180^.blk_atts.call <> call_ftn then
             return;
-  if n^.kind = tree_node then
-    b := g_opt_blocks_ptr_t(il_11c)^[opt_loop_hoist^[g_opt_tree_ptr_t(n)^.stmt]]
+  if tmp^.kind = tree_node then
+    b := g_opt_blocks_ptr_t(il_11c)^[opt_loop_hoist^[g_opt_tree_ptr_t(tmp)^.stmt]]
   else
     b := preh;
   if il_180^.blk_atts.call <> call_ftn then
-    if (n^.kind = disp_node) or else (n^.kind = ptr_node) then
-      b := g_opt_blocks_ptr_t(il_11c)^[opt_loop_hoist^[g_opt_tree_ptr_t(n)^.stmt]];
+    if (tmp^.kind = disp_node) or else (tmp^.kind = ptr_node) then
+      b := g_opt_blocks_ptr_t(il_11c)^[opt_loop_hoist^[g_opt_tree_ptr_t(tmp)^.stmt]];
   if not b^.flags.latch then
     return;
   m := b^.first_stmt;
   if m^.kind <> eval_node then
     return;
-  if not ((n^.kind = sym_disp_node) or (n^.kind = disp_node)
-          or (n^.kind = ptr_node) or
-          (n^.kind = dindex_node)) then
-    if n^.kind in [tree_node, gen_tree_node, cmp_tree_node,
+  if not ((tmp^.kind = sym_disp_node) or (tmp^.kind = disp_node)
+          or (tmp^.kind = ptr_node) or
+          (tmp^.kind = dindex_node)) then
+    if tmp^.kind in [tree_node, gen_tree_node, cmp_tree_node,
                    dindex_node..disp_node, cs_node, cc_call, pf_call,
                    cse_use_ob, sym_disp_node] then
-      g_opt_tree_ptr_t(n)^.flags := g_opt_tree_ptr_t(n)^.flags + [phase_invar];
+      g_opt_tree_ptr_t(tmp)^.flags := g_opt_tree_ptr_t(tmp)^.flags + [phase_invar];
   if m^.eval_count >= 10 then
     return;
   m^.eval_count := m^.eval_count + 1;
-  m^.eval_opnd[m^.eval_count] := n;
-  if n^.kind in [tree_node, gen_tree_node, cmp_tree_node,
+  m^.eval_opnd[m^.eval_count] := tmp;
+  if tmp^.kind in [tree_node, gen_tree_node, cmp_tree_node,
                  dindex_node..disp_node, cs_node, cc_call, pf_call, cse_use_ob,
                  sym_disp_node] then begin
-    adjust_uc(n, 1);
-    if dom(m^.block, g_opt_tree_ptr_t(n)^.owner^.block) then begin
-      tmp := n;
+    adjust_uc(tmp, 1);
+    if dom(m^.block, g_opt_tree_ptr_t(tmp)^.owner^.block) then begin
       rr := m^.hdr.region;
       fixupchildren(tmp, rr, true);
     end;

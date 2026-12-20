@@ -1236,16 +1236,14 @@ var
 
   procedure open_include;
   var
+    leaf: name_$long_name_t;
+    status: status_$t;
+    leaf_len: integer;
+    len: integer;
+    d: integer;
     sid: integer;
     in_first: boolean;
-    d: integer;
     f: ^lex_file_t;
-    len: integer;
-    leaf: name_$long_name_t;
-    leaf_len: integer;
-    status: status_$t;
-    n: integer32;
-    src: univ_ptr;
   begin
     if lex_depth >= 16 then begin
       error0(49, lex_line);
@@ -1293,9 +1291,8 @@ var
       f^.in_comment := false;
       f^.continued := false;
       f^.comment_state := 0;
-      n := lex_text.length;
-      src := addr(lex_text.body);
-      lib_$data_move(src, saved_texts[lex_depth], n);
+      lib_$data_move(addr(lex_text.body), saved_texts[lex_depth],
+                     integer32(lex_text.length));
       spos_$start_include_file(
           include_name,
           strtk(lex_files[lex_depth].path^, lex_files[lex_depth].path_len),
@@ -1342,9 +1339,9 @@ var
 
   function pp_get_line: boolean;
   var
-    len: integer;
     kind: integer;
     n: integer;
+    len: integer;
     last: integer;
     i: integer;
   begin
@@ -2358,12 +2355,9 @@ procedure ppio_$get_line(
     in out len: integer;
     out line: univ pp_$line_t);
 var
-  n: integer;
-  rgn: integer32;
   lineno: integer32;
-  m: integer32;
-  dst: univ_ptr;
-  src: univ_ptr;
+  rgn: integer32;
+  n: integer;
 begin
   if not read_ln(cur_stream, line, 512, n) then begin
     lines_read := lines_read + 1;
@@ -2382,9 +2376,8 @@ begin
     end;
     if (nolist_depth = 0) and then (cargs_$options.es = 0) then begin
       lex_macro_expanded := false;
-      m := len;
-      dst := addr(lex_listing_line.text);
-      lib_$data_move(addr(line), dst, m);
+      lib_$data_move(addr(line), addr(lex_listing_line.text),
+                     integer32(len));
       spos_$decode_source_position(lex_line, rgn, lineno);
       if spos_$is_main_source_file(rgn) then
         cgu_$make_line_no(lineno, '(', ')', 8, lex_listing_line)
@@ -2414,9 +2407,8 @@ begin
         lex_text.length := text_len;
         lex_text_written := text_written;
         lex_hdr_written := hdr_written;
-        m := lex_text.length;
-        src := addr(lex_text.body);
-        lib_$data_move(saved_texts[lex_depth], src, m);
+        lib_$data_move(saved_texts[lex_depth], addr(lex_text.body),
+                       integer32(lex_text.length));
         spos_$resume_file(region);
       end;
       lex_line := spos_$position;

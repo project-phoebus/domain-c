@@ -2406,7 +2406,7 @@ function collect_loop_contents(
     var entries: bb_ptr_t;
     var exits: bb_ptr_t): boolean; options(val_param); internal;
 var
-  c, p, s: bb_ptr_t;
+  c, p: bb_ptr_t;
   e: fg_edge_ptr_t;
 begin
   b^.mark146 := mark;
@@ -2457,13 +2457,12 @@ begin
     end;
     e := b^.preds;
     while e <> nil do begin
-      s := e^.source;
-      if (s^.mark146 <> mark) and then (s^.mark146 <> mark - 2) then begin
-        if s^.mark146 = mark - 1 then begin
+      if (e^.source^.mark146 <> mark) and then (e^.source^.mark146 <> mark - 2) then begin
+        if e^.source^.mark146 = mark - 1 then begin
           collect_loop_contents := false;
           return;
         end;
-        s^.mark146 := mark - 2;
+        e^.source^.mark146 := mark - 2;
         com_bb_v_ptr_t(e^.source)^.next142 := entries;
         entries := e^.source;
       end;
@@ -3655,15 +3654,26 @@ procedure call_cossin(
 label
   8;
 var
-  pair, ok: boolean;
-  l, db: lts_ptr_t;
-  r1, r2, s1, s2, x, r, p, o1: opnd_ptr_t;
+  pair: boolean;
+  ok: boolean;
+  l: lts_ptr_t;
+  db: lts_ptr_t;
+  r1: opnd_ptr_t;
+  r2: opnd_ptr_t;
+  s1: opnd_ptr_t;
+  s2: opnd_ptr_t;
+  x: opnd_ptr_t;
+  r: opnd_ptr_t;
+  o1: opnd_ptr_t;
   m: integer32;
-  k: integer32;
-  xi, d, di, n: instr_ptr_t;
+  xi: instr_ptr_t;
+  d: instr_ptr_t;
+  di: instr_ptr_t;
+  n: instr_ptr_t;
   ac: com_node_v_ptr_t;
   bp: utils_$birthpoint_t;
   flags: com_int_ptr_t;
+  k: integer32;
 begin
   if com_level > 0 then
     vfmt_$write('Replacing instruction %3ZWD with COSSIN instruction %3ZWD%.',
@@ -3769,14 +3779,14 @@ begin
   else
     ac := com_node_v_ptr_t(make_new_addr_con(2, addr(at_lib_dsc_bytes[16#B10]), 0,
                            com_node_v_ptr_t(com_rtn^.node)^.sect, false));
-  p := a^.opnds[1].lts^.refs;
-  d := utils_ins_$operands_instruction(p);
-  if p^.h.write then
+  r2 := a^.opnds[1].lts^.refs;
+  d := utils_ins_$operands_instruction(r2);
+  if r2^.h.write then
     if d^.opnds[2].h.kind = operand$ip_reg then
       if d^.opnds[1].h.kind = operand$immediate then
         if d^.opc = ord(opc$loadl) then
-          if p^.link^.link = nil then
-            if p^.lts^.lr^.id = 0 then
+          if r2^.link^.link = nil then
+            if r2^.lts^.lr^.id = 0 then
               if d^.opnds[2].lts^.lr = com_rtn^.db_lr then begin
                 d^.opnds[1].value := ac^.l16;
                 d^.opnds[1].link := opnd_ptr_t(ac);
@@ -3794,13 +3804,13 @@ begin
     db := make_entering_lts(db^.lr, a^.bb,
                             utils_$locate_definition(db^.lr, a^.bb));
   o1 := addr(a^.opnds[1]);
-  if o1 = p then
-    p^.lts^.refs := p^.link
+  if o1 = r2 then
+    r2^.lts^.refs := r2^.link
   else begin
-    while p^.link <> o1 do
-      p := p^.link;
-    p^.link := p^.link^.link;
-    di := utils_ins_$operands_instruction(p);
+    while r2^.link <> o1 do
+      r2 := r2^.link;
+    r2^.link := r2^.link^.link;
+    di := utils_ins_$operands_instruction(r2);
     ok := true;
     for k := 1 to di^.h.nopnds do
       with di^.opnds[k]: op do

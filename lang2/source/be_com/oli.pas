@@ -2302,7 +2302,7 @@ procedure assign_enable_counts(
     bb: bb_ptr_t); options(val_param); internal;
 var
   i, j: instr_ptr_t;
-  s, t: lts_ptr_t;
+  s: lts_ptr_t;
   r: opnd_ptr_t;
   k: integer32;
 begin
@@ -2334,23 +2334,23 @@ begin
           if o.h.rrp * [rrp$modify, rrp$write] <> [] then
             if (o.link <> nil) or else o.lts^.f2.first_in_bb then begin
               oli_instr_v_ptr_t(i)^.enable := oli_instr_v_ptr_t(i)^.enable + 1;
-              t := o.lts;
-              oli_lts_v_ptr_t(t)^.enable := 0;
-              r := t^.refs^.link;
+              s := o.lts;
+              oli_lts_v_ptr_t(s)^.enable := 0;
+              r := s^.refs^.link;
               while r <> nil do begin
                 if r^.h.read then
-                  oli_lts_v_ptr_t(t)^.enable := oli_lts_v_ptr_t(t)^.enable + 1;
+                  oli_lts_v_ptr_t(s)^.enable := oli_lts_v_ptr_t(s)^.enable + 1;
                 r := r^.link;
               end;
-              if t^.f2.first_in_bb then
+              if s^.f2.first_in_bb then
                 if o.h.kind <> operand$ip_condition_codes then
-                  oli_lts_v_ptr_t(t)^.enable := oli_lts_v_ptr_t(t)^.enable + 1;
+                  oli_lts_v_ptr_t(s)^.enable := oli_lts_v_ptr_t(s)^.enable + 1;
             end;
           if o.h.rrp * [rrp$read, rrp$intend_to_modify] =
               [rrp$read, rrp$intend_to_modify] then begin
-            t := o.lts;
-            r := t^.refs;
-            if not t^.f2.exposed then
+            s := o.lts;
+            r := s^.refs;
+            if not s^.f2.exposed then
               r := r^.link;
             while r <> nil do begin
               if r^.h.read and then not r^.h.intend_to_modify then begin

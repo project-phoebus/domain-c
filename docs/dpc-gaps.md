@@ -2402,3 +2402,12 @@ an_kind_t(...), '>')', PAS_$WRITE with the run time's name table).
     is not supported yet".  Until then the source keeps a local.  Test:
     scratch for-t21/chrparam.pas.
     **Fixed in 071ae644**; even_buffer has no local now (0.568 to 0.857).
+
+124. **A byte widened for a set test is reused by the next compare.**
+    alias_$ind_for_captured_lvalue (cc.a88k, link #-28) tests a byte
+    field of its frame record with `clr.w d0; move.b (-6,A6),d0; btst
+    d0,d1', then compares the field in memory (`cmpi.b #14,(-6,A6)').
+    dpc 071ae644 compares the widened copy (`cmpi.b #0xe,d0'); a1ff2e9a
+    did as the image (identical, now 0.897).  domain-pascal-8l3v6: from
+    its rule that an else part keeps what its test loaded, which holds
+    for a plain load but not for this copy.

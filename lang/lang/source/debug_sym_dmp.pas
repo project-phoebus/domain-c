@@ -2059,9 +2059,12 @@ procedure process_named_objects(
 label
   10;
 var
-  o, t, v, tg: il_$node_ptr_t;
-  second: boolean;
+  o: il_$node_ptr_t;
+  t: il_$node_ptr_t;
+  v: il_$node_ptr_t;
+  tg: il_$node_ptr_t;
   rec: univ_ptr;
+  second: boolean;
   i: 0..65535;
   cls: integer;
 begin

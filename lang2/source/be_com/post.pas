@@ -1064,7 +1064,6 @@ var
   e: fg_edge_ptr_t;
   t: boolean;
   anchor: instr_ptr_t;
-  after: boolean;
 begin
   trace_pass_start('POST_$SPRINKLE_FPQUIESCE', 24);
   bb := post_rtn^.bbs72;
@@ -1100,16 +1099,16 @@ begin
     if t and not bit_vector_test(bb^.transparent, post_fp_exc) then begin
       if post_bb_v_ptr_t(bb)^.ctl <> nil then begin
         anchor := post_bb_v_ptr_t(bb)^.ctl;
-        after := false;
+        t := false;
       end
       else if bb^.last <> nil then begin
         anchor := bb^.last;
-        after := true;
+        t := true;
       end
       else
         bug_check('POST_$SPRINKLE_FPQUIESCE -- can''t find last instr in BB#%3ZWD%$',
                   bb^.num);
-      discard(insert_instruction(ord(opc$fpquiesce), bb, anchor, after));
+      discard(insert_instruction(ord(opc$fpquiesce), bb, anchor, t));
     end;
     bb := bb^.next114;
   end;
@@ -1761,12 +1760,11 @@ begin
         if kind in [operand$fp_reg_pair, operand$fp_reg_pair_physical,
                     operand$fp_reg_pair_like] then
           for k := 3 to trap^.h.nopnds do
-            with trap^.opnds[k]: op do
-              if op.h.kind = kind then
-                if op.h.write or else op.h.modify then
+            if trap^.opnds[k].h.kind = kind then
+                if trap^.opnds[k].h.write or else trap^.opnds[k].h.modify then
                 begin
                   kk := k;
-                  op.h.kind := operand$none;
+                  trap^.opnds[k].h.kind := operand$none;
                   goto 1;
                 end;
       end;

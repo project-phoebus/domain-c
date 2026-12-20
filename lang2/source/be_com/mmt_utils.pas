@@ -1769,13 +1769,20 @@ procedure mmt_utils_$analyze_one_bb(
     bb: bb_ptr_t;
     level: integer32);
 var
-  lr, nxt, prev: lr_ptr_t;
+  lr: lr_ptr_t;
+  nxt: lr_ptr_t;
+  prev: lr_ptr_t;
   l: lts_ptr_t;
-  i, last: instr_ptr_t;
-  n, c, j, d, size, saved: integer32;
+  i: instr_ptr_t;
+  last: instr_ptr_t;
+  n: integer32;
+  c: integer32;
+  size: integer32;
   p: integer32;
   ok: boolean;
   st: status_$t;
+  j: integer32;
+  d: integer32;
 begin
   mmt_rtn := addr(rtn);
   mmt_level := level;
@@ -1859,7 +1866,7 @@ begin
   mmt_count := 0;
   if count_and_bind_complex_lrs(bb, true) <> c then
     bug_check('MMT_UTILS_$ANALYZE_ONE_BB:  LTS count changed%$');
-  saved := mmt_rtn^.l192;
+  n := mmt_rtn^.l192;
   ok := discover_relationships(bb);
   mmt_rtn^.l192 := mmt_count;
   if ok then begin
@@ -1885,7 +1892,7 @@ begin
     i^.l16 := 0;
     i := i^.next;
   end;
-  mmt_rtn^.l192 := saved;
+  mmt_rtn^.l192 := n;
   mrh_$release_all(mmt_token_heap);
   mrh_$release_all(mmt_seq_heap);
   rws_$release_heap(mu_descs, st);

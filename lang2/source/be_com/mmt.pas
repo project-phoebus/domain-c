@@ -207,14 +207,15 @@ procedure dump_related_vectors(
     in title: univ vfmt_$string_t;
     which: integer); options(val_param); internal;
 var
-  name: array [1..128] of char;
-  line1: prtobj_$line_t;
-  line2: prtobj_$line_t;
   out: array [1..128] of char;
-  len, outlen, tab: integer;
-  k, kk, l1, l2: integer32;
-  t: mmt_token_ptr_t;
+  line2: prtobj_$line_t;
+  line1: prtobj_$line_t;
+  name: array [1..128] of char;
   v: bv_ptr_t;
+  t: mmt_token_ptr_t;
+  kk: integer32;
+  tab, outlen, len: integer;
+  k: integer32;
 begin
   vfmt_$write(title);
   dmp_$complex_lr_bit_vector_header(mmt_rtn^);
@@ -249,17 +250,14 @@ begin
         line2.length := 0;
         prtobj(line2, t^.desc.sym);
         kk := k;
-        l2 := line2.length;
-        l1 := line1.length;
         vfmt_$encode('%3ZLD: %A (%M20A) (sym = %A)%$', name, 128, len, kk,
-                     line1.body, l1, class_names[t^.desc.class],
-                     line2.body, l2);
+                     line1.body, integer32(line1.length), class_names[t^.desc.class],
+                     line2.body, integer32(line2.length));
       end
       else begin
         kk := k;
-        l1 := line1.length;
         vfmt_$encode('%3ZLD: %A (%M20A)%$', name, 128, len, kk,
-                     line1.body, l1, class_names[t^.desc.class]);
+                     line1.body, integer32(line1.length), class_names[t^.desc.class]);
       end;
     end;
     tab := max(45, len);
@@ -427,7 +425,6 @@ var
   chain: opnd_ptr_t;
   i, ii: instr_ptr_t;
   j: integer32;
-  lr: lr_ptr_t;
 begin
   prev := nil;
   chain := nil;
@@ -460,9 +457,8 @@ begin
                   end;
                   chain := chain^.link;
                 until chain = nil;
-            lr := o.ptr;
-            nt := mmt_lr_v_ptr_t(lr)^.token;
-            if (mmt_lr_v_ptr_t(lr)^.f8.kind <> 28)
+            nt := mmt_lr_v_ptr_t(o.ptr)^.token;
+            if (mmt_lr_v_ptr_t(o.ptr)^.f8.kind <> 28)
                 and then not ((i^.opc = ord(opc$join_bp))
                          or (i^.opc = ord(opc$return)))
                 and then ((nt^.desc.base = nil)

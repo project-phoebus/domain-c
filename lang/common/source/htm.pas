@@ -217,7 +217,6 @@ var
   i: integer32;
   entry: htm_$entry_ptr_t;
   next: htm_$entry_ptr_t;
-  b: integer32;
 begin
   table^.count := table^.count + 1;
   if table^.size < 32768 then begin
@@ -230,10 +229,10 @@ begin
         entry := table^.buckets[i];
         while entry <> nil do begin
           next := entry^.next;
-          b := ((i & table^.mask) ! (entry^.key & (~table^.mask)))
-               & new_table^.mask;
-          entry^.next := new_table^.buckets[b];
-          new_table^.buckets[b] := entry;
+          new_size := ((i & table^.mask) ! (entry^.key & (~table^.mask)))
+                      & new_table^.mask;
+          entry^.next := new_table^.buckets[new_size];
+          new_table^.buckets[new_size] := entry;
           entry := next;
         end;
       end;
@@ -353,40 +352,36 @@ function htm_$hash_quad(
     low: integer32): integer32;
 var
   crc: crc_t;                           { (-4,A6) }
-  v: record                             { (-12,A6) }
-    case integer of
-      1: (high: integer32;
-          low: integer32);
-      2: (b: array [0..7] of char);
-  end;
+  l: crc_t;                             { (-8,A6) }
+  h: crc_t;                             { (-12,A6) }
   t: integer;
   index: 0..255;
 begin
-  v.high := high;
-  v.low := low;
+  h.all := high;
+  l.all := low;
   crc.all := -1;
-  index := xor(ord(v.b[7]), ord(crc.b[3]));
+  index := xor(ord(l.b[3]), ord(crc.b[3]));
   crc.all := rshft(crc.all, 8);
   crc.all := xor(crc.all, crc_table[index]);
-  index := xor(ord(v.b[6]), ord(crc.b[3]));
+  index := xor(ord(l.b[2]), ord(crc.b[3]));
   crc.all := rshft(crc.all, 8);
   crc.all := xor(crc.all, crc_table[index]);
-  index := xor(ord(v.b[5]), ord(crc.b[3]));
+  index := xor(ord(l.b[1]), ord(crc.b[3]));
   crc.all := rshft(crc.all, 8);
   crc.all := xor(crc.all, crc_table[index]);
-  index := xor(ord(v.b[4]), ord(crc.b[3]));
+  index := xor(ord(l.b[0]), ord(crc.b[3]));
   crc.all := rshft(crc.all, 8);
   crc.all := xor(crc.all, crc_table[index]);
-  index := xor(ord(v.b[3]), ord(crc.b[3]));
+  index := xor(ord(h.b[3]), ord(crc.b[3]));
   crc.all := rshft(crc.all, 8);
   crc.all := xor(crc.all, crc_table[index]);
-  index := xor(ord(v.b[2]), ord(crc.b[3]));
+  index := xor(ord(h.b[2]), ord(crc.b[3]));
   crc.all := rshft(crc.all, 8);
   crc.all := xor(crc.all, crc_table[index]);
-  index := xor(ord(v.b[1]), ord(crc.b[3]));
+  index := xor(ord(h.b[1]), ord(crc.b[3]));
   crc.all := rshft(crc.all, 8);
   crc.all := xor(crc.all, crc_table[index]);
-  index := xor(ord(v.b[0]), ord(crc.b[3]));
+  index := xor(ord(h.b[0]), ord(crc.b[3]));
   crc.all := rshft(crc.all, 8);
   crc.all := xor(crc.all, crc_table[index]);
   t := crc.high;
@@ -468,41 +463,37 @@ function htm_$hash_running_quad_multiple(
     high: integer32;
     low: integer32): integer32;
 var
+  l: crc_t;                             { (-4,A6) }
+  h: crc_t;                             { (-8,A6) }
   c: crc_t;                             { (-12,A6) }
-  v: record                             { (-8,A6) }
-    case integer of
-      1: (high: integer32;
-          low: integer32);
-      2: (b: array [0..7] of char);
-  end;
   t: integer;
   index: 0..255;
 begin
-  v.high := high;
-  v.low := low;
+  h.all := high;
+  l.all := low;
   c.all := crc;
-  index := xor(ord(v.b[7]), ord(c.b[3]));
+  index := xor(ord(l.b[3]), ord(c.b[3]));
   c.all := rshft(c.all, 8);
   c.all := xor(c.all, crc_table[index]);
-  index := xor(ord(v.b[6]), ord(c.b[3]));
+  index := xor(ord(l.b[2]), ord(c.b[3]));
   c.all := rshft(c.all, 8);
   c.all := xor(c.all, crc_table[index]);
-  index := xor(ord(v.b[5]), ord(c.b[3]));
+  index := xor(ord(l.b[1]), ord(c.b[3]));
   c.all := rshft(c.all, 8);
   c.all := xor(c.all, crc_table[index]);
-  index := xor(ord(v.b[4]), ord(c.b[3]));
+  index := xor(ord(l.b[0]), ord(c.b[3]));
   c.all := rshft(c.all, 8);
   c.all := xor(c.all, crc_table[index]);
-  index := xor(ord(v.b[3]), ord(c.b[3]));
+  index := xor(ord(h.b[3]), ord(c.b[3]));
   c.all := rshft(c.all, 8);
   c.all := xor(c.all, crc_table[index]);
-  index := xor(ord(v.b[2]), ord(c.b[3]));
+  index := xor(ord(h.b[2]), ord(c.b[3]));
   c.all := rshft(c.all, 8);
   c.all := xor(c.all, crc_table[index]);
-  index := xor(ord(v.b[1]), ord(c.b[3]));
+  index := xor(ord(h.b[1]), ord(c.b[3]));
   c.all := rshft(c.all, 8);
   c.all := xor(c.all, crc_table[index]);
-  index := xor(ord(v.b[0]), ord(c.b[3]));
+  index := xor(ord(h.b[0]), ord(c.b[3]));
   c.all := rshft(c.all, 8);
   c.all := xor(c.all, crc_table[index]);
   t := c.high;

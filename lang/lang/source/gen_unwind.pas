@@ -985,10 +985,9 @@ var
       form: integer); options(val_param);
   var
     p: gen_unwind_node_ptr_t;
-    save: integer32;
     hdr: gen_unwind_rec_ptr_t;
+    save: integer32;
     r: gen_unwind_rec_ptr_t;
-    k: integer;
     size: integer32;
   begin
     p := list;
@@ -1021,8 +1020,7 @@ var
       end
       else begin
         if form = 1 then begin
-          k := unwind_record_kind_sr10_3(p^.scope);
-          case k of
+          case unwind_record_kind_sr10_3(p^.scope) of
             7, 8, 9: size := 4;
             10: size := 20;
             11: size := 4;
