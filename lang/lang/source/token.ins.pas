@@ -81,7 +81,7 @@ function token_$make_real_lit_pair(
 { DPCMPLXTK - the node of a double-precision complex (kind 198).
   0x099020: im's address passed as a value. }
 function dpcmplxtk(
-    in re: double;
+    re: univ_ptr;
     im: univ_ptr): il_$node_ptr_t; options(val_param); extern;
 
 { STRTK - the string constant node (kind 92) of the len characters s.

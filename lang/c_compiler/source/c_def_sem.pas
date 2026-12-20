@@ -1000,46 +1000,58 @@ function check_types;
 label
   9;
 var
+  ta, tb: c_type_ptr_t;
   pa, pb: c_parlist_ptr_t;
 begin
+  tb := b;
+  ta := a;
   check_types := true;
-  if a = b then
+  if ta = tb then
     goto 9;
-  while (b^.kind = type_name) or else (a^.kind = type_name) or
-        ((a^.kind = char_array_type) and (b^.kind = char_array_type)) or
-        ((a^.kind = array_type) and (b^.kind = array_type)) or
-        ((a^.kind = ptr_type) and (b^.kind = ptr_type)) or else
-        (((a^.kind = cc_func_returning_type) or (a^.kind = function_blk)) and then
-         ((b^.kind = cc_func_returning_type)
-          or else (b^.kind = function_blk))) do begin
-    if a^.kind = type_name then
-      a := c_sym_ptr_t(a)^.td_type
-    else if b^.kind = type_name then
-      b := c_sym_ptr_t(b)^.td_type
-    else if a^.kind = ptr_type then begin
-      a := def_drop_tnames(a^.ptr_to);
-      b := def_drop_tnames(b^.ptr_to);
+  while (tb^.kind = type_name) or else (ta^.kind = type_name) or
+        ((ta^.kind = char_array_type) and (tb^.kind = char_array_type)) or
+        ((ta^.kind = array_type) and (tb^.kind = array_type)) or
+        ((ta^.kind = ptr_type) and (tb^.kind = ptr_type)) or else
+        (((ta^.kind = cc_func_returning_type) or (ta^.kind = function_blk)) and then
+         ((tb^.kind = cc_func_returning_type)
+          or else (tb^.kind = function_blk))) do begin
+    if ta^.kind = type_name then
+      ta := c_sym_ptr_t(ta)^.td_type
+    else if tb^.kind = type_name then
+      tb := c_sym_ptr_t(tb)^.td_type
+    else if ta^.kind = ptr_type then begin
+      ta := def_drop_tnames(ta^.ptr_to);
+      tb := def_drop_tnames(tb^.ptr_to);
       if loose then
-        if (a^.kind = void_type) or else (b^.kind = void_type) then
+        if (ta^.kind = void_type) or else (tb^.kind = void_type) then
           goto 9;
     end
-    else if (a^.kind = cc_func_returning_type)
-        or else (a^.kind = function_blk) then begin
-      if a^.kind = cc_func_returning_type then begin
-        pa := a^.fn_params;
-        a := a^.fn_result;
+    else if ta^.kind = cc_func_returning_type then begin
+      pa := ta^.fn_params;
+      ta := ta^.fn_result;
+      if tb^.kind <> cc_func_returning_type then begin
+        pb := c_blk_ptr_t(tb)^.params;
+        tb := c_blk_ptr_t(tb)^.result;
       end
       else begin
-        pa := c_blk_ptr_t(a)^.params;
-        a := c_blk_ptr_t(a)^.result;
+        pb := tb^.fn_params;
+        tb := tb^.fn_result;
       end;
-      if b^.kind <> cc_func_returning_type then begin
-        pb := c_blk_ptr_t(b)^.params;
-        b := c_blk_ptr_t(b)^.result;
+      if not check_protos(pa, pb) then begin
+        check_types := false;
+        goto 9;
+      end;
+    end
+    else if ta^.kind = function_blk then begin
+      pa := c_blk_ptr_t(ta)^.params;
+      ta := c_blk_ptr_t(ta)^.result;
+      if tb^.kind <> function_blk then begin
+        pb := tb^.fn_params;
+        tb := tb^.fn_result;
       end
       else begin
-        pb := b^.fn_params;
-        b := b^.fn_result;
+        pb := c_blk_ptr_t(tb)^.params;
+        tb := c_blk_ptr_t(tb)^.result;
       end;
       if not check_protos(pa, pb) then begin
         check_types := false;
@@ -1047,21 +1059,21 @@ begin
       end;
     end
     else begin
-      if (a^.arr_size <> b^.arr_size) and then (a^.arr_size <> 0) and then
-         (b^.arr_size <> 0) then begin
+      if (ta^.arr_size <> tb^.arr_size) and then (ta^.arr_size <> 0) and then
+         (tb^.arr_size <> 0) then begin
         check_types := false;
         goto 9;
       end;
-      a := a^.arr_elem;
-      b := b^.arr_elem;
+      ta := ta^.arr_elem;
+      tb := tb^.arr_elem;
     end;
   end;
-  if a <> b then
+  if ta <> tb then
     if cargs_$options.xansi then begin
-      if not (((a^.kind = enum_type) and then (b^.kind = integer_type) and then
-               (a^.enum_int = b)) or else
-              ((b^.kind = enum_type) and then (a^.kind = integer_type) and then
-               (b^.enum_int = a))) then
+      if not (((ta^.kind = enum_type) and then (tb^.kind = integer_type) and then
+               (ta^.enum_int = tb)) or else
+              ((tb^.kind = enum_type) and then (ta^.kind = integer_type) and then
+               (tb^.enum_int = ta))) then
         check_types := false;
     end
     else

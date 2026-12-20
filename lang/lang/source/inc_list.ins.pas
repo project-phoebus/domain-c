@@ -22,6 +22,7 @@ type
     parse_options), or the including file's directory (c_lex_pp's
     open_include gets 1026 bytes from gspace for it). }
   inc_list_$name_ptr_t = ^cargs_$name_t;
+  inc_list_$chars_ptr_t = ^cargs_$chars_t;
 
 var
   { inc_list.pas's data, A5 0x2C3178 (cc.m68k), 0x4431E8 (cc.a88k).
@@ -46,7 +47,7 @@ var
 procedure find_file_name(
     name: il_$node_ptr_t;
     delim: char;
-    out path: univ cargs_$chars_t;
+    path: inc_list_$chars_ptr_t;
     out pathlen: integer;
     out found: boolean); options(val_param); extern;
 
@@ -56,7 +57,7 @@ procedure open_include_list(
     name: il_$node_ptr_t;
     delim: char;
     var sid: integer;
-    out path: univ cargs_$chars_t;
+    path: inc_list_$chars_ptr_t;
     out pathlen: integer;
     out found: boolean); options(val_param); extern;
 

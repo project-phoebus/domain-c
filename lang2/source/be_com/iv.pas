@@ -2769,7 +2769,7 @@ label
   9;
 var
   e: fg_edge_ptr_t;
-  def, x: univ_ptr;
+  def: univ_ptr;
   none: boolean;
 begin
   if bb^.mark146 = yes then begin
@@ -2788,14 +2788,15 @@ begin
   e := bb^.preds;
   while e <> nil do begin
     if find_definition(lr, e^.source, yes, no) then begin
-      none := false;
-      x := e^.source^.l134;
-      if x = nil then
-        goto 9;
-      if def = nil then
-        def := x
-      else if def <> x then
-        goto 9;
+      with e^.source^ do begin
+        none := false;
+        if l134 = nil then
+          goto 9
+        else if def = nil then
+          def := l134
+        else if def <> l134 then
+          goto 9;
+      end;
     end;
     e := e^.next_pred;
   end;

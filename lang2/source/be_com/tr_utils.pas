@@ -1561,10 +1561,10 @@ var
   add: instr_ptr_t;
 begin
   add := lir_$optimizer_new_instruction(instr, ord(opc$add), true);
+  add^.opnds[1].h.num := 1;
+  add^.opnds[2].h.num := 2;
+  add^.opnds[3].h.num := 3;
   with add^ do begin
-    opnds[1].h.num := 1;
-    opnds[2].h.num := 2;
-    opnds[3].h.num := 3;
     move_operand(addr(instr^.opnds[1]), addr(opnds[2]));
     move_operand(addr(instr^.opnds[2]), addr(opnds[3]));
     opnds[1].h.kind := operand$immediate;

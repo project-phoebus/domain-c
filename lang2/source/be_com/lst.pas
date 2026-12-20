@@ -1141,94 +1141,92 @@ var
   quote: char;
   n: integer32;
   lang: lang_node_ptr_t;
-  ls: ^prtsub_$line_t;
 begin
-  ls := addr(s);
   case lit^.kind of
     0:
-      prtint(ls^, lit^.value, 10, false);
+      prtint(s, lit^.value, 10, false);
     4: begin
-      prtint(ls^, lit^.value, 10, false);
-      prtcats(ls^, '(uns)', 5);
+      prtint(s, lit^.value, 10, false);
+      prtcats(s, '(uns)', 5);
       end;
     1: begin
-      prtint(ls^, lit^.value, 10, false);
-      prtcats(ls^, '(short)', 7);
+      prtint(s, lit^.value, 10, false);
+      prtcats(s, '(short)', 7);
       end;
     5: begin
-      prtint(ls^, lit^.value, 10, false);
-      prtcats(ls^, '(uns short)', 11);
+      prtint(s, lit^.value, 10, false);
+      prtcats(s, '(uns short)', 11);
       end;
     2: begin
-      prtint(ls^, lit^.value, 10, false);
-      prtcats(ls^, '(byte)', 6);
+      prtint(s, lit^.value, 10, false);
+      prtcats(s, '(byte)', 6);
       end;
     6: begin
-      prtint(ls^, lit^.value, 10, false);
-      prtcats(ls^, '(uns byte)', 10);
+      prtint(s, lit^.value, 10, false);
+      prtcats(s, '(uns byte)', 10);
       end;
     3: begin
-      prtint(ls^, lit^.value, 10, false);
-      prtcats(ls^, '(long)', 6);
+      prtint(s, lit^.value, 10, false);
+      prtcats(s, '(long)', 6);
       end;
     7: begin
-      prtint(ls^, lit^.value, 10, false);
-      prtcats(ls^, '(uns long)', 10);
+      prtint(s, lit^.value, 10, false);
+      prtcats(s, '(uns long)', 10);
       end;
     8: begin
       if lit^.value = 0 then
-        prtcats(ls^, '.FALSE.', 7)
+        prtcats(s, '.FALSE.', 7)
       else
-        prtcats(ls^, '.TRUE.', 6);
-      prtcats(ls^, '(word)', 6);
+        prtcats(s, '.TRUE.', 6);
+      prtcats(s, '(word)', 6);
       end;
     9: begin
       if lit^.value = 0 then
-        prtcats(ls^, '.FALSE.', 7)
+        prtcats(s, '.FALSE.', 7)
       else
-        prtcats(ls^, '.TRUE.', 6);
-      prtcats(ls^, '(byte)', 6);
+        prtcats(s, '.TRUE.', 6);
+      prtcats(s, '(byte)', 6);
       end;
     10: begin
       if lit^.value = 0 then
-        prtcats(ls^, '.FALSE.', 7)
+        prtcats(s, '.FALSE.', 7)
       else
-        prtcats(ls^, '.TRUE.', 6);
-      prtcats(ls^, '(long)', 6);
+        prtcats(s, '.TRUE.', 6);
+      prtcats(s, '(long)', 6);
       end;
     11: begin
-      prtcatc(ls^, '''');
+      prtcatc(s, '''');
       c := lit^.value;
       if (c < 32) or else (c > 126) then
         c := ord('?');
-      prtcatc(ls^, chr(c));
-      prtcatc(ls^, '''');
+      prtcatc(s, chr(c));
+      prtcatc(s, '''');
       end;
     12: begin
       lib_$cv_dfp_out(buf, lit^.d, 2, 14, 7, 4, 1, false);
-      prtcats(ls^, buf, 14);
+      prtcats(s, buf, 14);
       end;
     13: begin
       lib_$cv_dfp_out(buf, lit^.d, 2, 23, 16, 4, 1, false);
-      prtcats(ls^, buf, 23);
+      prtcats(s, buf, 23);
       end;
     14: begin
-      prtcatc(ls^, '(');
+      prtcatc(s, '(');
       lib_$cv_sfp_out(buf, lit^.r, 2, 14, 7, 4, 1, false);
-      prtcats(ls^, buf, 14);
-      prtcatc(ls^, ',');
+      prtcats(s, buf, 14);
+      prtcatc(s, ',');
       lib_$cv_sfp_out(buf, lit^.r12, 2, 14, 7, 4, 1, false);
-      prtcats(ls^, buf, 14);
-      prtcatc(ls^, ')');
+      prtcats(s, buf, 14);
+      prtcatc(s, ')');
       end;
     15: begin
-      prtcatc(ls^, '(');
+      prtcatc(s, '(');
       lib_$cv_dfp_out(buf, lit^.d, 2, 23, 16, 4, 1, false);
-      prtcats(ls^, buf, 14);
-      prtcatc(ls^, ',');
+      prtcats(s, buf, 14);
+      prtcatc(s, ',');
       lib_$cv_dfp_out(buf, lit^.d16, 2, 23, 16, 4, 1, false);
-      prtcats(ls^, buf, 14);
-      prtcatc(ls^, ')');
+      prtcats(s, buf, 14);
+      prtcatc(s, ')');
       end;
     19: begin
       lang := univ_ptr(il_184);
@@ -1240,23 +1238,23 @@ begin
         quote := '''';
         n := lit^.len;
       end;
-      prtcatc(ls^, quote);
-      prtcats(ls^, lit^.chars, n);
-      prtcatc(ls^, quote);
+      prtcatc(s, quote);
+      prtcats(s, lit^.chars, n);
+      prtcatc(s, quote);
       end;
     18: begin
-      prtcats(ls^, 'varying( ''', 10);
-      prtcats(ls^, lit^.chars14, lit^.w12);
-      prtcats(ls^, ''' )', 3);
+      prtcats(s, 'varying( ''', 10);
+      prtcats(s, lit^.chars14, lit^.w12);
+      prtcats(s, ''' )', 3);
       end;
     20:
-      prtcats(ls^, 'read-only data', 14);
+      prtcats(s, 'read-only data', 14);
     16:
-      prtcats(ls^, 'namelist descriptor', 19);
+      prtcats(s, 'namelist descriptor', 19);
     21:
-      prtcats(ls^, 'def_const ', 10);
+      prtcats(s, 'def_const ', 10);
     otherwise
-      prtcats(ls^, '??????? ', 8);
+      prtcats(s, '??????? ', 8);
   end;
 end;
 

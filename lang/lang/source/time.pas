@@ -71,7 +71,6 @@ var
   names: day_names_t;
   wd: cal_$weekday_t;
   four, three: integer32;
-  ps: ^prtsub_$line_t;
 begin
   names[0] := 'Sun ';
   names[1] := 'Mon ';
@@ -91,6 +90,5 @@ begin
   vfmt_$encode10('%4wd/%2zwd/%2zwd %2rwd:%2zwd:%2zwd %a (%a)%$', text, 256,
                  len, td.year, td.month, td.day, td.hour, td.minute,
                  td.second, tz.tz_name, four, names[ord(wd)], three);
-  ps := addr(s);
-  prtcats(ps^, text, len);
+  prtcats(s, text, len);
 end;

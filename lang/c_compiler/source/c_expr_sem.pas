@@ -123,10 +123,6 @@ type
     the byte index (239 - kind) div 8). }
   kind_set_t = set of il_$kind_t;
 
-  { The bytes of a c_desc_t (init_aux clears them one by one). }
-  desc_bytes_t = array [1..16] of char;
-  desc_bytes_ptr_t = ^desc_bytes_t;
-
   { A length compared zero-extended (adjust_length). }
   ulen_t = 0..65535;
 
@@ -296,12 +292,10 @@ end;
 
 procedure init_aux;
 var
-  b: desc_bytes_ptr_t;
   i: integer;
 begin
-  b := addr(d);
   for i := 1 to 16 do
-    b^[i] := chr(0);
+    d.b16[i] := chr(0);
   d.rlen := get_rlen(t);
   d.flags.b2 := t.base^.kind = char_array_type;
   if t.base^.kind = integer_type then

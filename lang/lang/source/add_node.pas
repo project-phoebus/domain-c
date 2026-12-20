@@ -996,44 +996,45 @@ var
   x: an_ptr_t;                          { -40 }
   te: type_exp_t;                       { -32 }
 begin
-  ph := (getphase(base) + getphase(item)) - [phase_vis, phase_dly];
+  ph := (getphase(base_val) + getphase(item)) - [phase_vis, phase_dly];
   x := gspace(44);
   x^.kind := dindex_node;
-  x^.rf_phase := (getphase(base) + getphase(item)) - [phase_vis, phase_dly];
-  if phase_volexpr in ph then
-    x^.rf_phase := x^.rf_phase + [phase_vol];
-  x^.xl[3] := 0;
-  type_exp(item, addr(te));
-  if (te.size > 32767) or else cargs_$options.indexl or else
-     (6 in cargs_$options.cpu) then
-    x^.rf_phase := x^.rf_phase + [phase_indx_lng];
-  x^.rf_w10 := 1;
-  x^.rf_w16 := 0;
-  x^.align := chr(align);
-  x^.b23 := chr(b23);
-  x^.base := base;
-  x^.disp := 0;
-  if (an_ptr_t(item)^.kind = var_name) and then
-     (an_ptr_t(item)^.xp[7]^.kind = array_type) then
-    x^.sym := item
-  else
-    x^.sym := il_$node_ptr_t(int_type);
-  x^.index := index;
-  x^.len := len;
-  x^.rf_w40 := 0;
-  if disp <> 0 then
-    add_dindexn := add_dn(il_$node_ptr_t(x), item, disp)
-  else
-    add_dindexn := il_$node_ptr_t(x);
-  if index <> nil then
-    if index^.kind = tree_node then
-      if (an_ptr_t(index)^.desc.rlen = rlen_addr) or else
-         (an_ptr_t(index)^.desc.rlen = rlen_long) then begin
-        x^.rf_phase := x^.rf_phase + [phase_indx_lng];
-        x^.len := 4;
-      end;
+  with x^ do begin
+    rf_phase := (getphase(base_val) + getphase(item)) - [phase_vis, phase_dly];
+    if phase_volexpr in ph then
+      rf_phase := rf_phase + [phase_vol];
+    xl[3] := 0;
+    type_exp(item, addr(te));
+    if (te.size > 32767) or else cargs_$options.indexl or else
+       (6 in cargs_$options.cpu) then
+      rf_phase := rf_phase + [phase_indx_lng];
+    rf_w10 := 1;
+    rf_w16 := 0;
+    align := chr(align_val);
+    b23 := chr(b23_val);
+    base := base_val;
+    disp := 0;
+    if (an_ptr_t(item)^.kind = var_name) and then
+       (an_ptr_t(item)^.xp[7]^.kind = array_type) then
+      sym := item
+    else
+      sym := il_$node_ptr_t(int_type);
+    index := index_val;
+    len := len_val;
+    rf_w40 := 0;
+    if disp_val <> 0 then
+      add_dindexn := add_dn(il_$node_ptr_t(x), item, disp_val)
+    else
+      add_dindexn := il_$node_ptr_t(x);
+    if index_val <> nil then
+      if index_val^.kind = tree_node then
+        if (an_ptr_t(index_val)^.desc.rlen = rlen_addr) or else
+           (an_ptr_t(index_val)^.desc.rlen = rlen_long) then begin
+          rf_phase := rf_phase + [phase_indx_lng];
+          len := 4;
+        end;
+  end;
 end;
-
 { add_pn - see add_node.ins.pas.
 
   0x0A1652, 0x228 bytes, link #-24: an address node (137, operator 26)
@@ -2512,26 +2513,28 @@ var
   i: integer;
 begin
   dl := d;
-  x := gspace(count * 4 + 40);
+  x := gspace(count_val * 4 + 40);
   x^.kind := tree_node;
-  ph := [];
-  for i := 1 to count do begin
-    x^.opnd[i] := ops[i];
-    ph := ph + getphase(x^.opnd[i]);
+  with x^ do begin
+    ph := [];
+    for i := 1 to count_val do begin
+      opnd[i] := ops[i];
+      ph := ph + getphase(opnd[i]);
+    end;
+    ph := ph - [phase_vis, phase_indx_lng, phase_dly];
+    if (op_val = func_call_top) or else (op_val = call_top) then
+      ph := ph - [phase_atm..phase_devwt, phase_voldecl, phase_phys];
+    if (phase_vol in ph) and then (op_val <> addr_top) then
+      ph := ph - [phase_vol] + [phase_volexpr];
+    if op_val in [call_top, func_call_top, sr_top, chk_top, cc_assign_ptop, cc_post_id_ptop] then
+      ph := ph + [phase_sd_eff];
+    phase := ph;
+    xl2[2] := 0;
+    xw[7] := 0;
+    op := op_val;
+    desc := dl;
+    uses := 1;
+    count := count_val;
   end;
-  ph := ph - [phase_vis, phase_indx_lng, phase_dly];
-  if (op = func_call_top) or else (op = call_top) then
-    ph := ph - [phase_atm..phase_devwt, phase_voldecl, phase_phys];
-  if (phase_vol in ph) and then (op <> addr_top) then
-    ph := ph - [phase_vol] + [phase_volexpr];
-  if op in [call_top, func_call_top, sr_top, chk_top, cc_assign_ptop, cc_post_id_ptop] then
-    ph := ph + [phase_sd_eff];
-  x^.phase := ph;
-  x^.xl2[2] := 0;
-  x^.xw[7] := 0;
-  x^.op := op;
-  x^.desc := dl;
-  x^.uses := 1;
-  x^.count := count;
   buildtreenode := il_$node_ptr_t(x);
 end;

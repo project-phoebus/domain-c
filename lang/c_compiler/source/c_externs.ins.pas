@@ -469,7 +469,7 @@ procedure case_con(
   c_stmt_sem.pas 0x05CB26, 0x05CC7C, 0x05CDA4 (cc.a88k 0x05CDA6,
   0x05CEFC, 0x05D024). }
 procedure case_s(
-    var c: c_case_t); extern;
+    c: c_case_ptr_t); options(val_param); extern;
 
 procedure case_default(
     var c: c_case_t;

@@ -698,16 +698,16 @@ end;
 procedure case_ini(
     line: integer;
     sel_type: univ_ptr;
-    var c: c_case_t); options(val_param); internal;
+    c: c_case_ptr_t); options(val_param); internal;
 begin
-  type_exp(sel_type, addr(c.typ));
-  if not ((c.typ.base^.kind = ptr_type) or else (c.typ.base^.kind = integer_type) or else
-          (c.typ.base^.kind = enum_type)) then begin
-    error1(43, line, c.typ.base);
-    c.typ.base := c_type_ptr_t(il_178);
+  type_exp(sel_type, addr(c^.typ));
+  if not ((c^.typ.base^.kind = ptr_type) or else (c^.typ.base^.kind = integer_type) or else
+          (c^.typ.base^.kind = enum_type)) then begin
+    error1(43, line, c^.typ.base);
+    c^.typ.base := c_type_ptr_t(il_178);
   end;
-  c.list := nil;
-  c.line := line;
+  c^.list := nil;
+  c^.line := line;
 end;
 
 { case_con - see c_externs.ins.pas: a negative constant for an
@@ -801,11 +801,11 @@ begin
   init_aux(aux, cexs_stack[cexs_23bc].typ);
   add_tn(value_top, aux, cexs_23bc, cexs_23bc);
   add_eval(cexs_23bc, cexs_23bc);
-  c.first := il_d8;
-  c.x4 := il_178;
-  c.started := true;
-  c.has_default := false;
-  c.sel := cexs_stack[cexs_23bc];
+  c^.first := il_d8;
+  c^.x4 := il_178;
+  c^.started := true;
+  c^.has_default := false;
+  c^.sel := cexs_stack[cexs_23bc];
   cexs_23bc := cexs_23bc - 1;
   push_lbl;
   lbl_stack[cst_5fa].cont := nil;

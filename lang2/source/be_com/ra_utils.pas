@@ -418,21 +418,25 @@ begin
 10:
     if i <> nil then begin
       seq := lir_$optimizer_new_n_opr_instr(i, ord(opc$mmt_seq), true, 2);
-      seq^.opnds[2].h.num := 2;
-      seq^.opnds[2].h.kind := operand$inscrutable_memory;
-      seq^.opnds[2].lts := utils_$get_new_lts(tok, bb, false);
-      seq^.opnds[2].lts^.refs := addr(seq^.opnds[2]);
-      seq^.opnds[2].lts^.rrp := seq^.opnds[2].lts^.rrp + [rrp$write];
-      seq^.opnds[2].h.rrp := [rrp$write];
+      with seq^.opnds[2] do begin
+        h.num := 2;
+        h.kind := operand$inscrutable_memory;
+        lts := utils_$get_new_lts(tok, bb, false);
+        lts^.refs := addr(seq^.opnds[2]);
+        lts^.rrp := lts^.rrp + [rrp$write];
+        h.rrp := [rrp$write];
+      end;
       for k := i^.h.nopnds downto 1 do
         if i^.opnds[k].h.kind = operand$inscrutable_memory then begin
-          seq^.opnds[1].h.num := 1;
-          seq^.opnds[1].h.kind := operand$inscrutable_memory;
-          seq^.opnds[1].lts := i^.opnds[k].lts;
-          seq^.opnds[1].link := i^.opnds[k].link;
-          i^.opnds[k].link := addr(seq^.opnds[1]);
-          seq^.opnds[1].lts^.rrp := seq^.opnds[1].lts^.rrp + [rrp$read];
-          seq^.opnds[1].h.rrp := [rrp$read];
+          with seq^.opnds[1] do begin
+            h.num := 1;
+            h.kind := operand$inscrutable_memory;
+            lts := i^.opnds[k].lts;
+            link := i^.opnds[k].link;
+            i^.opnds[k].link := addr(seq^.opnds[1]);
+            lts^.rrp := lts^.rrp + [rrp$read];
+            h.rrp := [rrp$read];
+          end;
           exit;
         end;
     end;

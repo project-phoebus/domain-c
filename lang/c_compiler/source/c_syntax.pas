@@ -3830,7 +3830,7 @@ begin
       error0(43, lex_line);
       typ.base := c_type_ptr_t(il_178);
     end;
-  case_s(csyn_1e8^.c);
+  case_s(addr(csyn_1e8^.c));
   if token_kind = ctk_semicolon then
     get
   else begin

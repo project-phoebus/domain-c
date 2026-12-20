@@ -163,13 +163,13 @@ function add_sdn(
   type wants a long index), then disp bytes on.  0x0A14F8, cc.a88k
   0x0A2ED8; 5 call sites (c_expr_sem, opt_main); result in A0. }
 function add_dindexn(
-    base: il_$node_ptr_t;
+    base_val: il_$node_ptr_t;
     item: univ_ptr;
-    index: il_$node_ptr_t;
-    disp: integer32;
-    len: integer;
-    align: integer;
-    b23: integer): il_$node_ptr_t; options(val_param); extern;
+    index_val: il_$node_ptr_t;
+    disp_val: integer32;
+    len_val: integer;
+    align_val: integer;
+    b23_val: integer): il_$node_ptr_t; options(val_param); extern;
 
 { ADD_PN - the pointer dereference node (146) of base for item (the
   type a dereferenced pointer points to); an address node gives its
@@ -198,7 +198,7 @@ procedure add_tn(
   cc.a88k 0x0A6634; 41 call sites (c_stmt_sem, commit_top_node, kfold,
   opt_inline, opt_livevar, opt_main, ...); result in A0. }
 function buildtreenode(
-    op: il_$top_t;
+    op_val: il_$top_t;
     in d: univ add_node_$desc_t;
     in ops: univ add_node_$opnds_t;
-    count: integer): il_$node_ptr_t; options(val_param); extern;
+    count_val: integer): il_$node_ptr_t; options(val_param); extern;

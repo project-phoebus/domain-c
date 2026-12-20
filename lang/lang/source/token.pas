@@ -400,7 +400,7 @@ end;
     high < first, then low >= to go on, then high = to stop). }
 
 function dpcmplxtk(
-    in re: double;
+    re: univ_ptr;
     im: univ_ptr): il_$node_ptr_t;
 label
   10;
@@ -409,7 +409,7 @@ var
   first: boolean;
   p, prev, t: il_$node_ptr_t;
 begin
-  pre := addr(re);
+  pre := re;
   pim := im;
   first := true;
   p := token_dcomplex_chain;

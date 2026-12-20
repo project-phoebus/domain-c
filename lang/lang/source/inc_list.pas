@@ -60,7 +60,7 @@ var
 procedure find_file_name(
     name: il_$node_ptr_t;
     delim: char;
-    out path: univ cargs_$chars_t;
+    path: inc_list_$chars_ptr_t;
     out pathlen: integer;
     out found: boolean);
 var
@@ -69,7 +69,7 @@ var
   ok: boolean;
 begin
   searching_flag := false;
-  ok := open_include_list_sub(name, delim, sid, path, pathlen, in_first);
+  ok := open_include_list_sub(name, delim, sid, path^, pathlen, in_first);
   found := true;
   searching_flag := true;
 end;
@@ -87,14 +87,14 @@ procedure open_include_list(
     name: il_$node_ptr_t;
     delim: char;
     var sid: integer;
-    out path: univ cargs_$chars_t;
+    path: inc_list_$chars_ptr_t;
     out pathlen: integer;
     out found: boolean);
 var
   in_first: boolean;
   ok: boolean;
 begin
-  ok := open_include_list_sub(name, delim, sid, path, pathlen, in_first);
+  ok := open_include_list_sub(name, delim, sid, path^, pathlen, in_first);
   found := true;
 end;
 

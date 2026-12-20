@@ -717,26 +717,28 @@ type
 
     Not known from the original: the names; +8, +11..+15. }
   c_desc_t = record
-    size: integer32;                    { +0 }
-    rlen: 0..255;                       { +4 }
-    w6: 0..255;                         { +6 }
-    w8: 0..65535;                       { +8 }
-    flags: packed record                { +10 }
-      b7: boolean;                      { .7: cleared by call_s }
-      b6: boolean;                      { .6: call_s copies it from the
+    case integer of
+      1: (size: integer32;              { +0 }
+          rlen: 0..255;                 { +4 }
+          w6: 0..255;                   { +6 }
+          w8: 0..65535;                 { +8 }
+          flags: packed record          { +10 }
+            b7: boolean;                { .7: cleared by call_s }
+            b6: boolean;                { .6: call_s copies it from the
                                           argument's; extend_boolean
                                           sets it; signed (c_expr_sem's
                                           init_aux sets it for the
                                           signed basic types, the
                                           conversions from the source's
                                           signedness) }
-      b5, b4, b3: boolean;
-      b2: boolean;                      { .2: an array (init_aux: kind
+            b5, b4, b3: boolean;
+            b2: boolean;                { .2: an array (init_aux: kind
                                           127) }
-      b1, b0: boolean;
-      b11: 0..255;                      { +11 }
-    end;
-    unused_12: integer32;               { +12 }
+            b1, b0: boolean;
+            b11: 0..255;                { +11 }
+          end;
+          unused_12: integer32);        { +12 }
+      2: (b16: array [1..16] of char);  { as init_aux clears it }
   end;
 
   { An IL tree node as c_stmt_sem reads and builds it (kinds 137 an
@@ -864,6 +866,7 @@ type
     value: integer32;                   { +4 }
     line: integer;                      { +8 }
   end;
+  c_case_ptr_t = ^c_case_t;
   c_case_t = record
     first: il_$node_ptr_t;              { +0: the evaluation node of the
                                           selector (add_eval) }

@@ -117,6 +117,7 @@ type
 
   { An alias descriptor in a 24-byte frame area (get_single_alias_for_lr
     clears 24 bytes). }
+  mmt_desc24_ptr_t = ^mmt_desc24_t;
   mmt_desc24_t = record
     d: alias_$desc_t;
     l20: integer32;
@@ -1155,7 +1156,7 @@ end;
 
 procedure get_single_alias_for_lr(
     lr: lr_ptr_t;
-    var d: mmt_desc24_t;
+    d: mmt_desc24_ptr_t;
     var found: boolean); options(val_param); internal;
 var
   f: boolean;
@@ -1164,7 +1165,7 @@ var
   i: instr_ptr_t;
   a: alias_$desc_ptr_t;
 begin
-  zero(addr(d), 24);
+  zero(d, 24);
   f := false;
   found := f;
   l := lr^.ltss;
@@ -1181,7 +1182,7 @@ begin
           f := true;
           if a <> nil then begin
             found := f;
-            d.d := a^;
+            d^.d := a^;
           end;
         end
         else begin
@@ -1189,13 +1190,13 @@ begin
             bug_check('MMT_$get_single_alias_for_lr:  multiple alias descriptors for LR %3ZWD%$',
                       lr^.num);
           if found then begin
-            if (d.d.uplevel <> a^.uplevel) or else (d.d.class <> a^.class)
-                or else (d.d.base <> a^.base) then
+            if (d^.d.uplevel <> a^.uplevel) or else (d^.d.class <> a^.class)
+                or else (d^.d.base <> a^.base) then
               bug_check('MMT_$get_single_alias_for_lr:  multiple alias descriptors for LR %3ZWD%$',
                         lr^.num);
-            if (d.d.size <> a^.size) or else a^.inexact
-                or else (d.d.disp <> a^.disp) then
-              d.d.inexact := true;
+            if (d^.d.size <> a^.size) or else a^.inexact
+                or else (d^.d.disp <> a^.disp) then
+              d^.d.inexact := true;
           end;
         end;
       end;
@@ -1301,7 +1302,7 @@ begin
       if (l = nil) or else (mmt_rtn_v_ptr_t(mmt_rtn)^.mem_lr = lr) then
         t := nil
       else begin
-        get_single_alias_for_lr(lr, d, found);
+        get_single_alias_for_lr(lr, addr(d), found);
         if found then
           g := get_token(addr(d.d))
         else
