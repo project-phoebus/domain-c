@@ -1121,9 +1121,9 @@ procedure coerce(
       want: oi_class_t;
       signed: boolean); options(val_param);
   var
+    d: oi_desc_t;
     op: il_$top_t;
     i: integer;
-    d: oi_desc_t;
     n: il_$node_ptr_t;
   begin
     if have = want then

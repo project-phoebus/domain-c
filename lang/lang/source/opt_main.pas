@@ -2360,24 +2360,23 @@ var
       b: g_opt_tree_ptr_t;
       f: boolean): boolean; options(val_param);
   var
-    c: g_opt_tree_ptr_t;
     x: il_$node_ptr_t;
   begin
     no_enforce_parens_and_ucs_eq_1 := false;
-    c := g_opt_tree_ptr_t(b^.opnd[1]);
-    if not (phase_enf_paren in b^.flags) and then not (phase_enf_paren in c^.flags) then begin
+    if not (phase_enf_paren in b^.flags) and then
+       not (phase_enf_paren in g_opt_tree_ptr_t(b^.opnd[1])^.flags) then begin
       if f then begin
         x := b^.opnd[2];
         if x^.kind = disp_node then
           if x^.xp[6]^.kind <> fortran_symbol then
             return;
-        x := c^.opnd[1];
+        x := g_opt_tree_ptr_t(b^.opnd[1])^.opnd[1];
         if x^.kind = disp_node then
           if x^.xp[6]^.kind <> fortran_symbol then
             return;
       end;
       if (a^.uses = 1) and then (a^.opnd[1]^.xw[8] = 1) and then (b^.uses = 1) and then
-         (c^.uses = 1) then
+         (g_opt_tree_ptr_t(b^.opnd[1])^.uses = 1) then
         no_enforce_parens_and_ucs_eq_1 := true;
     end;
   end;

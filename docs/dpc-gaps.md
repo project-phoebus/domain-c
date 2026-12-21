@@ -1829,6 +1829,9 @@ an_kind_t(...), '>')', PAS_$WRITE with the run time's name table).
     `--merge-constant-stores' joins two words and no more.  89 such
     runs in 53 of our routines.  Test: scratch for-t21/mcs.pas.
     domain-pascal-2gdjs.
+    **Fixed in 33905102**, and the zero runs, domain-pascal-01i9j
+    (nil_out_dispinfo identical).  It joins some 12-byte zero runs the
+    image keeps apart (obj_$map, stack_operand).
 
 81. **A varying string passed by value is copied by its length.**  The
     callee's copy of a `varying [1024] of char' value parameter is the
@@ -2424,7 +2427,9 @@ an_kind_t(...), '>')', PAS_$WRITE with the run time's name table).
     agree (cplong in assign_opt, `link #-4').  With locals: 28 of 44
     inside internal ones are 4 short, 17 of 153 inside public ones.
     dpc gives 4 in both cases.  Test: scratch for-t21/nest.pas, in_priv.
-    domain-pascal-gvhlo.
+    domain-pascal-gvhlo.  **Fixed in 33905102**.  It uncovered a longword
+    too many of ours in address_exposed (a `with'), extend (the order),
+    no_enforce_parens_and_ucs_eq_1 and fill_not_killed_sets.
 126. **A set kept across a call goes in the frame.**  `g(a) + g(b)' with
     set results: the image stores the first result in the frame and
     applies the operator from there, `move.l D0,(-12,A6); ...; bsr;

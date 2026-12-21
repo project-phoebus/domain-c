@@ -591,12 +591,11 @@ var
   procedure fill_not_killed_sets;
   var
     n: integer32;
-    size: integer32;
-    p: dbg_word_ptr_t;
-    r: integer32;
     lr: lr_ptr_t;
+    p: dbg_word_ptr_t;
     ip_phys: dbg_phys_ptr_t;
     fp_phys: dbg_phys_ptr_t;
+    size: integer32;
     i: integer;
   begin
     n := rshft(rtn^.l192 + 32, 5);
@@ -610,32 +609,32 @@ var
     fp_phys := univ_ptr(addr(lir_3f90));
     for i := 1 to rtn^.l192 do begin
       lr := rtn^.lr_map^[i];
-      r := lr^.f2.physical_register_number;
+      size := lr^.f2.physical_register_number;
       if rrp$ip_reg in lr^.rrp then begin
-        if (ip_phys^[r] = lr) or else (r > 29) then begin
+        if (ip_phys^[size] = lr) or else (size > 29) then begin
           lr^.node20 := nil;
           next;
         end;
       end
-      else if fp_phys^[r] = lr then begin
+      else if fp_phys^[size] = lr then begin
         lr^.node20 := nil;
         next;
       end;
       if rrp$ip_reg in lr^.rrp then
-        bv_$clear(ip_nk[r], lr)
+        bv_$clear(ip_nk[size], lr)
       else if lr^.mate <> nil then begin
-        if not odd(r) then begin
-          bv_$clear(fp_nk[r], lr);
-          bv_$clear(fp_nk[r + 1], lr);
-          bv_$clear(pair_nk[r], lr);
-          bv_$clear(fp_nk[r], lr^.mate);
-          bv_$clear(fp_nk[r + 1], lr^.mate);
-          bv_$clear(pair_nk[r], lr^.mate);
+        if not odd(size) then begin
+          bv_$clear(fp_nk[size], lr);
+          bv_$clear(fp_nk[size + 1], lr);
+          bv_$clear(pair_nk[size], lr);
+          bv_$clear(fp_nk[size], lr^.mate);
+          bv_$clear(fp_nk[size + 1], lr^.mate);
+          bv_$clear(pair_nk[size], lr^.mate);
         end;
       end
       else begin
-        bv_$clear(fp_nk[r], lr);
-        bv_$clear(pair_nk[r & (~1)], lr);
+        bv_$clear(fp_nk[size], lr);
+        bv_$clear(pair_nk[size & (~1)], lr);
       end;
     end;
   end;
