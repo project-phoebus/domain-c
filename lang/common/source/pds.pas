@@ -265,6 +265,7 @@ function make_aux_field_off_rec(
     field_num: integer;
     offset: integer32): aux_p_t; options(val_param); internal;
 var
+  result: aux_p_t;
   a: aux_p_t;
 begin
   if field_num = 0 then
@@ -272,7 +273,8 @@ begin
   a := alloc_aux_rec(aux_field_off, 26);
   a^.w20 := field_num;
   a^.l22 := offset;
-  make_aux_field_off_rec := a;
+  result := a;
+  make_aux_field_off_rec := result;
 end;
 
 { pds_$make_name - 0x069C60, 0x60 bytes: len + 6 bytes (word arithmetic,
@@ -283,6 +285,7 @@ function pds_$make_name(
     in chars: univ pds_$chars_t;
     len: integer): univ_ptr; options(d0_return);
 var
+  result: univ_ptr;
   n: name_p_t;
   i: 0..65535;
 begin
@@ -292,7 +295,8 @@ begin
   n^.len := len;
   for i := 1 to n^.len do
     n^.chars[i] := chars[i];
-  pds_$make_name := n;
+  result := n;
+  pds_$make_name := result;
 end;
 
 { pds_$make_src_loc - 0x069CE8, 0x64 bytes: file_index above 2047 and
@@ -559,6 +563,7 @@ function pds_$make_arg(
     var_p: univ_ptr;
     attr_p: pds_$attrs_p_t): univ_ptr; options(d0_return);
 var
+  result: univ_ptr;
   a: arg_p_t;
 begin
   if attr_p = nil then
@@ -568,7 +573,8 @@ begin
     var_rec := var_p;
     attrs := attr_p;
   end;
-  pds_$make_arg := a;
+  result := a;
+  pds_$make_arg := result;
 end;
 
 { pds_$add_arg_to_signature - 0x06A66C, 0x74 bytes: arg_num compared
@@ -596,6 +602,7 @@ function pds_$make_alias_rec(
     name_p: univ_ptr;
     src_loc_p: univ_ptr): univ_ptr; options(d0_return);
 var
+  result: univ_ptr;
   r: rec_p_t;
   size: integer;
 begin
@@ -609,7 +616,8 @@ begin
     name := name_p;
     src_loc := src_loc_p;
   end;
-  pds_$make_alias_rec := r;
+  result := r;
+  pds_$make_alias_rec := result;
 end;
 
 { pds_$add_dependent_type_to_alias_rec - 0x06A864, 0x60 bytes: the type
@@ -652,6 +660,7 @@ function pds_$make_file_table(
     nfiles: integer;
     main_index: integer): univ_ptr; options(d0_return);
 var
+  result: univ_ptr;
   t: file_table_p_t;
 begin
   if nfiles = 0 then
@@ -659,7 +668,8 @@ begin
   t := mem_$alloc(general_pool, nfiles * 4 + 4);
   t^.main_index := main_index;
   t^.nfiles := nfiles;
-  pds_$make_file_table := t;
+  result := t;
+  pds_$make_file_table := result;
 end;
 
 { pds_$add_file_entry - 0x06AA7C, 0x80 bytes: index above 2047 and above
@@ -1661,47 +1671,50 @@ end;
 
 function get_name_p(
     r: rec_p_t): name_p_t; options(val_param); internal;
+var
+  result: name_p_t;
 begin
   if r = nil then
     bug_check('\\PDS_\GET_NAME_P -- rec_p is NIL.%$');
   case r^.kind of
     0, 1:
-      get_name_p := r^.name;
+      result := r^.name;
     2:
-      get_name_p := r^.name;
+      result := r^.name;
     3:
-      get_name_p := r^.name;
+      result := r^.name;
     4:
-      get_name_p := r^.name;
+      result := r^.name;
     5:
-      get_name_p := r^.name;
+      result := r^.name;
     6:
-      get_name_p := r^.name;
+      result := r^.name;
     7, 8:
-      get_name_p := r^.name;
+      result := r^.name;
     9:
-      get_name_p := r^.name;
+      result := r^.name;
     10:
-      get_name_p := r^.name;
+      result := r^.name;
     11:
-      get_name_p := r^.name;
+      result := r^.name;
     12:
-      get_name_p := r^.name;
+      result := r^.name;
     13:
-      get_name_p := r^.name;
+      result := r^.name;
     14:
-      get_name_p := r^.name;
+      result := r^.name;
     15:
-      get_name_p := r^.name;
+      result := r^.name;
     16:
-      get_name_p := r^.name;
+      result := r^.name;
     17:
-      get_name_p := r^.name;
+      result := r^.name;
     18, 19, 20, 21, 22:
-      get_name_p := nil;
+      result := nil;
     otherwise
       bug_check('\\PDS_\GET_NAME_P -- Unknown named rec.%$');
   end;
+  get_name_p := result;
 end;
 
 { memcmp - the difference of the first bytes of a and b that differ

@@ -2131,3 +2131,6 @@ cc.m68k unless marked.
     just before it (bvs_$set 0.511 to 0.682, bvs_$clear 0.489 to 0.696,
     bset and bclr; 8 routines).  An unused local would give the frame
     too, so it is not taken as evidence on its own.
+    30 more functions of the same form followed, among them the
+    pass_1_cse_... and pass_2_cse_... families (each about 0.04 better)
+    and pds_$make_arg (0.076 better).

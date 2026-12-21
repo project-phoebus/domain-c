@@ -3176,6 +3176,7 @@ end;
 
 function verify_any_bits;
 var
+  result: boolean;
   m: integer32;
   b: integer32;
   i: integer;
@@ -3223,7 +3224,8 @@ begin
       bug_check('ISC: verify_any_bits has invalid arguments.%$');
     r := false;
   end;
-  verify_any_bits := r;
+  result := r;
+  verify_any_bits := result;
 end;
 
 { isc_$precision_from_rlen_and_size - the bits of a value of register
@@ -3752,6 +3754,7 @@ end;
 
 function side_effect_fortran_symbol_fill_in_size;
 var
+  result: boolean;
   s: isc_node_ptr_t;
 begin
   s := sym;
@@ -3763,7 +3766,8 @@ begin
     otherwise
       bug_check('ISC: side_effect_fortran_symbol_fill_in_size: unrecognized size.%$');
   end;
-  side_effect_fortran_symbol_fill_in_size := true;
+  result := true;
+  side_effect_fortran_symbol_fill_in_size := result;
 end;
 
 { side_effect_var_name_fill_in_size - a variable's size in bits set;
@@ -4000,9 +4004,11 @@ end;
   0x216D8E, 0xB0 bytes: n 8 (written by address). }
 
 function validate_shift_count;
+var
+  result: integer32;
 begin
   if is_in_range(n, 0, 31) then
-    validate_shift_count := n
+    result := n
   else begin
     if isc_user_routines_356 or isc_user_routines_354 then begin
       write('ISC: validate_shift_count(');
@@ -4012,8 +4018,9 @@ begin
     end
     else
       bug_check('ISC: validate_shift_count has invalid arguments.%$');
-    validate_shift_count := 0;
+    result := 0;
   end;
+  validate_shift_count := result;
 end;
 
 { solution_kind_of_symbol - the kind of sym's home solution

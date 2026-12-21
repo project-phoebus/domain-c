@@ -133,6 +133,7 @@ end;
 function sem_utils_$number_of_relevant_low_order_bits(
     var o: opnd_t): integer32; options(val_param);
 var
+  result: integer32;
   k: integer32;
   instr: instr_ptr_t;
   opc: opc$w_t;
@@ -190,5 +191,6 @@ begin
         4: if b16 = 16 then n := 5;
       end;
     end;
-  sem_utils_$number_of_relevant_low_order_bits := n - o.h.count;
+  result := n - o.h.count;
+  sem_utils_$number_of_relevant_low_order_bits := result;
 end;

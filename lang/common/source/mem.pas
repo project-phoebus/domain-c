@@ -540,17 +540,19 @@ function mem_$alloc(
     pool: mem_$pool_t;
     size: integer32): univ_ptr;
 var
+  result: univ_ptr;
   p: pool_ptr_t;
 begin
   p := pool;
   if p = nil then
     ass_$precondition_fail('MEM_$ALLOC -- NIL pool descriptor%$');
   if p^.use_rws then
-    mem_$alloc := rws_alloc(p^.rws, p^.name, size)
+    result := rws_alloc(p^.rws, p^.name, size)
   else if std_$in_range_lower_to_upper(size, 0, max_mrh_item) then
-    mem_$alloc := mrh_alloc(p^.mrh, p^.name, size)
+    result := mrh_alloc(p^.mrh, p^.name, size)
   else
-    mem_$alloc := rws_alloc(p^.big_rws, p^.name, size);
+    result := rws_alloc(p^.big_rws, p^.name, size);
+  mem_$alloc := result;
 end;
 
 { mem_$empty_pool - every item of the pool given back.

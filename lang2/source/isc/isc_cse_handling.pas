@@ -172,13 +172,16 @@ end;
 
 function map_cse_use_ob_to_cse_parent_ob(
     node: isc_node_ptr_t): isc_node_ptr_t; options(val_param);
+var
+  result: isc_node_ptr_t;
 begin
   if node^.kind <> cse_use_ob then begin
     bug_check('ISC: map_cse_use_ob_to_cse_parent_ob: il is not a cse_use_ob.%$');
-    map_cse_use_ob_to_cse_parent_ob := nil;
+    result := nil;
   end
   else
-    map_cse_use_ob_to_cse_parent_ob := node^.cu_parent;
+    result := node^.cu_parent;
+  map_cse_use_ob_to_cse_parent_ob := result;
 end;
 
 { solution_kind_of_cse - the kind of the solution chosen for the CSE of
@@ -262,15 +265,17 @@ end;
 function pass_1_cse_parent_bits_known(
     node: isc_node_ptr_t): integer32; options(val_param);
 var
+  result: integer32;
   s: isc_solution_ptr_t;
 begin
   s := node^.cp_chosen_solution;
   if s = nil then begin
     bug_check('ISC: pass_1_cse_parent_bits_known: chosen_solution is nil, meaning cse has not yet been coded.%$');
-    pass_1_cse_parent_bits_known := 0;
+    result := 0;
   end
   else
-    pass_1_cse_parent_bits_known := s^.bits_known;
+    result := s^.bits_known;
+  pass_1_cse_parent_bits_known := result;
 end;
 
 { pass_1_cse_parent_bits_trusted - the bits_trusted of the solution chosen
@@ -280,15 +285,17 @@ end;
 function pass_1_cse_parent_bits_trusted(
     node: isc_node_ptr_t): integer32; options(val_param);
 var
+  result: integer32;
   s: isc_solution_ptr_t;
 begin
   s := node^.cp_chosen_solution;
   if s = nil then begin
     bug_check('ISC: pass_1_cse_parent_bits_trusted: chosen_solution is nil, meaning cse has not yet been coded.%$');
-    pass_1_cse_parent_bits_trusted := 0;
+    result := 0;
   end
   else
-    pass_1_cse_parent_bits_trusted := s^.bits_trusted;
+    result := s^.bits_trusted;
+  pass_1_cse_parent_bits_trusted := result;
 end;
 
 { pass_1_cse_parent_code_bytes - the code_bytes of the solution chosen for
@@ -334,15 +341,17 @@ end;
 function pass_1_cse_parent_disp(
     node: isc_node_ptr_t): integer32; options(val_param);
 var
+  result: integer32;
   s: isc_solution_ptr_t;
 begin
   s := node^.cp_chosen_solution;
   if s = nil then begin
     bug_check('ISC: pass_1_cse_parent_disp: chosen_solution is nil, meaning cse has not yet been coded.%$');
-    pass_1_cse_parent_disp := 0;
+    result := 0;
   end
   else
-    pass_1_cse_parent_disp := s^.literal_32_bits_value;
+    result := s^.literal_32_bits_value;
+  pass_1_cse_parent_disp := result;
 end;
 
 { pass_1_cse_parent_embedded_sr_temp - the embedded_sr_temp of the
@@ -390,15 +399,17 @@ end;
 function pass_1_cse_parent_lit_value(
     node: isc_node_ptr_t): integer32; options(val_param);
 var
+  result: integer32;
   s: isc_solution_ptr_t;
 begin
   s := node^.cp_chosen_solution;
   if s = nil then begin
     bug_check('ISC: pass_1_cse_parent_lit_value: chosen_solution is nil, meaning cse has not yet been coded.%$');
-    pass_1_cse_parent_lit_value := 0;
+    result := 0;
   end
   else
-    pass_1_cse_parent_lit_value := s^.literal_32_bits_value;
+    result := s^.literal_32_bits_value;
+  pass_1_cse_parent_lit_value := result;
 end;
 
 { pass_1_cse_parent_ip_reg_max - the ip_reg_max of the solution chosen for
@@ -670,6 +681,7 @@ end;
 function pass_1_cse_use_bits_known(
     node: isc_node_ptr_t): integer32; options(val_param);
 var
+  result: integer32;
   s: isc_solution_ptr_t;
 begin
   if node^.kind = cse_use_ob then
@@ -677,10 +689,11 @@ begin
   s := node^.cp_chosen_solution;
   if s = nil then begin
     bug_check('ISC: pass_1_cse_use_bits_known: chosen_solution is nil, meaning cse has not yet been coded.%$');
-    pass_1_cse_use_bits_known := 0;
+    result := 0;
   end
   else
-    pass_1_cse_use_bits_known := s^.bits_known;
+    result := s^.bits_known;
+  pass_1_cse_use_bits_known := result;
 end;
 
 { pass_1_cse_use_bits_trusted - the bits_trusted of the solution chosen
@@ -691,6 +704,7 @@ end;
 function pass_1_cse_use_bits_trusted(
     node: isc_node_ptr_t): integer32; options(val_param);
 var
+  result: integer32;
   s: isc_solution_ptr_t;
 begin
   if node^.kind = cse_use_ob then
@@ -698,10 +712,11 @@ begin
   s := node^.cp_chosen_solution;
   if s = nil then begin
     bug_check('ISC: pass_1_cse_use_bits_trusted: chosen_solution is nil, meaning cse has not yet been coded.%$');
-    pass_1_cse_use_bits_trusted := 0;
+    result := 0;
   end
   else
-    pass_1_cse_use_bits_trusted := s^.bits_trusted;
+    result := s^.bits_trusted;
+  pass_1_cse_use_bits_trusted := result;
 end;
 
 { pass_1_cse_use_code_bytes - the code_bytes of the solution chosen for
@@ -752,6 +767,7 @@ end;
 function pass_1_cse_use_disp(
     node: isc_node_ptr_t): integer32; options(val_param);
 var
+  result: integer32;
   s: isc_solution_ptr_t;
 begin
   if node^.kind = cse_use_ob then
@@ -759,10 +775,11 @@ begin
   s := node^.cp_chosen_solution;
   if s = nil then begin
     bug_check('ISC: pass_1_cse_use_disp: chosen_solution is nil, meaning cse has not yet been coded.%$');
-    pass_1_cse_use_disp := 0;
+    result := 0;
   end
   else
-    pass_1_cse_use_disp := s^.literal_32_bits_value;
+    result := s^.literal_32_bits_value;
+  pass_1_cse_use_disp := result;
 end;
 
 { pass_1_cse_use_embedded_sr_temp - the embedded_sr_temp of the solution
@@ -815,6 +832,7 @@ end;
 function pass_1_cse_use_lit_value(
     node: isc_node_ptr_t): integer32; options(val_param);
 var
+  result: integer32;
   s: isc_solution_ptr_t;
 begin
   if node^.kind = cse_use_ob then
@@ -822,10 +840,11 @@ begin
   s := node^.cp_chosen_solution;
   if s = nil then begin
     bug_check('ISC: pass_1_cse_use_lit_value: chosen_solution is nil, meaning cse has not yet been coded.%$');
-    pass_1_cse_use_lit_value := 0;
+    result := 0;
   end
   else
-    pass_1_cse_use_lit_value := s^.literal_32_bits_value;
+    result := s^.literal_32_bits_value;
+  pass_1_cse_use_lit_value := result;
 end;
 
 { pass_1_cse_use_ip_reg_max - the ip_reg_max of the solution chosen for
@@ -1087,15 +1106,17 @@ end;
 function pass_2_cse_parent_base_reg(
     node: isc_node_ptr_t): isc_solution_ptr_t; options(val_param);
 var
+  result: isc_solution_ptr_t;
   s: isc_solution_ptr_t;
 begin
   s := node^.cp_chosen_solution;
   if s = nil then begin
     bug_check('ISC: pass_2_cse_parent_base_reg: chosen_solution is nil, meaning cse has not yet been coded.%$');
-    pass_2_cse_parent_base_reg := nil;
+    result := nil;
   end
   else
-    pass_2_cse_parent_base_reg := s^.base_register;
+    result := s^.base_register;
+  pass_2_cse_parent_base_reg := result;
 end;
 
 { pass_2_cse_parent_index_reg - the index_reg of the solution chosen for
@@ -1105,15 +1126,17 @@ end;
 function pass_2_cse_parent_index_reg(
     node: isc_node_ptr_t): isc_solution_ptr_t; options(val_param);
 var
+  result: isc_solution_ptr_t;
   s: isc_solution_ptr_t;
 begin
   s := node^.cp_chosen_solution;
   if s = nil then begin
     bug_check('ISC: pass_2_cse_parent_index_reg: chosen_solution is nil, meaning cse has not yet been coded.%$');
-    pass_2_cse_parent_index_reg := nil;
+    result := nil;
   end
   else
-    pass_2_cse_parent_index_reg := s^.index_register;
+    result := s^.index_register;
+  pass_2_cse_parent_index_reg := result;
 end;
 
 { pass_2_cse_parent_obj_w_name - the obj_w_name of the solution chosen for
@@ -1123,15 +1146,17 @@ end;
 function pass_2_cse_parent_obj_w_name(
     node: isc_node_ptr_t): univ_ptr; options(val_param);
 var
+  result: univ_ptr;
   s: isc_solution_ptr_t;
 begin
   s := node^.cp_chosen_solution;
   if s = nil then begin
     bug_check('ISC: pass_2_cse_parent_obj_w_name: chosen_solution is nil, meaning cse has not yet been coded.%$');
-    pass_2_cse_parent_obj_w_name := nil;
+    result := nil;
   end
   else
-    pass_2_cse_parent_obj_w_name := s^.object_with_name;
+    result := s^.object_with_name;
+  pass_2_cse_parent_obj_w_name := result;
 end;
 
 { pass_2_cse_parent_home_solution - the home_solution of the solution
@@ -1142,6 +1167,7 @@ end;
 function pass_2_cse_parent_home_solution(
     node: isc_node_ptr_t): isc_solution_ptr_t; options(val_param);
 var
+  result: isc_solution_ptr_t;
   s: isc_solution_ptr_t;
 begin
   s := node^.cp_chosen_solution;
@@ -1149,7 +1175,8 @@ begin
     bug_check('ISC: pass_2_cse_parent_home_solution: chosen_solution is nil, meaning cse has not yet been coded.%$');
     s := nil;
   end;
-  pass_2_cse_parent_home_solution := s;
+  result := s;
+  pass_2_cse_parent_home_solution := result;
 end;
 
 { pass_2_cse_parent_live_range - the live_range of the solution chosen for
@@ -1159,15 +1186,17 @@ end;
 function pass_2_cse_parent_live_range(
     node: isc_node_ptr_t): lr_ptr_t; options(val_param);
 var
+  result: lr_ptr_t;
   s: isc_solution_ptr_t;
 begin
   s := node^.cp_chosen_solution;
   if s = nil then begin
     bug_check('ISC: pass_2_cse_parent_live_range: chosen_solution is nil, meaning cse has not yet been coded.%$');
-    pass_2_cse_parent_live_range := nil;
+    result := nil;
   end
   else
-    pass_2_cse_parent_live_range := s^.live_range;
+    result := s^.live_range;
+  pass_2_cse_parent_live_range := result;
 end;
 
 { pass_2_cse_parent_ob - pass 2 of the CSE whose parent is parent, in the statement of
@@ -1271,6 +1300,7 @@ end;
 function pass_2_cse_use_base_reg(
     node: isc_node_ptr_t): isc_solution_ptr_t; options(val_param);
 var
+  result: isc_solution_ptr_t;
   s: isc_solution_ptr_t;
 begin
   if node^.kind = cse_use_ob then
@@ -1278,10 +1308,11 @@ begin
   s := node^.cp_chosen_solution;
   if s = nil then begin
     bug_check('ISC: pass_2_cse_use_base_reg: chosen_solution is nil, meaning cse has not yet been coded.%$');
-    pass_2_cse_use_base_reg := nil;
+    result := nil;
   end
   else
-    pass_2_cse_use_base_reg := s^.base_register;
+    result := s^.base_register;
+  pass_2_cse_use_base_reg := result;
 end;
 
 { pass_2_cse_use_index_reg - the index_reg of the solution chosen for the
@@ -1292,6 +1323,7 @@ end;
 function pass_2_cse_use_index_reg(
     node: isc_node_ptr_t): isc_solution_ptr_t; options(val_param);
 var
+  result: isc_solution_ptr_t;
   s: isc_solution_ptr_t;
 begin
   if node^.kind = cse_use_ob then
@@ -1299,10 +1331,11 @@ begin
   s := node^.cp_chosen_solution;
   if s = nil then begin
     bug_check('ISC: pass_2_cse_use_index_reg: chosen_solution is nil, meaning cse has not yet been coded.%$');
-    pass_2_cse_use_index_reg := nil;
+    result := nil;
   end
   else
-    pass_2_cse_use_index_reg := s^.index_register;
+    result := s^.index_register;
+  pass_2_cse_use_index_reg := result;
 end;
 
 { pass_2_cse_use_obj_w_name - the obj_w_name of the solution chosen for
@@ -1313,6 +1346,7 @@ end;
 function pass_2_cse_use_obj_w_name(
     node: isc_node_ptr_t): univ_ptr; options(val_param);
 var
+  result: univ_ptr;
   s: isc_solution_ptr_t;
 begin
   if node^.kind = cse_use_ob then
@@ -1320,10 +1354,11 @@ begin
   s := node^.cp_chosen_solution;
   if s = nil then begin
     bug_check('ISC: pass_2_cse_use_obj_w_name: chosen_solution is nil, meaning cse has not yet been coded.%$');
-    pass_2_cse_use_obj_w_name := nil;
+    result := nil;
   end
   else
-    pass_2_cse_use_obj_w_name := s^.object_with_name;
+    result := s^.object_with_name;
+  pass_2_cse_use_obj_w_name := result;
 end;
 
 { pass_2_cse_use_home_solution - the home_solution of the solution chosen
@@ -1334,6 +1369,7 @@ end;
 function pass_2_cse_use_home_solution(
     node: isc_node_ptr_t): isc_solution_ptr_t; options(val_param);
 var
+  result: isc_solution_ptr_t;
   s: isc_solution_ptr_t;
 begin
   if node^.kind = cse_use_ob then
@@ -1343,7 +1379,8 @@ begin
     bug_check('ISC: pass_2_cse_use_home_solution: chosen_solution is nil, meaning cse has not yet been coded.%$');
     s := nil;
   end;
-  pass_2_cse_use_home_solution := s;
+  result := s;
+  pass_2_cse_use_home_solution := result;
 end;
 
 { pass_2_cse_use_live_range - the live_range of the solution chosen for
@@ -1354,6 +1391,7 @@ end;
 function pass_2_cse_use_live_range(
     node: isc_node_ptr_t): lr_ptr_t; options(val_param);
 var
+  result: lr_ptr_t;
   s: isc_solution_ptr_t;
 begin
   if node^.kind = cse_use_ob then
@@ -1361,10 +1399,11 @@ begin
   s := node^.cp_chosen_solution;
   if s = nil then begin
     bug_check('ISC: pass_2_cse_use_live_range: chosen_solution is nil, meaning cse has not yet been coded.%$');
-    pass_2_cse_use_live_range := nil;
+    result := nil;
   end
   else
-    pass_2_cse_use_live_range := s^.live_range;
+    result := s^.live_range;
+  pass_2_cse_use_live_range := result;
 end;
 
 { pass_2_cse_use_ob - pass 2 of the CSE of the use node use, in the statement of
