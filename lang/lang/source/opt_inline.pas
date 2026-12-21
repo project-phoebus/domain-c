@@ -1124,18 +1124,16 @@ procedure coerce(
     d: oi_desc_t;
     op: il_$top_t;
     i: integer;
-    n: il_$node_ptr_t;
   begin
     if have = want then
       return;
     if (want = 5) or (want = 4) then
       if (have = 5) or else (have = 4) then
         return;
-    n := t;
-    if n^.kind = tree_node then
-      if (n^.tr_op = f_extend_top) or else (n^.tr_op = extend_top) then
-        if n^.xw[13] = want then begin
-          t := n^.xp[10];
+    if t^.kind = tree_node then
+      if (t^.tr_op = f_extend_top) or else (t^.tr_op = extend_top) then
+        if t^.xw[13] = want then begin
+          t := t^.xp[10];
           return;
         end;
     e^.caller^.xw[136] := e^.caller^.xw[136] + 1;

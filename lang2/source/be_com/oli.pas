@@ -1854,6 +1854,7 @@ function recurrence_test(
 label
   99;
 var
+  n: integer32;
   dep: boolean;
   d: integer32;
 begin
@@ -1874,7 +1875,8 @@ begin
       else if d mod a = 0 then
         if (instruction_attributes[i1^.opc].class = class$store) or else
             (instruction_attributes[i2^.opc].class = class$store) then begin
-          record_recurrence(i1, i2, d div a);
+          n := d div a;
+          record_recurrence(i1, i2, n);
           dep := true;
         end;
 99:

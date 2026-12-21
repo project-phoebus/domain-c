@@ -335,6 +335,7 @@ procedure utils_$remove_reader_from_lts(
 var
   lts: lts_ptr_t;
   p: opnd_ptr_t;
+  i: instr_ptr_t;
 begin
   if op^.h.write or else op^.h.modify then
     bug_check('UTILS_$REMOVE_READER_FROM_LTS:  writer not permitted%$');
@@ -352,9 +353,10 @@ begin
   if lts^.refs = nil then
     utils_$excise_lts_cleanly(lts, cascade)
   else if ([rrp$modify, rrp$write] * lts^.rrp <> [])
-          and then (lts^.refs^.link = nil) then
-    discard(utils_$excise_instruction_if_unconsumed(
-              utils_ins_$operands_instruction(lts^.refs), cascade));
+          and then (lts^.refs^.link = nil) then begin
+    i := utils_ins_$operands_instruction(lts^.refs);
+    discard(utils_$excise_instruction_if_unconsumed(i, cascade));
+  end;
 end;
 
 { utils_$remove_lts_from_exposed_list - lts off its exposed list (its
@@ -459,6 +461,7 @@ procedure utils_$excise_lts_cleanly(
     lts: lts_ptr_t;
     cascade: boolean);
 var
+  i: instr_ptr_t;
   lr: lr_ptr_t;
   d: lts_ptr_t;
   p: lts_ptr_t;
@@ -481,9 +484,10 @@ begin
       end;
       if d^.f2.final and then (d^.l28 = nil) and then (d^.l44 = nil) then begin
         utils_$remove_lts_from_final_list(d);
-        if cascade then
-          discard(utils_$excise_instruction_if_unconsumed(
-                    utils_ins_$operands_instruction(d^.refs), true));
+        if cascade then begin
+          i := utils_ins_$operands_instruction(d^.refs);
+          discard(utils_$excise_instruction_if_unconsumed(i, true));
+        end;
       end;
     end;
   end;

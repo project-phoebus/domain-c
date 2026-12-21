@@ -2138,6 +2138,14 @@ cc.m68k unless marked.
     where they would lie without it.  pds_$make_alias_rec has size at
     -10, right after the first longword: result, size, r (0.952 to
     0.990).
+    A call's result stored in a slot the routine never names again and
+    then passed on from its register, `bsr; addq.w #4,sp; move.l
+    a0,(-12,a6); ...; pea (a0)', is a local too: `i := f(x); g(i)'.
+    `g(f(x))' stores nothing (cc.a88k 496 calls against 55).
+    utils_$remove_reader_from_lts 0.885 to 0.941,
+    utils_$excise_lts_cleanly, recurrence_test (`d div a'),
+    trans_$omega_motions, life_$process_routine: each has the image's
+    slots with it.
     A routine nested in an internal one has a longword more for another
     reason (dpc-gaps.md 125), and so has one that keeps a set across a
     call (126): no local is to be added for them.

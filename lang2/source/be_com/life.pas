@@ -610,8 +610,9 @@ var
   last: integer32;
   lr: lr_ptr_t;
   m: lr_ptr_t;
-  c1: lts_ptr_t;
   c2: lts_ptr_t;
+  c1: lts_ptr_t;
+  c: lts_ptr_t;
   lts: lts_ptr_t;
   bb: bb_ptr_t;
 begin
@@ -642,8 +643,8 @@ begin
         m^.rrp := m^.rrp + [rrp$life_mark];
       end
       else begin
-        c1 := life_$initial_equivalence_classes(lr);
-        life_$distribute_ltss_to_new_lrs(rtn, c1, lr, nil);
+        c := life_$initial_equivalence_classes(lr);
+        life_$distribute_ltss_to_new_lrs(rtn, c, lr, nil);
       end;
     end;
     lr := lr^.next;

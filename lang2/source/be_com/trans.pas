@@ -1327,6 +1327,7 @@ label
   10;
 var
   head, bb, b: bb_ptr_t;
+  i: instr_ptr_t;
   lr: lr_ptr_t;
   e: fg_edge_ptr_t;
   base, c: instr_ptr_t;
@@ -1370,8 +1371,8 @@ begin
                 move_base_instr_to_head_of_new_bb(rtn, base, bb);
                 e := bb^.preds^.next_pred;
                 while e <> nil do begin
-                  c := get_omega_candidate(e^.source, bb, lr);
-                  combine_instr_with_omega_base(c, base);
+                  i := get_omega_candidate(e^.source, bb, lr);
+                  combine_instr_with_omega_base(i, base);
                   e := e^.next_pred;
                 end;
                 add_successors_to_work_list(head, bb);
