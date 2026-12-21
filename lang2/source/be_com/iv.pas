@@ -1438,7 +1438,9 @@ end;
 
 function canonicalize_neg_expression;
 var
-  r, l, t: iv_expr_ptr_t;
+  r: iv_expr_ptr_t;
+  t: iv_expr_ptr_t;
+  l: iv_expr_ptr_t;
 begin
   if e^.canonical then begin
     canonicalize_neg_expression := e;
@@ -2137,8 +2139,8 @@ end;
 
 procedure iv_utils_$create_operand_from_expression;
 var
-  i: instr_ptr_t;
   r: iv_expr_ptr_t;
+  i: instr_ptr_t;
 begin
   i := utils_ins_$operands_instruction(o);
   r := iv_utils_$elaborate_expression(iv_utils_$duplicate_expression(e),
@@ -2503,10 +2505,13 @@ end;
 procedure iv_utils_$delete_induction_expr(
     x: iv_iexpr_ptr_t); options(val_param); internal;
 var
-  l, ln, t: iv_lts_ptr_t;
-  a, an: iv_addr_ptr_t;
+  l: iv_lts_ptr_t;
+  ln: iv_lts_ptr_t;
+  a: iv_addr_ptr_t;
+  an: iv_addr_ptr_t;
   p: ^iv_iexpr_ptr_t;
   y: iv_iexpr_ptr_t;
+  t: iv_lts_ptr_t;
 begin
   l := x^.ltss;
   while l <> nil do begin
@@ -3785,8 +3790,10 @@ function ixr_$find_induction_variable(
     m: iv_expr_ptr_t;
     kind: integer): iv_var_ptr_t; options(val_param); internal;
 var
+  t: iv_expr_ptr_t;
   w: iv_var_ptr_t;
-  mm, inc, t: iv_expr_ptr_t;
+  mm: iv_expr_ptr_t;
+  inc: iv_expr_ptr_t;
 begin
   if (v^.f48.kind = kind) and then (m^.kind = iv_value) and then (m^.value = 1) then
     w := v
@@ -4446,8 +4453,10 @@ end;
 procedure ixt_$mark_primary_used_fields(
     x: iv_iexpr_ptr_t); options(val_param); internal;
 var
-  l, ln: iv_lts_ptr_t;
-  a, an: iv_addr_ptr_t;
+  ln: iv_lts_ptr_t;
+  a: iv_addr_ptr_t;
+  an: iv_addr_ptr_t;
+  l: iv_lts_ptr_t;
 begin
   l := x^.ltss;
   while l <> nil do begin
@@ -4811,8 +4820,8 @@ end;
 procedure ixt_$cleanup_segment_references(
     s: lts_ptr_t); options(val_param); internal;
 var
-  d: opnd_ptr_t;
   l: iv_lts_ptr_t;
+  d: opnd_ptr_t;
 begin
   d := s^.refs;
   l := iv_lts_ptr_t(s^.l24);
@@ -4836,8 +4845,11 @@ end;
 procedure ixt_$cleanup_induction_expr(
     x: iv_iexpr_ptr_t); options(val_param); internal;
 var
-  l, ln: iv_lts_ptr_t;
-  s, y, yn: lts_ptr_t;
+  ln: iv_lts_ptr_t;
+  s: lts_ptr_t;
+  y: lts_ptr_t;
+  yn: lts_ptr_t;
+  l: iv_lts_ptr_t;
 begin
   l := x^.ltss;
   while l <> nil do begin
@@ -5237,8 +5249,8 @@ end;
 procedure iv_$locate_induction_variables_at_loop_start(
     var bb: bb_ptr_t);
 var
-  b: bb_ptr_t;
   f: iv_state_ptr_t;
+  b: bb_ptr_t;
 begin
   b := bb;
   new(f);

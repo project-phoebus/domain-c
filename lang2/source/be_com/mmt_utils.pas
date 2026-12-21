@@ -588,8 +588,8 @@ end;
 procedure mmt_utils_$mmt_seq_add_tokens_from_instr(
     instr: instr_ptr_t);
 var
-  j: integer32;
   t: mmt_token_ptr_t;
+  j: integer32;
 begin
   for j := instr^.h.nopnds downto 1 do
     with instr^.opnds[j]: op do

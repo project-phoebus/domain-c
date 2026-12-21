@@ -3410,8 +3410,8 @@ procedure add_serialized_lr_operands(
     var cnt: lir_count_t;
     var regs: lir_regs_t); options(val_param, internal);
 var
-  k: integer32;
   sol: solution_ptr_t;
+  k: integer32;
 begin
   for k := 0 to 31 do
     if (k & 31) in mask then begin

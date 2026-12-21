@@ -178,9 +178,11 @@ procedure mu_$cancel_name(
     len: integer;
     in name: univ pp_$line_t);
 var
+  q: mu_$tle_ptr_t;
   h: integer;
-  p, prev: mu_$macro_ptr_t;
-  t, q: mu_$tle_ptr_t;
+  p: mu_$macro_ptr_t;
+  prev: mu_$macro_ptr_t;
+  t: mu_$tle_ptr_t;
 begin
   h := hash_value(len, name);
   p := hash_table[h];

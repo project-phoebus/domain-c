@@ -2478,8 +2478,8 @@ end;
 
 function address_mode_for_integer32_value;
 var
-  c: il_$node_ptr_t;
   inh: inherited_attributes_ptr_t;
+  c: il_$node_ptr_t;
   s: isc_solution_ptr_t;
 begin
   c := smcontk(integer_ob, v);

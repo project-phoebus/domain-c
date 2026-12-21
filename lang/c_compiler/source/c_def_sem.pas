@@ -1858,8 +1858,8 @@ end;
 
 procedure def_typn;
 var
-  s: c_sym_ptr_t;
   holder: c_tag_ptr_t;
+  s: c_sym_ptr_t;
 begin
   s := gspace(60);
   s^.kind := type_name;

@@ -3876,7 +3876,8 @@ function add_instruction_in_sequence(
     n: integer32;
     bb: bb_ptr_t): instr_ptr_t; options(val_param); internal;
 var
-  c, after: instr_ptr_t;
+  after: instr_ptr_t;
+  c: instr_ptr_t;
 begin
   c := utils_$copy_instr_template_to_bb_end(t, bb);
   oli_copies^[oli_instr_v_ptr_t(t)^.unum - 1] := c;
@@ -6751,8 +6752,8 @@ procedure software_pipeline(
 label
   10, 20;
 var
-  ii0: integer32;
   rp: integer32;
+  ii0: integer32;
 begin
   init_software_pipelining;
   adjust_induction_vars;
@@ -6848,7 +6849,8 @@ end;
 procedure oli_$process_routine(
     var rtn: rtn_t); options(val_param);
 var
-  bb, l: bb_ptr_t;
+  l: bb_ptr_t;
+  bb: bb_ptr_t;
 begin
   if cargs_$options.opt < 6 then
     return;

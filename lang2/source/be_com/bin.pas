@@ -1021,8 +1021,8 @@ procedure close_previous_routine; internal;
 var
   rtn: bin_rtn_ptr_t;
   r: code_range_ptr_t;
-  nxt: code_range_ptr_t;
   size: integer32;
+  nxt: code_range_ptr_t;
   file_index: integer;
   line: integer;
 begin

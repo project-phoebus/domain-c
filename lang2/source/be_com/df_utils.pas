@@ -164,9 +164,9 @@ procedure mark_lts(
     lr: lr_ptr_t);
 var
   op: opnd_ptr_t;
-  instr: instr_ptr_t;
   l: lr_ptr_t;
   e: fg_edge_ptr_t;
+  instr: instr_ptr_t;
 begin
   if lts <> nil then begin
     op := lts^.refs;

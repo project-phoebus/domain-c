@@ -377,8 +377,8 @@ end;
 function user_atomicness(
     n: il_$node_ptr_t): boolean; options(val_param); internal;
 var
-  l: il_$node_ptr_t;
   r: il_$node_ptr_t;
+  l: il_$node_ptr_t;
 begin
   if (n = nil) or else (n^.kind <> assign_node) then
     bug_check('IL_UTILS_$\USER_ATOMICNESS --- node^.kind is not an assign_node.%.');

@@ -725,8 +725,8 @@ procedure fg_utils_$compute_dfs_lists(
     level: integer32;
     p3: boolean);
 var
-  b: bb_ptr_t;
   start: bb_ptr_t;
+  b: bb_ptr_t;
 begin
   if not fg_96 then begin
     b := rtn^.bbs;

@@ -272,8 +272,8 @@ procedure make_copy(
 var
   instr: instr_ptr_t;
   mv: instr_ptr_t;
-  count: integer32;
   lts: lts_ptr_t;
+  count: integer32;
 begin
   if src.h.kind in [operand$ip_reg..operand$well_behaved_memory] then begin
     instr := utils_ins_$operands_instruction(addr(src));
@@ -881,8 +881,8 @@ end;
 procedure write_cc_or_delete_instr(
     instr: instr_ptr_t); options(val_param); internal;
 var
-  lr: lr_ptr_t;
   lts: lts_ptr_t;
+  lr: lr_ptr_t;
 begin
   if instr^.h.sets_cc or else instr^.h.fp_ccs then begin
     lr := lir_$new_live_range_for_kind(ord(instr^.opnds[2].h.kind));
@@ -3175,8 +3175,9 @@ procedure adjust_hammock_contents(
     disp: integer32); options(val_param); internal;
 var
   b: bb_ptr_t;
-  l, f: lts_ptr_t;
   r: opnd_ptr_t;
+  l: lts_ptr_t;
+  f: lts_ptr_t;
 begin
   b := bb;
   while b <> nil do begin
@@ -4045,8 +4046,10 @@ function validate_lts_for_tst(
     arg: univ_ptr;
     out pair: tr_pair_t): integer; options(val_param);
 var
-  l, prev: lts_ptr_t;
-  fin, i: instr_ptr_t;
+  prev: lts_ptr_t;
+  l: lts_ptr_t;
+  fin: instr_ptr_t;
+  i: instr_ptr_t;
 begin
   pair.b := nil;
   l := utils_$find_final_lts(tr_tst_arg_ptr_t(arg)^.lr, bb);

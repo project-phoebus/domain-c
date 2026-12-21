@@ -306,8 +306,8 @@ end;
 procedure check_cse_uses(
     in r: g_opt_num_t);
 var
-  p: g_opt_cse_ptr_t;
   u: g_opt_cse_ptr_t;
+  p: g_opt_cse_ptr_t;
   dead: boolean;
 begin
   p := g_opt_cse_ptr_t(opt_4009c[r]^.cses);

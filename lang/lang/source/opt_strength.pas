@@ -623,8 +623,9 @@ procedure opt_str_$add_substitution_point(
     var new: il_$node_ptr_t;
     var old: il_$node_ptr_t);
 var
-  n, o: il_$node_ptr_t;
+  n: il_$node_ptr_t;
   t: sr_temp_ptr_t;
+  o: il_$node_ptr_t;
   p: sr_point_ptr_t;
 begin
   o := old;

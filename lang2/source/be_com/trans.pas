@@ -563,7 +563,10 @@ end;
 function n_zero_high_bits(
     o: opnd_ptr_t): integer32; options(val_param);
 var
-  n, k, bits, mask: integer32;
+  bits: integer32;
+  n: integer32;
+  k: integer32;
+  mask: integer32;
 begin
   n := oprs_high_bits_known(o^, bits);
   mask := lshft(1, 31);
@@ -976,8 +979,9 @@ procedure merge_mate_lr(
     l: lts_ptr_t;
     lr: lr_ptr_t); options(val_param); internal;
 var
-  o, m: opnd_ptr_t;
   rest: lts_ptr_t;
+  o: opnd_ptr_t;
+  m: opnd_ptr_t;
 begin
   o := l^.refs;
   while o <> nil do begin

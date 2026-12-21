@@ -4929,8 +4929,8 @@ end;
 function ra_$spill_zero_cost_lrs(
     rtn: rtn_ptr_t): boolean; options(val_param); internal;
 var
-  lr: ra_lr_ptr_t;
   s: ra_lts_ptr_t;
+  lr: ra_lr_ptr_t;
 begin
   ra_$spill_zero_cost_lrs := false;
   return;

@@ -470,8 +470,8 @@ end;
 procedure fga_$compute_asynchronous_paths(
     rtn: rtn_ptr_t); options(val_param); internal;
 var
-  bb: bb_ptr_t;
   target: bb_ptr_t;
+  bb: bb_ptr_t;
 begin
   bb := rtn^.bbs;
   while bb <> nil do begin

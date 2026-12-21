@@ -228,8 +228,8 @@ procedure pass_1_cse_parent_ob(
     tree: isc_node_ptr_t;
     inh: inherited_attributes_ptr_t); options(val_param);
 var
-  inh2: inherited_attributes_ptr_t;
   sols: solution_list_ptr_t;
+  inh2: inherited_attributes_ptr_t;
   s: isc_solution_ptr_t;
 begin
   if tree^.kind <> gen_tree_node then begin
@@ -641,8 +641,8 @@ procedure pass_1_cse_use_ob(
     tree: isc_node_ptr_t;
     inh: inherited_attributes_ptr_t); options(val_param);
 var
-  inh2: inherited_attributes_ptr_t;
   sols: solution_list_ptr_t;
+  inh2: inherited_attributes_ptr_t;
   s: isc_solution_ptr_t;
   parent: isc_node_ptr_t;
 begin

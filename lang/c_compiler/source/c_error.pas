@@ -442,8 +442,8 @@ procedure cgerr(
     line: integer;
     arg: univ_ptr);
 var
-  number: integer;
   severity: integer;
+  number: integer;
 begin
   lex_fatal := false;
   lex_fatal := false;

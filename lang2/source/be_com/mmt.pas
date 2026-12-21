@@ -1227,8 +1227,8 @@ end;
 procedure mmt_$allocate_scratch_vectors(
     bytes: integer32);
 var
-  size: integer32;
   p: integer32;
+  size: integer32;
 begin
   size := bytes * 5;
   mmt_scratch := rws_$alloc_heap(size);

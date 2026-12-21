@@ -516,9 +516,9 @@ function pds_$make_signature_rec(
     result_p: univ_ptr;
     nargs_val: integer): univ_ptr; options(d0_return);
 var
-  r: rec_p_t;
   s: src_loc_p_t;
   size: integer;
+  r: rec_p_t;
 begin
   if src_loc_p = nil then
     s := pds_$make_src_loc(0, 0)
@@ -973,9 +973,9 @@ function pds_$make_explicit_enum_rec(
     size: integer;
     nelements: integer): univ_ptr; options(d0_return);
 var
-  r: rec_p_t;
   s: src_loc_p_t;
   rec_size: integer;
+  r: rec_p_t;
 begin
   if src_loc_p = nil then
     s := pds_$make_src_loc(0, 0)
@@ -1541,9 +1541,9 @@ end;
 function make_incl_start_scope_rec(
     index: integer): rec_p_t; options(val_param); internal;
 var
-  r: rec_p_t;
   b: bucket_p_t;
   size: integer;
+  r: rec_p_t;
 begin
   size := 36;
   r := alloc_rec(incl_start_scope_kind, size);

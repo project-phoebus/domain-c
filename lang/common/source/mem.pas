@@ -640,8 +640,8 @@ end;
 procedure mem_$release(
     in out mark: mem_$mark_t);
 var
-  m: mark_ptr_t;
   p: pool_ptr_t;
+  m: mark_ptr_t;
 begin
   if mark = nil then
     ass_$precondition_fail('MEM_$RELEASE -- NIL mark%$');

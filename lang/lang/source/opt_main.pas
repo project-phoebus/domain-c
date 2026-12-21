@@ -2089,8 +2089,8 @@ end;
 
 procedure coalesce_adjacent_and_eliminate_dead_assignments; internal;
 var
-  s: g_opt_stmt_ptr_t;
   t: g_opt_stmt_ptr_t;
+  s: g_opt_stmt_ptr_t;
 begin
   s := g_opt_stmt_ptr_t(il_d4);
   while s <> nil do begin

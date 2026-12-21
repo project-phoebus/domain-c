@@ -1453,8 +1453,8 @@ function get_last_lts_in_bb(
     lr: lr_ptr_t;
     bb: bb_ptr_t): lts_ptr_t; options(val_param); internal;
 var
-  l: lts_ptr_t;
   prev: lts_ptr_t;
+  l: lts_ptr_t;
 begin
   l := utils_$find_final_lts(lr, bb);
   if l = nil then begin
@@ -1824,9 +1824,9 @@ end;
 
 procedure utils_$drop_jbi_input;
 var
+  input: lts_ptr_t;
   q: ut_jbi_ptr_t;
   l: lts_ptr_t;
-  input: lts_ptr_t;
 begin
   if ut_jbi_ptr_t(j^.instr^.opnds[3].link) = j then
     j^.instr^.opnds[3].link := opnd_ptr_t(j^.next_op)

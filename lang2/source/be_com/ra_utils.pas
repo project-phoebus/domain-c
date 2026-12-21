@@ -764,10 +764,10 @@ end;
 
 procedure compute_pass_through; internal;
 var
+  pass: bv_ptr_t;
   bb: bb_ptr_t;
   b: bb_ptr_t;
   h: ru_ham_ptr_t;
-  pass: bv_ptr_t;
   ip: 0..65535;
   fp: integer;
 begin
@@ -863,8 +863,8 @@ end;
 
 function initialize_hammock_data: boolean; internal;
 var
-  n: integer32;
   p: integer32;
+  n: integer32;
 begin
   n := count_hammocks(ru_ham_ptr_t(lir_main_c70));
   if n = 0 then begin

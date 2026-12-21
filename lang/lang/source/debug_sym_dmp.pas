@@ -1077,8 +1077,9 @@ function get_sect_rel_location_rep(
     sect: integer;
     offset: integer32): univ_ptr; options(val_param); internal;
 var
-  list, loc: univ_ptr;
   n: integer32;
+  list: univ_ptr;
+  loc: univ_ptr;
 begin
   list := loc_build__open_list(loc_pool, 0, false);
   loc := loc_build__relative_loc(1, sect, offset, nil);
@@ -1185,11 +1186,11 @@ procedure may_need_common_aux(
     typ_p: il_$node_ptr_t;
     field_num: integer); options(val_param); internal;
 var
+  aux: univ_ptr;
   flags: integer32;
   t: il_$node_ptr_t;
   size: integer32;
   align: integer;
-  aux: univ_ptr;
 begin
   if rec_p = nil then
     bug_check('\\DEBUG_SYM_DMP_\MAY_NEED_COMMON_AUX -- rec_p is NIL.%$');
@@ -1342,8 +1343,10 @@ end;
 function get_alias_rep(
     a: il_$node_ptr_t): univ_ptr; options(val_param); internal;
 var
-  name, src, typ: univ_ptr;
   r: univ_ptr;
+  name: univ_ptr;
+  src: univ_ptr;
+  typ: univ_ptr;
 begin
   if a^.xp[8] <> nil then begin
     get_alias_rep := a^.xp[8];

@@ -1110,9 +1110,9 @@ end;
 procedure optimize_and_code_depth_first(
     b: il_$node_ptr_t); options(val_param); internal;
 var
-  e: rb_edge_ptr_t;
   blk: il_$node_ptr_t;
   ref: il_$node_ptr_t;
+  e: rb_edge_ptr_t;
 begin
   b^.blk_atts.visited_depth_first := true;
   e := rb_edge_ptr_t(b^.xp[61]);
