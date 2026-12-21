@@ -603,8 +603,8 @@ function pds_$make_alias_rec(
     src_loc_p: univ_ptr): univ_ptr; options(d0_return);
 var
   result: univ_ptr;
-  r: rec_p_t;
   size: integer;
+  r: rec_p_t;
 begin
   if name_p = nil then
     bug_check('PDS_$MAKE_ALIAS_REC -- no name????.%$');

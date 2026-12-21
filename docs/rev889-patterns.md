@@ -2131,6 +2131,13 @@ cc.m68k unless marked.
     scores (def_su 0.738 to 1.000) are the `link' and the offsets.
     There the extra longword is evidence of some local, since other
     functions of the same units agree without one, but not of this one.
+    Where the image names a slot it can confirm the longword:
+    mem_$alloc stores its result at -8 just before the return,
+    zzzzz_$preallocate_case_table has size at -8 and
+    iv_utils_$locate_definition no at -16, each one longword below
+    where they would lie without it.  pds_$make_alias_rec has size at
+    -10, right after the first longword: result, size, r (0.952 to
+    0.990).
     A routine nested in an internal one has a longword more for another
     reason (dpc-gaps.md 125), and so has one that keeps a set across a
     call (126): no local is to be added for them.
