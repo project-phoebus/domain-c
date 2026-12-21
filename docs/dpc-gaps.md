@@ -2414,3 +2414,14 @@ an_kind_t(...), '>')', PAS_$WRITE with the run time's name table).
     its rule that an else part keeps what its test loaded, which holds
     for a plain load but not for this copy.
     **Fixed in 1d79f9ca** (identical again).
+125. **A routine nested in an internal one reserves two longwords.**  An
+    internal routine and a nested one each reserve a longword at the top
+    of the frame; one nested in an internal routine has both.  Of the
+    nested routines with no locals and no `with', all 9 inside internal
+    ones have 4 bytes more than dpc's (exs's set_bit and its siblings in
+    exception_info, cc.a88k 0x068DF4, `link #-8'; cargs's option_error,
+    `link #-8' around one `bsr'), and 31 of the 35 inside public ones
+    agree (cplong in assign_opt, `link #-4').  With locals: 28 of 44
+    inside internal ones are 4 short, 17 of 153 inside public ones.
+    dpc gives 4 in both cases.  Test: scratch for-t21/nest.pas, in_priv.
+    domain-pascal-gvhlo.

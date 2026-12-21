@@ -2411,25 +2411,23 @@ var
       size: integer;
       sgn: boolean): rlens_t; options(val_param);
   var
-    result: rlens_t;
     k: integer32;
   begin
     if t^.kind in [blogical_ob..char_ob, char16_ob, binteger_ob] then begin
       if (t^.int_value >= -32768) and then (t^.int_value <= 32767) then
-        result := [2, 4]
+        possible_rlens_of_operand := [2, 4]
       else
-        result := [4];
+        possible_rlens_of_operand := [4];
     end
     else if (t^.kind = disp_node) and then (t^.xl[8] = 2) and then (t^.xw[8] = 1) and then
             ((t^.xp[6]^.kind = fortran_symbol) or else (t^.xp[6]^.kind = var_name))
                 and then
             (opt_str_$opmod_of_operand(t^.xp[6], 2, true) = 4) then
-      result := [2, 4]
+      possible_rlens_of_operand := [2, 4]
     else begin
       k := opt_str_$opmod_of_operand(t, size, sgn);
-      result := [k];
+      possible_rlens_of_operand := [k];
     end;
-    possible_rlens_of_operand := result;
   end;
 
   { crush_disp_2 - operand t (by address) used at 4 bytes: a constant

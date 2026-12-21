@@ -3229,7 +3229,6 @@ var
       in cx: c_cexp_t;
       nm: il_$node_ptr_t): boolean; options(val_param);
   var
-    result: boolean;
     ok: boolean;
   begin
     ok := true;
@@ -3245,8 +3244,7 @@ var
       error2(79, cx.line, cx.sym, name);
       ok := false;
     end;
-    result := ok;
-    check_addr_init := result;
+    check_addr_init := ok;
   end;
 
 begin

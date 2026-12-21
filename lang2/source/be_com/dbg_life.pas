@@ -556,7 +556,6 @@ var
       all: boolean;
       var arr: dbg_vecs_t): dbg_word_ptr_t; options(val_param);
   var
-    result: dbg_word_ptr_t;
     i: integer32;
     j: integer32;
   begin
@@ -572,8 +571,7 @@ var
           j := j - 1;
         end;
       end;
-    result := p;
-    initialize_not_killed_array := result;
+    initialize_not_killed_array := p;
   end;
 
   { fill_not_killed_sets - the not-killed vectors by register: 30

@@ -2118,19 +2118,18 @@ cc.m68k unless marked.
     variables: two crc_t's, l and h (htm_$hash_quad 0.301 to 0.386,
     htm_$hash_running_quad_multiple 0.184 to 0.400).
 
-274. **A frame a longword larger than ours, unused, is a local the
-    optimizer kept in a register.**  The short routines show it plainly:
-    create_solution_for_ip_reg's frame is 8 with the result at -4 and
-    nothing at -8, bvs_$set's is 4 with nothing in it.  A function whose
-    every use of its name is an assignment, with no return or exit,
-    held its result in a local and assigned the name once at the end;
-    that gives the frame and moves the code nearer the image
-    (def_su 0.738 to 1.000, pass_1_isc_call_addr_of_temp 0.750 to
-    1.000, create_solution_for_ip_reg 0.769 to 0.923; 54 functions).
-    An index used twice in one statement, `bit div 32', was a local set
-    just before it (bvs_$set 0.511 to 0.682, bvs_$clear 0.489 to 0.696,
-    bset and bclr; 8 routines).  An unused local would give the frame
-    too, so it is not taken as evidence on its own.
-    30 more functions of the same form followed, among them the
-    pass_1_cse_... and pass_2_cse_... families (each about 0.04 better)
-    and pds_$make_arg (0.076 better).
+274. **A frame a longword larger than ours, unused, can be a local the
+    optimizer kept in a register.**  create_solution_for_ip_reg's frame
+    is 8 with the result at -4 and nothing at -8; bvs_$set's is 4 with
+    nothing in it.  An index used twice in one statement, `bit div 32',
+    held in a local set just before it gives the frame and changes the
+    code (bvs_$set 0.511 to 0.682, bvs_$clear 0.489 to 0.696, bset and
+    bclr).  A function that only assigns its name can hold the result in
+    a local and assign the name once at the end.
+    How far the evidence goes: 87 routines are written so.  In 22 the
+    instructions changed.  In 65 only the frame did, and their higher
+    scores (def_su 0.738 to 1.000) are the `link' and the offsets.
+    There the extra longword is evidence of some local, since other
+    functions of the same units agree without one, but not of this one.
+    A routine nested in an internal one has a longword more for another
+    reason (dpc-gaps.md 125): no local is to be added for it.
