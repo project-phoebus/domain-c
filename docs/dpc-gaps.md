@@ -2425,3 +2425,12 @@ an_kind_t(...), '>')', PAS_$WRITE with the run time's name table).
     inside internal ones are 4 short, 17 of 153 inside public ones.
     dpc gives 4 in both cases.  Test: scratch for-t21/nest.pas, in_priv.
     domain-pascal-gvhlo.
+126. **A set kept across a call goes in the frame.**  `g(a) + g(b)' with
+    set results: the image stores the first result in the frame and
+    applies the operator from there, `move.l D0,(-12,A6); ...; bsr;
+    or.l (-12,A6),D0' (getphase, cc.a88k 0x0A1544; ok_node, add_sdn,
+    add_disp_node, add_pn).  dpc does so for integers, but keeps a set
+    in a saved register, `move.l D0,D2 ... or.l D0,D2', and the frame is
+    4 smaller.  A call's result combined after another call, all types:
+    the frame 55 times and a register 4 in cc.m68k, 78 and 13 in
+    cc.a88k.  Test: scratch for-t21/setcall.pas.

@@ -934,7 +934,6 @@ end;
 
 function add_sdn;
 var
-  result: il_$node_ptr_t;
   dn: an_ptr_t;                         { D3 }
   b: il_$node_ptr_t;                    { A3 }
   x: an_ptr_t;                          { A2 }
@@ -971,8 +970,7 @@ begin
     vv^.at_32 := vv^.at_32 + [var_$mentioned_in_sym_disp];
   if dn <> nil then
     res := add_dn(res, dn^.sym, dn^.disp);
-  result := res;
-  add_sdn := result;
+  add_sdn := res;
 end;
 
 { add_dindexn - see add_node.ins.pas.

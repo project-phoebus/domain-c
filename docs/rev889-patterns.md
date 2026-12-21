@@ -2126,10 +2126,11 @@ cc.m68k unless marked.
     code (bvs_$set 0.511 to 0.682, bvs_$clear 0.489 to 0.696, bset and
     bclr).  A function that only assigns its name can hold the result in
     a local and assign the name once at the end.
-    How far the evidence goes: 87 routines are written so.  In 22 the
-    instructions changed.  In 65 only the frame did, and their higher
+    How far the evidence goes: 86 routines are written so.  In 22 the
+    instructions changed.  In 64 only the frame did, and their higher
     scores (def_su 0.738 to 1.000) are the `link' and the offsets.
     There the extra longword is evidence of some local, since other
     functions of the same units agree without one, but not of this one.
     A routine nested in an internal one has a longword more for another
-    reason (dpc-gaps.md 125): no local is to be added for it.
+    reason (dpc-gaps.md 125), and so has one that keeps a set across a
+    call (126): no local is to be added for them.
