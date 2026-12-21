@@ -1995,12 +1995,12 @@ var
 
   procedure write_transfer_vectors;
   var
+    name: il_$node_ptr_t;
     seen: unix_objmod_$words_ptr_t;
-    j: unix_objmod_$jmp_ptr_t;
     h: unix_objmod_$scnhdr_ptr_t;
-    n: integer;
-    base: integer;
+    n: integer32;
     found: boolean;
+    base: integer;
     i: integer;
   begin
     n := 0;
@@ -2020,13 +2020,12 @@ var
           end;
         if not found then begin
           n := n + 1;
-          j := putobj(uobj_obj_pos, 6);
-          obj_map_5d18 := j;
+          obj_map_5d18 := putobj(uobj_obj_pos, 6);
           tv^.xw[8] := uobj_nsyms;
           uobj_nsyms := uobj_nsyms + 1;
-          j^.op := 16#4EF9;
+          unix_objmod_$jmp_ptr_t(obj_map_5d18)^.op := 16#4EF9;
           tv^.xl[3] := uobj_obj_pos + uobj_addr_bias;
-          j^.addr := 0;
+          unix_objmod_$jmp_ptr_t(obj_map_5d18)^.addr := 0;
           freeobj(obj_map_5d18);
           uobj_obj_pos := uobj_obj_pos + 6;
           seen^[n] := tv^.xw[9];
@@ -2037,9 +2036,10 @@ var
         uobj_reloc_scnhdr_pos := uobj_scnhdr_pos;
       if ((uobj_obj_pos - tv_start) & 3) <> 0 then
         uobj_obj_pos := (uobj_obj_pos & (-4)) + 4;
-      h := putobj(uobj_scnhdr_pos, 40);
-      scnhdr_map := h;
-      unix_put_obj_name(h^.s_name, strtk('.aptv', 5));
+      scnhdr_map := putobj(uobj_scnhdr_pos, 40);
+      h := scnhdr_map;
+      name := strtk('.aptv', 5);
+      unix_put_obj_name(h^.s_name, name);
       h^.s_paddr := tv_start + uobj_addr_bias + data_5c54;
       h^.s_vaddr := h^.s_paddr;
       h^.s_size := uobj_obj_pos - tv_start;
