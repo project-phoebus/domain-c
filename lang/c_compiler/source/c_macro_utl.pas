@@ -415,8 +415,12 @@ end;
 procedure mu_$compress_macro(
     in out list: mu_$tle_ptr_t);
 var
-  prev, cur, p, tmp: mu_$tle_ptr_t;
-  i, n: integer;
+  tmp: mu_$tle_ptr_t;
+  prev: mu_$tle_ptr_t;
+  cur: mu_$tle_ptr_t;
+  p: mu_$tle_ptr_t;
+  i: integer;
+  n: integer;
   c: char;
 begin
   prev := nil;

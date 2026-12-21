@@ -680,8 +680,8 @@ var
   m: il_$node_ptr_t;
   name: univ_ptr;
   sz: integer32;
-  newsz: integer32;
   f: il_$var_attrs_t;
+  newsz: integer32;
 begin
   if rrp$fp_reg_odd_only in lr^.rrp then
     lr := lr^.mate;

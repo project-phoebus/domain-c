@@ -3637,8 +3637,8 @@ procedure dfs_walk(
 label
   10;
 var
-  expanded: boolean;
   l: oi_site_list_ptr_t;
+  expanded: boolean;
   x: oi_call_t;
   ed: oi_edge_ptr_t;
 begin

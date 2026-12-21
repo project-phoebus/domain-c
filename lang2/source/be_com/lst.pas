@@ -1329,8 +1329,8 @@ procedure lst_$prasm_address_mode(
     cell: cell_ptr_t); options(val_param); internal;
 var
   opc: opc$w_t;
-  d: integer32;
   base: integer32;
+  d: integer32;
   sign: char;
 begin
   opc := cell^.h.opc;

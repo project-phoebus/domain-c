@@ -2573,9 +2573,13 @@ end;
 
 procedure loop_memory_analysis; internal;
 var
-  lr: lr_ptr_t;
-  b, contents, last, entries, exits: bb_ptr_t;
   mark: integer32;
+  b: bb_ptr_t;
+  contents: bb_ptr_t;
+  last: bb_ptr_t;
+  entries: bb_ptr_t;
+  exits: bb_ptr_t;
+  lr: lr_ptr_t;
 begin
   lr := com_rtn^.lrs;
   while lr <> nil do begin
@@ -2778,10 +2782,12 @@ function attempt_load_elimination(
 label
   9;
 var
-  r, phys: boolean;
-  m: lts_ptr_t;
-  k, disp: integer32;
+  r: boolean;
   bp: utils_$birthpoint_t;
+  phys: boolean;
+  m: lts_ptr_t;
+  k: integer32;
+  disp: integer32;
   st: instr_ptr_t;
   c: integer;
 begin

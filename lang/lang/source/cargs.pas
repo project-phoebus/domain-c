@@ -468,9 +468,9 @@ var
   procedure parse_opt_on_or_off(
       var s: cargs_opt_set_t);
   var
-    required: boolean;
     found: boolean;
     j: 0..31;
+    required: boolean;
   begin
     required := true;
     repeat

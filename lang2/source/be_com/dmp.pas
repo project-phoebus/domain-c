@@ -575,10 +575,11 @@ end;
   `subq.l #1'). }
 procedure dmp_$reg_set;
 var
-  sep: char;
   start: 0..65535;
   i: 0..65535;
-  first, last: integer32;
+  sep: char;
+  first: integer32;
+  last: integer32;
 begin
   sep := '[';
   i := 0;

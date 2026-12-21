@@ -1241,11 +1241,11 @@ end;
 
 function ra_utils_$spill_pass_through_lrs;
 var
-  bb: bb_ptr_t;
+  st: status_$t;
   mark: integer32;
   lr: lr_ptr_t;
   s: lts_ptr_t;
-  st: status_$t;
+  bb: bb_ptr_t;
 begin
   ra_utils_$spill_pass_through_lrs := false;
   ru_rtn := addr(rtn);

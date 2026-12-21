@@ -1720,10 +1720,10 @@ var
 
   procedure get_identifier;
   var
+    buf: array [1..4096] of char;
     n: 0..4096;
     c: char;
     clipped: boolean;
-    buf: array [1..4096] of char;
   begin
     n := 0;
     c := ch;

@@ -3508,8 +3508,8 @@ procedure emergency_nop(
     reg: integer32;
     after: boolean); options(val_param, internal);
 var
-  opc: opc$w_t;
   i: instr_ptr_t;
+  opc: opc$w_t;
 begin
   if reg < 0 then
     opc := ord(opc$nop)

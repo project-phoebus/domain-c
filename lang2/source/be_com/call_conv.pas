@@ -489,9 +489,9 @@ procedure fill_arg_desc_using_ptt(
     in code: integer;
     in n: il_$node_ptr_t);
 var
-  mode: integer;
-  rl: integer;
   sz: integer32;
+  rl: integer;
+  mode: integer;
 begin
   mode := 0;
   d.f20.kind := 0;

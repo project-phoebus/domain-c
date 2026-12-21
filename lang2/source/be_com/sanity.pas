@@ -57,9 +57,9 @@ var
   count: integer32;
   acc: rrp$set_t;
   lts: lts_ptr_t;
-  n: integer32;
   op: opnd_ptr_t;
   bits: rrp$set_t;
+  n: integer32;
 begin
   lr := rtn.lrs;
   while lr <> nil do begin

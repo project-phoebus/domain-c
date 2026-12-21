@@ -368,9 +368,9 @@ var
   label
     10;
   var
-    sid: integer;
-    st: status_$t;
     uid: uid_$t;
+    st: status_$t;
+    sid: integer;
   begin
     has_suffix := false;
     if opt_name.length = 0 then begin

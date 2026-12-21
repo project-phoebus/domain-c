@@ -890,9 +890,11 @@ end;
 procedure objutil_$inlib_terminate;
 var
   p: objutil_lib_ptr_t;
+  n: objutil_name_ptr_t;
+  n2: objutil_name_ptr_t;
+  s: objutil_sect_ptr_t;
   st: status_$t;
-  n, n2: objutil_name_ptr_t;
-  s, s2: objutil_sect_ptr_t;
+  s2: objutil_sect_ptr_t;
 begin
   lib_cursor := nil;
   while lib_head <> nil do begin

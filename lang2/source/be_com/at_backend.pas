@@ -469,8 +469,9 @@ end;
 procedure query_user_for_routine_name(
     var name: prtsub_$line_t); options(val_param); internal;
 var
-  cnt, len: integer;
   status: status_$t;
+  cnt: integer;
+  len: integer;
 begin
   vfmt_$ws(2, 'Enable diagnostic output for what routine? %$');
   len := 256;
