@@ -1109,9 +1109,9 @@ end;
 
 procedure debug_sym_dmp_$add_loc_info;
 var
+  reg, list, aux, loc: univ_ptr;
+  desc: integer32;
   f: dsd_$fixup_p_t;
-  r, s: il_$node_ptr_t;
-  loc, aux, list: univ_ptr;
   regval: integer;
 begin
   f := fixups;
@@ -1127,38 +1127,36 @@ begin
         pds_$add_var_loc(f^.rec, loc);
       end;
       program_blk, procedure_blk, function_blk: begin
-        r := f^.blk;
-        if not has_ecb(f^.blk) or (r^.xl[27] = 0) or else
-           (r^.slevel > 0) then
-          loc := get_sect_rel_location_rep(r^.xp[47]^.xw[31], r^.xl[39])
+        if not has_ecb(f^.blk) or (f^.blk^.xl[27] = 0) or else
+           (f^.blk^.slevel > 0) then
+          loc := get_sect_rel_location_rep(f^.blk^.xp[47]^.xw[31], f^.blk^.xl[39])
         else
-          loc := get_sect_rel_location_rep(r^.xp[48]^.xw[21], r^.xl[27]);
+          loc := get_sect_rel_location_rep(f^.blk^.xp[48]^.xw[21], f^.blk^.xl[27]);
         pds_$add_entry_point_loc(f^.rec, loc);
         if not ((target_properties.p_10 >= 1) and
                 (target_properties.p_10 <= 3)) then begin
-          r := f^.blk;
           if not (7 in cargs_$options.flags_286) or else
-             (r^.blk_set.atts * [att_save_db, att_use_db] <>
+             (f^.blk^.blk_set.atts * [att_save_db, att_use_db] <>
               [att_save_db, att_use_db]) then begin
-            s := r^.xp[48];
-            if s^.xl[6] + s^.xl[5] - s^.xl[4] > 0 then begin
-              if r^.blk_set.atts * [att_save_db, att_use_db] =
+            if f^.blk^.xp[48]^.xl[6] + f^.blk^.xp[48]^.xl[5] -
+               f^.blk^.xp[48]^.xl[4] > 0 then begin
+              if f^.blk^.blk_set.atts * [att_save_db, att_use_db] =
                  [att_save_db, att_use_db] then
                 regval := 8
               else
                 regval := 13;
-              loc := get_sect_rel_location_rep(s^.xw[21], 0);
+              loc := get_sect_rel_location_rep(f^.blk^.xp[48]^.xw[21], 0);
               aux := pds_$make_aux_reg_val_rec(regval, loc);
               pds_$add_aux_rec(f^.rec, aux);
             end;
           end;
-          r := f^.blk;
-          if (r^.xl[60] <> 0) and then r^.blk_atts.pass_display then begin
+          if (f^.blk^.xl[60] <> 0) and then f^.blk^.blk_atts.pass_display then begin
             regval := 9;
             list := loc_build__open_list(loc_pool, 0, false);
-            loc := loc_build__register_loc(14);
-            loc_build__default(list, loc);
-            loc := pds_$make_loc(loc_pool, loc_build__close_list(list));
+            reg := loc_build__register_loc(14);
+            loc_build__default(list, reg);
+            desc := loc_build__close_list(list);
+            loc := pds_$make_loc(loc_pool, desc);
             aux := pds_$make_aux_reg_val_rec(regval, loc);
             pds_$add_aux_rec(f^.rec, aux);
           end;
@@ -1535,14 +1533,14 @@ end;
 
 function get_record_rep;
 var
+  te: dsd_$type_exp_t;
+  src, name, rec, typ, fname: univ_ptr;
+  f, tag: il_$node_ptr_t;
+  offset: integer32;
+  fld, sfld: univ_ptr;
   has_bits: boolean;
   nfields: integer;
-  f, tag: il_$node_ptr_t;
-  te: dsd_$type_exp_t;
-  name, src, typ, fld: univ_ptr;
-  rec: univ_ptr;
   i: integer;
-  offset: integer32;
 begin
   if not ((t^.kind = varying_type) or (t^.kind = record_type)) then
     bug_check('\\DEBUG_SYM_DMP_\GET_RECORD_REP -- object is not a record.%$');
@@ -1573,11 +1571,11 @@ begin
     i := 1;
     f := t^.xp[1];
     while f <> nil do begin
-      name := get_name_rep(f^.xp[2]);
+      fname := get_name_rep(f^.xp[2]);
       typ := get_type_rep(f^.xp[4]);
       offset := f^.xl[11];
-      fld := pds_$make_short_field(name, typ, offset);
-      pds_$add_short_field(rec, i, fld);
+      sfld := pds_$make_short_field(fname, typ, offset);
+      pds_$add_short_field(rec, i, sfld);
       f := f^.xp[1];
       i := i + 1;
     end;
@@ -1595,17 +1593,17 @@ begin
     i := 1;
     f := t^.xp[1];
     while f <> nil do begin
-      name := get_name_rep(f^.xp[2]);
+      fname := get_name_rep(f^.xp[2]);
       typ := get_type_rep(f^.xp[4]);
       if f^.kind = pfield_name then begin
         offset := rshft(ord(f^.xc[48]) & 63, 3) + f^.xl[11];
-        fld := pds_$make_field(name, typ, 1, offset,
+        fld := pds_$make_field(fname, typ, 1, offset,
                                (ord(f^.xc[48]) & 63) & 7, ord(f^.xc[49]),
                                f^.xb[24].b14);
       end
       else begin
         offset := f^.xl[11];
-        fld := pds_$make_field(name, typ, 0, offset,
+        fld := pds_$make_field(fname, typ, 0, offset,
                                (ord(f^.xc[48]) & 63) & 7, ord(f^.xc[49]),
                                f^.xb[24].b14);
       end;
