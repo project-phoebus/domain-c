@@ -2434,3 +2434,13 @@ an_kind_t(...), '>')', PAS_$WRITE with the run time's name table).
     4 smaller.  A call's result combined after another call, all types:
     the frame 55 times and a register 4 in cc.m68k, 78 and 13 in
     cc.a88k.  Test: scratch for-t21/setcall.pas.
+127. **A `for's count through the frame.**  `for w := 1 to n do' with a
+    variable limit: some loops put the count in the frame before the
+    test and load it again after, `subq.w #1,D0; move.w D0,(-10,A6);
+    bmi; move.w (-10,A6),D3' (genkill, cc.a88k link #-12; dumprd, dbs,
+    generate_ltss, mmt_$insert_intra_bb_seq).  In the routines we have,
+    cc.a88k does so at 123 loops and keeps a register at 499; dpc does
+    it once.  The rule is not found: loops of the same shape (the
+    count's registers, a call in the body or none, word or longword) do
+    both.  Not a local of the source.  Sites: scratch
+    for-t21/forcount-sites.txt.
