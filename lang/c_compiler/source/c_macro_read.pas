@@ -430,9 +430,9 @@ end;
 function process_formals(
     body: mu_$tle_ptr_t): boolean; options(val_param); internal;
 var
-  clipped: boolean;                             { -4108 }
-  n: integer;                                   { -4106 }
-  name: pp_$line_t;                             { -4104 }
+  name: pp_$line_t;                     { -4104 }
+  n: integer;                           { -4106 }
+  clipped: boolean;                     { -4108 }
 begin
   process_formals := false;
   while formals_len > 0 do begin
@@ -947,17 +947,20 @@ procedure get_par_cooked_line;
 label
   restart;
 var
-  in_comment: boolean;                          { -4150 }
-  clipped: boolean;                             { -4148 }
-  no_params: boolean;                           { -4144 }
-  n: integer;                                   { -4134 }
-  body: mu_$tle_ptr_t;                          { -4124 }
-  m: mu_$macro_ptr_t;                           { -4120 }
-  status: status_$t;                            { -4116 }
-  name: pp_$line_t;                             { -4112 }
-  uid: uid_$t;                                  { -16 }
-  tail, t, b, mbody: mu_$tle_ptr_t;
-  found, skip, same: boolean;
+  uid: uid_$t;                          { -16 }
+  name: pp_$line_t;                     { -4112 }
+  status: status_$t;                    { -4116 }
+  m: mu_$macro_ptr_t;                   { -4120 }
+  body: mu_$tle_ptr_t;                  { -4124 }
+  no_params: boolean;                   { -4144 }
+  tail: mu_$tle_ptr_t;
+  n: integer;                           { -4134 }
+  t, b: mu_$tle_ptr_t;
+  found: boolean;
+  clipped: boolean;                     { -4148 }
+  in_comment: boolean;                  { -4150 }
+  mbody: mu_$tle_ptr_t;
+  skip, same: boolean;
   close, blanks, i: integer;
   c: char;
 

@@ -480,14 +480,12 @@ end;
 procedure program_;
 var
   d: c_decl_t;
-  leaf: array [1..256] of char;
-  s: array [1..256] of char;
+  leaf, s: array [1..256] of char;
   nm: c_name_t;
   status: status_$t;
-  leaf_len: integer;
-  len: integer;
+  leaf_len, len, i: integer;
   more: boolean;
-  i, j: integer;
+  j: integer;
 begin
   s := 'file_name_useless_for_module';
   len := 28;
@@ -846,23 +844,18 @@ label
 var
   s: c_tokset_t;
   nm2: c_name_t;
-  te2: type_exp_t;
-  te: type_exp_t;
+  te2, te: type_exp_t;
   nm: c_name_t;
-  sd: c_decl_t;
-  fd: c_decl_t;
-  d: c_decl_t;
+  sd, fd, d: c_decl_t;
   n: il_$node_ptr_t;
-  conv: integer;
   vat: c_vat_t;
-  cls: integer;
-  sc: integer;
-  is_static: boolean;
-  res: boolean;
-  err: boolean;
   t: c_type_ptr_t;
   b, nb: c_blk_ptr_t;
   p: c_parm_ptr_t;
+  conv: integer;
+  err: boolean;
+  cls, sc: integer;
+  is_static, res: boolean;
   v: c_sym_ptr_t;
   sym: il_$node_ptr_t;
 begin
@@ -1473,23 +1466,20 @@ label
   again;
 var
   te: type_exp_t;
-  ix: c_decl_t;
-  tmp: c_decl_t;
-  inner: c_decl_t;
+  ix, tmp, inner: c_decl_t;
   pn: c_name_t;
   x: c_blk_ptr_t;
   parms: c_parm_ptr_t;
   opts: il_$att_set_t;
   protos: c_parlist_ptr_t;
   hole: ^c_type_ptr_t;
-  old: c_type_ptr_t;
-  promote: boolean;
   plist: c_parm_ptr_t;
-  last: c_type_ptr_t;
-  f: c_type_ptr_t;
+  old: c_type_ptr_t;
+  i: integer;
+  promote: boolean;
+  last, f: c_type_ptr_t;
   r: ^c_type_ptr_t;
   sym: il_$node_ptr_t;
-  i: integer;
 begin
   lex_fatal := false;
   d := md;
@@ -2253,9 +2243,9 @@ label
 var
   es: c_enumset_t;
   nm: c_name_t;
+  et: c_type_ptr_t;
   tag: c_tag_ptr_t;
   err: boolean;
-  et: c_type_ptr_t;
   int_t: c_type_ptr_t;
 begin
   get;
@@ -2728,13 +2718,11 @@ procedure array_dim_init(
 var
   s: c_tokset_t;
   te: type_exp_t;
+  o: integer32;
   et0: c_type_ptr_t;
   sub: integer32;
   c: il_$node_ptr_t;
-  o: integer32;
-  i: integer32;
-  n: integer32;
-  braces: integer32;
+  i, n, braces: integer32;
   pend: boolean;
   str: il_$node_ptr_t;
 begin
@@ -3399,9 +3387,9 @@ var
   te: type_exp_t;
   op: c_name_t;
   top: integer;
+  p: c_dynm_ptr_t;
   more: boolean;
   line: integer;
-  p: c_dynm_ptr_t;
 begin
   if token_kind = ctk_lbrace then begin
     lex_fatal := false;
@@ -3519,9 +3507,8 @@ label
   again;
 var
   cases: c_tokset_t;
-  top: integer;
-  ctx: integer;
   lab: c_name_t;
+  ctx, top: integer;
   semi: boolean;
 begin
   cases := [];
@@ -4201,12 +4188,10 @@ procedure constant_expr;
 label
   done;
 var
-  amp: c_name_t;
-  lab: c_name_t;
-  ctx: integer;
+  amp, lab: c_name_t;
   line: integer;
-  n: il_$node_ptr_t;
-  s: il_$node_ptr_t;
+  n, s: il_$node_ptr_t;
+  ctx: integer;
   v: integer32;
 begin
   line := lex_line;
@@ -4332,10 +4317,9 @@ end;
 
 procedure return_stat;
 var
+  nm, op: c_name_t;
   t: c_type_ptr_t;
   top: integer;
-  nm: c_name_t;
-  op: c_name_t;
 begin
   get;
   if (cdef_50^.kind = function_blk)

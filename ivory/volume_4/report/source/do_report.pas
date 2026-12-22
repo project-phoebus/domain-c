@@ -38,8 +38,8 @@ procedure do_report(
     in p3: univ integer32);
 var
   crec: pfm_$cleanup_rec;               { -64 }
-  status: status_$t;                    { -72 }
   flags: integer32;                     { -68 }
+  status: status_$t;                    { -72 }
   version: report_$version_t;           { -80 }
 begin
   status := pfm_$cleanup(crec);

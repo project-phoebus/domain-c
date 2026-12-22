@@ -932,13 +932,13 @@ end;
 
 function obj_$inq_ts(in chan: pinteger): integer32;
 var
-  type_uid: uid_$t;
-  status: status_$t;
-  fhdr: obj_$file_hdr_ptr_t;
-  mhdr: obj_$mod_hdr_ptr_t;
-  coff: coff_$filehdr_ptr_t;
   tv: unix_time_$timeval_t;
+  type_uid: uid_$t;
   clock: time_$clock_t;
+  status: status_$t;
+  coff: coff_$filehdr_ptr_t;
+  mhdr: obj_$mod_hdr_ptr_t;
+  fhdr: obj_$file_hdr_ptr_t;
 begin
   check_init;
   obj_$inq_type_uid(chan, type_uid);
@@ -965,13 +965,13 @@ end;
 
 function obj_$inq_unix_ts(in chan: pinteger): integer32;
 var
-  type_uid: uid_$t;
-  status: status_$t;
-  fhdr: obj_$file_hdr_ptr_t;
-  mhdr: obj_$mod_hdr_ptr_t;
-  coff: coff_$filehdr_ptr_t;
   tv: unix_time_$timeval_t;
+  type_uid: uid_$t;
   clock: time_$clock_t;
+  status: status_$t;
+  coff: coff_$filehdr_ptr_t;
+  mhdr: obj_$mod_hdr_ptr_t;
+  fhdr: obj_$file_hdr_ptr_t;
 begin
   check_init;
   obj_$inq_type_uid(chan, type_uid);
@@ -1055,9 +1055,9 @@ end;
 function create_temp_file: ios_$id_t;
 var
   name: name_$pname_t;
+  status: status_$t;
   i: integer;
   strid: ios_$id_t;
-  status: status_$t;
 
   { num_to_hex - a hexadecimal digit.
 
@@ -1124,9 +1124,9 @@ procedure copy_back(
     strid: ios_$id_t);
 var
   path: name_$long_pname_t;
-  len: integer;
   status: status_$t;
   s: ios_$id_t;
+  len: integer;
 begin
   name_$gpath_lc(uid, 4, 1023, path, len, status);
   if status.all <> status_$ok then
@@ -1265,19 +1265,15 @@ procedure obj_$open_t(
 label
   restore, fail;
 var
-  p: objio_chan_ptr_t;
   old_uid: uid_$t;
   lock: file_$lock_user_t;
-  s: ios_$id_t;
-  s2: ios_$id_t;
+  bak, leaf: obj_$pname_t;
   st2: status_$t;
-  saved: boolean;
-  leaf: obj_$pname_t;
-  leaf_len: integer;
-  full_len: integer;
-  bak: obj_$pname_t;
-  bak_len: integer;
+  p: objio_chan_ptr_t;
+  s2, s: ios_$id_t;
+  bak_len, leaf_len, full_len: integer;
   i: pinteger;
+  saved: boolean;
 begin
   check_init;
   chan := 0;

@@ -1395,8 +1395,8 @@ function lir_$opt_new_instruction(
 var
   size: integer32;
   i: instr_ptr_t;
-  a: instr_attr_ptr_t;
   hw: lir_ihdr_t;
+  a: instr_attr_ptr_t;
 begin
   if default_size then
     size := instr_size[opc]
@@ -3115,13 +3115,11 @@ procedure lir_$disjoint_lhs_and_rhs_tokens(
     lhs: univ_ptr;
     rhs: univ_ptr);
 var
-  dl: alias_$desc_t;
-  dr: alias_$desc_t;
+  dr, dl: alias_$desc_t;
   okl: boolean;
   m: lr_ptr_t;
   i: instr_ptr_t;
-  rd: lr_ptr_t;
-  wr: lr_ptr_t;
+  rd, wr: lr_ptr_t;
 begin
   okl := alias_$get_alias_desc(lhs, 1, dl);
   if okl and then (dl.class = 16) then

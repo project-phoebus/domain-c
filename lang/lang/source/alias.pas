@@ -725,9 +725,9 @@ end;
 
 function alias_$get_alias_desc;
 var
+  t: alias_$desc_t;                     { -24 }
   v: il_$node_ptr_t;
   sz: integer32;
-  t: alias_$desc_t;                     { -24 }
 begin
   if build_alias_desc(n, size, d) then begin
     if d.sym <> nil then
@@ -1150,15 +1150,9 @@ function alias_$related_call;
 label
   5, 10, 15, 20;
 var
-  f: il_$node_ptr_t;
-  p: il_$node_ptr_t;
-  a: il_$node_ptr_t;
-  v: il_$node_ptr_t;
-  r: il_$node_ptr_t;
-  i: integer32;
-  j: integer32;
-  k: integer32;
   t: alias_$desc_t;                     { -24 }
+  f, p, a, v, r: il_$node_ptr_t;
+  i, j, k: integer32;
 begin
   if not d.valid then begin
     alias_$related_call := true;

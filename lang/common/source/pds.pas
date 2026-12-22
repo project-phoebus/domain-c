@@ -1042,10 +1042,10 @@ function pds_$make_short_record_rec(
     size: integer32;
     nfields: integer): univ_ptr; options(d0_return);
 var
-  r: rec_p_t;
-  s: src_loc_p_t;
-  rec_size: integer;
   aux: univ_ptr;
+  r: rec_p_t;
+  rec_size: integer;
+  s: src_loc_p_t;
 begin
   if src_loc_p = nil then
     s := pds_$make_src_loc(0, 0)
@@ -1124,10 +1124,10 @@ function pds_$make_record_rec(
     size: integer32;
     nfields: integer): univ_ptr; options(d0_return);
 var
-  r: rec_p_t;
-  s: src_loc_p_t;
-  rec_size: integer;
   aux: univ_ptr;
+  r: rec_p_t;
+  rec_size: integer;
+  s: src_loc_p_t;
 begin
   if src_loc_p = nil then
     s := pds_$make_src_loc(0, 0)
@@ -4025,10 +4025,10 @@ procedure pds_$dump_symbols_section(
     dump_loc_func_p: univ_ptr;
     add_section_name_p: pds_$add_section_name_func_t);
 var
-  pos: integer32;
+  name: prtsub_$line_t;
   is_main: boolean;
   r: rec_p_t;
-  name: prtsub_$line_t;
+  pos: integer32;
 begin
   if alloc_obj_func_p = nil then
     bug_check('PDS_$DUMP_SYMBOLS_SECTION -- alloc_obj_func_p is NIL.%$');

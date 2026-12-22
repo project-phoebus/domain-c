@@ -536,8 +536,8 @@ end;
 
 procedure def_resolve_incomplete_types;
 var
-  ix, el: c_decl_t;
   a: c_dattr_t;
+  el, ix: c_decl_t;
   n: il_$node_ptr_t;
   s: c_sym_ptr_t;
   t: c_type_ptr_t;
@@ -1326,8 +1326,8 @@ var
       in name: c_name_t;
       id: il_$node_ptr_t); options(val_param);
   var
-    te: type_exp_t;
     nm: c_name_t;
+    te: type_exp_t;
     sect: il_$node_ptr_t;
   begin
     type_exp(v, addr(te));
@@ -2639,13 +2639,13 @@ procedure def_blk_skeleton;
 label
   6, 7, 8;
 var
+  t1: type_exp_t;
+  a: c_dattr_t;
+  t2: type_exp_t;
   nm: c_name_t;
   s: c_sym_ptr_t;
-  proto: boolean;
-  ok: boolean;
+  proto, ok: boolean;
   rtype: c_type_ptr_t;
-  t1, t2: type_exp_t;
-  a: c_dattr_t;
   n, level_val: integer;
   fl: il_$att_set_t;
   p: c_parm_ptr_t;
@@ -2847,24 +2847,15 @@ end;
 
 procedure def_blk_params;
 var
-  b: c_blk_ptr_t;
-  blk: c_blk_ptr_t;
   d: c_decl_t;
-  nopromo: boolean;
-  proto: boolean;
-  rt: c_type_ptr_t;
-  r: c_type_ptr_t;
+  t, tp: type_exp_t;
+  b, blk: c_blk_ptr_t;
+  nopromo, proto: boolean;
+  rt, r: c_type_ptr_t;
   p: c_parm_ptr_t;
-  t: type_exp_t;
-  tp: type_exp_t;
   rl: 0..65535;
-  n: integer;
-  i: integer;
-  off: integer;
-  sz: integer;
-  total: integer;
-  v: c_sym_ptr_t;
-  rv: c_sym_ptr_t;
+  n, i, off, sz, total: integer;
+  v, rv: c_sym_ptr_t;
   ds: il_$node_ptr_t;
   vat: c_vat_t;
 begin

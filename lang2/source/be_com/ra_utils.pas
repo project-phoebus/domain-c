@@ -583,15 +583,15 @@ end;
 
 function spill_the_victims: boolean; internal;
 var
-  size: integer32;
+  st: status_$t;
   tok: lr_ptr_t;
   bb: bb_ptr_t;
   lr: lr_ptr_t;
   r: instr_ptr_t;
+  size: integer32;
   instr: instr_ptr_t;
   opc: opc$w_t;
   kind: operand$t;
-  st: status_$t;
 begin
   size := ru_rtn^.l192 * 4;
   ru_homes := rws_alloc(size);
@@ -1197,9 +1197,9 @@ end;
 
 procedure choose_spill_victims; internal;
 var
-  bb: bb_ptr_t;
-  mark: integer32;
   st: status_$t;
+  mark: integer32;
+  bb: bb_ptr_t;
 begin
   bb := ru_rtn^.bbs72;
   while bb <> nil do begin
@@ -1328,18 +1328,17 @@ function ra_utils_$rematerialize;
 label
   99;
 var
+  desc: alias_$desc_t;
   mdef: lts_ptr_t;
+  j: instr_ptr_t;
   def: lts_ptr_t;
   m: lr_ptr_t;
   i: instr_ptr_t;
-  j: instr_ptr_t;
-  src: lr_ptr_t;
-  x: lr_ptr_t;
+  src, x: lr_ptr_t;
   n: integer32;
   kind: operand$t;
   o: integer;
   k: operand$t;
-  desc: alias_$desc_t;
   av, ao: ru_attr_ptr_t;
 begin
   ra_utils_$rematerialize := nil;

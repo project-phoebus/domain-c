@@ -1093,13 +1093,15 @@ procedure evalforeffect(
 label
   known, done;
 var
+  s, a: il_$node_ptr_t;
   d: alias_$desc_t;
-  s, a, o: il_$node_ptr_t;
-  v: g_opt_varnum_t;
-  i, j: integer;
-  k: integer32;
-  sv: rd_signed_t;                      { -48 }
+  o: il_$node_ptr_t;
+  i: integer;
   uv: rd_unsigned_t;                    { -44 }
+  sv: rd_signed_t;                      { -48 }
+  v: g_opt_varnum_t;
+  j: integer;
+  k: integer32;
   vt: g_opt_vtypes_ptr_t;
 
   { propagate - variable v's known value put in the parent's t (a use
@@ -1588,15 +1590,16 @@ label
   10;
 var
   st: g_opt_stmt_ptr_t;                 { -4 in the image }
-  s: g_opt_stmt_ptr_t;                  { -24: init_block's statement }
   blk: g_opt_block_ptr_t;               { -28 }
-  v: g_opt_varnum_t;                           { -32: ftn_data_init's variable }
-  bn: g_opt_num_t;                      { -44: init_block's block }
   ok: boolean;                          { -46 }
-  i, b, r, r2, last: g_opt_num_t;
-  w: integer;
-  saved_line: integer;
   s0, d: g_opt_stmt_ptr_t;
+  s: g_opt_stmt_ptr_t;                  { -24: init_block's statement }
+  i, b, r2: g_opt_num_t;
+  v: g_opt_varnum_t;                    { -32: ftn_data_init's variable }
+  r: g_opt_num_t;
+  bn: g_opt_num_t;                      { -44: init_block's block }
+  last: g_opt_num_t;
+  w, saved_line: integer;
   n: il_$node_ptr_t;
   c: g_opt_chain_ptr_t;
   p: rd_def_ptr_t;

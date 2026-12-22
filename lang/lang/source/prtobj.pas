@@ -70,11 +70,10 @@ procedure prtobj_$prtobj_full(
 var
   buf: array [1..24] of char;
   t, p: il_$node_ptr_t;
-  quote: char;
   kind: il_$kind_t;
-  c: char;
-  w, len: integer;
   d: integer32;
+  quote, c: char;
+  w, len: integer;
 
   { prt_logical - '.TRUE.' or '.FALSE.' as v is not 0; with full its
     value in '<' '>' as well.

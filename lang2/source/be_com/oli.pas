@@ -3563,15 +3563,15 @@ function get_materialized_in_re_duction_lr(
 label
   99;
 var
+  tmp: opnd_t;
   s, e: lts_ptr_t;
-  l: oli_red_ptr_t;
-  r: oli_red_ptr_t;
+  l, r: oli_red_ptr_t;
   p: oli_ivadj_ptr_t;
+  kind: integer;
+  nlr: lr_ptr_t;
+  opc: integer;
   j, i: instr_ptr_t;
   k: integer32;
-  kind, opc: integer;
-  tmp: opnd_t;
-  nlr: lr_ptr_t;
 begin
   s := o^.lts;
   if s^.f2.exposed then
@@ -4147,9 +4147,9 @@ procedure link_lrs(
     after: boolean;
     kind: integer); options(val_param); internal;
 var
+  tmp: opnd_t;
   p, i: instr_ptr_t;
   opc: opc$w_t;
-  tmp: opnd_t;
 begin
   if after then begin
     p := bb^.last;
@@ -4291,19 +4291,20 @@ function get_induction_variable_adjustment(
 label
   99;
 var
+  tmp: opnd_t;
+  pos: integer32;
+  e: iv_expr_ptr_t;
+  op: opnd_ptr_t;
+  value: integer32;
+  lr: lr_ptr_t;
   a: oli_ivadj_ptr_t;
   m: oli_mod_ptr_t;
   r: oli_mval_t;
-  tmp: opnd_t;
-  opc: opc$w_t;
-  pos: integer32;
-  kind, ekind: integer;
+  kind: integer;
   i, t: instr_ptr_t;
-  lr: lr_ptr_t;
-  v, value: integer32;
-  e: iv_expr_ptr_t;
-  op: opnd_ptr_t;
-  n: integer32;
+  opc: opc$w_t;
+  ekind: integer;
+  v, n: integer32;
 begin
   a := oli_ivadj_ptr_t(o^.lts^.l24);
   if a^.incr <> nil then begin
@@ -4697,12 +4698,15 @@ function get_write_lr(
 label
   10, 20, 30;
 var
-  i, j, d, x: instr_ptr_t;
-  t, t2, a, b, b2, c: integer32;
-  n, m, p: integer32;
+  i, j: instr_ptr_t;
+  f: opnd_ptr_t;
+  c, a: integer32;
+  d, x: instr_ptr_t;
+  t, t2, b, b2, n, m: integer32;
+  p: integer32;
   later: boolean;
   lr: lr_ptr_t;
-  u, q, f: opnd_ptr_t;
+  u, q: opnd_ptr_t;
   s: lts_ptr_t;
 begin
   i := utils_ins_$operands_instruction(o);

@@ -705,10 +705,14 @@ function com_$replace_oprs_value(
     old: opnd_ptr_t;
     at: instr_ptr_t): lts_ptr_t; options(val_param); internal;
 var
-  nm, om, p: opnd_ptr_t;
+  om: opnd_ptr_t;
+  nl2, e2, nl, e1: lts_ptr_t;
+  nm, p: opnd_ptr_t;
   snug, i, mv: instr_ptr_t;
-  fin, itm, notreg, merge: boolean;
-  w, nl, nl2, e1, e2, f: lts_ptr_t;
+  fin: boolean;
+  w: lts_ptr_t;
+  merge, itm, notreg: boolean;
+  f: lts_ptr_t;
   nlr: lr_ptr_t;
   b: bb_ptr_t;
 begin
@@ -1410,11 +1414,11 @@ function analyze_candidates(
 label
   1, 9;
 var
-  nxt, q, qn, eqh, eqt, resth, restt: instr_ptr_t;
-  disp: integer32;
+  nxt, q, qn: instr_ptr_t;
   r: integer;
-  ip: boolean;
-  differs: boolean;
+  disp: integer32;
+  eqh, eqt, resth, restt: instr_ptr_t;
+  ip, differs: boolean;
 begin
   nxt := instr_ptr_t(c^.l24);
   head := nil;

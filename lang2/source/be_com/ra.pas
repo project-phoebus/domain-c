@@ -1987,8 +1987,8 @@ function ra_$call_or_svc_ip_clobbers(
     s: bv_word_t;
     live: ra_lr_ptr_t): integer32; options(val_param); internal;
 var
-  count, n, r: integer32;
   regs: ra_phys_t;
+  count, n, r: integer32;
 begin
   count := 0;
   n := 0;
@@ -2016,9 +2016,10 @@ function ra_$call_or_svc_fp_clobbers(
     hi: integer32;
     live: ra_lr_ptr_t): integer32; options(val_param); internal;
 var
-  count, n, r, m, b, step, mask: integer32;
-  phys: ra_phys_ptr_t;
   regs: ra_phys_t;
+  count, n, r, m, b, step: integer32;
+  mask: integer32;
+  phys: ra_phys_ptr_t;
 begin
   if ra_class = ra_pair then begin
     step := 2;
@@ -2374,11 +2375,12 @@ procedure ra_$possible_aversions(
     n: integer32;
     depth: integer32); options(val_param); internal;
 var
-  k, ticks: integer32;
+  k: integer32;
   p: ra_lr_ptr_t;
-  which: integer;
   r: ra_pend_ptr_t;
+  which: integer;
   name1, name2: dmp_$lr_name_t;
+  ticks: integer32;
 begin
   k := n;
   repeat
@@ -3933,10 +3935,12 @@ end;
 procedure ra_$determine_available_registers(
     conv: call_conv_$ptr_t); options(val_param); internal;
 var
+  f: ra_set64_t;
+  reg: integer32;
   s: bv_word_t;
-  f, g: ra_set64_t;
-  n, m, reg: integer32;
   paired: boolean;
+  g: ra_set64_t;
+  n, m: integer32;
 begin
   ra_ip_reserved := bv_word_t(conv^.ip76);
   ra_ip_zero := target_properties.p_14[0];

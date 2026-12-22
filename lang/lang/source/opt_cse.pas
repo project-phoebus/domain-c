@@ -830,30 +830,22 @@ procedure cse;
 label
   10, 20, 30, 40, 90;
 var
-  k: g_opt_num_t;
-  bn: g_opt_num_t;
-  blk: g_opt_block_ptr_t;
+  da, db: alias_$desc_t;
   i: g_opt_num_t;
+  steps: integer;
+  k, bn: g_opt_num_t;
+  blk: g_opt_block_ptr_t;
   t: il_$node_ptr_t;
   tt: g_opt_tree_ptr_t;
   bnum: g_opt_num_t;
-  b: g_opt_block_ptr_t;
-  list: g_opt_block_ptr_t;
-  same: boolean;
-  stop: boolean;
-  j: g_opt_num_t;
-  lo: g_opt_num_t;
-  steps: integer;
+  b, list: g_opt_block_ptr_t;
+  same, stop: boolean;
+  j, lo: g_opt_num_t;
   x: il_$node_ptr_t;
   xt: g_opt_tree_ptr_t;
   xs: g_opt_stmt_ptr_t;
   m: integer;
-  r: il_$node_ptr_t;
-  p: il_$node_ptr_t;
-  q: il_$node_ptr_t;
-  lhs: il_$node_ptr_t;
-  da: alias_$desc_t;
-  db: alias_$desc_t;
+  r, p, q, lhs: il_$node_ptr_t;
   sz: integer32;
   mark: g_opt_block_ptr_t;
 begin

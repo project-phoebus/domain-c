@@ -1102,8 +1102,9 @@ end;
 
 function canonicalize_add_expression;
 var
-  r, l, rt, cr, cl, br, bl, rr, rl, t: iv_expr_ptr_t;
+  r, cr, cl, rr, rl, t: iv_expr_ptr_t;
   ord_: integer32;
+  br, bl, rt, l: iv_expr_ptr_t;
   pos, pr, pl: boolean;
   v: integer32;
 begin
@@ -1220,10 +1221,11 @@ end;
 
 function canonicalize_sub_expression;
 var
-  r, l, rt, cr, cl, br, bl, rr, rl, t, n: iv_expr_ptr_t;
-  ord_: integer32;
-  neg, p, pr, pl: boolean;
-  v: integer32;
+  cr, n, r, cl, rr, rl: iv_expr_ptr_t;
+  neg: boolean;
+  br, bl, rt, l, t: iv_expr_ptr_t;
+  p, pr, pl: boolean;
+  ord_, v: integer32;
 begin
   if e^.canonical then begin
     canonicalize_sub_expression := e;
@@ -1596,9 +1598,9 @@ procedure propagate_up_cost(
     var cost: iv_cost_t;
     e: iv_expr_ptr_t); options(val_param); internal;
 var
+  sub: iv_cost_t;
   k, j: integer;
   n: integer32;
-  sub: iv_cost_t;
 begin
   for k := 1 to 2 do
     cost[k] := 0;
@@ -3905,12 +3907,16 @@ function ixr_$get_induction_instantiation_from_operand(
     neg: boolean;
     kind: integer): iv_inst_t; options(val_param); internal;
 var
+  tmp: iv_inst_t;
   m: integer32;
   s, t: lts_ptr_t;
-  l0, il, cur, c: iv_lts_ptr_t;
-  tmp, r: iv_inst_t;
+  l0, il, cur: iv_lts_ptr_t;
+  r: iv_inst_t;
+  d: iv_expr_ptr_t;
+  c: iv_lts_ptr_t;
+  x: iv_expr_ptr_t;
   v: iv_var_ptr_t;
-  x, e, d: iv_expr_ptr_t;
+  e: iv_expr_ptr_t;
 begin
   m := lshft(1, o^.h.count);
   if neg then
@@ -4025,9 +4031,10 @@ procedure ixr_$induction_expr_plus_loop_invariant(
     neg_b: boolean;
     r: integer); options(val_param); internal;
 var
-  pa, pb, pr: opnd_ptr_t;
-  x: iv_expr_ptr_t;
   inst: iv_inst_t;
+  pb, pa: opnd_ptr_t;
+  x: iv_expr_ptr_t;
+  pr: opnd_ptr_t;
 begin
   pa := addr(i^.opnds[a]);
   pb := addr(i^.opnds[b]);
@@ -4064,10 +4071,14 @@ procedure ixr_$induction_expr_plus_induction_expr(
 label
   9;
 var
-  pa, pb, pr: opnd_ptr_t;
-  v, va, vb, p: iv_var_ptr_t;
-  ia, ib, t: iv_inst_t;
-  m, e, tmp: iv_expr_ptr_t;
+  t, ib, ia: iv_inst_t;
+  tmp: iv_expr_ptr_t;
+  pr: opnd_ptr_t;
+  v: iv_var_ptr_t;
+  pb, pa: opnd_ptr_t;
+  m: iv_expr_ptr_t;
+  va, vb, p: iv_var_ptr_t;
+  e: iv_expr_ptr_t;
 begin
   pa := addr(i^.opnds[a]);
   pb := addr(i^.opnds[b]);
@@ -4136,9 +4147,9 @@ procedure ixr_$induction_expr_times_loop_invariant(
     b: integer;
     r: integer); options(val_param); internal;
 var
-  pa, pb, pr: opnd_ptr_t;
-  x: iv_expr_ptr_t;
   inst: iv_inst_t;
+  pr, pb, pa: opnd_ptr_t;
+  x: iv_expr_ptr_t;
 begin
   pa := addr(i^.opnds[a]);
   pb := addr(i^.opnds[b]);
@@ -4171,9 +4182,9 @@ procedure ixr_$induction_expr_shifted_loop_invariant(
     b: integer;
     r: integer); options(val_param); internal;
 var
-  pa, pb, pr: opnd_ptr_t;
-  x, tmp: iv_expr_ptr_t;
   inst: iv_inst_t;
+  pr, pb, pa: opnd_ptr_t;
+  tmp, x: iv_expr_ptr_t;
 begin
   pa := addr(i^.opnds[a]);
   pb := addr(i^.opnds[b]);
@@ -4205,8 +4216,8 @@ procedure ixr_$induction_expression(
     neg: boolean;
     r: integer); options(val_param); internal;
 var
-  pa, pr: opnd_ptr_t;
   inst: iv_inst_t;
+  pr, pa: opnd_ptr_t;
 begin
   pa := addr(i^.opnds[a]);
   pr := addr(i^.opnds[r]);
@@ -4227,8 +4238,8 @@ procedure ixr_$scan_addressing_mode(
     o: opnd_ptr_t;
     base: opnd_ptr_t); options(val_param); internal;
 var
-  ind, other: opnd_ptr_t;
   inst: iv_inst_t;
+  ind, other: opnd_ptr_t;
 begin
   ind := nil;
   other := ind;
@@ -4892,16 +4903,21 @@ function ixt_$instantiate_induction_expr(
 label
   8;
 var
-  v, pv, nv: iv_var_ptr_t;
+  v: iv_var_ptr_t;
   kind: 0..2;
+  f: lts_ptr_t;
+  j: univ_ptr;
+  t: lts_ptr_t;
   lr: lr_ptr_t;
-  l, q, last, nl, y, c, a1, a0: iv_lts_ptr_t;
-  s, ls, t, f: lts_ptr_t;
-  bb, prevbb, dom, bbl: bb_ptr_t;
+  dom: bb_ptr_t;
   created: boolean;
+  pv, nv: iv_var_ptr_t;
+  l, q, last, nl, y, c: iv_lts_ptr_t;
+  a1, a0: iv_lts_ptr_t;
+  s, ls: lts_ptr_t;
+  bb, prevbb, bbl: bb_ptr_t;
   i: instr_ptr_t;
   k: integer32;
-  j: univ_ptr;
   inp: iv_jbi_ptr_t;
   p: ^iv_lts_ptr_t;
 begin

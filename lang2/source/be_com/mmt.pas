@@ -1000,8 +1000,8 @@ type
   end;
 var
   h: integer32;
-  pb: ptr_bytes_t;
   t: mmt_token_ptr_t;
+  pb: ptr_bytes_t;
 begin
   if d.class = 0 then
     bug_check('MMT_$get_hashed_token:  alias$never_invalidated should have no token!%$');
@@ -1082,9 +1082,9 @@ end;
 
 procedure fill_in_token_id_map; internal;
 var
-  c: 0..16;
-  id: 0..65535;
   t: mmt_token_ptr_t;
+  id: 0..65535;
+  c: 0..16;
 
   { enter_token - t numbered next.  0x2535C8, 0x24 bytes, no frame. }
 
@@ -2070,8 +2070,8 @@ end;
 procedure mmt_$process_routine(
     var rtn: rtn_t); options(val_param);
 var
-  saved, k: integer32;
   st: status_$t;
+  saved, k: integer32;
 begin
   if not at_backend_switches.sw15 and then not at_backend_switches.sw14 then begin
     mmt_level := at_backend_switches.level;

@@ -478,11 +478,11 @@ end;
 
 procedure do_c_string; internal;
 var
-  lo, hi: c_cexp_t;
-  idx, elem, arr: c_decl_t;
+  name: c_name_t;
+  arr, idx, elem: c_decl_t;
+  hi, lo: c_cexp_t;
   v: c_sym_ptr_t;
   str: il_$node_ptr_t;
-  name: c_name_t;
 begin
   lo.ctype := int_type;
   lo.value := con_zero;
@@ -1396,9 +1396,9 @@ procedure rel_expr(
     var lab: c_name_t;
     var ctx: integer); internal;
 var
+  name: c_name_t;
   s: c_tokset_t;
   op: integer;
-  name: c_name_t;
 begin
   s := follow + [ctk_le, ctk_lt, ctk_gt, ctk_ge];
   shift_expr(s, lab, ctx);
@@ -1617,8 +1617,8 @@ end;
 
 procedure asn_expr;
 var
-  s: c_tokset_t;
   name: c_name_t;
+  s: c_tokset_t;
 begin
   s := follow + [ctk_assign];
   cond_expr(s, lab, ctx);

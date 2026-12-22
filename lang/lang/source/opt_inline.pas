@@ -1278,14 +1278,11 @@ procedure patch_il(
     var x: oi_call_t;
     var l: oi_site_list_ptr_t); options(val_param); internal;
 var
-  s: il_$node_ptr_t;
-  v: il_$node_ptr_t;
+  info: oi_info_t;
+  d1, d2: oi_size_t;
   val: il_$node_ptr_t;
   flags: oi_flags_t;
-  info: oi_info_t;
-  d1: oi_size_t;
-  d2: oi_size_t;
-  b: il_$node_ptr_t;
+  s, v, b: il_$node_ptr_t;
 begin
   if x.result <> nil then begin
     if inline_$is_fortran_asf(e^.callee) then begin
@@ -2277,17 +2274,10 @@ end;
 procedure process_variables(
     e: oi_edge_ptr_t); options(val_param); internal;
 var
-  b: il_$node_ptr_t;
-  cb: il_$node_ptr_t;
-  v: il_$node_ptr_t;
-  nv: il_$node_ptr_t;
-  x: il_$node_ptr_t;
-  w: il_$node_ptr_t;
-  c: il_$node_ptr_t;
-  first: il_$node_ptr_t;
-  last: il_$node_ptr_t;
-  fl: oi_flags_t;
   info: oi_info_t;
+  x, b, v, w, c, first: il_$node_ptr_t;
+  last, nv, cb: il_$node_ptr_t;
+  fl: oi_flags_t;
 begin
   b := e^.callee;
   cb := caller_blk;
@@ -2815,19 +2805,16 @@ var
       var r: oi_info_t;
       orig: il_$node_ptr_t); options(val_param);
   var
-    val: il_$node_ptr_t;
-    flags: oi_flags_t;
+    sub, raw: oi_symind_t;
     info: oi_info_t;
-    raw: oi_symind_t;
-    sub: oi_symind_t;
     sym0: il_$node_ptr_t;
+    d: integer32;
+    val, p: il_$node_ptr_t;
+    flags: oi_flags_t;
     off: integer32;
     cls: 0..15;
-    d: integer32;
     done: boolean;
-    w: il_$node_ptr_t;
-    p: il_$node_ptr_t;
-    n: il_$node_ptr_t;
+    w, n: il_$node_ptr_t;
   begin
     get_hash_info(e, sym^, val, flags, info);
     if info.ind <> nil then
@@ -3260,10 +3247,9 @@ procedure process_statements(
     e: oi_edge_ptr_t;
     var x: oi_call_t); options(val_param); internal;
 var
-  t: il_$node_ptr_t;
-  ctx: oi_ctx_t;
   info: oi_info_t;
-  s: il_$node_ptr_t;
+  ctx: oi_ctx_t;
+  s, t: il_$node_ptr_t;
 begin
   if x.line <> 0 then
     cgerr(37, x.line, e^.callee^.xp[74]);
@@ -3310,19 +3296,12 @@ end;
 procedure process_blocks(
     e: oi_edge_ptr_t); options(val_param); internal;
 var
-  cal: il_$node_ptr_t;
-  b: il_$node_ptr_t;
-  n: il_$node_ptr_t;
-  last: il_$node_ptr_t;
-  p: il_$node_ptr_t;
-  v: il_$node_ptr_t;
-  w: il_$node_ptr_t;
-  save: il_$node_ptr_t;
-  dl: integer;
-  size: integer;
-  len: integer32;
-  fl: oi_flags_t;
   info: oi_info_t;
+  n, b, cal, p, v, last: il_$node_ptr_t;
+  w, save: il_$node_ptr_t;
+  fl: oi_flags_t;
+  dl, size: integer;
+  len: integer32;
 begin
   e^.callee^.xw[132] := e^.callee^.xw[132] - 1;
   e^.callee^.blk_atts.inlined := true;
@@ -3445,12 +3424,12 @@ function call_status(
     e: oi_edge_ptr_t;
     var x: oi_call_t): integer; options(val_param); internal;
 var
-  cal, b: il_$node_ptr_t;
+  cal, b, f: il_$node_ptr_t;
   d: oi_size_t;
-  f, p, v: il_$node_ptr_t;
+  p, v: il_$node_ptr_t;
   ed: oi_edge_ptr_t;
-  a: il_$node_ptr_t;
   size: integer32;
+  a: il_$node_ptr_t;
   w, m: integer;
   found: boolean;
   k: oi_argno_t;
@@ -3632,9 +3611,9 @@ procedure dfs_walk(
 label
   10;
 var
-  l: oi_site_list_ptr_t;
-  expanded: boolean;
   x: oi_call_t;
+  expanded: boolean;
+  l: oi_site_list_ptr_t;
   ed: oi_edge_ptr_t;
 begin
   if b = nil then

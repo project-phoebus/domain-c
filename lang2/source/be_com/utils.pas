@@ -1943,9 +1943,9 @@ function utils_$locate_definition(
     lr: lr_ptr_t;
     bb: bb_ptr_t): lts_ptr_t;
 var
+  b: bb_ptr_t;
   prev: lts_ptr_t;
   saved: boolean;
-  b: bb_ptr_t;
   l, r: lts_ptr_t;
   e: fg_edge_ptr_t;
 begin

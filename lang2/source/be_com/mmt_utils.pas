@@ -430,10 +430,9 @@ var
   n: integer32;
   last: lr_ptr_t;
   rw, r, k, w: integer32;
-  nxt: mmt_token_ptr_t;
-  t: mmt_token_ptr_t;
-  i: instr_ptr_t;
+  nxt, t: mmt_token_ptr_t;
   wb, rb: rrp$set_t;
+  i: instr_ptr_t;
 begin
   if mmt_active = nil then begin
     mmt_utils_$mmt_seq_emit := nil;
@@ -717,8 +716,8 @@ function disp_known(
     b: opnd_ptr_t;
     out d: integer32): boolean; options(val_param); internal;
 var
+  bp2, bp1: utils_$birthpoint_t;
   k: operand$t;
-  bp1, bp2: utils_$birthpoint_t;
 begin
   k := a^.h.kind;
   if (k = operand$immediate) and then (b^.h.kind = operand$immediate) then begin

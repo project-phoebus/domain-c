@@ -1001,23 +1001,14 @@ procedure process_candidate(
 label
   9, 99;
 var
-  x: ov_stmt_ptr_t;
-  p: ov_stmt_ptr_t;
+  x, p: ov_stmt_ptr_t;
+  dc, db, da: ov_desc_t;
+  body: ov_stmt_ptr_t;
   lhs: il_$node_ptr_t;
   st: ov_stmt_ptr_t;
-  body: ov_stmt_ptr_t;
-  ref: il_$node_ptr_t;
-  da: ov_desc_t;
-  db: ov_desc_t;
-  dc: ov_desc_t;
-  t1: il_$node_ptr_t;
-  t2: il_$node_ptr_t;
-  t3: il_$node_ptr_t;
-  r: il_$node_ptr_t;
-  a: il_$node_ptr_t;
+  t1, t2, t3, ref, r, a: il_$node_ptr_t;
   o: il_$node_ptr_t;
-  k: integer;
-  kind: integer;
+  k, kind: integer;
 begin
   strided := false;
   x := s;

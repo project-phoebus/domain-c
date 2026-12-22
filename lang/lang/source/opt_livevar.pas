@@ -954,14 +954,12 @@ end;
 
 procedure lvanalyze; internal;
 var
-  is_c: boolean;
+  live: g_opt_varset_t;
   stable: boolean;
-  i: g_opt_num_t;
-  bn: g_opt_num_t;
   b: g_opt_block_ptr_t;
   j: 0..65535;
-  sn: g_opt_num_t;
-  live: g_opt_varset_t;
+  is_c: boolean;
+  i, bn, sn: g_opt_num_t;
 begin
   is_c := il_180^.blk_atts.call = call_ftn;
   repeat

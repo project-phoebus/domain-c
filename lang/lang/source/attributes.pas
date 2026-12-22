@@ -807,12 +807,9 @@ var
   an: attr_node_ptr_t;
   f: c_field_ptr_t;
   conflict: attr_bits_t;                { -68 }
-  bits: integer32;
-  mask: integer32;
-  pad_natural: integer32;
-  pad_align: integer32;
-  flags: attr_bits_t;
+  bits, mask, pad_natural, pad_align: integer32;
   negative: boolean;                    { -90 }
+  flags: attr_bits_t;
   have: boolean;
   n: integer;
 begin

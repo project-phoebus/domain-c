@@ -768,10 +768,10 @@ function dd_literal_pool_reference(
     i: instr_ptr_t;
     off: integer32): ko_dd_ptr_t; options(val_param); internal;
 var
+  r: real;
   lit: lit_ptr_t;
   w0, w1, w2, w3, size, v: integer32;
   s: ko_dd_ptr_t;
-  r: real;
 begin
   off := off + i^.opnds[1].value;
   lit := lit_ptr_t(i^.opnds[1].link);

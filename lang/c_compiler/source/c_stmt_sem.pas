@@ -1389,10 +1389,10 @@ end;
 
 function temp_alloc;
 var
+  decl: c_decl_t;
   line: prtsub_$line_t;
   name: c_name_t;
   vat: c_vat_t;
-  decl: c_decl_t;
   v: c_sym_ptr_t;
 begin
   temp_count := temp_count + 1;

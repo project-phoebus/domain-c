@@ -521,14 +521,13 @@ end;
 function copy_tree;
 var
   c: an_ptr_t;                          { A4 }
-  t: an_ptr_t;
+  cls: 0..15;
   tmp: il_$node_ptr_t;                  { -16 }
+  size: integer32;                      { -64 }
+  t: an_ptr_t;
   top: c_top_ptr_t;
   f, g: an_ptr_t;
-  size: integer32;                      { -64 }
-  cls: 0..15;
-  len: integer;
-  i: integer;
+  len, i: integer;
 begin
   if n = nil then begin
     copy_tree := n;

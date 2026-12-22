@@ -1371,10 +1371,12 @@ procedure get_insertion_point_and_conflicts(
     var count: integer32); options(val_param, internal);
 label 2;
 var
-  nfp, nip: integer32;
-  flag: boolean;
-  i, p, a0, last: instr_ptr_t;
   local: post_conf_t;
+  a0, last: instr_ptr_t;
+  nfp, nip: integer32;
+  i: instr_ptr_t;
+  flag: boolean;
+  p: instr_ptr_t;
 begin
   clear_conflicts(conf);
   nfp := 0;
@@ -1485,9 +1487,10 @@ function instr_can_be_moved_along_all_edges(
     bb: bb_ptr_t;
     from: bb_ptr_t): boolean; options(val_param, internal);
 var
-  b, last, ins: instr_ptr_t;
-  conf, conf2: post_conf_t;
+  conf2, conf: post_conf_t;
+  b, ins: instr_ptr_t;
   e: fg_edge_ptr_t;
+  last: instr_ptr_t;
   count: integer32;
   src: bb_ptr_t;
 begin
@@ -1544,11 +1547,19 @@ procedure ipccnop_with_branches(
     ipcc: instr_ptr_t); options(val_param, internal);
 label 9;
 var
-  ins, cand, steal, b, last, t, t2, d0i, p, a2: instr_ptr_t;
-  conf, conf2: post_conf_t;
-  count, d4: integer32;
-  src_bb, s: bb_ptr_t;
-  sets_cc, all_copied: boolean;
+  conf: post_conf_t;
+  cand, steal, t, t2, d0i, p: instr_ptr_t;
+  a2: instr_ptr_t;
+  conf2: post_conf_t;
+  d4: integer32;
+  src_bb: bb_ptr_t;
+  b: instr_ptr_t;
+  s: bb_ptr_t;
+  sets_cc: boolean;
+  ins: instr_ptr_t;
+  all_copied: boolean;
+  last: instr_ptr_t;
+  count: integer32;
   e, e2: fg_edge_ptr_t;
   mode: integer;
 begin
@@ -1999,8 +2010,8 @@ function find_ip_slot_and_insert_instr(
     last: instr_ptr_t): instr_ptr_t; options(val_param, internal);
 label 1;
 var
-  b, l, ins, new: instr_ptr_t;
   conf2: post_conf_t;
+  ins, new, l, b: instr_ptr_t;
 begin
   while first <> last do begin
     if first^.opc = ord(opc$ipccnop) then
@@ -2043,16 +2054,21 @@ end;
 procedure post_$sprinkle_mfnextcc; options(internal);
 label 1, 2, 3, 4, 5;
 var
-  bb, prevbb, head, other, join: bb_ptr_t;
-  value: integer32;
-  mv, mv2, br, a2, first_conf, ipcc, last, b, x, t2, a3: instr_ptr_t;
   conf, conf2: post_conf_t;
+  t2: instr_ptr_t;
+  bb, prevbb, head, other: bb_ptr_t;
+  mv2, mv: instr_ptr_t;
+  join: bb_ptr_t;
+  x, br, b: instr_ptr_t;
+  value: integer32;
+  a2, first_conf, ipcc, last: instr_ptr_t;
+  newopc: integer;
+  a3: instr_ptr_t;
   e1, e2, e: fg_edge_ptr_t;
   ahead: integer32;
   sense, rev: boolean;
   val2: integer32;
   bropc: integer;
-  newopc: integer;
 begin
   trace_pass_start('POST_$SPRINKLE_MFCCNOP', 22);
   bb := post_rtn^.bbs72;
@@ -2263,15 +2279,18 @@ end;
 procedure post_$reschedule_spill_loads; options(internal);
 label 1;
 var
+  prevconf: post_conf_t;
+  desc2: alias_$desc_t;
   bb: bb_ptr_t;
-  prevb, cur, nxt, last, t: instr_ptr_t;
-  prevconf, curconf, nextconf: post_conf_t;
-  desc, desc2: alias_$desc_t;
-  node: univ_ptr;
+  prevb, nxt: instr_ptr_t;
+  curconf, nextconf: post_conf_t;
+  desc: alias_$desc_t;
+  last, t, cur: instr_ptr_t;
   rel: integer;
+  a2: instr_ptr_t;
+  node: univ_ptr;
   moved: boolean;
   kind: operand$t;
-  a2: instr_ptr_t;
 begin
   trace_pass_start('RESCHEDULE_SPILL_LOADS', 22);
   bb := post_rtn^.bbs;

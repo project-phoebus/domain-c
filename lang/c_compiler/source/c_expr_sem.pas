@@ -410,10 +410,10 @@ procedure float_operand(
     k: integer;
     t: c_type_ptr_t); options(val_param); internal;
 var
-  len: integer;                         { -38 }
-  desc: c_desc_t;                       { -32 }
   r: double;                            { -16 }
+  desc: c_desc_t;                       { -32 }
   size: integer32;
+  len: integer;                         { -38 }
   sgn: boolean;
 begin
   with cexs_stack[k] do
@@ -866,11 +866,10 @@ label
 var
   desc2: c_desc_t;                      { -24 }
   desc: c_desc_t;                       { -40 }
+  v: c_sym_ptr_t;
   off: integer32;                       { -48 }
   len: integer;                         { -62 }
-  v: c_sym_ptr_t;
-  n: il_$node_ptr_t;
-  sub: il_$node_ptr_t;
+  n, sub: il_$node_ptr_t;
   hit: boolean;
 begin
   attr_check_align(cexs_23bc);
@@ -1659,8 +1658,8 @@ end;
 
 procedure push_fcon;
 var
-  r: double;                            { -16 }
   nm: c_name_t;                         { -8 }
+  r: double;                            { -16 }
 begin
   r := value;
   nm.id := dpcontk(r);
@@ -1931,9 +1930,9 @@ procedure coerce_dominant(
     len: integer;
     sgn: boolean); options(val_param);
 var
-  bt: c_type_ptr_t;                     { -76 }
-  tt: type_exp_t;                       { -72 }
   saved: type_exp_t;                    { -40 }
+  tt: type_exp_t;                       { -72 }
+  bt: c_type_ptr_t;                     { -76 }
 begin
   with cexs_stack[ia] do begin
     if len = 1 then
@@ -3625,8 +3624,9 @@ procedure test_ne_zero;
 var
   nm: c_name_t;                         { -8 }
   desc: c_desc_t;                       { -24 }
+  n, m, x: il_$node_ptr_t;
   op: il_$top_t;                        { -38 }
-  n, m, x, y, c: il_$node_ptr_t;
+  y, c: il_$node_ptr_t;
 begin
   n := cexs_stack[cexs_23bc].node;
   if (n^.kind = tree_node) and then (c_tree_ptr_t(n)^.op = extend_top) then begin

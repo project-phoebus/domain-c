@@ -181,8 +181,8 @@ procedure stream_error(
     stream: integer); options(val_param); internal;
 var
   name: iosub_leaf_t;
-  name_len: integer;
   st: status_$t;
+  name_len: integer;
 begin
   ios_$inq_name(stream, name, name_len, st);
   if st.all = 0 then
@@ -995,11 +995,11 @@ end;
 
 function open_include_file;
 var
-  copy: iosub_leaf_t;                           { -256 }
-  copy_len: integer;                            { -520 }
-  st: status_$t;                                { -516 }
-  leaf: iosub_leaf_t;                           { -512 }
-  leaf_len: integer;                            { -518 }
+  copy: iosub_leaf_t;                   { -256 }
+  leaf: iosub_leaf_t;                   { -512 }
+  st: status_$t;                        { -516 }
+  leaf_len: integer;                    { -518 }
+  copy_len: integer;                    { -520 }
 begin
   if not in_first then begin
     strl_$copy(name, len, copy, copy_len, len);
@@ -1061,12 +1061,12 @@ end;
 
 function iosub_$get_full_path_name;
 var
-  path: iosub_$name_t;                          { -2056 }
-  path_len: integer;                            { -2064 }
-  resid: iosub_$name_t;                         { -1032 }
-  resid_len: integer;                           { -2062 }
-  uid: uid_$t;                                  { -8 }
-  st: status_$t;                                { -2060 }
+  uid: uid_$t;                          { -8 }
+  resid: iosub_$name_t;                 { -1032 }
+  path: iosub_$name_t;                  { -2056 }
+  st: status_$t;                        { -2060 }
+  resid_len: integer;                   { -2062 }
+  path_len: integer;                    { -2064 }
   len: integer;
 begin
   ios_$inq_path_name_lc(sid, ios_$root_name, 1024, path, path_len, st);

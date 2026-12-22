@@ -2841,13 +2841,13 @@ end;
 
 procedure reviseuses;
 var
+  node: il_$node_ptr_t;
+  one: g_opt_varset_t;
   i: g_opt_num_t;
   v: integer;
   s: g_opt_stmt_ptr_t;
-  node: il_$node_ptr_t;
   used: boolean;
   c: g_opt_chain_ptr_t;
-  one: g_opt_varset_t;
 begin
   if il_180^.xw[145] <> 0 then
     for i := opt_region to runbackend_16 do begin
@@ -3038,11 +3038,9 @@ procedure add_use_defs_for_call_site(
     num: integer); options(val_param); internal;
 var
   cls: 0..4;
-  cnt: integer;
-  k: integer;
+  da, db: alias_$desc_t;
+  cnt, k: integer;
   x: il_$node_ptr_t;
-  da: alias_$desc_t;
-  db: alias_$desc_t;
 begin
   if opt_track_lines then
     return;
@@ -3283,10 +3281,10 @@ procedure use_def_proc(
     s: g_opt_stmt_ptr_t); options(val_param); internal;
 var
   v: integer;
+  d: alias_$desc_t;
+  one: g_opt_varset_t;
   e: g_opt_stmt_ptr_t;
   x: il_$node_ptr_t;
-  one: g_opt_varset_t;
-  d: alias_$desc_t;
 begin
   if opt_track_lines then
     return;

@@ -1033,13 +1033,11 @@ end;
 procedure optimize_and_code(
     b: il_$node_ptr_t); options(val_param); internal;
 var
-  flag: boolean;
-  last: il_$node_ptr_t;
-  saved_next: il_$node_ptr_t;
-  s: il_$node_ptr_t;
-  status: status_$t;
   crec: pfm_$cleanup_rec;
+  status: status_$t;
+  s, last, saved_next: il_$node_ptr_t;
   n: integer32;
+  flag: boolean;
 begin
   if not b^.blk_atts.coded then begin
     perfstart(6);

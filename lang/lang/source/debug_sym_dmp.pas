@@ -982,15 +982,12 @@ function get_var_location_rep(
     v: il_$node_ptr_t;
     blk: il_$node_ptr_t): univ_ptr; options(val_param); internal;
 var
-  r: dsd_$reg_p_t;
-  list: univ_ptr;
-  loc: univ_ptr;
-  have_list: boolean;
-  failed: boolean;
-  reg, reg_68k: integer;
   i: integer32;
-  file1, line1, file2, line2: integer;
+  loc, list: univ_ptr;
+  r: dsd_$reg_p_t;
+  reg_68k, reg, line2, line1, file2, file1: integer;
   n: integer32;
+  failed, have_list: boolean;
 begin
   if v^.vr_vat = local_vat then begin
     get_var_location_rep := nil;
@@ -1372,11 +1369,12 @@ function get_variable_rep(
     vp: il_$node_ptr_t;
     blk: il_$node_ptr_t): univ_ptr; options(val_param); internal;
 var
-  name, src, typ: univ_ptr;
-  attr: pds_$attrs_p_t;
   r: univ_ptr;
   t: il_$node_ptr_t;
   pair: boolean;
+  typ, src: univ_ptr;
+  attr: pds_$attrs_p_t;
+  name: univ_ptr;
 begin
   if vp = nil then begin
     get_variable_rep := nil;
@@ -1439,11 +1437,12 @@ function get_signature_rep(
 label
   10;
 var
-  src, res, sig, arg, v: univ_ptr;
+  v, arg, sig: univ_ptr;
   attr: pds_$attrs_p_t;
-  nargs: integer;
   i: integer;
+  res, src: univ_ptr;
   j: 0..65535;
+  nargs: integer;
   a: il_$node_ptr_t;
 begin
   src := get_src_loc_rep(r^.xw[150]);
@@ -1691,17 +1690,16 @@ var
   l68: integer32;
   attr: pds_$attrs_p_t;                 { -72 }
   arg: univ_ptr;                        { -76 }
-  a: il_$node_ptr_t;
+  i: integer;
   it: univ_ptr;                         { -88 }
   elem: univ_ptr;                       { -92 }
   oelem: univ_ptr;                      { -96 }
   at: univ_ptr;                         { -100 }
   r: univ_ptr;                          { -104 }
   et: univ_ptr;                         { -108 }
-  i: integer;
   w120: integer;
-  b128: boolean;
-  conformant: boolean;
+  b128, conformant: boolean;
+  a: il_$node_ptr_t;
 begin
   case t^.kind of
     integer_type:

@@ -276,9 +276,8 @@ procedure put_es_line(
     position: integer;
     force: boolean); options(val_param); internal;
 var
-  region: integer32;
-  line: integer32;
   s: prtsub_$line_t;
+  line, region: integer32;
 begin
   if cargs_$options.es = 1 then begin
     spos_$decode_source_position(position, region, line);
@@ -1238,10 +1237,7 @@ var
   var
     leaf: name_$long_name_t;
     status: status_$t;
-    leaf_len: integer;
-    len: integer;
-    d: integer;
-    sid: integer;
+    len, leaf_len, d, sid: integer;
     in_first: boolean;
     f: ^lex_file_t;
   begin

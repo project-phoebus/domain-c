@@ -1065,10 +1065,10 @@ label
   10;
 var
   i: instr_ptr_t;
-  k, j: integer32;
-  vlr: lr_ptr_t;
-  nlr: lr_ptr_t;
   kind: integer;
+  vlr: lr_ptr_t;
+  j, k: integer32;
+  nlr: lr_ptr_t;
 begin
   if rrp$ip_reg in lr^.rrp then
     kind := 1

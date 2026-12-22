@@ -541,19 +541,14 @@ end;
 
 procedure coff_sym_dmp;
 var
-  te: coff_syms_$type_exp_t;
-  add_underscore: boolean;
-  i: integer;
-  size: integer;
-  pos: integer32;
+  r, v, a: il_$node_ptr_t;
   map: coff_syms_$syment_ptr_t;
-  r: il_$node_ptr_t;
-  v: il_$node_ptr_t;
-  a: il_$node_ptr_t;
+  pos: integer32;
+  n, size, db, i: integer;
+  add_underscore: boolean;
+  te: coff_syms_$type_exp_t;
   refs: coff_syms_$refs_ptr_t;
   s: il_$node_ptr_t;
-  n: integer;
-  db: integer;
 
   { get_coff_type - a symbol's n_type: a variable's from its type (+28);
     else DT_FCN (32) for a routine (kinds 105, 107, 108, 159, 167, 208,

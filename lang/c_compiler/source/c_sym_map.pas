@@ -90,10 +90,10 @@ module c_sym_map;
 
 procedure sym_map;
 var
-  vattr: c_attr_t;                      { -340 }
+  line: prtsub_$line_t;                 { -264 }
   seen: boolean;                        { -298 }
   map_count: integer32;                 { -272 }
-  line: prtsub_$line_t;                 { -264 }
+  vattr: c_attr_t;                      { -340 }
   n: integer;
   b, blk, ids: il_$node_ptr_t;
   sym: c_sym_ptr_t;

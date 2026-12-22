@@ -737,10 +737,10 @@ function objutil_$inlib_lookup_symbol(
     out kind: integer): boolean;
 label 10;
 var
-  kg_opts: loader_$kg_lookup_opts;
-  last: objutil_name_ptr_t;
   address: univ_ptr;
+  last: objutil_name_ptr_t;
   flags: loader_$sym_flags;
+  kg_opts: loader_$kg_lookup_opts;
 
   { inlib_checklist - whether the globals read (after the last one
     checked) have the name.

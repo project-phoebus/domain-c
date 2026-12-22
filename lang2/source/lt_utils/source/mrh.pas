@@ -174,8 +174,8 @@ procedure allocate_new_chunk(
 label
   claim;
 var
-  status: status_$t;                    { (-12,A6) }
   last: mrh_$chunk_t;                   { (-30,A6) }
+  status: status_$t;                    { (-12,A6) }
   base, i: integer32;
   c: mrh_$chunk_t;
   offset: integer32;                    { (-28,A6) }

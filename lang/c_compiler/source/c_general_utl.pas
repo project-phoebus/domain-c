@@ -244,8 +244,7 @@ function str_locate(
 label
   next_pos;
 var
-  pat: array [1..512] of char;
-  txt: array [1..512] of char;
+  txt, pat: array [1..512] of char;
   i, j: integer;
   c: char;
   pos: integer;

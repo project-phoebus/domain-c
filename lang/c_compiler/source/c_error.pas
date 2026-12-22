@@ -234,14 +234,10 @@ procedure errorlst(
     in args: cerr_args_t;
     in nargs: integer);
 var
-  buf: prtsub_$line_t;
-  word: prtsub_$line_t;
+  word, buf: prtsub_$line_t;
+  warning, info: boolean;
+  level, i, at: integer;
   relisted: boolean;
-  warning: boolean;
-  info: boolean;
-  level: integer;
-  i: integer;
-  at: integer;
   c: char;
   n: integer;
 

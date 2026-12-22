@@ -262,10 +262,10 @@ end;
 procedure mu_$initialize(
     free_blocks: boolean);
 var
-  i: integer;
-  b, next: mu_block_ptr_t;
-  date: array [1..13] of char;
   time: array [1..10] of char;
+  date: array [1..13] of char;
+  i: integer;
+  next, b: mu_block_ptr_t;
   ok: boolean;
 begin
   for i := 0 to 127 do
@@ -487,7 +487,7 @@ end;
 
 function mu_$alloc_tle: mu_$tle_ptr_t;
 var
-  b, last: mu_block_ptr_t;
+  last, b: mu_block_ptr_t;
   w, i: integer;
   t: mu_$tle_ptr_t;
 begin

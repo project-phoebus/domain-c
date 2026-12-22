@@ -409,12 +409,9 @@ function local_initialize_symbol(
     options(val_param);
 var
   sol: isc_solution_ptr_t;
-  lr: lr_ptr_t;
-  lr2: lr_ptr_t;
+  lr, lr2: lr_ptr_t;
   n: integer32;
-  is_cand: boolean;
-  big_struct: boolean;
-  is_struct: boolean;
+  big_struct, is_cand, is_struct: boolean;
 begin
   attr := attr + [var_$isc_was_here];
   if (l12 & 16#400) <> 0 then begin

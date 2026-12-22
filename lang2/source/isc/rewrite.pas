@@ -1243,21 +1243,14 @@ function rewrite_$const_mul(
 label
   1;
 var
-  res: rw_ptr_t;
-  cst: rw_ptr_t;
-  m: integer32;
-  shift: integer32;
-  neg: boolean;
-  more: boolean;
-  e: rw_seq_ptr_t;
-  t: rw_ptr_t;
-  x: rw_ptr_t;
-  u: rw_ptr_t;
   ops: rw_ptrs_t;
-  k: integer;
-  i: integer;
-  r: rw_ptr_t;
-  n: rw_ptr_t;
+  res, cst: rw_ptr_t;
+  m, shift: integer32;
+  neg, more: boolean;
+  e: rw_seq_ptr_t;
+  t, x, u: rw_ptr_t;
+  k, i: integer;
+  r, n: rw_ptr_t;
 begin
   if at_backend_switches.sw10 then begin
     vfmt_$write('REWRITE_$CONST_MUL -- original tree:%.');

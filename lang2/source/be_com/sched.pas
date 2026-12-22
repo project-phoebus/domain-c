@@ -1525,14 +1525,13 @@ procedure pass1; options(internal);
 label
   50;
 var
-  i: sc_instr_ptr_t;
-  nxt: sc_instr_ptr_t;
+  q: sc_walker_t;
+  i, nxt: sc_instr_ptr_t;
   cls: instr_class_t;
   branch: sc_instr_ptr_t;
   lts: sc_lts_ptr_t;
   lr: sc_lr_ptr_t;
   k: integer32;
-  q: sc_walker_t;
   j: sc_instr_ptr_t;
   h: integer32;
 begin
@@ -3248,20 +3247,18 @@ procedure pass2; options(internal);
 label
   20, 30, 40, 50;
 var
+  fit2, fitcopy: sc_fit_t;
+  cand: sc_walker_t;
+  fit: sc_fit_t;
+  i: sc_instr_ptr_t;
+  n: integer32;
   lts: sc_lts_ptr_t;
   lr: sc_lr_ptr_t;
   k: integer32;
-  n: integer32;
-  i: sc_instr_ptr_t;
   j: sc_instr_ptr_t;
   h: integer32;
   stall: boolean;
-  fit: sc_fit_t;
-  fit2: sc_fit_t;
-  fitcopy: sc_fit_t;
-  cand: sc_walker_t;
-  b: sc_instr_ptr_t;
-  nb: sc_instr_ptr_t;
+  b, nb: sc_instr_ptr_t;
 
   { only_final_call_and_seq - whether nothing but SEQs follows the item
     w is at (the queue's last item is not looked at).

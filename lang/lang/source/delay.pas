@@ -1116,13 +1116,13 @@ var
   w18: integer;                         { -46 }
   w46: integer;                         { -48 }
   w38: delay_$how_t;                    { -50 }
-  b58: boolean;                         { -64 }
   a: delay_$rlen_t;                     { D4 }
   b: delay_$rlen_t;                     { D3 }
-  i: integer;
   o: dl_ptr_t;
-  b54: boolean;                         { -66 }
   w: delay_$rlen_t;
+  b58: boolean;                         { -64 }
+  b54: boolean;                         { -66 }
+  i: integer;
   sg: boolean;                          { -70 }
   x: delay_$rlen_t;
 begin
