@@ -226,13 +226,15 @@ procedure bv_$copy(
     src: bv_ptr_t;
     dst: bv_ptr_t);
 var
+  words: linteger;
   i: word_index_t;
 begin
   i := 0;
+  words := rshft(n + 31, 5);
   repeat
     dst^[i] := src^[i];
     i := i + 1;
-  until i > rshft(n + 31, 5) - 1;
+  until i > words - 1;
 end;
 
 { bv_$copy_and_test - dst := src; whether a bit of it is set.
@@ -247,15 +249,17 @@ function bv_$copy_and_test(
     dst: bv_ptr_t): boolean;
 var
   i: word_index_t;
+  words: linteger;
 begin
   bv_$copy_and_test := false;
   i := 0;
+  words := rshft(n + 31, 5);
   repeat
     dst^[i] := src^[i];
     if dst^[i] <> [] then
       bv_$copy_and_test := true;
     i := i + 1;
-  until i > rshft(n + 31, 5) - 1;
+  until i > words - 1;
 end;
 
 { bv_$equal - whether a and b have the same bits.
@@ -268,16 +272,18 @@ function bv_$equal(
     a: bv_ptr_t;
     b: bv_ptr_t): boolean;
 var
+  words: linteger;
   i: word_index_t;
 begin
   i := 0;
+  words := rshft(n + 31, 5);
   repeat
     if a^[i] <> b^[i] then begin
       bv_$equal := false;
       return;
     end;
     i := i + 1;
-  until i > rshft(n + 31, 5) - 1;
+  until i > words - 1;
   bv_$equal := true;
 end;
 
@@ -290,13 +296,15 @@ procedure bv_$or(
     src: bv_ptr_t;
     dst: bv_ptr_t);
 var
+  words: linteger;
   i: word_index_t;
 begin
   i := 0;
+  words := rshft(n + 31, 5);
   repeat
     dst^[i] := dst^[i] + src^[i];
     i := i + 1;
-  until i > rshft(n + 31, 5) - 1;
+  until i > words - 1;
 end;
 
 { bv_$and - dst := dst and src.
@@ -309,13 +317,15 @@ procedure bv_$and(
     src: bv_ptr_t;
     dst: bv_ptr_t);
 var
+  words: linteger;
   i: word_index_t;
 begin
   i := 0;
+  words := rshft(n + 31, 5);
   repeat
     dst^[i] := dst^[i] * src^[i];
     i := i + 1;
-  until i > rshft(n + 31, 5) - 1;
+  until i > words - 1;
 end;
 
 { bv_$and_to - dst := a and b.
@@ -329,13 +339,15 @@ procedure bv_$and_to(
     b: bv_ptr_t;
     dst: bv_ptr_t);
 var
+  words: linteger;
   i: word_index_t;
 begin
   i := 0;
+  words := rshft(n + 31, 5);
   repeat
     dst^[i] := a^[i] * b^[i];
     i := i + 1;
-  until i > rshft(n + 31, 5) - 1;
+  until i > words - 1;
 end;
 
 { bv_$subtract - dst := dst and not src.
@@ -348,13 +360,15 @@ procedure bv_$subtract(
     src: bv_ptr_t;
     dst: bv_ptr_t);
 var
+  words: linteger;
   i: word_index_t;
 begin
   i := 0;
+  words := rshft(n + 31, 5);
   repeat
     dst^[i] := dst^[i] - src^[i];
     i := i + 1;
-  until i > rshft(n + 31, 5) - 1;
+  until i > words - 1;
 end;
 
 { bv_$set1_subsumes_set2 - whether set2 has no bit set1 lacks.
@@ -368,16 +382,18 @@ function bv_$set1_subsumes_set2(
     set1: bv_ptr_t;
     set2: bv_ptr_t): boolean;
 var
+  words: linteger;
   i: word_index_t;
 begin
   i := 0;
+  words := rshft(n + 31, 5);
   repeat
     if set2^[i] - set1^[i] <> [] then begin
       bv_$set1_subsumes_set2 := false;
       return;
     end;
     i := i + 1;
-  until i > rshft(n + 31, 5) - 1;
+  until i > words - 1;
   bv_$set1_subsumes_set2 := true;
 end;
 
@@ -705,17 +721,17 @@ procedure bv_$initialize_availability_bit_vectors(
     n: integer32;
     any_path: boolean); options(val_param); internal;
 var
-  last: integer32;
+  words: integer32;
   fill: bv_word_t;
   bb: bb_ptr_t;
   i: word_index_t;
 begin
   bv_$allocate_availability_bit_vectors(rtn^, n, false);
+  words := rshft(n + 31, 5);
   if any_path then
     fill := []
   else
     fill := [0..31];
-  last := rshft(n + 31, 5) - 1;
   bb := rtn^.bbs;
   while bb <> nil do begin
     i := 0;
@@ -724,7 +740,7 @@ begin
       bb^.avail_out^[i] := fill;
       bb^.avail_gen^[i] := [];
       i := i + 1;
-    until i > last;
+    until i > words - 1;
     bb := bb^.next;
   end;
   avail_fill := fill;

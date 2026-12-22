@@ -4311,17 +4311,18 @@ procedure tr_utils_$attempt_test_elimination(
     var rtn: rtn_t;
     tst: instr_ptr_t);
 var
+  arg: tr_tst_arg_t;
+  serial: integer32;
+  sols: tr_sol_ptr_t;
   o1: opnd_ptr_t;
   drv: lts_ptr_t;
   i: instr_ptr_t;
   cc, nl, old: lts_ptr_t;
-  within: boolean;
   mark: mrh_$mark_t;
-  sols, s: tr_sol_ptr_t;
-  arg: tr_tst_arg_t;
-  serial: integer32;
+  s: tr_sol_ptr_t;
   k: integer32;
   r: opnd_ptr_t;
+  within: boolean;
 begin
   tr_rtn := addr(rtn);
   o1 := addr(tst^.opnds[1]);

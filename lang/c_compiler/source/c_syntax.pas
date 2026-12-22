@@ -1971,9 +1971,9 @@ procedure struct_union_type(
 label
   body;
 var
-  fl: c_fldlist_t;
-  nm: c_name_t;
   a: attr_tattr_t;
+  nm: c_name_t;
+  fl: c_fldlist_t;
   tag: c_tag_ptr_t;
   st: c_type_ptr_t;
   err: boolean;

@@ -2959,6 +2959,10 @@ procedure fit_instr(
 label
   20, 99;
 var
+  db: sc_dbl_t;
+  da: sc_dbl_t;
+  t: sc_opnd_t;
+  lit: sc_lit_ptr_t;
   k: integer32;
   lts: sc_lts_ptr_t;
   lr: sc_lr_ptr_t;
@@ -2967,13 +2971,9 @@ var
   pp: sc_link_ptr_t;
   mpp: sc_link_ptr_t;
   o: sc_opnd_ptr_t;
-  t: sc_opnd_t;
-  swapped: boolean;
-  da: sc_dbl_t;
-  db: sc_dbl_t;
   node: il_$node_ptr_t;
-  lit: sc_lit_ptr_t;
   s: sc_lit_ptr_t;
+  swapped: boolean;
 begin
   i^.mark := i^.mark & 16#FFFFFFFE;
 

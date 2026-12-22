@@ -2449,3 +2449,16 @@ an_kind_t(...), '>')', PAS_$WRITE with the run time's name table).
     count's registers, a call in the body or none, word or longword) do
     both.  Not a local of the source.  Sites: scratch
     for-t21/forcount-sites.txt.
+128. **An expression that does not change is computed before the loop.**
+    The images compute it once, ahead of the loop, when every pass
+    evaluates it: collect_exit_blocks (cc.a88k) has `mark - 1' of its
+    first test in D1 (`move.l D0,D1; ...; subq.l #1,D1' before the
+    branch into the loop) and `mark - 2', behind a condition, inside;
+    `until i > words - 1' has the subtraction before the loop
+    (bv_$copy 0x224E84 and its siblings), and
+    bv_$initialize_lifetimes_bit_vectors keeps `words * 4', `* 8' and
+    `* 12' in (-32,A6), (-36,A6) and (-40,A6).  `n - 1' behind a
+    condition stays in the loop (scan_paths_back_to_jbi_definitions).
+    dpc computes all of them at every pass.  Not locals of the source:
+    collect_exit_blocks's frame agrees without one.  Test: scratch
+    for-t21/hoist.pas.  domain-pascal-jyr37.
