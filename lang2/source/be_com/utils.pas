@@ -376,16 +376,14 @@ var
   lr: lr_ptr_t;
   bb: bb_ptr_t;
   p: lts_ptr_t;
-  n: integer32;
 begin
   lr := lts^.lr;
   bb := lts^.bb;
   if utils_$find_exposed_lts(lr, bb) <> lts then begin
     if lr^.id = 0 then
       return;
-    n := lts^.f2.num;
     bug_check('UTILS_$remove_lts_from_exposed_list:  indecent exposure %3ZWD.%2ZLD%$',
-              lr^.num, n);
+              lr^.num, integer32(lts^.f2.num));
   end;
   if lir_main_c86 = 0 then begin
     if bb^.exposed = lts then
@@ -418,16 +416,14 @@ var
   lr: lr_ptr_t;
   bb: bb_ptr_t;
   p: lts_ptr_t;
-  n: integer32;
 begin
   lr := lts^.lr;
   bb := lts^.bb;
   if utils_$find_final_lts(lr, bb) <> lts then begin
     if lr^.id = 0 then
       return;
-    n := lts^.f2.num;
     bug_check('UTILS_$remove_lts_from_final_list:  not final %3ZWD.%2ZLD%$',
-              lr^.num, n);
+              lr^.num, integer32(lts^.f2.num));
   end;
   if lir_main_c86 = 0 then begin
     if bb^.finals = lts then
@@ -832,19 +828,16 @@ procedure utils_$put_lts_on_exposed_list(
 var
   lr: lr_ptr_t;
   p: lts_ptr_t;
-  n: integer32;
 begin
   lr := lts^.lr;
   if lts^.f2.exposed then begin
-    n := lts^.f2.num;
     bug_check('UTILS_$put_lts_on_exposed_list:  indecent exposure %3ZWD.%2ZLD%$',
-              lr^.num, n);
+              lr^.num, integer32(lts^.f2.num));
   end;
   if lir_main_c86 = 1 then begin
     if utils_$find_exposed_lts(lr, lts^.bb) <> nil then begin
-      n := lts^.f2.num;
       bug_check('UTILS_$put_lts_on_exposed_list:  indecent exposure %3ZWD.%2ZLD%$',
-                lr^.num, n);
+                lr^.num, integer32(lts^.f2.num));
     end;
     p := lr^.exposed_prev;
     if p = nil then begin
@@ -876,19 +869,16 @@ procedure utils_$put_lts_on_final_list(
 var
   lr: lr_ptr_t;
   p: lts_ptr_t;
-  n: integer32;
 begin
   lr := lts^.lr;
   if lts^.f2.final then begin
-    n := lts^.f2.num;
     bug_check('UTILS_$put_lts_on_final_list:  already final %3ZWD.%2ZLD%$',
-              lr^.num, n);
+              lr^.num, integer32(lts^.f2.num));
   end;
   if lir_main_c86 = 1 then begin
     if utils_$find_final_lts(lr, lts^.bb) <> nil then begin
-      n := lts^.f2.num;
       bug_check('UTILS_$put_lts_on_final_list:  already final %3ZWD.%2ZLD%$',
-                lr^.num, n);
+                lr^.num, integer32(lts^.f2.num));
     end;
     p := lr^.final_prev;
     if p = nil then begin
@@ -2170,15 +2160,14 @@ function utils_$apply_func_to_all_defs(
 label
   10, 20;
 var
-  l: lts_ptr_t;
-  d: lts_ptr_t;
-  i: instr_ptr_t;
   mark: integer32;
+  k: integer32;
+  l: lts_ptr_t;
   m: mrh_$mark_t;
+  i: instr_ptr_t;
   list: ut_use_def_ptr_t;
   ok: boolean;
-  k: integer32;
-  n: integer32;
+  d: lts_ptr_t;
 begin
   if (lts^.refs = nil) or else lts^.f2.exposed then
     l := lts
@@ -2190,9 +2179,8 @@ begin
       l := lts;
   end;
   if not l^.f2.exposed then begin
-    n := l^.f2.num;
     bug_check('UTILS_$apply_func_to_all_defs: expected exposed LTS %3ZWD.%2ZLD%$',
-              l^.lr^.num, n);
+              l^.lr^.num, integer32(l^.f2.num));
   end;
   if l^.refs = nil then
     d := l^.l44
@@ -2299,16 +2287,14 @@ label
   10, 20;
 var
   mark: integer32;
+  k: integer32;
   m: mrh_$mark_t;
   list: ut_use_def_ptr_t;
   ok: boolean;
-  k: integer32;
-  n: integer32;
 begin
   if not lts^.f2.final then begin
-    n := lts^.f2.num;
     bug_check('UTILS_$apply_func_to_all_uses: expected exposed LTS %3ZWD.%2ZLD%$',
-              lts^.lr^.num, n);
+              lts^.lr^.num, integer32(lts^.f2.num));
   end;
   if (lts^.l28 = nil) and then (lts^.l44 = nil) then begin
     ok := false;

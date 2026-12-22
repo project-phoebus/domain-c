@@ -59,7 +59,6 @@ var
   lts: lts_ptr_t;
   op: opnd_ptr_t;
   bits: rrp$set_t;
-  n: integer32;
 begin
   lr := rtn.lrs;
   while lr <> nil do begin
@@ -69,9 +68,8 @@ begin
     lts := lr^.ltss;
     while lts <> nil do begin
       if lts^.lr <> lr then begin
-        n := lts^.f2.num;
         phase_bug_check('[%M12A]\SANITY_$REPAIR_LTS_PROPERTIES: LTS %3ZWD.%2ZLD (apparently in BB %3ZWD) found on LR %3ZWD''s lifetime_segments list%$',
-                        lts^.lr^.num, n, lts^.bb^.num, lr^.num);
+                        lts^.lr^.num, integer32(lts^.f2.num), lts^.bb^.num, lr^.num);
       end;
       lts^.f2.b3_2 := false;
       op := lts^.refs;
@@ -113,40 +111,34 @@ procedure check_lts(
     op: opnd_ptr_t;
     prev: opnd_ptr_t); options(val_param); internal;
 var
-  n: integer32;
   instr: instr_ptr_t;
   nx: opnd_ptr_t;
 begin
   if lts^.f2.b3_3 then begin
-    n := lts^.f2.num;
     phase_bug_check('[%M12A]\CHECK_LTS: Doubly marked LTS %3ZWD.%2ZLD%$',
-                    lts^.lr^.num, n);
+                    lts^.lr^.num, integer32(lts^.f2.num));
   end;
   if lts^.f2.final and then (lts^.lr^.id = 0) then begin
-    n := lts^.f2.num;
     phase_bug_check('[%M12A]\CHECK_LTS: LTS %3ZWD.%2ZLD is active_on_exit but LR is simple%$',
-                    lts^.lr^.num, n);
+                    lts^.lr^.num, integer32(lts^.f2.num));
   end;
   if (lts^.rrp * [rrp$fp_reg_even_only, rrp$fp_reg_odd_only])
      = [rrp$fp_reg_even_only, rrp$fp_reg_odd_only] then begin
-    n := lts^.f2.num;
     phase_bug_check('[%M12A]\CHECK_LTS: Both even and odd parity set in LTS %3ZWD.%2ZLD%$',
-                    lts^.lr^.num, n);
+                    lts^.lr^.num, integer32(lts^.f2.num));
   end;
   lts^.mark := 0;
   lts^.f2.b3_3 := true;
   while op <> nil do begin
     instr := utils_ins_$operands_instruction(op);
     if instr^.bb <> lts^.bb then begin
-      n := lts^.f2.num;
       phase_instr_bug_check('[%M12A]\CHECK_LTS: Reference to LTS in wrong block, near line %LD, LTS %3ZWD.%2ZLD, inst %3ZWD:%3ZWD%$',
-                            instr, lts^.lr^.num, n, instr^.bb^.num,
+                            instr, lts^.lr^.num, integer32(lts^.f2.num), instr^.bb^.num,
                             instr^.num);
     end;
     if (op^.lts <> lts) or else not op^.h.read then begin
-      n := lts^.f2.num;
       phase_instr_bug_check('[%M12A]\CHECK_LTS: Anomalous exposed LTS ref near line %LD, LTS %3ZWD.%2ZLD, inst %3ZWD:%3ZWD%$',
-                            instr, lts^.lr^.num, n, instr^.bb^.num,
+                            instr, lts^.lr^.num, integer32(lts^.f2.num), instr^.bb^.num,
                             instr^.num);
     end;
     if instr^.h.b2_6 then

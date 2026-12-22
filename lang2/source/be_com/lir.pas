@@ -1204,16 +1204,13 @@ end;
 
 procedure lir_$free_lifetime_segment(
     lts_p: univ_ptr);
-var
-  n: integer32;
 begin
   if lts_ptr_t(lts_p)^.f2.freed then
     if lts_ptr_t(lts_p)^.lr = nil then
       bug_check('LIR_$FREE_LIFETIME_SEGMENT -- LTS freed twice%$')
     else begin
-      n := lts_ptr_t(lts_p)^.f2.num;
       bug_check('LIR_$FREE_LIFETIME_SEGMENT -- LTS %3ZWD.%2ZLD freed twice%$',
-                lts_ptr_t(lts_p)^.lr^.num, n);
+                lts_ptr_t(lts_p)^.lr^.num, integer32(lts_ptr_t(lts_p)^.f2.num));
     end;
   if (lts_ptr_t(lts_p)^.lr = nil) or else not lts_ptr_t(lts_p)^.lr^.f2.physical_register then begin
     lts_ptr_t(lts_p)^.f2.freed := true;
@@ -1547,13 +1544,12 @@ procedure build_non_register_reference(
     rrp: rrp$set_t;
     lr: lr_ptr_t); options(val_param, internal);
 var
-  n: integer32;
   r: rtn_ptr_t;
   s: lts_ptr_t;
 begin
   if ord(op.h.kind) <> 0 then begin
-    n := op.h.num;
-    bug_check('LIR: BUILD_NON_REGISTER_REFERENCE -- operand slot %ld is already in use.%$', n);
+    bug_check('LIR: BUILD_NON_REGISTER_REFERENCE -- operand slot %ld is already in use.%$',
+              integer32(op.h.num));
   end;
   op.h.kind := operand$t(kind);
   op.h.num := num;
@@ -1663,7 +1659,6 @@ type
   end;
 var
   action: 0..31;
-  n: integer32;
   rrp: rrp$set_t;
   access: 0..3;
   disp: integer32;
@@ -1682,9 +1677,8 @@ var
   v1, v2, v3: integer32;
 begin
   if ord(op^.h.kind) <> 0 then begin
-    n := form.num;
     bug_check('LIR_$BUILD_OPERAND -- operand slot %ld is already in use: %a%$',
-              n, instruction_mnemonic[lir_2f58.opc], 12);
+              integer32(form.num), instruction_mnemonic[lir_2f58.opc], 12);
   end;
   op^.h.num := form.num;
   action := build_action[sol^.kind, form.form].v;
@@ -1701,9 +1695,8 @@ begin
     else if sol^.f84.uses_the_index_register then begin
       if not (form.form in [6, 7, 9, 10, 11, 12, 14, 16, 18, 21, 23, 26, 27,
                             28, 29, 30, 31, 33, 34, 36, 39, 42]) then begin
-        n := form.num;
         bug_check('LIR_$BUILD_OPERAND -- %a cannot take IP register as operand #%ld%$',
-                  instruction_mnemonic[lir_2f58.opc], 12, n);
+                  instruction_mnemonic[lir_2f58.opc], 12, integer32(form.num));
       end;
       sol := solution_ptr_t(sol^.index_register);
       if sol^.f78.scale = 0 then
@@ -1711,9 +1704,8 @@ begin
       else if form.form in [3, 7, 10, 21, 33, 34, 36, 37, 39, 42] then
         action := build_action[13, form.form].v
       else begin
-        n := form.num;
         bug_check('LIR_$BUILD_OPERAND -- %a cannot take any scaled IP register as operand #%ld%$',
-                  instruction_mnemonic[lir_2f58.opc], 12, n);
+                  instruction_mnemonic[lir_2f58.opc], 12, integer32(form.num));
       end;
     end
     else if form.form in [3, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 20, 21,
@@ -1789,9 +1781,8 @@ begin
       lr := sol^.live_range;
       if ((action = 21) and (rrp$fp_reg in lr^.rrp))
          or else ((action <> 21) and then (rrp$ip_reg in lr^.rrp)) then begin
-        n := form.num;
         bug_check('LIR_$BUILD_OPERAND -- properties of LR %wd conflict with requirements of %a operand %ld%$',
-                  lr^.num, instruction_mnemonic[lir_2f58.opc], 12, n);
+                  lr^.num, instruction_mnemonic[lir_2f58.opc], 12, integer32(form.num));
       end;
       if lr^.f2.physical_register then
         if (sol^.f78.physical_register_number <> lr^.f2.physical_register_number)
@@ -1867,9 +1858,8 @@ begin
       if ((disp ! lshft(-1, al)) & mask) <> 0 then begin
         v1 := disp & mask;
         v2 := mask + 1;
-        n := form.num;
         bug_check('LIR_$BUILD_OPERAND -- (known-low-bits ! offset) is %ld MOD %ld for operand %ld of %a%$',
-                  v1, v2, n, instruction_mnemonic[lir_2f58.opc], 12);
+                  v1, v2, integer32(form.num), instruction_mnemonic[lir_2f58.opc], 12);
       end;
       op^.value := disp;
       goto 80;
@@ -1878,9 +1868,8 @@ begin
       if (disp & mask) <> 0 then begin
         v1 := disp & mask;
         v2 := mask + 1;
-        n := form.num;
         bug_check('LIR_$BUILD_OPERAND -- displacement is %ld MOD %ld for operand %ld of %a%$',
-                  v1, v2, n, instruction_mnemonic[lir_2f58.opc], 12);
+                  v1, v2, integer32(form.num), instruction_mnemonic[lir_2f58.opc], 12);
       end;
       if (disp < build_low_bound[action]) or else (disp > build_high_bound[action]) then
         goto 90;

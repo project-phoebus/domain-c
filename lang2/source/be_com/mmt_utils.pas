@@ -427,11 +427,13 @@ function mmt_utils_$mmt_seq_emit(
     anchor: instr_ptr_t;
     after: boolean): instr_ptr_t;
 var
-  n, rw, r, w, k, m: integer32;
-  t, nxt: mmt_token_ptr_t;
-  i: instr_ptr_t;
+  n: integer32;
   last: lr_ptr_t;
-  rb, wb: rrp$set_t;
+  rw, r, k, w: integer32;
+  nxt: mmt_token_ptr_t;
+  t: mmt_token_ptr_t;
+  i: instr_ptr_t;
+  wb, rb: rrp$set_t;
 begin
   if mmt_active = nil then begin
     mmt_utils_$mmt_seq_emit := nil;
@@ -461,8 +463,7 @@ begin
     bug_check('MMT_UTILS_$MMT_SEQ_EMIT:  no inputs%$');
   if n = 0 then
     bug_check('MMT_UTILS_$MMT_SEQ_EMIT:  n_operands = 0%$');
-  m := min(n, 255);
-  i := build_mmt_seq_instr(anchor, after, m);
+  i := build_mmt_seq_instr(anchor, after, min(n, 255));
   k := 0;
   while n + k > 255 do begin
     t := mmt_active;
@@ -520,8 +521,7 @@ begin
       last := mmt_connector.t.lr;
       add_operand(i, k, last, [rrp$write]);
     end;
-    m := min(n + 1, 255);
-    i := build_mmt_seq_instr(i, true, m);
+    i := build_mmt_seq_instr(i, true, min(n + 1, 255));
     k := 0;
     add_operand(i, k, last, [rrp$read]);
   end;

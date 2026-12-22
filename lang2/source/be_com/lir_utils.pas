@@ -300,7 +300,6 @@ var
   orrp: rrp$set_t;
   pair: boolean;
   k: integer32;
-  n: integer32;
 begin
   if op.h.read then begin
     lr := op.lts^.lr;
@@ -312,9 +311,9 @@ begin
     if (def^.h.read and then (def <> addr(op)))
        or else (not def^.h.read and then (def^.link <> addr(op)))
        or else (op.link <> nil) then begin
-      n := op.lts^.f2.num;
       instr_bug_check('LIR_UTILS_$TRANS_INSERT_MOVE: physical LTS has multiple consumers: near line %LD, LTS %3ZWD.%2ZLD, inst %3ZWD:%3ZWD%$',
-                      instr, op.lts^.lr^.num, n, instr^.bb^.num, instr^.num);
+                      instr, op.lts^.lr^.num, integer32(op.lts^.f2.num), instr^.bb^.num,
+                      instr^.num);
     end;
     rrp := op.lts^.rrp - [rrp$fp_reg_even_only, rrp$fp_reg_odd_only,
         rrp$modify, rrp$intend_to_modify, rrp$unconsumed, rrp$spare_1,
@@ -383,18 +382,18 @@ begin
         mop := utils_$find_mate_operand(op);
         mdef := mop^.lts^.refs;
         if mop^.lts^.lr^.mate <> lr then begin
-          n := op.lts^.f2.num;
           instr_bug_check('LIR_UTILS_$TRANS_INSERT_MOVE 1 -- found operand but LRs are not mated: near line %LD, LTS %3ZWD.%2ZLD, inst %3ZWD:%3ZWD%$',
-                          instr, op.lts^.lr^.num, n, instr^.bb^.num, instr^.num);
+                          instr, op.lts^.lr^.num, integer32(op.lts^.f2.num), instr^.bb^.num,
+                          instr^.num);
         end;
       end
       else begin
         mdef := utils_$find_mate_operand(def^);
         mop := mdef^.link;
         if mdef^.lts^.lr^.mate <> lr then begin
-          n := op.lts^.f2.num;
           instr_bug_check('LIR_UTILS_$TRANS_INSERT_MOVE 2 -- found operand but LRs are not mated: near line %LD, LTS %3ZWD.%2ZLD, inst %3ZWD:%3ZWD%$',
-                          instr, op.lts^.lr^.num, n, instr^.bb^.num, instr^.num);
+                          instr, op.lts^.lr^.num, integer32(op.lts^.f2.num), instr^.bb^.num,
+                          instr^.num);
         end;
       end;
       with mi^.opnds[5 - k]: d do begin
@@ -449,9 +448,8 @@ begin
     if rd = nil then
       return;
     if rd^.link <> nil then begin
-      n := op.lts^.f2.num;
       instr_bug_check('LIR_UTILS_$TRANS_INSERT_MOVE: Multiple physical outputs: near line %LD, LTS %3ZWD.%2ZLD, inst %3ZWD:%3ZWD%$',
-                      mi, op.lts^.lr^.num, n, mi^.bb^.num, mi^.num);
+                      mi, op.lts^.lr^.num, integer32(op.lts^.f2.num), mi^.bb^.num, mi^.num);
     end;
     lr := op.lts^.lr;
     instr := instr_ptr_t(integer32(addr(op)) - 32 - 12 * op.h.num);
@@ -526,18 +524,18 @@ begin
         mdef := utils_$find_mate_operand(op);
         mop := mdef^.link;
         if mdef^.lts^.lr^.mate <> lr then begin
-          n := op.lts^.f2.num;
           instr_bug_check('LIR_UTILS_$TRANS_INSERT_MOVE 3 -- found operand but LRs are not mated: near line %LD, LTS %3ZWD.%2ZLD, inst %3ZWD:%3ZWD%$',
-                          instr, op.lts^.lr^.num, n, instr^.bb^.num, instr^.num);
+                          instr, op.lts^.lr^.num, integer32(op.lts^.f2.num), instr^.bb^.num,
+                          instr^.num);
         end;
       end
       else begin
         mop := utils_$find_mate_operand(rd^);
         mdef := mop^.lts^.refs;
         if mop^.lts^.lr^.mate <> lr then begin
-          n := op.lts^.f2.num;
           instr_bug_check('LIR_UTILS_$TRANS_INSERT_MOVE 4 -- found operand but LRs are not mated: near line %LD, LTS %3ZWD.%2ZLD, inst %3ZWD:%3ZWD%$',
-                          instr, op.lts^.lr^.num, n, instr^.bb^.num, instr^.num);
+                          instr, op.lts^.lr^.num, integer32(op.lts^.f2.num), instr^.bb^.num,
+                          instr^.num);
         end;
       end;
       if mop <> nil then begin

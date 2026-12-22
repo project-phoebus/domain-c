@@ -1536,7 +1536,6 @@ var
   lts: sc_lts_ptr_t;
   lr: sc_lr_ptr_t;
   k: integer32;
-  n: integer32;
   q: sc_walker_t;
   j: sc_instr_ptr_t;
   h: integer32;
@@ -1670,14 +1669,12 @@ begin
     if not lts^.f2.setup then begin
       p1_setup_lts(lts);
       if lts^.f2.locked then begin
-        n := lts^.f2.num;
         bug_check('SCHED_$PASS1: LTS lock bit was already on, LTS %3ZWD.%2ZLD, BB %3ZWD - initial scan!!!%.',
-                  lr^.num, n, sc_bb_ptr_t(lts^.bb)^.num);
+                  lr^.num, integer32(lts^.f2.num), sc_bb_ptr_t(lts^.bb)^.num);
       end;
       if lr^.f2.locked then begin
-        n := lts^.f2.num;
         bug_check('SCHED_$PASS1: LR lock bit was already on, LTS %3ZWD.%2ZLD, BB %3ZWD - initial scan!!!%.',
-                  lr^.num, n, sc_bb_ptr_t(lts^.bb)^.num);
+                  lr^.num, integer32(lts^.f2.num), sc_bb_ptr_t(lts^.bb)^.num);
       end;
       lts^.f2.locked := true;
       lr^.f2.locked := true;
@@ -1784,7 +1781,6 @@ var
   r: sc_opnd_ptr_t;
   rmw: sc_instr_ptr_t;
   i: sc_instr_ptr_t;
-  n: integer32;
 begin
   nbranches := 0;
   if lts^.ec <> 0 then
@@ -1838,14 +1834,12 @@ begin
                     i);
   if lts^.ec = 0 then begin
     if not lts^.f2.locked then begin
-      n := lts^.f2.num;
       instr_bug_check('SCHED_$P2_PROCESS_LTS: LTS lock bit was already off on branch: near line %LD, LTS %3ZWD.%2ZLD, inst %3ZWD:%3ZWD%$',
-                      i, lts^.lr^.num, n, sc_bb_ptr_t(i^.bb)^.num, i^.num);
+                      i, lts^.lr^.num, integer32(lts^.f2.num), sc_bb_ptr_t(i^.bb)^.num, i^.num);
     end;
     if not lts^.lr^.f2.locked then begin
-      n := lts^.f2.num;
       instr_bug_check('SCHED_$P2_PROCESS_LTS: LR lock bit was already off on branch: near line %LD, LTS %3ZWD.%2ZLD, inst %3ZWD:%3ZWD%$',
-                      i, lts^.lr^.num, n, sc_bb_ptr_t(i^.bb)^.num, i^.num);
+                      i, lts^.lr^.num, integer32(lts^.f2.num), sc_bb_ptr_t(i^.bb)^.num, i^.num);
     end;
     lts^.f2.locked := false;
     lts^.lr^.f2.locked := false;
@@ -2955,7 +2949,6 @@ var
   k: integer32;
   lts: sc_lts_ptr_t;
   lr: sc_lr_ptr_t;
-  n: integer32;
   a: sc_instr_ptr_t;
   pp: sc_link_ptr_t;
   mpp: sc_link_ptr_t;
@@ -2974,14 +2967,12 @@ begin
           lts := op.lts;
           lr := lts^.lr;
           if lts^.f2.locked then begin
-            n := lts^.f2.num;
             instr_bug_check('SCHED_$FIT_INSTR: LTS lock bit was already on: near line %LD, LTS %3ZWD.%2ZLD, inst %3ZWD:%3ZWD%$',
-                            i, lr^.num, n, sc_bb_ptr_t(i^.bb)^.num, i^.num);
+                            i, lr^.num, integer32(lts^.f2.num), sc_bb_ptr_t(i^.bb)^.num, i^.num);
           end;
           if lr^.f2.locked then begin
-            n := op.lts^.f2.num;
             instr_bug_check('SCHED_$FIT_INSTR: LR lock bit was already on: near line %LD, LTS %3ZWD.%2ZLD, inst %3ZWD:%3ZWD%$',
-                            i, lr^.num, n, sc_bb_ptr_t(i^.bb)^.num, i^.num);
+                            i, lr^.num, integer32(op.lts^.f2.num), sc_bb_ptr_t(i^.bb)^.num, i^.num);
           end;
           op.lts^.f2.locked := true;
           lr^.f2.locked := true;
