@@ -928,7 +928,7 @@ end;
   kind, the number (add_small_integer), and for an integer register
   (kinds 1 and 12) its scale as `*' and the letter of +0x114.
   -PRASM: a jump table on the kind less 1: the integer registers ".n"
-  with the scale, the singles ".FSn" and ".H" when the opcode's half
+  with the scale, the singles ".FSn" and ".I" when the opcode's half
   mask (instruction_assembly +9 bits 3..1) has bit k - 1, the doubles
   ".FDn"; other kinds nothing. }
 
@@ -962,7 +962,7 @@ begin
         add_small_integer(cell^.opnds[k].h.num);
         if (instruction_assembly[cell^.h.opc].half &
             lshft(1, k - 1)) <> 0 then
-          add_2_chars('.', 'H');
+          add_2_chars('.', 'I');
         return;
         end;
       operand$fp_reg_pair, operand$fp_reg_pair_like: begin

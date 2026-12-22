@@ -393,7 +393,7 @@ begin
   pt('', 0);
   for b := opt_first_block to opt_last_block do begin
     prtcatc(line, '[');
-    prtint(line, b, 5, false);
+    prtint(line, b, 5, true);
     prtcats(line, ']   ', 3);
     dbs(sets^[b]);
   end;

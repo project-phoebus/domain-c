@@ -2516,3 +2516,14 @@ an_kind_t(...), '>')', PAS_$WRITE with the run time's name table).
     pea (-68,A6)' in one arm of a case, `pea (-68,A6)' before `jsr' and
     the copy after it in another).  dpc gives each its own, (-68,A6) and
     (-72,A6), and the frame is 4 larger.
+
+132. **A loop's pass counter with constant bounds.**  From 90820136 on dpc
+    keeps a longword for the passes of every `for' over a longword
+    index (domain-pascal-uo2zd).  With a variable bound the images agree
+    (cc_mentioned and utils_$excise_instruction_if_unconsumed are exact
+    with it).  With two literal bounds they keep a word: init_sched (k
+    and fu only, link #-16; dpc -20), pfm_cleanup_check (differ and k,
+    -16; dpc -20) and four more, each loop closed by a plain `dbf'.
+    What was exact before is 4 too large.  No clear case against here;
+    under Rev 8.7.127 /lib/swtlib's copy_page_nz (0 to 255) has the
+    longword, so it may go by revision.  domain-pascal-veh9d.

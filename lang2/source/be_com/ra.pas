@@ -2781,7 +2781,7 @@ begin
                 mismatch := true;
             if mismatch then
               src := nil
-            else if (i^.opc = ord(opc$copyd)) and then (ra_class = ra_pair) then
+            else if (i^.opc = ord(opc$copys)) and then (ra_class = ra_pair) then
               src := nil
             else if (src^.id <> 0) and then
                     (ra_lts_ptr_t(i^.opnds[2].lts)^.lr^.id <> 0) then begin

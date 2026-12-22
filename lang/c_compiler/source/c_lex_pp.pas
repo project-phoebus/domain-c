@@ -526,10 +526,14 @@ var
         out full_path: univ_ptr;
         out dtm: integer32); options(val_param);
     var
-      sid: integer;
+      sid: integer;                     { -10 }
+      spare: boolean;                   { -12 }
+      in_first: boolean;                { -14 }
     begin
+      in_first := false;
+      spare := true;
       if open_include_file(name^.str_chars, name^.str_len - 1, sid,
-                           false, true) then begin
+                           in_first, spare) then begin
         full_path := iosub_$get_full_path_name(sid);
         dtm := iosub_$get_dtm(sid);
         close_include_file(sid);

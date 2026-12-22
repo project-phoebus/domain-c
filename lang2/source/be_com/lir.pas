@@ -1776,7 +1776,8 @@ begin
           writeln('physical_register_is_no_modify       ', sol^.f78.physical_register_is_no_modify:5, '   ', sol^.live_range^.f2.physical_register_is_no_modify:5);
           writeln('physical_register_user_declared      ', sol^.f78.physical_register_user_declared:5, '   ', sol^.live_range^.f2.physical_register_user_declared:5);
           writeln('physical_register_number             ', sol^.f78.physical_register_number:5, '   ', sol^.live_range^.f2.physical_register_number:5);
-          writeln('solution_kind                        ', sol^.kind);
+          writeln('solution_kind                        ',
+                  isc_solution_ptr_t(sol)^.kind);
           writeln;
           sol^.f78.physical_register := sol^.live_range^.f2.physical_register;
           sol^.f78.physical_register_is_no_modify := sol^.live_range^.f2.physical_register_is_no_modify;
