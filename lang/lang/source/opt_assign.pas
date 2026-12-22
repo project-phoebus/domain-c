@@ -451,8 +451,6 @@ var
   var
     da: integer32;
     db: integer32;
-    end_a: integer32;
-    end_b: integer32;
     f: integer;
   begin
     at_offset := 0;
@@ -488,16 +486,12 @@ var
           return;
       end;
     diff := db - da;
-    end_a := size_a + da;
-    if end_a = db then
+    if size_a + da = db then
       at_offset := -1
-    else begin
-      end_b := size_b + db;
-      if end_b = da then
-        at_offset := 1
-      else if (end_a >= end_b) and then (da <= db) then
-        at_offset := 2;
-    end;
+    else if size_b + db = da then
+      at_offset := 1
+    else if (size_a + da >= size_b + db) and then (da <= db) then
+      at_offset := 2;
   end;
 
 begin

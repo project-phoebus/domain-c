@@ -818,15 +818,13 @@ function opt_main_$complex_decomposition(
     d: g_opt_stmt_ptr_t): boolean; options(val_param); internal;
 var
   ok: boolean;
-  l: il_$node_ptr_t;
 begin
   ok := false;
   if (a^.kind = assign_node) and then (a^.asg_op = fp_aop) and then
      ((a^.asg_rlen = rlen_r8) or (a^.asg_rlen = rlen_r4)) and then
      (om_complex_size[a^.asg_rlen] = size) then begin
-    l := a^.asg_lhs;
-    if (l^.kind = disp_node) and then (l^.xl[8] = half)
-        and then (l^.xp[6] = s^.asg_rhs) then
+    if (a^.asg_lhs^.kind = disp_node) and then (a^.asg_lhs^.xl[8] = half)
+        and then (a^.asg_lhs^.xp[6] = s^.asg_rhs) then
       if (b^.kind = assign_node) and then (b^.asg_op = fp_aop) and
          ((b^.asg_rlen = rlen_r8) or (b^.asg_rlen = rlen_r4)) and then
          (om_complex_size[b^.asg_rlen] = size) and then

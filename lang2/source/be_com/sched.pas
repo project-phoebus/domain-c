@@ -785,8 +785,6 @@ label
   99;
 var
   r: integer32;
-  ip_phys: sc_phys_ptr_t;
-  fp_phys: sc_phys_ptr_t;
 begin
   check_clobbered_registers := true;
   if instruction_attributes[instr^.opc].class in sc_calls then begin
@@ -795,17 +793,15 @@ begin
         sc_ip_cc_live := true;
       if 31 in clob.ip then
         sc_fp_cc_live := true;
-      fp_phys := sc_phys_ptr_t(addr(lir_3f90));
-      ip_phys := sc_phys_ptr_t(addr(lir_4090));
       for r := 0 to 31 do begin
         if (r in clob.ip) and then (r < 30) then
-          if ip_phys^[r]^.f2.locked then
+          if sc_phys_ptr_t(addr(lir_4090))^[r]^.f2.locked then
             goto 99;
         if r in clob.fp_lo then
-          if fp_phys^[r]^.f2.locked then
+          if sc_phys_ptr_t(addr(lir_3f90))^[r]^.f2.locked then
             goto 99;
         if r in clob.fp_hi then
-          if fp_phys^[r + 32]^.f2.locked then
+          if sc_phys_ptr_t(addr(lir_3f90))^[r + 32]^.f2.locked then
             goto 99;
       end;
     end;

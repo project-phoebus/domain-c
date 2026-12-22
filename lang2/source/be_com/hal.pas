@@ -116,11 +116,10 @@ procedure collect_hammocks(
     bb: bb_ptr_t;
     mark: integer32); options(val_param); internal;
 var
-  h: hal_hammock_ptr_t;
   first: bb_ptr_t;
   last: bb_ptr_t;
   rec: hal_hammock_ptr_t;
-  top: hal_hammock_ptr_t;
+  h: hal_hammock_ptr_t;
 begin
   while bb <> nil do begin
     if bb^.mark146 <> mark then begin
@@ -155,10 +154,9 @@ begin
         end;
         rec^.parent := parent;
         if parent = nil then begin
-          top := hal_hammock_ptr_t(lir_main_c70);
-          if top <> nil then begin
-            top^.prev := rec;
-            rec^.next := top;
+          if lir_main_c70 <> nil then begin
+            hal_hammock_ptr_t(lir_main_c70)^.prev := rec;
+            rec^.next := hal_hammock_ptr_t(lir_main_c70);
           end;
           lir_main_c70 := rec;
         end

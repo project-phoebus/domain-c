@@ -639,13 +639,10 @@ procedure map_statement_to_src_loc_and_offset(
     out count: integer32;
     out block: bin_node_ptr_t); options(val_param); internal;
 var
-  file_index: integer;
   line: 0..65535;
-  map: line_map_ptr_t;
-  v: integer32;
+  file_index: integer;
 begin
-  map := lst_13c;
-  get_include_file_index(map^[stmt], file_index, line);
+  get_include_file_index(line_map_ptr_t(lst_13c)^[stmt], file_index, line);
   if file_index < 0 then
     file_index := 1;
   loc.file_index := file_index;
@@ -659,9 +656,8 @@ begin
       stmt := stmt - 1;
       if stmt = 0 then
         exit;
-      map := lst_13c;
-      v := map^[stmt];
-    until (v <> line) and then (v <> 0);
+    until (line_map_ptr_t(lst_13c)^[stmt] <> line) and then
+        (line_map_ptr_t(lst_13c)^[stmt] <> 0);
   if count > 0 then
     count := count - 1;
 end;

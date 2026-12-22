@@ -2241,6 +2241,10 @@ an_kind_t(...), '>')', PAS_$WRITE with the run time's name table).
     variable and for a record's field.  The displacement says that +0xC0
     of il.pas is a record (docs/questions.md 89).  Test: scratch
     for-t21/ilrec.pas.
+    The address of a variable itself also: check_clobbered_registers
+    (cc.a88k 0x274152) loads #lir_4090 and #lir_3f90 into A1 and A2
+    after the loop's own setup; dpc loads them at each use.  Its frame
+    has no room for pointers of the source.
 
 110. **`y & 31' of an unsigned longword is not checked.**  Entry 105's
     rule: the member is within the set when y is unsigned.  dpc 9a5fd4d
@@ -2483,4 +2487,4 @@ an_kind_t(...), '>')', PAS_$WRITE with the run time's name table).
     ticks_to_most_remote_consumer a difference made in D0 goes through
     (-60,A6) over the same call, in the image as in dpc.  One site
     known; what decides it is not.  Older than gap 126's fix.  Test:
-    scratch for-t21/calltmp.pas (G1, G4).
+    scratch for-t21/calltmp.pas (G1, G4).  domain-pascal-i53pk.
