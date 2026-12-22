@@ -1028,18 +1028,16 @@ end;
 
 function is_all_zeroes;
 var
-  r: boolean;
   i: integer32;
 begin
   if node^.kind = set_con_ob then begin
-    r := true;
+    is_all_zeroes := true;
     for i := 1 to (node^.set_len + 1) div 2 do
       if node^.set_words[i] <> 0 then
-        r := false;
+        is_all_zeroes := false;
   end
   else
-    r := false;
-  is_all_zeroes := r;
+    is_all_zeroes := false;
 end;
 
 { fetch_precision_to_bits_trusted - the alignment mask a fetch of p
@@ -1497,7 +1495,7 @@ begin
   else
     r := 0;
   if r = 0 then
-    if isc_user_routines_356 or else isc_user_routines_354 then begin
+    if isc_user_routines_356 or isc_user_routines_354 then begin
       write('ISC: evaluation_order_function: result = eval_none.');
       writeln;
     end;
@@ -3963,7 +3961,7 @@ begin
       inh^.pos.stmt_number := eval^.st42.stmt;
       isc_$process_statement(c, inh);
     end
-    else if isc_user_routines_356 or else isc_user_routines_354 then begin
+    else if isc_user_routines_356 or isc_user_routines_354 then begin
       write('ISC: process_eval_node: source line ');
       write(eval^.xw[10]:1);
       write(', child #');

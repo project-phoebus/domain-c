@@ -514,9 +514,9 @@ var
   bb: bb_ptr_t;
   i: instr_ptr_t;
   j, k, m: integer32;
-  a, b: mmt_token_ptr_t;
-  la, lb: lr_ptr_t;
+  lb: lr_ptr_t;
   o, last: opnd_ptr_t;
+  a, b: mmt_token_ptr_t;
 begin
   bb := mmt_rtn^.bbs;
   while bb <> nil do begin
@@ -541,23 +541,22 @@ begin
         if consider_merging_token(b) then
           if bv_$equal(mmt_bits, a^.related, b^.related) then begin
             lb := b^.lr;
-            la := a^.lr;
             o := mmt_lr_v_ptr_t(lb)^.uses;
             last := nil;
             while o <> nil do begin
-              o^.ptr := la;
+              o^.ptr := a^.lr;
               last := o;
               o := o^.link;
             end;
             lb := b^.lr;
             if last <> nil then begin
-              last^.link := mmt_lr_v_ptr_t(la)^.uses;
-              mmt_lr_v_ptr_t(la)^.uses := mmt_lr_v_ptr_t(lb)^.uses;
+              last^.link := mmt_lr_v_ptr_t(a^.lr)^.uses;
+              mmt_lr_v_ptr_t(a^.lr)^.uses := mmt_lr_v_ptr_t(lb)^.uses;
               mmt_lr_v_ptr_t(lb)^.uses := nil;
             end;
             b^.f.equivalent := true;
             if mmt_rtn_v_ptr_t(mmt_rtn)^.all_lr = lb then
-              mmt_rtn_v_ptr_t(mmt_rtn)^.all_lr := la;
+              mmt_rtn_v_ptr_t(mmt_rtn)^.all_lr := a^.lr;
           end;
       end;
   end;
@@ -594,11 +593,10 @@ end;
 procedure compute_exposure_in_asynchronous_path; internal;
 var
   bb: bb_ptr_t;
-  i: instr_ptr_t;
-  j, k, state: integer32;
   lr: lr_ptr_t;
   t: mmt_token_ptr_t;
-  r: rrp$set_t;
+  i: instr_ptr_t;
+  j, state, k: integer32;
 begin
   if mmt_rtn_v_ptr_t(mmt_rtn)^.f227.has_async then begin
     bv_$initialize_bit_vectors(mmt_rtn, mmt_bits, 4, false);
@@ -614,12 +612,11 @@ begin
                                  operand$well_behaved_memory] then begin
                   lr := op.ptr;
                   t := mmt_lr_v_ptr_t(lr)^.token;
-                  r := op.h.rrp;
-                  if r * [rrp$read, rrp$intend_to_modify] = [rrp$read] then begin
+                  if op.h.rrp * [rrp$read, rrp$intend_to_modify] = [rrp$read] then begin
                     bv_$and_to(mmt_bits, bb^.transparent, t^.related, mmt_392);
                     bv_$or(mmt_bits, mmt_392, bb^.live_gen);
                   end
-                  else if (r * [rrp$modify, rrp$write] <> []) and then
+                  else if (op.h.rrp * [rrp$modify, rrp$write] <> []) and then
                       t^.f.from_alias
                       and then not t^.desc.inexact then
                     bv_$clear(bb^.transparent, lr);

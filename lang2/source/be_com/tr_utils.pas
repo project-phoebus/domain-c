@@ -3651,16 +3651,15 @@ function safe_to_move_cc(
     instr: instr_ptr_t): boolean; options(val_param); internal;
 var
   r: opnd_ptr_t;
-  last, p, stop, def: instr_ptr_t;
   mark: integer32;
+  stop, last, p: instr_ptr_t;
   k: integer32;
 begin
   if (lts = nil) or else (lts^.bb <> instr^.bb) then begin
     safe_to_move_cc := true;
     return;
   end;
-  def := utils_ins_$operands_instruction(lts^.refs);
-  if def = instr then begin
+  if utils_ins_$operands_instruction(lts^.refs) = instr then begin
     safe_to_move_cc := true;
     return;
   end;

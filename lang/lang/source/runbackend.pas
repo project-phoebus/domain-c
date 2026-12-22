@@ -1186,10 +1186,10 @@ end;
 procedure adjust_disps_of_formals_for_fcw(
     blk: il_$node_ptr_t); options(val_param); internal;
 var
+  te: type_exp_t;
   f: il_$node_ptr_t;
   v: il_$node_ptr_t;
   t: il_$node_ptr_t;
-  te: type_exp_t;
   i: integer32;
   big: boolean;
 begin

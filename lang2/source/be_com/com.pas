@@ -3073,7 +3073,7 @@ label
   9;
 var
   r: boolean;
-  m, p: opnd_ptr_t;
+  p: opnd_ptr_t;
   k: integer32;
 begin
   r := false;
@@ -3083,8 +3083,8 @@ begin
     goto 9;
   if st^.opnds[1].h.kind in [operand$fp_reg_pair, operand$fp_reg_pair_physical,
                              operand$fp_reg_pair_like] then begin
-    m := utils_$find_mate_operand(st^.opnds[1]);
-    if utils_ins_$operands_instruction(m^.lts^.refs) <> ld then
+    p := utils_$find_mate_operand(st^.opnds[1]);
+    if utils_ins_$operands_instruction(p^.lts^.refs) <> ld then
       goto 9;
   end;
   for k := st^.h.nopnds downto 1 do

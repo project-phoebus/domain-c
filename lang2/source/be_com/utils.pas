@@ -1112,10 +1112,10 @@ function unique_input(
     follow: integer;
     var res: opnd_ptr_t): boolean; options(val_param); internal;
 var
-  have_first: boolean;
-  k: integer32;
-  bp2: utils_$birthpoint_t;
   bp1: utils_$birthpoint_t;
+  bp2: utils_$birthpoint_t;
+  k: integer32;
+  have_first: boolean;
 begin
   have_first := false;
   res := nil;
@@ -1341,7 +1341,6 @@ var
   n: integer32;
   size: integer32;
   new: instr_ptr_t;
-  p: integer32;
   k: integer32;
   e: fg_edge_ptr_t;
   cls: instr_class_t;
@@ -1355,12 +1354,11 @@ begin
   size := n * 12 + 44;
   if template^.h.b2_7 then
     size := size + 24;
-  p := integer32(mrh_$alloc(heap_ptr_t(lir_main_heap)^, size));
+  new := instr_ptr_t(mrh_$alloc(heap_ptr_t(lir_main_heap)^, size));
   if template^.h.b2_7 then begin
-    desc_ptr_t(p)^ := desc_ptr_t(integer32(template) - 24)^;
-    p := p + 24;
+    desc_ptr_t(new)^ := desc_ptr_t(integer32(template) - 24)^;
+    new := instr_ptr_t(integer32(new) + 24);
   end;
-  new := instr_ptr_t(p);
   new^.h := template^.h;
   new^.l32 := template^.l32;
   new^.num := template^.num;

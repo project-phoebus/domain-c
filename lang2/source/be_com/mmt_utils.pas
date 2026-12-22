@@ -1058,18 +1058,16 @@ procedure mark_related_references(
     d: integer32;
     o: opnd_ptr_t); options(val_param); internal;
 var
-  p: opnd_ptr_t;
   i: instr_ptr_t;
   e, j: integer32;
   disp: integer32;
   walk: boolean;
 begin
-  p := o;
-  while p <> nil do begin
-    i := utils_ins_$operands_instruction(p);
+  while o <> nil do begin
+    i := utils_ins_$operands_instruction(o);
     walk := false;
     if i^.opc <> ord(opc$mmt_seq) then begin
-      e := allocate_descriptor(p, nil);
+      e := allocate_descriptor(o, nil);
       if not compared_already(d, e) then begin
         walk := true;
         if cmp = nil then
@@ -1096,7 +1094,7 @@ begin
               ids_related(d, op.lts^.mark);
             mark_related_references(cmp, d, op.link);
           end;
-    p := p^.link;
+    o := o^.link;
   end;
 end;
 

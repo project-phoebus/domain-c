@@ -1024,12 +1024,13 @@ procedure move_base_instr_to_head_of_new_bb(
     instr: instr_ptr_t;
     new_bb: bb_ptr_t); options(val_param); internal;
 var
+  i: instr_ptr_t;
   old_bb: bb_ptr_t;
-  i, jb: instr_ptr_t;
   j: integer32;
-  p: opnd_ptr_t;
-  l, f, x: lts_ptr_t;
   lr: lr_ptr_t;
+  l, f: lts_ptr_t;
+  p: opnd_ptr_t;
+  jb: instr_ptr_t;
   created: boolean;
 begin
   old_bb := instr^.bb;
@@ -1081,9 +1082,8 @@ begin
               f := f^.l44;
           end;
           bv_$set(old_bb^.live_out, lr);
-          x := o.lts;
-          if not x^.f2.final then
-            utils_$put_lts_on_final_list(x);
+          if not o.lts^.f2.final then
+            utils_$put_lts_on_final_list(o.lts);
           l := utils_$get_exposed_lts(lr, new_bb, created);
           if created then begin
             l^.l44 := f;
@@ -1147,9 +1147,9 @@ begin
           bv_$clear(new_bb^.live_in, lr);
           bv_$clear(new_bb^.live_gen, lr);
           bv_$set(new_bb^.transparent, lr);
-          x := lr^.exposed;
-          while x <> nil do
-            x := x^.next_exposed;
+          l := lr^.exposed;
+          while l <> nil do
+            l := l^.next_exposed;
         end;
       end;
     end;

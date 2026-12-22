@@ -1730,11 +1730,14 @@ function ipccnop_shuffle_trapcc(
     bb: bb_ptr_t): instr_ptr_t; options(val_param, internal);
 label 1, 8, 9;
 var
-  res, trap, a2, b, last: instr_ptr_t;
   conf: post_conf_t;
+  res, trap: instr_ptr_t;
+  b: instr_ptr_t;
+  k: integer32;
+  last: instr_ptr_t;
   kind: operand$t;
-  k, kk: integer32;
   flag: boolean;
+  kk: integer32;
 begin
   if ipcc.opc <> ord(opc$ipccnop) then
     goto 9;
@@ -1748,8 +1751,7 @@ begin
     goto 8;
   b := trap;
   discard(pass_bundle(b, last, 2, addr(conf)));
-  a2 := b;
-  if not a2^.h.may_generate_an_exception then begin
+  if not b^.h.may_generate_an_exception then begin
     kind := operand$none;
     kk := 0;
     if trap^.opnds[2].h.kind in [operand$ip_reg..
@@ -1771,7 +1773,6 @@ begin
 1:
     b := trap;
     discard(pass_bundle(b, last, 2, addr(conf)));
-    a2 := b;
     if kind <> operand$none then begin
       trap^.opnds[2].h.kind := kind;
       if kk <> 0 then
@@ -1779,39 +1780,39 @@ begin
     end;
   end;
   conf.reads[3] := conf.reads[3] - [0];
-  if a2^.h.sets_cc then
-    if not a2^.h.grouped then
-      if not (instruction_attributes[a2^.opc].class in post_no_shuffle) then
-        if not (instruction_attributes[a2^.opc].class in post_slow) then
+  if b^.h.sets_cc then
+    if not b^.h.grouped then
+      if not (instruction_attributes[b^.opc].class in post_no_shuffle) then
+        if not (instruction_attributes[b^.opc].class in post_slow) then
         begin
           flag := false;
-          if not check_register_conflicts(a2, 1, conf, flag) then begin
+          if not check_register_conflicts(b, 1, conf, flag) then begin
             trace_message('Filling trap IPCCNOP');
-            a2^.prev^.next := a2^.next;
-            a2^.next^.prev := a2^.prev;
+            b^.prev^.next := b^.next;
+            b^.next^.prev := b^.prev;
             if ipcc.prev = nil then
-              bb^.first := a2
+              bb^.first := b
             else
-              ipcc.prev^.next := a2;
-            a2^.prev := ipcc.prev;
-            a2^.next := addr(ipcc);
-            ipcc.prev := a2;
-            a2^.h.grouped := true;
-            a2 := get_needed_inst(trap^.next);
-            if a2 <> nil then
-              if a2^.opc = ord(opc$ipccnop) then
-                if not a2^.h.grouped then begin
-                  a2^.prev^.next := a2^.next;
-                  a2^.next^.prev := a2^.prev;
-                  trap^.next^.prev := a2;
-                  a2^.next := trap^.next;
-                  trap^.next := a2;
-                  a2^.prev := trap;
+              ipcc.prev^.next := b;
+            b^.prev := ipcc.prev;
+            b^.next := addr(ipcc);
+            ipcc.prev := b;
+            b^.h.grouped := true;
+            b := get_needed_inst(trap^.next);
+            if b <> nil then
+              if b^.opc = ord(opc$ipccnop) then
+                if not b^.h.grouped then begin
+                  b^.prev^.next := b^.next;
+                  b^.next^.prev := b^.prev;
+                  trap^.next^.prev := b;
+                  b^.next := trap^.next;
+                  trap^.next := b;
+                  b^.prev := trap;
                   if trap^.h.grouped then
-                    a2^.h.grouped := true
+                    b^.h.grouped := true
                   else
                     trap^.h.grouped := true;
-                  res := get_needed_inst(a2^.next);
+                  res := get_needed_inst(b^.next);
                 end;
           end;
         end;

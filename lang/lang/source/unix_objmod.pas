@@ -912,17 +912,14 @@ procedure unix_put_obj_name(
 var
   n: il_$node_ptr_t;
   i: integer32;
-  c: char;
   found: boolean;
   target: integer;
 begin
   n := idntk(id_ob, id^.idnt_name, id^.idnt_len);
   if not cargs_$options.u then
-    for i := 1 to n^.idnt_len do begin
-      c := id^.idnt_name[i];
-      if (c >= 'A') and then (c <= 'Z') then
-        n^.idnt_name[i] := chr(ord(c) + 32);
-    end;
+    for i := 1 to n^.idnt_len do
+      if (id^.idnt_name[i] >= 'A') and then (id^.idnt_name[i] <= 'Z') then
+        n^.idnt_name[i] := chr(ord(id^.idnt_name[i]) + 32);
   if underscore_names and then cargs_$options.uc then begin
     found := false;
     for i := 1 to n^.idnt_len do

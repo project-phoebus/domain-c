@@ -1031,22 +1031,21 @@ function exs_$frame_is_lexically_nested(
     outer: univ_ptr;
     inner: univ_ptr): boolean;
 var
-  o, f: exs_frame_ptr_t;
+  f: exs_frame_ptr_t;
   k: integer32;
 begin
-  o := outer;
   f := inner;
-  check_frame(o);
+  check_frame(outer);
   check_frame(f);
   if f = nil then
     exs_$frame_is_lexically_nested := false
-  else if o = nil then
+  else if outer = nil then
     exs_$frame_is_lexically_nested := true
-  else if o^.depth >= f^.depth then
+  else if exs_frame_ptr_t(outer)^.depth >= f^.depth then
     exs_$frame_is_lexically_nested := false
   else begin
-    for k := 1 to f^.depth - o^.depth do
+    for k := 1 to f^.depth - exs_frame_ptr_t(outer)^.depth do
       f := f^.parent;
-    exs_$frame_is_lexically_nested := f = o;
+    exs_$frame_is_lexically_nested := f = outer;
   end;
 end;

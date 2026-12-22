@@ -1318,16 +1318,15 @@ end;
 function test_p1_lock(
     i: sc_instr_ptr_t): boolean; options(val_param, internal);
 var
-  locked: boolean;
   k: integer32;
-  lts: sc_lts_ptr_t;
+  locked: boolean;
   lr: sc_lr_ptr_t;
-  r: sc_opnd_ptr_t;
   n: integer32;
-  ip_read: sc_lts_ptr_t;
-  fp_read: sc_lts_ptr_t;
   ip_written: sc_lts_ptr_t;
+  ip_read: sc_lts_ptr_t;
+  r: sc_opnd_ptr_t;
   fp_written: sc_lts_ptr_t;
+  fp_read: sc_lts_ptr_t;
 begin
   ip_read := nil;
   fp_read := nil;
@@ -1345,8 +1344,7 @@ begin
     with i^.opnds[k]: op do begin
       if op.h.kind in sc_regs_and_memory then
         if op.h.rrp * [rrp$read, rrp$unconsumed] = [] then begin
-          lts := op.lts;
-          lr := lts^.lr;
+          lr := op.lts^.lr;
           if op.h.kind = operand$ip_condition_codes then begin
             if ip_written <> nil then
               bug_check('SCHED_$TEST_P1_LOCK: Instruction sets condition code twice%$');
@@ -1370,17 +1368,16 @@ begin
   for k := i^.h.nopnds downto 1 do
     with i^.opnds[k]: op do begin
       if op.h.kind in sc_regs_and_memory then begin
-        lts := op.lts;
-        lr := lts^.lr;
+        lr := op.lts^.lr;
         if op.h.read then begin
           if op.h.kind = operand$ip_condition_codes then
-            ip_read := lts
+            ip_read := op.lts
           else if op.h.kind = operand$fp_condition_codes then
-            fp_read := lts;
-          if not lts^.f2.locked then begin
+            fp_read := op.lts;
+          if not op.lts^.f2.locked then begin
             if lr^.f2.locked then
               locked := true
-            else if (rrp$intend_to_modify in lts^.rrp) and then
+            else if (rrp$intend_to_modify in op.lts^.rrp) and then
                     not op.h.intend_to_modify then begin
               r := op.link;
               while r^.link <> nil do
@@ -1952,7 +1949,6 @@ label
 var
   t: sc_instr_ptr_t;
   k: integer32;
-  lts: sc_lts_ptr_t;
 begin
   t := sc_instr_ptr_t(utils_ins_$operands_instruction(opnd_ptr_t(op)));
   if t^.opc = ord(opc$ipccnop) then
@@ -1968,12 +1964,11 @@ begin
          (o.h.kind in [operand$ip_reg .. operand$fp_reg_pair_physical,
                        operand$argument_block_memory ..
                        operand$well_behaved_memory]) then begin
-        lts := o.lts;
-        if (lts^.rrp * [rrp$modify, rrp$write]) <> [] then
-          if sc_instr_ptr_t(utils_ins_$operands_instruction(opnd_ptr_t(lts^.refs))) = instr then
+        if (o.lts^.rrp * [rrp$modify, rrp$write]) <> [] then
+          if sc_instr_ptr_t(utils_ins_$operands_instruction(opnd_ptr_t(o.lts^.refs))) = instr then
             next;
-        if not lts^.f2.locked or else
-           (o.h.intend_to_modify and then (lts^.ec <> 1)) then begin
+        if not o.lts^.f2.locked or else
+           (o.h.intend_to_modify and then (o.lts^.ec <> 1)) then begin
           all_inputs_available := false;
           goto 99;
         end;
