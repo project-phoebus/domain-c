@@ -3199,11 +3199,11 @@ end;
 procedure add_use_defs_for_statics_and_params(
     rtn: il_$node_ptr_t); options(val_param); internal;
 var
-  s: g_opt_stmt_ptr_t;
+  te: il_utils_$type_info_t;
   first: g_opt_stmt_ptr_t;
+  s: g_opt_stmt_ptr_t;
   b: il_$node_ptr_t;
   v: il_$node_ptr_t;
-  te: il_utils_$type_info_t;
 begin
   s := g_opt_stmt_ptr_t(rtn^.xp[25]);
   while (s^.kind = label_node) or else (s^.kind = eval_node) do
@@ -3374,6 +3374,7 @@ procedure init_opt_info_for_vars(
     s: g_opt_stmt_ptr_t;
     n: g_opt_num_t); options(val_param); internal;
 var
+  te: il_utils_$type_info_t;
   r: il_$node_ptr_t;
   v: il_$node_ptr_t;
   next: il_$node_ptr_t;
@@ -3383,7 +3384,6 @@ var
   k: integer;
   nv: integer;
   ok: boolean;
-  te: il_utils_$type_info_t;
 begin
   if opt_track_lines then
     return;

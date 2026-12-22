@@ -222,9 +222,9 @@ end;
 function il_utl_$count_vars(
     blk: il_$node_ptr_t): integer;
 var
+  info: il_utils_$type_info_t;
   n: integer32;
   v, next, q: il_$node_ptr_t;
-  info: il_utils_$type_info_t;
 begin
   n := 0;
   while blk <> nil do begin

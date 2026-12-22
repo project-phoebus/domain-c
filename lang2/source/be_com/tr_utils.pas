@@ -3806,12 +3806,11 @@ function find_driver_for_tst(
 label
   99;
 var
-  op: integer;
-  lr: lr_ptr_t;
-  l: lts_ptr_t;
   i, t: instr_ptr_t;
-  ok: boolean;
+  lr: lr_ptr_t;
   attr: ^instr_attr_t;
+  op: integer;
+  ok: boolean;
 begin
   op := tst^.opc;
   if op = ord(opc$move) then
@@ -3822,10 +3821,10 @@ begin
     op := ord(opc$tstb);
   lr := tst^.opnds[tst^.h.nopnds].lts^.lr;
   find_driver_for_tst := nil;
-  l := find_suitable_driving_lts_for_tst(lts);
-  if l = nil then
+  lts := find_suitable_driving_lts_for_tst(lts);
+  if lts = nil then
     goto 99;
-  i := utils_ins_$operands_instruction(l^.refs);
+  i := utils_ins_$operands_instruction(lts^.refs);
   if i^.h.sets_cc or else i^.h.fp_ccs then begin
     if allow_set then
       if safe_to_move_cc(lr, after, i) then
@@ -3865,7 +3864,7 @@ begin
     else begin
       if (attr^.b14_0 and then attr^.b19_7)
          or else (i^.opc = ord(opc$copys)) or else (i^.opc = ord(opc$copyd)) then begin
-        if l^.refs^.h.kind = operand$fp_reg_pair then begin
+        if lts^.refs^.h.kind = operand$fp_reg_pair then begin
           if op = ord(opc$tstd) then
             if safe_to_move_cc(lr, after, i) then begin
               if i^.opc = ord(opc$copyd) then

@@ -4163,10 +4163,9 @@ function ra_$close_live_range_preferences(
     hi: bv_word_t;
     lo: bv_word_t): ra_ap_ptr_t; options(val_param); internal;
 var
-  last, ap, an: ra_ap_ptr_t;
+  ap, an: ra_ap_ptr_t;
   other: ra_lr_ptr_t;
 begin
-  last := root;
   ap := lr^.aps;
   while ap <> nil do begin
     if ap^.a = lr then begin
@@ -4181,18 +4180,18 @@ begin
       if ap^.closure = nil then
         if not other^.f2.physical_register then
           if (hi * other^.avoid_hi) + (lo * other^.avoid_lo) = [] then begin
-            if last = nil then
+            if root = nil then
               ap^.closure := ap
             else
-              ap^.closure := last;
+              ap^.closure := root;
             root := ap;
             ra_pref_ptr_t(other)^.hi := ra_pref_ptr_t(other)^.hi + hi;
             ra_pref_ptr_t(other)^.lo := ra_pref_ptr_t(other)^.lo + lo;
-            last := ra_$close_live_range_preferences(other, root, hi, lo);
+            root := ra_$close_live_range_preferences(other, root, hi, lo);
           end;
     ap := an;
   end;
-  ra_$close_live_range_preferences := last;
+  ra_$close_live_range_preferences := root;
 end;
 
 { ra_$zero_closure_next_fields - the closure chained from ap undone.

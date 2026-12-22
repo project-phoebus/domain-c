@@ -4589,25 +4589,24 @@ procedure ixt_$create_increment_instruction(
     src_bb: bb_ptr_t;
     code_bb: bb_ptr_t); options(val_param); internal;
 var
+  tmp: iv_expr_ptr_t;
   sign, n, k: integer32;
-  x, tmp: iv_expr_ptr_t;
-  i: instr_ptr_t;
 begin
   if e^.kind = iv_neg then begin
     sign := -1;
-    x := iv_utils_$duplicate_expression(e^.left);
+    e := iv_utils_$duplicate_expression(e^.left);
   end
   else if (e^.kind = iv_value) and then (e^.value < 0) then begin
     sign := -1;
-    x := iv_utils_$create_value_expression(-e^.value);
+    e := iv_utils_$create_value_expression(-e^.value);
   end
   else if iv_utils_$expression_is_zero(e) then begin
     sign := 0;
-    x := iv_utils_$create_value_expression(sign);
+    e := iv_utils_$create_value_expression(sign);
   end
   else begin
     sign := 1;
-    x := iv_utils_$duplicate_expression(e);
+    e := iv_utils_$duplicate_expression(e);
   end;
   if not after then begin
     while (at <> nil) and then ((at^.opc = 203) or else (at^.opc = 199)) do
@@ -4617,18 +4616,18 @@ begin
     while (at^.next <> nil) and then
           ((at^.next^.opc = 203) or else (at^.next^.opc = 199)) do
       at := at^.next;
-  i := lir_$optimizer_new_instruction(at, iv_incr_opc[sign, rclass], after);
-  for k := 1 to i^.h.nopnds do
-    i^.opnds[k].h.num := k;
+  at := lir_$optimizer_new_instruction(at, iv_incr_opc[sign, rclass], after);
+  for k := 1 to at^.h.nopnds do
+    at^.opnds[k].h.num := k;
   n := 1;
-  if i^.opc in [79, 81, 137, 138] then begin
-    iv_utils_$create_operand_from_expression(addr(i^.opnds[1]), nil, code_bb,
-                                             x, rclass);
+  if at^.opc in [79, 81, 137, 138] then begin
+    iv_utils_$create_operand_from_expression(addr(at^.opnds[1]), nil, code_bb,
+                                             e, rclass);
     n := 2;
   end;
-  add_operand_to_segment(addr(i^.opnds[n]), src, src_rrp, rclass);
-  add_operand_to_segment(addr(i^.opnds[n + 1]), dst, dst_rrp, rclass);
-  tmp := x;
+  add_operand_to_segment(addr(at^.opnds[n]), src, src_rrp, rclass);
+  add_operand_to_segment(addr(at^.opnds[n + 1]), dst, dst_rrp, rclass);
+  tmp := e;
   iv_utils_$delete_expression(tmp);
 end;
 

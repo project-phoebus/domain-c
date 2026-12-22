@@ -23,7 +23,7 @@ type
   il_utils_$type_info_t = record case integer of
     1: (tp: il_$node_ptr_t);            { +0: the type's node (kinds
                                           123, 130, 134 tested) }
-    2: (c: array [0..31] of char);      { +25 bit 6 tested }
+    2: (c: array [0..27] of char);      { +25 bit 6 tested }
   end;
 
 { IL_UTL_$CLASSIFY_VARIABLE - the class (0..15) of the variable node v

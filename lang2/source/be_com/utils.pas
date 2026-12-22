@@ -524,7 +524,6 @@ var
   k: integer32;
   sym: ut_sym_ptr_t;
   flags: integer32;
-  pos: ut_pos_ptr_t;
   p: ut_stmt_ptr_t;
 
 { add_statement_number - n among instr's statement numbers unless it is
@@ -598,15 +597,14 @@ begin
       end;
     end;
   if merge then begin
-    pos := addr(src^.l32);
     if not src^.h.b0_1 then begin
-      if pos^.s1 <> 0 then
-        add_statement_number(dst, pos^.s1);
-      if pos^.s2 <> 0 then
-        add_statement_number(dst, pos^.s2);
+      if ut_pos_ptr_t(addr(src^.l32))^.s1 <> 0 then
+        add_statement_number(dst, ut_pos_ptr_t(addr(src^.l32))^.s1);
+      if ut_pos_ptr_t(addr(src^.l32))^.s2 <> 0 then
+        add_statement_number(dst, ut_pos_ptr_t(addr(src^.l32))^.s2);
     end
     else begin
-      p := pos^.list;
+      p := ut_pos_ptr_t(addr(src^.l32))^.list;
       while p <> nil do begin
         if p^.s1 <> 0 then
           add_statement_number(dst, p^.s1);
