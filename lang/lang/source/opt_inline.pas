@@ -193,10 +193,9 @@ type
     flags: integer32;                   { +24 }
   end;
 
-  { A name's characters (assign_name), the pattern of the names made. }
+  { A name's characters (assign_name). }
   oi_chars_ptr_t = ^oi_chars_t;
   oi_chars_t = array [1..4096] of char;
-  oi_pattern_t = array [1..11] of char;
 
   { A language 2 callee's parameters (its +12): 12 bytes each from
     [1], the parameter's symbol first. }

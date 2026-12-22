@@ -2173,9 +2173,10 @@ end;
   0x23474A, 0x188 bytes. }
 procedure dmp_$memory_usage;
 var
-  i, total, accounted, in_use, bytes, len, owner: integer32;
+  in_use, total, i: integer32;
   map: dmp_map_ptr_t;
   p: ^char;
+  bytes, accounted: integer32;
 begin
   accounted := 0;
   for i := 1 to heap_count do begin
@@ -2184,10 +2185,10 @@ begin
     p := univ_ptr(heap_names[i]);
     while p^ <> '%' do
       p := univ_ptr(integer32(p) + 1);
-    len := integer32(p) - integer32(heap_names[i]);
     vfmt_$write('%11LD bytes   %5WD chunks   %5WD peak    %2ZWD: %A%.', bytes,
                 heaps[i]^.chunks_in_use, heaps[i]^.chunks_max,
-                heaps[i]^.heap_index, heap_names[i]^, len);
+                heaps[i]^.heap_index, heap_names[i]^,
+                integer32(p) - integer32(heap_names[i]));
   end;
   total := mrh_$chunks_total;
   in_use := mrh_$chunks_in_use;
@@ -2201,13 +2202,13 @@ begin
     for i := 0 to total - 1 do begin
       if (i & 15) = 0 then
         vfmt_$write('%.');
-      owner := map^[i].owner;
-      if owner < 0 then
-        vfmt_$write('[%2ZLD] %$', -owner)
-      else if owner = 0 then
-        vfmt_$write(' --  %$', owner)
+      accounted := map^[i].owner;
+      if accounted < 0 then
+        vfmt_$write('[%2ZLD] %$', -accounted)
+      else if accounted = 0 then
+        vfmt_$write(' --  %$', accounted)
       else
-        vfmt_$write(' %2ZLD  %$', owner);
+        vfmt_$write(' %2ZLD  %$', accounted);
     end;
   end;
   vfmt_$write('%/%/%.');

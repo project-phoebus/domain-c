@@ -2070,13 +2070,9 @@ var
   buf2: array [1..24] of char;
   buf: array [1..24] of char;
   r2: real;
+  lit: lit_ptr_t;
   n: integer32;
   quote: char;
-  b: integer32;
-  r: real;
-  lit: lit_ptr_t;
-  lang: lang_node_ptr_t;
-  nd: nl_desc_ptr_t;
 begin
   vfmt_$ws(lst_140, '%10x%5zlh: %$', entry^.addr);
   lit := entry^.lit;
@@ -2085,23 +2081,22 @@ begin
       case entry^.size of
         1:
           if lit^.kind = 11 then begin
-            b := ord(lit^.b11);
-            vfmt_$ws(lst_140, '%2zlh%26xDC.A%8x**char**%.', b);
+            vfmt_$ws(lst_140, '%2zlh%26xDC.A%8x**char**%.',
+                     integer32(ord(lit^.b11)));
           end
           else begin
-            b := ord(lit^.b11);
-            vfmt_$ws(lst_140, '%2zlh%26xDC.B%8x%sld%.', b, lit^.value);
+            vfmt_$ws(lst_140, '%2zlh%26xDC.B%8x%sld%.',
+                     integer32(ord(lit^.b11)), lit^.value);
           end;
         2: begin
-          b := lit^.w10;
-          vfmt_$ws(lst_140, '%4zlh%24xDC.W%8x%sld%.', b, lit^.value);
+          vfmt_$ws(lst_140, '%4zlh%24xDC.W%8x%sld%.',
+                   integer32(lit^.w10), lit^.value);
           end;
         otherwise
           vfmt_$ws(lst_140, '%8zlh%20xDC.L%8x%sld%.', lit^.value, lit^.value);
       end;
     12: begin
-      r := lit^.d;
-      r2 := r;
+      r2 := lit^.d;
       lib_$cv_sfp_out(buf, r2, 2, 14, 7, 4, 1, false);
       vfmt_$ws(lst_140, '%8ZLH%20XDC.FS%7X%M14A%.', r2, buf);
       end;
@@ -2126,8 +2121,7 @@ begin
     18:
       vfmt_$ws(lst_140, '%8zlh%20xDC.V%8x**varying**%.', 0);
     19: begin
-      lang := univ_ptr(il_184);
-      if (lang <> nil) and then (lang^.f377.language = 3) then begin
+      if (il_184 <> nil) and then (lang_node_ptr_t(il_184)^.f377.language = 3) then begin
         quote := '"';
         n := lit^.len - 1;
       end
@@ -2147,9 +2141,8 @@ begin
     20:
       vfmt_$ws(lst_140, '%8ZLH%20XDC.L%8X**read-only data**%.', lit^.l12);
     16: begin
-      nd := lit^.p0;
       vfmt_$ws(lst_140, '%8ZLH%20XDC.L%8X**namelist descriptor**%.',
-               nd^.l18);
+               nl_desc_ptr_t(lit^.p0)^.l18);
       end;
     otherwise
       bug_check('LST_$DISPLAY_LITERAL -- literal object kind %4wd%.', lit^.kind);

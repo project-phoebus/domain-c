@@ -2465,6 +2465,17 @@ an_kind_t(...), '>')', PAS_$WRITE with the run time's name table).
     limit, a word at (0x20C,A5), stays in a register (link #-4), and in
     ra_$advance_one_clock_tick (cc.a88k) the count shares (-20,A6) with
     a call's result passed by reference.
+    Another unit's variable mostly does not count as static storage: with
+    an absolute limit the count stays in a register at 4 places in
+    cc.a88k and 9 in cc.m68k (preprocess, output_misc_sections), and at
+    dmp_$memory_usage's heap_count, which the count's pattern missed.
+    Against it: mmt_count (0x48C428), which mmt_utils reaches absolutely, goes through the frame at all 18 of its
+    loops there.  It is mmt's (0x48C368..0x48C543; mmt_utils' own data
+    begins at 0x48C544), and mmt's 15 loops use the frame too.  And five
+    loops in cc.a88k keep the count of a limit in the unit's own data in
+    a register: get_reloc_symndx (two), unix_obj_gen, open_inlib_list,
+    build_my_name_string.  No rule yet covers both.
+    Counts: scratch for-t21/cntabs.txt.
 128. **An expression that does not change is computed before the loop.**
     The images compute it once, ahead of the loop, when every pass
     evaluates it: collect_exit_blocks (cc.a88k) has `mark - 1' of its
@@ -2498,3 +2509,10 @@ an_kind_t(...), '>')', PAS_$WRITE with the run time's name table).
     rclass + number_of_outputs(y)', a sum with a word parameter
     (pass_1_isc_call, (-32,A6) at 0xBA090 and 0xBA0A0; dpc has D5).
     Both frames are 4 short in ours for it.  domain-pascal-x0mid.
+
+131. **One temporary slot for values of different kinds.**  A longword
+    made for a parameter by reference and a real a call returns into
+    share (-68,A6) in lst_$display_literal (cc.a88k: `move.l D0,(-68,A6);
+    pea (-68,A6)' in one arm of a case, `pea (-68,A6)' before `jsr' and
+    the copy after it in another).  dpc gives each its own, (-68,A6) and
+    (-72,A6), and the frame is 4 larger.

@@ -331,10 +331,8 @@ label
   10;
 var
   i, d, e: instr_ptr_t;
-  cls: instr_class_t;
   cc: opnd_ptr_t;
-  l, l3, l1: lts_ptr_t;
-  k: operand$t;
+  l, l3: lts_ptr_t;
   lr3: lr_ptr_t;
   v: integer32;
 begin
@@ -342,14 +340,14 @@ begin
   while true do begin
     if i = nil then
       return;
-    cls := instruction_attributes[i^.opc].class;
-    if cls = class$branch then
+    if instruction_attributes[i^.opc].class = class$branch then
       exit;
-    if cls in [class$branch, class$fp_branch, class$jump, class$return] then
+    if instruction_attributes[i^.opc].class in [class$branch, class$fp_branch,
+                                                class$jump, class$return] then
       return;
     if i^.h.b3_3 then
-      if cls in [class$branch, class$call, class$fp_branch, class$jump,
-                 class$trap, class$svc, class$return] then
+      if instruction_attributes[i^.opc].class in [class$branch, class$call,
+             class$fp_branch, class$jump, class$trap, class$svc, class$return] then
         return;
     i := i^.next;
   end;
@@ -371,18 +369,18 @@ begin
     otherwise
       return;
   end;
-  k := d^.opnds[3].h.kind;
-  if not (k in [operand$ip_reg, operand$ip_reg_physical,
+  if not (d^.opnds[3].h.kind in [operand$ip_reg, operand$ip_reg_physical,
                 operand$ip_reg_like, operand$case_jump_base]) then
     return;
   l3 := d^.opnds[3].lts;
   lr3 := l3^.lr;
-  if not ((k = operand$ip_reg_like) and then (lr3^.f2.physical_register_number = 31)) then begin
+  if not ((d^.opnds[3].h.kind = operand$ip_reg_like)
+          and then (lr3^.f2.physical_register_number = 31)) then begin
     if rrp$read in l3^.rrp then
       return;
     if l3^.next <> nil then
       return;
-    if k <> operand$ip_reg then
+    if d^.opnds[3].h.kind <> operand$ip_reg then
       return;
     if lr3^.ltss <> l3 then
       return;
@@ -398,10 +396,10 @@ begin
       18, 19: begin                       { bne, beq }
         if v <> -1 then
           return;
-        l1 := d^.opnds[2].lts;
-        if l1^.f2.exposed then
+        l := d^.opnds[2].lts;
+        if l^.f2.exposed then
           return;
-        e := utils_ins_$operands_instruction(l1^.refs);
+        e := utils_ins_$operands_instruction(l^.refs);
         if e^.opnds[1].h.kind <> operand$immediate then
           return;
         if e^.h.sets_cc then
