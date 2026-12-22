@@ -439,7 +439,6 @@ var
   last_pc: integer32;
   ps: gen_unwind_node_ptr_t;
   max: integer;
-  size: integer32;
 
   { add_skips - the members of ps (a psect or a group) gathered into
     groups of max (a group when more than one), the groups in their
@@ -1160,10 +1159,9 @@ begin
       until not add_skips(ps, 2);
     ps := ps^.next;
   end;
-  size := psect_rec_dump(pos, psects, form);
+  gen_unwind_$dump_unwind_table := psect_rec_dump(pos, psects, form);
   psects := nil;
   gen_unwind_$dispose_all_unwind;
-  gen_unwind_$dump_unwind_table := size;
 end;
 
 { gen_unwind_$add_exception_table_entry - the exception frame of the

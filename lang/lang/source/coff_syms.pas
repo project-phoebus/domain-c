@@ -255,7 +255,6 @@ end;
 procedure number_coff_syms;
 var
   r: il_$node_ptr_t;
-  a: il_$node_ptr_t;
   v: il_$node_ptr_t;
   n: integer;
   db: 0..65535;
@@ -464,25 +463,24 @@ begin
   end;
   r := il_110;
   while r <> nil do begin
-    a := r^.xp[3];
-    while a <> nil do
-      if a^.kind <> addr_con then
-        a := a^.xp[29]
+    v := r^.xp[3];
+    while v <> nil do
+      if v^.kind <> addr_con then
+        v := v^.xp[29]
       else begin
-        if a^.xc[20] = chr(2) then
-          count_global_sym(a^.xp[2])
-        else if (a^.xc[20] = chr(4))
-            and then (a^.xp[2]^.kind = fortran_symbol) then begin
-          v := a^.xp[2];
-          if (v^.xn[22].n0 = 1) and then (v^.xp[10] <> nil) then
-            a^.xp[2] := v^.xp[10]
+        if v^.xc[20] = chr(2) then
+          count_global_sym(v^.xp[2])
+        else if (v^.xc[20] = chr(4))
+            and then (v^.xp[2]^.kind = fortran_symbol) then begin
+          if (v^.xp[2]^.xn[22].n0 = 1) and then (v^.xp[2]^.xp[10] <> nil) then
+            v^.xp[2] := v^.xp[2]^.xp[10]
           else
-            count_global_sym(v);
+            count_global_sym(v^.xp[2]);
         end
-        else if (a^.xc[20] = chr(4)) and then
-                (a^.xp[2]^.blk_atts.bat = extern_bat) then
-          count_global_sym(a^.xp[2]);
-        a := a^.xp[1];
+        else if (v^.xc[20] = chr(4)) and then
+                (v^.xp[2]^.blk_atts.bat = extern_bat) then
+          count_global_sym(v^.xp[2]);
+        v := v^.xp[1];
       end;
     r := r^.xp[1];
   end;

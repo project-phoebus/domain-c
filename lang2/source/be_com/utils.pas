@@ -1173,16 +1173,13 @@ label
   10, 20, 30, 99;
 var
   memory_only: boolean;
-  mem: lts_ptr_t;
   cur: lts_ptr_t;
   lr: lr_ptr_t;
+  mem: lts_ptr_t;
+  src: opnd_ptr_t;
   d: opnd_ptr_t;
   i: instr_ptr_t;
-  src: opnd_ptr_t;
   k: integer32;
-  r: opnd_ptr_t;
-  j: instr_ptr_t;
-  n: integer32;
 begin
   bp.offset := 0;
   bp.lts := nil;
@@ -1286,19 +1283,17 @@ begin
        and then ([rrp$fp_reg_even_only, rrp$fp_reg_odd_only] * mem^.rrp <> []) then
       if (not bp.lts^.lr^.f2.physical_register)
          and then ([rrp$fp_reg, rrp$ip_reg] * bp.lts^.lr^.rrp = []) then begin
-        if mem = nil then begin
-          n := lts^.f2.num;
+        if mem = nil then
           bug_check('UTILS_$GET_CANONICAL_BIRTHPOINT -- shouldn''t return memory birthpoint for LTS %3ZWD.%2ZLD%$',
-                    lts^.lr^.num, n);
-        end;
+                    lts^.lr^.num, integer32(lts^.f2.num));
         bp.lts := mem;
       end;
     if bp.lts <> nil then begin
-      r := bp.lts^.refs;
-      if r^.h.write then begin
-        j := utils_ins_$operands_instruction(r);
-        if (j^.opc = 75) and then (j^.opnds[1].h.kind = operand$immediate) then begin
-          bp.base := j^.opnds[1].value + bp.offset;
+      d := bp.lts^.refs;
+      if d^.h.write then begin
+        i := utils_ins_$operands_instruction(d);
+        if (i^.opc = 75) and then (i^.opnds[1].h.kind = operand$immediate) then begin
+          bp.base := i^.opnds[1].value + bp.offset;
           bp.has_base := true;
         end;
       end;

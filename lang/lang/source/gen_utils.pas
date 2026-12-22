@@ -196,11 +196,13 @@ function check_for_addr_con(
     value: integer32;
     sect: il_$node_ptr_t): il_$node_ptr_t;
 var
-  p, q: il_$node_ptr_t;
-  k, sk: il_$kind_t;
+  buf2: array [1..4096] of char;        { -4096 }
+  buf1: array [1..4096] of char;        { -8192 }
+  len2: integer32;                      { -8196 }
+  len1: integer32;                      { -8200 }
+  p: il_$node_ptr_t;
+  k: il_$kind_t;
   related: boolean;
-  len1, len2: integer32;
-  buf1, buf2: array [1..4096] of char;
   i: integer;
 begin
   p := sect^.xp[3];
@@ -213,17 +215,15 @@ begin
         check_for_addr_con := p;
         return;
       end;
-      q := p^.xp[2];
-      k := q^.kind;
-      sk := sym^.kind;
+      k := p^.xp[2]^.kind;
       related := ((k = lib_dsc) or (k = fortran_symbol) or (k = var_name))
-          and (sk = lib_dsc);
+          and (sym^.kind = lib_dsc);
       if not related then
-        related := (k = lib_dsc) and then (sk in [var_name, fortran_symbol,
+        related := (k = lib_dsc) and then (sym^.kind in [var_name, fortran_symbol,
                                                   lib_dsc]);
       if related and then (p^.xl[3] = value) and then
          ((kind = 8) or else (ord(p^.xc[20]) = kind)) then begin
-        case sk of
+        case sym^.kind of
           var_name: begin
             len1 := sym^.xp[1]^.idnt_len;
             for i := 1 to len1 do
@@ -241,21 +241,20 @@ begin
           end;
           otherwise ;
         end;
-        q := p^.xp[2];
-        if q^.kind = var_name then begin
-          len2 := q^.xp[1]^.idnt_len;
+        if p^.xp[2]^.kind = var_name then begin
+          len2 := p^.xp[2]^.xp[1]^.idnt_len;
           for i := 1 to len2 do
-            buf2[i] := q^.xp[1]^.idnt_name[i];
+            buf2[i] := p^.xp[2]^.xp[1]^.idnt_name[i];
         end
-        else if q^.kind = fortran_symbol then begin
-          len2 := q^.xu[35];
+        else if p^.xp[2]^.kind = fortran_symbol then begin
+          len2 := p^.xp[2]^.xu[35];
           for i := 1 to len2 do
-            buf2[i] := q^.xc[71 + i];
+            buf2[i] := p^.xp[2]^.xc[71 + i];
         end
-        else if q^.kind = lib_dsc then begin
-          len2 := q^.xu[4];
+        else if p^.xp[2]^.kind = lib_dsc then begin
+          len2 := p^.xp[2]^.xu[4];
           for i := 0 to len2 - 1 do
-            buf2[i + 1] := q^.xc[12 + 2 * q^.xw[5] + i];
+            buf2[i + 1] := p^.xp[2]^.xc[12 + 2 * p^.xp[2]^.xw[5] + i];
         end;
         for i := 1 to len1 do
           if (buf1[i] >= 'A') and then (buf1[i] <= 'Z') then

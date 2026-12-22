@@ -1761,56 +1761,54 @@ procedure create_and_link_data_rec(
     var first: il_$node_ptr_t;
     var last: il_$node_ptr_t); options(val_param); internal;
 var
-  r, l: drec_ptr_t;
-  x: drep_ptr_t;
+  p: il_$node_ptr_t;
 begin
   if first = nil then begin
-    r := gspace(24);
-    r^.kind := fdata_nlist;
-    with r^ do begin
+    p := gspace(24);
+    p^.kind := fdata_nlist;
+    with drec_ptr_t(p)^ do begin
       dsym := v;
       offset := offset_val;
       value := con_val;
       size := get_constant_size(con_val);
     end;
-    first := il_$node_ptr_t(r);
-    last := il_$node_ptr_t(r);
+    first := p;
+    last := p;
     return;
   end;
-  l := drec_ptr_t(last);
-  if l^.dsym = v then begin
-    if (l^.value = con_val) and then (l^.offset + l^.size = offset_val) then begin
-      x := gspace(16);
-      x^.kind := fdata_clist;
-      with x^ do begin
+  if drec_ptr_t(last)^.dsym = v then begin
+    if (drec_ptr_t(last)^.value = con_val) and then
+       (drec_ptr_t(last)^.offset + drec_ptr_t(last)^.size = offset_val) then begin
+      p := gspace(16);
+      p^.kind := fdata_clist;
+      with drep_ptr_t(p)^ do begin
         con := con_val;
         count := 2;
       end;
-      drec_ptr_t(last)^.value := il_$node_ptr_t(x);
-      with drec_ptr_t(last)^ do
-        size := size + size;
+      drec_ptr_t(last)^.value := p;
+      drec_ptr_t(last)^.size := drec_ptr_t(last)^.size + drec_ptr_t(last)^.size;
       return;
     end;
-    with l^ do begin
-      x := drep_ptr_t(value);
-      if (x^.kind = fdata_clist) and then (x^.con = con_val) and then
+    with drec_ptr_t(last)^ do begin
+      p := value;
+      if (p^.kind = fdata_clist) and then (drep_ptr_t(p)^.con = con_val) and then
          (offset + size = offset_val) then begin
-        x^.count := x^.count + 1;
+        drep_ptr_t(p)^.count := drep_ptr_t(p)^.count + 1;
         size := size + get_constant_size(con_val);
         return;
       end;
     end;
   end;
-  r := gspace(24);
-  r^.kind := fdata_nlist;
-  with r^ do begin
+  p := gspace(24);
+  p^.kind := fdata_nlist;
+  with drec_ptr_t(p)^ do begin
     dsym := v;
     offset := offset_val;
     value := con_val;
     size := get_constant_size(con_val);
   end;
-  drec_ptr_t(last)^.next := r;
-  last := il_$node_ptr_t(r);
+  drec_ptr_t(last)^.next := drec_ptr_t(p);
+  last := p;
 end;
 
 { def_data - see c_externs.ins.pas: a section's variable's to the

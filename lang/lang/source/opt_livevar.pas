@@ -523,21 +523,21 @@ function assign_elim: boolean;
 label
   10;
 var
-  bn: g_opt_num_t;
+  vi: g_opt_var_ptr_t;
   b: g_opt_block_ptr_t;
   p: g_opt_stmt_ptr_t;
-  first: integer;
   s: g_opt_stmt_ptr_t;
   t: g_opt_stmt_ptr_t;
-  v: integer;
-  vi: g_opt_var_ptr_t;
   n: il_$node_ptr_t;
-  f: 0..15;
-  ph: add_node_$phase_t;
   x: il_$node_ptr_t;
+  ph: add_node_$phase_t;
+  bn: g_opt_num_t;
+  first: integer;
+  i: g_opt_num_t;
+  v: integer;
+  f: 0..15;
   rr: g_opt_num_t;
   nr: integer;
-  i: g_opt_num_t;
   r: integer;
 begin
   assign_elim := true;
