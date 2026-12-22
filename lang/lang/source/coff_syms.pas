@@ -622,13 +622,13 @@ var
   function get_section_no(
       sym: integer32): integer32; options(val_param);
   var
+    pos: integer32;
     e: coff_syms_$syment_ptr_t;
-    n: integer32;
   begin
-    e := getobj(sym * size + uobj_symptr, size);
-    n := e^.n_scnum;
+    pos := sym * size + uobj_symptr;
+    e := getobj(pos, size);
+    get_section_no := e^.n_scnum;
     freeobj(e);
-    get_section_no := n;
   end;
 
   { get_section_hdr - section n's header mapped (getobj, 40 bytes at
@@ -638,8 +638,11 @@ var
 
   function get_section_hdr(
       n: integer32): unix_objmod_$scnhdr_ptr_t; options(val_param);
+  var
+    pos: integer32;
   begin
-    get_section_hdr := getobj((n - 1) * 40 + 64, 40);
+    pos := (n - 1) * 40 + 64;
+    get_section_hdr := getobj(pos, 40);
   end;
 
   { map_name - the len characters of s folded to lower case, in place.

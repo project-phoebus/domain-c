@@ -923,20 +923,23 @@ function pds_$make_implicit_enum_rec(
     size: integer;
     nelements: integer): univ_ptr; options(d0_return);
 var
-  r: rec_p_t;
+  s: src_loc_p_t;
   rec_size: integer;
+  r: rec_p_t;
 begin
   if size = 0 then
     bug_check('PDS_$MAKE_IMPLICIT_ENUM_REC -- zero size???%$');
   if nelements = 0 then
     bug_check('PDS_$MAKE_IMPLICIT_ENUM_REC -- no elements???%$');
   if src_loc_p = nil then
-    src_loc_p := pds_$make_src_loc(0, 0);
+    s := pds_$make_src_loc(0, 0)
+  else
+    s := src_loc_p;
   rec_size := nelements * 4 + 44;
   r := alloc_rec(implicit_enum_kind, rec_size);
   with r^ do begin
     name := name_p;
-    agg_src_loc := src_loc_p;
+    agg_src_loc := s;
     enum_nelements := nelements;
     enum_size := size;
   end;

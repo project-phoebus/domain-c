@@ -2144,10 +2144,10 @@ end;
 
 procedure def_final_res_fwd_ptrs;
 var
-  p: c_type_ptr_t;
-  nm: c_name_t;
-  s: c_tag_ptr_t;
   a: c_dattr_t;
+  nm: c_name_t;
+  p: c_type_ptr_t;
+  s: c_tag_ptr_t;
 begin
   p := cdef_fwd_ptrs;
   while p <> nil do begin

@@ -231,7 +231,7 @@ procedure utils_$excise_instruction_cleanly(
     var instr: instr_t;
     cascade: boolean);
 var
-  jl: lts_ptr_t;
+  i: instr_ptr_t;
   q: ut_jbi_ptr_t;
   j: ut_jbi_ptr_t;
   r: opnd_ptr_t;
@@ -260,9 +260,10 @@ begin
           r := lts^.refs;
           if r = nil then
             utils_$excise_lts_cleanly(lts, cascade)
-          else if not lts^.f2.final and then not r^.h.read and then (r^.link = nil) then
-            discard(utils_$excise_instruction_if_unconsumed(
-                      utils_ins_$operands_instruction(r), cascade));
+          else if not lts^.f2.final and then not r^.h.read and then (r^.link = nil) then begin
+            i := utils_ins_$operands_instruction(r);
+            discard(utils_$excise_instruction_if_unconsumed(i, cascade));
+          end;
         end
         else if was then begin
           if op.link <> nil then
@@ -273,20 +274,21 @@ begin
       else if op.h.kind = operand$join_birthpoint_inputs then begin
         j := ut_jbi_ptr_t(op.link);
         while j <> nil do begin
-          jl := j^.lts;
-          if jl^.l44 = j then
-            jl^.l44 := j^.next
+          lts := j^.lts;
+          if lts^.l44 = j then
+            lts^.l44 := j^.next
           else begin
-            q := jl^.l44;
+            q := lts^.l44;
             while q^.next <> j do
               q := q^.next;
             q^.next := j^.next;
           end;
-          if jl^.f2.final and then (jl^.l28 = nil) and then (jl^.l44 = nil) then begin
-            utils_$remove_lts_from_final_list(jl);
-            if cascade then
-              discard(utils_$excise_instruction_if_unconsumed(
-                        utils_ins_$operands_instruction(jl^.refs), true));
+          if lts^.f2.final and then (lts^.l28 = nil) and then (lts^.l44 = nil) then begin
+            utils_$remove_lts_from_final_list(lts);
+            if cascade then begin
+              i := utils_ins_$operands_instruction(lts^.refs);
+              discard(utils_$excise_instruction_if_unconsumed(i, true));
+            end;
           end;
           j := j^.next_op;
         end;

@@ -251,15 +251,16 @@ end;
 procedure gen_debug_$flush_one_block(
     buf: buffer_p_t); options(val_param); internal;
 var
+  src, dst: univ_ptr;
+  offset, n: integer32;
   page: page_p_t;
-  n, offset: integer32;
-  dst: univ_ptr;
 begin
   page := buf^.first;
   n := page^.used;
   offset := buf^.coff_offset + page^.offset;
   dst := putobj(offset, n);
-  bcopy(page, dst, n);
+  src := page;
+  bcopy(src, dst, n);
   freeobj(dst);
 end;
 
@@ -269,16 +270,17 @@ end;
 procedure gen_debug_$flush_buffer(
     buf: buffer_p_t); options(val_param); internal;
 var
+  src, dst: univ_ptr;
+  offset, n: integer32;
   page: page_p_t;
-  n, offset: integer32;
-  dst: univ_ptr;
 begin
   page := buf^.first;
   while page <> nil do begin
     n := page^.used;
     offset := buf^.coff_offset + page^.offset;
     dst := putobj(offset, n);
-    bcopy(page, dst, n);
+    src := page;
+    bcopy(src, dst, n);
     freeobj(dst);
     page := page^.next;
   end;
