@@ -553,7 +553,7 @@ end;
   bound 223). }
 
 function sym_$has_print_name(
-    node: il_$node_ptr_t): boolean;
+    node: il_$node_ptr_t): boolean; options(val_param);
 begin
   if node = nil then
     sym_$has_print_name := false

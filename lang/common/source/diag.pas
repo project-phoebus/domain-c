@@ -92,17 +92,13 @@ procedure diag_$write(
        univ diag_$arg_t);
 var
   text_length: integer;                 { (-2,A6) }
-  new_length: integer32;
 begin
   about_to_write_to_line;
   if line.length < diag_max_line then begin
     vfmt_$encode(control_string, line.body[line.length + 1],
                  diag_max_line - line.length, text_length,
                  a1, a2, a3, a4, a5, a6, a7, a8, a9, a10);
-    new_length := line.length + text_length;
-    if new_length > diag_max_line then
-      new_length := diag_max_line;
-    line.length := new_length;
+    line.length := min(line.length + text_length, diag_max_line);
   end;
 end;
 
@@ -246,13 +242,9 @@ procedure diag_$drop_and_yield_prefix(
     old_length: diag_$length_t;
     out yielded: univ diag_$vstring_t);
 var
-  n: integer32;
   i: integer32;
 begin
-  n := prefix.length - old_length;
-  if n < 0 then
-    n := 0;
-  yielded.length := n;
+  yielded.length := max(prefix.length - old_length, 0);
   for i := 1 to yielded.length do
     yielded.body[i] := prefix.body[old_length + i];
   prefix.length := old_length;

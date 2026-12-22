@@ -4073,7 +4073,6 @@ end;
 
 procedure cc_walk_it;
 var
-  t1: il_$node_ptr_t;
   v: integer32;
   i: integer;
 begin
@@ -4104,52 +4103,54 @@ begin
       for i := 1 to c_top_ptr_t(t)^.eval_count do
         cc_walk_it(c_top_ptr_t(t)^.eval_opnd[i], walker, pre);
     tree_node, cmp_tree_node, gen_tree_node:
-      with c_tree_ptr_t(t)^ do
-        if op in [cc_c3expr_ptop..cc_logand_ptop] then begin
-          cc_walk_it(opnd[1], walker, pre);
-          if (opnd[1]^.kind = char_string_ob) and then (opnd[1]^.str_len = 1) then
-            opnd[1] := smcontk(integer_ob, ord(opnd[1]^.str_chars[1]));
-          t1 := opnd[1];
-          if t1^.kind in [blogical_ob..char_ob, char16_ob, binteger_ob] then
-            case op of
-              cc_logand_ptop:
-                if t1^.int_value = 0 then
-                  t := smcontk(integer_ob, 0)
-                else begin
-                  cc_walk_it(opnd[2], walker, pre);
-                  if (opnd[2]^.kind = char_string_ob)
-                      and then (opnd[2]^.str_len = 2) then
-                    opnd[2] := smcontk(integer_ob, ord(opnd[2]^.str_chars[2]));
-                end;
-              cc_logor_ptop: begin
-                v := t1^.int_value;
-                if (v = -1) or else (v = 1) or else (v = 255) then
-                  t := smcontk(integer_ob, 1)
-                else begin
-                  cc_walk_it(opnd[2], walker, pre);
-                  if (opnd[2]^.kind = char_string_ob)
-                      and then (opnd[2]^.str_len = 2) then
-                    opnd[2] := smcontk(integer_ob, ord(opnd[2]^.str_chars[2]));
-                end;
+      if c_tree_ptr_t(t)^.op in [cc_c3expr_ptop..cc_logand_ptop] then begin
+        cc_walk_it(c_tree_ptr_t(t)^.opnd[1], walker, pre);
+        if (c_tree_ptr_t(t)^.opnd[1]^.kind = char_string_ob)
+            and then (c_tree_ptr_t(t)^.opnd[1]^.str_len = 1) then
+          c_tree_ptr_t(t)^.opnd[1] := smcontk(integer_ob,
+              ord(c_tree_ptr_t(t)^.opnd[1]^.str_chars[1]));
+        if c_tree_ptr_t(t)^.opnd[1]^.kind in [blogical_ob..char_ob, char16_ob, binteger_ob] then
+          case c_tree_ptr_t(t)^.op of
+            cc_logand_ptop:
+              if c_tree_ptr_t(t)^.opnd[1]^.int_value = 0 then
+                t := smcontk(integer_ob, 0)
+              else begin
+                cc_walk_it(c_tree_ptr_t(t)^.opnd[2], walker, pre);
+                if (c_tree_ptr_t(t)^.opnd[2]^.kind = char_string_ob)
+                    and then (c_tree_ptr_t(t)^.opnd[2]^.str_len = 2) then
+                  c_tree_ptr_t(t)^.opnd[2] := smcontk(integer_ob,
+                      ord(c_tree_ptr_t(t)^.opnd[2]^.str_chars[2]));
               end;
-              cc_c3expr_ptop: begin
-                v := t1^.int_value;
-                if v = 0 then
-                  t := opnd[3]
-                else if (v = -1) or else (v = 1) or else (v = 255) then
-                  t := opnd[2];
-                if (t^.kind = cmp_tree_node) or else (t^.kind = tree_node) then
-                  for i := 1 to c_tree_ptr_t(t)^.count do
-                    cc_walk_it(c_tree_ptr_t(t)^.opnd[i], walker, pre);
+            cc_logor_ptop: begin
+              v := c_tree_ptr_t(t)^.opnd[1]^.int_value;
+              if (v = -1) or else (v = 1) or else (v = 255) then
+                t := smcontk(integer_ob, 1)
+              else begin
+                cc_walk_it(c_tree_ptr_t(t)^.opnd[2], walker, pre);
+                if (c_tree_ptr_t(t)^.opnd[2]^.kind = char_string_ob)
+                    and then (c_tree_ptr_t(t)^.opnd[2]^.str_len = 2) then
+                  c_tree_ptr_t(t)^.opnd[2] := smcontk(integer_ob,
+                      ord(c_tree_ptr_t(t)^.opnd[2]^.str_chars[2]));
               end;
-            end
-          else
-            for i := 2 to count do
-              cc_walk_it(opnd[i], walker, pre);
-        end
+            end;
+            cc_c3expr_ptop: begin
+              v := c_tree_ptr_t(t)^.opnd[1]^.int_value;
+              if v = 0 then
+                t := c_tree_ptr_t(t)^.opnd[3]
+              else if (v = -1) or else (v = 1) or else (v = 255) then
+                t := c_tree_ptr_t(t)^.opnd[2];
+              if (t^.kind = cmp_tree_node) or else (t^.kind = tree_node) then
+                for i := 1 to c_tree_ptr_t(t)^.count do
+                  cc_walk_it(c_tree_ptr_t(t)^.opnd[i], walker, pre);
+            end;
+          end
         else
-          for i := 1 to count do
-            cc_walk_it(opnd[i], walker, pre);
+          for i := 2 to c_tree_ptr_t(t)^.count do
+            cc_walk_it(c_tree_ptr_t(t)^.opnd[i], walker, pre);
+      end
+      else
+        for i := 1 to c_tree_ptr_t(t)^.count do
+          cc_walk_it(c_tree_ptr_t(t)^.opnd[i], walker, pre);
     ptr_node: begin
       cc_walk_it(t^.xp[6], walker, pre);
       cc_walk_it(t^.xp[7], walker, pre);

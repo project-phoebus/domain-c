@@ -1609,42 +1609,36 @@ procedure allocate_space(
     static: boolean;
     out class: integer;
     out offset: integer32); options(val_param); internal;
-var
-  d: il_$node_ptr_t;
-  b: il_$node_ptr_t;
-  t: integer32;
 begin
   if static then begin
-    d := e^.caller^.xp[48];
-    if (size + d^.xl[5] > 24576) and then
-       (rshft(32768 - d^.xl[5], 2) < size) and then
+    if (size + e^.caller^.xp[48]^.xl[5] > 24576) and then
+       (rshft(32768 - e^.caller^.xp[48]^.xl[5], 2) < size) and then
        not (3 in cargs_$options.cpu) then begin
-      align(d^.xl[6], n, 0);
+      align(e^.caller^.xp[48]^.xl[6], n, 0);
       offset := e^.caller^.xp[48]^.xl[6];
       e^.caller^.xp[48]^.xl[6] := e^.caller^.xp[48]^.xl[6] + size;
       class := 7;
       cgerr_no_source(28, integer32(strtk('unexpected IL encountered', 25)));
     end
     else begin
-      align(d^.xl[5], n, 0);
+      align(e^.caller^.xp[48]^.xl[5], n, 0);
       offset := e^.caller^.xp[48]^.xl[5];
       e^.caller^.xp[48]^.xl[5] := e^.caller^.xp[48]^.xl[5] + size;
       class := 1;
     end;
   end
   else begin
-    b := e^.caller;
-    t := b^.xl[28] - size;
-    if (t < -24576) and then (rshft(b^.xl[28] + 31000, 2) < size) and then
+    if (e^.caller^.xl[28] - size < -24576) and then
+       (rshft(e^.caller^.xl[28] + 31000, 2) < size) and then
        not (3 in cargs_$options.cpu) then begin
-      align(b^.xl[44], n, 0);
+      align(e^.caller^.xl[44], n, 0);
       offset := e^.caller^.xl[44];
       e^.caller^.xl[44] := e^.caller^.xl[44] + size;
       class := 6;
       cgerr_no_source(28, integer32(strtk('unexpected IL encountered', 25)));
     end
     else begin
-      b^.xl[28] := t;
+      e^.caller^.xl[28] := e^.caller^.xl[28] - size;
       align(e^.caller^.xl[28], n, 1);
       offset := e^.caller^.xl[28];
       class := 2;

@@ -3359,45 +3359,47 @@ end;
 
 function arithmetic_from_il_node;
 var
-  a: integer;
+  a: arith$t;
 begin
   case isc_node_ptr_t(node)^.kind of
-    assign_node: a := isc_readonly_tables.rlen_w[isc_node_ptr_t(node)^.xw[26]];
-    cmp_tree_node: a := isc_readonly_tables.rlen_w[isc_node_ptr_t(node)^.tr_rlen];
-    cse_parent_ob: a := ord(arithmetic_from_il_node(isc_node_ptr_t(node)^.xp[1]));
-    cse_use_ob: a := ord(arithmetic_from_il_node(isc_node_ptr_t(node)^.xp[5]));
-    dindex_node: a := isc_readonly_tables.rlen_w[isc_node_ptr_t(node)^.xw[21]];
-    return_node: a := isc_readonly_tables.rlen_w[isc_node_ptr_t(node)^.xw[26]];
-    gen_tree_node, tree_node: a := isc_readonly_tables.rlen_w[isc_node_ptr_t(node)^.tr_rlen];
-    ptr_node, disp_node: a := 3;
-    set_con_ob, rec_const_ob, char_string_ob: a := 3;
+    assign_node: a := arith$t(isc_readonly_tables.rlen_w[isc_node_ptr_t(node)^.xw[26]]);
+    cmp_tree_node: a := arith$t(isc_readonly_tables.rlen_w[isc_node_ptr_t(node)^.tr_rlen]);
+    cse_parent_ob: a := arithmetic_from_il_node(isc_node_ptr_t(node)^.xp[1]);
+    cse_use_ob: a := arithmetic_from_il_node(isc_node_ptr_t(node)^.xp[5]);
+    dindex_node: a := arith$t(isc_readonly_tables.rlen_w[isc_node_ptr_t(node)^.xw[21]]);
+    return_node: a := arith$t(isc_readonly_tables.rlen_w[isc_node_ptr_t(node)^.xw[26]]);
+    gen_tree_node, tree_node:
+      a := arith$t(isc_readonly_tables.rlen_w[isc_node_ptr_t(node)^.tr_rlen]);
+    ptr_node, disp_node: a := arith$t(3);
+    set_con_ob, rec_const_ob, char_string_ob: a := arith$t(3);
     slogical_ob, usinteger_ob, sinteger_ob, llogical_ob, ulinteger_ob,
         linteger_ob, uinteger_ob, integer_ob, char_ob, blogical_ob,
-        ubinteger_ob, binteger_ob: a := 1;
-    real_ob, dpreal_ob, dpcomplex_ob, complex_ob: a := 2;
+        ubinteger_ob, binteger_ob: a := arith$t(1);
+    real_ob, dpreal_ob, dpcomplex_ob, complex_ob: a := arith$t(2);
     var_name:
       if isc_node_ptr_t(node)^.vn_vat = 5 then
-        a := 3
+        a := arith$t(3)
       else
-        a := isc_readonly_tables.rlen_w[rlen_code_from_type_node(isc_node_ptr_t(node)^.vn_type)];
+        a := arith$t(isc_readonly_tables.rlen_w[
+            rlen_code_from_type_node(isc_node_ptr_t(node)^.vn_type)]);
     fortran_symbol:
       case isc_node_ptr_t(node)^.fs_f10.cls of
-        1, 2, 3, 7, 8, 9, 10: a := 1;
-        4, 5: a := 2;
-        otherwise a := 4;
+        1, 2, 3, 7, 8, 9, 10: a := arith$t(1);
+        4, 5: a := arith$t(2);
+        otherwise a := arith$t(4);
       end;
-    otherwise a := 4;
+    otherwise a := arith$t(4);
   end;
-  if (a <> 2) and then (a <> 1) and then (a <> 3) then
+  if (ord(a) <> 2) and then (ord(a) <> 1) and then (ord(a) <> 3) then
     if isc_user_routines_356 or isc_user_routines_354 then begin
       write('ISC: arithmetic_from_il_node: il node kind ');
       write(isc_node_ptr_t(node)^.kind:1);
       write(' has arithmetic ');
-      write(arith$t(a):1);
+      write(a:1);
       write('.');
       writeln;
     end;
-  arithmetic_from_il_node := arith$t(a);
+  arithmetic_from_il_node := a;
 end;
 
 { precision_from_il_node - the bits of node's value: from its register
@@ -3531,8 +3533,6 @@ end;
   over pme 1..15 (6 the default's) and math 0..15. }
 
 procedure pattern_match_error;
-var
-  trace: boolean;
 begin
   write('*******************************************************');
   writeln;
@@ -3542,10 +3542,9 @@ begin
   writeln;
   write('*******************************************************');
   writeln;
-  trace := isc_user_routines_356 or isc_user_routines_354;
   case pme of
     1:
-      if trace then begin
+      if isc_user_routines_356 or isc_user_routines_354 then begin
         write('ISC: source line ');
         write(line:1);
         write(': scalar_aop mixes ip_reg and fp_reg.');
@@ -3566,7 +3565,7 @@ begin
       writeln;
     end;
     4:
-      if trace then begin
+      if isc_user_routines_356 or isc_user_routines_354 then begin
         write('ISC: source line ');
         write(line:1);
         write(': Double-precision floating registers are currently unsupported.');
@@ -3575,7 +3574,7 @@ begin
       else
         bug_check('ISC: source line %wd: Double-precision floating registers are currently unsupported.%$', line);
     5:
-      if trace then begin
+      if isc_user_routines_356 or isc_user_routines_354 then begin
         write('ISC: source line ');
         write(line:1);
         write(': FP instruction emitted, but [no_fp] set.');
@@ -3584,7 +3583,7 @@ begin
       else
         bug_check('ISC: source line %wd: FP instruction emitted, but [no_fp] set.%$', line);
     7:
-      if trace then begin
+      if isc_user_routines_356 or isc_user_routines_354 then begin
         write('ISC: source line ');
         write(line:1);
         write(': set_sr builtin function is meaningless on the AT.');
@@ -3629,7 +3628,7 @@ begin
         bug_check('ISC: source line %wd: This flavor of f_math_top is unsupported.%$', line);
     end;
     9:
-      if trace then begin
+      if isc_user_routines_356 or isc_user_routines_354 then begin
         write('ISC: source line ');
         write(line:1);
         write(': This IL node kind is currently unsupported.');
@@ -3638,7 +3637,7 @@ begin
       else
         bug_check('ISC: source line %wd: This IL node kind is currently unsupported.%$', line);
     10:
-      if trace then begin
+      if isc_user_routines_356 or isc_user_routines_354 then begin
         write('ISC: source line ');
         write(line:1);
         write(': Attempt to load or store with an invalid precision.');
@@ -3647,7 +3646,7 @@ begin
       else
         bug_check('ISC: source line %wd: Attempt to load or store with an invalid precision.%$', line);
     11:
-      if trace then begin
+      if isc_user_routines_356 or isc_user_routines_354 then begin
         write('ISC: source line ');
         write(line:1);
         write(': This compare operator is not supported.');
@@ -3656,7 +3655,7 @@ begin
       else
         bug_check('ISC: source line %wd: This compare operator is not supported.%$', line);
     12:
-      if trace then begin
+      if isc_user_routines_356 or isc_user_routines_354 then begin
         write('ISC: source line ');
         write(line:1);
         write(': [ enable / disable / set_sr builtin function ] is meaningless or unsupported on this machine.');
@@ -3665,7 +3664,7 @@ begin
       else
         bug_check('ISC: source line %wd: [ enable / disable / set_sr builtin function ] is meaningless or unsupported on this machine.%$', line);
     13:
-      if trace then begin
+      if isc_user_routines_356 or isc_user_routines_354 then begin
         write('ISC: source line ');
         write(line:1);
         write(': processor register is meaningless or unsupported on this machine.');
@@ -3674,7 +3673,7 @@ begin
       else
         bug_check('ISC: source line %wd: processor register is meaningless or unsupported on this machine.%$', line);
     14:
-      if trace then begin
+      if isc_user_routines_356 or isc_user_routines_354 then begin
         write('ISC: source line ');
         write(line:1);
         write(': floating point is currently unsupported on this machine.');
@@ -3683,7 +3682,7 @@ begin
       else
         bug_check('ISC: source line %wd: floating point is currently unsupported on this machine.%$', line);
     15:
-      if trace then begin
+      if isc_user_routines_356 or isc_user_routines_354 then begin
         write('ISC: source line ');
         write(line:1);
         write(': Attempt to load or store an unaligned floating point.');
@@ -3692,7 +3691,7 @@ begin
       else
         bug_check('ISC: source line %wd: Attempt to load or store an unaligned floating point.%$', line);
     otherwise
-      if trace then begin
+      if isc_user_routines_356 or isc_user_routines_354 then begin
         write('ISC: source line ');
         write(line:1);
         write(': Unexpected pme$ value.');

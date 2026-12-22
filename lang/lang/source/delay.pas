@@ -195,19 +195,15 @@ var
   - the names. }
 
 function delay_$value_guaranteed_between;
-var
-  v, ulo, uhi: linteger;
 begin
   if n^.kind in [blogical_ob..char_ob, char16_ob, binteger_ob] then
     if sgn then
       delay_$value_guaranteed_between :=
           (hi >= dl_ptr_t(n)^.int_value) and (lo <= dl_ptr_t(n)^.int_value)
-    else begin
-      v := dl_ptr_t(n)^.int_value;
-      ulo := lo;
-      uhi := hi;
-      delay_$value_guaranteed_between := (uhi >= v) and (ulo <= v);
-    end
+    else
+      delay_$value_guaranteed_between :=
+          (linteger(hi) >= linteger(dl_ptr_t(n)^.int_value)) and
+          (linteger(lo) <= linteger(dl_ptr_t(n)^.int_value))
   else
     delay_$value_guaranteed_between := false;
 end;
