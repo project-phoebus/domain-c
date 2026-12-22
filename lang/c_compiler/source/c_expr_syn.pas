@@ -341,19 +341,15 @@ end;
 procedure cast_int_const(
     widen: boolean); options(val_param); internal;
 var
-  k: il_$kind_t;
   v: integer32;
-  t: c_type_ptr_t;
-  n: il_$node_ptr_t;
+  k: il_$kind_t;
   signed: boolean;
 begin
   with cexs_stack[cexs_23bc] do begin
-    t := typ.base;
-    n := node;
-    signed := t^.signed;
-    if n^.kind in [blogical_ob..char_ob, char16_ob, binteger_ob] then
-      if (t^.kind = integer_type) or else (t^.kind = enum_type) then begin
-        v := n^.int_value;
+    signed := typ.base^.signed;
+    if node^.kind in [blogical_ob..char_ob, char16_ob, binteger_ob] then
+      if (typ.base^.kind = integer_type) or else (typ.base^.kind = enum_type) then begin
+        v := node^.int_value;
         if typ.size = 1 then begin
           if widen and then (csyn_60[csyn_202] <> 4) then begin
             if signed then

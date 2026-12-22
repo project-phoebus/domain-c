@@ -151,16 +151,13 @@ procedure pass_1_isc_call(
     inh: inherited_attributes_ptr_t;
     depth: integer); options(val_param);
 var
-  n: integer32;
-  extra: integer32;
-  nonlocal: integer32;
-  call: univ_ptr;
-  inh2: inherited_attributes_ptr_t;
-  list: solution_list_ptr_t;
-  sols: solution_list_ptr_t;
-  sol: isc_solution_ptr_t;
   permissible: solution$set_t;
-  depth1: integer;
+  call: univ_ptr;
+  nonlocal: integer32;
+  list: solution_list_ptr_t;
+  inh2: inherited_attributes_ptr_t;
+  sol: isc_solution_ptr_t;
+  sols: solution_list_ptr_t;
 begin
   if node^.cl_call = nil then begin
     if (get_slevel(node^.cl_routine) > isc_node_ptr_t(il_180)^.bk_f294.slevel)
@@ -169,18 +166,18 @@ begin
     else
       nonlocal := 0;
     if node^.tr_op <> isc_func_call_top then
-      extra := 0
+      rclass := 0
     else begin
       if rclass = 3 then
-        extra := 4
+        rclass := 4
       else if rclass = 2 then
-        extra := 2
+        rclass := 2
       else
-        extra := 1;
+        rclass := 1;
     end;
-    n := number_of_inputs(node^.cl_inputs) + extra;
-    n := n + number_of_outputs(node^.cl_outputs);
-    call := debug_lir_$begin_call_or_svc(inh, ord(opc$call), nonlocal, n);
+    call := debug_lir_$begin_call_or_svc(inh, ord(opc$call), nonlocal,
+                                         number_of_inputs(node^.cl_inputs) + rclass +
+                                         number_of_outputs(node^.cl_outputs));
     node^.cl_call := call;
 
     { the inputs }
@@ -205,8 +202,7 @@ begin
     inh2^.pos := inh^.pos;
     permissible := [solution$local_routine, solution$address_mode,
                     solution$ip_reg];
-    depth1 := depth + 1;
-    sols := pass_1(node^.cl_routine, inh2, depth1, permissible);
+    sols := pass_1(node^.cl_routine, inh2, depth + 1, permissible);
     sol := choose_one_solution(sols);
     if inh^.f38.inside_a_cse then
       sol := preserve_solution(sol);
@@ -221,7 +217,7 @@ begin
       inh2^.original_il := inh^.original_il;
       inh2^.pos := inh^.pos;
       permissible := [solution$ip_reg];
-      sols := pass_1(node^.cl_temp, inh2, depth1, permissible);
+      sols := pass_1(node^.cl_temp, inh2, depth + 1, permissible);
       sol := choose_one_solution(sols);
       if inh^.f38.inside_a_cse then
         sol := preserve_solution(sol);

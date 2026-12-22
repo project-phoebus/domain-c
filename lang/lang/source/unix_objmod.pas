@@ -729,8 +729,6 @@ end;
 
 procedure dump_data;
 var
-  d: unix_objmod_$directive_ptr_t;
-  b: unix_objmod_$bytes_ptr_t;
   left: integer32;
   j: integer32;
   i: integer32;
@@ -742,20 +740,18 @@ begin
                 get_reloc_symndx(block_node, 0), nil);
       nblock_relocs := nblock_relocs + 1;
     end;
-    d := putobj(uobj_obj_pos, 10);
-    uobj_obj_map := d;
-    d^.kind := 0;
-    d^.addr := data_addr + data_5c4c;
-    d^.count := data_count;
+    uobj_obj_map := putobj(uobj_obj_pos, 10);
+    unix_objmod_$directive_ptr_t(uobj_obj_map)^.kind := 0;
+    unix_objmod_$directive_ptr_t(uobj_obj_map)^.addr := data_addr + data_5c4c;
+    unix_objmod_$directive_ptr_t(uobj_obj_map)^.count := data_count;
     freeobj(uobj_obj_map);
     uobj_obj_pos := uobj_obj_pos + 10;
     left := data_count;
     j := 1;
     while left > 163808 do begin
-      b := putobj(uobj_obj_pos, 163808);
-      uobj_obj_map := b;
+      uobj_obj_map := putobj(uobj_obj_pos, 163808);
       for i := 1 to 163808 do begin
-        b^[i] := data_buffer[j];
+        unix_objmod_$bytes_ptr_t(uobj_obj_map)^[i] := data_buffer[j];
         j := j + 1;
       end;
       freeobj(uobj_obj_map);
@@ -763,10 +759,9 @@ begin
       uobj_obj_pos := uobj_obj_pos + 163808;
     end;
     if left <> 0 then begin
-      b := putobj(uobj_obj_pos, left);
-      uobj_obj_map := b;
+      uobj_obj_map := putobj(uobj_obj_pos, left);
       for i := 1 to left do begin
-        b^[i] := data_buffer[j];
+        unix_objmod_$bytes_ptr_t(uobj_obj_map)^[i] := data_buffer[j];
         j := j + 1;
       end;
       freeobj(uobj_obj_map);
@@ -775,11 +770,10 @@ begin
     if odd(uobj_obj_pos) then
       uobj_obj_pos := uobj_obj_pos + 1;
     if data_repeat > 1 then begin
-      d := putobj(uobj_obj_pos, 6);
-      uobj_obj_map := d;
+      uobj_obj_map := putobj(uobj_obj_pos, 6);
       ndirectives := ndirectives + 1;
-      d^.kind := 1;
-      d^.addr := data_repeat;
+      unix_objmod_$directive_ptr_t(uobj_obj_map)^.kind := 1;
+      unix_objmod_$directive_ptr_t(uobj_obj_map)^.addr := data_repeat;
       uobj_obj_pos := uobj_obj_pos + 6;
       freeobj(uobj_obj_map);
     end;

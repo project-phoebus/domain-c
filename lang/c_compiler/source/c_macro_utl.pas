@@ -225,7 +225,6 @@ function mu_$def_macro(
     predefined: boolean): boolean;
 var
   n: integer;
-  m: mu_$macro_ptr_t;
 begin
   if name_len > 4096 then begin
     error1(197, spos_$null_position, idntk(id_ob, name, 4096));
@@ -233,12 +232,13 @@ begin
   end
   else
     n := name_len;
-  m := mu_$enter_name(n, name);
-  m^.body := mu_$alloc_tle;
-  str_copy(body_len, body, m^.body^.text);
-  m^.body^.len := body_len;
-  m^.predefined := predefined;
-  m^.nparams := -1;
+  with mu_$enter_name(n, name)^: m do begin
+    m.body := mu_$alloc_tle;
+    str_copy(body_len, body, m.body^.text);
+    m.body^.len := body_len;
+    m.predefined := predefined;
+    m.nparams := -1;
+  end;
   mu_$def_macro := true;
 end;
 

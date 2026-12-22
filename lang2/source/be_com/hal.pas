@@ -429,16 +429,12 @@ end;
 procedure hal_$find_hammocks(
     rtn: rtn_ptr_t);
 var
+  list: bb_ptr_t;
   bb: bb_ptr_t;
   nbytes: integer32;
   v: bv_ptr_t;
-  list: bb_ptr_t;
   head: bb_ptr_t;
   tail: bb_ptr_t;
-  k: integer32;
-  rec: hal_hammock_ptr_t;
-  iv: bb_ptr_t;
-  found: boolean;
 begin
   mrh_$release_all(hammock_heap);
   lir_main_c70 := nil;
@@ -461,21 +457,16 @@ begin
   head := list;
   while head <> nil do begin
     tail := head^.l58;
-    k := head^.order;
+    nbytes := head^.order;
     while tail <> nil do begin
-      found := false;
-      if not tail^.f.additional_entry and then (tail^.f.depth = head^.f.depth) then begin
-        iv := bb_interval(tail);
-        if iv = bb_interval(head) then
-          if (k & 31) in tail^.avail_out^[rshft(k, 5)] then
-            if not head^.f.distinguished_entry or else loop_header_safe(head, tail) then
-              found := no_path_through_head_in_hammock(rtn, head, tail);
-      end;
-      if found then begin
-        rec := mrh_$alloc_fixed(hammock_heap);
-        head^.l98 := univ_ptr(rec);
-        rec^.head := head;
-        rec^.tail := tail;
+      if not tail^.f.additional_entry and then (tail^.f.depth = head^.f.depth)
+         and then (bb_interval(tail) = bb_interval(head))
+         and then ((nbytes & 31) in tail^.avail_out^[rshft(nbytes, 5)])
+         and then (not head^.f.distinguished_entry or else loop_header_safe(head, tail))
+         and then no_path_through_head_in_hammock(rtn, head, tail) then begin
+        head^.l98 := mrh_$alloc_fixed(hammock_heap);
+        hal_hammock_ptr_t(head^.l98)^.head := head;
+        hal_hammock_ptr_t(head^.l98)^.tail := tail;
         head^.f.hammock_entry := true;
         head^.l102 := nil;
         tail^.f.hammock_exit := true;

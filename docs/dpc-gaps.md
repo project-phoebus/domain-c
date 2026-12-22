@@ -2488,3 +2488,13 @@ an_kind_t(...), '>')', PAS_$WRITE with the run time's name table).
     (-60,A6) over the same call, in the image as in dpc.  One site
     known; what decides it is not.  Older than gap 126's fix.  Test:
     scratch for-t21/calltmp.pas (G1, G4).  domain-pascal-i53pk.
+
+130. **A call's result kept across the next call, more forms.**  Gap 126's
+    fix covers `g(a) + g(b)' and `g(a) * g(b)'.  Two sites in cc.a88k
+    also go through the frame, where dpc uses a register:
+    `bb_interval(tail) = bb_interval(head)', pointers compared
+    (hal_$find_hammocks, `move.l A0,(-28,A6)' at 0x2388A6, `cmpa.l
+    (-28,A6),A0' at 0x2388B2; dpc has A4); and `number_of_inputs(x) +
+    rclass + number_of_outputs(y)', a sum with a word parameter
+    (pass_1_isc_call, (-32,A6) at 0xBA090 and 0xBA0A0; dpc has D5).
+    Both frames are 4 short in ours for it.  domain-pascal-x0mid.
