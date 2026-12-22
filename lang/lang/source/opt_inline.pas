@@ -3910,11 +3910,11 @@ end;
 function callee_status(
     b: il_$node_ptr_t): integer; options(val_param); internal;
 var
+  te: oi_texp_t;
   n: il_$node_ptr_t;
   v: il_$node_ptr_t;
   f: il_$node_ptr_t;
   p: il_$node_ptr_t;
-  te: oi_texp_t;
   d: oi_size_t;
   k: integer;
 begin

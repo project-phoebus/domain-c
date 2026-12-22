@@ -613,13 +613,14 @@ procedure tr_utils_$separate_partitions(
     instr: instr_ptr_t;
     last: instr_ptr_t); options(val_param); internal;
 var
-  marked: lr_ptr_t;
-  mark: integer32;
-  p, stop, nxt: instr_ptr_t;
-  k: integer32;
+  stop: instr_ptr_t;
   prev: lts_ptr_t;
+  nxt: instr_ptr_t;
+  p: instr_ptr_t;
+  mark: integer32;
+  marked: lr_ptr_t;
+  k: integer32;
   l: lts_ptr_t;
-  q: lts_ptr_t;
   lr: lr_ptr_t;
 begin
   marked := nil;
@@ -689,10 +690,10 @@ begin
   lr := marked;
   while lr <> nil do begin
     lr^.f2.b3_2 := false;
-    q := lr^.ltss;
-    while q <> nil do begin
-      q^.f2.b3_2 := false;
-      q := q^.next;
+    l := lr^.ltss;
+    while l <> nil do begin
+      l^.f2.b3_2 := false;
+      l := l^.next;
     end;
     lr := lr^.l52;
   end;

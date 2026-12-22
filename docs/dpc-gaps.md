@@ -2527,3 +2527,8 @@ an_kind_t(...), '>')', PAS_$WRITE with the run time's name table).
     What was exact before is 4 too large.  No clear case against here;
     under Rev 8.7.127 /lib/swtlib's copy_page_nz (0 to 255) has the
     longword, so it may go by revision.  domain-pascal-veh9d.
+    **Fixed in e508d47a**: init_sched, pfm_cleanup_check, addarg and
+    six more are nearer, and
+    tr_utils_$relative_instr_position differs in registers only.
+    The wide counter had hidden a missing result local in
+    number_of_rightmost_ones and number_of_leftmost_ones.

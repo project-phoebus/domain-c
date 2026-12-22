@@ -4450,10 +4450,10 @@ end;
 
 procedure init_refvar;
 var
-  v: il_$node_ptr_t;
-  rlen: integer;
   te: type_exp_t;
   nm: c_name_t;
+  v: il_$node_ptr_t;
+  rlen: integer;
 begin
   nm.line := lex_line;
   type_exp(t^.ptr_to, addr(te));

@@ -2048,19 +2048,21 @@ end;
 
 function number_of_leftmost_ones;
 var
+  result: integer32;
   i: integer32;
   found: boolean;
 begin
-  number_of_leftmost_ones := 0;
+  result := 0;
   if x <> 0 then begin
     found := false;
     for i := 0 to 31 do
       if not found then
         if not odd(rshft(x, 31 - i)) then begin
           found := true;
-          number_of_leftmost_ones := i;
+          result := i;
         end;
   end;
+  number_of_leftmost_ones := result;
 end;
 
 { number_of_rightmost_zeroes - the zero bits below x's lowest one (32
@@ -2096,19 +2098,21 @@ end;
 
 function number_of_rightmost_ones;
 var
+  result: integer32;
   i: integer32;
   found: boolean;
 begin
-  number_of_rightmost_ones := 0;
+  result := 0;
   if x <> 0 then begin
     found := false;
     for i := 0 to 31 do
       if not found then
         if not odd(rshft(x, i)) then begin
           found := true;
-          number_of_rightmost_ones := i;
+          result := i;
         end;
   end;
+  number_of_rightmost_ones := result;
 end;
 
 { well_known_literal - a literal solution of v (kind 14, from the

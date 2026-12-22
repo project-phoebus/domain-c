@@ -2586,10 +2586,10 @@ function safe_to_forward_jump_through_ip_reg(
     instr: instr_ptr_t): boolean; options(val_param, internal);
 label 9;
 var
-  res: boolean;
-  b, last, i: instr_ptr_t;
   conf: post_conf_t;
+  last, b, i: instr_ptr_t;
   e: fg_edge_ptr_t;
+  res: boolean;
 begin
   res := false;
   if instr^.opnds[1].h.kind in [operand$ip_reg, operand$ip_reg_physical,

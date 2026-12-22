@@ -1605,9 +1605,9 @@ procedure print_variable(
     blk: univ_ptr;
     n: integer); internal; options(val_param);
 var
-  bytes: integer32;
   te: lt_texp_t;
   vn: lt_ptr_t;
+  bytes: integer32;
 begin
   fresh_ln(n);
   if v^.kind = fortran_symbol then

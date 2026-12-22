@@ -1211,11 +1211,11 @@ procedure body_e;
 label
   10;
 var
-  n: il_$node_ptr_t;
   tt: type_exp_t;
   p: c_sym_ptr_t;
   l: il_$node_ptr_t;
   size: integer32;
+  n: il_$node_ptr_t;
 
   { finish_profiling - the call monexit(&<hidden_mcount>) (monexit a
     function returning int when unknown), -TYPE off meanwhile.

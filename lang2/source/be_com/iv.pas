@@ -1692,9 +1692,9 @@ label
 var
   n: integer32;
   sub, cost: iv_cost_t;
-  c, x: iv_expr_ptr_t;
-  k, best: integer;
+  x: iv_expr_ptr_t;
   pos: integer32;
+  k, best: integer;
 begin
   if e = nil then
     goto 2;
@@ -1738,15 +1738,14 @@ begin
       for n := 1 to iv_nchildren[e^.kind] do begin
         pos := iv_opnd_pos[e^.kind, n];
         if not can_encode_as_register(e^.child[n]) then begin
-          c := e^.child[n];
-          if c^.kind = iv_value then begin
-            if not lir_$can_encode_as_immediate_operand(c^.value,
+          if e^.child[n]^.kind = iv_value then begin
+            if not lir_$can_encode_as_immediate_operand(e^.child[n]^.value,
                        iv_opc[1, e^.kind], pos) then
               if not ((pos <> 1) and then (iv_commuted[e^.kind] <> 0)
                   and then first_operand_can_change(e)
-                  and then lir_$can_encode_as_immediate_operand(c^.value,
+                  and then lir_$can_encode_as_immediate_operand(e^.child[n]^.value,
                           iv_opc[1, iv_commuted[e^.kind]], 1)) then
-                if not lir_$can_encode_as_immediate_operand(c^.value,
+                if not lir_$can_encode_as_immediate_operand(e^.child[n]^.value,
                             ord(opc$move), 1) then
                   e^.child[n]^.kind := iv_load
                 else begin

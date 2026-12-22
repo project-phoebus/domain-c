@@ -446,10 +446,10 @@ function attr_packed_size(
     scalar: boolean;
     out negative: boolean): integer32; options(val_param);
 var
+  r: type_exp_t;                        { -32 }
   b: il_$node_ptr_t;
   n: integer32;
   bits: integer32;
-  r: type_exp_t;                        { -32 }
 begin
   negative := false;
   if texp.flags.ranged then begin
