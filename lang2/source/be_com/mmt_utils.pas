@@ -1122,9 +1122,11 @@ function discover_relationships(
     bb: bb_ptr_t): boolean; options(val_param); internal;
 var
   l, f: lts_ptr_t;
-  i, ii: instr_ptr_t;
-  j, jj, d, e: integer32;
-  o, p, r: opnd_ptr_t;
+  ii: instr_ptr_t;
+  r: opnd_ptr_t;
+  i: instr_ptr_t;
+  e, j, jj, d: integer32;
+  o, p: opnd_ptr_t;
 begin
   mu_all_related := true;
   mu_mark := 0;
@@ -1180,11 +1182,9 @@ begin
               else begin
                 while rrp$modify in f^.rrp do
                   f := f^.next;
-                with f^ do begin
-                  if not (rrp$write in rrp) then
-                    bug_check('MMT_UTILS_$discover_relationships: expected pure write%$');
-                  ii := utils_ins_$operands_instruction(refs);
-                end;
+                if not (rrp$write in f^.rrp) then
+                  bug_check('MMT_UTILS_$discover_relationships: expected pure write%$');
+                ii := utils_ins_$operands_instruction(f^.refs);
                 r := nil;
                 for jj := 1 to ii^.h.nopnds do
                   if ii^.opnds[jj].h.read then
@@ -1387,7 +1387,7 @@ end;
 procedure bind_new_tokens_to_operands(
     bb: bb_ptr_t); options(val_param); internal;
 var
-  d, j: integer32;
+  d: integer32;
   t: mmt_token_ptr_t;
   l: lr_ptr_t;
   i: instr_ptr_t;
@@ -1423,13 +1423,13 @@ begin
   i := bb^.first;
   while i <> nil do begin
     if i^.l16 <> 0 then
-      for j := 1 to i^.h.nopnds do
-        if i^.opnds[j].h.kind in [operand$inscrutable_memory,
+      for d := 1 to i^.h.nopnds do
+        if i^.opnds[d].h.kind in [operand$inscrutable_memory,
                                   operand$well_behaved_memory] then begin
           l := mmt_token_map^[i^.l16]^.lr;
-          i^.opnds[j].link := mmt_lr_v_ptr_t(l)^.uses;
-          mmt_lr_v_ptr_t(l)^.uses := addr(i^.opnds[j]);
-          i^.opnds[j].ptr := l;
+          i^.opnds[d].link := mmt_lr_v_ptr_t(l)^.uses;
+          mmt_lr_v_ptr_t(l)^.uses := addr(i^.opnds[d]);
+          i^.opnds[d].ptr := l;
         end;
     i := i^.next;
   end;
@@ -1606,46 +1606,45 @@ begin
   end;
   i := bb^.first;
   while i <> nil do begin
-    for j := 1 to i^.h.nopnds do
-      with i^.opnds[j]: o do begin
-        if o.h.kind in [operand$inscrutable_memory,
-                        operand$well_behaved_memory] then begin
-          lr := o.ptr;
-          if o.h.read then begin
-            if mmt_lr_v_ptr_t(lr)^.cur <> nil then begin
-              l := mmt_lr_v_ptr_t(lr)^.cur;
-              opnd_ptr_t(l^.l40)^.link := addr(o);
-              o.lts := l;
-            end
-            else begin
-              l := mu_descs^[lr^.id].exposed;
-              if l = nil then
-                bug_check('MMT_UTILS_$fill_in_ltss: LTS shouldn''t be exposed%$');
-              mmt_lr_v_ptr_t(lr)^.cur := l;
-              l^.refs := addr(o);
-              o.lts := l;
-            end;
+    for j := 1 to i^.h.nopnds do begin
+      if i^.opnds[j].h.kind in [operand$inscrutable_memory,
+                      operand$well_behaved_memory] then begin
+        lr := i^.opnds[j].ptr;
+        if i^.opnds[j].h.read then begin
+          if mmt_lr_v_ptr_t(lr)^.cur <> nil then begin
+            l := mmt_lr_v_ptr_t(lr)^.cur;
+            opnd_ptr_t(l^.l40)^.link := addr(i^.opnds[j]);
+            i^.opnds[j].lts := l;
           end
           else begin
-            if mmt_lr_v_ptr_t(lr)^.cur <> nil then
-              mmt_lr_v_ptr_t(lr)^.cur^.l40 := 0;
-            l := mu_descs^[lr^.id].last;
+            l := mu_descs^[lr^.id].exposed;
             if l = nil then
-              lir_utils_$add_lts_to_lr([], lr, bb, l)
-            else
-              l := lir_utils_$add_lts_after_lts(l, [], bb);
-            o.lts := l;
-            l^.refs := addr(o);
+              bug_check('MMT_UTILS_$fill_in_ltss: LTS shouldn''t be exposed%$');
             mmt_lr_v_ptr_t(lr)^.cur := l;
+            l^.refs := addr(i^.opnds[j]);
+            i^.opnds[j].lts := l;
           end;
-          o.link := nil;
-          o.lts^.l40 := integer32(addr(o));
-          o.lts^.rrp := o.lts^.rrp + o.h.rrp *
-              [rrp$modify, rrp$write, rrp$read, rrp$intend_to_modify];
-          o.lts^.lr^.rrp := o.lts^.lr^.rrp + o.h.rrp *
-              [rrp$modify, rrp$write, rrp$read, rrp$intend_to_modify];
+        end
+        else begin
+          if mmt_lr_v_ptr_t(lr)^.cur <> nil then
+            mmt_lr_v_ptr_t(lr)^.cur^.l40 := 0;
+          l := mu_descs^[lr^.id].last;
+          if l = nil then
+            lir_utils_$add_lts_to_lr([], lr, bb, l)
+          else
+            l := lir_utils_$add_lts_after_lts(l, [], bb);
+          i^.opnds[j].lts := l;
+          l^.refs := addr(i^.opnds[j]);
+          mmt_lr_v_ptr_t(lr)^.cur := l;
         end;
+        i^.opnds[j].link := nil;
+        i^.opnds[j].lts^.l40 := integer32(addr(i^.opnds[j]));
+        i^.opnds[j].lts^.rrp := i^.opnds[j].lts^.rrp + i^.opnds[j].h.rrp *
+            [rrp$modify, rrp$write, rrp$read, rrp$intend_to_modify];
+        i^.opnds[j].lts^.lr^.rrp := i^.opnds[j].lts^.lr^.rrp + i^.opnds[j].h.rrp *
+            [rrp$modify, rrp$write, rrp$read, rrp$intend_to_modify];
       end;
+    end;
     i := i^.next;
   end;
   for d := 1 to mmt_count do begin

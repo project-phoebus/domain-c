@@ -1886,7 +1886,7 @@ var
   k, j: integer32;
   t: mmt_token_ptr_t;
   lr: lr_ptr_t;
-  l, p: lts_ptr_t;
+  l: lts_ptr_t;
   bb: bb_ptr_t;
   i: instr_ptr_t;
 begin
@@ -1894,10 +1894,10 @@ begin
   for k := 1 to mmt_count do begin
     t := mmt_token_map^[k];
     if t^.lr^.ltss <> nil then begin
-      p := t^.lr^.ltss;
-      while p^.next <> nil do
-        p := p^.next;
-      p^.next := mmt_free_ltss;
+      l := t^.lr^.ltss;
+      while l^.next <> nil do
+        l := l^.next;
+      l^.next := mmt_free_ltss;
       mmt_free_ltss := t^.lr^.ltss;
       t^.lr^.ltss := nil;
     end;

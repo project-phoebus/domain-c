@@ -2076,7 +2076,6 @@ end;
 procedure ra_$advance_one_clock_tick; internal;
 var
   lr: ra_lr_ptr_t;
-  name: dmp_$lr_name_t;
   k: integer32;
 begin
   ra_clock := ra_clock + 1;
@@ -2086,10 +2085,9 @@ begin
     ra_pipe_len := ra_pipe_len - 1;
     lr := ra_pipe[1];
     while lr <> nil do begin
-      if ra_650 > 2 then begin
-        name := dmp_$three_char_lr_name_from_lr(lr_ptr_t(lr));
-        vfmt_$write(' - dropping protection on LR %M4A%.', name);
-      end;
+      if ra_650 > 2 then
+        vfmt_$write(' - dropping protection on LR %M4A%.',
+                    dmp_$three_char_lr_name_from_lr(lr_ptr_t(lr)));
       lr^.f8.protected := false;
       lr := lr^.x52.lr;
     end;

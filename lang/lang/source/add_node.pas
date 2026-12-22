@@ -1059,28 +1059,26 @@ function add_pn;
 var
   x: an_ptr_t;                          { D5 }
   ph: add_node_$phase_t;
-  b: an_ptr_t;
   o1, o2: il_$node_ptr_t;
 begin
-  b := an_ptr_t(base);
-  if (base^.kind = tree_node) and then (b^.op = addr_top) then begin
-    add_pn := add_disp_node(b^.opnd[1], item, 0, true);
+  if (base^.kind = tree_node) and then (an_ptr_t(base)^.op = addr_top) then begin
+    add_pn := add_disp_node(an_ptr_t(base)^.opnd[1], item, 0, true);
     return;
   end;
   ph := (getphase(base) + getphase(item)) - [phase_vis, phase_indx_lng, phase_dly];
   if (base <> nil) and then (base^.kind = tree_node) and then
-     ((b^.op = index_top) or else (b^.op = add_top)) and then
-     (b^.desc.rlen = rlen_addr) and then
-     (b^.opnd[1]^.kind in [var_name, fortran_symbol, tree_node, ptr_node,
+     ((an_ptr_t(base)^.op = index_top) or else (an_ptr_t(base)^.op = add_top)) and then
+     (an_ptr_t(base)^.desc.rlen = rlen_addr) and then
+     (an_ptr_t(base)^.opnd[1]^.kind in [var_name, fortran_symbol, tree_node, ptr_node,
                    disp_node, sb_register, db_register]) and then
-     (b^.opnd[2]^.kind in [blogical_ob..char_ob, char16_ob, var_name,
+     (an_ptr_t(base)^.opnd[2]^.kind in [blogical_ob..char_ob, char16_ob, var_name,
                    fortran_symbol, tree_node, ptr_node, disp_node,
                    binteger_ob]) and then
-     (b^.opnd[2]^.kind <> b^.opnd[1]^.kind) and then
-     ((b^.op <> index_top) or else
-      ((b^.desc.w6 = 5) or (b^.desc.w6 = 4))) then begin
-    o1 := b^.opnd[1];
-    o2 := b^.opnd[2];
+     (an_ptr_t(base)^.opnd[2]^.kind <> an_ptr_t(base)^.opnd[1]^.kind) and then
+     ((an_ptr_t(base)^.op <> index_top) or else
+      ((an_ptr_t(base)^.desc.w6 = 5) or (an_ptr_t(base)^.desc.w6 = 4))) then begin
+    o1 := an_ptr_t(base)^.opnd[1];
+    o2 := an_ptr_t(base)^.opnd[2];
     if o2^.kind in [blogical_ob..char_ob, char16_ob,
                     binteger_ob] then begin
       x := an_ptr_t(add_dindexn(o1, item, o2, 0, 4, align, b23));
