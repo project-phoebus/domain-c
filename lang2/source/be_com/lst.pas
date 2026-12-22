@@ -1434,196 +1434,196 @@ var
 begin
   opc := cell^.h.opc;
   tab_to_column(31);
-  with instruction_assembly[opc] do
-    case ord(text[10]) of
-      1: begin
-        lst_$add_register_name(cell, 2);
-        tab_to_column(45 - prasm_len);
-        add_string(text[11], prasm_len);
-        add_2_chars('=', ' ');
-        lst_$prasm_operand_a(cell, 1, true);
-        end;
-      2: begin
+  case ord(instruction_assembly[opc].text[10]) of
+    1: begin
+      lst_$add_register_name(cell, 2);
+      tab_to_column(45 - instruction_assembly[opc].prasm_len);
+      add_string(instruction_assembly[opc].text[11], instruction_assembly[opc].prasm_len);
+      add_2_chars('=', ' ');
+      lst_$prasm_operand_a(cell, 1, true);
+      end;
+    2: begin
+      lst_$add_register_name(cell, 3);
+      lst_$prasm_add_condition_codes(cell);
+      tab_to_column(45);
+      add_2_chars('=', ' ');
+      lst_$add_register_name(cell, 1);
+      add_char(' ');
+      add_string(instruction_assembly[opc].text[11], instruction_assembly[opc].prasm_len);
+      add_char(' ');
+      lst_$prasm_operand_a(cell, 2, true);
+      end;
+    3, 24: begin
+      if (opc = 173) or else (opc = 156) or else (opc = 74) then
+        lst_$prasm_add_condition_codes(cell)
+      else begin
         lst_$add_register_name(cell, 3);
         lst_$prasm_add_condition_codes(cell);
-        tab_to_column(45);
-        add_2_chars('=', ' ');
-        lst_$add_register_name(cell, 1);
-        add_char(' ');
-        add_string(text[11], prasm_len);
-        add_char(' ');
-        lst_$prasm_operand_a(cell, 2, true);
+        if (cell^.opnds[3].h.num = cell^.opnds[2].h.num) and then
+           (instruction_assembly[opc].text[10] <> chr(24)) and then
+           (instruction_assembly[opc].prasm_len <= 2) then begin
+          tab_to_column(45 - instruction_assembly[opc].prasm_len);
+          add_string(instruction_assembly[opc].text[11], instruction_assembly[opc].prasm_len);
+          add_2_chars('=', ' ');
+          lst_$prasm_operand_a(cell, 1, true);
+          return;
         end;
-      3, 24: begin
-        if (opc = 173) or else (opc = 156) or else (opc = 74) then
-          lst_$prasm_add_condition_codes(cell)
-        else begin
-          lst_$add_register_name(cell, 3);
-          lst_$prasm_add_condition_codes(cell);
-          if (cell^.opnds[3].h.num = cell^.opnds[2].h.num) and then
-             (text[10] <> chr(24)) and then (prasm_len <= 2) then begin
-            tab_to_column(45 - prasm_len);
-            add_string(text[11], prasm_len);
-            add_2_chars('=', ' ');
-            lst_$prasm_operand_a(cell, 1, true);
-            return;
-          end;
-        end;
-        tab_to_column(45);
-        add_2_chars('=', ' ');
-        if text[10] = chr(24) then
-          add_string('C + ', 4);
-        lst_$add_register_name(cell, 2);
-        add_char(' ');
-        add_string(text[11], prasm_len);
-        add_char(' ');
-        lst_$prasm_operand_a(cell, 1, true);
-        end;
-      4: begin
-        add_string(text[11], prasm_len);
-        add_string(squash_suffix[cell_head_ptr_t(cell)^.modify], 3);
-        tab_to_column(45);
-        lst_$branch_destination(cell, 1);
-        end;
-      5: begin
-        lst_$prasm_lhs(cell, 2);
-        add_string(text[11], prasm_len);
-        add_string(squash_suffix[cell_head_ptr_t(cell)^.modify], 3);
-        add_char(' ');
-        lst_$branch_destination(cell, 1);
-        end;
-      6: begin
-        add_string('BNEVER.SA', 9);
-        tab_to_column(45);
-        add_string('[.31], ', 7);
-        if opc = 127 then
-          add_string('NO_TRAP, ', 9);
-        add_string(text[11], prasm_len);
-        end;
-      7: begin
-        lst_$prasm_lhs(cell, 2);
-        add_string('EXTEND(', 7);
-        lst_$add_register_name(cell, 1);
-        add_char(',');
-        add_string(text[11], prasm_len);
-        add_char(')');
-        end;
-      8: begin
-        lst_$prasm_lhs(cell, 3);
-        lst_$add_register_name(cell, 1);
-        lst_$prasm_add_bitfield(cell, 2);
-        end;
-      9: begin
-        lst_$add_register_name(cell, 3);
-        lst_$prasm_add_bitfield(cell, 2);
-        lst_$prasm_add_condition_codes(cell);
-        tab_to_column(45);
-        add_2_chars('=', ' ');
-        lst_$add_register_name(cell, 1);
-        add_2_chars('<', '0');
-        end;
-      10: begin
-        lst_$add_register_name(cell, 3);
-        lst_$prasm_add_bitfield(cell, 2);
-        lst_$prasm_add_condition_codes(cell);
-        tab_to_column(45);
-        add_2_chars('=', ' ');
-        lst_$prasm_operand_a(cell, 1, true);
-        end;
-      11: begin
-        lst_$prasm_lhs(cell, 3);
-        add_string(text[11], prasm_len);
+      end;
+      tab_to_column(45);
+      add_2_chars('=', ' ');
+      if instruction_assembly[opc].text[10] = chr(24) then
+        add_string('C + ', 4);
+      lst_$add_register_name(cell, 2);
+      add_char(' ');
+      add_string(instruction_assembly[opc].text[11], instruction_assembly[opc].prasm_len);
+      add_char(' ');
+      lst_$prasm_operand_a(cell, 1, true);
+      end;
+    4: begin
+      add_string(instruction_assembly[opc].text[11], instruction_assembly[opc].prasm_len);
+      add_string(squash_suffix[cell_head_ptr_t(cell)^.modify], 3);
+      tab_to_column(45);
+      lst_$branch_destination(cell, 1);
+      end;
+    5: begin
+      lst_$prasm_lhs(cell, 2);
+      add_string(instruction_assembly[opc].text[11], instruction_assembly[opc].prasm_len);
+      add_string(squash_suffix[cell_head_ptr_t(cell)^.modify], 3);
+      add_char(' ');
+      lst_$branch_destination(cell, 1);
+      end;
+    6: begin
+      add_string('BNEVER.SA', 9);
+      tab_to_column(45);
+      add_string('[.31], ', 7);
+      if opc = 127 then
+        add_string('NO_TRAP, ', 9);
+      add_string(instruction_assembly[opc].text[11], instruction_assembly[opc].prasm_len);
+      end;
+    7: begin
+      lst_$prasm_lhs(cell, 2);
+      add_string('EXTEND(', 7);
+      lst_$add_register_name(cell, 1);
+      add_char(',');
+      add_string(instruction_assembly[opc].text[11], instruction_assembly[opc].prasm_len);
+      add_char(')');
+      end;
+    8: begin
+      lst_$prasm_lhs(cell, 3);
+      lst_$add_register_name(cell, 1);
+      lst_$prasm_add_bitfield(cell, 2);
+      end;
+    9: begin
+      lst_$add_register_name(cell, 3);
+      lst_$prasm_add_bitfield(cell, 2);
+      lst_$prasm_add_condition_codes(cell);
+      tab_to_column(45);
+      add_2_chars('=', ' ');
+      lst_$add_register_name(cell, 1);
+      add_2_chars('<', '0');
+      end;
+    10: begin
+      lst_$add_register_name(cell, 3);
+      lst_$prasm_add_bitfield(cell, 2);
+      lst_$prasm_add_condition_codes(cell);
+      tab_to_column(45);
+      add_2_chars('=', ' ');
+      lst_$prasm_operand_a(cell, 1, true);
+      end;
+    11: begin
+      lst_$prasm_lhs(cell, 3);
+      add_string(instruction_assembly[opc].text[11], instruction_assembly[opc].prasm_len);
+      add_char('(');
+      lst_$add_register_name(cell, 1);
+      lst_$prasm_add_bitfield(cell, 2);
+      add_char(')');
+      end;
+    12, 21: begin
+      lst_$prasm_lhs(cell, 2);
+      add_string(instruction_assembly[opc].text[11], instruction_assembly[opc].prasm_len);
+      if instruction_assembly[opc].text[10] = chr(12) then
         add_char('(');
-        lst_$add_register_name(cell, 1);
-        lst_$prasm_add_bitfield(cell, 2);
+      lst_$add_register_name(cell, 1);
+      if instruction_assembly[opc].text[10] = chr(12) then
         add_char(')');
-        end;
-      12, 21: begin
-        lst_$prasm_lhs(cell, 2);
-        add_string(text[11], prasm_len);
-        if text[10] = chr(12) then
-          add_char('(');
-        lst_$add_register_name(cell, 1);
-        if text[10] = chr(12) then
-          add_char(')');
-        end;
-      13: begin
-        lst_$prasm_lhs(cell, 3);
-        lst_$prasm_address_mode(cell);
-        end;
-      14: begin
-        lst_$prasm_lhs(cell, 2);
-        lst_$prasm_operand_a(cell, 1, true);
-        end;
-      15: begin
-        lst_$prasm_lhs(cell, 3);
-        add_string(text[11], prasm_len);
-        add_char('(');
-        lst_$add_register_name(cell, 1);
-        add_string('<0,', 3);
-        add_small_integer(cell_head_ptr_t(cell)^.width);
-        add_2_chars('>', ',');
-        lst_$prasm_operand_a(cell, 2, false);
-        add_char(')');
-        end;
-      16: begin
-        lst_$prasm_lhs(cell, 0);
-        add_string(text[11], prasm_len);
-        add_char('(');
-        lst_$add_register_name(cell, 1);
-        add_char(')');
-        end;
-      17: begin
-        add_char('(');
-        lst_$add_register_name(cell, 2);
-        add_char(',');
-        lst_$add_register_name(cell, 3);
-        add_char(')');
-        if cell^.h.b0_4 then
-          add_string('.CC', 3);
-        tab_to_column(45);
-        add_2_chars('=', ' ');
-        lst_$prasm_address_mode(cell);
-        end;
-      18: begin
-        lst_$prasm_lhs(cell, 3);
-        add_2_chars('(', ' ');
-        lst_$prasm_operand_a(cell, 1, true);
-        add_string(') - ', 4);
-        lst_$add_register_name(cell, 2);
-        end;
-      19: begin
-        lst_$prasm_address_mode(cell);
-        tab_to_column(45);
-        add_2_chars('=', ' ');
-        lst_$add_register_name(cell, 1);
-        end;
-      20: begin
-        lst_$prasm_lhs(cell, 0);
-        lst_$add_register_name(cell, 1);
-        add_char('?');
-        end;
-      23: begin
-        add_string(text[11], prasm_len);
-        tab_to_column(45);
-        add_char('#');
-        add_small_integer(cell^.opnds[1].value);
-        end;
-      25: begin
-        add_string('.31.CC', 6);
-        tab_to_column(45);
-        add_string('= EXTEND( ', 10);
-        lst_$add_register_name(cell, 1);
-        add_2_chars(',', ' ');
-        add_string(text[11], prasm_len);
-        add_2_chars(' ', ')');
-        end;
-      26:
-        add_string(text[11], prasm_len);
-      0, 22: ;
-      otherwise
-        bug_check('LST_$PRASM_DISPLAY_CODE_CELL: cc^.format%.');
-    end;
+      end;
+    13: begin
+      lst_$prasm_lhs(cell, 3);
+      lst_$prasm_address_mode(cell);
+      end;
+    14: begin
+      lst_$prasm_lhs(cell, 2);
+      lst_$prasm_operand_a(cell, 1, true);
+      end;
+    15: begin
+      lst_$prasm_lhs(cell, 3);
+      add_string(instruction_assembly[opc].text[11], instruction_assembly[opc].prasm_len);
+      add_char('(');
+      lst_$add_register_name(cell, 1);
+      add_string('<0,', 3);
+      add_small_integer(cell_head_ptr_t(cell)^.width);
+      add_2_chars('>', ',');
+      lst_$prasm_operand_a(cell, 2, false);
+      add_char(')');
+      end;
+    16: begin
+      lst_$prasm_lhs(cell, 0);
+      add_string(instruction_assembly[opc].text[11], instruction_assembly[opc].prasm_len);
+      add_char('(');
+      lst_$add_register_name(cell, 1);
+      add_char(')');
+      end;
+    17: begin
+      add_char('(');
+      lst_$add_register_name(cell, 2);
+      add_char(',');
+      lst_$add_register_name(cell, 3);
+      add_char(')');
+      if cell^.h.b0_4 then
+        add_string('.CC', 3);
+      tab_to_column(45);
+      add_2_chars('=', ' ');
+      lst_$prasm_address_mode(cell);
+      end;
+    18: begin
+      lst_$prasm_lhs(cell, 3);
+      add_2_chars('(', ' ');
+      lst_$prasm_operand_a(cell, 1, true);
+      add_string(') - ', 4);
+      lst_$add_register_name(cell, 2);
+      end;
+    19: begin
+      lst_$prasm_address_mode(cell);
+      tab_to_column(45);
+      add_2_chars('=', ' ');
+      lst_$add_register_name(cell, 1);
+      end;
+    20: begin
+      lst_$prasm_lhs(cell, 0);
+      lst_$add_register_name(cell, 1);
+      add_char('?');
+      end;
+    23: begin
+      add_string(instruction_assembly[opc].text[11], instruction_assembly[opc].prasm_len);
+      tab_to_column(45);
+      add_char('#');
+      add_small_integer(cell^.opnds[1].value);
+      end;
+    25: begin
+      add_string('.31.CC', 6);
+      tab_to_column(45);
+      add_string('= EXTEND( ', 10);
+      lst_$add_register_name(cell, 1);
+      add_2_chars(',', ' ');
+      add_string(instruction_assembly[opc].text[11], instruction_assembly[opc].prasm_len);
+      add_2_chars(' ', ')');
+      end;
+    26:
+      add_string(instruction_assembly[opc].text[11], instruction_assembly[opc].prasm_len);
+    0, 22: ;
+    otherwise
+      bug_check('LST_$PRASM_DISPLAY_CODE_CELL: cc^.format%.');
+  end;
 end;
 
 { lst_$display_code_cell - a code cell's line.

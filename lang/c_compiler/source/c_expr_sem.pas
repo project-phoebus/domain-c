@@ -1354,8 +1354,6 @@ procedure stack_operand(
     con: boolean); options(val_param);
 var
   tt: c_type_ptr_t;                     { -8 }
-  k: il_$kind_t;
-  v: integer32;
 begin
   if n <> il_178 then
     tt := t
@@ -1387,24 +1385,22 @@ begin
     disp := -1;
     flag_61 := false;
     type_exp(tt, addr(typ));
-    k := typ.base^.kind;
-    if (k = procedure_blk) or else (k = function_blk) then begin
+    if (typ.base^.kind = procedure_blk) or else (typ.base^.kind = function_blk) then begin
       bits.b56 := 0;
       bits.var_pending := false;
     end
     else begin
       if con and then typ.flags.ranged then
-        if (k <> integer_type) or else (typ.base^.signed
-                                   and then (k = integer_type)) then begin
+        if (typ.base^.kind <> integer_type) or else (typ.base^.signed
+                                   and then (typ.base^.kind = integer_type)) then begin
           typ.low := n^.int_value;
           typ.high := typ.low;
-          v := typ.low;
-          if (v >= -128) and then (v <= 127) then begin
+          if (typ.low >= -128) and then (typ.low <= 127) then begin
             typ.size := 1;
             if typ.base^.kind <> enum_type then
               typ.base := char_ptype;
           end
-          else if (v >= -32768) and then (v <= 32767) then begin
+          else if (typ.low >= -32768) and then (typ.low <= 32767) then begin
             typ.size := 2;
             if typ.base^.kind <> enum_type then
               typ.base := short_type;

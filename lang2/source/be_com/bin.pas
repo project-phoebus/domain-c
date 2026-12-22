@@ -463,11 +463,11 @@ type
     unused_0: array [0..11] of char;    { +0 }
     owner: univ_ptr;                    { +12 }
   end;
+  frame_ptr_t = ^frame_t;
+  long_ptr_t = ^integer32;
 var
   k: integer32;
   w: integer32;
-  frame: ^frame_t;
-  p: ^integer32;
 begin
   if exceptions and then cell.h.b0_5 then begin
     k := 1;
@@ -488,8 +488,7 @@ begin
     end;
   end;
   if exceptions and then (cur_frame <> nil) then begin
-    frame := cur_frame;
-    if univ_ptr(cur_rtn^.node) <> frame^.owner then begin
+    if univ_ptr(cur_rtn^.node) <> frame_ptr_t(cur_frame)^.owner then begin
       add_exception_table_entry(range_start, last_end - range_start,
                                 cur_frame);
       cur_frame := nil;
@@ -500,8 +499,7 @@ begin
   bin_$check_window;
   if (win_off & 3) <> 0 then
     bug_check('BIN_$PUT_CC_LONG_TO_PURE_TEXT -- proc_g.offset_counter is not longword aligned%$');
-  p := univ_ptr(integer32(emit_108.e118) + win_off);
-  p^ := w;
+  long_ptr_t(integer32(emit_108.e118) + win_off)^ := w;
   win_off := win_off + 4;
   emit_108.e110 := emit_108.e110 + 4;
   sect_off := sect_off + 4;

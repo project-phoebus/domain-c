@@ -758,8 +758,6 @@ var
     procedure module_sem;
     label
       9, 10;
-    var
-      b: lex_block_ptr_t;
     begin
       if lex_module_seen then begin
         error0(186, lex_line);
@@ -786,10 +784,9 @@ var
       end;
       mod_name.name := lex_token;
       mod_name.line := lex_line;
-      b := lex_block_ptr_t(cdef_outer_block);
-      if b <> nil then
-        if b^.kind = module_blk then
-          b^.mod_name := mod_name;
+      if cdef_outer_block <> nil then
+        if lex_block_ptr_t(cdef_outer_block)^.kind = module_blk then
+          lex_block_ptr_t(cdef_outer_block)^.mod_name := mod_name;
       if more_data_on_line then begin
         get;
         if token_kind = ctk_comma then
@@ -835,11 +832,10 @@ var
           goto 9;
         end;
       end;
-      b := lex_block_ptr_t(cdef_outer_block);
       if code_name <> nil then
-        b^.code_sect^.xp[2] := code_name;
+        lex_block_ptr_t(cdef_outer_block)^.code_sect^.xp[2] := code_name;
       if data_name <> nil then
-        b^.data_sect^.xp[2] := data_name;
+        lex_block_ptr_t(cdef_outer_block)^.data_sect^.xp[2] := data_name;
       goto 10;
     9:
       skip_line := true;

@@ -540,29 +540,26 @@ var
       instr: instr_ptr_t;
       n: integer32); options(val_param);
   var
-    pos: ut_pos_ptr_t;
     p: ut_stmt_ptr_t;
-    q: ut_stmt_ptr_t;
   begin
-    pos := addr(instr^.l32);
     if not instr^.h.b0_1 then begin
-      if (pos^.s1 = n) or else (pos^.s2 = n) then
+      if (ut_pos_ptr_t(addr(instr^.l32))^.s1 = n) or else
+         (ut_pos_ptr_t(addr(instr^.l32))^.s2 = n) then
         return;
-      if pos^.s2 = 0 then
-        pos^.s2 := n
+      if ut_pos_ptr_t(addr(instr^.l32))^.s2 = 0 then
+        ut_pos_ptr_t(addr(instr^.l32))^.s2 := n
       else begin
         p := mrh_$alloc_fixed(stmt_heap);
-        p^.s1 := pos^.s1;
-        p^.s2 := pos^.s2;
-        q := mrh_$alloc_fixed(stmt_heap);
-        p^.next := q;
-        q^.s1 := n;
+        p^.s1 := ut_pos_ptr_t(addr(instr^.l32))^.s1;
+        p^.s2 := ut_pos_ptr_t(addr(instr^.l32))^.s2;
+        p^.next := mrh_$alloc_fixed(stmt_heap);
+        p^.next^.s1 := n;
         instr^.h.b0_1 := true;
-        pos^.list := p;
+        ut_pos_ptr_t(addr(instr^.l32))^.list := p;
       end;
     end
     else begin
-      p := pos^.list;
+      p := ut_pos_ptr_t(addr(instr^.l32))^.list;
       repeat
         if (p^.s1 = n) or else (p^.s2 = n) then
           return;
@@ -573,9 +570,8 @@ var
       if p^.s2 = 0 then
         p^.s2 := n
       else begin
-        q := mrh_$alloc_fixed(stmt_heap);
-        p^.next := q;
-        q^.s1 := n;
+        p^.next := mrh_$alloc_fixed(stmt_heap);
+        p^.next^.s1 := n;
       end;
     end;
   end;

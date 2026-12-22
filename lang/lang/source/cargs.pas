@@ -1356,9 +1356,9 @@ end;
 
 procedure cargs_$parse_command_line_fixed_arguments;
 var
-  argc: integer;                        { -10 }
-  argv: pgm_$argv_ptr;                  { -8 }
   arg1: cargs_arg_ptr_t;                { -4 }
+  argv: pgm_$argv_ptr;                  { -8 }
+  argc: integer;                        { -10 }
   done: boolean;
 
   { match - whether argument 1 matches pattern.  0x0B4CF2, 0x24 bytes. }

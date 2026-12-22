@@ -966,19 +966,16 @@ end;
   move.w'; `blt'). }
 function dmp_$get_line_number;
 var
-  line, last: integer32;
-  pos: dmp_ipos_ptr_t;
+  line: integer32;
 begin
-  pos := dmp_ipos_ptr_t(addr(instr^.l32));
   if instr^.h.b0_1 then
-    line := pos^.p^.line
-  else if (pos^.marked <> 0) and then (at_backend_phase <= phase$fga) then
+    line := dmp_ipos_ptr_t(addr(instr^.l32))^.p^.line
+  else if (dmp_ipos_ptr_t(addr(instr^.l32))^.marked <> 0)
+      and then (at_backend_phase <= phase$fga) then
     line := 0
   else
-    line := pos^.line;
-  last := runbackend_16;
-  last := last & 16#FFFF;
-  if last >= line then
+    line := dmp_ipos_ptr_t(addr(instr^.l32))^.line;
+  if (runbackend_16 & 16#FFFF) >= line then
     dmp_$get_line_number := dmp_line_map_ptr_t(lst_13c)^[line]
   else
     dmp_$get_line_number := 0;
