@@ -1269,18 +1269,20 @@ end;
 
 procedure mmt_$allocate_tokens; internal;
 var
-  saw: boolean;
+  d: mmt_desc24_t;
   lr: lr_ptr_t;
   l: lts_ptr_t;
-  t, g, tk: mmt_token_ptr_t;
-  d: mmt_desc24_t;
-  found: boolean;
+  t, g: mmt_token_ptr_t;
+  st: status_$t;
   o, nxt: opnd_ptr_t;
   i, inxt: instr_ptr_t;
+  tk: mmt_token_ptr_t;
   bb: bb_ptr_t;
   j, k, n4, size, total, p: integer32;
+  dp: alias_$desc_ptr_t;
+  saw: boolean;
+  found: boolean;
   cls: instr_class_t;
-  st: status_$t;
 begin
   allocate_initialize;
   saw := false;
@@ -1312,8 +1314,10 @@ begin
           tk := t;
           if tk = nil then begin
             cls := instruction_attributes[i^.opc].class;
-            if i^.h.b2_7 and then (cls in [class$load, class$store]) then
-              tk := get_token(alias_$desc_ptr_t(integer32(i) - 24))
+            if i^.h.b2_7 and then (cls in [class$load, class$store]) then begin
+              dp := alias_$desc_ptr_t(integer32(i) - 24);
+              tk := get_token(dp);
+            end
             else if i^.opc = ord(opc$return) then
               tk := addr(mmt_all.t)
             else if i^.opc = ord(opc$call) then

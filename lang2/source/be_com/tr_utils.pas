@@ -1620,28 +1620,30 @@ function adjustable_creation_point(
 var
   i, add: instr_ptr_t;
   x: opnd_ptr_t;
-  value: integer32;
-  newop: integer;
-  ok: boolean;
-  lr: lr_ptr_t;
   lts: lts_ptr_t;
-  kind: integer;
+  lr: lr_ptr_t;
+  value: integer32;
   neg: integer32;
+  mv: instr_ptr_t;
+  newop: integer;
+  kind: integer;
+  result: boolean;
+  ok: boolean;
 begin
-  adjustable_creation_point := false;
+  result := false;
   i := utils_ins_$operands_instruction(o);
   if instruction_attributes[i^.opc].class in [class$load, class$store] then
     if i^.h.modify = 1 then
       if base_operand(i)^.lts^.lr = o^.lts^.lr then
         if o^.h.rrp * [rrp$modify, rrp$write] <> [] then begin
           if simple then
-            adjustable_creation_point := true
+            result := true
           else begin
             x := index_operand(i);
             if x^.h.kind = operand$immediate then
               if tm_utils_$can_postmodify_base_register_by(x^.value - disp,
                                                            i^.opc) then begin
-                adjustable_creation_point := true;
+                result := true;
                 if apply then
                   x^.value := x^.value - disp;
               end;
@@ -1649,18 +1651,20 @@ begin
         end;
   if i^.h.sets_cc then
     with i^.opnds[i^.h.nopnds]: last do begin
-      if last.lts^.f2.final or else (last.link <> nil) then
+      if last.lts^.f2.final or else (last.link <> nil) then begin
+        adjustable_creation_point := result;
         return;
+      end;
     end;
   case i^.opc of
     ord(opc$join_bp):
-      adjustable_creation_point := true;
+      result := true;
     ord(opc$sub), ord(opc$add):
       if simple
          and then (i^.opnds[2].h.kind
               in [operand$ip_reg..operand$well_behaved_memory])
          and then (i^.opnds[2].lts^.lr = o^.lts^.lr) then
-        adjustable_creation_point := true
+        result := true
       else if addr(i^.opnds[3]) = o then
         with i^.opnds[3]: res do begin
           ok := false;
@@ -1691,7 +1695,7 @@ begin
             end;
           end;
           if ok then begin
-            adjustable_creation_point := true;
+            result := true;
             if apply then
               if value <> 0 then begin
                 utils_$set_instruction_opcode(i, newop);
@@ -1705,7 +1709,7 @@ begin
               neg := -disp;
               if tm_utils_$can_encode_as_immediate_operand(neg, ord(opc$add),
                                                            1) then begin
-                adjustable_creation_point := true;
+                result := true;
                 if apply then begin
                   add := lir_$optimizer_new_instruction(i, ord(opc$add), true);
                   add^.opnds[1].h.num := 1;
@@ -1737,7 +1741,7 @@ begin
         value := i^.opnds[1].value - disp;
         if tm_utils_$can_encode_as_immediate_operand(value, ord(opc$move),
                                                      1) then begin
-          adjustable_creation_point := true;
+          result := true;
           if apply then
             i^.opnds[1].value := value;
         end;
@@ -1745,15 +1749,18 @@ begin
       else if simple
               and then (kind in [1..11])
               and then (i^.opnds[1].lts^.lr = o^.lts^.lr) then
-        adjustable_creation_point := true
+        result := true
       else if not no_add then begin
-        adjustable_creation_point := true;
-        if apply then
-          convert_move_to_add(i)^.opnds[1].value := -disp;
+        result := true;
+        if apply then begin
+          mv := convert_move_to_add(i);
+          mv^.opnds[1].value := -disp;
+        end;
       end;
     end;
     otherwise ;
   end;
+  adjustable_creation_point := result;
 end;
 
 { can_preserve_operation - whether o's instruction can keep its effect

@@ -4235,7 +4235,7 @@ end;
 
 procedure link_final_induction_vars; internal;
 var
-  zero_mv, mv: oli_mval_t;
+  mv, zero_mv: oli_mval_t;
   p: oli_col_ptr_t;
   a: oli_ivadj_ptr_t;
   k: integer32;

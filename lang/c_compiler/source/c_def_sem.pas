@@ -2100,10 +2100,11 @@ end;
 
 procedure def_resolve_fwd_ptrs;
 var
-  prev, p, next, tgt, u: c_type_ptr_t;
-  nm: c_name_t;
-  s: c_tag_ptr_t;
   a: c_dattr_t;
+  nm: c_name_t;
+  p: c_type_ptr_t;
+  s: c_tag_ptr_t;
+  tgt, prev, next, u: c_type_ptr_t;
 begin
   prev := nil;
   p := cdef_fwd_ptrs;
