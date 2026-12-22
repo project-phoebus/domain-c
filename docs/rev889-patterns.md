@@ -1881,6 +1881,11 @@ cc.m68k unless marked.
     the original (skip_reg_list, cspe, inliner_actual); without the
     others the routines move away from the images or do not show it.
     The zero of twelve units steps its untyped parameter likewise.
+    Not where the value is needed again: classes_related steps `a' itself
+    but reloads the inner pointer from `b' (`movea.l D3,A2') for each `a',
+    so the inner walk has its own local.  And a copy that is the whole of
+    an `if' or `else' arm cannot simply go: the next statement takes its
+    place (mu_$def_macro, life_$union_reg_pair_operands).
 242. **The branch directions show the source's order.**  Rev 8.89 lays the
     arms of an `if' out as they were written, so a compare that matches
     ours but is followed by the opposite branch means that the arms

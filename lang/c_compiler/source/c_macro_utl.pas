@@ -224,14 +224,16 @@ function mu_$def_macro(
     in body: univ pp_$line_t;
     predefined: boolean): boolean;
 var
+  n: integer;
   m: mu_$macro_ptr_t;
 begin
   if name_len > 4096 then begin
     error1(197, spos_$null_position, idntk(id_ob, name, 4096));
-    name_len := 4096;
+    n := 4096;
   end
   else
-  m := mu_$enter_name(name_len, name);
+    n := name_len;
+  m := mu_$enter_name(n, name);
   m^.body := mu_$alloc_tle;
   str_copy(body_len, body, m^.body^.text);
   m^.body^.len := body_len;

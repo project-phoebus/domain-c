@@ -678,19 +678,21 @@ procedure classes_related(
     b: mmt_token_ptr_t;
     check: boolean); options(val_param); internal;
 var
+  q: mmt_token_ptr_t;
   rel: boolean;
 begin
   while a <> nil do begin
-    while b <> nil do begin
+    q := b;
+    while q <> nil do begin
       if not check then
         rel := true
       else
-        rel := a^.desc.uplevel or b^.desc.uplevel;
+        rel := a^.desc.uplevel or q^.desc.uplevel;
       if rel then begin
-        bv_$set(a^.related, b^.lr);
-        bv_$set(b^.related, a^.lr);
+        bv_$set(a^.related, q^.lr);
+        bv_$set(q^.related, a^.lr);
       end;
-      b := b^.next_class;
+      q := q^.next_class;
     end;
     a := a^.next_class;
   end;
@@ -703,15 +705,18 @@ end;
 procedure classes_related_if_uplevel_or_ref(
     a: mmt_token_ptr_t;
     b: mmt_token_ptr_t); options(val_param); internal;
+var
+  q: mmt_token_ptr_t;
 begin
   while a <> nil do begin
-    while b <> nil do begin
-      if b^.f.from_alias then
-        if b^.desc.uplevel or else b^.desc.f19_3 then begin
-          bv_$set(a^.related, b^.lr);
-          bv_$set(b^.related, a^.lr);
+    q := b;
+    while q <> nil do begin
+      if q^.f.from_alias then
+        if q^.desc.uplevel or else q^.desc.f19_3 then begin
+          bv_$set(a^.related, q^.lr);
+          bv_$set(q^.related, a^.lr);
         end;
-      b := b^.next_class;
+      q := q^.next_class;
     end;
     a := a^.next_class;
   end;
@@ -724,15 +729,18 @@ end;
 procedure classes_related_if_async(
     a: mmt_token_ptr_t;
     b: mmt_token_ptr_t); options(val_param); internal;
+var
+  q: mmt_token_ptr_t;
 begin
   while a <> nil do begin
     if a^.f.call_async or else a^.f.async then begin
-      while b <> nil do begin
-        if b^.f.call_async or else b^.f.async then begin
-          bv_$set(a^.related, b^.lr);
-          bv_$set(b^.related, a^.lr);
+      q := b;
+      while q <> nil do begin
+        if q^.f.call_async or else q^.f.async then begin
+          bv_$set(a^.related, q^.lr);
+          bv_$set(q^.related, a^.lr);
         end;
-        b := b^.next_class;
+        q := q^.next_class;
       end;
     end;
     a := a^.next_class;

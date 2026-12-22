@@ -396,10 +396,10 @@ var
 begin
   if (c1 = nil) or else (c2 = nil) then
     return;
-  c2 := c1;
   if rrp$fp_reg_odd_only in c1^.rrp then
-  while c2 <> nil do begin
-    ref := c2^.refs;
+    c1 := c2;
+  while c1 <> nil do begin
+    ref := c1^.refs;
     while ref <> nil do begin
       if ref^.h.kind = operand$fp_reg_pair then begin
         instr := utils_ins_$operands_instruction(ref);
@@ -414,7 +414,7 @@ begin
                  and then instr^.opnds[j].h.fp_reg_odd_only then begin
                 if addr(instr^.opnds[k]) <> ref then
                   goto 10;
-                ra := life_$equivalence_class_parent(c2);
+                ra := life_$equivalence_class_parent(c1);
                 rb := life_$equivalence_class_parent(instr^.opnds[j].lts);
                 if rb^.mark <> 0 then
                   life_$union_lifetimes(ra, lts_ptr_t(rb^.mark))
@@ -437,7 +437,7 @@ begin
 20:
       ref := ref^.link;
     end;
-    c2 := c2^.next;
+    c1 := c1^.next;
   end;
 end;
 
