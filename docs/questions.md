@@ -3572,3 +3572,16 @@ answered by this policy and needs no reply.
    w[26]).  Name the assignment's descriptor in that variant (as_size,
    as_rlen, as_opmod1, as_opmod2: a re-layout of as_x4) and have the
    generator use those and the tree's opmods' names too?
+344. Lead, answered: **where the compiler puts code and data, checked
+   outside our reading.**  From the source repository, 2026-12-21:
+   - `#section (code)' takes the functions defined after it
+     (section_sem, c_lex_pp): in /sys/mgrs/global/tcp (cc 6.7) the
+     three routines of tcp_init_code are the last of their unit.
+   - `#module t1, , t1_data$' renames the unit's data section
+     (module_sem): run with cc 6.9, file statics, local statics,
+     strings, address cells and entry stubs are in t1_data$ and there
+     is no .data.
+   - -NBSS, the compiler's default, gives each defined global a section
+     of its own name, initialized or not (def_varn's vat_sect); bsd4.3's
+     /bin/cc passes -BSS (.data and .bss), and -W0,-nbss undoes it.
+   All three as c_lex_pp.pas and c_def_sem.pas have them.

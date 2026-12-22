@@ -1,0 +1,9 @@
+# Options of single units for tools/cc_check.sh: FILE<tab>OPTIONS.
+# --extern-cells=NAME,...: the externals the unit reaches through cells
+# below its A5, from the .rwdi relocations of cc.m68k and cc.a88k (the
+# same in both); the others are absolute.  PAS_$OUTPUT and PAS_$INPUT
+# have theirs without it.
+lang/bind/source/objio.pas	--extern-cells=UID_$NIL,UNSTRUCT_$UID,COFF_$UID,OBJECT_FILE_$UID,CMPEXE_$UID
+lang/bind/source/objutil.pas	--extern-cells=COFF_$UID
+lang/c_compiler/source/c_main.pas	--extern-cells=
+lang/lang/source/iosub.pas	--extern-cells=DIRECTORY_$UID,UASC_$UID,UID_$NIL,CASE_HM_$UID

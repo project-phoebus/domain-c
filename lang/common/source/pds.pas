@@ -3606,9 +3606,8 @@ end;
 
 function build_dependency_graph: bucket_p_t; internal;
 var
-  result: bucket_p_t;
   node, e: bucket_list_p_t;
-  b, other, root: bucket_p_t;
+  root, b, other: bucket_p_t;
   i: integer;
 begin
   node := dag_head;
@@ -3632,8 +3631,7 @@ begin
       root := b;
     node := node^.next;
   end;
-  result := root;
-  build_dependency_graph := result;
+  build_dependency_graph := root;
 end;
 
 { construct_a_dag - the visit numbers and the stack (nfiles words

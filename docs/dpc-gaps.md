@@ -2207,7 +2207,11 @@ an_kind_t(...), '>')', PAS_$WRITE with the run time's name table).
     modules do; dpc goes through cells below A5, `movea.l (-60,A5),A0;
     st (A0)', 243 places in c_main.  Tests: scratch for-t21/progaddr.pas,
     progext.pas.
-    **(a) fixed in 9a5fd4d**; (b) is open.
+    **(a) fixed in 9a5fd4d; (b) in 9a74b0c1**, by an option a unit,
+    --extern-cells=NAME,... (none named: no cells).  The images' cells
+    are the .rwdi relocations against externals: PAS_$OUTPUT and
+    PAS_$INPUT, which dpc keeps by itself, and UID variables in iosub,
+    objio and objutil.  tools/cc_unit_options.txt lists the four units.
 
 107. **No frame for a leaf that reads its parent's variables.**  Entry 73
     said such a leaf keeps one; it does not.  Nested leaves that save no
@@ -2439,6 +2443,7 @@ an_kind_t(...), '>')', PAS_$WRITE with the run time's name table).
     4 smaller.  A call's result combined after another call, all types:
     the frame 55 times and a register 4 in cc.m68k, 78 and 13 in
     cc.a88k.  Test: scratch for-t21/setcall.pas.
+    domain-pascal-4kg78.  **Fixed in 9a74b0c1.**
 127. **A `for's count through the frame.**  `for w := 1 to n do' with a
     variable limit: some loops put the count in the frame before the
     test and load it again after, `subq.w #1,D0; move.w D0,(-10,A6);
@@ -2449,6 +2454,13 @@ an_kind_t(...), '>')', PAS_$WRITE with the run time's name table).
     count's registers, a call in the body or none, word or longword) do
     both.  Not a local of the source.  Sites: scratch
     for-t21/forcount-sites.txt.
+    The rule (domain-pascal-0hax9): through the frame when the limit is
+    itself in static storage, a variable or an element of an array, and
+    not through a pointer; one slot of a size in a routine.  **Fixed in
+    9a74b0c1**, but for two (domain-pascal-uopni): open_inlib_list's
+    limit, a word at (0x20C,A5), stays in a register (link #-4), and in
+    ra_$advance_one_clock_tick (cc.a88k) the count shares (-20,A6) with
+    a call's result passed by reference.
 128. **An expression that does not change is computed before the loop.**
     The images compute it once, ahead of the loop, when every pass
     evaluates it: collect_exit_blocks (cc.a88k) has `mark - 1' of its

@@ -75,7 +75,10 @@ for f in "$@"; do
     # every unit was built by Pascal Rev 8.89: its PAS_$WRITE format
     # words' size field for chars and char arrays (dpc's default is
     # SR10.2's 0; docs/rev889-patterns.md 170)
-    out=$(cd "$inc" && python3 "$here/tools/coff_compare.py" --keep "$keep" --binary "$here/$bin" --unit "${f%.pas}" "$src" -- --rev889-format-words --compiler-revision=8.89 -I "$here" $config 2>&1)
+    # options of single units (tools/cc_unit_options.txt): the externals
+    # the image reaches through cells below A5
+    opts=$(awk -F'\t' -v f="$f" '$1 == f { print $2 }' "$here/tools/cc_unit_options.txt")
+    out=$(cd "$inc" && python3 "$here/tools/coff_compare.py" --keep "$keep" --binary "$here/$bin" --unit "${f%.pas}" "$src" -- --rev889-format-words --compiler-revision=8.89 -I "$here" $config $opts 2>&1)
     rc=$?
     case "$out" in
       *"no single unit"*) continue ;;
