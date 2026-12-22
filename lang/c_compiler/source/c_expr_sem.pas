@@ -1181,7 +1181,6 @@ procedure find_field_partial(
     s: c_type_ptr_t); options(val_param);
 var
   g: c_field_ptr_t;
-  u: c_type_ptr_t;
 begin
   g := s^.su_fields;
   depth := depth + 1;
@@ -1193,11 +1192,11 @@ begin
       cands[count].field := g;
       cands[count].offset := sum;
     end;
-    u := g^.ftype;
-    while u^.kind = type_name do
-      u := c_sym_ptr_t(u)^.td_type;
-    if u^.kind = record_type then
-      find_field_partial(g, u);
+    s := g^.ftype;
+    while s^.kind = type_name do
+      s := c_sym_ptr_t(s)^.td_type;
+    if s^.kind = record_type then
+      find_field_partial(g, s);
     g := g^.next;
   end;
   sum := sum - m^.offset;

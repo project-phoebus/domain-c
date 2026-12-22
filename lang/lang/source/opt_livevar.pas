@@ -801,11 +801,10 @@ procedure varcheck(
 var
   n: il_$node_ptr_t;
   bb: g_opt_block_ptr_t;
-  ff: g_opt_var_flags_t;
+  c: il_$node_ptr_t;
   rs: g_opt_regs_t;
   k: integer;
-  v: integer;
-  c: il_$node_ptr_t;
+  ff: g_opt_var_flags_t;
 begin
   bb := b;
   n := t;
@@ -865,32 +864,32 @@ begin
       varcheck(n^.xp[9], bb, ff + [1, 5]);
     end;
     fortran_symbol: begin
-      v := find_var(n);
+      k := find_var(n);
       if n^.xn[22].n0 = 3 then
         if 17 in g_opt_regs_t(n^.xl[6]) then begin
           c := n;
           add_constant(c, opt_4009c[lv_cur]^.block);
         end;
-      if v <> 0 then
+      if k <> 0 then
         if n^.xn[22].n0 <> 6 then
-          addvaruse(v, ff);
+          addvaruse(k, ff);
     end;
     var_name: begin
-      v := find_var(n);
+      k := find_var(n);
       if 17 in g_opt_regs_t(n^.xl[8]) then begin
         c := n;
         add_constant(c, opt_4009c[lv_cur]^.block);
       end;
-      if v <> 0 then begin
+      if k <> 0 then begin
         if n^.vr_attr * [var_$volatile, var_$address_exposed,
                          var_$nooptimize] <> [] then
           if not (0 in ff) then
             return;
-        if 2 in opt_4009c[opt_region]^.vars^[v]^.flags then
+        if 2 in opt_4009c[opt_region]^.vars^[k]^.flags then
           ff := ff + [2];
         if n^.vr_vat = param_vat then
           ff := ff + [0];
-        addvaruse(v, ff);
+        addvaruse(k, ff);
       end;
     end;
     otherwise

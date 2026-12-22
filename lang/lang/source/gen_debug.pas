@@ -167,6 +167,14 @@ type
             5: (offset: integer32));
   end;
 
+  { A statement's end (gen_debug_$lines_stmt_end's frame has room for
+    these 6 bytes only). }
+  stmt_end_packet_t = packed record
+    pad: char;
+    op: char;
+    offset: integer32;
+  end;
+
   { An exception table entry. }
   exception_packet_t = packed record
     hi: 0..15;
@@ -791,7 +799,7 @@ end;
 procedure gen_debug_$lines_stmt_end(
     pc: integer32);
 var
-  pkt: lines_packet_t;
+  pkt: stmt_end_packet_t;
 begin
   pkt.op := stmt_end_op;
   pkt.offset := pc - cur_range^.start_pc;

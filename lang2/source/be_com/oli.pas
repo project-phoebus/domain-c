@@ -2079,9 +2079,9 @@ function is_5op_candidate(
 label
   10, 20, 99;
 var
-  res: boolean;
-  k: integer32;
   s: lts_ptr_t;
+  k: integer32;
+  res: boolean;
 begin
   res := false;
   case i^.opc of

@@ -789,23 +789,22 @@ procedure make_bak_name(
     out bak: univ obj_$pname_t;
     out bak_len: integer); internal;
 var
-  j: pinteger;
   i: pinteger;
 begin
   for i := 1 to len do
     bak[i] := name[i];
   if leaf_len > 28 then
-    j := len - leaf_len + 29
+    leaf_len := len - leaf_len + 29
   else
-    j := len + 1;
-  bak[j] := '.';
-  j := j + 1;
-  bak[j] := 'b';
-  j := j + 1;
-  bak[j] := 'a';
-  j := j + 1;
-  bak[j] := 'k';
-  bak_len := j;
+    leaf_len := len + 1;
+  bak[leaf_len] := '.';
+  leaf_len := leaf_len + 1;
+  bak[leaf_len] := 'b';
+  leaf_len := leaf_len + 1;
+  bak[leaf_len] := 'a';
+  leaf_len := leaf_len + 1;
+  bak[leaf_len] := 'k';
+  bak_len := leaf_len;
 end;
 
 { obj_$put - map len bytes of a file opened to write, from offset; the
