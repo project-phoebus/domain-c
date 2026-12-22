@@ -776,15 +776,11 @@ procedure lst_$procedure_entry(
     p2: univ_ptr;
     node: univ_ptr);
 var
-  frame_size: integer32;
-  mask: integer32;
-  n: integer32;
+  frame_size, mask: integer32;
   rtn: pe_node_ptr_t;
-  ecb: boolean;
-  big_reg: boolean;
-  stack: boolean;
   i: integer32;
-  k: integer32;
+  ecb, big_reg, stack: boolean;
+  n, k: integer32;
 begin
   rtn := node;
   if rtn^.kind = entry_blk then
@@ -1128,8 +1124,8 @@ procedure lst_$prtlit(
 var
   buf: array [1..24] of char;
   c: integer32;
-  quote: char;
   lang: lang_node_ptr_t;
+  quote: char;
 begin
   case lit^.kind of
     0:
@@ -1668,23 +1664,21 @@ end;
 procedure lst_$display_code_cell(
     cell: cell_ptr_t);
 var
-  buf: chars16_t;
   offset: integer32;
+  buf: chars16_t;
+  marker: char;
+  n: integer32;
   sym: univ_ptr;
   lit: lit_ptr_t;
   nops: integer32;
   opc: opc$w_t;
-  marker: char;
   attr: ^instr_attr_t;
   attrv: instr_attr_view_ptr_t;
   pos: cell_pos_ptr_t;
   line_no: integer32;
   map: line_map_ptr_t;
   dots: boolean;
-  k: integer32;
-  n: integer32;
-  i: integer32;
-  col: integer32;
+  k, i, col: integer32;
   pool: pool_ref_ptr_t;
   memop: boolean;
   next_opc: opc$w_t;

@@ -156,9 +156,9 @@ procedure rws_alloc_chunk(
     out bytes: integer32;
     out chunk: univ chunk_ptr_t); options(val_param); internal;
 var
-  name_length: integer32;               { (-16,A6) }
   q: ^integer32;
   n: integer32;
+  name_length: integer32;               { (-16,A6) }
 begin
   if (size & 15) <> 0 then
     bytes := (size & (~15)) + 16
@@ -262,11 +262,9 @@ procedure rws_dispose(
     name: name_ptr_t;
     in out p: univ_ptr); options(val_param); internal;
 var
-  name_length: integer32;               { (-24,A6) }
-  chunk: chunk_ptr_t;
-  next: chunk_ptr_t;
-  prev: chunk_ptr_t;
   size: integer32;                      { (-8,A6) }
+  chunk, next, prev: chunk_ptr_t;
+  name_length: integer32;               { (-24,A6) }
 begin
   if p = nil then begin
     name_length := pool_name_len(name);
@@ -325,11 +323,9 @@ procedure rws_release(
     name: name_ptr_t;
     in out mark: univ_ptr); options(val_param); internal;
 var
-  name_length: integer32;               { (-24,A6) }
-  chunk: chunk_ptr_t;
-  older: chunk_ptr_t;
-  newer: chunk_ptr_t;
   size: integer32;                      { (-8,A6) }
+  chunk, older, newer: chunk_ptr_t;
+  name_length: integer32;               { (-24,A6) }
 begin
   if mark = nil then begin
     name_length := pool_name_len(name);
@@ -468,9 +464,8 @@ end;
 
 procedure mem_$reset;
 var
-  pool: pool_ptr_t;
-  next_pool: pool_ptr_t;
-  pool_name: name_ptr_t;                    { (-4,A6) }
+  pool_name: name_ptr_t;                { (-4,A6) }
+  pool, next_pool: pool_ptr_t;
 begin
   mrh_$initialize_module;
   pool := pools;

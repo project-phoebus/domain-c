@@ -1215,10 +1215,8 @@ end;
 
 function gen_unwind_$dump_exception_table;
 var
-  offset: integer32;
-  first: gen_unwind_node_ptr_t;
-  ps: gen_unwind_node_ptr_t;
-  total: integer32;
+  ps, first: gen_unwind_node_ptr_t;
+  total, offset: integer32;
 
   { sub_one - the records of the frames of list's scopes (a group's
     members when list is one), each scope's offset in the table kept

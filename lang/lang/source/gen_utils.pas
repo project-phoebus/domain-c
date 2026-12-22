@@ -289,8 +289,8 @@ function get_addr_con(
     sect: il_$node_ptr_t;
     no_inlib: boolean): il_$node_ptr_t;
 var
-  r: integer32;
   s: il_$node_ptr_t;
+  r: integer32;
 begin
   if offset = 0 then
     r := 0

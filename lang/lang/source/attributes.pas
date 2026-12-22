@@ -634,8 +634,8 @@ procedure attr_validate(
     node: il_$node_ptr_t);
 var
   mask: attr_bits_t;
-  bad: attr_bits_t;                       { -12 }
   p: il_$node_ptr_t;
+  bad: attr_bits_t;                     { -12 }
   limit: integer32;
 begin
   if node = nil then

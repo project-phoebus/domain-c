@@ -528,9 +528,9 @@ end;
 function sym_$display_symbol_print_name(
     nd: univ_ptr): boolean;
 var
-  ok: boolean;
   stream: integer;
   n: integer32;
+  ok: boolean;
 begin
   sym_line.length := 0;
   ok := sym_$append_symbol_print_name(addr(sym_line), il_$node_ptr_t(nd));

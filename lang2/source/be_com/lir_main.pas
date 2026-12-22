@@ -896,25 +896,21 @@ label
   10;
 var
   nd: il_$node_ptr_t;
+  prev_sol: solution_ptr_t;
   blk: il_$node_ptr_t;
   rtn: rtn_ptr_t;
-  inh: univ_ptr;
   conv: call_conv_$ptr_t;
-  ins: instr_ptr_t;
-  ins2: instr_ptr_t;
-  k: integer32;
-  n: integer32;
-  s1: bv_word_t;
-  s2: bv_word_t;
+  ins, ins2: instr_ptr_t;
+  k, n: integer32;
+  inh: univ_ptr;
+  s1, s2: bv_word_t;
   r: integer;
   j: integer32;
   v: il_$node_ptr_t;
   first: boolean;
   prev: integer32;
-  prev_sol: solution_ptr_t;
   sol: solution_ptr_t;
-  d: integer32;
-  sh: integer32;
+  d, sh: integer32;
 begin
   nd := node;
   blk := nd^.xp[12];
@@ -1398,11 +1394,11 @@ type
     v: il_$node_ptr_t;
   end;
 var
-  inh: univ_ptr;
+  off: integer32;
   p: prolog_ptr_t;
   v: il_$node_ptr_t;
   vat: il_$vat_t;
-  off: integer32;
+  inh: univ_ptr;
   kind: integer;
 begin
   inh := top_level_inherited_attributes(h);
@@ -2060,27 +2056,17 @@ label
 var
   conv: call_conv_$ptr_t;
   blk: il_$node_ptr_t;
-  npairs: integer32;
-  nsingles: integer32;
-  nregs: integer32;
-  r: integer32;
-  r2: integer32;
-  ev: integer32;
+  nsingles, nregs, r, r2, ev, save_end: integer32;
   od: integer32;
   sl: boolean;
-  size: integer32;
-  dyn: integer32;
-  base: integer32;
+  size, npairs, dyn, base: integer32;
   save_rpc: boolean;
-  save_end: integer32;
   fsize: integer32;
   e: fg_edge_ptr_t;
   bv: lm_bbv_ptr_t;
   b: bb_ptr_t;
-  ins: instr_ptr_t;
-  ret: instr_ptr_t;
-  k: integer32;
-  j: integer32;
+  ins, ret: instr_ptr_t;
+  k, j: integer32;
 begin
   lm_opnd_num := 0;
   lm_no_return := rtn^.f226.no_return_block;

@@ -328,9 +328,9 @@ end;
 procedure init_lex;
 var
   name: array [1..38] of char;
-  opts: loader_$kg_lookup_opts;
   where: univ_ptr;
   i: integer;
+  opts: loader_$kg_lookup_opts;
 begin
   internal_cpp := (not cargs_$options.xansi or
                    (19 in cargs_$options.flags_286)) and
@@ -573,16 +573,16 @@ var
 
     function line_sem: boolean;
     var
-      n: integer32;
-      is_one, changed, first: boolean;
-      push, pop: boolean;
-      name: il_$node_ptr_t;
-      full_path: univ_ptr;
       dtm: integer32;
-      len: integer32;
-      src: univ_ptr;
+      full_path: univ_ptr;
+      n: integer32;
+      is_one: boolean;
+      name: il_$node_ptr_t;
       d: integer;
-      next_line: integer32;
+      first: boolean;
+      src: univ_ptr;
+      changed, push, pop: boolean;
+      len, next_line: integer32;
     begin
       line_sem := false;
       if not ((6 in cargs_$options.flags_286) or else cargs_$options.usrch) then begin
@@ -1433,8 +1433,7 @@ var
   procedure get_comment(
       delim: char); options(val_param);
   var
-    start_line: integer;
-    i: integer;
+    i, start_line: integer;
   begin
     start_line := lex_line;
     repeat

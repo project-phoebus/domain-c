@@ -299,10 +299,9 @@ end;
 
 procedure do_cmd_undefs; internal;
 var
-  k: integer;
-  p: inc_list_$name_ptr_t;
-  n: integer;
   m: mu_$macro_ptr_t;
+  k, n: integer;
+  p: inc_list_$name_ptr_t;
 begin
   lex_text_written := true;
   lex_hdr_written := true;
@@ -508,9 +507,9 @@ end;
 procedure do_ansi_undefs; internal;
 var
   arg: arg_t;
+  m: mu_$macro_ptr_t;
   k, j, n: integer;
   p: inc_list_$name_ptr_t;
-  m: mu_$macro_ptr_t;
 begin
   lex_text_written := true;
   lex_hdr_written := true;

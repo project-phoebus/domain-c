@@ -913,14 +913,10 @@ procedure add_unwind_rec(
     len: integer32); options(val_param); internal;
 var
   scope: gen_unwind_$scope_t;
-  frame_reg: integer32;
-  unused_64: integer32;
-  pushed: boolean;
-  big_reg: boolean;
-  ecb: boolean;
-  rp_saved: boolean;
-  n: integer32;
+  frame_reg, unused_64: integer32;
   node: bin_node_ptr_t;
+  ecb, pushed, big_reg, rp_saved: boolean;
+  n: integer32;
 begin
   if cur_frame <> nil then begin
     add_exception_table_entry(range_start, last_end - range_start,
@@ -983,11 +979,10 @@ procedure put_procedure_start(
     cell: cell_ptr_t;
     first: boolean); options(val_param); internal;
 var
-  block: bin_node_ptr_t;
-  block_0: bin_node_ptr_t;
-  count: integer32;
-  loc: src_loc_t;
   pc: integer32;
+  loc: src_loc_t;
+  count: integer32;
+  block_0, block: bin_node_ptr_t;
 begin
   block := univ_ptr(cell^.opnds[1].link);
   pc := cell^.l8;
@@ -1019,8 +1014,7 @@ var
   r: code_range_ptr_t;
   size: integer32;
   nxt: code_range_ptr_t;
-  file_index: integer;
-  line: integer;
+  line, file_index: integer;
 begin
   rtn := cur_rtn;
   if debug and then (rtn <> nil) then begin
@@ -1288,10 +1282,8 @@ end;
 
 procedure put_exception_stubs; internal;
 var
-  start: integer32;
-  e: exc_ptr_t;
-  p: exc_ptr_t;
-  size: integer32;
+  e, p: exc_ptr_t;
+  start, size: integer32;
 begin
   if stub_head <> nil then begin
     if listing then

@@ -899,9 +899,9 @@ function check_oldef_proto(
 label
   9;
 var
+  t: c_type_ptr_t;
   ok, ell: boolean;
   n, i: integer;
-  t: c_type_ptr_t;
 begin
   ok := true;
   if l <> nil then begin
@@ -999,8 +999,8 @@ function check_types;
 label
   9;
 var
+  pb, pa: c_parlist_ptr_t;
   ta, tb: c_type_ptr_t;
-  pa, pb: c_parlist_ptr_t;
 begin
   tb := b;
   ta := a;
@@ -2230,11 +2230,12 @@ end;
 
 procedure def_fld;
 var
-  ftype: c_type_ptr_t;
-  a: c_dattr_t;
-  isbf, straddle, neg: boolean;
   te: type_exp_t;
+  a: c_dattr_t;
   fflags: c_flags_t;
+  tmp: integer32;
+  ftype: c_type_ptr_t;
+  isbf, straddle, neg: boolean;
   w: il_$node_ptr_t;
   al, fal: integer;
   nbit: 0..65535;
@@ -2242,7 +2243,6 @@ var
   bitoff: 0..65535;
   f, p: c_field_ptr_t;
   id: il_$node_ptr_t;
-  tmp: integer32;
 begin
   ftype := decl.dtype;
   a := decl.attr;

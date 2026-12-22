@@ -570,9 +570,11 @@ procedure combine_literal_pools(
 label
   5;
 var
+  e: lpe_ptr_t;
+  r: opnd_ptr_t;
   align: integer32;
-  e, next_e, d: lpe_ptr_t;
-  r, t: opnd_ptr_t;
+  next_e, d: lpe_ptr_t;
+  t: opnd_ptr_t;
 begin
   if at_backend_switches.sw10 then begin
     vfmt_$write('%/combine_literal_pools():%.');
@@ -885,12 +887,14 @@ procedure dump_literal_pool(
 label
   1;
 var
-  total, i, n, pool_end, pool_begin: integer32;
-  strategy: integer;
-  j: instr_ptr_t;
-  p: instr_ptr_t;
+  total: integer32;
+  j, p: instr_ptr_t;
   e: fg_edge_ptr_t;
+  pool_end, pool_begin: integer32;
   b: bb_ptr_t;
+  i: integer32;
+  strategy: integer;
+  n: integer32;
 begin
   total := pending^.size + committed^.size;
   i := -1;

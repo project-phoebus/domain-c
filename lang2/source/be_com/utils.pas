@@ -965,9 +965,7 @@ function utils_$get_new_lts(
     bb: bb_ptr_t;
     at_end: boolean): lts_ptr_t;
 var
-  new: lts_ptr_t;
-  l: lts_ptr_t;
-  p: lts_ptr_t;
+  new, p, l: lts_ptr_t;
   ord: integer32;
 begin
   new := lir_$new_lifetime_segment(lr);
@@ -1460,11 +1458,10 @@ end;
 procedure utils_$complete_copied_instr(
     instr: instr_ptr_t);
 var
-  l: lts_ptr_t;
-  f: lts_ptr_t;
+  l, f: lts_ptr_t;
   p: opnd_ptr_t;
-  created: boolean;
   k: integer32;
+  created: boolean;
 begin
   for k := 1 to instr^.h.nopnds do
     with instr^.opnds[k]: op do begin
@@ -1946,11 +1943,10 @@ function utils_$locate_definition(
     lr: lr_ptr_t;
     bb: bb_ptr_t): lts_ptr_t;
 var
+  prev: lts_ptr_t;
   saved: boolean;
   b: bb_ptr_t;
-  l: lts_ptr_t;
-  prev: lts_ptr_t;
-  r: lts_ptr_t;
+  l, r: lts_ptr_t;
   e: fg_edge_ptr_t;
 begin
   if not lir_main_c8e then begin

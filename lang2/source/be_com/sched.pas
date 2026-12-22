@@ -912,10 +912,9 @@ procedure p1_initial_touch_instruction(
 label
   10;
 var
-  k: integer32;
-  op: sc_opnd_ptr_t;
   lts: sc_lts_ptr_t;
-  r: sc_opnd_ptr_t;
+  k: integer32;
+  op, r: sc_opnd_ptr_t;
 begin
   if i^.h.atomic_update then
     bug_check('SCHED_$P1_INITIAL_TOUCH_INSTRUCTION: Reference to bus-locking instruction: %3ZWD%$',
@@ -1071,8 +1070,7 @@ function test_p1_trapcc_lock(
     i: sc_instr_ptr_t;
     op: sc_opnd_ptr_t): boolean; options(val_param, internal);
 var
-  lr_a: sc_lr_ptr_t;
-  lr_b: sc_lr_ptr_t;
+  lr_b, lr_a: sc_lr_ptr_t;
   d: sc_instr_ptr_t;
 begin
   if instruction_attributes[i^.opc].class <> class$trap_cond then
@@ -1154,16 +1152,14 @@ label
   20, 30, 99;
 var
   locked: boolean;
+  regs: sc_regs_t;
+  k, n: integer32;
   lts: sc_lts_ptr_t;
   lr: sc_lr_ptr_t;
-  n: integer32;
   r: sc_opnd_ptr_t;
   i: sc_instr_ptr_t;
-  regs: sc_regs_t;
-  k: integer32;
   j: integer32;
-  ip_phys: sc_phys_ptr_t;
-  fp_phys: sc_phys_ptr_t;
+  ip_phys, fp_phys: sc_phys_ptr_t;
 begin
   locked := true;
   if op^.link = nil then begin
@@ -1996,16 +1992,13 @@ label
   20, 99;
 var
   locked: boolean;
-  c: sc_instr_ptr_t;
   regs: sc_regs_t;
-  k: integer32;
-  j: integer32;
+  k, j, n: integer32;
+  c: sc_instr_ptr_t;
   r: sc_opnd_ptr_t;
   d: sc_instr_ptr_t;
   lr: sc_lr_ptr_t;
-  n: integer32;
-  ip_phys: sc_phys_ptr_t;
-  fp_phys: sc_phys_ptr_t;
+  ip_phys, fp_phys: sc_phys_ptr_t;
 begin
   locked := false;
   if (op = nil) or else (op^.link <> nil) then
@@ -2159,15 +2152,12 @@ end;
 function test_p2_lock(
     i: sc_instr_ptr_t): boolean; options(val_param, internal);
 var
-  locked: boolean;
-  ip_read: boolean;
-  fp_read: boolean;
-  k: integer32;
+  locked, ip_read, fp_read: boolean;
   r: sc_opnd_ptr_t;
   rmw: sc_instr_ptr_t;
   lts: sc_lts_ptr_t;
   lr: sc_lr_ptr_t;
-  n: integer32;
+  k, n: integer32;
 begin
   ip_read := false;
   fp_read := false;
@@ -2442,13 +2432,12 @@ label
   50, 98, 99;
 var
   dbl: boolean;
-  bad: boolean;
   k: integer32;
+  tail2, tail: sc_link_ptr_t;
+  bad: boolean;
   lts: sc_lts_ptr_t;
-  lts2: sc_lts_ptr_t;
-  tail: sc_link_ptr_t;
-  tail2: sc_link_ptr_t;
   ok: boolean;
+  lts2: sc_lts_ptr_t;
 begin
   f.existing_rmw := false;
   case mul of

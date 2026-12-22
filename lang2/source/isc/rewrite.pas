@@ -1651,15 +1651,12 @@ end;
 procedure rewrite_$check_for_case_statement(
     stmt: rw_ptr_t); options(val_param);
 var
-  next: rw_ptr_t;
+  s, t: rw_ptr_t;
   table: rw_case_table_ptr_t;
-  dflt: rw_ptr_t;
-  value: rw_ptr_t;
+  a, value: rw_ptr_t;
   low, high: integer32;
+  dflt, next: rw_ptr_t;
   done: boolean;
-  s: rw_ptr_t;
-  t: rw_ptr_t;
-  a: rw_ptr_t;
   c: rw_ptr_t;
 begin
   rw_rewritten := false;

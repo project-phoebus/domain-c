@@ -468,8 +468,7 @@ end;
 procedure analyze_call_site_for_call_graph(
     var call: il_$node_ptr_t); options(val_param); internal;
 var
-  callee: il_$node_ptr_t;
-  ref: il_$node_ptr_t;
+  ref, callee: il_$node_ptr_t;
 begin
   case routine_reference_class(call^.xp[10], callee, ref) of
     0: begin
@@ -841,10 +840,9 @@ procedure normalize_il(
     fold: boolean); options(val_param); internal;
 var
   size: integer32;
-  q: il_$node_ptr_t;
-  tmp: il_$node_ptr_t;
-  d: il_$node_ptr_t;
+  q, d: il_$node_ptr_t;
   i: integer32;
+  tmp: il_$node_ptr_t;
 begin
   if t = nil then
     return;
@@ -1110,8 +1108,7 @@ end;
 procedure optimize_and_code_depth_first(
     b: il_$node_ptr_t); options(val_param); internal;
 var
-  blk: il_$node_ptr_t;
-  ref: il_$node_ptr_t;
+  ref, blk: il_$node_ptr_t;
   e: rb_edge_ptr_t;
 begin
   b^.blk_atts.visited_depth_first := true;

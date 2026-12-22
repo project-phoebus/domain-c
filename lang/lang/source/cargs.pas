@@ -1175,8 +1175,8 @@ procedure cargs_$identify_self;
         in a1, a2, a3, a4, a5: univ vfmt_$generic_signed_arg);
         options(variable);
     var
-      left: integer;                    { -12 }
       text_length: integer;             { -10 }
+      left: integer;                    { -12 }
     begin
       left := capacity - place + 1;
       vfmt_$encode(control, cargs_$version_string[place], left, text_length,
@@ -1412,8 +1412,8 @@ end;
 
 procedure cargs_$parse_command_line_options;
 var
-  argc: integer;                        { -6 }
   argv: pgm_$argv_ptr;                  { -4 }
+  argc: integer;                        { -6 }
 begin
   pgm_$get_args(argc, argv);
   parse_options(cargs_argv_ptr_t(argv), argc, cargs_$options,
@@ -1437,12 +1437,10 @@ end;
 
 procedure cargs_$parse_line_options;
 var
-  argv: cargs_argv_ptr_t;               { -8 }
   arg: cargs_arg_ptr_t;                 { -4 }
+  argv: cargs_argv_ptr_t;               { -8 }
   none: integer;                        { -10 }
-  argc: integer;
-  i: integer;
-  j: integer;
+  argc, i, j: integer;
 begin
   argc := 2;
   new(argv);

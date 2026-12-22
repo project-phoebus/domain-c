@@ -88,8 +88,7 @@ procedure print_line_number(
     pos: integer;
     in out buf: prtsub_$line_t); options(val_param); internal;
 var
-  region: integer32;
-  line: integer32;
+  line, region: integer32;
 begin
   spos_$decode_source_position(pos, region, line);
   prtint(buf, line, 5, false);

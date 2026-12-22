@@ -270,9 +270,8 @@ procedure make_copy(
     var src: opnd_t;
     var dst: opnd_t); options(val_param); internal;
 var
-  instr: instr_ptr_t;
-  mv: instr_ptr_t;
   lts: lts_ptr_t;
+  mv, instr: instr_ptr_t;
   count: integer32;
 begin
   if src.h.kind in [operand$ip_reg..operand$well_behaved_memory] then begin
@@ -436,7 +435,7 @@ procedure tr_utils_$guarantee_operand_order(
     lts: lts_ptr_t); options(val_param); internal;
 var
   o, first, before, m, p, prev: opnd_ptr_t;
-  i1, i2: instr_ptr_t;
+  i2, i1: instr_ptr_t;
 begin
   if lts^.refs = nil then
     return;
@@ -506,9 +505,10 @@ var
   marked: lr_ptr_t;
   p, stop: instr_ptr_t;
   k: integer32;
+  unused: lr_ptr_t;
   cls: instr_class_t;
   found: boolean;
-  lr, unused: lr_ptr_t;
+  lr: lr_ptr_t;
   r: opnd_ptr_t;
 begin
   instr^.l16 := mark;
@@ -914,8 +914,7 @@ function simple_ends_before_next_complex(
     simple: lts_ptr_t;
     complex: lts_ptr_t): boolean; options(val_param); internal;
 var
-  prev: lts_ptr_t;
-  l: lts_ptr_t;
+  l, prev: lts_ptr_t;
   o: opnd_ptr_t;
 begin
   l := utils_$find_last_lts_in_bb(complex^.lr, complex^.bb, prev);
@@ -1324,12 +1323,11 @@ function find_complex_driving_ltss(
 label
   10, 20;
 var
-  m: integer32;
-  l: lts_ptr_t;
-  r: integer;
   pair: tr_pair_t;
+  m: integer32;
+  prev, l: lts_ptr_t;
+  r: integer;
   e: fg_edge_ptr_t;
-  prev: lts_ptr_t;
   yes: boolean;
 begin
   if (lr1.id = 0) or else (lr2.id = 0) then
@@ -1962,8 +1960,10 @@ function tr_utils_$try_twiddling_disp(
     no_copy_elim: boolean): boolean;
 var
   adjust: boolean;
-  simple1: boolean;
   delta: integer32;
+  prev: lts_ptr_t;
+  t: opnd_ptr_t;
+  simple1: boolean;
   base: opnd_ptr_t;
   src: lts_ptr_t;
   count: integer32;
@@ -1971,10 +1971,10 @@ var
   lr: lr_ptr_t;
   l: lts_ptr_t;
   found: boolean;
-  r, nr, x, t: opnd_ptr_t;
+  r, nr, x: opnd_ptr_t;
   i: instr_ptr_t;
   v: integer32;
-  last, prev: lts_ptr_t;
+  last: lts_ptr_t;
   mv: instr_ptr_t;
 begin
   tr_utils_$try_twiddling_disp := false;
@@ -2201,10 +2201,10 @@ function mem_ref_positioned_for_postincrement(
 var
   ok: boolean;
   base, x, prev, last, r: opnd_ptr_t;
+  target: instr_ptr_t;
   sum: integer32;
   def: instr_ptr_t;
   mark: integer32;
-  target: instr_ptr_t;
 begin
   mem_ref_positioned_for_postincrement := false;
   base := base_operand(addr(mem));
@@ -2320,11 +2320,11 @@ function mem_ref_positioned_for_preincrement(
     disp: integer32;
     offset: integer32): boolean; options(val_param); internal;
 var
+  mark: integer32;
   base, r: opnd_ptr_t;
   i: instr_ptr_t;
   x: opnd_ptr_t;
   sum: integer32;
-  mark: integer32;
   written: boolean;
 begin
   mem_ref_positioned_for_preincrement := false;
@@ -2496,15 +2496,14 @@ function autoindex_within_bb(
     try_both: boolean;
     disp: integer32): boolean; options(val_param); internal;
 var
-  r, b, x, o, a2, t: opnd_ptr_t;
-  head, p, i: instr_ptr_t;
-  pass: integer;
-  ok: boolean;
+  r, b, x, t, o, a2: opnd_ptr_t;
+  head, p: instr_ptr_t;
   delta: integer32;
-  mode: integer;
+  i: instr_ptr_t;
+  pass, mode: integer;
+  ok: boolean;
   lts, l3: lts_ptr_t;
-  op2: opnd_ptr_t;
-  last: opnd_ptr_t;
+  op2, last: opnd_ptr_t;
   k: integer32;
 begin
   autoindex_within_bb := false;
@@ -2894,7 +2893,7 @@ var
   k: integer32;
   mem: instr_ptr_t;
   lts, nl: lts_ptr_t;
-  readers, n, b, x: opnd_ptr_t;
+  n, readers, b, x: opnd_ptr_t;
   created: boolean;
 begin
   s := sols;
@@ -3015,13 +3014,14 @@ function try_autoincrement(
     disp: integer32): boolean; options(val_param);
 var
   lts, l3: lts_ptr_t;
-  r, first, op2, last, t: opnd_ptr_t;
-  i: instr_ptr_t;
-  mark: mrh_$mark_t;
-  sols: tr_sol_ptr_t;
-  lr: lr_ptr_t;
+  r: opnd_ptr_t;
   lrv: lr_ptr_t;
   serial: integer32;
+  sols: tr_sol_ptr_t;
+  t, first, op2, last: opnd_ptr_t;
+  mark: mrh_$mark_t;
+  i: instr_ptr_t;
+  lr: lr_ptr_t;
 begin
   try_autoincrement := false;
   if autoindex_within_bb(add, try_both, disp) then begin
@@ -3444,12 +3444,14 @@ function move_add_to_hammock_tail(
     disp: integer32;
     anchor: instr_ptr_t): boolean; options(val_param); internal;
 var
-  bb, target: bb_ptr_t;
-  l, l2, fin: lts_ptr_t;
-  any: boolean;
-  ok: boolean;
+  bb: bb_ptr_t;
+  t: opnd_ptr_t;
+  target: bb_ptr_t;
+  l, l2: lts_ptr_t;
   neg: integer32;
-  r, t, last, op2, o: opnd_ptr_t;
+  fin: lts_ptr_t;
+  any, ok: boolean;
+  r, last, op2, o: opnd_ptr_t;
 begin
   move_add_to_hammock_tail := false;
   bb := add^.bb;
@@ -3651,8 +3653,8 @@ function safe_to_move_cc(
     lts: lts_ptr_t;
     instr: instr_ptr_t): boolean; options(val_param); internal;
 var
-  r: opnd_ptr_t;
   mark: integer32;
+  r: opnd_ptr_t;
   stop, last, p: instr_ptr_t;
   k: integer32;
 begin

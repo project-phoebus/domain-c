@@ -1054,10 +1054,7 @@ var
     found;
   var
     sum: integer32;
-    t: il_$node_ptr_t;
-    v: il_$node_ptr_t;
-    s: il_$node_ptr_t;
-    a: il_$node_ptr_t;
+    s, t, v, a: il_$node_ptr_t;
   begin
     sum := 0;
     t := p^.xp[10];
@@ -1345,11 +1342,10 @@ var
 
   procedure emit_abs_addr_con;
   var
-    value: integer32;
     blk: integer32;
     s: il_$node_ptr_t;
-    id: integer;
-    k: integer;
+    value: integer32;
+    id, k: integer;
   begin
     value := p^.xl[4] + offset;
     blk := 0;
@@ -1477,11 +1473,9 @@ var
 
   procedure emit_addr_con;
   var
-    value: integer32;
     sym: integer32;
-    t: il_$node_ptr_t;
-    s: il_$node_ptr_t;
-    k: integer32;
+    t, s: il_$node_ptr_t;
+    k, value: integer32;
   begin
     t := p^.xp[2];
     if (t^.kind = label_node) or else (t^.kind = case_node_range_check)
@@ -2114,8 +2108,8 @@ var
 
   procedure gen_data_relocs;
   var
-    b: unix_objmod_$bytes_ptr_t;
     t: unix_objmod_$long_bytes_t;
+    b: unix_objmod_$bytes_ptr_t;
     v: integer32;
     s: il_$node_ptr_t;
     i: integer32;
@@ -2177,13 +2171,11 @@ var
       hdr: integer32); options(val_param);
   var
     blk: integer32;
-    t: il_$node_ptr_t;
-    s: il_$node_ptr_t;
+    t, s: il_$node_ptr_t;
     q: unix_objmod_$reloc_ptr_t;
-    p: unix_objmod_$long_ptr_t;
     id: integer;
-    k: integer;
-    k2: integer;
+    p: unix_objmod_$long_ptr_t;
+    k, k2: integer;
   begin
     blk := 0;
     while r <> nil do begin
@@ -3199,16 +3191,14 @@ var
 
   procedure output_misc_sections;
   var
+    name: array [1..4096] of char;
     cnt: unix_objmod_$long_ptr_t;
     e: unix_objmod_$sri_ptr_t;
     m: unix_objmod_$mir_ptr_t;
     l: unix_objmod_$inlib_ptr_t;
     h: unix_objmod_$scnhdr_ptr_t;
-    r: il_$node_ptr_t;
-    s: il_$node_ptr_t;
-    i: integer32;
-    j: integer32;
-    name: array [1..4096] of char;
+    s, r: il_$node_ptr_t;
+    i, j: integer32;
     ok: boolean;
   begin
     sri_start := uobj_obj_pos;
@@ -3534,22 +3524,17 @@ var
   procedure output_data_info;
   var
     s: il_$node_ptr_t;
+    p1: integer32;
     h: unix_objmod_$scnhdr_ptr_t;
     r: unix_objmod_$coff_reloc_ptr_t;
     hdr: unix_objmod_$reloc_ptr_t;
+    size, start: integer32;
     cur: unix_objmod_$reloc_ptr_t;
-    start: integer32;
-    base: integer32;
-    size: integer32;
-    a: integer32;
-    m: integer32;
-    tgt: integer;
-    unw: integer;
+    base, a, m: integer32;
     db: 0..65535;
-    w: integer;
-    is_main: boolean;
-    p1: integer32;
     p3: integer32;
+    tgt, unw, w: integer;
+    is_main: boolean;
   begin
     data_repeat := 1;
     rel_ptr := 0;

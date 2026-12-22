@@ -2167,16 +2167,13 @@ procedure print_top_node(
     n: integer); internal; options(val_param);
 var
   s: prtsub_$line_t;
-  u2: integer;
-  u1: integer;
   num: 0..65535;
+  i, k: integer32;
+  u2, u1, m: integer;
   printed: boolean;
   sep: char;
-  i: integer32;
-  k: integer32;
   e: lt_ptr_t;
   act: il_$reg_act_t;
-  m: integer;
 begin
   fresh_ln(n);
   printed := false;
@@ -2948,13 +2945,12 @@ procedure list_tree_$print_whole_il;
 label
   1, 2;
 var
-  saved: il_$node_ptr_t;
-  line: integer32;
   t: lt_ptr_t;
+  saved: il_$node_ptr_t;
   b: lt_ptr_t;
+  line: integer32;
   i: integer;
-  p: lt_ptr_t;
-  d: lt_ptr_t;
+  p, d: lt_ptr_t;
 begin
   initialise_list_tree(addr(listln));
   saved := il_180;

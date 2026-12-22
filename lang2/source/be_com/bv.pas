@@ -602,12 +602,9 @@ procedure bv_$make_live_range_complex(
     var rtn: rtn_t;
     lr: lr_ptr_t);
 var
-  n: integer32;
-  words: integer32;
-  size: integer32;
+  n, size, words: integer32;
   space: univ_ptr;
-  p: integer32;
-  bytes: integer32;
+  p, bytes: integer32;
   bb: bb_ptr_t;
 begin
   if rtn.lr_map = nil then
@@ -763,9 +760,8 @@ procedure bv_$initialize_lifetimes_bit_vectors(
     zero_them: boolean); options(val_param); internal;
 var
   words: integer32;
-  size: integer32;
   space: univ_ptr;
-  p: integer32;
+  p, size: integer32;
   bb: bb_ptr_t;
   i: word_index_t;
 begin

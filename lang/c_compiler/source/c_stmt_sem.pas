@@ -449,7 +449,7 @@ procedure add_cbranch(
 label
   10;
 var
-  join, n: il_$node_ptr_t;
+  n, join: il_$node_ptr_t;
   tr: c_tree_ptr_t;
 begin
   if cargs_$options.xansi then begin
@@ -832,9 +832,8 @@ end;
 procedure case_default;
 var
   name: c_name_t;
-  lab: il_$node_ptr_t;
   save_line: integer;
-  nxt, first, save_last: il_$node_ptr_t;
+  nxt, first, lab, save_last: il_$node_ptr_t;
 begin
   save_last := il_d8;
   first := c.first;
@@ -1867,7 +1866,7 @@ procedure add_or_update(
     v: il_$node_ptr_t;
     incr: integer32); options(val_param); internal;
 var
-  prev, p: post_ptr_t;
+  p, prev: post_ptr_t;
 begin
   with post_tab[post_depth] do begin
     prev := nil;

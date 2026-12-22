@@ -999,8 +999,8 @@ type
       2: (b: packed array [0..3] of 0..255);
   end;
 var
-  pb: ptr_bytes_t;
   h: integer32;
+  pb: ptr_bytes_t;
   t: mmt_token_ptr_t;
 begin
   if d.class = 0 then
@@ -1082,8 +1082,8 @@ end;
 
 procedure fill_in_token_id_map; internal;
 var
-  id: 0..65535;
   c: 0..16;
+  id: 0..65535;
   t: mmt_token_ptr_t;
 
   { enter_token - t numbered next.  0x2535C8, 0x24 bytes, no frame. }

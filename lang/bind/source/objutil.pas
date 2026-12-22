@@ -291,9 +291,8 @@ procedure extended_name_to_string(
     out len: pinteger;
     out status: status_$t); internal;
 var
-  i: integer;
   p: objutil_string_ptr_t;
-  copied: integer;
+  copied, i: integer;
 begin
   if name.zeroes <> 0 then begin
     str := rws_$alloc_heap(8);
@@ -323,28 +322,23 @@ procedure inlib_read_coff_inlib(
     in chan: integer;
     in name: univ objutil_$string_t);
 var
-  offset: integer32;
-  status: status_$t;
-  hdr: coff_$filehdr_ptr_t;
+  scn: coff_$scnhdr_ptr_t;
   target: 0..255;
   nsyms: integer32;
-  symptr: integer32;
-  nscns: integer32;
-  aout: coff_$aouthdr_ptr_t;
-  inlib_ptr: integer32;
-  strtab_off: linteger;
-  strtab_size: linteger;
-  count_ptr: ^integer32;
-  count: integer32;
-  entry: coff_$inlib_entry_ptr_t;
-  str: objutil_string_ptr_t;
-  str_len: integer;
-  scnoff: integer32;
-  scn: coff_$scnhdr_ptr_t;
-  s: objutil_sect_ptr_t;
   sym: coff_$syment_ptr_t;
+  str: objutil_string_ptr_t;
+  entry: coff_$inlib_entry_ptr_t;
+  nscns, count: integer32;
+  count_ptr: ^integer32;
+  strtab_size, strtab_off: linteger;
+  symptr, scnoff: integer32;
+  s: objutil_sect_ptr_t;
   n: objutil_name_ptr_t;
-  i: integer;
+  aout: coff_$aouthdr_ptr_t;
+  hdr: coff_$filehdr_ptr_t;
+  status: status_$t;
+  inlib_ptr, offset: integer32;
+  str_len, i: integer;
 begin
   offset := 0;
   hdr := obj_$get(chan, offset, coff_$filhsz, status);
@@ -512,17 +506,11 @@ procedure inlib_read_obj_inlib(
     in chan: integer;
     in name: univ objutil_$string_t);
 var
-  status: status_$t;
-  modoff: integer32;
-  sectoff: integer32;
-  symoff: integer32;
-  nsyms: integer32;
-  nsects: integer32;
-  liboff: integer32;
-  i: integer;
-  j: integer;
   name32: obj_$name_t;
-  len: integer32;
+  len, liboff, sectoff, modoff, symoff: integer32;
+  status: status_$t;
+  nsyms, nsects: integer32;
+  i, j: integer;
   s: objutil_sect_ptr_t;
   n: objutil_name_ptr_t;
 begin
@@ -833,8 +821,8 @@ function objutil_$inlib_lookup_section(
     in opts: objutil_$lookup_opts_t): boolean;
 label 10;
 var
-  last: objutil_sect_ptr_t;
   address: univ_ptr;
+  last: objutil_sect_ptr_t;
   flags: loader_$sym_flags;
 
   { inlib_checklist - whether the sections read (after the last one
@@ -889,12 +877,11 @@ end;
 
 procedure objutil_$inlib_terminate;
 var
-  p: objutil_lib_ptr_t;
-  n: objutil_name_ptr_t;
-  n2: objutil_name_ptr_t;
-  s: objutil_sect_ptr_t;
   st: status_$t;
-  s2: objutil_sect_ptr_t;
+  n: objutil_name_ptr_t;
+  s2, s: objutil_sect_ptr_t;
+  n2: objutil_name_ptr_t;
+  p: objutil_lib_ptr_t;
 begin
   lib_cursor := nil;
   while lib_head <> nil do begin

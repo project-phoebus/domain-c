@@ -1246,9 +1246,9 @@ procedure declaration_specifiers(
     var conv: integer;
     var sc: integer); options(val_param); internal;
 var
-  t: c_specs_t;
   specs: c_specs_t;
   none: boolean;
+  t: c_specs_t;
   u: 0..1;
   k: c_specno_t;
 
@@ -3081,8 +3081,7 @@ procedure init_with_string(
     var count: integer32;
     var last: integer); options(val_param); internal;
 var
-  c: il_$node_ptr_t;
-  s: il_$node_ptr_t;
+  s, c: il_$node_ptr_t;
   wide: boolean;
   len: integer32;
 begin
@@ -3669,9 +3668,7 @@ end;
 
 procedure if_stat;
 var
-  t: il_$node_ptr_t;
-  else_lab: il_$node_ptr_t;
-  end_lab: il_$node_ptr_t;
+  t, end_lab, else_lab: il_$node_ptr_t;
 begin
   t := lex_token;
   get;
@@ -3750,12 +3747,10 @@ procedure switch_stat;
 label
   done;
 var
-  t: il_$node_ptr_t;
-  more: boolean;
-  first: boolean;
   fs: c_tokset_t;
   braces: boolean;
-  any: boolean;
+  t: il_$node_ptr_t;
+  any, first, more: boolean;
   n: il_$node_ptr_t;
   line: integer;
 

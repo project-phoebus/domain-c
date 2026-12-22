@@ -3445,17 +3445,13 @@ function call_status(
     e: oi_edge_ptr_t;
     var x: oi_call_t): integer; options(val_param); internal;
 var
-  cal: il_$node_ptr_t;
-  b: il_$node_ptr_t;
-  f: il_$node_ptr_t;
-  a: il_$node_ptr_t;
-  p: il_$node_ptr_t;
-  v: il_$node_ptr_t;
-  ed: oi_edge_ptr_t;
-  size: integer32;
-  w: integer;
-  m: integer;
+  cal, b: il_$node_ptr_t;
   d: oi_size_t;
+  f, p, v: il_$node_ptr_t;
+  ed: oi_edge_ptr_t;
+  a: il_$node_ptr_t;
+  size: integer32;
+  w, m: integer;
   found: boolean;
   k: oi_argno_t;
 begin

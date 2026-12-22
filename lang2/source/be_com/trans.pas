@@ -465,9 +465,9 @@ function oprs_high_bits_known(
     out bits: integer32): integer32; options(val_param); internal;
 var
   bp: utils_$birthpoint_t;
+  b2, b1: integer32;
   d: instr_ptr_t;
-  n1, n2, lo, k: integer32;
-  b1, b2, mask: integer32;
+  n1, n2, lo, k, mask: integer32;
 begin
   if o.h.kind = operand$immediate then begin
     bits := o.value;
@@ -813,8 +813,9 @@ var
   prev: lts_ptr_t;
   lr: lr_ptr_t;
   regs: reg_lrs_ptr_t;
-  fp_lo, fp_hi, ip: bv_word_t;
+  fp_lo, fp_hi: bv_word_t;
   base: integer;
+  ip: bv_word_t;
   is_call: boolean;
   lr1, lr2: lr_ptr_t;
   cr: call_regs_ptr_t;
@@ -1173,9 +1174,10 @@ procedure combine_instr_with_omega_base(
     instr: instr_ptr_t;
     base: instr_ptr_t); options(val_param); internal;
 var
+  rest: lts_ptr_t;
   j: integer32;
   lr, blr: lr_ptr_t;
-  f, rest: lts_ptr_t;
+  f: lts_ptr_t;
   bb: bb_ptr_t;
 begin
   for j := instr^.h.nopnds downto 1 do
@@ -1550,9 +1552,10 @@ procedure combine_instr_with_alpha_base(
     instr: instr_ptr_t;
     base: instr_ptr_t); options(val_param); internal;
 var
+  rest: lts_ptr_t;
   j: integer32;
   lr, blr: lr_ptr_t;
-  bl, rest: lts_ptr_t;
+  bl: lts_ptr_t;
   bb: bb_ptr_t;
 begin
   for j := 1 to instr^.h.nopnds do
@@ -1905,11 +1908,13 @@ end;
 procedure attempt_special_zero_branches(
     br: instr_ptr_t); options(val_param); internal;
 var
-  l, src: lts_ptr_t;
   bp: utils_$birthpoint_t;
   d: instr_ptr_t;
   o3, r: opnd_ptr_t;
-  n, v: integer32;
+  n: integer32;
+  src: lts_ptr_t;
+  v: integer32;
+  l: lts_ptr_t;
 begin
   if not (br^.opnds[br^.h.nopnds].h.kind
           in [operand$ip_reg..operand$well_behaved_memory]) then

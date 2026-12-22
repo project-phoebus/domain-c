@@ -1115,8 +1115,8 @@ var
   procedure propagate(
       v: rd_varno_t); options(val_param);
   var
-    bn: integer;
     c: rd_def_ptr_t;
+    bn: integer;
   begin
     if t^.kind = var_name then
       if t^.vr_vat = param_vat then

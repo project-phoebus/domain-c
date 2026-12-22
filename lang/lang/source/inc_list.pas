@@ -213,11 +213,9 @@ end;
 procedure open_inlib_list_sub(
     in i: integer);
 var
-  lib: inc_list_$name_ptr_t;
-  kind: integer;
-  j: integer;
   buf: cargs_$chars_t;
-  k: integer;
+  lib: inc_list_$name_ptr_t;
+  kind, j, k: integer;
 begin
   lib := inc_list_inlibs[i];
   kind := 1;

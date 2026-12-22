@@ -498,17 +498,19 @@ var
 
   procedure print_meter_results;
   var
-    cpu_sum: prf_count_t;                { -36 }
-    elapsed_sum: prf_count_t;            { -32 }
-    faults_sum: prf_count_t;             { -28 }
-    traps_sum: prf_count_t;              { -24 }
-    disk_io_sum: prf_count_t;            { -20 }
-    net_io_sum: prf_count_t;             { -16 }
+    last_mrh: prf_count_t;              { -8 }
     dynamic_most: integer32;            { -12 }
-    last_mrh: prf_count_t;               { -8 }
-    hh, mm, ss: integer;                { -50, -48, -46 }
-    cpu_seconds: prf_count_t;            { D4 }
-    elapsed_seconds: prf_count_t;        { D2 }
+    net_io_sum: prf_count_t;            { -16 }
+    disk_io_sum: prf_count_t;           { -20 }
+    traps_sum: prf_count_t;             { -24 }
+    faults_sum: prf_count_t;            { -28 }
+    elapsed_sum: prf_count_t;           { -32 }
+    cpu_sum: prf_count_t;               { -36 }
+    cpu_seconds: prf_count_t;           { D4 }
+    elapsed_seconds: prf_count_t;       { D2 }
+    ss: integer;                        { -46 }
+    mm: integer;                        { -48 }
+    hh: integer;                        { -50 }
     j: integer;
   begin
     write('print_meter_results:');

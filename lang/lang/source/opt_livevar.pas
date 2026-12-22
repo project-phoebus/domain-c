@@ -525,20 +525,16 @@ label
 var
   vi: g_opt_var_ptr_t;
   b: g_opt_block_ptr_t;
-  p: g_opt_stmt_ptr_t;
-  s: g_opt_stmt_ptr_t;
-  t: g_opt_stmt_ptr_t;
-  n: il_$node_ptr_t;
-  x: il_$node_ptr_t;
+  p, s, t: g_opt_stmt_ptr_t;
+  n, x: il_$node_ptr_t;
   ph: add_node_$phase_t;
   bn: g_opt_num_t;
-  first: integer;
+  first, r: integer;
   i: g_opt_num_t;
   v: integer;
-  f: 0..15;
   rr: g_opt_num_t;
+  f: 0..15;
   nr: integer;
-  r: integer;
 begin
   assign_elim := true;
   for i := opt_last_block downto opt_first_block do begin

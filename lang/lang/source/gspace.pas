@@ -169,9 +169,8 @@ end;
 procedure gspace_$release(
     in mark: univ_ptr);
 var
+  used, count: integer32;
   c: gspace_chunk_ptr_t;
-  used: integer32;
-  count: integer32;
   q: gspace_long_ptr_t;
 begin
   if head <> nil then begin

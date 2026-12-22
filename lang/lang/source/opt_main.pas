@@ -890,14 +890,11 @@ end;
 procedure opt_main_$collapse_fortran_complex_assigns(
     var s: g_opt_stmt_ptr_t); internal;
 var
-  size: integer;
-  half: integer32;
-  a: g_opt_stmt_ptr_t;
-  b: g_opt_stmt_ptr_t;
-  c: g_opt_stmt_ptr_t;
-  d: g_opt_stmt_ptr_t;
-  t: il_$node_ptr_t;
   u: il_$node_ptr_t;
+  half: integer32;
+  size: integer;
+  a, b, c, d: g_opt_stmt_ptr_t;
+  t: il_$node_ptr_t;
   k: integer;
 begin
   if (s^.kind = assign_node) and then (s^.asg_op = agg_aop) then
@@ -1259,9 +1256,9 @@ end;
 procedure compute_label_backward_refs_due_to_assigned_goto; internal;
 var
   i: 0..65535;
+  s: g_opt_stmt_ptr_t;
   k: integer;
   b: g_opt_block_ptr_t;
-  s: g_opt_stmt_ptr_t;
   l: g_opt_stmt_ptr_t;
 begin
   for i := 1 to il_124 do begin
@@ -1611,11 +1608,11 @@ end;
 procedure compute_abnormality_due_to_proc_calls(
     b: g_opt_block_ptr_t); options(val_param); internal;
 var
+  t: il_$node_ptr_t;
   i: g_opt_num_t;
   k: integer;
   m: 0..65535;
   lang: 0..7;
-  t: il_$node_ptr_t;
   s: g_opt_block_ptr_t;
   e: g_opt_stmt_ptr_t;
   c: g_opt_tree_ptr_t;
@@ -1740,8 +1737,7 @@ end;
 
 procedure compute_depth_first_order_of_basic_blocks; internal;
 var
-  n: g_opt_num_t;
-  i: g_opt_num_t;
+  i, n: g_opt_num_t;
   b: g_opt_block_ptr_t;
 begin
   n := opt_last_block;
@@ -1770,9 +1766,8 @@ end;
 
 procedure compute_dominator_matrix; internal;
 var
-  size: integer32;
   m: univ_ptr;
-  i: integer32;
+  i, size: integer32;
   d: g_opt_block_ptr_t;
   row: g_opt_dom_row_ptr_t;
 begin
@@ -1999,11 +1994,9 @@ end;
 
 procedure eliminate_dead_code_and_count_basic_blocks; internal;
 var
-  s: g_opt_stmt_ptr_t;
-  t: g_opt_stmt_ptr_t;
+  s, t: g_opt_stmt_ptr_t;
+  code, quiet: boolean;
   line: integer;
-  code: boolean;
-  quiet: boolean;
   marked: boolean;
 begin
   il_124 := 0;

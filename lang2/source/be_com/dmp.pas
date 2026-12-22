@@ -520,8 +520,8 @@ end;
 procedure dmp_$complex_lr_bit_vector;
 var
   first, head: boolean;
-  i: 0..32767;
   n: 0..65535;
+  i: 0..32767;
   col, cnt: integer;
 begin
   if at_backend_phase >= phase$dbg_life then
@@ -1691,10 +1691,10 @@ var
   op: opnd_ptr_t;
   instr, i2: instr_ptr_t;
   e: lts_ptr_t;
-  tag: packed array [1..4] of char;
   k: dmp_konst_ptr_t;
-  c: char;
   rrp: rrp$set_t;
+  tag: packed array [1..4] of char;
+  c: char;
   j: dmp_join_ptr_t;
 begin
   if lts <> nil then begin
@@ -1859,8 +1859,9 @@ end;
 procedure display_ra_info(
     lr: lr_ptr_t); options(val_param, internal);
 var
+  disp: integer32;
   c: dmp_conf_ptr_t;
-  n, disp, b: integer32;
+  n, b: integer32;
 begin
   vfmt_$write('    REMAINING CONFLICTS: %4ld%$', integer32(lr^.w56) & 16#FFFF);
   if rrp$life_mark in lr^.rrp then

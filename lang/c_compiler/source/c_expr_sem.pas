@@ -1092,16 +1092,15 @@ end;
 
 procedure body_opr;
 var
-  t: c_type_ptr_t;                      { -4 }
-  o: integer32;                         { -8 }
   n: il_$node_ptr_t;                    { -12 }
+  o: integer32;                         { -8 }
+  t: c_type_ptr_t;                      { -4 }
   s: il_$node_ptr_t;
   f: c_field_ptr_t;
   p: c_type_ptr_t;
   r: c_sym_ptr_t;
   k2: il_$kind_t;
-  deref_int: boolean;
-  fold: boolean;
+  deref_int, fold: boolean;
 
 { find_field - the field of the structure type t named name^.id, else
   il_178 (also when t or the name is il_178).
@@ -1264,9 +1263,8 @@ type
     stype: c_type_ptr_t;                { +8 }
   end;
 var
+  res, g: c_field_ptr_t;
   o: integer32;                         { -16 }
-  res: c_field_ptr_t;
-  g: c_field_ptr_t;
   e: exp_ptr_t;
   b: c_blk_ptr_t;
 begin
@@ -2369,8 +2367,8 @@ procedure check_for_out_of_bounds(
     v: integer32;
     size: integer32); options(val_param);
 var
-  count: integer32;                     { -12 }
   s: il_$node_ptr_t;                    { -8 }
+  count: integer32;                     { -12 }
 
 { get_number_of_elements - the number of elements of size bytes in the
   array variable n names (through an address operator 26; a pointer

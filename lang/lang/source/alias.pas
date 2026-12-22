@@ -384,13 +384,9 @@ end;
 
 function get_alias_desc;
 var
-  t: alias_$desc_t;                     { -32 }
   off: integer32;
-  y: il_$node_ptr_t;
-  x: il_$node_ptr_t;
-  w: il_$node_ptr_t;
-  v: il_$node_ptr_t;
-  top: il_$node_ptr_t;
+  t: alias_$desc_t;                     { -32 }
+  y, x, w, v, top: il_$node_ptr_t;
   m: alias_bits_t;
   ok: boolean;
 begin

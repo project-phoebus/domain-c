@@ -1167,12 +1167,10 @@ procedure build_loop_header(
     hdr: bb_ptr_t;
     mark: integer32); options(val_param, internal);
 var
-  list: fg_edge_ptr_t;
   e: fg_edge_ptr_t;
   b: bb_ptr_t;
-  nb: bb_ptr_t;
-  m: bb_ptr_t;
-  prev: bb_ptr_t;
+  list: fg_edge_ptr_t;
+  nb, m, prev: bb_ptr_t;
 begin
   list := fg_utils_$separate_loop_header_edges(hdr, hdr, true);
   if list = nil then
@@ -2645,14 +2643,11 @@ end;
 procedure fg_utils_$recompute_ssa_form_for_lr(
     lr: lr_ptr_t);
 var
-  s: lts_ptr_t;
-  n: lts_ptr_t;
-  f: lts_ptr_t;
-  j: instr_ptr_t;
-  list: bb_ptr_t;
-  b: bb_ptr_t;
+  s, prev: lts_ptr_t;
   created: boolean;
-  prev: lts_ptr_t;
+  n, f: lts_ptr_t;
+  j: instr_ptr_t;
+  list, b: bb_ptr_t;
 begin
   if lr^.ltss = nil then
     return;

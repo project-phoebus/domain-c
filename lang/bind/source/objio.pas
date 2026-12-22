@@ -728,9 +728,9 @@ procedure map_portion(
     out status: status_$t); internal;
 var
   c: objio_chan_ptr_t;
+  mapped: linteger;
   conc: ms_$conc_mode_t;
   access: ms_$acc_mode_t;
-  mapped: linteger;
 begin
   with map^ do begin
     c := find_chan(chan_no, status);
@@ -1004,8 +1004,8 @@ procedure obj_$open(
 label
   error;
 var
-  len: linteger;
   junk: univ_ptr;
+  len: linteger;
 begin
   check_init;
   if p^.temp then begin
@@ -1717,10 +1717,8 @@ function obj_$get(
 var
   searching: boolean;
   p: objio_chan_ptr_t;
-  m: objio_map_ptr_t;
-  old: objio_map_ptr_t;
-  start: linteger;
-  n: linteger;
+  old, m: objio_map_ptr_t;
+  start, n: linteger;
 begin
   check_init;
   status.all := status_$ok;
@@ -1902,13 +1900,11 @@ function search_apollo_section_tables(
     in name: univ obj_$name_t;
     in name_len: integer): boolean;
 var
-  status: status_$t;
-  off: integer32;
-  n: integer32;
-  i: integer;
-  j: integer;
   nm: obj_$name_t;
-  nm_len: integer32;
+  off, n, nm_len: integer32;
+  i: integer;
+  status: status_$t;
+  j: integer;
 begin
   search_apollo_section_tables := true;
   sect_p := obj_$get(chan, 0, sizeof(obj_$file_hdr_t), status);
@@ -1962,14 +1958,10 @@ function search_apollo_global_tables(
     in name: univ obj_$name_t;
     in name_len: integer): boolean;
 var
-  status: status_$t;
-  mod_off: integer32;
-  off: integer32;
-  n: integer32;
   nm: obj_$name_t;
-  nm_len: integer32;
-  i: integer;
-  j: integer;
+  nm_len, n, mod_off, off: integer32;
+  status: status_$t;
+  i, j: integer;
 begin
   search_apollo_global_tables := true;
   glob_p := obj_$get(chan, 0, sizeof(obj_$file_hdr_t), status);
@@ -2024,10 +2016,10 @@ end;
 procedure objio_cleanup_handler;
 var
   st: status_$t;
-  i: integer;
   p: objio_chan_ptr_t;
-  m: objio_map_ptr_t;
   s: ios_$id_t;
+  i: integer;
+  m: objio_map_ptr_t;
 begin
   st.all := status_$ok;
   for i := 1 to objio_max_chans do begin

@@ -68,15 +68,13 @@ procedure prtobj_$prtobj_full(
     obj: univ_ptr;
     full: boolean);
 var
-  p: il_$node_ptr_t;
+  buf: array [1..24] of char;
+  t, p: il_$node_ptr_t;
+  quote: char;
   kind: il_$kind_t;
   c: char;
-  w: integer;
-  len: integer;
+  w, len: integer;
   d: integer32;
-  quote: char;
-  buf: array [1..24] of char;
-  t: il_$node_ptr_t;
 
   { prt_logical - '.TRUE.' or '.FALSE.' as v is not 0; with full its
     value in '<' '>' as well.

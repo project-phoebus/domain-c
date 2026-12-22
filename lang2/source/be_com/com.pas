@@ -1202,11 +1202,13 @@ procedure replace_mem_instrs(
     var repl: instr_ptr_t); options(val_param); internal;
 var
   m, k: integer32;
-  i, nx, mv: instr_ptr_t;
-  m2, q, last1, last2: opnd_ptr_t;
-  from, e1, e2: lts_ptr_t;
-  b: bb_ptr_t;
+  i: instr_ptr_t;
+  from: lts_ptr_t;
   created: boolean;
+  nx, mv: instr_ptr_t;
+  m2, q, last1, last2: opnd_ptr_t;
+  e1, e2: lts_ptr_t;
+  b: bb_ptr_t;
 begin
   com_rtn^.marks := com_rtn^.marks + 1;
   m := com_rtn^.marks;
@@ -1912,12 +1914,19 @@ procedure find_loop_memory_hoist_candidates(
     entries: bb_ptr_t;
     exits: bb_ptr_t); options(val_param); internal;
 var
-  b, p: bb_ptr_t;
-  l42, m2, k: integer32;
+  b: bb_ptr_t;
+  marked: lr_ptr_t;
+  variant: instr_ptr_t;
+  lrs: com_lrs_ptr_t;
+  eq: instr_ptr_t;
   hmark: mrh_$mark_t;
-  newlrs, lr, marked: lr_ptr_t;
-  ssa, lrs: com_lrs_ptr_t;
-  repl, invar, variant, c, eq, i, nx: instr_ptr_t;
+  m2: integer32;
+  repl, invar: instr_ptr_t;
+  ssa: com_lrs_ptr_t;
+  p: bb_ptr_t;
+  l42, k: integer32;
+  newlrs, lr: lr_ptr_t;
+  c, i, nx: instr_ptr_t;
   l, next: lts_ptr_t;
   any, simple: boolean;
 begin
@@ -2570,11 +2579,7 @@ end;
 procedure loop_memory_analysis; internal;
 var
   mark: integer32;
-  b: bb_ptr_t;
-  contents: bb_ptr_t;
-  last: bb_ptr_t;
-  entries: bb_ptr_t;
-  exits: bb_ptr_t;
+  b, last, contents, exits, entries: bb_ptr_t;
   lr: lr_ptr_t;
 begin
   lr := com_rtn^.lrs;
@@ -2622,8 +2627,8 @@ label
   1;
 var
   x: instr_ptr_t;
-  p: opnd_ptr_t;
   nlr: lr_ptr_t;
+  p: opnd_ptr_t;
 begin
   if (ld^.opnds[3].link <> nil) and then (ld^.opnds[3].link^.link = nil)
       and then not ld^.opnds[3].lts^.f2.final then
@@ -3455,9 +3460,11 @@ function maybe_hoist_instr_from_loop(
 label
   1;
 var
-  dom, last, t, bb, tgt: bb_ptr_t;
-  anywrite, created: boolean;
+  dom, last, bb, tgt: bb_ptr_t;
+  anywrite: boolean;
   k: integer32;
+  t: bb_ptr_t;
+  created: boolean;
   p: opnd_ptr_t;
   s, x, f: lts_ptr_t;
   lr: lr_ptr_t;
@@ -3659,24 +3666,15 @@ procedure call_cossin(
 label
   8;
 var
-  pair: boolean;
-  ok: boolean;
+  bp: utils_$birthpoint_t;
   l: lts_ptr_t;
+  pair, ok: boolean;
   db: lts_ptr_t;
-  r1: opnd_ptr_t;
-  r2: opnd_ptr_t;
-  s1: opnd_ptr_t;
-  s2: opnd_ptr_t;
-  x: opnd_ptr_t;
-  r: opnd_ptr_t;
+  r1, r2, s1, s2, x, r: opnd_ptr_t;
   o1: opnd_ptr_t;
   m: integer32;
-  xi: instr_ptr_t;
-  d: instr_ptr_t;
-  di: instr_ptr_t;
-  n: instr_ptr_t;
+  xi, d, di, n: instr_ptr_t;
   ac: com_node_v_ptr_t;
-  bp: utils_$birthpoint_t;
   flags: com_int_ptr_t;
   k: integer32;
 begin
@@ -3944,11 +3942,13 @@ procedure destroy_instr(
     i: instr_ptr_t); options(val_param); internal;
 var
   wi: 0..3;
-  wc: integer;
-  k, j, m: integer32;
+  j, m: integer32;
   r, x: opnd_ptr_t;
-  exposed, trap, fin, w, ok, md: boolean;
+  fin: boolean;
+  k: integer32;
+  wc: integer;
   t: instr_ptr_t;
+  trap, exposed, w, ok, md: boolean;
   s: lts_ptr_t;
   lr: lr_ptr_t;
 begin

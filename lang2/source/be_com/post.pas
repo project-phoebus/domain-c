@@ -1060,10 +1060,10 @@ end;
 procedure post_$sprinkle_fpquiesce; options(internal);
 label 1;
 var
+  anchor: instr_ptr_t;
   bb: bb_ptr_t;
   e: fg_edge_ptr_t;
   t: boolean;
-  anchor: instr_ptr_t;
 begin
   trace_pass_start('POST_$SPRINKLE_FPQUIESCE', 24);
   bb := post_rtn^.bbs72;
@@ -3324,9 +3324,12 @@ end;
 procedure post_$new_bb_for_shadow_true; options(internal);
 label 1, 2, 3;
 var
-  bb, nb, rb: bb_ptr_t;
-  i, a2, br, x, shlast, rest: instr_ptr_t;
+  shlast: instr_ptr_t;
+  bb: bb_ptr_t;
   old: fg_edge_ptr_t;
+  x, i: instr_ptr_t;
+  nb, rb: bb_ptr_t;
+  br, rest, a2: instr_ptr_t;
 begin
   trace_pass_start('POST_$NEW_BB_FOR_SHADOW_TRUE', 28);
   bb := post_rtn^.bbs;
@@ -3441,8 +3444,9 @@ end;
 
 procedure post_$isolate_unneeded; options(internal);
 var
+  ptail: instr_ptr_t;
   bb: bb_ptr_t;
-  head, tail, phead, ptail, i, nx: instr_ptr_t;
+  head, tail, phead, i, nx: instr_ptr_t;
   ended: boolean;
 begin
   trace_pass_start('POST_$ISOLATE_UNNEEDED', 22);
@@ -3565,8 +3569,9 @@ end;
 procedure post_$fix_pos_bug; options(internal);
 var
   bb: bb_ptr_t;
-  i, x: instr_ptr_t;
-  restart, in_shadow: boolean;
+  restart: boolean;
+  x, i: instr_ptr_t;
+  in_shadow: boolean;
   loaded, saved: bv_word_t;
   k, n: integer32;
   reg: integer;
@@ -3648,9 +3653,11 @@ procedure post_$fix_ldcc_bug; options(internal);
 label 0, 1, 2;
 var
   bb: bb_ptr_t;
-  i, x, prev_mem: instr_ptr_t;
-  tainted, nop, after_call: boolean;
+  prev_mem: instr_ptr_t;
+  tainted: boolean;
   size: integer32;
+  x, i: instr_ptr_t;
+  nop, after_call: boolean;
   e: fg_edge_ptr_t;
   cls: instr_class_t;
 begin
@@ -3812,10 +3819,11 @@ end;
 
 procedure post_$fix_mem_ref_then_call_bug; options(internal);
 var
-  bb: bb_ptr_t;
-  i, b, x, sh, sl, p, n: instr_ptr_t;
-  regs: bv_word_t;
   conf: post_conf_t;
+  sl: instr_ptr_t;
+  bb: bb_ptr_t;
+  i, x, b, sh, p, n: instr_ptr_t;
+  regs: bv_word_t;
   shadowed: boolean;
   e: fg_edge_ptr_t;
   cls: instr_class_t;

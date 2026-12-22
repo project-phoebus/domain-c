@@ -326,11 +326,13 @@ function find_id(
     out first: mu_$tle_ptr_t;
     out last: mu_$tle_ptr_t): integer; options(val_param); internal;
 var
-  text: array [1..mu_$text_max] of char;        { -520 }
-  kind: integer;                                { -526 }
-  tlen: integer;                                { -528 }
-  qpos: integer;                                { -532 }
-  cur_len, p, i, m: integer;
+  text: array [1..mu_$text_max] of char; { -520 }
+  kind: integer;                        { -526 }
+  cur_len, p: integer;
+  tlen: integer;                        { -528 }
+  i: integer;
+  qpos: integer;                        { -532 }
+  m: integer;
   t: mu_$tle_ptr_t;
 begin
   first := nil;
@@ -507,17 +509,17 @@ procedure extract_params(
 label
   done;
 var
-  text: array [1..mu_$text_max] of char;        { -520 }
-  kind: integer;                                { -522 }
-  depth: integer;                               { -524 }
-  tlen: integer;                                { -526 }
-  qpos: integer;                                { -528 }
-  pos: integer;                                 { -530 }
-  first: boolean;                               { -538 }
-  closed: boolean;                              { -540 }
-  in_dq: boolean;                               { -542 }
-  in_sq: boolean;                               { -544 }
+  text: array [1..mu_$text_max] of char; { -520 }
+  kind: integer;                        { -522 }
+  depth: integer;                       { -524 }
+  tlen: integer;                        { -526 }
+  qpos: integer;                        { -528 }
+  pos: integer;                         { -530 }
+  in_dq: boolean;                       { -542 }
+  in_sq: boolean;                       { -544 }
   escaped: boolean;
+  first: boolean;                       { -538 }
+  closed: boolean;                      { -540 }
   i: integer;
 begin
   kind := 0;
@@ -681,10 +683,10 @@ label
 var
   i: integer;
   c: char;
+  hash_at: integer;                     { -10 }
   star_at: integer;
-  state: integer;                               { -6 }
-  hash_at: integer;                             { -10 }
-  last: integer;                                { -12 }
+  state: integer;                       { -6 }
+  last: integer;                        { -12 }
   next_star: boolean;
 begin
   repeat
@@ -1624,13 +1626,14 @@ function str_locate_c_id(
     in line: univ pp_$line_t;
     out n: integer): integer;
 var
-  pos: integer;                                 { -10 }
-  can_start: boolean;                           { -16 }
-  in_comment: boolean;                          { -14 }
-  found: integer;                               { -4 }
+  in_comment: boolean;                  { -14 }
+  found: integer;                       { -4 }
   escaped: boolean;
   open: char;
-  first, i, j: integer;
+  pos: integer;                         { -10 }
+  first, i: integer;
+  can_start: boolean;                   { -16 }
+  j: integer;
   c: char;
 begin
   pos := 0;

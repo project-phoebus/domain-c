@@ -343,12 +343,10 @@ procedure dominators(
     var rtn: il_$node_ptr_t;
     root: g_opt_block_ptr_t);
 var
-  v: g_opt_block_ptr_t;
-  u: g_opt_block_ptr_t;
-  w: g_opt_block_ptr_t;
+  v, u, w: g_opt_block_ptr_t;
   e: g_opt_edge_ptr_t;
-  c: g_opt_edge_ptr_t;
   k: g_opt_num_t;
+  c: g_opt_edge_ptr_t;
 begin
   v := g_opt_rtn_ptr_t(rtn)^.pre_last;
   while v <> root do begin

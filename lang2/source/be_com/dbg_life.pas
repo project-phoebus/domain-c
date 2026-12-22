@@ -1139,30 +1139,28 @@ procedure dbg_life_$find_symbols(
     rtn: rtn_ptr_t); options(val_param); internal;
 var
   last_call: instr_ptr_t;               { -12 }
+  bb: bb_ptr_t;                         { -40 }
+  spilled: boolean;                     { -54 }
+  k: integer32;
   sym: dbg_sym_ptr_t;                   { -24 }
   lr: lr_ptr_t;                         { -28 }
   instr: instr_ptr_t;                   { -32 }
-  bb: bb_ptr_t;                         { -40 }
+  pm: boolean;
+  conv: dbg_conv_ptr_t;
   var_sym: dbg_sym_ptr_t;               { -44 }
   slot: integer;                        { -46 }
   kind: integer;                        { -48 }
-  pending: boolean;                     { -52 }
-  spilled: boolean;                     { -54 }
-  is_load: boolean;                     { -56 }
-  pm: boolean;
   clobbered: boolean;
+  pending: boolean;                     { -52 }
   s: integer;
-  k: integer32;
-  r: integer;
-  reg: integer;
-  conv: dbg_conv_ptr_t;
+  is_load: boolean;                     { -56 }
+  r, reg: integer;
   set32: bv_word_t;
   v: dbg_sym_ptr_t;
   sp: dbg_spill_ptr_t;
   at: integer32;
   lb: bb_ptr_t;
-  ip_phys: dbg_phys_ptr_t;
-  fp_phys: dbg_phys_ptr_t;
+  ip_phys, fp_phys: dbg_phys_ptr_t;
 begin
   last_call := nil;
   pending := false;
@@ -1588,11 +1586,11 @@ end;
 procedure dbg_life_$process_routine(
     rtn: rtn_ptr_t); options(val_param);
 var
+  status: status_$t;
   size: integer32;
+  v: dbg_sym_ptr_t;
   i: integer;
   id: integer32;
-  status: status_$t;
-  v: dbg_sym_ptr_t;
 begin
   if cargs_$options.db >= 2 then begin
     mrh_$initialize(dl_heap, 1, 12, 'DBG_LIFE heap%');

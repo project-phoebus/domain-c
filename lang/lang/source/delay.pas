@@ -543,19 +543,23 @@ end;
 
 function delay_$tailor_operands_to_hardware;
 var
-  t: dl_ptr_t;
   strategy: integer32;                  { -4 }
-  w18: integer;                         { -32 }
-  lsize: integer32;                     { -16 }
-  w26: integer;                         { -28 }
   rsize: integer32;                     { -8 }
-  w38: delay_$how_t;                    { -36 }
-  w34: 0..65535;                        { -26 }
-  w42, w46: integer;                    { -24, -34 }
   shift: integer32;                     { -12 }
-  b54, b58: boolean;                    { -42, -40 }
-  w62, w66, w70: integer;               { -30, -20, -18 }
+  lsize: integer32;                     { -16 }
+  w70: integer;                         { -18 }
+  w66: integer;                         { -20 }
   w: 0..65535;
+  w42: integer;                         { -24 }
+  w34: 0..65535;                        { -26 }
+  w26: integer;                         { -28 }
+  w62: integer;                         { -30 }
+  w18: integer;                         { -32 }
+  w46: integer;                         { -34 }
+  w38: delay_$how_t;                    { -36 }
+  b58: boolean;                         { -40 }
+  b54: boolean;                         { -42 }
+  t: dl_ptr_t;
 begin
   t := dl_ptr_t(n);
   case t^.op of
@@ -1096,24 +1100,31 @@ function delay_$shrink_tree_node(
 label
   10, 30, 99;
 var
-  n: dl_ptr_t;                          { A2 }
-  res: delay_$rlen_t;                         { D6 }
-  a, b: delay_$rlen_t;                        { D4, D3 }
-  i: integer;
-  w, x: delay_$rlen_t;
-  v: integer32;
-  sg: boolean;                          { -70 }
-  o: dl_ptr_t;
   strategy: integer32;                  { -8 }
-  w18: integer;                         { -46 }
-  lsize: integer32;                     { -20 }
-  w26: integer;                         { -44 }
   rsize: integer32;                     { -12 }
-  w38: delay_$how_t;                    { -50 }
-  w34, w42, w46: integer;               { -42, -40, -48 }
   shift: integer32;                     { -16 }
-  b54, b58: boolean;                    { -66, -64 }
-  w62, w66, w70: integer;               { -38, -36, -34 }
+  lsize: integer32;                     { -20 }
+  n: dl_ptr_t;                          { A2 }
+  res: delay_$rlen_t;                   { D6 }
+  v: integer32;
+  w70: integer;                         { -34 }
+  w66: integer;                         { -36 }
+  w62: integer;                         { -38 }
+  w42: integer;                         { -40 }
+  w34: integer;                         { -42 }
+  w26: integer;                         { -44 }
+  w18: integer;                         { -46 }
+  w46: integer;                         { -48 }
+  w38: delay_$how_t;                    { -50 }
+  b58: boolean;                         { -64 }
+  a: delay_$rlen_t;                     { D4 }
+  b: delay_$rlen_t;                     { D3 }
+  i: integer;
+  o: dl_ptr_t;
+  b54: boolean;                         { -66 }
+  w: delay_$rlen_t;
+  sg: boolean;                          { -70 }
+  x: delay_$rlen_t;
 begin
   n := dl_ptr_t(t);
   res := n^.desc.rlen;

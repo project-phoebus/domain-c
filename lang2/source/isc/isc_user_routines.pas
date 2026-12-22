@@ -558,10 +558,9 @@ procedure local_initialize_fortran_symbol(
     cand: boolean;
     b36: boolean); internal; options(val_param);
 var
-  addr_taken: boolean;
-  aliased: boolean;
-  bits: integer32;
   attr: il_$var_attrs_t;
+  bits: integer32;
+  aliased, addr_taken: boolean;
 begin
   attr := sym^.fs_attr;
   if not (var_$isc_was_here in attr) then begin
@@ -681,12 +680,9 @@ var
   sr: isc_sr_info_ptr_t;
   p: isc_sr_cell_ptr_t;
   n: isc_node_ptr_t;
-  v: integer32;
-  init_align: integer;
-  step_align: integer;
-  reduced_align: integer;
-  a: integer;
   trace: boolean;
+  v: integer32;
+  step_align, reduced_align, a, init_align: integer;
 begin
   sr := info;
   if isc_user_routines_356 or isc_user_routines_354 then begin
@@ -2200,8 +2196,8 @@ end;
 
 function isc_$is_a_register_candidate;
 var
-  r: boolean;
   home: isc_solution_ptr_t;
+  r: boolean;
 begin
   if isc_node_ptr_t(sym)^.kind = var_name then begin
     isc_$initialize_symbol(isc_node_ptr_t(sym));
@@ -3938,10 +3934,10 @@ end;
 
 procedure process_eval_node;
 var
-  i: integer;
   a: arith$t;
-  c: isc_node_ptr_t;
   p: integer32;
+  c: isc_node_ptr_t;
+  i: integer;
   inh: inherited_attributes_ptr_t;
 begin
   for i := 1 to eval^.xw[25] do begin
@@ -4555,8 +4551,7 @@ end;
 
 function solution_to_string;
 var
-  r: integer;
-  i: integer;
+  i, r: integer;
 begin
   if sol = nil then begin
     write('<nil solution>');

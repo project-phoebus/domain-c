@@ -902,9 +902,9 @@ end;
 procedure choose_spill_cost(
     v: bv_ptr_t); options(val_param); internal;
 var
-  size: integer32;
   lr: lr_ptr_t;
   r: instr_ptr_t;
+  size: integer32;
 begin
   size := ru_rtn^.l192 * 4;
   ru_remat := rws_alloc(size);
@@ -1530,9 +1530,8 @@ label
   10;
 var
   x: instr_ptr_t;
-  n: integer32;
-  k: integer32;
   s: lts_ptr_t;
+  n, k: integer32;
 begin
   if addr(mlts) <> nil then
     x := lir_$get_new_instruction_no_exceptions(addr(lir_3b80),
@@ -2546,40 +2545,32 @@ procedure ra_utils_$add_spill_code;
 label
   10, 20, 30, 50, 60, 70, 80;
 var
-  trace: boolean;
+  ns: lts_ptr_t;
   any: boolean;
   lr: lr_ptr_t;
-  bb: bb_ptr_t;
-  prev_ins: instr_ptr_t;
-  dbref: lts_ptr_t;
-  i: instr_ptr_t;
+  prev_ins, i: instr_ptr_t;
   k: integer32;
+  first, tmp88: opnd_ptr_t;
+  dbref: lts_ptr_t;
+  bb: bb_ptr_t;
+  fl: ru_fl_t;
+  trace, ok: boolean;
   s: lts_ptr_t;
-  l: lr_ptr_t;
-  lrv: lr_ptr_t;
-  v: lr_ptr_t;
+  l, lrv, v: lr_ptr_t;
   complex: boolean;
   remat: instr_ptr_t;
   nl: lr_ptr_t;
-  ns: lts_ptr_t;
-  fl: ru_fl_t;
   d7: lts_ptr_t;
   k2: operand$t;
   mlts: lts_ptr_t;
-  rlink: opnd_ptr_t;
-  mop: opnd_ptr_t;
+  rlink, mop: opnd_ptr_t;
   ni: instr_ptr_t;
-  first: opnd_ptr_t;
   second: opnd_ptr_t;
   form: spill_desc_ptr_t;
-  tmp88: opnd_ptr_t;
-  mo: opnd_ptr_t;
-  rl: opnd_ptr_t;
-  ml: opnd_ptr_t;
+  mo, rl, ml: opnd_ptr_t;
   old: lts_ptr_t;
   b1, b2: boolean;
   p: instr_ptr_t;
-  ok: boolean;
 
   { new_db_lts - the DB register's segment exposed in the block being
     filled (made when needed); a bug check when DB was spilled.

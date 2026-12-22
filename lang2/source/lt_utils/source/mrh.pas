@@ -175,11 +175,10 @@ label
   claim;
 var
   status: status_$t;                    { (-12,A6) }
-  offset: integer32;                    { (-28,A6) }
   last: mrh_$chunk_t;                   { (-30,A6) }
-  base: integer32;
-  i: integer32;
+  base, i: integer32;
   c: mrh_$chunk_t;
+  offset: integer32;                    { (-28,A6) }
 begin
   if free_chunks = 0 then begin
     search_start := chunk_count;
@@ -525,8 +524,8 @@ procedure mrh_$release_to_mark(
     in out heap: mrh_$heap_t;
     mark: mrh_$mark_t);
 var
-  rest: mrh_$chunk_t;                   { (-4,A6) }
   free_before: integer;
+  rest: mrh_$chunk_t;                   { (-4,A6) }
 begin
   if heap.first_chunk = mrh_$no_chunk then begin
     if mark.chunk <> mrh_$no_chunk then

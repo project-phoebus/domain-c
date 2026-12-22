@@ -622,7 +622,7 @@ end;
 
 procedure get_include_file_index;
 var
-  region, line32, mark: integer32;
+  mark, line32, region: integer32;
 begin
   spos_$decode_source_position(position, region, line32);
   spos_$mark_source_file(region, mark);
@@ -1342,10 +1342,7 @@ end;
 function get_alias_rep(
     a: il_$node_ptr_t): univ_ptr; options(val_param); internal;
 var
-  r: univ_ptr;
-  name: univ_ptr;
-  src: univ_ptr;
-  typ: univ_ptr;
+  r, typ, src, name: univ_ptr;
 begin
   if a^.xp[8] <> nil then begin
     get_alias_rep := a^.xp[8];
@@ -1859,7 +1856,7 @@ end;
 function get_label_rep(
     lp: il_$node_ptr_t): univ_ptr; options(val_param); internal;
 var
-  name, src, r: univ_ptr;
+  r, src, name: univ_ptr;
 begin
   if lp^.kind <> label_name then
     bug_check('\\DEBUG_SYM_DMP_\GET_LABEL_REP -- lp is not a label_name.%$');
@@ -2844,10 +2841,11 @@ end;
 
 procedure debug_sym_dmp_$block_dmp;
 var
-  b, first: il_$node_ptr_t;
+  b: il_$node_ptr_t;
   head: dsd_$elt_p_t;
-  hdr_off: integer32;
+  first: il_$node_ptr_t;
   hdr: dsd_$header_p_t;
+  hdr_off: integer32;
   nblocks: integer;
 begin
   create_string_table(1, false, strings_27);
@@ -2919,10 +2917,11 @@ var
   procedure add_file_entry(
       region: integer32); options(val_param);
   var
-    mark: integer32;
-    n: il_$node_ptr_t;
-    name, fe: univ_ptr;
+    fe: univ_ptr;
     dtm: integer32;
+    name: univ_ptr;
+    n: il_$node_ptr_t;
+    mark: integer32;
   begin
     spos_$mark_source_file(region, mark);
     n := spos_$region_full_path_name(region);

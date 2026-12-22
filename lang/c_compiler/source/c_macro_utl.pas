@@ -381,7 +381,7 @@ procedure mu_$convert_formal(
     list: mu_$tle_ptr_t);
 var
   p: mu_$tle_ptr_t;
-  i, j, n: integer;
+  n, i, j: integer;
 begin
   p := list;
   while p <> nil do begin
@@ -804,8 +804,10 @@ var
   procedure bind_backwards(
       p: mu_$tle_ptr_t); options(val_param);
   var
-    i, n: integer;
-    copy, rest, e: mu_$tle_ptr_t;
+    i: integer;
+    rest, copy: mu_$tle_ptr_t;
+    n: integer;
+    e: mu_$tle_ptr_t;
   begin
     if p <> nil then begin
       if p^.next <> nil then

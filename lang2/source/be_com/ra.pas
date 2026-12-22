@@ -961,15 +961,15 @@ type
     opnds: ra_attr_opnds_t;             { +4 }
   end;
 var
-  depth: integer32;
   nsimple: integer32;                   { -8 }
+  depth: integer32;
   lts: ra_lts_ptr_t;
   lr: ra_lr_ptr_t;
-  i: instr_ptr_t;                       { -20 }
   weight: ra_real_t;                    { -24 }
   bbdepth: integer32;                   { -28 }
   cost: ra_real_t;                      { -32 }
   reload: ra_real_t;                    { -36 }
+  i: instr_ptr_t;                       { -20 }
   rtn: rtn_ptr_t;
   attr: instr_attr_ptr_t;               { -44 }
   k: integer;
@@ -1133,7 +1133,8 @@ procedure ra_$allocate_stack_frame(
 label
   10;
 var
-  off, size, align, biggest, half, low, t, k, m: integer32;
+  off, align, size, low, t, half: integer32;
+  k, biggest, m: integer32;
   obj, next: ra_var_ptr_t;
   fs, p: ra_fsym_ptr_t;
 begin
@@ -3887,9 +3888,9 @@ procedure ra_$count_available_registers(
     out count: integer32;
     out cheap: integer32); options(val_param); internal;
 var
-  conv: call_conv_$ptr_t;
   regs: ra_set64_t;
   reg, n, c: integer32;
+  conv: call_conv_$ptr_t;
   paired: boolean;
 begin
   conv := ra_rtn_ptr_t(rtn)^.conv;

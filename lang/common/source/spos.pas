@@ -827,8 +827,7 @@ procedure spos_$diag_dump_source_position(
     position: spos_$position_t;
     full: boolean);
 var
-  region: integer32;
-  line: integer32;
+  line, region: integer32;
 begin
   if position = 0 then
     diag_$write('Undefine Source Position%$')

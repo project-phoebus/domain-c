@@ -261,28 +261,20 @@ const
 var
   bb: bb_ptr_t;
   instr: instr_ptr_t;
+  k: integer32;
   ins: instr_ptr_t;
+  i, v, n, sc: integer32;
   attr: instr_attr_ptr_t;
   def: opnd_ptr_t;
-  lts: lts_ptr_t;
-  nx: lts_ptr_t;
-  lr: lr_ptr_t;
-  lr2: lr_ptr_t;
-  k: integer32;
-  j: integer32;
-  i: integer32;
-  nexp: integer32;
-  n: integer32;
-  sc: integer32;
-  v: integer32;
+  lts, nx: lts_ptr_t;
+  lr, lr2: lr_ptr_t;
+  j, nexp: integer32;
   m: integer;
   props: rrp$set_t;
   ix: 0..7;
   kind: operand$t;
   form: integer;
-  zero: boolean;
-  physical: boolean;
-  at_end: boolean;
+  zero, physical, at_end: boolean;
 begin
   { 1. The instructions the last walk did not mark excised. }
   bb := rtn.bbs72;

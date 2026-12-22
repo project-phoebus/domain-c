@@ -1005,7 +1005,7 @@ end;
 function clean_up_additive_canonical_result(
     e: iv_expr_ptr_t): iv_expr_ptr_t; options(val_param); internal;
 var
-  a, b, d: iv_expr_ptr_t;
+  d, b, a: iv_expr_ptr_t;
 begin
   if (e^.kind = iv_add) or else (e^.kind = iv_sub) then begin
     a := e^.left;
@@ -1352,7 +1352,7 @@ end;
 
 function canonicalize_mul_expression;
 var
-  l, rt, t, d: iv_expr_ptr_t;
+  d, l, rt, t: iv_expr_ptr_t;
 begin
   if e^.canonical then begin
     canonicalize_mul_expression := e;
@@ -2158,14 +2158,14 @@ end;
 
 procedure iv_utils_$live_range_from_elaborated_expression;
 var
-  n, k: integer32;
-  pos: 0..255;
-  opc: opc$w_t;
-  i: instr_ptr_t;
+  n, cvalue: integer32;
   clr: lr_ptr_t;
-  cvalue: integer32;
-  cop: opnd_ptr_t;
+  k: integer32;
+  pos: 0..255;
+  i: instr_ptr_t;
   ckind: integer;
+  opc: opc$w_t;
+  cop: opnd_ptr_t;
 begin
   case e^.kind of
     iv_lts:
@@ -2577,8 +2577,10 @@ procedure iv_utils_$delete_induction_variable(
     v: iv_var_ptr_t); options(val_param); internal;
 var
   c, cn: iv_class_ptr_t;
-  l, ln, t: iv_lts_ptr_t;
-  pa, w, wn, prev: iv_var_ptr_t;
+  l, ln: iv_lts_ptr_t;
+  pa, w, wn: iv_var_ptr_t;
+  t: iv_lts_ptr_t;
+  prev: iv_var_ptr_t;
   p: ^iv_var_ptr_t;
 begin
   c := v^.classes;
@@ -3007,15 +3009,15 @@ procedure ivr_$propagate_induction_for_lifetime_segment(
 label
   1;
 var
+  zop: opnd_t;
   o: opnd_ptr_t;
   i: instr_ptr_t;
   num: integer;
-  k: 0..255;
   res, inc: opnd_ptr_t;
-  neg: boolean;
-  zop: opnd_t;
   lr: lr_ptr_t;
   t: lts_ptr_t;
+  neg: boolean;
+  k: 0..255;
   l: iv_lts_ptr_t;
 begin
   o := s^.refs;
@@ -3141,9 +3143,11 @@ procedure ivr_$locate_induction_candidates(
 label
   8, 9;
 var
-  s, t, last: lts_ptr_t;
+  last, s: lts_ptr_t;
+  nl: iv_lts_ptr_t;
+  t: lts_ptr_t;
   d: opnd_ptr_t;
-  l, f, nl: iv_lts_ptr_t;
+  l, f: iv_lts_ptr_t;
   i: instr_ptr_t;
   inp: iv_jbi_ptr_t;
   n_in, n_out: integer32;
@@ -3226,10 +3230,11 @@ label
   9;
 var
   s: lts_ptr_t;
+  first: iv_lts_ptr_t;
   d: opnd_ptr_t;
   i: instr_ptr_t;
   inp, first_inp: iv_jbi_ptr_t;
-  l, nl, first: iv_lts_ptr_t;
+  l, nl: iv_lts_ptr_t;
   v: iv_var_ptr_t;
 begin
   s := bb^.exposed;
@@ -3399,10 +3404,12 @@ function ivr_$verify_candidate_is_induction_variable(
 label
   1, 9;
 var
-  ok, same: boolean;
+  ok: boolean;
   i: instr_ptr_t;
-  first, l, ln, t: iv_lts_ptr_t;
+  first, l, ln: iv_lts_ptr_t;
   inp: iv_jbi_ptr_t;
+  t: iv_lts_ptr_t;
+  same: boolean;
   p: ^iv_lts_ptr_t;
   lastbb, b, cur: bb_ptr_t;
   x: iv_lts_ptr_t;
@@ -5274,8 +5281,8 @@ end;
 procedure iv_$locate_induction_variables_at_loop_end(
     var bb: bb_ptr_t);
 var
-  b: bb_ptr_t;
   f: iv_state_ptr_t;
+  b: bb_ptr_t;
 begin
   b := bb;
   ivr_$finalize_induction_variables(b);

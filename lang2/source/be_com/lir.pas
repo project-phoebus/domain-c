@@ -732,12 +732,10 @@ procedure begin_instruction(
     nopnds: integer32); options(val_param, internal, variable);
 var
   a: instr_attr_ptr_t;
-  line: integer32;
+  line, k: integer32;
   cls: instr_class_t;
-  size: integer32;
-  n: integer32;
   hw: lir_ihdr_t;
-  k: integer32;
+  size, n: integer32;
 begin
   if (opc = 0) or else (opc > 211) then
     bug_check('LIR_ BEGIN_INSTRUCTION -- opcode not support in target ISP%$');
@@ -1659,22 +1657,20 @@ type
   end;
 var
   action: 0..31;
+  v3, v2: integer32;
   rrp: rrp$set_t;
   access: 0..3;
-  disp: integer32;
-  mask: integer32;
+  disp, mask: integer32;
   al: integer;
   nd: node_v_ptr_t;
   flags: il_$var_attrs_t;
-  lr: lr_ptr_t;
-  m: lr_ptr_t;
+  lr, m: lr_ptr_t;
   pre: opnd_ptr_t;
   lts: lts_ptr_t;
-  reg: integer32;
-  k: integer32;
+  reg, k: integer32;
   readmod: boolean;
   half: rrp$set_t;
-  v1, v2, v3: integer32;
+  v1: integer32;
 begin
   if ord(op^.h.kind) <> 0 then begin
     bug_check('LIR_$BUILD_OPERAND -- operand slot %ld is already in use: %a%$',
@@ -2161,34 +2157,28 @@ type
   end;
   props_ptr_t = ^call_conv_$ptr_t;
 var
+  exc: univ_ptr;
+  hw: lir_ihdr_t;
+  handled, handled2: boolean;
+  k: integer32;
   i: instr_ptr_t;
   flags: integer32;
   a2: instr_ptr_t;
   props: call_conv_$ptr_t;
   ni: instr_ptr_t;
-  cnt: integer32;
-  j: integer32;
-  k: integer32;
+  cnt, j: integer32;
   lr: lr_ptr_t;
-  hw: lir_ihdr_t;
   src: lir_inherited_ptr_t;
   cls: instr_class_t;
-  nres: integer32;
-  slot: integer32;
+  nres, slot: integer32;
   s: lts_ptr_t;
-  d2: 0..255;
-  d4: 0..255;
-  memw: boolean;
-  flag: boolean;
-  mkind: integer;
-  keep: integer;
+  d2, d4: 0..255;
+  memw, flag: boolean;
+  mkind, keep: integer;
   off: integer32;
   bb: bb_ptr_t;
   lab: lir_label_ptr_t;
   isbr: boolean;
-  handled: boolean;
-  handled2: boolean;
-  exc: univ_ptr;
   h: univ_ptr;
   xb: ^opnd_bytes_t;
 begin
@@ -3437,15 +3427,13 @@ type
 var
   ser: boolean;
   regs: lir_regs_ptr_t;
-  a: instr_attr_view_ptr_t;
   n: lir_count_t;
+  a: instr_attr_view_ptr_t;
+  sol: solution_ptr_t;
   conv: call_conv_$ptr_t;
   sp: bv_word_t;
-  r: integer32;
-  cntf: integer32;
-  arg: il_$node_ptr_t;
-  loc: il_$node_ptr_t;
-  sol: solution_ptr_t;
+  r, cntf: integer32;
+  arg, loc: il_$node_ptr_t;
   lr: lr_ptr_t;
   v: integer32;
 begin

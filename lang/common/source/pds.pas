@@ -2479,8 +2479,8 @@ procedure dump_aux_recs(
     r: rec_p_t;
     in out pos: integer32); options(val_param); internal;
 var
-  a: aux_p_t;
   size: integer32;
+  a: aux_p_t;
 begin
   if r^.aux_head = nil then
     return;
@@ -3341,9 +3341,10 @@ procedure dump_incl_table(
     b: bucket_p_t;
     in out pos: integer32); options(val_param); internal;
 var
-  size, start: integer32;
+  start: integer32;
   r: dst_$rec_p_t;
   n: 0..65535;
+  size: integer32;
   i: integer;
   node: crc_node_p_t;
 begin
@@ -3381,9 +3382,9 @@ end;
 
 procedure sprinkle_incl_end_scope_recs; internal;
 var
-  i: integer;
-  r: rec_p_t;
   b: bucket_p_t;
+  r: rec_p_t;
+  i: integer;
 begin
   if cargs_$options.cd then
     for i := 1 to nfiles do
@@ -3559,10 +3560,10 @@ end;
 function dag_visit(
     index: integer): integer; options(val_param); internal;
 var
-  low, v, i: integer;
-  b: bucket_p_t;
   mark: mem_$mark_t;
   merged: bucket_p_t;
+  low, v, i: integer;
+  b: bucket_p_t;
 begin
   visit_count := visit_count + 1;
   visit_numbers^[index] := visit_count;
@@ -3769,8 +3770,9 @@ procedure add_local_file_entry(
     r: rec_p_t;
     s: src_loc_p_t); options(val_param); internal;
 var
-  name, name_copy: name_p_t;
+  name: name_p_t;
   id: integer32;
+  name_copy: name_p_t;
   h: char;
   node: lf_node_p_t;
 begin
@@ -3876,9 +3878,9 @@ procedure dump_local_file_table(
     b: bucket_p_t;
     in out pos: integer32); options(val_param); internal;
 var
-  start: integer32;
   r: dst_$rec_p_t;
   i: integer;
+  start: integer32;
   node: lf_node_p_t;
 begin
   if cargs_$options.cd then begin

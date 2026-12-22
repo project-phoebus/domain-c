@@ -792,9 +792,9 @@ end;
 
 function add_node_$new_top_level;
 var
-  p: il_$node_ptr_t;                    { -12 }
   q: ^integer32;
   n: integer32;
+  p: il_$node_ptr_t;                    { -12 }
 begin
   if not (kind in [eval_node..cbranch_node, label_node,
                    block_entry_node..return_node, use_def_ob, reg_list_ob,

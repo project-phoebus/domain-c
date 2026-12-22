@@ -260,26 +260,23 @@ function conditionally_asynchronous(
 label
   99;
 var
-  instr: instr_ptr_t;
-  br: instr_ptr_t;
+  instr, br: instr_ptr_t;
+  src1: opnd_ptr_t;
   lts: lts_ptr_t;
   cmp: instr_ptr_t;
-  src1: opnd_ptr_t;
   src2: opnd_ptr_t;
   known: boolean;
-  is_const: boolean;
-  value: integer32;
   e: fg_edge_ptr_t;
   pred: bb_ptr_t;
   call: instr_ptr_t;
+  value: integer32;
   res: opnd_ptr_t;
   k: integer32;
   ld: instr_ptr_t;
-  n: fga_node_ptr_t;
   count: integer;
-  sym: fga_node_ptr_t;
-  taken: fg_edge_ptr_t;
-  other: fg_edge_ptr_t;
+  is_const: boolean;
+  n, sym: fga_node_ptr_t;
+  taken, other: fg_edge_ptr_t;
 begin
   conditionally_asynchronous := false;
   target := bb;

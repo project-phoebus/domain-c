@@ -274,12 +274,8 @@ procedure pass_2_isc_call(
     inh: inherited_attributes_ptr_t;
     depth: integer); options(val_param);
 var
-  r_async: integer32;
-  r_ftn_io: integer32;
-  r_nonlocal: integer32;
-  r_pfm: integer32;
-  requests: integer32;
   temp: isc_solution_ptr_t;
+  requests, r_async, r_ftn_io, r_nonlocal, r_pfm: integer32;
 begin
   if async then
     r_async := request$asynchronous_return

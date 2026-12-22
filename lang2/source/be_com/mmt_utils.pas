@@ -1014,9 +1014,8 @@ end;
 procedure inform_about_relationships(
     bb: bb_ptr_t); options(val_param); internal;
 var
-  d, j, m: integer32;
   rel: bv_ptr_t;
-  disp: integer32;
+  disp, d, j, m: integer32;
 begin
   mmt_rtn^.l192 := mmt_count;
   for d := 1 to mmt_count do
@@ -1059,9 +1058,9 @@ procedure mark_related_references(
     o: opnd_ptr_t); options(val_param); internal;
 var
   i: instr_ptr_t;
-  e, j: integer32;
-  disp: integer32;
+  j, e: integer32;
   walk: boolean;
+  disp: integer32;
 begin
   while o <> nil do begin
     i := utils_ins_$operands_instruction(o);
@@ -1454,12 +1453,13 @@ end;
 procedure insert_mmt_seqs(
     bb: bb_ptr_t); options(val_param); internal;
 var
-  d, e, j: integer32;
+  d: integer32;
+  bv: bv_ptr_t;
+  e, j: integer32;
   i, seq: instr_ptr_t;
   lr: lr_ptr_t;
   t: mmt_token_ptr_t;
   after: boolean;
-  bv: bv_ptr_t;
 begin
   for d := 1 to mmt_count do
     with mu_descs^[d]: p do begin

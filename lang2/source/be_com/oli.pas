@@ -693,9 +693,8 @@ procedure build_sched_array; internal;
 label
   10;
 var
-  n, it, row: integer32;
-  m: 0..3;
-  fu: 0..3;
+  it, n, row: integer32;
+  m, fu: 0..3;
   i: instr_ptr_t;
 begin
   n := 1;
@@ -1395,8 +1394,8 @@ function is_exposed_reduction(
 label
   99;
 var
-  i: instr_ptr_t;
   t: lts_ptr_t;
+  i: instr_ptr_t;
   c, k: integer;
   n: integer32;
 begin
@@ -1754,7 +1753,7 @@ function slope_test(
     x: integer32;
     y: integer32): boolean; options(val_param); internal;
 var
-  d, m: integer32;
+  m, d: integer32;
 begin
   slope_test := false;
   if iv_expressions_differ_by_const(e1, e2, d) then begin
@@ -1807,7 +1806,7 @@ function banarjees_test(
     y: integer32): boolean; options(val_param); internal;
 var
   dep: boolean;
-  n, d, hi, lo: integer32;
+  hi, d, n, lo: integer32;
 begin
   dep := false;
   if constant_trip_count(n) then
@@ -3007,7 +3006,7 @@ function ticks_to_most_remote_consumer(
 label
   20, 30, 99;
 var
-  sl, it, d, best, t: integer32;
+  it, d, sl, best, t: integer32;
   j: instr_ptr_t;
   u: lts_ptr_t;
   r: opnd_ptr_t;
@@ -3112,11 +3111,16 @@ function schedule: boolean; internal;
 label
   50, 60, 70, 98, 99;
 var
+  fw, bk: integer32;
   i: instr_ptr_t;
-  s, t: lts_ptr_t;
-  ds, di, sl, it, bk, fw, c, cyc, m, d: integer32;
+  s: lts_ptr_t;
+  c, cyc, di, it, sl, ds: integer32;
+  m: integer32;
+  t: lts_ptr_t;
+  done: boolean;
+  d: integer32;
   u: 0..3;
-  done, ok: boolean;
+  ok: boolean;
 begin
   init_sched;
   assign_enable_counts(oli_bb);
@@ -3238,7 +3242,8 @@ label
   99;
 var
   tab: oli_live_ptr_t;
-  ip_in, fp_in, c, n, k, row, m, ip, fp, x: integer32;
+  c, n, k, ip_in, row, fp_in: integer32;
+  m, ip, fp, x: integer32;
   i, j: instr_ptr_t;
   s: lts_ptr_t;
   r: opnd_ptr_t;
@@ -3436,12 +3441,11 @@ procedure operand_gets_materialized_value(
     pos: integer32;
     bb: bb_ptr_t); options(val_param); internal;
 var
-  e: iv_expr_ptr_t;
-  lr: lr_ptr_t;
-  value: integer32;
   op: opnd_ptr_t;
-  kind: integer;
-  n: integer;
+  e: iv_expr_ptr_t;
+  value: integer32;
+  lr: lr_ptr_t;
+  kind, n: integer;
 begin
   zero(o, 12);
   case v^.kind of
@@ -4492,13 +4496,11 @@ function get_exposed_operand(
 label
   20, 99;
 var
+  r: oli_mval_t;
   s: lts_ptr_t;
   l: oli_red_ptr_t;
-  i, j: instr_ptr_t;
-  c: instr_ptr_t;
-  n: integer32;
-  r: oli_mval_t;
-  q, t: integer32;
+  i, j, c: instr_ptr_t;
+  n, q, t: integer32;
 begin
   s := o^.lts;
   if not s^.f2.exposed then begin
@@ -4841,11 +4843,11 @@ procedure fill_in_live_ranges(
     it: integer32;
     k: integer32); options(val_param); internal;
 var
+  mv: oli_mval_t;
   m, n, r: integer32;
   q: opnd_ptr_t;
   s: lts_ptr_t;
   d: instr_ptr_t;
-  mv: oli_mval_t;
   red: oli_red_ptr_t;
 begin
   for m := 1 to i^.h.nopnds do
@@ -5289,9 +5291,9 @@ var
   s, t, x: lts_ptr_t;
   b: bb_ptr_t;
   k: integer32;
+  d: lts_ptr_t;
   done: boolean;
   y: oli_jbi_ptr_t;
-  d: lts_ptr_t;
 begin
   s := oli_preheader^.exposed;
   while s <> nil do begin
@@ -5686,8 +5688,9 @@ label
 var
   s, nx, e, ns, x: lts_ptr_t;
   l: iv_lts_ptr_t;
+  p: opnd_ptr_t;
   a: oli_ivadj_ptr_t;
-  o, p, u: opnd_ptr_t;
+  o, u: opnd_ptr_t;
   i, j, at, ni: instr_ptr_t;
   m: oli_mod_ptr_t;
   k: integer32;
@@ -5995,12 +5998,12 @@ procedure materialize_induction_variable_increments; internal;
 var
   a: oli_ivadj_ptr_t;
   l: iv_lts_ptr_t;
-  e, c, m: iv_expr_ptr_t;
-  lr: lr_ptr_t;
   value: integer32;
   op: opnd_ptr_t;
-  kind: integer;
   i: instr_ptr_t;
+  lr: lr_ptr_t;
+  c, m, e: iv_expr_ptr_t;
+  kind: integer;
 begin
   a := oli_ivadjs;
   while a <> nil do begin
@@ -6225,9 +6228,9 @@ procedure add_reduction_partial_sums; internal;
 label
   10, 20, 30, 40;
 var
+  at: instr_ptr_t;
   v: oli_longs_ptr_t;
   c, k, j, n, src: integer32;
-  at: instr_ptr_t;
   r: oli_red_ptr_t;
 begin
   v := mrh_$alloc(oli_heap, oli_iters * 4);
@@ -6307,8 +6310,9 @@ end;
 procedure copy_to_end_of(
     it: integer32); options(val_param); internal;
 var
+  x: instr_ptr_t;
   k, n, m, c: integer32;
-  t, x: instr_ptr_t;
+  t: instr_ptr_t;
 begin
   if it <> oli_2e00 then begin
     oli_2e00 := it;

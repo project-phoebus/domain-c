@@ -481,12 +481,10 @@ procedure fixupchildren(
     in f: boolean);
 var
   n: il_$node_ptr_t;
+  e: g_opt_stmt_ptr_t;
   rr: 0..65535;
   ff: boolean;
-  v: integer;
-  vv: integer;
-  e: g_opt_stmt_ptr_t;
-  k: integer;
+  v, vv, k: integer;
 begin
   rr := r;
   n := t;
@@ -1005,22 +1003,15 @@ label
   10, 20;
 var
   k: g_opt_num_t;
-  i: g_opt_num_t;
-  h: g_opt_num_t;
-  b: g_opt_block_ptr_t;
-  p: g_opt_block_ptr_t;
-  l: g_opt_block_ptr_t;
-  tail: g_opt_block_ptr_t;
-  x: g_opt_block_ptr_t;
-  l2: g_opt_block_ptr_t;
+  b, l: g_opt_block_ptr_t;
+  i, h: g_opt_num_t;
+  p, tail, x, l2: g_opt_block_ptr_t;
   ok: boolean;
   n: g_opt_num_t;
   t: g_opt_stmt_ptr_t;
   c: il_$top_t;
   j: 0..65535;
-  first: g_opt_num_t;
-  last: g_opt_num_t;
-  r: g_opt_num_t;
+  first, last, r: g_opt_num_t;
   cls: il_$label_class_t;
 begin
   if cargs_$options.opt_on * [16, 17, 18] = [] then
