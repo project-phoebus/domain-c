@@ -223,7 +223,7 @@ var
   k: integer;
   t: alias_$desc_t;                     { -32 }
 begin
-  if ((p^.kind = gen_tree_node) or else (p^.kind = tree_node)) and
+  if ((p^.kind = gen_tree_node) or else (p^.kind = tree_node)) and then
       ((p^.tr_op = sub_top) or else (p^.tr_op = add_top)) and then
       (p^.xp[11]^.kind in [blogical_ob..char_ob, char16_ob,
                            binteger_ob]) then begin
@@ -266,10 +266,10 @@ begin
         d.levels := 1;
     end;
   end
-  else if (d.class = alias_never_invalidated) and (d.base <> nil) and then
+  else if (d.class = alias_never_invalidated) and then (d.base <> nil) and then
       ((d.base^.kind = db_register) or else (d.base^.kind = sb_register)) then
     deref := true
-  else if is_display_ptr(d.base) and (sym <> nil) and then
+  else if is_display_ptr(d.base) and then (sym <> nil) and then
       ((sym^.kind = fortran_symbol) or else (sym^.kind = var_name)) then begin
     ok := get_alias_desc(sym, d);
     d.uplevel := true;
@@ -555,9 +555,9 @@ begin
       d.disp := 0;
       d.levels := 0;
       d.f19_3 := 13 in alias_bits_t(n^.xl[8]);
-      if (n^.xp[7] <> nil) and then (n^.xp[7]^.kind = param_name) and
-          (n^.xp[7]^.xw[22] = 2) and
-          (alias_bits_t(n^.xl[8]) * [0, 8, 12, 17] = []) and
+      if (n^.xp[7] <> nil) and then (n^.xp[7]^.kind = param_name) and then
+          (n^.xp[7]^.xw[22] = 2) and then
+          (alias_bits_t(n^.xl[8]) * [0, 8, 12, 17] = []) and then
           (not (25 in alias_bits_t(n^.xl[8])) or else
            (26 in alias_bits_t(n^.xl[8]))) then
         d.class := alias_never_invalidated
@@ -823,7 +823,7 @@ function assert_is_fortran_external_routine_parameter(
     p: il_$node_ptr_t): boolean; options(val_param); internal;
 begin
   if (p <> nil) and then (p^.kind = fortran_symbol)
-      and (1 in alias_bits_t(p^.xl[2])) and
+      and then (1 in alias_bits_t(p^.xl[2])) and then
       (rshft(p^.xl[11], 28) = 1) then
     assert_is_fortran_external_routine_parameter := p^.xl[10] = 0
   else

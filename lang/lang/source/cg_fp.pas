@@ -245,7 +245,7 @@ begin
   for i := cg_fp_count downto 1 do
     with fops[i] do begin
       by_value := false;
-      if (size <= 6) and then (node <> nil) and then (op <> 63) and (op <> 67) and then
+      if (size <= 6) and then (node <> nil) and then (op <> 63) and then (op <> 67) and then
           (op <> 159) then begin
         if (size <> 6) or else
            not ((node^.kind = cse_parent_ob) or (node^.kind = cse_use_ob) or
@@ -284,7 +284,7 @@ begin
               op := op + 2;
           end;
           12: begin
-            if not ((op = 143) or else (op = 141) or (op = 83)) then
+            if not ((op = 143) or (op = 141) or (op = 83)) then
               op := op + 3;
           end;
           otherwise ;

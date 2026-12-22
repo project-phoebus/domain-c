@@ -1590,7 +1590,7 @@ again:
     end;
     ctk_star, ctk_amp: begin
       f := def_drop_tnames(d.dtype);
-      if (d.dtype = il_178) and (d.tag <> nil) then
+      if (d.dtype = il_178) and then (d.tag <> nil) then
         d.dtype := def_fwd_ptr(d)
       else if (f <> nil) and then (f^.kind = record_type) and then
               ((f^.su_fields = nil) or else
@@ -2791,7 +2791,7 @@ begin
   end
   else if ((token_kind = ctk_string) and then (et^.kind = integer_type) and then
            (et^.len = 1)) or
-          ((token_kind = ctk_wstring) and (et = uint_type)) then begin
+          ((token_kind = ctk_wstring) and then (et = uint_type)) then begin
     str := nil;
     while (token_kind = ctk_string) or else (token_kind = ctk_wstring) do begin
       str := clex_$catstring(str, lex_token);

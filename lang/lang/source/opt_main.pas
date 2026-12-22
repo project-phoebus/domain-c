@@ -825,11 +825,11 @@ begin
      (om_complex_size[a^.asg_rlen] = size) then begin
     if (a^.asg_lhs^.kind = disp_node) and then (a^.asg_lhs^.xl[8] = half)
         and then (a^.asg_lhs^.xp[6] = s^.asg_rhs) then
-      if (b^.kind = assign_node) and then (b^.asg_op = fp_aop) and
+      if (b^.kind = assign_node) and then (b^.asg_op = fp_aop) and then
          ((b^.asg_rlen = rlen_r8) or (b^.asg_rlen = rlen_r4)) and then
          (om_complex_size[b^.asg_rlen] = size) and then
          (b^.asg_lhs = s^.asg_rhs) then
-        if (c^.kind = assign_node) and then (c^.asg_op = fp_aop) and
+        if (c^.kind = assign_node) and then (c^.asg_op = fp_aop) and then
            ((c^.asg_rlen = rlen_r8) or (c^.asg_rlen = rlen_r4)) and then
            (om_complex_size[c^.asg_rlen] = size) and then
            (c^.asg_lhs = a^.asg_rhs) then
@@ -862,7 +862,7 @@ function opt_main_$complex_intrinsic_decomposition(
     b: g_opt_stmt_ptr_t): boolean; options(val_param); internal;
 begin
   opt_main_$complex_intrinsic_decomposition := false;
-  if (a^.kind = assign_node) and then (a^.asg_op = fp_aop) and
+  if (a^.kind = assign_node) and then (a^.asg_op = fp_aop) and then
      ((a^.asg_rlen = rlen_r8) or (a^.asg_rlen = rlen_r4)) and then
      (om_complex_size[a^.asg_rlen] = size) then begin
     if (a^.asg_lhs^.kind = disp_node) and then (a^.asg_lhs^.xl[8] = half)
@@ -4371,7 +4371,7 @@ var
         block_entry_node: begin
           if cur^.x48^.kind = entry_blk then
             entry_block := true;
-          if (cur^.x48^.kind <> entry_blk) and (cur^.x48^.kind <> inner_blk)
+          if (cur^.x48^.kind <> entry_blk) and then (cur^.x48^.kind <> inner_blk)
               and then
              not opt_track_lines then begin
             init_opt_info_for_vars(first_rtn, rtn_block, cur, om_block_num);

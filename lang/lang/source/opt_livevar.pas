@@ -1205,8 +1205,8 @@ begin
                 for_check(k);
       if b^.flags.b7 or else b^.flags.skip then
         for v := 1 to il_180^.xw[145] do
-          if (v in opt_used^[k]) or
-             ((v in opt_live_out^[k]) and (v in opt_not_killed^[k])) then begin
+          if (v in opt_used^[k]) or else
+             ((v in opt_live_out^[k]) and then (v in opt_not_killed^[k])) then begin
             n := opt_4009c[opt_region]^.vars^[v]^.node;
             if n^.kind = var_name then
               n^.xb[16].b5 := true

@@ -627,7 +627,7 @@ begin
         asn_expr(s, lab, ctx);
         check(102, s);
         expr_op(22, addr(fname), 1);
-        if cargs_$options.type_opt and (params <> nil) and then
+        if cargs_$options.type_opt and then (params <> nil) and then
            (argno <= params^.count) and then
            (params^.types[argno]^.kind <> label_ob) then begin
           conv := false;
@@ -1042,7 +1042,7 @@ begin
         t := typ.base;
         type_exp(item, addr(typ));
         typ.bytes := (t^.ptr_attr.size_bits + 7) div 8;
-        if flag_61 and (disp >= 0) and (disp < typ.size) and then
+        if flag_61 and then (disp >= 0) and then (disp < typ.size) and then
            (sym^.kind = var_name) then
           c_sym_ptr_t(sym)^.var_flags := c_sym_ptr_t(sym)^.var_flags + [22];
       end;

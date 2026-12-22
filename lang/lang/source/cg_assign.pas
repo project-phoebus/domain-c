@@ -1481,7 +1481,7 @@ memory:
           goto generic;
         if (lo & 7) <> 0 then
           goto generic;
-        if not ((n = 32) or else (n = 16) or (n = 8)) then
+        if not ((n = 32) or (n = 16) or (n = 8)) then
           goto generic;
         if not (3 in cargs_$options.cpu) and then (lo = 8) and then (n = 16) then
           goto generic;
@@ -1589,7 +1589,7 @@ memory:
       end;
 
     1:
-      if (s.right = s.left) and (rlen = rlen_word) then begin
+      if (s.right = s.left) and then (rlen = rlen_word) then begin
         address(s.left, 0, opa);
         shift(opa, rlen, 1, 1);
         invalidate(opa, rlen);
@@ -1826,7 +1826,7 @@ generic:
   else
     load_operand(s.right, size, opb);
   address(s.left, 0, opa);
-  if (s.asnop = 0) and zero_check(s.right) and (opa.f1 = 1) and then
+  if (s.asnop = 0) and then zero_check(s.right) and then (opa.f1 = 1) and then
       (opa.f2 >= 8) and then (opa.f2 <= 15) then
     emit(2, size, opa, opa, 0)
   else if s.asnop = 0 then

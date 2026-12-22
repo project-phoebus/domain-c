@@ -2154,3 +2154,15 @@ cc.m68k unless marked.
     A routine nested in an internal one has a longword more for another
     reason (dpc-gaps.md 125), and so has one that keeps a set across a
     call (126): no local is to be added for them.
+275. **A plain `or' or `and' joins two results in a register; the
+    short-circuit forms branch.**  `seq d1; ...; seq d2; or.b d2,d1' is
+    a plain operator, and so is a call's result joined to a frame byte
+    or a flag in memory (`not.b d0; and.b (3498,a5),d0').  A branch
+    between the two tests is `or else' or `and then'.  One condition can
+    mix them: array_dim_init has a plain `or' whose second half is an
+    `and then' (`bne; cmpa; seq d1; bra; clr.b d1; or.b d1,d7').  The
+    constant may be loaded first (`moveq #109,d3; cmp.w d3,d1; seq d3;
+    or.b d3,d2'), so a `moveq' ahead does not make it a mask.  The
+    score does not decide: setflag scored 0.571 with the wrong form and
+    0.528 with the right one.  test_operands and cannot_move became
+    identical with the plain forms.

@@ -1037,7 +1037,7 @@ begin
       attr.size := pad_natural
     else
       attr.size := pad_align;
-    if (typ <> nil) and (pad_align <> pad_natural) and
+    if (typ <> nil) and then (pad_align <> pad_natural) and then
         not (12 in attr.bits) and then (typ^.kind = record_type) then
       error2(cerr_code_map[81], lex_line, smcontk(integer_ob, pad_align div 8),
           smcontk(integer_ob, pad_natural div 8));

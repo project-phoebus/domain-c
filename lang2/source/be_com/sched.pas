@@ -2621,7 +2621,7 @@ begin
   instr_would_fit := true;
   case ord(instruction_attributes[i^.opc].class) of
     class$fp_double, class$fp_single: begin
-      if not i^.h.fp_ccs and i^.h.preference and then not i^.h.sets_cc then
+      if not i^.h.fp_ccs and then i^.h.preference and then not i^.h.sets_cc then
         goto 20;
       if sc_int_slot <> nil then
         if instruction_attributes[sc_int_slot^.opc].class = class$call then

@@ -999,7 +999,7 @@ begin
   r := dsd_$reg_p_t(v^.xp[17]);
   if r <> nil then begin
     list := loc_build__open_list(loc_pool, blk^.xl[39],
-                                 not ((target_properties.p_10 >= 1) and
+                                 not ((target_properties.p_10 >= 1) and then
                                       (target_properties.p_10 <= 3)));
     repeat
       if r^.v <> nil then begin
@@ -1133,7 +1133,7 @@ begin
         else
           loc := get_sect_rel_location_rep(f^.blk^.xp[48]^.xw[21], f^.blk^.xl[27]);
         pds_$add_entry_point_loc(f^.rec, loc);
-        if not ((target_properties.p_10 >= 1) and
+        if not ((target_properties.p_10 >= 1) and then
                 (target_properties.p_10 <= 3)) then begin
           if not (7 in cargs_$options.flags_286) or else
              (f^.blk^.blk_set.atts * [att_save_db, att_use_db] <>
@@ -2161,7 +2161,7 @@ begin
   end;
   tg := dsd_$tags_p_t(blk)^.tags;
   while tg <> nil do begin
-    if (tg^.xp[2] <> nil) and (tg^.xp[5] <> il_178) and then
+    if (tg^.xp[2] <> nil) and then (tg^.xp[5] <> il_178) and then
        not skip_unreferenced_include_object(tg) then begin
       if tg^.xp[2]^.kind = record_type then
         rec := get_record_rep(tg^.xp[2])

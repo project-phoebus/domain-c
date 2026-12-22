@@ -942,12 +942,12 @@ begin
           cargs_$debug_switches[c] := v;
         end;
       end
-      else if match('-VENDOR.') or match('-PRASM.') then begin
+      else if match('-VENDOR.') or else match('-PRASM.') then begin
         opts.flags_286 := opts.flags_286 + [16];
         opts.exp := true;
         opts.outputs := opts.outputs + [0];
       end
-      else if match('-NVENDOR.') or match('-NPRASM.') then
+      else if match('-NVENDOR.') or else match('-NPRASM.') then
         opts.flags_286 := opts.flags_286 - [16]
 %endif
       else if match('-CPU.') then begin

@@ -1241,7 +1241,7 @@ begin
       repeat
         x := delay(n^.opnd[1], n^.desc.rlen, maxw, false);
         o := dl_ptr_t(n^.opnd[1]);
-        if (x >= maxw) and (x < n^.desc.rlen) and then (n^.op = rshf_top) and then
+        if (x >= maxw) and then (x < n^.desc.rlen) and then (n^.op = rshf_top) and then
            (o^.kind = tree_node) and then (o^.op = extend_top) and then (x >= o^.desc.w6) and then
            not o^.desc.flags.signed then begin
           res := x;

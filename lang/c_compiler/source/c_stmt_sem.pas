@@ -1481,7 +1481,7 @@ begin
       cexs_23bc := cexs_23bc - 1;
     end;
   end
-  else if (lhs^.kind = var_name) and (rhs^.kind = var_name) and then
+  else if (lhs^.kind = var_name) and then (rhs^.kind = var_name) and then
           (14 in c_sym_ptr_t(lhs)^.var_flags) and then
           (c_sym_ptr_t(lhs)^.name <> id_string_constant) then begin
     k := a.desc.size;

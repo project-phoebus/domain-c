@@ -479,7 +479,7 @@ begin
         if nres > 0 then begin
           from := addr(instr^.opnds[1]);
           repeat
-            if exp and (from^.h.kind = operand$flow_graph_edge) then begin
+            if exp and then (from^.h.kind = operand$flow_graph_edge) then begin
               from^.h.kind := operand$label_reference;
               from^.link := opnd_ptr_t(basic_block_label(
                   zz_edge_ptr_t(from^.ptr)^.target));

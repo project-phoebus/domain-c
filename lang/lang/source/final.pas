@@ -1071,7 +1071,7 @@ begin
         end;
       end;
       4, 6:
-        r := (a.f2 = b.f2) and then (a.f3 = b.f3) and (a.y = b.y) and then
+        r := (a.f2 = b.f2) and (a.f3 = b.f3) and (a.y = b.y) and
              (a.f4 = b.f4);
       5, 11:
         r := a.y = b.y;
@@ -2198,7 +2198,7 @@ begin
         lines := false;
       end;
     nx := p^.next;
-    if not ((p^.kind = block_end_instyp) or else (p^.kind = block_start_instyp) or
+    if not ((p^.kind = block_end_instyp) or (p^.kind = block_start_instyp) or
             (p^.kind = line_no_instyp)) then begin
       if p = t then
         t := t^.prev;

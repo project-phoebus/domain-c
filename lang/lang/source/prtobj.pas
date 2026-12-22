@@ -196,7 +196,7 @@ begin
       end;
       char_ob: begin
         w := il_$node_ptr_t(obj)^.xw[5];
-        if (w < 32) or (w > 126) then begin
+        if (w < 32) or else (w > 126) then begin
           prtcats(s, 'CHAR <', 6);
           prtint(s, w, 6, false);
           prtcatc(s, '>');

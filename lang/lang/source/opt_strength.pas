@@ -750,7 +750,7 @@ var
 begin
   if t = nil then
     return;
-  if not ((t^.kind = dindex_node) or else (t^.kind = tree_node)) then
+  if not ((t^.kind = dindex_node) or (t^.kind = tree_node)) then
     return;
   if t^.kind = tree_node then
     if g_opt_tree_ptr_t(t)^.op <> index_top then

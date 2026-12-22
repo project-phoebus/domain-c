@@ -3907,7 +3907,7 @@ var
   r: boolean;
 begin
   if (node^.kind = disp_node) or else (node^.kind = sym_disp_node)
-      or (node^.kind = ptr_node) then
+      or else (node^.kind = ptr_node) then
     r := expression_has_side_effects(node^.xp[6])
   else if node^.kind = dindex_node then begin
     r := expression_has_side_effects(node^.xp[6]);

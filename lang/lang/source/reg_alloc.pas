@@ -822,7 +822,7 @@ var
         st := ch^.stmt;
         if st^.hdr.contains_fp_expr then
           goto 10;
-        if (st^.kind = use_def_ob) or else (st^.kind = assign_node) then begin
+        if (st^.kind = use_def_ob) or (st^.kind = assign_node) then begin
           if st^.kind = assign_node then
             if st^.asg_rhs <> e^.node then
               if st^.hdr.contains_fp_expr then

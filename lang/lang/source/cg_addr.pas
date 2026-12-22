@@ -2200,7 +2200,7 @@ begin
       end;
       if peek(n^.xp[6], 5) <> 31 then begin
         d := n^.xl[8];
-        if ((d = 2) and then (size = 2)) or else ((d = 3) and then (size = 1)) then begin
+        if ((d = 2) and (size = 2)) or else ((d = 3) and then (size = 1)) then begin
           address(n^.xp[6], 5, t);
           unlock(t);
           get_temp_register(n, 4, a);

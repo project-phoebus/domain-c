@@ -1806,7 +1806,7 @@ var
         nrelocs_5c58 := nrelocs_5c58 + 1;
       end;
       0: begin
-        if (r^.slevel <= 0) or r^.blk_atts.save_db then begin
+        if (r^.slevel <= 0) or else r^.blk_atts.save_db then begin
           emit_16(16#41F9);
           emit_32(r^.xp[48]^.xl[9] - r^.xp[48]^.xl[4]);
           if direct then begin

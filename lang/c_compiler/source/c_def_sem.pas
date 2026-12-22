@@ -1007,9 +1007,9 @@ begin
   check_types := true;
   if ta = tb then
     goto 9;
-  while (tb^.kind = type_name) or else (ta^.kind = type_name) or
-        ((ta^.kind = char_array_type) and (tb^.kind = char_array_type)) or
-        ((ta^.kind = array_type) and (tb^.kind = array_type)) or
+  while (tb^.kind = type_name) or else (ta^.kind = type_name) or else
+        ((ta^.kind = char_array_type) and (tb^.kind = char_array_type)) or else
+        ((ta^.kind = array_type) and (tb^.kind = array_type)) or else
         ((ta^.kind = ptr_type) and (tb^.kind = ptr_type)) or else
         (((ta^.kind = cc_func_returning_type) or (ta^.kind = function_blk)) and then
          ((tb^.kind = cc_func_returning_type)
@@ -2550,7 +2550,7 @@ begin
     end;
   end;
   if ((a.size_bits > 8) and ((a.size_bits & 15) <> 0)) and then
-     not ((te.base^.kind = parray_type) or else (te.base^.kind = array_type) or
+     not ((te.base^.kind = parray_type) or (te.base^.kind = array_type) or
           (te.base^.kind = char_array_type)) then begin
     old := a.size_bits;
     sz := ((a.size_bits + 15) div 16) * 2;

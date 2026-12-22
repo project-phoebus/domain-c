@@ -532,7 +532,7 @@ begin
       if assert_is_tree_node(t^.opnd[1]) then begin
         if t^.desc.rlen in [rlen_byte, rlen_word, rlen_long] then
           r := r + [24]
-        else if ((t^.desc.rlen = rlen_r8) or (t^.desc.rlen = rlen_r4)) and
+        else if ((t^.desc.rlen = rlen_r8) or else (t^.desc.rlen = rlen_r4)) and then
                 (cg_tree_ptr_t(t^.opnd[1])^.desc.rlen = rlen_addr) then
           r := r + [27]
         else if t^.desc.rlen = rlen_addr then

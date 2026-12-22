@@ -321,7 +321,7 @@ begin
           lr := op^.lts^.lr;
           for j := k - 1 downto 1 do
             if instr^.opnds[j].h.intend_to_modify and then
-               (instr^.opnds[j].h.kind = operand$fp_reg_pair) and
+               (instr^.opnds[j].h.kind = operand$fp_reg_pair) and then
                (instr^.opnds[j].lts^.lr = lr) then begin
               if j <= n then begin
                 d := av^.opnds[j].delay;

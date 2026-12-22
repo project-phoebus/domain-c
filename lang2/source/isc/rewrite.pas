@@ -1583,7 +1583,7 @@ begin
   rw_desc := rw_long_desc;
   rw_hdr.phase := [];
   rw_hdr.l8 := 0;
-  if (t^.desc.rlen >= rlen_null) and (t^.desc.rlen < rlen_long) then begin
+  if (t^.desc.rlen >= rlen_null) and then (t^.desc.rlen < rlen_long) then begin
     t^.op := 18;
     t^.desc.flags.signed := lo < 0;
     t^.desc.w6 := t^.desc.rlen;

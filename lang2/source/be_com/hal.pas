@@ -677,7 +677,7 @@ begin
           if e <> nil then
             if e^.target <> rtn^.bb80 then begin
               b := e^.target^.l54;
-              while (b <> head) and (b <> nil) and then
+              while (b <> head) and then (b <> nil) and then
                     (b^.f.depth >= head^.f.depth) do
                 b := b^.l54;
               if b <> head then begin

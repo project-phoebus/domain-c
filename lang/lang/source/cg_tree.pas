@@ -3238,7 +3238,7 @@ begin
       if cg_fp_count <> 0 then
         purge_fp;
       inst := tree_op_inst[2];
-      if (13 in il_$node_ptr_t(n)^.xs[1]) and
+      if (13 in il_$node_ptr_t(n)^.xs[1]) and then
           (n^.desc.rlen <> rlen_addr) then begin
         load_result(il_$node_ptr_t(n), -2, opr);
         n^.opnd[1] := t2;
@@ -4405,7 +4405,7 @@ begin
       load_result(il_$node_ptr_t(n), -1, opr);
       address(n^.opnd[2], n^.desc.rlen, ops);
       if (n^.desc.rlen = rlen_word) or else
-          ((n^.desc.rlen = rlen_long) and (3 in cargs_$options.cpu)) then
+          ((n^.desc.rlen = rlen_long) and then (3 in cargs_$options.cpu)) then
         emit(38, n^.desc.rlen, opr, ops, 0)
       else begin
         emit(18, n^.desc.rlen, opr, ops, 0);

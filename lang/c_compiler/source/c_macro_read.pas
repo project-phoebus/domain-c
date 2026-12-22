@@ -1679,7 +1679,7 @@ begin
         end
         else begin
           can_start := not (c in ['0'..'9']);
-          if (c = '.') and (i > first) and then
+          if (c = '.') and then (i > first) and then
              (line[i - 1] in ['0'..'9']) then begin
             j := i - 2;
             while j >= first do
