@@ -1241,7 +1241,7 @@ begin
     cell_2.h.b0_1 := e^.from_list;
     cell_2.l16 := e^.pos;
     cell_2.l8 := e^.loc;
-    cell_2.l12 := instruction_assembly[130].w0 & (~16#300);
+    cell_2.l12 := instruction_assembly[130].w0 & (~16#2FF);
     if stub_form then begin
       cell_2.l12 := cell_2.l12 + (e^.opnd.value & 255) + 704;
       cell_2.opnds[1].value := 11;

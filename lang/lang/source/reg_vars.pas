@@ -933,7 +933,7 @@ var
             if r^[j].node = il_180^.xp[24] then
               if r^[j].reg = reg then begin
                 w := rv_words_ptr_t(r^[j].live);
-                w^[rshft(p, 5)] := w^[rshft(p, 5)] ! lshft(3, p & 31);
+                w^[p div 32] := w^[p div 32] ! lshft(3, p & 31);
                 return;
               end;
           lr.node := il_180^.xp[24];
@@ -949,7 +949,7 @@ var
           lr.live := reg_bits_ptr_t(lrbits);
           for j := 0 to words - 1 do
             lrbits^[j] := 0;
-          lrbits^[rshft(p, 5)] := lrbits^[rshft(p, 5)] ! lshft(3, p & 31);
+          lrbits^[p div 32] := lrbits^[p div 32] ! lshft(3, p & 31);
           need_lr_for_fvar := true;
         end;
     end;

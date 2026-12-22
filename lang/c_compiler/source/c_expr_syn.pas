@@ -831,7 +831,7 @@ begin
   with cexs_stack[cexs_23bc] do
     if ((node^.kind = cmp_tree_node) or else (node^.kind = tree_node)) and then
        cargs_$options.ansi then
-      node^.xw[2] := node^.xw[2] ! 16#2000;
+      node^.xw[2] := node^.xw[2] ! 16#20;  { +4: phase_enf_paren }
   if token_kind = ctk_rparen then
     get
   else

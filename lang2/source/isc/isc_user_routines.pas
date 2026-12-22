@@ -376,7 +376,7 @@ end;
   2 and 6 (or 1 and 7 in a routine of kind 105), an address-taken
   (b34) or aliased (b38) symbol, larger than 32 bits (unless +0x358 lets
   a real of 64 or 128 bits through), a kind 133 or 127, a symbol with
-  attributes 16#10400041 (or 16#10400040 when b40), or one with bit 6
+  attributes 16#10401141 (or 16#10401040 when b40), or one with bit 6
   or -ZERO in vat 1 or 7.  A candidate gets a register solution from
   the compilation's heap (+0x20C) when b36, else from the preserved
   heap (+0x224): an integer register, or by bits a floating register,
@@ -450,10 +450,11 @@ begin
                      and then ((bits = 64) or else (bits = 128))) then
                 if (typ^.base^.kind <> file_type)
                     and then (typ^.base^.kind <> char_array_type) then
-                  if (attr * [var_$volatile, var_$initialized,
-                           var_$force_to_memory, var_$mentioned_in_sym_disp] = [])
-                     or else (b40 and then (attr * [var_$initialized, var_$force_to_memory,
-                           var_$mentioned_in_sym_disp] = [])) then
+                  if (attr * [var_$volatile, var_$initialized, var_$uplevel,
+                           var_$address_exposed, var_$force_to_memory,
+                           var_$mentioned_in_sym_disp] = [])
+                     or else (b40 and then (attr * [var_$initialized, var_$address_exposed,
+                           var_$force_to_memory, var_$mentioned_in_sym_disp] = [])) then
                     if not (((var_$initialized in attr) or (2 in cargs_$options.flags_286))
                             and (vat in [1, 7])) then
                       is_cand := true;
