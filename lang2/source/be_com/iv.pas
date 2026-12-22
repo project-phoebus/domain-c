@@ -3541,40 +3541,32 @@ procedure iv_$walk_basic_blocks_in_order(
     in each: iv_bb_proc_t;
     in post: iv_bb_proc_t);
 var
-  b, c, t: bb_ptr_t;
-  p1, p2, p3: iv_bb_proc_t;
-  q1, q2, q3: iv_bb_proc_t;
+  c: bb_ptr_t;
+  p3, p2, p1: iv_bb_proc_t;
+  b: bb_ptr_t;
 begin
   p1 := pre;
   b := bb;
   p2 := each;
   p3 := post;
   if p1 <> nil then begin
-    t := b;
-    p1^(t);
+    p1^(b);
   end;
   if p2 <> nil then begin
-    t := b;
-    p2^(t);
+    p2^(b);
   end;
   c := iv_bb_v_ptr_t(b)^.first138;
   while c <> nil do begin
     if c^.f.distinguished_entry then begin
-      q3 := p3;
-      q2 := p2;
-      q1 := p1;
-      t := c;
-      iv_$walk_basic_blocks_in_order(t, q1, q2, q3);
+      iv_$walk_basic_blocks_in_order(c, p1, p2, p3);
     end
     else if p2 <> nil then begin
-      t := c;
-      p2^(t);
+      p2^(c);
     end;
     c := c^.next142;
   end;
   if p3 <> nil then begin
-    t := b;
-    p3^(t);
+    p3^(b);
   end;
 end;
 

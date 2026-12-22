@@ -1886,10 +1886,8 @@ procedure process_parameters(
     var
       i: integer;
       n: integer;
-      pat: oi_pattern_t;
     begin
-      pat := '<OI$00000$>';
-      lib_$data_move(addr(pat), dst, 11);
+      lib_$data_move(addr('<OI$00000$>'), dst, 11);
       i := 9;
       n := name_serial;
       repeat

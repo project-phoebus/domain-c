@@ -560,26 +560,22 @@ end;
 function cse_$is_cseable(
     n: g_opt_num_t): boolean; options(val_param); internal;
 var
+  x: il_$node_ptr_t;
   t: il_$node_ptr_t;
-  tr: g_opt_tree_ptr_t;
-  st: g_opt_stmt_ptr_t;
+  sz: integer32;
   up: boolean;
   k: integer;
   i: integer;
   j: integer;
-  sz: integer32;
-  x: il_$node_ptr_t;
 begin
   t := g_opt_nodes_ptr_t(il_120)^[n];
-  tr := g_opt_tree_ptr_t(t);
-  st := g_opt_stmt_ptr_t(t);
   cse_$is_cseable := false;
   opt_loop_hoist^[n] := 0;
   for k := 1 to 4 do
     hoist[k] := 0;
   case t^.kind of
     sym_disp_node, disp_node, ptr_node:
-      if tr^.uses <> 0 then begin
+      if g_opt_tree_ptr_t(t)^.uses <> 0 then begin
         moved_check(t^.xp[6]);
         nopnds := 1;
         opnds[1] := t^.xp[6];
@@ -593,7 +589,7 @@ begin
         end;
         rel := 1;
         cse_$set_hoistability(t^.xp[6], hoist[1]);
-        cse_$is_cseable := not (phase_volexpr in tr^.flags);
+        cse_$is_cseable := not (phase_volexpr in g_opt_tree_ptr_t(t)^.flags);
       end;
     dindex_node: begin
       moved_check(t^.xp[6]);
@@ -620,33 +616,37 @@ begin
           rel := 0;
     end;
     tree_node:
-      if tr^.uses <> 0 then begin
+      if g_opt_tree_ptr_t(t)^.uses <> 0 then begin
         up := false;
-        if tr^.op in [sub_top, div_top..mod_top, bit_test_top, call_top, func_call_top, set_diff_top, f_sub_top, f_div_top] then
-          for j := tr^.count downto 1 do
-            check_uplevel_and_moved_check(tr^.opnd[j], up)
+        if g_opt_tree_ptr_t(t)^.op in [sub_top, div_top..mod_top, bit_test_top, call_top,
+                                          func_call_top, set_diff_top, f_sub_top, f_div_top] then
+          for j := g_opt_tree_ptr_t(t)^.count downto 1 do
+            check_uplevel_and_moved_check(g_opt_tree_ptr_t(t)^.opnd[j], up)
         else
-          for j := 1 to tr^.count do
-            check_uplevel_and_moved_check(tr^.opnd[j], up);
-        if (tr^.op = addr_top) and then (tr^.opnd[1]^.kind = tree_node) then
+          for j := 1 to g_opt_tree_ptr_t(t)^.count do
+            check_uplevel_and_moved_check(g_opt_tree_ptr_t(t)^.opnd[j], up);
+        if (g_opt_tree_ptr_t(t)^.op = addr_top)
+           and then (g_opt_tree_ptr_t(t)^.opnd[1]^.kind = tree_node) then
           up := true;
-        if tr^.op = addr_top then begin
-          x := tr^.opnd[1];
+        if g_opt_tree_ptr_t(t)^.op = addr_top then begin
+          x := g_opt_tree_ptr_t(t)^.opnd[1];
           if ((x^.kind = var_name) and then not (var_$address_exposed in x^.vr_attr)) or else
              ((x^.kind = fortran_symbol) and then not (var_$address_exposed in x^.fs_attr)) then
             up := true;
         end;
         if not up then
-          if not (phase_volexpr in tr^.flags) then
-            if not (tr^.op in [bit_test_top, compare_top, call_top, func_call_top, set_compare_top, agg_compare_top, sr_top, align_top, cache_top]) then
-              if tr^.count <= 4 then begin
+          if not (phase_volexpr in g_opt_tree_ptr_t(t)^.flags) then
+            if not (g_opt_tree_ptr_t(t)^.op in [bit_test_top, compare_top, call_top,
+                                              func_call_top, set_compare_top, agg_compare_top,
+                                              sr_top, align_top, cache_top]) then
+              if g_opt_tree_ptr_t(t)^.count <= 4 then begin
                 cse_$is_cseable := true;
-                sz := delay_378[tr^.rlen];
+                sz := delay_378[g_opt_tree_ptr_t(t)^.rlen];
                 if sz = 0 then
-                  sz := tr^.size;
-                nopnds := tr^.count;
+                  sz := g_opt_tree_ptr_t(t)^.size;
+                nopnds := g_opt_tree_ptr_t(t)^.count;
                 for j := 1 to nopnds do begin
-                  opnds[j] := tr^.opnd[j];
+                  opnds[j] := g_opt_tree_ptr_t(t)^.opnd[j];
                   alias_$alias_desc_with_size(opnds[j], sz, descs[j].d);
                   cse_$set_hoistability(opnds[j], hoist[j]);
                 end;
@@ -681,19 +681,19 @@ begin
                           if dom(g_opt_blocks_ptr_t(il_11c)^[hoist[rel]],
                                  g_opt_blocks_ptr_t(il_11c)^[hoist[j]]) then
                             rel := j;
-                case tr^.op of
+                case g_opt_tree_ptr_t(t)^.op of
                   f_extend_top:
-                    descs[1].d.size := delay_378[tr^.w26];
+                    descs[1].d.size := delay_378[g_opt_tree_ptr_t(t)^.w26];
                   mod_top, divide_top, mul_top: begin
-                    descs[1].d.size := tr^.w26;
-                    descs[2].d.size := tr^.w28;
+                    descs[1].d.size := g_opt_tree_ptr_t(t)^.w26;
+                    descs[2].d.size := g_opt_tree_ptr_t(t)^.w28;
                   end;
                   index_top:
                     descs[1].d.size := 4;
                   unpack_top:
-                    descs[1].d.size := tr^.w26;
+                    descs[1].d.size := g_opt_tree_ptr_t(t)^.w26;
                   set_extend_top, extend_top:
-                    descs[1].d.size := tr^.w26;
+                    descs[1].d.size := g_opt_tree_ptr_t(t)^.w26;
                   addr_top:
                     descs[1].d.class := 0;
                   bit_set_top: begin
@@ -705,11 +705,11 @@ begin
               end;
       end;
     cmp_tree_node:
-      if tr^.uses <> 0 then
-        for j := 1 to tr^.count do
-          moved_check(tr^.opnd[j]);
+      if g_opt_tree_ptr_t(t)^.uses <> 0 then
+        for j := 1 to g_opt_tree_ptr_t(t)^.count do
+          moved_check(g_opt_tree_ptr_t(t)^.opnd[j]);
     cs_node:
-      if tr^.uses <> 0 then begin
+      if g_opt_tree_ptr_t(t)^.uses <> 0 then begin
         moved_check(t^.xp[5]);
         moved_check(t^.xp[6]);
       end;
@@ -718,18 +718,18 @@ begin
     cc_call:
       moved_check(t^.xp[4]);
     assign_node: begin
-      moved_check(st^.asg_lhs);
-      moved_check(st^.asg_rhs);
-      if st^.asg_x <> nil then
-        moved_check(st^.asg_x);
+      moved_check(g_opt_stmt_ptr_t(t)^.asg_lhs);
+      moved_check(g_opt_stmt_ptr_t(t)^.asg_rhs);
+      if g_opt_stmt_ptr_t(t)^.asg_x <> nil then
+        moved_check(g_opt_stmt_ptr_t(t)^.asg_x);
     end;
     eval_node:
-      for j := 1 to st^.eval_count do
-        moved_check(st^.eval_opnd[j]);
+      for j := 1 to g_opt_stmt_ptr_t(t)^.eval_count do
+        moved_check(g_opt_stmt_ptr_t(t)^.eval_opnd[j]);
     cbranch_node:
-      moved_check(st^.br_cond);
+      moved_check(g_opt_stmt_ptr_t(t)^.br_cond);
     block_entry_node: begin
-      x := st^.br_target;
+      x := g_opt_stmt_ptr_t(t)^.br_target;
       if (x^.kind <> entry_blk) and then (x^.kind <> inner_blk) then
         il_180 := x;
     end;

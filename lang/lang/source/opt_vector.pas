@@ -832,11 +832,7 @@ function bad_dindex(
 label
   10;
 var
-  i: il_$node_ptr_t;
-  a: il_$node_ptr_t;
   k: il_$kind_t;
-  b: il_$node_ptr_t;
-  c: il_$node_ptr_t;
 begin
   bad_dindex := true;
   if t = nil then
@@ -845,68 +841,74 @@ begin
     return;
   if t^.xp[9] = v then
     goto 10;
-  i := t^.xp[9];
-  if i^.kind = disp_node then begin
-    if i^.xp[6] <> v then
+  if t^.xp[9]^.kind = disp_node then begin
+    if t^.xp[9]^.xp[6] <> v then
       return;
     goto 10;
   end;
-  if i^.kind <> tree_node then
+  if t^.xp[9]^.kind <> tree_node then
     return;
-  if not ((ov_tree_ptr_t(i)^.op = lshf_top) or (ov_tree_ptr_t(i)^.op = extend_top) or
-          (ov_tree_ptr_t(i)^.op = mul_top)) then
+  if not ((ov_tree_ptr_t(t^.xp[9])^.op = lshf_top) or (ov_tree_ptr_t(t^.xp[9])^.op = extend_top) or
+          (ov_tree_ptr_t(t^.xp[9])^.op = mul_top)) then
     return;
-  if ov_tree_ptr_t(i)^.opnd[1] = v then
+  if ov_tree_ptr_t(t^.xp[9])^.opnd[1] = v then
     goto 10;
-  a := ov_tree_ptr_t(i)^.opnd[1];
-  k := a^.kind;
+  k := ov_tree_ptr_t(t^.xp[9])^.opnd[1]^.kind;
   if (k = disp_node) or else (k = ptr_node) then begin
-    if a^.xp[6] <> v then
+    if ov_tree_ptr_t(t^.xp[9])^.opnd[1]^.xp[6] <> v then
       return;
     goto 10;
   end;
-  if ov_tree_ptr_t(i)^.op = lshf_top then
+  if ov_tree_ptr_t(t^.xp[9])^.op = lshf_top then
     if k = tree_node then
-      if ov_tree_ptr_t(a)^.op = add_top then
-        if ov_tree_ptr_t(a)^.opnd[2]^.kind in [blogical_ob..char_ob, char16_ob, binteger_ob] then begin
-          b := ov_tree_ptr_t(a)^.opnd[1];
-          if b^.kind = tree_node then
-            if ov_tree_ptr_t(b)^.op = mul_top then
-              if ov_tree_ptr_t(b)^.opnd[1] = v then
-                if ov_tree_ptr_t(b)^.opnd[2]^.kind in [blogical_ob..char_ob, char16_ob, binteger_ob] then
+      if ov_tree_ptr_t(ov_tree_ptr_t(t^.xp[9])^.opnd[1])^.op = add_top then
+        if ov_tree_ptr_t(ov_tree_ptr_t(t^.xp[9])^.opnd[1])^.opnd[2]^.kind in
+            [blogical_ob..char_ob, char16_ob, binteger_ob] then begin
+          if ov_tree_ptr_t(ov_tree_ptr_t(t^.xp[9])^.opnd[1])^.opnd[1]^.kind = tree_node then
+            if ov_tree_ptr_t(ov_tree_ptr_t(ov_tree_ptr_t(t^.xp[9])^.opnd[1])^.opnd[1])^.op =
+                mul_top then
+              if ov_tree_ptr_t(ov_tree_ptr_t(ov_tree_ptr_t(
+                  t^.xp[9])^.opnd[1])^.opnd[1])^.opnd[1] = v then
+                if ov_tree_ptr_t(ov_tree_ptr_t(ov_tree_ptr_t(
+                    t^.xp[9])^.opnd[1])^.opnd[1])^.opnd[2]^.kind in [blogical_ob..char_ob,
+                    char16_ob, binteger_ob] then
                   if t^.xp[7]^.kind = fortran_symbol then begin
                     strided := true;
                     goto 10;
                   end;
         end;
-  i := t^.xp[9];
-  if ov_tree_ptr_t(i)^.op <> lshf_top then
+  if ov_tree_ptr_t(t^.xp[9])^.op <> lshf_top then
     return;
   if k <> tree_node then
     return;
-  a := ov_tree_ptr_t(i)^.opnd[1];
-  if ov_tree_ptr_t(a)^.op <> add_top then
+  if ov_tree_ptr_t(ov_tree_ptr_t(t^.xp[9])^.opnd[1])^.op <> add_top then
     return;
-  if not (ov_tree_ptr_t(a)^.opnd[2]^.kind in [blogical_ob..char_ob, char16_ob, binteger_ob]) then
+  if not (ov_tree_ptr_t(ov_tree_ptr_t(t^.xp[9])^.opnd[1])^.opnd[2]^.kind in
+      [blogical_ob..char_ob, char16_ob, binteger_ob]) then
     return;
-  b := ov_tree_ptr_t(a)^.opnd[1];
-  if b^.kind <> tree_node then
+  if ov_tree_ptr_t(ov_tree_ptr_t(t^.xp[9])^.opnd[1])^.opnd[1]^.kind <> tree_node then
     return;
-  if ov_tree_ptr_t(b)^.op <> mul_top then
+  if ov_tree_ptr_t(ov_tree_ptr_t(ov_tree_ptr_t(t^.xp[9])^.opnd[1])^.opnd[1])^.op <> mul_top then
     return;
-  c := ov_tree_ptr_t(b)^.opnd[1];
-  if c^.kind <> tree_node then
+  if ov_tree_ptr_t(ov_tree_ptr_t(ov_tree_ptr_t(t^.xp[9])^.opnd[1])^.opnd[1])^.opnd[1]^.kind <>
+      tree_node then
     return;
-  b := ov_tree_ptr_t(b)^.opnd[2];
-  if b^.kind <> fortran_symbol then
+  if ov_tree_ptr_t(ov_tree_ptr_t(ov_tree_ptr_t(t^.xp[9])^.opnd[1])^.opnd[1])^.opnd[2]^.kind <>
+      fortran_symbol then
     return;
-  if not (var_$temporary in b^.fs_attr) then
+  if not (var_$temporary in
+      ov_tree_ptr_t(ov_tree_ptr_t(ov_tree_ptr_t(t^.xp[9])^.opnd[1])^.opnd[1])^.opnd[2]^.fs_attr)
+      then
     return;
-  if ov_tree_ptr_t(c)^.op <> add_top then
+  if ov_tree_ptr_t(ov_tree_ptr_t(ov_tree_ptr_t(ov_tree_ptr_t(
+      t^.xp[9])^.opnd[1])^.opnd[1])^.opnd[1])^.op <> add_top then
     return;
-  if ov_tree_ptr_t(c)^.opnd[1] <> v then
+  if ov_tree_ptr_t(ov_tree_ptr_t(ov_tree_ptr_t(ov_tree_ptr_t(
+      t^.xp[9])^.opnd[1])^.opnd[1])^.opnd[1])^.opnd[1] <> v then
     return;
-  if not (ov_tree_ptr_t(c)^.opnd[2]^.kind in [blogical_ob..char_ob, char16_ob, binteger_ob]) then
+  if not (ov_tree_ptr_t(ov_tree_ptr_t(ov_tree_ptr_t(ov_tree_ptr_t(
+      t^.xp[9])^.opnd[1])^.opnd[1])^.opnd[1])^.opnd[2]^.kind in [blogical_ob..char_ob,
+      char16_ob, binteger_ob]) then
     return;
   strided := true;
 10:
