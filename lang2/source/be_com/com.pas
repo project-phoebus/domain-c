@@ -1658,17 +1658,16 @@ function consider_mem_dependents(
 label
   9;
 var
-  simple: boolean;
-  lr: lr_ptr_t;
-  j, s, x: lts_ptr_t;
+  o: opnd_ptr_t;
+  j, x: lts_ptr_t;
   ji, i: instr_ptr_t;
   inp: com_jbi_ptr_t;
-  o: opnd_ptr_t;
   k: integer32;
+  simple: boolean;
 begin
   consider_mem_dependents := true;
-  lr := l^.lr;
-  simple := (lr^.rrp * [rrp$fp_reg, rrp$ip_reg] = []) and not lr^.f2.physical_register;
+  simple := (l^.lr^.rrp * [rrp$fp_reg, rrp$ip_reg] = []) and
+            not l^.lr^.f2.physical_register;
   if l^.mark = m3 then
     goto 9;
   if simple then begin
@@ -1690,21 +1689,19 @@ begin
         if ji^.opc = ord(opc$join_bp) then begin
           inp := com_jbi_ptr_t(ji^.opnds[3].link);
           while inp <> nil do begin
-            s := inp^.lts;
-            if s^.mark <> m3 then
-              if s^.bb^.mark146 <> mark then begin
-                add_lr_to_list_uniquely(s^.lr, lrs);
-                s^.mark := m3;
+            if inp^.lts^.mark <> m3 then
+              if inp^.lts^.bb^.mark146 <> mark then begin
+                add_lr_to_list_uniquely(inp^.lts^.lr, lrs);
+                inp^.lts^.mark := m3;
               end;
             inp := inp^.next_op;
           end;
         end
         else if j^.l44 <> nil then begin
-          s := j^.l44;
-          if s^.mark <> m3 then
-            if s^.bb^.mark146 <> mark then begin
-              add_lr_to_list_uniquely(s^.lr, lrs);
-              s^.mark := m3;
+          if lts_ptr_t(j^.l44)^.mark <> m3 then
+            if lts_ptr_t(j^.l44)^.bb^.mark146 <> mark then begin
+              add_lr_to_list_uniquely(lts_ptr_t(j^.l44)^.lr, lrs);
+              lts_ptr_t(j^.l44)^.mark := m3;
             end;
         end;
       end;
@@ -1746,32 +1743,31 @@ begin
             consider_mem_dependents := false;
             goto 9;
           end;
-      for k := 1 to i^.h.nopnds do
-        with i^.opnds[k]: p do begin
-          if (p.h.kind in [operand$ip_reg..operand$well_behaved_memory])
-              and then (p.h.rrp * [rrp$modify, rrp$write] <> []) then begin
-            if not consider_mem_dependents(p.lts, mark, l42, m3, m2, invar,
-                                           variant, lrs, marked) then begin
-              consider_mem_dependents := false;
-              i^.l16 := m2;
-              goto 9;
-            end;
-          end
-          else if p.h.kind in [operand$argument_block_memory..
-                               operand$well_behaved_memory] then begin
-            s := p.lts;
-            if s^.f2.exposed then
-              if s^.l44 <> nil then
-                if lts_ptr_t(s^.l44)^.bb^.mark146 = mark then
-                  s := s^.l44;
-            if not consider_mem_dependents(s, mark, l42, m3, m2, invar,
-                                           variant, lrs, marked) then begin
-              consider_mem_dependents := false;
-              i^.l16 := m2;
-              goto 9;
-            end;
+      for k := 1 to i^.h.nopnds do begin
+        if (i^.opnds[k].h.kind in [operand$ip_reg..operand$well_behaved_memory])
+            and then (i^.opnds[k].h.rrp * [rrp$modify, rrp$write] <> []) then begin
+          if not consider_mem_dependents(i^.opnds[k].lts, mark, l42, m3, m2, invar,
+                                         variant, lrs, marked) then begin
+            consider_mem_dependents := false;
+            i^.l16 := m2;
+            goto 9;
+          end;
+        end
+        else if i^.opnds[k].h.kind in [operand$argument_block_memory..
+                             operand$well_behaved_memory] then begin
+          x := i^.opnds[k].lts;
+          if x^.f2.exposed then
+            if x^.l44 <> nil then
+              if lts_ptr_t(x^.l44)^.bb^.mark146 = mark then
+                x := x^.l44;
+          if not consider_mem_dependents(x, mark, l42, m3, m2, invar,
+                                         variant, lrs, marked) then begin
+            consider_mem_dependents := false;
+            i^.l16 := m2;
+            goto 9;
           end;
         end;
+      end;
     end;
     o := o^.link;
   end;

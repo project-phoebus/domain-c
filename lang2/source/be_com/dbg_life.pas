@@ -1064,14 +1064,11 @@ procedure map_physical_to_virtual_lr(
 label
   10;
 var
-  kind: integer;
   i: instr_ptr_t;
   k, j: integer32;
-  kf, jf: integer32;
-  n: integer32;
-  v: dbg_sym_ptr_t;
   vlr: lr_ptr_t;
   nlr: lr_ptr_t;
+  kind: integer;
 begin
   if rrp$ip_reg in lr^.rrp then
     kind := 1
@@ -1079,40 +1076,36 @@ begin
     kind := 2;
   i := instr;
   while i <> nil do begin
-    n := instruction_attributes[i^.opc].nresults;
-    for k := 1 to n do
+    for k := 1 to instruction_attributes[i^.opc].nresults do
       with i^.opnds[k]: op do
         if op.h.kind in [operand$ip_reg..operand$fp_reg_pair_physical] then
           if op.h.read or else op.h.intend_to_modify then
             if lr_ptr_t(op.ptr) = lr then
-              for j := k + 1 to n do
+              for j := k + 1 to instruction_attributes[i^.opc].nresults do
                 with i^.opnds[j]: o do
                   if o.h.kind in [operand$ip_reg..operand$fp_reg_pair_physical] then
                     if o.h.write or else o.h.modify then begin
-                      v := lr_ptr_t(o.ptr)^.node20;
-                      if v <> nil then
-                        if (v^.kind = fortran_symbol)
-                            or else (v^.kind = var_name) then begin
-                          kf := k;
-                          jf := j;
+                      if lr_ptr_t(o.ptr)^.node20 <> nil then
+                        if (dbg_sym_ptr_t(lr_ptr_t(o.ptr)^.node20)^.kind = fortran_symbol)
+                            or else
+                           (dbg_sym_ptr_t(lr_ptr_t(o.ptr)^.node20)^.kind = var_name) then
                           goto 10;
-                        end;
                     end;
     i := i^.next;
   end;
 10:
   if i <> nil then
-    if i^.opnds[kf].h.num = i^.opnds[jf].h.num then begin
-      vlr := i^.opnds[jf].ptr;
+    if i^.opnds[k].h.num = i^.opnds[j].h.num then begin
+      vlr := i^.opnds[j].ptr;
       dbg_life_$open_pc_range(instr^.l28, instr^.l28, 0, vlr, kind);
     end
     else begin
       nlr := gspace(88);
       dbg_lr_ptr_t(nlr)^.kind := chr(kind);
-      nlr^.f2.physical_register_number := lr_ptr_t(i^.opnds[kf].ptr)^.f2.physical_register_number;
-      nlr^.rrp := lr_ptr_t(i^.opnds[kf].ptr)^.rrp;
-      nlr^.node20 := lr_ptr_t(i^.opnds[jf].ptr)^.node20;
-      nlr^.mate := lr_ptr_t(i^.opnds[jf].ptr)^.mate;
+      nlr^.f2.physical_register_number := lr_ptr_t(i^.opnds[k].ptr)^.f2.physical_register_number;
+      nlr^.rrp := lr_ptr_t(i^.opnds[k].ptr)^.rrp;
+      nlr^.node20 := lr_ptr_t(i^.opnds[j].ptr)^.node20;
+      nlr^.mate := lr_ptr_t(i^.opnds[j].ptr)^.mate;
       dbg_life_$open_pc_range(instr^.l28, instr^.l28, 0, nlr, kind);
       dbg_life_$close_pc_range(i^.l28, kind, nlr^.f2.physical_register_number);
     end;
