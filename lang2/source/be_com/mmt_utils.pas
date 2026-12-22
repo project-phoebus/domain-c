@@ -1768,6 +1768,7 @@ procedure mmt_utils_$analyze_one_bb(
     bb: bb_ptr_t;
     level: integer32);
 var
+  st: status_$t;
   lr: lr_ptr_t;
   nxt: lr_ptr_t;
   prev: lr_ptr_t;
@@ -1776,12 +1777,11 @@ var
   last: instr_ptr_t;
   n: integer32;
   c: integer32;
-  size: integer32;
-  p: integer32;
-  ok: boolean;
-  st: status_$t;
   j: integer32;
   d: integer32;
+  p: integer32;
+  size: integer32;
+  ok: boolean;
 begin
   mmt_rtn := addr(rtn);
   mmt_level := level;

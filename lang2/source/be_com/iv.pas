@@ -1690,11 +1690,11 @@ function propagate_down_type(
 label
   1, 2;
 var
-  best, k: integer;
-  n, b: integer32;
-  pos: integer32;
-  cost, sub: iv_cost_t;
+  n: integer32;
+  sub, cost: iv_cost_t;
   c, x: iv_expr_ptr_t;
+  k, best: integer;
+  pos: integer32;
 begin
   if e = nil then
     goto 2;
@@ -1704,10 +1704,10 @@ begin
     e := create_transfer_expression(e)
   else begin
     if (e^.kind = iv_mul) and then (t = 1) then
-      for b := 0 to 31 do
-        if lshft(1, b) = e^.right^.value then begin
+      for n := 0 to 31 do
+        if lshft(1, n) = e^.right^.value then begin
           e^.kind := iv_shift;
-          e^.right^.value := b;
+          e^.right^.value := n;
           exit;
         end;
     if iv_nchildren[e^.kind] <= 0 then
@@ -1728,10 +1728,10 @@ begin
     for n := 1 to iv_nchildren[e^.kind] do
       e^.child[n] := propagate_down_type(e^.child[n], best);
     if (e^.kind = iv_mul) and then (best = 1) then
-      for b := 0 to 31 do
-        if lshft(1, b) = e^.right^.value then begin
+      for n := 0 to 31 do
+        if lshft(1, n) = e^.right^.value then begin
           e^.kind := iv_shift;
-          e^.right^.value := b;
+          e^.right^.value := n;
           exit;
         end;
     if best = 1 then

@@ -2055,62 +2055,64 @@ function walkuses(
     var t: il_$node_ptr_t;
     in r: il_$node_ptr_t): boolean;
 var
+  v: il_$node_ptr_t;
   n: il_$node_ptr_t;
   u: g_opt_cse_ptr_t;
   k: integer;
 begin
   walkuses := false;
+  v := r;
   n := t;
   if n^.kind = cse_parent_ob then
     n := g_opt_cse_ptr_t(n)^.p_tree;
   case n^.kind of
     eval_node:
       for k := g_opt_stmt_ptr_t(n)^.eval_count downto 1 do
-        if walkuses(g_opt_stmt_ptr_t(n)^.eval_opnd[k], r) then
+        if walkuses(g_opt_stmt_ptr_t(n)^.eval_opnd[k], v) then
           walkuses := true;
     cbranch_node:
-      if walkuses(g_opt_stmt_ptr_t(n)^.br_cond, r) then
+      if walkuses(g_opt_stmt_ptr_t(n)^.br_cond, v) then
         walkuses := true;
     assign_node: begin
-      if walkuses(g_opt_stmt_ptr_t(n)^.asg_lhs, r) or
-         walkuses(g_opt_stmt_ptr_t(n)^.asg_rhs, r) then
+      if walkuses(g_opt_stmt_ptr_t(n)^.asg_lhs, v) or
+         walkuses(g_opt_stmt_ptr_t(n)^.asg_rhs, v) then
         walkuses := true;
       if g_opt_stmt_ptr_t(n)^.asg_x <> nil then
-        if walkuses(g_opt_stmt_ptr_t(n)^.asg_x, r) then
+        if walkuses(g_opt_stmt_ptr_t(n)^.asg_x, v) then
           walkuses := true;
     end;
     return_node:
       if g_opt_stmt_ptr_t(n)^.x48 <> nil then
-        if walkuses(g_opt_stmt_ptr_t(n)^.x48, r) then
+        if walkuses(g_opt_stmt_ptr_t(n)^.x48, v) then
           walkuses := true;
     use_def_ob:
       if g_opt_stmt_ptr_t(n)^.x48 <> nil then
-        if walkuses(g_opt_stmt_ptr_t(n)^.x48, r) then
+        if walkuses(g_opt_stmt_ptr_t(n)^.x48, v) then
           walkuses := true;
     cmp_tree_node, tree_node:
       for k := 1 to g_opt_tree_ptr_t(n)^.count do begin
-        if walkuses(g_opt_tree_ptr_t(n)^.opnd[k], r) then
+        if walkuses(g_opt_tree_ptr_t(n)^.opnd[k], v) then
           walkuses := true;
         u := g_opt_cse_ptr_t(g_opt_tree_ptr_t(n)^.opnd[k]);
         if u^.kind = cse_use_ob then
           if g_opt_tree_ptr_t(u^.u_tree)^.op = addr_top then
-            if walkuses(u^.u_tree, r) then
+            if walkuses(u^.u_tree, v) then
               walkuses := true;
       end;
     disp_node, ptr_node, sym_disp_node:
-      if walkuses(n^.xp[6], r) then
+      if walkuses(n^.xp[6], v) then
         walkuses := true;
     dindex_node:
-      if walkuses(n^.xp[6], r) or walkuses(n^.xp[9], r) then
+      if walkuses(n^.xp[6], v) or walkuses(n^.xp[9], v) then
         walkuses := true;
     cs_node:
-      if walkuses(n^.xp[5], r) or else walkuses(n^.xp[6], r) then
+      if walkuses(n^.xp[5], v) or else walkuses(n^.xp[6], v) then
         walkuses := true;
     pf_call, cc_call:
-      if walkuses(n^.xp[4], r) then
+      if walkuses(n^.xp[4], v) then
         walkuses := true;
     var_name, fortran_symbol:
-      if n = r then
+      if n = v then
         walkuses := true;
     otherwise
   end;
