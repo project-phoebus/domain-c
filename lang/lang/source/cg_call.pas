@@ -59,8 +59,9 @@ module cg_call;
 
 type
   { The front end's type_exp result (c_objtype's type_exp_t, which this
-    unit does not open): 32 bytes, its size at +16. }
-  call_type_exp_t = array [1..8] of integer32;
+    unit does not open): 28 bytes with the frame's rounding, its size
+    at +16. }
+  call_type_exp_t = array [1..7] of integer32;
 
   { A record whose first longword is a node (a variable's +52's +8). }
   call_link_ptr_t = ^call_link_t;

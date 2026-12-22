@@ -318,7 +318,6 @@ var
   var
     te: texp_t;
     k: il_$kind_t;
-    f: 0..15;
   begin
     var_is_ok := true;
     k := v^.kind;
@@ -341,22 +340,18 @@ var
           var_is_ok := true;
       end
       else if k = fortran_symbol then begin
-        f := v^.xn[22].n0;
-        if (f = 3) or else
-           (v^.xb[22].b11 and then (f = 1) and then
+        if (v^.xn[22].n0 = 3) or else
+           (v^.xb[22].b11 and then (v^.xn[22].n0 = 1) and then
             (rshft(ord(v^.xc[45]) & 16#38, 3) = 1)) then
           if (v^.xp[8] = nil) or else
              ((v^.xp[8] <> nil) and then
               (v^.xn[5].n2 = 5)) then
             if v^.xp[7] = nil then
               if v^.xp2[14] = nil then
-                begin
-                  f := v^.xn[5].n2;
-                  if not (f in [3, 4, 8]) then
+                if not (v^.xn[5].n2 in [3, 4, 8]) then
                     if v^.fs_attr * [var_$volatile, var_$address_exposed,
                                      var_$nooptimize] = [] then
                       var_is_ok := false;
-                end;
       end;
   end;
 

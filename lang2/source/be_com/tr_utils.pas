@@ -768,16 +768,16 @@ procedure tr_utils_$merge_lrs(
 type
   lts_ptr_ptr_t = ^lts_ptr_t;
 var
-  tail: lts_ptr_ptr_t;
-  final: lts_ptr_t;
-  passed: boolean;
   l, nxt: lts_ptr_t;
   o: opnd_ptr_t;
+  tail: lts_ptr_ptr_t;                  { -16 }
   readers: opnd_ptr_t;
-  n0, n1: integer32;
-  numbered: boolean;
+  n0: integer32;
   prev_bb: bb_ptr_t;
   count: integer32;
+  final: lts_ptr_t;                     { -36 }
+  passed: boolean;
+  numbered: boolean;
 begin
   tail := addr(lr^.ltss);
   if bb = nil then
@@ -821,11 +821,10 @@ begin
       nxt := l^.next;
     end
     else begin
-      n1 := l^.bb^.order;
-      if n1 >= n0 then begin
+      if l^.bb^.order >= n0 then begin
         tail := addr(tail^^.next);
         nxt := l;
-        passed := n1 = n0;
+        passed := l^.bb^.order = n0;
       end
       else begin
         nxt := l^.next;

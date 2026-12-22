@@ -252,7 +252,6 @@ type
     size: integer32;                    { +16 }
     bytes: integer32;                   { +20 }
     flags: integer32;                   { +24 }
-    unused_28: integer32;               { +28 }
   end;
 
   { The .blocks records (written in place through obj_alloc's
@@ -1635,9 +1634,13 @@ end;
 function get_enum_rep;
 var
   te: dsd_$type_exp_t;
-  tag, e: il_$node_ptr_t;
-  name, src, rec, el: univ_ptr;
-  value: integer32;
+  src: univ_ptr;                        { -36 }
+  name: univ_ptr;                       { -40 }
+  tag: il_$node_ptr_t;
+  value: integer32;                     { -48 }
+  ename: univ_ptr;                      { -52 }
+  rec: univ_ptr;
+  el: univ_ptr;                         { -60 }
   i: 0..65535;
 begin
   if t^.kind <> enum_type then
@@ -1657,10 +1660,9 @@ begin
     t^.xp[3] := rec;
   end;
   for i := 1 to t^.xw[3] do begin
-    e := dsd_$nodes_p_t(t^.xp[4])^[i];
-    name := get_name_rep(e^.xp[1]);
+    ename := get_name_rep(dsd_$nodes_p_t(t^.xp[4])^[i]^.xp[1]);
     value := dsd_$nodes_p_t(t^.xp[4])^[i]^.xp[8]^.xl[2];
-    el := pds_$make_explicit_enum_element(name, value);
+    el := pds_$make_explicit_enum_element(ename, value);
     pds_$add_explicit_enum_element(rec, i, el);
   end;
   get_enum_rep := rec;
@@ -1687,15 +1689,22 @@ end;
 
 function get_type_rep;
 var
-  te, te2: dsd_$type_exp_t;
-  r, et, it, at: univ_ptr;
-  attr: pds_$attrs_p_t;
-  arg: univ_ptr;
-  i: integer;
-  a: il_$node_ptr_t;
-  conformant, b128: boolean;
-  w120: integer;
+  te2: dsd_$type_exp_t;                 { -32 }
+  te: dsd_$type_exp_t;                  { -64 }
   l68: integer32;
+  attr: pds_$attrs_p_t;                 { -72 }
+  arg: univ_ptr;                        { -76 }
+  a: il_$node_ptr_t;
+  it: univ_ptr;                         { -88 }
+  elem: univ_ptr;                       { -92 }
+  oelem: univ_ptr;                      { -96 }
+  at: univ_ptr;                         { -100 }
+  r: univ_ptr;                          { -104 }
+  et: univ_ptr;                         { -108 }
+  i: integer;
+  w120: integer;
+  b128: boolean;
+  conformant: boolean;
 begin
   case t^.kind of
     integer_type:
@@ -1768,9 +1777,9 @@ begin
       type_exp(t^.xp[1], addr(te));
       if (t^.kind = char_array_type) and then
          ((te.base^.kind = subr_type) or else (te.base^.kind = integer_type)) then
-        et := pds_$make_type(14, nil)
+        elem := pds_$make_type(14, nil)
       else
-        et := get_type_rep(t^.xp[1]);
+        elem := get_type_rep(t^.xp[1]);
       it := get_type_rep(t^.xp[2]);
       type_exp(t^.xp[2], addr(te));
       if t^.kind = parray_type then begin
@@ -1785,7 +1794,7 @@ begin
         w120 := 0;
         l68 := t^.xl[3];
       end;
-      r := pds_$make_array_rec(nil, nil, et, it, te.low, te.high, l68,
+      r := pds_$make_array_rec(nil, nil, elem, it, te.low, te.high, l68,
                                t^.xl[10], false, conformant, b128, 0,
                                false, w120);
       get_type_rep := pds_$make_type(22, r);
@@ -1795,10 +1804,10 @@ begin
         at := pds_$make_type(16, nil)
       else
         at := get_type_rep(t^.xp[9]);
-      et := get_type_rep(t^.xp[10]);
+      oelem := get_type_rep(t^.xp[10]);
       type_exp(t^.xp[10], addr(te2));
       type_exp(t, addr(te));
-      r := pds_$make_offset_rec(nil, nil, at, et, te2.low, te2.high,
+      r := pds_$make_offset_rec(nil, nil, at, oelem, te2.low, te2.high,
                                 t^.xw[25], t^.xl[13], te.size);
       get_type_rep := pds_$make_type(22, r);
     end;
@@ -1880,17 +1889,19 @@ end;
 function get_const_rep(
     c: il_$node_ptr_t): univ_ptr; options(val_param); internal;
 var
-  te: dsd_$type_exp_t;
+  te: dsd_$type_exp_t;                  { -32 }
+  quad: array [1..4] of integer32;      { -48 }
+  pair: array [1..2] of integer32;      { -56 }
+  single: integer32;                    { -60 }
+  value: integer32;
+  val: univ_ptr;
+  typ: univ_ptr;                        { -72 }
+  src: univ_ptr;                        { -76 }
+  name: univ_ptr;                       { -80 }
+  len: integer32;
   v: il_$node_ptr_t;
   i: 0..65535;
   zeros: 0..65535;
-  len: integer32;
-  value: integer32;
-  shifted: integer32;
-  single: integer32;
-  pair: array [1..2] of integer32;
-  quad: array [1..4] of integer32;
-  name, src, typ, val: univ_ptr;
 begin
   if c^.kind = fortran_symbol then
     te.size := sz_fsym(c)
@@ -1928,12 +1939,10 @@ begin
     value := v^.int_value;
   case v^.kind of
     blogical_ob, ubinteger_ob, binteger_ob: begin
-      shifted := lshft(value, 24);
-      val := pds_$make_constant_value(shifted, te.size);
+      val := pds_$make_constant_value(lshft(value, 24), te.size);
     end;
     slogical_ob, sinteger_ob, usinteger_ob: begin
-      shifted := lshft(value, 16);
-      val := pds_$make_constant_value(shifted, te.size);
+      val := pds_$make_constant_value(lshft(value, 16), te.size);
     end;
     llogical_ob, linteger_ob, ulinteger_ob: begin
       single := value;
@@ -1941,12 +1950,10 @@ begin
     end;
     integer_ob:
       if te.size = 1 then begin
-        shifted := lshft(value, 24);
-        val := pds_$make_constant_value(shifted, te.size);
+        val := pds_$make_constant_value(lshft(value, 24), te.size);
       end
       else if te.size = 2 then begin
-        shifted := lshft(value, 16);
-        val := pds_$make_constant_value(shifted, te.size);
+        val := pds_$make_constant_value(lshft(value, 16), te.size);
       end
       else begin
         single := value;
@@ -1955,8 +1962,7 @@ begin
     real_ob: val := pds_$make_constant_value(v^.xl[4], te.size);
     dpreal_ob: val := pds_$make_constant_value(v^.xl[3], te.size);
     char_ob: begin
-      shifted := lshft(v^.int_value, 24);
-      val := pds_$make_constant_value(shifted, te.size);
+      val := pds_$make_constant_value(lshft(v^.int_value, 24), te.size);
     end;
     char_string_ob: val := pds_$make_constant_value(v^.str_chars, te.size);
     set_con_ob,
@@ -1989,7 +1995,11 @@ end;
 function get_entry_rep(
     r: il_$node_ptr_t): univ_ptr; options(val_param); internal;
 var
-  name, src, sig, e: univ_ptr;
+  e: univ_ptr;
+  sig: univ_ptr;                        { -12 }
+  src: univ_ptr;                        { -16 }
+  name: univ_ptr;                       { -24 }
+  zero: integer;                        { -26 }
 begin
   if not ((r^.kind = function_blk) or (r^.kind = procedure_blk)
           or (r^.kind = program_blk)) then
@@ -1997,7 +2007,8 @@ begin
   name := get_name_rep(r^.xp[74]);
   src := get_src_loc_rep(r^.xw[150]);
   sig := get_signature_rep(r);
-  e := pds_$make_entry_rec(name, nil, src, sig, 0);
+  zero := 0;
+  e := pds_$make_entry_rec(name, nil, src, sig, zero);
   add_obj_to_loc_fixup_list(r, r, e);
   get_entry_rep := e;
 end;

@@ -109,7 +109,7 @@ type
   coff_syms_$type_exp_t = record
     unused: array [0..4] of integer32;  { +0 }
     size: integer32;                    { +20 }
-    unused_24: array [0..1] of integer32;
+    unused_24: integer32;
   end;
 
 var

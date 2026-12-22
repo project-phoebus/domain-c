@@ -962,16 +962,16 @@ type
   end;
 var
   depth: integer32;
-  weight, reload, cost: ra_real_t;
-  nsimple: integer32;
-  bbdepth: integer32;
-  i: instr_ptr_t;
-  attr: instr_attr_ptr_t;
+  nsimple: integer32;                   { -8 }
   lts: ra_lts_ptr_t;
   lr: ra_lr_ptr_t;
+  i: instr_ptr_t;                       { -20 }
+  weight: ra_real_t;                    { -24 }
+  bbdepth: integer32;                   { -28 }
+  cost: ra_real_t;                      { -32 }
+  reload: ra_real_t;                    { -36 }
   rtn: rtn_ptr_t;
-  v: ra_var_ptr_t;
-  fs: ra_fsym_ptr_t;
+  attr: instr_attr_ptr_t;               { -44 }
   k: integer;
 begin
   ra_$clean_bb_and_init_bit_vectors(bb, [ra_class], true);
@@ -1074,28 +1074,26 @@ begin
                 [ra_lts_ptr_t(op.lts)^.lr^.f2.physical_register_number & 31];
           operand$displacement_stack_frame:
             if ra_final then begin
-              v := ra_var_ptr_t(op.link);
-              case v^.kind of
+              case ra_var_ptr_t(op.link)^.kind of
                 var_name:
-                  if v^.flags * [8, 27] = [] then begin
-                    v^.flags := v^.flags - [18] + [27];
-                    if 17 in v^.flags then begin
-                      if v^.size <= 32 then
-                        v^.align := 2
+                  if ra_var_ptr_t(op.link)^.flags * [8, 27] = [] then begin
+                    ra_var_ptr_t(op.link)^.flags := ra_var_ptr_t(op.link)^.flags - [18] + [27];
+                    if 17 in ra_var_ptr_t(op.link)^.flags then begin
+                      if ra_var_ptr_t(op.link)^.size <= 32 then
+                        ra_var_ptr_t(op.link)^.align := 2
                       else
-                        v^.align := 3;
+                        ra_var_ptr_t(op.link)^.align := 3;
                     end
-                    else if v^.align > 3 then
+                    else if ra_var_ptr_t(op.link)^.align > 3 then
                       bug_check('RA_$INITIALIZE_BASIC_BLOCK -- alignment greater than quadword%$');
-                    v^.next := ra_frame_objs;
-                    ra_frame_objs := v;
+                    ra_var_ptr_t(op.link)^.next := ra_frame_objs;
+                    ra_frame_objs := ra_var_ptr_t(op.link);
                   end;
                 fortran_symbol: begin
-                  fs := ra_fsym_ptr_t(v);
-                  if fs^.flags * [8, 27] = [] then begin
-                    fs^.flags := fs^.flags - [18] + [27];
-                    fs^.next := ra_frame_objs;
-                    ra_frame_objs := v;
+                  if ra_fsym_ptr_t(op.link)^.flags * [8, 27] = [] then begin
+                    ra_fsym_ptr_t(op.link)^.flags := ra_fsym_ptr_t(op.link)^.flags - [18] + [27];
+                    ra_fsym_ptr_t(op.link)^.next := ra_frame_objs;
+                    ra_frame_objs := ra_var_ptr_t(op.link);
                   end;
                   end;
                 otherwise
