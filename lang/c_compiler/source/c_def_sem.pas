@@ -1149,16 +1149,16 @@ function def_varn;
 label
   8, 9;
 var
-  nvat: c_vat_t;
-  bss: boolean;
-  s, res: c_sym_ptr_t;
-  ov: c_vat_t;
   t1, t2: type_exp_t;
-  k: integer;
-  blk: c_blk_ptr_t;
   t: c_type_ptr_t;
   holder: c_tag_ptr_t;
   x: il_$node_ptr_t;
+  blk: c_blk_ptr_t;
+  s, res: c_sym_ptr_t;
+  nvat: c_vat_t;
+  ov: c_vat_t;
+  k: integer;
+  bss: boolean;
 
   { update_attr - the declaration's attributes into v: its flags
     (replaced, or added to), its size (the variable's kept when none
@@ -2040,9 +2040,9 @@ end;
 
 function def_ptr;
 var
-  p: c_type_ptr_t;
-  a: c_dattr_t;
   te: type_exp_t;
+  a: c_dattr_t;
+  p: c_type_ptr_t;
   n: integer32;
 begin
   if into <> nil then
@@ -2512,12 +2512,13 @@ function def_arr;
 label
   1;
 var
-  te, ti: type_exp_t;
   a: c_dattr_t;
-  al2, n: integer;
-  m, r, sz, old, y: integer32;
-  arr: c_type_ptr_t;
+  ti, te: type_exp_t;
+  m, sz, old: integer32;
   holder: c_tag_ptr_t;
+  arr: c_type_ptr_t;
+  r, y: integer32;
+  al2, n: integer;
 begin
   type_exp(elem.dtype, addr(te));
   a := elem.attr;

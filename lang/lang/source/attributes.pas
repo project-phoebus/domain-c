@@ -802,19 +802,19 @@ function merge_attribs_natural(
     var attr: univ attr_tattr_t;
     typ: il_$node_ptr_t): attr_bits_t;
 var
-  an: attr_node_ptr_t;
-  have: boolean;
-  t: attr_tattr_t;                      { -56 }
   texp: type_exp_t;                     { -32 }
-  conflict: attr_bits_t;                  { -68 }
-  negative: boolean;                    { -90 }
+  t: attr_tattr_t;                      { -56 }
+  an: attr_node_ptr_t;
+  f: c_field_ptr_t;
+  conflict: attr_bits_t;                { -68 }
   bits: integer32;
   mask: integer32;
-  n: integer;
   pad_natural: integer32;
   pad_align: integer32;
-  f: c_field_ptr_t;
   flags: attr_bits_t;
+  negative: boolean;                    { -90 }
+  have: boolean;
+  n: integer;
 begin
   have := false;
   if (typ = nil) or else (typ = il_178) then begin

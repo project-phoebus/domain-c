@@ -992,9 +992,9 @@ end;
 
 function add_dindexn;
 var
+  te: type_exp_t;                       { -32 }
   ph: add_node_$phase_t;                { D5 }
   x: an_ptr_t;                          { -40 }
-  te: type_exp_t;                       { -32 }
 begin
   ph := (getphase(base_val) + getphase(item)) - [phase_vis, phase_dly];
   x := gspace(44);

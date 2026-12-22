@@ -582,15 +582,16 @@ procedure func_call_stat(
     builtin: boolean;
     code: integer); options(val_param); internal;
 var
-  s: c_tokset_t;
-  fname, lab: c_name_t;
-  ctx: integer;
-  conv: boolean;
-  params: c_parlist_ptr_t;
   tt: type_exp_t;
-  nargs, argno: integer;
-  no_proto, done, ok: boolean;
+  fname, lab: c_name_t;
+  s: c_tokset_t;
   t, pt: c_type_ptr_t;
+  params: c_parlist_ptr_t;
+  nargs, argno: integer;
+  ctx: integer;
+  no_proto, done: boolean;
+  conv: boolean;
+  ok: boolean;
 begin
   check(102, follow + [ctk_lparen]);
   nargs := 0;

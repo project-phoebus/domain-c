@@ -359,8 +359,8 @@ procedure adjust_length(
     mode: integer;
     len: ulen_t); options(val_param); internal;
 var
-  tt: type_exp_t;                       { -64 }
   saved: type_exp_t;                    { -32 }
+  tt: type_exp_t;                       { -64 }
   t: c_type_ptr_t;
   sgn: boolean;
 begin

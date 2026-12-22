@@ -2539,11 +2539,11 @@ var
   op: c_name_t;
   s: c_tokset_t;
   nm: c_name_t;
-  last: integer;
-  ctx: integer;
-  n: integer;
   t: c_type_ptr_t;
   sv: c_sym_ptr_t;
+  last: integer;
+  n: integer;
+  ctx: integer;
 begin
   op.line := lex_line;
   sv := nil;
