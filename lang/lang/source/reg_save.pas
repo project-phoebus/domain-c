@@ -677,7 +677,7 @@ begin
     bug_check('reg_save\registers_consumed_by_agg_aop -- not an agg_aop assign%$');
   unit := 4;
   if s^.asg_flags.chars then
-    if unaligned(s^.asg_rhs) or else unaligned(s^.asg_lhs) then
+    if unaligned(s^.asg_rhs) or unaligned(s^.asg_lhs) then
       unit := 1;
   if s^.asg_rlen = rlen_cs then
     size := s^.asg_size - s^.asg_w56

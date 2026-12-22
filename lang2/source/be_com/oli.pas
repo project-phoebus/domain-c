@@ -1900,11 +1900,11 @@ function oli_$compare_memory_references(
     report: boolean;
     out disp: integer32): integer; options(val_param);
 var
+  sa, sb, d1, d2: integer32;
+  init_b, init_a, inc_b, inc_a: iv_expr_ptr_t;
+  disp_b, disp_a, base_b, base_a: opnd_ptr_t;
   r: integer;
   va: boolean;
-  base_a, disp_a, base_b, disp_b: opnd_ptr_t;
-  inc_a, inc_b, init_a, init_b: iv_expr_ptr_t;
-  sa, sb, d1, d2: integer32;
 begin
   if a = b then begin
     oli_$compare_memory_references := 1;
@@ -1921,9 +1921,9 @@ begin
     oli_$compare_memory_references := r;
     return;
   end;
-  va := mem_ref_via_non_const_induction_variable(a, base_a, disp_a);
-  if not (mem_ref_via_non_const_induction_variable(b, base_b, disp_b)
-      and va) then begin
+  va := mem_ref_via_non_const_induction_variable(a, base_a, disp_a) and
+      mem_ref_via_non_const_induction_variable(b, base_b, disp_b);
+  if not va then begin
     oli_$compare_memory_references := r;
     oli_mem_dep := 2;
     return;
@@ -1941,8 +1941,9 @@ begin
         r := 3;
     end
     else begin
-      va := iv_expressions_differ_by_const(inc_a, inc_b, d1);
-      if iv_expressions_differ_by_const(init_a, init_b, d2) and then va then
+      va := iv_expressions_differ_by_const(inc_a, inc_b, d1) and
+          iv_expressions_differ_by_const(init_a, init_b, d2);
+      if va then
         if sa = sb then
           if d2 mod d1 <> 0 then
             r := 3;
@@ -2115,10 +2116,10 @@ begin
             operand$well_behaved_memory] then
           if i^.opnds[k + 3].h.kind in [operand$ip_reg..
               operand$well_behaved_memory] then
-            if not (modified(i^.opnds[k].lts) or else
+            if not (modified(i^.opnds[k].lts) or
                 modified(i^.opnds[k + 3].lts)) then
               if can_join(i^.opnds[k].lts, i^.opnds[3].lts)
-                  and then can_join(i^.opnds[k].lts, i^.opnds[3].lts)
+                  and can_join(i^.opnds[k].lts, i^.opnds[3].lts)
                   and parity_matches(i, k, 3)
                   and parity_matches(i, k + 1, 6) then begin
                 res := true;

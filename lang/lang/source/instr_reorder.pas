@@ -198,35 +198,19 @@ var
       b: codegen_$cell_ptr_t): boolean; options(val_param);
   var
     r: boolean;
-    na: boolean;
-    nb: boolean;
-    sa: boolean;
-    sb: boolean;
-    t: boolean;
   begin
-    na := not_ok_to_move(a);
-    nb := not_ok_to_move(b);
-    if na or nb then
+    if not_ok_to_move(a) or not_ok_to_move(b) then
       test_operands := true
     else begin
       r := is_same(a^.ads2, b^.ads2);
-      sa := no_src_ads(a^.kind);
-      sb := no_src_ads(b^.kind);
-      if sa and then not sb then begin
-        t := is_same(a^.ads2, b^.ads1);
-        r := r or t;
-      end
-      else if sb and then not sa then begin
-        t := is_same(a^.ads1, b^.ads2);
-        r := r or t;
-      end
-      else if not sa and then not sb then begin
-        t := is_same(a^.ads1, b^.ads1);
-        r := r or t;
-        t := is_same(a^.ads1, b^.ads2);
-        r := r or t;
-        t := is_same(a^.ads2, b^.ads1);
-        r := r or t;
+      if no_src_ads(a^.kind) and then not no_src_ads(b^.kind) then
+        r := r or is_same(a^.ads2, b^.ads1)
+      else if no_src_ads(b^.kind) and then not no_src_ads(a^.kind) then
+        r := r or is_same(a^.ads1, b^.ads2)
+      else if not no_src_ads(a^.kind) and then not no_src_ads(b^.kind) then begin
+        r := r or is_same(a^.ads1, b^.ads1);
+        r := r or is_same(a^.ads1, b^.ads2);
+        r := r or is_same(a^.ads2, b^.ads1);
       end;
       test_operands := r;
     end;
@@ -285,20 +269,10 @@ var
   function cannot_move(
       a: codegen_$cell_ptr_t;
       b: codegen_$cell_ptr_t): boolean; options(val_param);
-  var
-    r: boolean;
-    t: boolean;
   begin
-    r := test_operands(a, b) or (b = s^.head);
-    t := testcc(nxtcc(b), get_mask(nxtcc(b)));
-    r := r or t;
-    t := testcc(b, get_mask(b));
-    r := r or t;
-    t := store_to_memory(a);
-    r := r or t;
-    t := store_to_memory(b);
-    r := r or t;
-    cannot_move := r;
+    cannot_move := test_operands(a, b) or (b = s^.head) or
+        testcc(nxtcc(b), get_mask(nxtcc(b))) or testcc(b, get_mask(b)) or
+        store_to_memory(a) or store_to_memory(b);
   end;
 
   { reorder_dest_mem - after store c: the instruction two ahead moved

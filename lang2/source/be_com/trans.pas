@@ -890,12 +890,12 @@ begin
               if motion = 0 then begin
                 if o2.h.write then
                   if bv_$test(i2^.bb^.live_in, lr2)
-                      or else bv_$test(bb^.live_out, lr2) then
+                      or bv_$test(bb^.live_out, lr2) then
                     return;
               end
               else if o2.h.rrp * [rrp$read, rrp$intend_to_modify] = [rrp$read] then
                 if bv_$test(i2^.bb^.live_out, lr2)
-                    or else bv_$test(bb^.live_in, lr2) then
+                    or bv_$test(bb^.live_in, lr2) then
                   return;
             end;
         end;
@@ -956,11 +956,11 @@ begin
           lr := regs^[r + base];
           if motion = 0 then begin
             if bv_$test(i2^.bb^.live_in, lr)
-                or else bv_$test(bb^.live_out, lr) then
+                or bv_$test(bb^.live_out, lr) then
               return;
           end
           else if bv_$test(i2^.bb^.live_out, lr)
-              or else bv_$test(bb^.live_in, lr) then
+              or bv_$test(bb^.live_in, lr) then
             return;
         end;
     end;

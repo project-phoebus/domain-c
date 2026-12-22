@@ -785,12 +785,11 @@ function mmt_utils_$addr_compare(
     report: boolean;
     out disp: integer32): integer;
 var
+  x: opnd_ptr_t;
+  index_b, base_b, index_a, base_a: opnd_ptr_t;
+  e, d: integer32;
   da, db: alias_$desc_ptr_t;
-  base_a, index_a, base_b, index_b, x: opnd_ptr_t;
   ok: boolean;
-  d, e: integer32;
-  sa: 0..65535;
-  sb: 0..65535;
   s1, s2: integer;
   neg: boolean;
 begin
@@ -809,8 +808,8 @@ begin
     if da^.phase_34 and then db^.phase_34 then
       return;
   end;
-  ok := get_base_and_index(a, base_a, index_a);
-  ok := get_base_and_index(b, base_b, index_b) and ok;
+  ok := get_base_and_index(a, base_a, index_a) and
+      get_base_and_index(b, base_b, index_b);
   if not ok then
     return;
   if not disp_known(base_a, base_b, d) then begin
@@ -839,12 +838,12 @@ begin
     return;
   d := d + e;
   disp := d;
-  sa := instruction_attributes[a^.opc].log2_size;
-  sb := instruction_attributes[b^.opc].log2_size;
   if d = 0 then begin
-    if sa = sb then
+    s1 := instruction_attributes[a^.opc].log2_size;
+    s2 := instruction_attributes[b^.opc].log2_size;
+    if s1 = s2 then
       mmt_utils_$addr_compare := 1
-    else if sa < sb then
+    else if s1 < s2 then
       mmt_utils_$addr_compare := 5
     else
       mmt_utils_$addr_compare := 4;
@@ -853,13 +852,13 @@ begin
   if d < 0 then begin
     disp := -disp;
     neg := true;
-    s1 := sa;
-    s2 := sb;
+    s1 := instruction_attributes[a^.opc].log2_size;
+    s2 := instruction_attributes[b^.opc].log2_size;
   end
   else begin
     neg := false;
-    s1 := sb;
-    s2 := sa;
+    s1 := instruction_attributes[b^.opc].log2_size;
+    s2 := instruction_attributes[a^.opc].log2_size;
   end;
   if lshft(1, s1) <= disp then
     mmt_utils_$addr_compare := 3

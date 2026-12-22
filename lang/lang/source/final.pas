@@ -4146,7 +4146,7 @@ begin
      sameaddr(c^.ads1, pv^.ads2) and then sameaddr(pv^.ads1, c^.ads2) and then
      not has_untouchable_mem_attrs(c^.ads1) and then
      not has_untouchable_mem_attrs(c^.ads2) then
-    if not (has_xcrement_addressing(c^.ads2) or else
+    if not (has_xcrement_addressing(c^.ads2) or
             has_xcrement_addressing(c^.ads1)) then
       goto 7;
   if in_range(ops_0_2_t(c^.op)) and sameaddr(c^.ads1, c^.ads2) and then
@@ -5247,7 +5247,6 @@ label
 var
   r: boolean;
   p: codegen_$cell_ptr_t;
-  b: boolean;
 
   { local_var_ref - a is A6-relative at a displacement not above 0.
 
@@ -5269,8 +5268,7 @@ begin
   p := nxtlcc(c);
   while p^.kind <> unlk_instyp do begin
     if final_$reg_is_used(p, 14) <> 0 then begin
-      b := local_var_ref(p^.ads1);
-      if b or local_var_ref(p^.ads2) then
+      if local_var_ref(p^.ads1) or local_var_ref(p^.ads2) then
         goto 9;
     end;
     p := nxtlcc(p);

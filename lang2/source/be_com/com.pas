@@ -3160,12 +3160,14 @@ function attempt_store_elimination(
 label
   1, 9;
 var
-  r, dnd, r1, r2: boolean;
-  mo, m, m2: opnd_ptr_t;
-  k, disp: integer32;
+  bpb, bpa, bp2, bp: utils_$birthpoint_t;
+  m, m2, mo: opnd_ptr_t;
+  k: integer32;
   i, ld: instr_ptr_t;
   c: 0..15;
-  bp, bp2, bpa, bpb: utils_$birthpoint_t;
+  dnd: boolean;
+  disp: integer32;
+  r, r1: boolean;
 begin
   r := false;
   mo := nil;
@@ -3234,9 +3236,8 @@ begin
     if bp2.lts^.refs <> m2 then
       goto 9;
   end;
-  r1 := get_mem_birthpoint(ld, bpa);
-  r2 := get_mem_birthpoint(st, bpb);
-  if not (r2 and then r1) then
+  r1 := get_mem_birthpoint(ld, bpa) and get_mem_birthpoint(st, bpb);
+  if not r1 then
     goto 9;
   if not utils_$compare_birthpoints(bpa, bpb) then
     goto 9;
