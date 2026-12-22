@@ -1175,9 +1175,10 @@ type
       4: (w8: integer;                  { +8 }
           w10: 0..65535;                { +10 }
           w12: integer;                 { +12 }
-          chars14: array [1..256] of char);    { +14 }
+          chars14: array [1..122] of char);    { +14: 136 bytes in
+                                          bin.pas's put_exception }
       5: (b8, b9, b10, b11: char;       { +8 }
-          chars: array [1..256] of char);      { +12 }
+          chars: array [1..124] of char);      { +12 }
   end;
 
   { A literal pool entry (asm's add_literal_to_literal_pool, from its

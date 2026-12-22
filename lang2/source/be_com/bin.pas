@@ -296,7 +296,9 @@ type
     words: array [1..32767] of integer; { +18 }
   end;
 
-  name_t = varying [1024] of char;
+  { A routine's qualified name (sym_$fully_qualified_routine_name stops
+    at 256). }
+  name_t = varying [256] of char;
 
 var
   stub_heap: mrh_$heap_t;               { +0x0 }
@@ -1077,15 +1079,12 @@ function resolve_ap_or_sf_relative_disp(
     opnd: opnd_ptr_t;
     cell: cell_ptr_t;
     rtn: bin_rtn_ptr_t): integer32; options(val_param); internal;
+label
+  99;
 var
-  d: integer32;
-  sym: bin_sym_ptr_t;
-  owner: univ_ptr;
-  pos: cell_pos_ptr_t;
-  line: integer32;
   x: integer32;
-  map: line_map_ptr_t;
-  report: boolean;
+  d: integer32;
+  line: integer32;
 begin
   d := sym_$displacement(opnd^.link) + opnd^.value;
   if (d > 32767) or else (d < -32768) then
@@ -1093,35 +1092,27 @@ begin
   if opnd^.h.num >= 128 then
     if lshft(1, instruction_attributes[cell^.h.opc].log2_size) + d >
        frame_limit then begin
-      sym := univ_ptr(opnd^.link);
-      report := true;
       if not rtn^.f226.pushed then begin
-        if sym^.kind = fortran_symbol then begin
-          if (sym^.w26 & 256) <> 0 then begin
-            owner := sym^.p40;
-            report := owner = univ_ptr(rtn^.node);
-          end;
+        if bin_sym_ptr_t(opnd^.link)^.kind = fortran_symbol then begin
+          if (bin_sym_ptr_t(opnd^.link)^.w26 & 256) <> 0 then
+            if bin_sym_ptr_t(opnd^.link)^.p40 <> univ_ptr(rtn^.node) then
+              goto 99;
         end
-        else if (sym^.w34 & 256) <> 0 then begin
-          owner := sym^.p20;
-          report := owner = univ_ptr(rtn^.node);
-        end;
+        else if (bin_sym_ptr_t(opnd^.link)^.w34 & 256) <> 0 then
+          if bin_sym_ptr_t(opnd^.link)^.p20 <> univ_ptr(rtn^.node) then
+            goto 99;
       end;
-      if report then begin
-        pos := addr(cell^.l16);
-        if cell^.h.b0_1 then
-          line := pos^.p^.line
-        else
-          line := pos^.line;
-        sym := univ_ptr(opnd^.link);
-        if sym^.kind = fortran_symbol then
-          x := 0
-        else
-          x := sym^.l4;
-        map := lst_13c;
-        cgerr(34, map^[line], univ_ptr(x));
-      end;
+      if cell^.h.b0_1 then
+        line := cell_pos_ptr_t(addr(cell^.l16))^.p^.line
+      else
+        line := cell_pos_ptr_t(addr(cell^.l16))^.line;
+      if bin_sym_ptr_t(opnd^.link)^.kind = fortran_symbol then
+        x := 0
+      else
+        x := bin_sym_ptr_t(opnd^.link)^.l4;
+      cgerr(34, line_map_ptr_t(lst_13c)^[line], univ_ptr(x));
     end;
+99:
   resolve_ap_or_sf_relative_disp := d;
 end;
 
@@ -1202,15 +1193,15 @@ end;
 procedure put_exception(
     e: exc_ptr_t); options(val_param); internal;
 var
+  cell_2: cell_t;
+  cell_1: cell_t;
+  lit: lit_t;
+  pool: lpe_t;
   h: record
     case integer of
       1: (l: integer32);
       2: (h: cell_hdr_t);
   end;
-  pool: lpe_t;
-  lit: lit_t;
-  cell_1: cell_t;
-  cell_2: cell_t;
 begin
   if not stub_form then begin
     h.l := 16#00690000;
@@ -1223,11 +1214,11 @@ begin
     cell_1.opnds[2].h.kind := operand$ip_reg_like;
     cell_1.opnds[2].h.count := 0;
     cell_1.opnds[2].h.num := 30;
-    cell_1.opnds[2].value := 0;
+    cell_1.opnds[2].link := nil;
     cell_1.opnds[3].h.kind := operand$ip_reg;
     cell_1.opnds[3].h.num := 4;
     cell_1.opnds[3].h.count := 0;
-    cell_1.opnds[3].value := 0;
+    cell_1.opnds[3].link := nil;
     lit.kind := 3;
     lit.p0 := nil;
     pool.lit := addr(lit);
@@ -1235,7 +1226,7 @@ begin
   end;
   cell_2.next := nil;
   cell_2.opnds[1].h.kind := operand$immediate;
-  cell_2.opnds[1].value := 0;
+  cell_2.opnds[1].link := nil;
   if emitting then begin
     bin_$advance_to_location(e^.loc);
     if not stub_form then begin
@@ -1377,43 +1368,39 @@ procedure bin_$emit_compilation_pure_text;
 label
   skip;
 var
-  unused_4: array [1..3076] of char;
-  cell_nop: cell_t;
-  cell_fnop: cell_t;
-  name: name_t;
-  rtn: bin_rtn_ptr_t;
-  sect: bin_sect_ptr_t;
-  unused_6440: integer32;
-  k: integer32;
-  count: integer32;
-  h: record
+  { In the frame's order.  Those without an offset are in registers in
+    the original: the frame has as many free places as there are of them,
+    but which is where is not known. }
+  cell_nop: cell_t;                     { -3080 }
+  cell_fnop: cell_t;                    { -6160 }
+  name: name_t;                         { -6424 }
+  loc: src_loc_t;                       { -6428 }
+  rtn: bin_rtn_ptr_t;                   { -6432 }
+  sect: bin_sect_ptr_t;                 { -6436 }
+  d: integer32;
+  k: integer32;                         { -6444 }
+  count: integer32;                     { -6448 }
+  h: record                             { -6452 }
     case integer of
       1: (l: integer32);
       2: (h: cell_hdr_t);
   end;
-  data_sect: univ_ptr;
-  unused_6464: integer32;
-  unused_6468: integer32;
-  block: bin_node_ptr_t;
-  node: bin_node_ptr_t;
-  unused_6480: integer32;
-  line: integer;
-  file_index: integer;
-  first: boolean;
-  verbose: boolean;
-  n: integer32;
-  n2: integer32;
-  n3: integer32;
   cell: cell_ptr_t;
-  cls: instr_class_t;
-  opc: opc$w_t;
-  d: integer32;
+  data_sect: univ_ptr;                  { -6460 }
   mask: integer32;
-  loc: src_loc_t;
-  pool: lpe_ptr_t;
   target: bin_node_ptr_t;
+  block: bin_node_ptr_t;                { -6472 }
+  node: bin_node_ptr_t;                 { -6476 }
   kp: bin_node_ptr_t;
-  saved: integer;
+  line: integer;                        { -6482 }
+  file_index: integer;                  { -6484 }
+  opc: opc$w_t;
+  first: boolean;                       { -6488 }
+  verbose: boolean;                     { -6490 }
+  cls: instr_class_t;
+  n: integer32;                         { -6496 }
+  n2: integer32;                        { -6500 }
+  n3: integer32;                        { -6504 }
 begin
   listing := cargs_$options.exp;
   if listing then begin
@@ -1560,8 +1547,7 @@ begin
                 if at_backend_switches.sw10 then
                   vfmt_$write('obj        literal_pool_entry reference = %8ZLX%.',
                               cell^.opnds[1].link);
-                pool := univ_ptr(cell^.opnds[1].link);
-                d := pool^.addr + cell^.opnds[1].value - cell^.l8;
+                d := lpe_ptr_t(cell^.opnds[1].link)^.addr + cell^.opnds[1].value - cell^.l8;
                 if (d > 32767) or else (d < -32768) then
                   bug_check('BIN_$EMIT_COMPILATION_PURE_TEXT -- literal pool displacement exceeds 16 bits%$');
                 end;
@@ -1608,13 +1594,12 @@ begin
               bin_$put_cc_long_to_pure_text(cell^);
           if cls = class$fp_control then begin
             cell^.l12 := (cell^.l12 & 4095) ! 16#E40000;
-            saved := cell^.h.opc;
             cell^.h.opc := 1;
             if listing then
               lst_$display_code_cell(cell);
             if emitting then
               bin_$put_cc_long_to_pure_text(cell^);
-            cell^.h.opc := saved;
+            cell^.h.opc := opc;
           end
           else if cell^.h.continued and then
                   not (cls in [class$fp_double, class$immediate,

@@ -2607,7 +2607,6 @@ label
 var
   k: integer32;
   kind: integer;
-  d: integer32;
 begin
   if (fp_registers_busy[i^.opc * 2] + sc_fp_reads > sched_3158) or else
      (fp_registers_busy[i^.opc * 2 + 1] + sc_fp_writes + ord(i^.b41) >
@@ -2716,12 +2715,11 @@ begin
          (il_$node_ptr_t(i^.opnds[k].link)^.kind <> var_name) or else
          (i^.opnds[k].link <> sc_int_slot^.opnds[k].link) then
         goto 99;
-      d := i^.opnds[k].value - sc_int_slot^.opnds[k].value;
-      if d = 4 then begin
+      if i^.opnds[k].value - sc_int_slot^.opnds[k].value = 4 then begin
         f.swapped := false;
         goto 98;
       end;
-      if d = -4 then begin
+      if i^.opnds[k].value - sc_int_slot^.opnds[k].value = -4 then begin
         f.swapped := true;
         goto 98;
       end;
