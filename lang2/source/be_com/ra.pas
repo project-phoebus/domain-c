@@ -4067,32 +4067,28 @@ procedure ra_$open_registers(
     out lo: bv_word_t;
     out needed: integer32); options(val_param); internal;
 var
-  w_hi, w_lo, w_ip, bit: bv_word_t;
   conv: call_conv_$ptr_t;
   avail, used: ra_set64_t;
   reg: integer32;
+  w_ip: bv_word_t;
   paired: boolean;
-  sf: ra_lr_ptr_t;
 begin
-  w_hi := (bv_word_t(rtn^.written_fp[0]) + ra_fp_used.hi + ra_fp_clobbered.hi) -
-      ra_fp_reserved.hi;
-  rtn^.written_fp[0] := integer32(w_hi);
-  w_lo := (bv_word_t(rtn^.written_fp[1]) + ra_fp_used.lo + ra_fp_clobbered.lo) -
-      ra_fp_reserved.lo;
-  rtn^.written_fp[1] := integer32(w_lo);
+  rtn^.written_fp[0] := integer32((bv_word_t(rtn^.written_fp[0]) + ra_fp_used.hi +
+      ra_fp_clobbered.hi) - ra_fp_reserved.hi);
+  rtn^.written_fp[1] := integer32((bv_word_t(rtn^.written_fp[1]) + ra_fp_used.lo +
+      ra_fp_clobbered.lo) - ra_fp_reserved.lo);
   w_ip := (bv_word_t(rtn^.written_ip) + ra_ip_used + ra_ip_clobbered) -
       ra_ip_reserved;
   rtn^.written_ip := integer32(w_ip);
   conv := ra_rtn_ptr_t(rtn)^.conv;
   if not ra_final then begin
     if ra_class = ra_pair then begin
-      rtn^.written_fp[0] := (rshft(integer32(w_hi), 1) ! rtn^.written_fp[0]) &
+      rtn^.written_fp[0] := (rshft(rtn^.written_fp[0], 1) ! rtn^.written_fp[0]) &
           16#55555555;
-      w_hi := bv_word_t(rtn^.written_fp[0]);
       rtn^.written_fp[1] := (rshft(rtn^.written_fp[1], 1) ! rtn^.written_fp[1]) &
           16#55555555;
     end;
-    avail.hi := (w_hi - bv_word_t(conv^.fp60[0])) - ra_fp_unalloc.hi;
+    avail.hi := (bv_word_t(rtn^.written_fp[0]) - bv_word_t(conv^.fp60[0])) - ra_fp_unalloc.hi;
     avail.lo := (bv_word_t(rtn^.written_fp[1]) - bv_word_t(conv^.fp60[1])) -
         ra_fp_unalloc.lo;
     used.hi := bv_word_t(conv^.fp_clobbered[0]);
@@ -4114,19 +4110,17 @@ begin
     if conv^.nested then
       if not ((conv^.w18 & 31) in bv_word_t(conv^.ip76)) then
         avail.lo := avail.lo + [conv^.w18 & 31];
-    sf := ra_lr_ptr_t(rtn^.l112);
     if (chrom >= nregs) or else rtn^.f226.save_rpc or else
        rtn^.f226.no_return_block or else ((conv^.w14 & 31) in w_ip) then begin
-      sf^.f2.physical_register_number := ra_ip_zero;
+      ra_lr_ptr_t(rtn^.l112)^.f2.physical_register_number := ra_ip_zero;
       rtn^.f226.save_rpc := true;
       rtn^.f226.needs_frame := true;
     end
     else
-      sf^.f2.physical_register_number := conv^.w14;
-    sf^.f2.physical_register := true;
-    bit := [conv^.w14 & 31];
-    avail.lo := avail.lo + bit;
-    used.lo := used.lo + bit;
+      ra_lr_ptr_t(rtn^.l112)^.f2.physical_register_number := conv^.w14;
+    ra_lr_ptr_t(rtn^.l112)^.f2.physical_register := true;
+    avail.lo := avail.lo + [conv^.w14 & 31];
+    used.lo := used.lo + [conv^.w14 & 31];
     needed := ra_$extra_registers_needed(chrom, avail, used, ra_save_ip);
     if lir_main_da4 or else rtn^.f226.contains_call
         or else il_$node_ptr_t(rtn^.node)^.blk_atts.must_have_own_frame
@@ -4140,7 +4134,7 @@ begin
         exit;
       needed := needed - 1;
     end;
-    avail.lo := avail.lo - [sf^.f2.physical_register_number & 31];
+    avail.lo := avail.lo - [ra_lr_ptr_t(rtn^.l112)^.f2.physical_register_number & 31];
     rtn^.written_ip := integer32(ra_ip_clobbered);
   end;
   hi := avail.hi;

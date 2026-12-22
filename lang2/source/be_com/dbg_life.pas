@@ -512,16 +512,19 @@ end;
 procedure dbg_life_$initialize(
     rtn: rtn_ptr_t); options(val_param); internal;
 var
-  ip_nk: dbg_vecs_t;                    { -776 }
-  fp_nk: dbg_vecs_t;                    { -520 }
   pair_nk: dbg_vecs_t;                  { -264 }
+  fp_nk: dbg_vecs_t;                    { -520 }
+  ip_nk: dbg_vecs_t;                    { -776 }
   heap: univ_ptr;                       { -780 }
   last_call: instr_ptr_t;               { -784 }
+  s: dbg_spill_ptr_t;
   status: status_$t;                    { -792 }
+  v: dbg_sym_ptr_t;
   sym: dbg_sym_ptr_t;                   { -800 }
   mask: bv_word_t;                      { -804 }
   arrp: dbg_vecs_ptr_t;                 { -808 }
   instr: instr_ptr_t;                   { -812 }
+  lr: lr_ptr_t;
   nk: bv_ptr_t;                         { -820 }
   gen: bv_ptr_t;                        { -824 }
   eu: bv_ptr_t;                         { -828 }
@@ -529,13 +532,10 @@ var
   var_sym: dbg_sym_ptr_t;               { -836 }
   slot: integer;                        { -838 }
   i: 0..1023;                           { -840 }
-  is_load: boolean;                     { -846 }
   pending: boolean;
   spilled: boolean;
+  is_load: boolean;                     { -846 }
   pm: boolean;
-  lr: lr_ptr_t;
-  s: dbg_spill_ptr_t;
-  v: dbg_sym_ptr_t;
   k: integer32;
   r: integer32;
   w: integer32;
@@ -806,20 +806,20 @@ begin
         spilled := false;
       pm := instr_is_pmove(instr);
       for k := 1 to instruction_attributes[instr^.opc].nresults do
-        with instr^.opnds[k] do
-          if h.kind in [operand$ip_reg..operand$fp_reg_pair_physical] then
-            if h.read then begin
-              lr := ptr;
+        with instr^.opnds[k]: o do
+          if o.h.kind in [operand$ip_reg..operand$fp_reg_pair_physical] then
+            if o.h.read then begin
+              lr := o.ptr;
               if lr^.id <> 0 then
                 bv_$set_if_not_killed(nk, lr, eu);
             end
-            else if h.write or else h.modify then begin
+            else if o.h.write or else o.h.modify then begin
               if pm then
-                if not interesting_variable(ptr) then
+                if not interesting_variable(o.ptr) then
                   next;
-              write_register(h.num, ord(h.kind), ptr);
+              write_register(o.h.num, ord(o.h.kind), o.ptr);
               if not spilled then begin
-                s := underlying_spill_location(ptr);
+                s := underlying_spill_location(o.ptr);
                 while s <> nil do begin
                   kill_spilled_var(s^.slot);
                   s := s^.next;
@@ -1237,9 +1237,9 @@ begin
 
       pm := instr_is_pmove(instr);
       for k := 1 to instruction_attributes[instr^.opc].nresults do begin
-        with instr^.opnds[k] do
-          if h.kind in [operand$ip_reg..operand$fp_reg_pair_physical] then begin
-            lr := ptr;
+        with instr^.opnds[k]: o do
+          if o.h.kind in [operand$ip_reg..operand$fp_reg_pair_physical] then begin
+            lr := o.ptr;
             if lr^.node20 <> nil then begin
               v := lr^.node20;
               if v^.kind = var_name then
@@ -1247,16 +1247,16 @@ begin
               else if v^.kind = fortran_symbol then
                 v^.flast_bb := bb;
             end;
-            if h.write or else h.modify then
-              if not pm or interesting_variable(ptr) then begin
-                dbg_life_$close_pc_range(instr^.l28, ord(h.kind), h.num);
-                lr := ptr;
+            if o.h.write or else o.h.modify then
+              if not pm or interesting_variable(o.ptr) then begin
+                dbg_life_$close_pc_range(instr^.l28, ord(o.h.kind), o.h.num);
+                lr := o.ptr;
                 if lr^.mate <> nil then
-                  if h.fp_reg_even_only then
-                    dbg_life_$close_pc_range(instr^.l28, ord(h.kind), h.num + 1)
+                  if o.h.fp_reg_even_only then
+                    dbg_life_$close_pc_range(instr^.l28, ord(o.h.kind), o.h.num + 1)
                   else
-                    dbg_life_$close_pc_range(instr^.l28, ord(h.kind), h.num - 1);
-                lr := ptr;
+                    dbg_life_$close_pc_range(instr^.l28, ord(o.h.kind), o.h.num - 1);
+                lr := o.ptr;
                 if lr^.node20 <> nil then begin
                   v := lr^.node20;
                   if (v^.kind = fortran_symbol)
@@ -1264,8 +1264,8 @@ begin
                     clobbered := false;
                     if last_call <> nil then
                       with last_call^.opnds[last_call^.h.nopnds + 1]: c do begin
-                        reg := h.num;
-                        case ord(h.kind) of
+                        reg := o.h.num;
+                        case ord(o.h.kind) of
                           1:
                             clobbered := reg in c.ip;
                           2:
@@ -1285,9 +1285,9 @@ begin
                       end;
                     if not clobbered then begin
                       dbg_life_$open_pc_range(loc_after(instr), instr^.l28, 0,
-                          lr, ord(h.kind));
+                          lr, ord(o.h.kind));
                       if not spilled then begin
-                        sp := underlying_spill_location(ptr);
+                        sp := underlying_spill_location(o.ptr);
                         while sp <> nil do begin
                           dbg_life_$close_spill_pc_range(instr^.l28, sp^.slot);
                           sp := sp^.next;

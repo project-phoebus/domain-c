@@ -811,12 +811,13 @@ begin
   end;
 end;
 
-{ cg_addr_$operand_in_reg_any_rlen - the live registers (0..23) whose
+{ cg_addr_$operand_in_reg_any_rlen - the live registers whose
   second object is n, with a reference's base variable's (109, 110),
   as a set (bit k register k).
 
   0x0EFCD6, 0x92 bytes: `bset D1,D4; or.l D4,D2' for each register;
-  the recursive result `or.l'-ed. }
+  the recursive result `or.l'-ed.  The loop runs over 0..31 (`moveq
+  #31') though the two tables have 24 entries: as found. }
 
 function cg_addr_$operand_in_reg_any_rlen;
 var
@@ -831,7 +832,7 @@ begin
     else if n^.kind = cse_use_ob then
       cg_addr_$operand_in_reg_any_rlen := cg_addr_$operand_in_reg_any_rlen(n^.xp[5])
     else begin
-      for r := 0 to 23 do
+      for r := 0 to 31 do
         if (cg_addr_regs[r].obj2 = n) and then cg_addr_cache[r].live then
           s := s ! lshft(1, r);
       if n^.kind = disp_node then begin

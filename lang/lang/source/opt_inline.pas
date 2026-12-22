@@ -241,6 +241,14 @@ type
     subst: boolean;                     { +28 }
   end;
 
+  { A value's size and register class (get_size_rlen): 8 bytes, the
+    first two fields of add_node_$desc_t (patch_il's two at -96 and
+    -88, pass_method's at -24 and -16). }
+  oi_size_t = record
+    size: integer32;                    { +0 }
+    rlen: 0..255;                       { +4 }
+  end;
+
   { A descriptor cleared bytewise (extend). }
   oi_desc_t = record
     case integer of
@@ -514,7 +522,7 @@ end;
 
 procedure get_size_rlen(
     n: il_$node_ptr_t;
-    out d: add_node_$desc_t); options(val_param); internal;
+    out d: oi_size_t); options(val_param); internal;
 label 10;
 var
   te: oi_texp_t;
@@ -1237,8 +1245,8 @@ end;
   0x08FCDA, 0x36 bytes, no frame: both by address. }
 
 function inline_$compatible_types(
-    in a: add_node_$desc_t;
-    in b: add_node_$desc_t): boolean; internal;
+    in a: oi_size_t;
+    in b: oi_size_t): boolean; internal;
 begin
   if not ((a.rlen = b.rlen) or else
           ((a.rlen = rlen_agg) and then (a.size = b.size))) then
@@ -1275,8 +1283,8 @@ var
   val: il_$node_ptr_t;
   flags: oi_flags_t;
   info: oi_info_t;
-  d1: add_node_$desc_t;
-  d2: add_node_$desc_t;
+  d1: oi_size_t;
+  d2: oi_size_t;
   b: il_$node_ptr_t;
 begin
   if x.result <> nil then begin
@@ -1405,10 +1413,10 @@ function pass_method(
     f: il_$node_ptr_t;
     p: il_$node_ptr_t): integer; options(val_param); internal;
 var
-  d1: add_node_$desc_t;
-  d2: add_node_$desc_t;
-  ind: il_$node_ptr_t;
   x: il_$node_ptr_t;
+  d2: oi_size_t;
+  d1: oi_size_t;
+  ind: il_$node_ptr_t;
 begin
   if (p = nil) or else (p^.xw[22] = 0) then begin
     if (language = 1) and then (e^.callee^.xu[197 + k] >= 7) then
@@ -1663,14 +1671,14 @@ procedure allocate_local_var(
     v: il_$node_ptr_t); options(val_param); internal;
 var
   w: il_$node_ptr_t;
-  s: integer32;
-  low: integer32;
+  d: oi_size_t;
   size: integer32;
   offset: integer32;
+  low: integer32;
+  s: integer32;
   class: integer;
   n: integer;
   static: boolean;
-  d: add_node_$desc_t;
 begin
   static := false;
   get_size_rlen(v, d);
@@ -1828,7 +1836,7 @@ procedure process_parameters(
       k: oi_argno_t): il_$node_ptr_t; options(val_param);
   var
     s: il_$node_ptr_t;
-    d: add_node_$desc_t;
+    d: oi_size_t;
   begin
     e^.caller^.xw[136] := e^.caller^.xw[136] + 1;
     s := gspace(80);
@@ -1960,7 +1968,7 @@ procedure process_parameters(
 
 var
   d: oi_desc_t;
-  d3: add_node_$desc_t;
+  d3: oi_size_t;
   p: il_$node_ptr_t;
   f: il_$node_ptr_t;
   a: il_$node_ptr_t;
@@ -3447,7 +3455,7 @@ var
   size: integer32;
   w: integer;
   m: integer;
-  d: add_node_$desc_t;
+  d: oi_size_t;
   found: boolean;
   k: oi_argno_t;
 begin
@@ -3907,7 +3915,7 @@ var
   f: il_$node_ptr_t;
   p: il_$node_ptr_t;
   te: oi_texp_t;
-  d: add_node_$desc_t;
+  d: oi_size_t;
   k: integer;
 begin
   callee_status := 27;

@@ -161,21 +161,21 @@ procedure pas_$ctov(
 
 procedure make_main_pgm; internal;
 var
-  saved_type_opt: boolean;
-  m, b: il_$node_ptr_t;
-  name1, name2, amp: c_name_t;
   decl: c_decl_t;
-  offset: integer32;
+  amp, name2, name1: c_name_t;
+  ofs: integer32;
+  b: il_$node_ptr_t;
   k: integer;
+  saved_type_opt: boolean;
 begin
   if lex_errors <> 0 then
     return;
-  m := fnd_name(id_main, true, false);
-  if m = il_178 then
+  b := fnd_name(id_main, true, false);
+  if b = il_178 then
     return;
-  if m^.kind <> var_name then
+  if b^.kind <> var_name then
     return;
-  b := m^.xp[7];
+  b := b^.xp[7];
   if b^.kind <> function_blk then
     return;
   if b^.blk_atts.bat <> local_bat then
@@ -206,8 +206,8 @@ begin
   body_opr(1, addr(name1));
   body_opr(1, addr(id_main));
   with cexs_stack[cexs_23bc] do begin
-    offset := 0;
-    node := get_addr_con(4, il_$node_ptr_t(typ.base), offset,
+    ofs := 0;
+    node := get_addr_con(4, il_$node_ptr_t(typ.base), ofs,
                          cdef_data_sect, false);
   end;
   amp.id := lex_tokens[ctk_amp];
