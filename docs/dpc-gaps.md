@@ -2474,3 +2474,13 @@ an_kind_t(...), '>')', PAS_$WRITE with the run time's name table).
     dpc computes all of them at every pass.  Not locals of the source:
     collect_exit_blocks's frame agrees without one.  Test: scratch
     for-t21/hoist.pas.  domain-pascal-jyr37.
+
+129. **A widened call result stays in D1 over the multiply.**
+    new_seq_num (cc.a88k, `fu_of(opc) + (...) * 4'): the image widens
+    fu_of's word into D1 (`clr.l D1; ...; move.w D0,D1') and still has
+    it there after `jsr M$MIS$LLL'.  dpc puts it in the frame, link
+    #-12 for the image's #-8.  Not a rule for every value: in
+    ticks_to_most_remote_consumer a difference made in D0 goes through
+    (-60,A6) over the same call, in the image as in dpc.  One site
+    known; what decides it is not.  Older than gap 126's fix.  Test:
+    scratch for-t21/calltmp.pas (G1, G4).
