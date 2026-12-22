@@ -328,22 +328,20 @@ procedure parse_options(
     maxundef: integer;
     undeflist: cargs_arg_list_ptr_t); options(val_param); internal;
 var
+  on_set: cargs_opt_set_t;              { D3 (cc.a88k -8) }
+  off_set: cargs_opt_set_t;             { D2 (cc.a88k -12) }
   arg: cargs_arg_ptr_t;                 { -16 }
   param: cargs_arg_ptr_t;               { -20 }
-  i: integer;                           { -32 }
-  first: boolean;                       { -48 }
-  off_set: cargs_opt_set_t;             { D2 (cc.a88k -12) }
-  on_set: cargs_opt_set_t;              { D3 (cc.a88k -8) }
-  nfpra: boolean;                       { D5 (cc.a88k -46) }
   n: integer;
   k: integer;
-%if cc_a88k %then
   c: char;
   j: integer;
   start: integer;
-  negative: boolean;
+  i: integer;                           { -32 }
   v: integer32;
-%endif
+  negative: boolean;
+  nfpra: boolean;                       { D5 (cc.a88k -46) }
+  first: boolean;                       { -48 }
 
   { option_error - stop for a bad option.  0x0B277C, 0xC bytes:
     argument_error. }
