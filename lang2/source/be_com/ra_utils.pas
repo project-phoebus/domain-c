@@ -1317,7 +1317,7 @@ end;
   spilled and every one written lr's (or its mate's) definition, no
   slower than a reload; a load (unless any_load) must not be grouped or
   continued and must read memory that is a constant's (an immediate's
-  alias class 0 or 11) when its operand 3 is a register or memory; and
+  alias class 0 or 11) when its operand 2 is a register or memory; and
   every other definition of lr must consume the same symbols.
 
   0x26F6EE, 0x2E8 bytes: rtn (8) in D2, lr (12) in A4, any_load a byte
@@ -1374,7 +1374,7 @@ begin
       if ru_lts_ptr_t(def)^.next_def = nil then
         if not i^.h.sets_cc then
           if not i^.h.fp_ccs then begin
-            src := i^.opnds[2].lts^.lr;
+            src := i^.opnds[1].lts^.lr;
             if (ru_depth > 20) or else (src = lr) then begin
               ra_utils_$rematerialize := nil;
               goto 99;
@@ -1428,7 +1428,7 @@ begin
       goto 99;
     if i^.h.b2_7 then
       goto 99;
-    k := i^.opnds[3].h.kind;
+    k := i^.opnds[2].h.kind;
     if not (k in ru_not_reg) and then (k in ru_reg_or_mem) then begin
       if i^.opnds[1].h.kind <> operand$immediate then
         goto 99;

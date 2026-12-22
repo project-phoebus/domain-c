@@ -269,7 +269,7 @@ begin
       if (d^.opc = ord(opc$extend0)) or else (d^.opc = ord(opc$extend15))
           or else (d^.opc = ord(opc$extend7)) then begin
         utils_$get_canonical_birthpoint(d^.opnds[1].lts, 1, bp);
-        if bp.has_base and then (d^.opnds[2].h.count = 0) then
+        if bp.has_base and then (d^.opnds[1].h.count = 0) then
           if lir_$can_encode_as_immediate_operand(bp.base, ord(opc$move),
                                                   1) then begin
             ok := true;

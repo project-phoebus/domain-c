@@ -50,10 +50,10 @@ module fga;
 %include 'lang2/source/be_com/utils.ins.pas';
 
 type
-  { What an immediate's or an XSB displacement's operand +4 (its link
+  { What an immediate's or a literal pool operand's +4 (its link
     field) points to,
     as fga reads it: kind (+2: 163 and 195 the constants analyzed), a
-    word at +4 (an XSB base's kind), the value at +8, and a constant's
+    word at +4 (a literal's kind), the value at +8, and a constant's
     count and symbol (163: a byte count at +20 and the symbol at +8;
     195: a word count at +20 and the symbol at +12). }
   fga_node_ptr_t = ^fga_node_t;
@@ -165,10 +165,10 @@ end;
   allow_imm: its value), a live range of +3 bit 7 with +2 zero that
   is never written or modified (not a constant), or a register defined
   by a MOVE (its source analyzed in turn) or, when allow_imm, by a
-  LOADL of an XSB displacement (operand 1 of
-  kind displacement_XSB_base whose node (the operand's +4, link) has
-  0, 3, 4, 7 or 10 at its +4: the mask 0x499) whose value is the
-  node's +8; each defining instruction
+  LOADL from the literal pool (operand 1 of kind
+  displacement_literal_pool, 21, whose literal (the operand's +4,
+  link) is of kind 0, 3, 4, 7 or 10: the mask 0x499) whose value is
+  the literal's +8; each defining instruction
   used is marked (+2 bit 6).
 
   0x237BDC, 0xEA bytes: op (8), allow_imm (12, a byte), is_const (14)
@@ -206,7 +206,7 @@ begin
                                  is_const, value);
       end
       else if allow_imm and then (instr^.opc = ord(opc$loadl))
-              and then (instr^.opnds[1].h.kind = operand$displacement_XSB_base) then begin
+              and then (instr^.opnds[1].h.kind = operand$displacement_literal_pool) then begin
         n := fga_node_ptr_t(instr^.opnds[1].link);
         if n^.w4 in [0, 3, 4, 7, 10] then begin
           instr^.h.b2_6 := true;
