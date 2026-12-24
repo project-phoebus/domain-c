@@ -1785,11 +1785,7 @@ var
     tree_rlen (+0x294) the result's class meanwhile; cg_addr_regs's size
     (0x3550E2) set; the PEB's operations' set after the code (0x10246A:
     1, 63, 83, 104, 149, 157, 159) tested with cg_fp_last_op; std_lib_rtns
-    at 0x2D2B68.
-
-    Not known from the original:
-    - k for a signed long by long (mdmcase 3 or 5 with flags bit 14): the
-      image leaves D2 as it was. }
+    at 0x2D2B68. }
 
   procedure mul_proc(
       n: cg_tree_ptr_t); options(val_param);
@@ -1860,9 +1856,11 @@ var
     if not n^.desc.flags.signed then
       op := 7;
     case m of
-      3, 5:
+      3, 5: begin
+        k := 0;
         if not n^.desc.flags.signed then
           k := 2;
+      end;
       7: begin
         k := 1;
         if not n^.desc.flags.signed then

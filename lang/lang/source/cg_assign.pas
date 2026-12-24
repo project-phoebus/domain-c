@@ -72,6 +72,9 @@ var
   { delay.pas's data (cc.m68k 0x169968, absolute): a word for each
     register class, its width in bytes. }
   class_size: extern array [0..15] of 0..255;
+  { cg_top.pas's data (A5 0x356314) +0x18 (0x35632C): the object cache
+    entries a register list keeps back for the next assignment. }
+  cg_top_save: extern array [0..23] of cg_cache_t;
 
   opa: codegen_$uads_t;                 { +0 }
   opb: codegen_$uads_t;                 { +24 }
@@ -1000,8 +1003,8 @@ begin
     if s.next^.kind = reg_list_ob then begin
       r := getobjcache(s.left);
       if r <> 31 then
-        if (cg_addr_cache[r].obj <> s.left) or else
-            (cg_addr_cache[r].size <> s.desc.rlen) then
+        if (cg_top_save[r].obj <> s.left) or else
+            (cg_top_save[r].size <> s.desc.rlen) then
           r := 31;
       for i := 1 to s.next^.rl_count do
         if s.next^.rl_acts[i].action = [act_invalidate] then

@@ -172,7 +172,7 @@ var
 
 define
   cg_stmt, cg_code_bytes, cg_top_13a, cg_data_reg, cg_pass, cg_line,
-  cg_settled, at_backend_506, cg_top_130, cg_top_fp_long,
+  cg_settled, at_backend_506, cg_top_130, cg_top_fp_long, cg_top_save,
   updateregassign, f_initialize, codegen;
 
 { skip_reg_list - the statement after n, past register lists (191).

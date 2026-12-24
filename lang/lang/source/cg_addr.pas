@@ -640,7 +640,7 @@ begin
         end;
     end;
     assign_node:
-      if s^.xp[16] = n then
+      if s^.xp[17] = n then
         register_tickle := true;
     otherwise
   end;
