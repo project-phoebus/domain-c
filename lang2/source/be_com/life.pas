@@ -552,36 +552,38 @@ var
   nx: lts_ptr_t;
   nlr: lr_ptr_t;
   op: opnd_ptr_t;
+  cur_lts: lts_ptr_t;
 begin
-  while lts <> nil do begin
-    nx := lts^.next;
-    nlr := life_$get_equivalence_class_lr(lr, mate, lts);
-    lts^.lr := nlr;
-    lts^.rrp := lts^.rrp - [rrp$ra_marked];
+  cur_lts := lts;
+  while cur_lts <> nil do begin
+    nx := cur_lts^.next;
+    nlr := life_$get_equivalence_class_lr(lr, mate, cur_lts);
+    cur_lts^.lr := nlr;
+    cur_lts^.rrp := cur_lts^.rrp - [rrp$ra_marked];
     if nlr^.l52 = nil then
-      nlr^.ltss := lts
+      nlr^.ltss := cur_lts
     else
-      lts_ptr_t(nlr^.l52)^.next := lts;
-    nlr^.l52 := lr_ptr_t(lts);
-    lts^.next := nil;
+      lts_ptr_t(nlr^.l52)^.next := cur_lts;
+    nlr^.l52 := lr_ptr_t(cur_lts);
+    cur_lts^.next := nil;
     nlr^.w56 := nlr^.w56 + 1;
-    lts^.f2.num := nlr^.w56;
+    cur_lts^.f2.num := nlr^.w56;
     if (mate <> nil) and then (nlr^.mate = nil) then begin
-      op := lts^.refs;
+      op := cur_lts^.refs;
       while op <> nil do begin
         op^.h.rrp := op^.h.rrp - [rrp$fp_reg_even_only, rrp$fp_reg_odd_only];
         op := op^.link;
       end;
-      lts^.rrp := lts^.rrp - [rrp$fp_reg_even_only, rrp$fp_reg_odd_only];
+      cur_lts^.rrp := cur_lts^.rrp - [rrp$fp_reg_even_only, rrp$fp_reg_odd_only];
     end;
-    nlr^.rrp := nlr^.rrp + lts^.rrp;
-    if lts^.f2.exposed then begin
+    nlr^.rrp := nlr^.rrp + cur_lts^.rrp;
+    if cur_lts^.f2.exposed then begin
       nlr^.f2.b3_4 := true;
       bv_$make_live_range_complex(rtn^, nlr);
       if nlr^.mate <> nil then
         bv_$make_live_range_complex(rtn^, nlr^.mate);
     end;
-    lts := nx;
+    cur_lts := nx;
   end;
 end;
 

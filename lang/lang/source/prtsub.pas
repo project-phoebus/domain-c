@@ -116,29 +116,31 @@ var
   start: integer;
   i: integer;
   v: 0..2147483647;
+  cur_n: integer32;
 begin
+  cur_n := n;
   start := 10 - width;
-  if n < 0 then begin
+  if cur_n < 0 then begin
     prtcatc(s, '-');
-    if n < 0 then
-      n := -n;
+    if cur_n < 0 then
+      cur_n := -cur_n;
   end;
-  if n < 0 then begin
+  if cur_n < 0 then begin
     buf := '2147483648';
     i := 0;
   end
-  else if n = 0 then begin
+  else if cur_n = 0 then begin
     buf[10] := '0';
     i := 9;
   end
   else begin
     i := 10;
     repeat
-      v := n;
+      v := cur_n;
       buf[i] := chr(v mod 10 + ord('0'));
       i := i - 1;
-      n := v div 10;
-    until n = 0;
+      cur_n := v div 10;
+    until cur_n = 0;
   end;
   if i < start then
     i := start

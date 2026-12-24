@@ -840,17 +840,20 @@ end;
 procedure assign_bit_vectors_to_hammocks(
     h: ru_ham_ptr_t;
     var p: integer32); options(val_param); internal;
+var
+  cur_h: ru_ham_ptr_t;
 begin
-  while h <> nil do begin
-    h^.done := false;
-    h^.pass := bv_ptr_t(p);
-    init(h^.pass, ru_bytes, -1);
+  cur_h := h;
+  while cur_h <> nil do begin
+    cur_h^.done := false;
+    cur_h^.pass := bv_ptr_t(p);
+    init(cur_h^.pass, ru_bytes, -1);
     p := p + ru_bytes;
-    h^.spilled := bv_ptr_t(p);
-    init(h^.spilled, ru_bytes, 0);
+    cur_h^.spilled := bv_ptr_t(p);
+    init(cur_h^.spilled, ru_bytes, 0);
     p := p + ru_bytes;
-    assign_bit_vectors_to_hammocks(h^.child, p);
-    h := h^.next;
+    assign_bit_vectors_to_hammocks(cur_h^.child, p);
+    cur_h := cur_h^.next;
   end;
 end;
 

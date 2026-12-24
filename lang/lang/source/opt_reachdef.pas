@@ -1527,16 +1527,19 @@ end;
 
 function assert_is_dominated_by_some_entrypoint(
     b: g_opt_block_ptr_t): boolean; options(val_param); internal;
+var
+  cur_b: g_opt_block_ptr_t;
 begin
+  cur_b := b;
   repeat
-    if b = nil then
+    if cur_b = nil then
       exit;
-    if b^.dom <> nil then
-      if assert_block_is_entrypoint(b^.dom) then
+    if cur_b^.dom <> nil then
+      if assert_block_is_entrypoint(cur_b^.dom) then
         exit;
-    b := b^.dom;
+    cur_b := cur_b^.dom;
   until false;
-  assert_is_dominated_by_some_entrypoint := b <> nil;
+  assert_is_dominated_by_some_entrypoint := cur_b <> nil;
 end;
 
 { statement_contained_by_unreachable_basic_block - top-level statement

@@ -404,15 +404,20 @@ end;
 function text_identical(
     a: mu_$tle_ptr_t;
     b: mu_$tle_ptr_t): boolean; options(val_param); internal;
+var
+  cur_a: mu_$tle_ptr_t;
+  cur_b: mu_$tle_ptr_t;
 begin
+  cur_a := a;
+  cur_b := b;
   text_identical := false;
-  while (a <> nil) and then (b <> nil) do begin
-    if not str_eql(a^.len, a^.text, b^.len, b^.text) then
+  while (cur_a <> nil) and then (cur_b <> nil) do begin
+    if not str_eql(cur_a^.len, cur_a^.text, cur_b^.len, cur_b^.text) then
       return;
-    a := a^.next;
-    b := b^.next;
+    cur_a := cur_a^.next;
+    cur_b := cur_b^.next;
   end;
-  if a = b then
+  if cur_a = cur_b then
     text_identical := true;
 end;
 

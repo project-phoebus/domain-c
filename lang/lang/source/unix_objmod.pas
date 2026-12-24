@@ -468,11 +468,14 @@ end;
 
 function has_ecb(
     p: il_$node_ptr_t): boolean; options(val_param);
+var
+  cur_p: il_$node_ptr_t;
 begin
-  if p^.kind = entry_blk then
-    p := p^.xp[37];
+  cur_p := p;
+  if cur_p^.kind = entry_blk then
+    cur_p := cur_p^.xp[37];
   if (7 in cargs_$options.flags_286)
-      or else (target_properties.p_7f and then not p^.blk_atts.use_db) then
+      or else (target_properties.p_7f and then not cur_p^.blk_atts.use_db) then
     has_ecb := false
   else
     has_ecb := true;

@@ -374,18 +374,20 @@ function pds_$make_pointer_rec(
     src_loc_p: univ_ptr;
     type_desc_p: univ_ptr): univ_ptr; options(d0_return);
 var
-  r: rec_p_t;
+  s: src_loc_p_t;
   size: integer;
+  r: rec_p_t;
 begin
   if type_desc_p = nil then
     bug_check('PDS_$MAKE_POINTER_REC -- type_desc_p may not be NIL.%$');
-  if src_loc_p = nil then
-    src_loc_p := pds_$make_src_loc(0, 0);
+  s := src_loc_p;
+  if s = nil then
+    s := pds_$make_src_loc(0, 0);
   size := 44;
   r := alloc_rec(pointer_kind, size);
   with r^ do begin
     name := name_p;
-    src_loc := src_loc_p;
+    src_loc := s;
     type_p := type_desc_p;
   end;
   pds_$make_pointer_rec := r;
@@ -427,21 +429,23 @@ function pds_$make_variable_rec(
     type_desc_p: univ_ptr;
     attr_p: pds_$attrs_p_t): univ_ptr; options(d0_return);
 var
-  r: rec_p_t;
+  s: src_loc_p_t;
   size: integer;
+  r: rec_p_t;
 begin
   if name_p = nil then
     bug_check('PDS_$MAKE_VARIABLE_REC -- variable with no name???%$');
   if type_desc_p = nil then
     bug_check('PDS_$MAKE_VARIABLE_REC -- type_desc_p may not be NIL.%$');
-  if src_loc_p = nil then
-    src_loc_p := pds_$make_src_loc(0, 0);
+  s := src_loc_p;
+  if s = nil then
+    s := pds_$make_src_loc(0, 0);
   size := 52;
   r := alloc_rec(variable_kind, size);
   with r^ do begin
     name := name_p;
     loc := loc_p;
-    obj_src_loc := src_loc_p;
+    obj_src_loc := s;
     var_type := type_desc_p;
     var_attrs := attr_p;
   end;
@@ -472,21 +476,23 @@ function pds_$make_entry_rec(
     sig_p: univ_ptr;
     w48: integer): univ_ptr; options(d0_return);
 var
-  r: rec_p_t;
+  s: src_loc_p_t;
   size: integer;
+  r: rec_p_t;
 begin
   if name_p = nil then
     bug_check('PDS_$MAKE_ENTRY_REC -- entry with no name???%$');
   if sig_p = nil then
     bug_check('PDS_$MAKE_ENTRY_REC -- no signature description??%$');
-  if src_loc_p = nil then
-    src_loc_p := pds_$make_src_loc(0, 0);
+  s := src_loc_p;
+  if s = nil then
+    s := pds_$make_src_loc(0, 0);
   size := 50;
   r := alloc_rec(entry_kind, size);
   with r^ do begin
     name := name_p;
     loc := loc_p;
-    obj_src_loc := src_loc_p;
+    obj_src_loc := s;
     signature := sig_p;
     entry_w48 := w48;
   end;
@@ -602,22 +608,22 @@ function pds_$make_alias_rec(
     name_p: univ_ptr;
     src_loc_p: univ_ptr): univ_ptr; options(d0_return);
 var
-  result: univ_ptr;
+  s: src_loc_p_t;
   size: integer;
   r: rec_p_t;
 begin
   if name_p = nil then
     bug_check('PDS_$MAKE_ALIAS_REC -- no name????.%$');
-  if src_loc_p = nil then
-    src_loc_p := pds_$make_src_loc(0, 0);
+  s := src_loc_p;
+  if s = nil then
+    s := pds_$make_src_loc(0, 0);
   size := 44;
   r := alloc_rec(alias_kind, size);
   with r^ do begin
     name := name_p;
-    src_loc := src_loc_p;
+    src_loc := s;
   end;
-  result := r;
-  pds_$make_alias_rec := result;
+  pds_$make_alias_rec := r;
 end;
 
 { pds_$add_dependent_type_to_alias_rec - 0x06A864, 0x60 bytes: the type
@@ -701,19 +707,21 @@ function pds_$make_label_rec(
     loc_p: univ_ptr;
     src_loc_p: univ_ptr): univ_ptr; options(d0_return);
 var
-  r: rec_p_t;
+  s: src_loc_p_t;
   size: integer;
+  r: rec_p_t;
 begin
   if name_p = nil then
     bug_check('PDS_$MAKE_LABEL_REC -- no name????.%$');
-  if src_loc_p = nil then
-    src_loc_p := pds_$make_src_loc(0, 0);
+  s := src_loc_p;
+  if s = nil then
+    s := pds_$make_src_loc(0, 0);
   size := 44;
   r := alloc_rec(label_kind, size);
   with r^ do begin
     name := name_p;
     loc := loc_p;
-    obj_src_loc := src_loc_p;
+    obj_src_loc := s;
   end;
   pds_$make_label_rec := r;
 end;
@@ -759,8 +767,9 @@ function pds_$make_constant_rec(
     type_desc_p: univ_ptr;
     value_p: univ_ptr): univ_ptr; options(d0_return);
 var
-  r: rec_p_t;
+  s: src_loc_p_t;
   size: integer;
+  r: rec_p_t;
 begin
   if name_p = nil then
     bug_check('PDS_$MAKE_CONSTANT_REC -- no name????.%$');
@@ -768,13 +777,14 @@ begin
     bug_check('PDS_$MAKE_CONSTANT_REC -- type_desc_p may not be NIL.%$');
   if value_p = nil then
     bug_check('PDS_$MAKE_CONSTANT_REC -- value_p may not be NIL.%$');
-  if src_loc_p = nil then
-    src_loc_p := pds_$make_src_loc(0, 0);
+  s := src_loc_p;
+  if s = nil then
+    s := pds_$make_src_loc(0, 0);
   size := 48;
   r := alloc_rec(constant_kind, size);
   with r^ do begin
     name := name_p;
-    src_loc := src_loc_p;
+    src_loc := s;
     type_p := type_desc_p;
     value := value_p;
   end;
@@ -791,8 +801,9 @@ function pds_$make_set_rec(
     size: integer;
     nelements: integer): univ_ptr; options(d0_return);
 var
-  r: rec_p_t;
+  s: src_loc_p_t;
   rec_size: integer;
+  r: rec_p_t;
 begin
   if type_desc_p = nil then
     bug_check('PDS_$MAKE_SET_REC -- type_desc_p may not be NIL.%$');
@@ -800,13 +811,14 @@ begin
     bug_check('PDS_$MAKE_SET_REC -- zero size???%$');
   if nelements = 0 then
     bug_check('PDS_$MAKE_SET_REC -- no elements???%$');
-  if src_loc_p = nil then
-    src_loc_p := pds_$make_src_loc(0, 0);
+  s := src_loc_p;
+  if s = nil then
+    s := pds_$make_src_loc(0, 0);
   rec_size := 48;
   r := alloc_rec(set_kind, rec_size);
   with r^ do begin
     name := name_p;
-    src_loc := src_loc_p;
+    src_loc := s;
     type_p := type_desc_p;
     set_nelements := nelements;
     set_size := size;
@@ -825,20 +837,22 @@ function pds_$make_subrange_rec(
     l48_val: integer32;
     size: integer): univ_ptr; options(d0_return);
 var
-  r: rec_p_t;
+  s: src_loc_p_t;
   rec_size: integer;
+  r: rec_p_t;
 begin
   if type_desc_p = nil then
     bug_check('PDS_$MAKE_SUBRANGE_REC -- type_desc_p may not be NIL.%$');
   if size = 0 then
     bug_check('PDS_$MAKE_SUBRANGE_REC -- zero size???%$');
-  if src_loc_p = nil then
-    src_loc_p := pds_$make_src_loc(0, 0);
+  s := src_loc_p;
+  if s = nil then
+    s := pds_$make_src_loc(0, 0);
   rec_size := 54;
   r := alloc_rec(subrange_kind, rec_size);
   with r^ do begin
     name := name_p;
-    src_loc := src_loc_p;
+    src_loc := s;
     type_p := type_desc_p;
     sub_l44 := l44;
     sub_l48 := l48_val;
@@ -854,18 +868,20 @@ function pds_$make_file_rec(
     src_loc_p: univ_ptr;
     type_desc_p: univ_ptr): univ_ptr; options(d0_return);
 var
-  r: rec_p_t;
+  s: src_loc_p_t;
   size: integer;
+  r: rec_p_t;
 begin
   if type_desc_p = nil then
     bug_check('PDS_$MAKE_FILE_REC -- type_desc_p may not be NIL.%$');
-  if src_loc_p = nil then
-    src_loc_p := pds_$make_src_loc(0, 0);
+  s := src_loc_p;
+  if s = nil then
+    s := pds_$make_src_loc(0, 0);
   size := 44;
   r := alloc_rec(file_kind, size);
   with r^ do begin
     name := name_p;
-    src_loc := src_loc_p;
+    src_loc := s;
     type_p := type_desc_p;
   end;
   pds_$make_file_rec := r;
@@ -886,8 +902,9 @@ function pds_$make_offset_rec(
     l56_val: integer32;
     size: integer): univ_ptr; options(d0_return);
 var
-  r: rec_p_t;
+  s: src_loc_p_t;
   rec_size: integer;
+  r: rec_p_t;
 begin
   if area_type_desc_p = nil then
     bug_check('PDS_$MAKE_OFFSET_REC -- area_type_desc_p may not be NIL.%$');
@@ -895,13 +912,14 @@ begin
     bug_check('PDS_$MAKE_OFFSET_REC -- base_type_desc_p may not be NIL.%$');
   if size = 0 then
     bug_check('PDS_$MAKE_OFFSET_REC -- zero size???%$');
-  if src_loc_p = nil then
-    src_loc_p := pds_$make_src_loc(0, 0);
+  s := src_loc_p;
+  if s = nil then
+    s := pds_$make_src_loc(0, 0);
   rec_size := 64;
   r := alloc_rec(offset_kind, rec_size);
   with r^ do begin
     name := name_p;
-    src_loc := src_loc_p;
+    src_loc := s;
     type_p := area_type_desc_p;
     type2 := base_type_desc_p;
     l48 := l48_val;
@@ -1240,20 +1258,22 @@ function pds_$make_array_rec(
     b70_val: boolean;
     w72_val: integer): univ_ptr; options(d0_return);
 var
-  r: rec_p_t;
+  s: src_loc_p_t;
   size: integer;
+  r: rec_p_t;
 begin
   if elem_type_desc_p = nil then
     bug_check('PDS_$MAKE_ARRAY_REC -- elem_type_desc_p is NIL.%$');
   if indx_type_desc_p = nil then
     bug_check('PDS_$MAKE_ARRAY_REC -- indx_type_desc_p is NIL.%$');
-  if src_loc_p = nil then
-    src_loc_p := pds_$make_src_loc(0, 0);
+  s := src_loc_p;
+  if s = nil then
+    s := pds_$make_src_loc(0, 0);
   size := 74;
   r := alloc_rec(array_kind, size);
   with r^ do begin
     name := name_p;
-    src_loc := src_loc_p;
+    src_loc := s;
     type_p := elem_type_desc_p;
     type2 := indx_type_desc_p;
     l48 := l48_val;
@@ -1281,20 +1301,22 @@ function pds_$make_string_rec(
     l52_val: integer32;
     l56_val: integer32): univ_ptr; options(d0_return);
 var
-  r: rec_p_t;
+  s: src_loc_p_t;
   size: integer;
+  r: rec_p_t;
 begin
   if elem_type_desc_p = nil then
     bug_check('PDS_$MAKE_STRING_REC -- elem_type_desc_p is NIL.%$');
   if indx_type_desc_p = nil then
     bug_check('PDS_$MAKE_STRING_REC -- indx_type_desc_p is NIL.%$');
-  if src_loc_p = nil then
-    src_loc_p := pds_$make_src_loc(0, 0);
+  s := src_loc_p;
+  if s = nil then
+    s := pds_$make_src_loc(0, 0);
   size := 60;
   r := alloc_rec(string_kind, size);
   with r^ do begin
     name := name_p;
-    src_loc := src_loc_p;
+    src_loc := s;
     type_p := elem_type_desc_p;
     type2 := indx_type_desc_p;
     l48 := l48_val;

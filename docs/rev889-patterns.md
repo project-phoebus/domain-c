@@ -2141,8 +2141,8 @@ cc.m68k unless marked.
     zzzzz_$preallocate_case_table has size at -8 and
     iv_utils_$locate_definition no at -16, each one longword below
     where they would lie without it.  pds_$make_alias_rec has size at
-    -10, right after the first longword: result, size, r (0.952 to
-    0.990).
+    -10, right after the first longword, but that longword is not its
+    result: it is a copy of a parameter (276).
     A call's result stored in a slot the routine never names again and
     then passed on from its register, `bsr; addq.w #4,sp; move.l
     a0,(-12,a6); ...; pea (a0)', is a local too: `i := f(x); g(i)'.
@@ -2166,3 +2166,21 @@ cc.m68k unless marked.
     score does not decide: setflag scored 0.571 with the wrong form and
     0.528 with the right one.  test_operands and cannot_move became
     identical with the plain forms.
+276. **A parameter the routine changes can be a copy in a local.**  Our
+    assigning to a value parameter gives the same instructions with a
+    frame a longword shorter for each one.  With `s := src_loc_p; if s
+    = nil then s := pds_$make_src_loc(0, 0)' twelve pds_$make_..._rec
+    are identical; has_ecb, mu_$free_tle_list and
+    assert_is_dominated_by_some_entrypoint likewise.
+    The frame alone does not show it.  Of 187 routines that assign to
+    their own parameter 143 have the image's frame as they are, so the
+    image assigns to the parameter there too.  Of 35 others tried, 10
+    were kept: nine then have the image's frame and score higher, and
+    life_$distribute_ltss_to_new_lrs is still 4 short (0.611 to 0.727,
+    the registers follow the copy).  gcd's frame also fits with copies,
+    but its code gets worse (0.900 to 0.721): it changes the parameters
+    themselves.  tab_to_column's longword is a temporary for the
+    widened line length (`move.l d1,(-12,a6); sub.l (-12,a6),d1').
+    One pointer of ours can also be two in the image, one walking in a
+    register and one in the frame because its address is passed:
+    add_or_update, copy_const, process_labels.

@@ -764,19 +764,21 @@ var
   x: g_opt_tree_ptr_t;
   y: g_opt_tree_ptr_t;
   k: integer;
+  cur_b: g_opt_num_t;
 begin
-  x := g_opt_tree_ptr_t(g_opt_nodes_ptr_t(il_120)^[b]);
+  cur_b := b;
+  x := g_opt_tree_ptr_t(g_opt_nodes_ptr_t(il_120)^[cur_b]);
   y := g_opt_tree_ptr_t(g_opt_nodes_ptr_t(il_120)^[a]);
   if assert_zombie_tree(y) then
     return;
   if assert_zombie_tree(x) then
     return;
   if phase_cse in x^.flags then begin
-    b := x^.stmt;
-    x := g_opt_tree_ptr_t(g_opt_nodes_ptr_t(il_120)^[b]);
+    cur_b := x^.stmt;
+    x := g_opt_tree_ptr_t(g_opt_nodes_ptr_t(il_120)^[cur_b]);
   end;
   y^.flags := y^.flags + [phase_cse];
-  y^.stmt := b;
+  y^.stmt := cur_b;
   x^.uses := x^.uses + y^.uses;
   if x^.kind = tree_node then
     for k := 1 to x^.count do

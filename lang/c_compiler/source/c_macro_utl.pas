@@ -604,11 +604,12 @@ end;
 procedure mu_$free_tle_list(
     p: mu_$tle_ptr_t);
 var
-  q: mu_$tle_ptr_t;
+  q, next_tle: mu_$tle_ptr_t;
 begin
-  while p <> nil do begin
-    q := p;
-    p := p^.next;
+  next_tle := p;
+  while next_tle <> nil do begin
+    q := next_tle;
+    next_tle := next_tle^.next;
     mu_$free_tle(q);
   end;
 end;

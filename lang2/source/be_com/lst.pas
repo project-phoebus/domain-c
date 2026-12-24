@@ -412,16 +412,18 @@ procedure add_integer(
     n: integer32); options(val_param); internal;
 var
   q: integer32;
+  cur_n: integer32;
 begin
-  if n < 0 then begin
+  cur_n := n;
+  if cur_n < 0 then begin
     add_char('-');
-    n := -n;
+    cur_n := -cur_n;
   end;
-  q := n div 10;
-  n := n - q * 10;
+  q := cur_n div 10;
+  cur_n := cur_n - q * 10;
   if q <> 0 then
     add_integer(q);
-  add_char(chr(ord('0') + n));
+  add_char(chr(ord('0') + cur_n));
 end;
 
 { add_formatted_integer - n in decimal, right-justified in width
@@ -448,23 +450,25 @@ var
   len: integer32;
   blank: boolean;
   p: integer32;
+  cur_n: integer32;
 begin
+  cur_n := n;
   c := ' ';
-  if n < 0 then begin
+  if cur_n < 0 then begin
     add_char('-');
-    n := -n;
-    if n < 0 then begin
+    cur_n := -cur_n;
+    if cur_n < 0 then begin
       add_char('2');
-      n := n - 2000000000;
+      cur_n := cur_n - 2000000000;
       c := '0';
     end;
   end;
-  if n >= 1000000000 then begin
-    n := n - 1000000000;
-    if n < 1000000000 then
+  if cur_n >= 1000000000 then begin
+    cur_n := cur_n - 1000000000;
+    if cur_n < 1000000000 then
       add_char('1')
     else begin
-      n := n - 1000000000;
+      cur_n := cur_n - 1000000000;
       add_char('2');
     end;
     c := '0';
@@ -478,21 +482,21 @@ begin
     if i = width then
       if zero_fill or else (i = 1) then
         c := '0';
-    if n >= p then begin
-      if n - p * 8 >= 0 then begin
-        n := n - p * 8;
+    if cur_n >= p then begin
+      if cur_n - p * 8 >= 0 then begin
+        cur_n := cur_n - p * 8;
         c := chr(ord(c) ! 16#38);
       end;
-      if n - p * 4 >= 0 then begin
-        n := n - p * 4;
+      if cur_n - p * 4 >= 0 then begin
+        cur_n := cur_n - p * 4;
         c := chr(ord(c) ! 16#34);
       end;
-      if n - p * 2 >= 0 then begin
-        n := n - p * 2;
+      if cur_n - p * 2 >= 0 then begin
+        cur_n := cur_n - p * 2;
         c := chr(ord(c) ! 16#32);
       end;
-      if n - p >= 0 then begin
-        n := n - p;
+      if cur_n - p >= 0 then begin
+        cur_n := cur_n - p;
         c := chr(ord(c) ! 16#31);
       end;
     end;

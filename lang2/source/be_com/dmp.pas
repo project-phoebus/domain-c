@@ -459,11 +459,14 @@ end;
   number.  0x22F274, 0x52 bytes, no A5. }
 procedure print_jbi_list(
     j: dmp_jbi_ptr_t); options(val_param, internal);
+var
+  cur_j: dmp_jbi_ptr_t;
 begin
+  cur_j := j;
   vfmt_$write('JBIs%$');
-  while j <> nil do begin
-    vfmt_$write(' %3ZWD-%2ZLD%$', j^.lts^.bb^.num, integer32(j^.lts^.f2.num));
-    j := j^.next;
+  while cur_j <> nil do begin
+    vfmt_$write(' %3ZWD-%2ZLD%$', cur_j^.lts^.bb^.num, integer32(cur_j^.lts^.f2.num));
+    cur_j := cur_j^.next;
   end;
 end;
 

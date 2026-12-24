@@ -1506,11 +1506,12 @@ function copy_const(
     b: il_$node_ptr_t;
     c: il_$node_ptr_t): il_$node_ptr_t; options(val_param); internal;
 var
-  n: il_$node_ptr_t;
+  n, new_node: il_$node_ptr_t;
 begin
-  n := gspace(40);
+  new_node := gspace(40);
+  n := new_node;
   lib_$data_move(c, n, 40);
-  copy_const := n;
+  copy_const := new_node;
 end;
 
 { copy_var - a copy of variable v (109, 110) for the caller: in a
@@ -2384,15 +2385,17 @@ end;
 procedure process_labels(
     e: oi_edge_ptr_t); options(val_param); internal;
 var
-  s: il_$node_ptr_t;
+  old: il_$node_ptr_t;
   n: il_$node_ptr_t;
+  s: il_$node_ptr_t;
 begin
   s := e^.callee^.xp[25];
   repeat
     if s^.kind = label_node then begin
       e^.caller^.xw[136] := e^.caller^.xw[136] + 1;
       n := gspace(84);
-      lib_$data_move(s, n, 84);
+      old := s;
+      lib_$data_move(old, n, 84);
       put_hash_info(e, s^, n, [], empty_info);
     end;
     s := s^.xp[2];

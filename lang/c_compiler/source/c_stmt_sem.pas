@@ -1866,19 +1866,19 @@ procedure add_or_update(
     v: il_$node_ptr_t;
     incr: integer32); options(val_param); internal;
 var
-  p, prev: post_ptr_t;
+  p, q, prev: post_ptr_t;
 begin
   with post_tab[post_depth] do begin
     prev := nil;
-    p := list;
-    while p <> nil do begin
-      if v = p^.pvar then
+    q := list;
+    while q <> nil do begin
+      if v = q^.pvar then
         exit;
-      prev := p;
-      p := p^.next;
+      prev := q;
+      q := q^.next;
     end;
-    if p <> nil then begin
-      p^.count := p^.count + 1;
+    if q <> nil then begin
+      q^.count := q^.count + 1;
       total := total + 1;
     end
     else begin
