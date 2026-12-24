@@ -2260,8 +2260,9 @@ begin
     nregs := target_properties.p_14[12];
   end;
   bound := round(bound * 0.75);
-  if nregs - 2 > bound then
-    bound := nregs - 2;
+  nregs := nregs - 2;
+  if nregs > bound then
+    bound := nregs;
   if pass = 0 then
     dist := 100000
   else begin
@@ -2273,11 +2274,8 @@ begin
     dist := last^.num - a3^.num;
     if dist <= 0 then
       dist := 20
-    else begin
-      dist := round(dist * 0.6);
-      if dist > 20 then
-        dist := 20;
-    end;
+    else
+      dist := min(round(dist * 0.6), 20);
   end;
   b := (pass <> 0) or complex_not;
   g := not instr^.h.grouped;
@@ -2303,12 +2301,13 @@ begin
           goto 10;
       end;
     cur^.link := op;
-    op^.lts := new_op^.lts;
+    with op^: o do
+      o.lts := new_op^.lts;
     if remat = nil then
       if utils_$instr_is_ref_to_memory_home(a3) then
         a3^.h.b2_6 := false;
     cur := op;
-    op := op^.link;
+    op := cur^.link;
   until op = nil;
   link_other_readers := true;
 10:

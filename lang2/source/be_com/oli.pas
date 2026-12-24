@@ -3013,6 +3013,7 @@ var
   j: instr_ptr_t;
   u: lts_ptr_t;
   r: opnd_ptr_t;
+  q: opnd_ptr_t;
   k: integer32;
 begin
   if o = nil then begin
@@ -3030,15 +3031,16 @@ begin
         not u^.f2.exposed do
       u := u^.next;
     if not all and then u^.f2.exposed then begin
-      r := u^.refs;
-      j := utils_ins_$operands_instruction(r);
+      q := u^.refs;
+      j := utils_ins_$operands_instruction(q);
       if instruction_attributes[j^.opc].class <> class$join_bp then begin
         ticks_to_most_remote_consumer := oli_ii * oli_iters;
         goto 99;
       end;
-      d := oli_ii - sl + (oli_iters - it) * oli_ii + oli_slot[j^.num]
-          + (oli_iter[j^.num] - 1) * oli_ii;
-      if r^.h.intend_to_modify and then (j <> i) then
+      with j^ do
+        d := oli_ii - sl + (oli_iters - it) * oli_ii + oli_slot[num]
+            + (oli_iter[num] - 1) * oli_ii;
+      if q^.h.intend_to_modify and then (j <> i) then
         d := ticks_to_most_remote_consumer(i, addr(j^.opnds[2]),
             j^.opnds[2].lts, all) + d;
       ticks_to_most_remote_consumer := d;
@@ -3054,7 +3056,8 @@ begin
   best := 0;
   while r <> nil do begin
     j := utils_ins_$operands_instruction(r);
-    d := oli_slot[j^.num] - sl + (oli_iter[j^.num] - it) * oli_ii;
+    with j^ do
+      d := oli_slot[num] - sl + (oli_iter[num] - it) * oli_ii;
     if r^.h.intend_to_modify and then (j <> i) then begin
       for k := j^.h.nopnds downto 1 do
         if j^.opnds[k].h.kind in [operand$ip_reg..
@@ -3360,11 +3363,13 @@ var
   i: instr_ptr_t;
   nlr: lr_ptr_t;
   k: integer32;
+  q: oli_fpconst_ptr_t;
 begin
-  p := oli_fp_consts;
-  if (p = nil) or else ((p <> nil) and then (v < p^.value)) then
+  q := oli_fp_consts;
+  if (q = nil) or else ((q <> nil) and then (v < q^.value)) then
     p := nil
   else begin
+    p := q;
     if v = p^.value then begin
       int_const_in_fp_reg := p^.lr;
       goto 99;
@@ -3403,8 +3408,8 @@ begin
     h.rrp := [rrp$read];
     h.kind := operand$ip_reg_like;
   end;
-  nlr := lir_$new_live_range_for_kind(1);
   with i^.opnds[3] do begin
+    nlr := lir_$new_live_range_for_kind(1);
     ptr := nlr;
     h.rrp := [rrp$write];
     h.kind := operand$ip_reg;
@@ -3714,13 +3719,15 @@ begin
   size := n * 12 + 44;
   i := mrh_$alloc(oli_heap_ptr_t(lir_main_heap)^, size);
   i^.opc := 202;                        { mmt_seq }
-  integer32_ptr_t(i)^ := 16#4000;
-  i^.h.nopnds := n;
-  i^.h.preference := instruction_attributes[202].b6_0;
-  i^.h.may_generate_an_exception := instruction_attributes[202].b11_7;
-  i^.h.b0_1 := oli_bb^.first^.h.b0_1;
-  i^.l32 := oli_bb^.first^.l32;
-  i^.bb := oli_prolog_bb;
+  with i^: q do begin
+    integer32_ptr_t(addr(q))^ := 16#4000;
+    q.h.nopnds := n;
+    q.h.preference := instruction_attributes[202].b6_0;
+    q.h.may_generate_an_exception := instruction_attributes[202].b11_7;
+    q.h.b0_1 := oli_bb^.first^.h.b0_1;
+    q.l32 := oli_bb^.first^.l32;
+    q.bb := oli_prolog_bb;
+  end;
   k := 1;
   s := oli_bb^.exposed;
   while s <> nil do begin
@@ -6005,12 +6012,13 @@ procedure materialize_induction_variable_increments; internal;
 var
   a: oli_ivadj_ptr_t;
   l: iv_lts_ptr_t;
-  value: integer32;
-  op: opnd_ptr_t;
   i: instr_ptr_t;
+  op: opnd_ptr_t;
+  value: integer32;
   lr: lr_ptr_t;
   c, m, e: iv_expr_ptr_t;
   kind: integer;
+  k: 0..31;
 begin
   a := oli_ivadjs;
   while a <> nil do begin
@@ -6018,8 +6026,8 @@ begin
       l := iv_lts_ptr_t(a^.lts^.l24);
       e := iv_utils_$duplicate_expression(l^.ivar^.incr);
       e := iv_utils_$canonicalize_expression(e);
-      e := iv_utils_$elaborate_expression(e, l^.ivar^.f48.kind,
-          oli_add_opc[l^.ivar^.f48.kind], 1);
+      k := l^.ivar^.f48.kind;
+      e := iv_utils_$elaborate_expression(e, k, oli_add_opc[k], 1);
       iv_utils_$live_range_from_elaborated_expression(e, oli_prolog_bb, lr,
           value, op, kind);
       a^.mv.kind := kind;
@@ -6036,8 +6044,8 @@ begin
         e := iv_utils_$duplicate_expression(l^.ivar^.incr);
         m := iv_utils_$create_mul_expression(e, c);
         m := iv_utils_$canonicalize_expression(m);
-        e := iv_utils_$elaborate_expression(m, l^.ivar^.f48.kind,
-            oli_add_opc[l^.ivar^.f48.kind], 1);
+        k := l^.ivar^.f48.kind;
+        e := iv_utils_$elaborate_expression(m, k, oli_add_opc[k], 1);
         iv_utils_$live_range_from_elaborated_expression(e, oli_prolog_bb, lr,
             value, op, kind);
         a^.final.kind := kind;

@@ -139,7 +139,8 @@ var
   k: integer32;
   last: opnd_ptr_t;
   p: opnd_ptr_t;
-  lts: lts_ptr_t;
+  q: opnd_ptr_t;
+  me: opnd_ptr_t;
 begin
   for k := 1 to instr^.h.nopnds do
     with instr^.opnds[k]: op do begin
@@ -153,8 +154,9 @@ begin
       if op.h.kind in [operand$ip_reg..operand$well_behaved_memory] then
         if op.h.rrp * [rrp$read, rrp$intend_to_modify] = [rrp$read] then
           if op.lts^.lr^.f2.b3_2 then begin
-            if op.link <> nil then begin
-              last := op.link;
+            q := op.link;
+            if q <> nil then begin
+              last := q;
               while last^.link <> nil do
                 last := last^.link;
               if tr_utils_$relative_instr_position(
@@ -163,13 +165,13 @@ begin
                                 instr, op.lts^.lr^.num, integer32(op.lts^.f2.num),
                                 instr^.bb^.num, instr^.num);
               end;
-              last^.link := addr(op);
-              lts := op.lts;
-              if lts^.refs = addr(op) then
-                lts^.refs := op.link
+              me := addr(op);
+              last^.link := me;
+              if op.lts^.refs = me then
+                op.lts^.refs := op.link
               else begin
-                p := lts^.refs;
-                while p^.link <> addr(op) do
+                p := op.lts^.refs;
+                while p^.link <> me do
                   p := p^.link;
                 p^.link := op.link;
               end;

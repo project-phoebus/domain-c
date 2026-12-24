@@ -1528,6 +1528,7 @@ var
   d: lts_ptr_t;
   p: lts_ptr_t;
   j: instr_ptr_t;
+  q: lts_ptr_t;
   created: boolean;
 begin
   for k := instr^.h.nopnds downto 1 do
@@ -1571,10 +1572,11 @@ begin
             end;
             d := l^.l44;
             if d <> nil then begin
-              if d^.l28 = l then
-                d^.l28 := l^.l28
+              p := d;
+              if p^.l28 = l then
+                p^.l28 := l^.l28
               else begin
-                p := d^.l28;
+                p := p^.l28;
                 while (p <> nil) and then (p^.l28 <> l) do
                   p := p^.l28;
                 if p <> nil then
@@ -1592,8 +1594,8 @@ begin
         end;
   10:
         op.lts := l;
-        op.link := l^.refs;
-        l^.refs := addr(op);
+        op.link := op.lts^.refs;
+        op.lts^.refs := addr(op);
   20:
         op.lts^.rrp := op.lts^.rrp
                         + op.h.rrp;

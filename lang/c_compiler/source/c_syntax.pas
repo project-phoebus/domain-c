@@ -1890,6 +1890,7 @@ var
   lo: c_cexp_t;
   ix: c_decl_t;
   v: integer32;
+  n: il_$node_ptr_t;
 begin
   lex_fatal := false;
   elem := src;
@@ -1906,12 +1907,13 @@ begin
     constant_expr([ctk_sizeof, ctk_rbracket, ctk_plus, ctk_minus,
                    ctk_identifier, 77..89, ctk_string, ctk_wstring, 101],
                   hi);
-    if not (hi.value^.kind in [sinteger_ob..ubinteger_ob, binteger_ob]) then
+    n := hi.value;
+    if not (n^.kind in [sinteger_ob..ubinteger_ob, binteger_ob]) then
       error1(18, lex_line, hi.sym)
-    else if hi.value^.int_value <= 0 then
+    else if n^.int_value <= 0 then
       error1(19, lex_line, hi.sym)
     else begin
-      v := hi.value^.int_value - 1;
+      v := n^.int_value - 1;
       hi.value := smcontk(integer_ob, v);
       goto subr;
     end;
@@ -1920,7 +1922,7 @@ begin
     error0(178, lex_line);
   hi := lo;
   hi.value := con_minus_one;
-  hi.sym := con_minus_one;
+  hi.sym := hi.value;
 subr:
   def_subr(lo, hi, ix);
   if token_kind = ctk_rbracket then

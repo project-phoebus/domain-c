@@ -876,14 +876,17 @@ procedure bv_$propagate_lifetimes(
     n: linteger;
     rtn: rtn_ptr_t);
 var
-  last: integer32;
-  stable: boolean;
-  bb: bb_ptr_t;
-  e: fg_edge_ptr_t;
-  s: bb_ptr_t;
-  i, j: word_index_t;
-  w: bv_word_t;
   tmp: array [0..1023] of bv_word_t;
+  w: bv_word_t;
+  last: linteger;
+  e: fg_edge_ptr_t;
+  vin: bv_ptr_t;
+  trans: bv_ptr_t;
+  gen: bv_ptr_t;
+  bb: bb_ptr_t;
+  vout: bv_ptr_t;
+  i: word_index_t;
+  stable: boolean;
 begin
   last := rshft(n + 31, 5) - 1;
   repeat
@@ -892,47 +895,51 @@ begin
     while bb <> nil do begin
       e := bb^.succs;
       if e <> nil then begin
-        s := e^.target;
+        vout := e^.target^.live_in;
         i := 0;
         repeat
-          tmp[i] := s^.live_in^[i];
+          tmp[i] := vout^[i];
           i := i + 1;
         until i > last;
         e := e^.next_succ;
         while e <> nil do begin
-          s := e^.target;
+          vout := e^.target^.live_in;
           i := 0;
           repeat
-            tmp[i] := tmp[i] + s^.live_in^[i];
+            tmp[i] := tmp[i] + vout^[i];
             i := i + 1;
           until i > last;
           e := e^.next_succ;
         end;
+        vin := bb^.live_out;
         i := 0;
         repeat
-          if bb^.live_out^[i] <> tmp[i] then begin
+          if vin^[i] <> tmp[i] then begin
             stable := false;
-            j := i;
             repeat
-              bb^.live_out^[j] := tmp[j];
-              j := j + 1;
-            until j > last;
+              vin^[i] := tmp[i];
+              i := i + 1;
+            until i > last;
             exit;
           end;
           i := i + 1;
         until i > last;
       end;
+      vout := bb^.live_in;
+      vin := bb^.live_out;
+      gen := bb^.live_gen;
+      trans := bb^.transparent;
       i := 0;
       repeat
-        w := (bb^.live_out^[i] * bb^.transparent^[i]) + bb^.live_gen^[i];
-        if w <> bb^.live_in^[i] then begin
+        w := (vin^[i] * trans^[i]) + gen^[i];
+        if w <> vout^[i] then begin
           stable := false;
-          bb^.live_in^[i] := w;
-          j := i + 1;
-          while j <= last do begin
-            bb^.live_in^[j] := (bb^.live_out^[j] * bb^.transparent^[j])
-                               + bb^.live_gen^[j];
-            j := j + 1;
+          vout^[i] := w;
+          i := i + 1;
+          while i <= last do begin
+            w := (vin^[i] * trans^[i]) + gen^[i];
+            vout^[i] := w;
+            i := i + 1;
           end;
           exit;
         end;
@@ -960,14 +967,17 @@ procedure bv_$propagate_availability(
     rtn: rtn_ptr_t;
     any_path: boolean);
 var
-  last: integer32;
-  stable: boolean;
-  bb: bb_ptr_t;
-  e: fg_edge_ptr_t;
-  p: bb_ptr_t;
-  i, j: word_index_t;
-  w: bv_word_t;
   tmp: array [0..1023] of bv_word_t;
+  w: bv_word_t;
+  last: linteger;
+  e: fg_edge_ptr_t;
+  gen: bv_ptr_t;
+  bb: bb_ptr_t;
+  trans: bv_ptr_t;
+  vin: bv_ptr_t;
+  vout: bv_ptr_t;
+  i: word_index_t;
+  stable: boolean;
 begin
   if (avail_fill = []) <> any_path then
     bug_check('BV_$PROPAGATE_AVAILABILITY -- any_path value conflicts with bv init%$');
@@ -978,56 +988,60 @@ begin
     while bb <> nil do begin
       e := bb^.preds;
       if e <> nil then begin
-        p := e^.source;
+        vout := e^.source^.avail_out;
         i := 0;
         repeat
-          tmp[i] := p^.avail_out^[i];
+          tmp[i] := vout^[i];
           i := i + 1;
         until i > last;
         e := e^.next_pred;
         while e <> nil do begin
-          p := e^.source;
+          vout := e^.source^.avail_out;
           if any_path then begin
             i := 0;
             repeat
-              tmp[i] := tmp[i] + p^.avail_out^[i];
+              tmp[i] := tmp[i] + vout^[i];
               i := i + 1;
             until i > last;
           end
           else begin
             i := 0;
             repeat
-              tmp[i] := tmp[i] * p^.avail_out^[i];
+              tmp[i] := tmp[i] * vout^[i];
               i := i + 1;
             until i > last;
           end;
           e := e^.next_pred;
         end;
+        vin := bb^.avail_in;
         i := 0;
         repeat
-          if bb^.avail_in^[i] <> tmp[i] then begin
+          if vin^[i] <> tmp[i] then begin
             stable := false;
-            j := i;
             repeat
-              bb^.avail_in^[j] := tmp[j];
-              j := j + 1;
-            until j > last;
+              vin^[i] := tmp[i];
+              i := i + 1;
+            until i > last;
             exit;
           end;
           i := i + 1;
         until i > last;
       end;
+      vout := bb^.avail_out;
+      vin := bb^.avail_in;
+      gen := bb^.avail_gen;
+      trans := bb^.transparent;
       i := 0;
       repeat
-        w := (bb^.avail_in^[i] * bb^.transparent^[i]) + bb^.avail_gen^[i];
-        if w <> bb^.avail_out^[i] then begin
+        w := (vin^[i] * trans^[i]) + gen^[i];
+        if w <> vout^[i] then begin
           stable := false;
-          bb^.avail_out^[i] := w;
-          j := i + 1;
-          while j <= last do begin
-            bb^.avail_out^[j] := (bb^.avail_in^[j] * bb^.transparent^[j])
-                                 + bb^.avail_gen^[j];
-            j := j + 1;
+          vout^[i] := w;
+          i := i + 1;
+          while i <= last do begin
+            w := (vin^[i] * trans^[i]) + gen^[i];
+            vout^[i] := w;
+            i := i + 1;
           end;
           exit;
         end;

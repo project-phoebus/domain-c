@@ -132,7 +132,7 @@ type
   end;
   ov_head_ptr_t = ^ov_head_t;
 
-  ov_ops_t = array [1..9] of il_$node_ptr_t;
+  ov_ops_t = array [1..64] of il_$node_ptr_t;
 
   { An operand's alias descriptor in process_candidate's frame (24
     bytes apart; docs/questions.md 90). }
@@ -210,8 +210,8 @@ end;
   one before that); the statement before the closing branch x; the
   start's descriptor, as a 4-byte integer.
 
-  0x0942B0, 0x72 bytes: body, lhs and a not read; the start's
-  operand's +64 copied to a local not read. }
+  0x0942B0, 0x72 bytes: body, lhs and a not read; what the statement
+  before the closing branch assigns copied to ops[2], not read. }
 
 procedure prolog(
     var body: ov_stmt_ptr_t;
@@ -224,13 +224,14 @@ procedure prolog(
     out xp: ov_stmt_ptr_t;
     out d: add_node_$desc_t); options(val_param); internal;
 var
-  unused: il_$node_ptr_t;
+  n1: il_$node_ptr_t;                    { not used }
+  ops: ov_ops_t;
 begin
   start := s^.prev^.prev^.asg_rhs;
   step := s^.prev^.asg_rhs;
   xp := x^.prev;
   d := s^.prev^.asg_desc;
-  unused := start^.xp[16];
+  ops[2] := xp^.asg_lhs;                { not read }
   d.size := 4;
   d.rlen := rlen_long;
 end;
@@ -316,14 +317,18 @@ procedure opt_vec_$copy_vector(
     s: ov_stmt_ptr_t;
     x: ov_stmt_ptr_t); options(val_param); internal;
 var
-  a: il_$node_ptr_t;
-  step: il_$node_ptr_t;
+  m: ov_stmt_ptr_t;
+  ops: ov_ops_t;
+  d: add_node_$desc_t;
   start: il_$node_ptr_t;
   xp: ov_stmt_ptr_t;
-  d: add_node_$desc_t;
-  ops: ov_ops_t;
-  m: ov_stmt_ptr_t;
+  step: il_$node_ptr_t;
+  n2: il_$node_ptr_t;                    { not used }
+  a: il_$node_ptr_t;
+  n3: il_$node_ptr_t;                    { not used }
   tmp: ov_stmt_ptr_t;
+  n4: il_$node_ptr_t;                    { not used }
+  n5: il_$node_ptr_t;                    { not used }
 begin
   prolog(body, lhs, s, x, a, step, start, xp, d);
   m := s^.next^.next;
@@ -355,14 +360,18 @@ procedure opt_vec_$init_vector(
     s: ov_stmt_ptr_t;
     x: ov_stmt_ptr_t); options(val_param); internal;
 var
-  a: il_$node_ptr_t;
-  step: il_$node_ptr_t;
+  m: ov_stmt_ptr_t;
+  ops: ov_ops_t;
+  d: add_node_$desc_t;
   start: il_$node_ptr_t;
   xp: ov_stmt_ptr_t;
-  d: add_node_$desc_t;
-  ops: ov_ops_t;
-  m: ov_stmt_ptr_t;
+  step: il_$node_ptr_t;
+  n2: il_$node_ptr_t;                    { not used }
+  a: il_$node_ptr_t;
+  n3: il_$node_ptr_t;                    { not used }
   tmp: ov_stmt_ptr_t;
+  n4: il_$node_ptr_t;                    { not used }
+  n5: il_$node_ptr_t;                    { not used }
 begin
   prolog(body, lhs, s, x, a, step, start, xp, d);
   m := s^.next^.next;
@@ -394,14 +403,18 @@ procedure opt_vec_$zero_vector(
     s: ov_stmt_ptr_t;
     x: ov_stmt_ptr_t); options(val_param); internal;
 var
-  a: il_$node_ptr_t;
-  step: il_$node_ptr_t;
+  m: ov_stmt_ptr_t;
+  ops: ov_ops_t;
+  d: add_node_$desc_t;
   start: il_$node_ptr_t;
   xp: ov_stmt_ptr_t;
-  d: add_node_$desc_t;
-  ops: ov_ops_t;
-  m: ov_stmt_ptr_t;
+  step: il_$node_ptr_t;
+  n2: il_$node_ptr_t;                    { not used }
+  a: il_$node_ptr_t;
+  n3: il_$node_ptr_t;                    { not used }
   tmp: ov_stmt_ptr_t;
+  n4: il_$node_ptr_t;                    { not used }
+  n5: il_$node_ptr_t;                    { not used }
 begin
   prolog(body, lhs, s, x, a, step, start, xp, d);
   m := s^.next^.next;
@@ -440,17 +453,19 @@ type
   head_t = array [1..21] of integer;    { +4..+45 }
   head_ptr_t = ^head_t;
 var
-  a: il_$node_ptr_t;
-  step: il_$node_ptr_t;
+  g: ov_stmt_ptr_t;
+  ops2: ov_ops_t;
+  ops: ov_ops_t;
+  d: add_node_$desc_t;
   start: il_$node_ptr_t;
   xp: ov_stmt_ptr_t;
-  d: add_node_$desc_t;
-  g: ov_stmt_ptr_t;
-  ops: ov_ops_t;
-  ops2: ov_ops_t;
+  step: il_$node_ptr_t;
   o2: il_$node_ptr_t;
+  a: il_$node_ptr_t;
   acc: il_$node_ptr_t;
   tmp: ov_stmt_ptr_t;
+  n4: il_$node_ptr_t;                    { not used }
+  n5: il_$node_ptr_t;                    { not used }
 begin
   prolog(body, lhs, s, x, a, step, start, xp, d);
   g := gspace(80);
@@ -513,16 +528,19 @@ type
   head_t = array [1..21] of integer;    { +4..+45 }
   head_ptr_t = ^head_t;
 var
-  a: il_$node_ptr_t;
-  step: il_$node_ptr_t;
+  g: ov_stmt_ptr_t;
+  ops2: ov_ops_t;                       { not used }
+  ops: ov_ops_t;
+  d: add_node_$desc_t;
   start: il_$node_ptr_t;
   xp: ov_stmt_ptr_t;
-  d: add_node_$desc_t;
-  g: ov_stmt_ptr_t;
-  ops: ov_ops_t;
+  step: il_$node_ptr_t;
   mm: il_$node_ptr_t;
+  a: il_$node_ptr_t;
   t: il_$node_ptr_t;
   tmp: ov_stmt_ptr_t;
+  n4: il_$node_ptr_t;                    { not used }
+  n5: il_$node_ptr_t;                    { not used }
 begin
   prolog(body, lhs, s, x, a, step, start, xp, d);
   g := gspace(80);
@@ -568,16 +586,18 @@ procedure mult_add(
     s: ov_stmt_ptr_t;
     x: ov_stmt_ptr_t); options(val_param); internal;
 var
-  a: il_$node_ptr_t;
-  step: il_$node_ptr_t;
+  m: ov_stmt_ptr_t;
+  ops: ov_ops_t;
+  d: add_node_$desc_t;
   start: il_$node_ptr_t;
   xp: ov_stmt_ptr_t;
-  d: add_node_$desc_t;
-  ops: ov_ops_t;
-  m: ov_stmt_ptr_t;
+  step: il_$node_ptr_t;
   r: il_$node_ptr_t;
-  n: integer;
+  a: il_$node_ptr_t;
+  n3: il_$node_ptr_t;                    { not used }
   tmp: ov_stmt_ptr_t;
+  n: integer;
+  n5: il_$node_ptr_t;                    { not used }
 begin
   prolog(body, lhs, s, x, a, step, start, xp, d);
   m := s^.next^.next;
@@ -635,17 +655,18 @@ procedure addconst(
     s: ov_stmt_ptr_t;
     x: ov_stmt_ptr_t); options(val_param); internal;
 var
-  a: il_$node_ptr_t;
-  step: il_$node_ptr_t;
+  m: ov_stmt_ptr_t;
+  ops: ov_ops_t;
+  d: add_node_$desc_t;
   start: il_$node_ptr_t;
   xp: ov_stmt_ptr_t;
-  d: add_node_$desc_t;
-  ops: ov_ops_t;
-  m: ov_stmt_ptr_t;
-  r: il_$node_ptr_t;
+  step: il_$node_ptr_t;
   o1: il_$node_ptr_t;
+  a: il_$node_ptr_t;
   o2: il_$node_ptr_t;
   tmp: ov_stmt_ptr_t;
+  r: il_$node_ptr_t;
+  n5: il_$node_ptr_t;                    { not used }
 begin
   prolog(body, lhs, s, x, a, step, start, xp, d);
   m := s^.next^.next;
@@ -689,17 +710,18 @@ procedure mult_constant(
     s: ov_stmt_ptr_t;
     x: ov_stmt_ptr_t); options(val_param); internal;
 var
-  a: il_$node_ptr_t;
-  step: il_$node_ptr_t;
+  m: ov_stmt_ptr_t;
+  ops: ov_ops_t;
+  d: add_node_$desc_t;
   start: il_$node_ptr_t;
   xp: ov_stmt_ptr_t;
-  d: add_node_$desc_t;
-  ops: ov_ops_t;
-  m: ov_stmt_ptr_t;
-  r: il_$node_ptr_t;
+  step: il_$node_ptr_t;
   o1: il_$node_ptr_t;
+  a: il_$node_ptr_t;
   o2: il_$node_ptr_t;
   tmp: ov_stmt_ptr_t;
+  r: il_$node_ptr_t;
+  n5: il_$node_ptr_t;                    { not used }
 begin
   prolog(body, lhs, s, x, a, step, start, xp, d);
   m := s^.next^.next;
@@ -743,14 +765,18 @@ procedure addvector(
     s: ov_stmt_ptr_t;
     x: ov_stmt_ptr_t); options(val_param); internal;
 var
-  a: il_$node_ptr_t;
-  step: il_$node_ptr_t;
+  m: ov_stmt_ptr_t;
+  ops: ov_ops_t;
+  d: add_node_$desc_t;
   start: il_$node_ptr_t;
   xp: ov_stmt_ptr_t;
-  d: add_node_$desc_t;
-  ops: ov_ops_t;
-  m: ov_stmt_ptr_t;
+  step: il_$node_ptr_t;
+  n2: il_$node_ptr_t;                    { not used }
+  a: il_$node_ptr_t;
+  n3: il_$node_ptr_t;                    { not used }
   tmp: ov_stmt_ptr_t;
+  n4: il_$node_ptr_t;                    { not used }
+  n5: il_$node_ptr_t;                    { not used }
 begin
   prolog(body, lhs, s, x, a, step, start, xp, d);
   m := s^.next^.next;
@@ -783,14 +809,17 @@ procedure subvector(
     s: ov_stmt_ptr_t;
     x: ov_stmt_ptr_t); options(val_param); internal;
 var
-  a: il_$node_ptr_t;
-  step: il_$node_ptr_t;
+  m: ov_stmt_ptr_t;
+  ops: ov_ops_t;
+  d: add_node_$desc_t;
   start: il_$node_ptr_t;
   xp: ov_stmt_ptr_t;
-  d: add_node_$desc_t;
-  ops: ov_ops_t;
-  m: ov_stmt_ptr_t;
+  step: il_$node_ptr_t;
+  n2: il_$node_ptr_t;                    { not used }
+  a: il_$node_ptr_t;
+  n3: il_$node_ptr_t;                    { not used }
   tmp: ov_stmt_ptr_t;
+  n4: il_$node_ptr_t;                    { not used }
 begin
   prolog(body, lhs, s, x, a, step, start, xp, d);
   m := s^.next^.next;

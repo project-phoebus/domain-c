@@ -249,7 +249,7 @@ end;
   back (DISPOSE of 134182 bytes, 0x059220) and +0x208 is nil either
   way.  Then, each with predefined true: __LINE__ '0', __FILE__ 'oops',
   __STDC__ '1' when -STDC is on (cargs +0x28B.2, `btst #2'), defined
-  'defined', __DATE__ and __TIME__ (mr_date and mr_time between double
+  'defined' (length 4: `defi'), __DATE__ and __TIME__ (mr_date and mr_time between double
   quotes, built in frame buffers at -32 and -16), _APOLLO_SOURCE and
   _BFMT__COFF '1', and by the target's instruction set
   (target_properties +0x10, a jump table at 0x059382) _ISP__M68K,
@@ -285,7 +285,7 @@ begin
   ok := mu_$def_macro(8, '__FILE__', 4, 'oops', true);
   if cargs_$options.stdc then
     ok := mu_$def_macro(8, '__STDC__', 1, '1', true);
-  ok := mu_$def_macro(7, 'defined', 7, 'defined', true);
+  ok := mu_$def_macro(7, 'defined', 4, 'defined', true);
   date[1] := '"';
   str_copy(11, mr_date, date[2]);
   date[13] := '"';

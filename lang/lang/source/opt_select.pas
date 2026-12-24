@@ -343,10 +343,11 @@ procedure dominators(
     var rtn: il_$node_ptr_t;
     root: g_opt_block_ptr_t);
 var
-  v, u, w: g_opt_block_ptr_t;
+  v, u, w, p: g_opt_block_ptr_t;
   e: g_opt_edge_ptr_t;
   k: g_opt_num_t;
-  c: g_opt_edge_ptr_t;
+  c, b: g_opt_edge_ptr_t;
+  d: g_opt_block_ptr_t;
 begin
   v := g_opt_rtn_ptr_t(rtn)^.pre_last;
   while v <> root do begin
@@ -362,13 +363,15 @@ begin
       e := e^.next_pred;
     end;
     new(c);
-    if c = nil then
+    b := c;
+    if b = nil then
       cgerr_no_source(9, 0);
-    c^.dest := v;
-    c^.next_pred := v^.semi^.bucket;
-    v^.semi^.bucket := c;
-    v^.ancestor := v^.parent;
-    if v^.parent <> nil then
+    b^.dest := v;
+    b^.next_pred := v^.semi^.bucket;
+    v^.semi^.bucket := b;
+    p := v^.parent;
+    v^.ancestor := p;
+    if p <> nil then
       while v^.parent^.bucket <> nil do begin
         w := v^.parent^.bucket^.dest;
         v^.parent^.bucket := v^.parent^.bucket^.next_pred;
@@ -388,8 +391,9 @@ begin
   root^.sdno := 0;
   v := root^.pre_next;
   while v <> nil do begin
-    if (v^.idom <> v^.semi) and then (v^.idom <> nil) then
-      v^.idom := v^.idom^.idom;
+    d := v^.idom;
+    if (d <> v^.semi) and then (d <> nil) then
+      v^.idom := d^.idom;
     v^.parent := nil;
     v^.bucket := nil;
     v^.ancestor := nil;
@@ -399,9 +403,11 @@ begin
     v := v^.pre_next;
   end;
   for k := opt_first_block to opt_last_block do
-    with g_opt_blocks_ptr_t(il_11c)^[k]^ do
-      if idom <> nil then
-        dom := idom;
+    with g_opt_blocks_ptr_t(il_11c)^[k]^ do begin
+      d := idom;
+      if d <> nil then
+        dom := d;
+    end;
 end;
 
 { find_loops - for each block in depth-first order (opt_dfs_block from

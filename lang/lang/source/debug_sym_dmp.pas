@@ -2585,21 +2585,21 @@ type
   ids_p_t = ^array [1..16000] of il_$node_ptr_t;
   dtms_p_t = ^array [1..16000] of integer32;
 var
-  strtab: dsd_$string_table_t;
-  path: array [1..1024] of char;
-  status: status_$t;
-  path_len: integer;
-  nfiles: integer32;
-  bytes: integer32;
-  names: ids_p_t;
-  dtms: dtms_p_t;
-  has_units: boolean;
-  lft: dsd_$lft_p_t;
-  units: dsd_$table_p_t;
-  units_base: integer32;
-  base: integer32;
-  i: integer32;
   m: integer32;
+  path: array [1..1024] of char;
+  strtab: dsd_$string_table_t;
+  status: status_$t;
+  base: integer32;
+  units_base: integer32;
+  units: dsd_$table_p_t;
+  i: integer32;
+  nfiles: integer32;
+  dtms: dtms_p_t;
+  names: ids_p_t;
+  lft: dsd_$lft_p_t;
+  bytes: integer32;
+  path_len: integer;
+  has_units: boolean;
 
   { add_file_table_entry - region's file name (the full path name, or
     the name used to open it) and dtm kept at its mark, its unit name
@@ -2689,9 +2689,10 @@ begin
   lft^.kind := dst_$local_file_table;
   lft^.flags := [];
   lft^.count := nfiles;
+  with lft^ do
   for i := 1 to nfiles do begin
-    lft^.e[i].id := dtms^[i];
-    lft^.e[i].name :=
+    e[i].id := dtms^[i];
+    e[i].name :=
       make_relative_ref(dsd_$idnt_ref_p_t(names^[i])^.offset, base);
   end;
   if has_units then begin

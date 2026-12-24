@@ -236,6 +236,7 @@ type
     elem: il_$node_ptr_t;
     disp: integer32;
   end;
+  unix_objmod_$pair_ptr_t = ^unix_objmod_$pair_t;
   unix_objmod_$pairs_ptr_t = ^array [1..65535] of unix_objmod_$pair_t;
 
   { A .sri entry (8 bytes): kind and rule, then a value or a system
@@ -2520,10 +2521,11 @@ var
 
     procedure dump_data_init_thread(
         thread: il_$node_ptr_t); options(val_param);
+    label
+      10;
     var
       e: il_$node_ptr_t;
       t: il_$node_ptr_t;
-      s: il_$node_ptr_t;
       c: il_$node_ptr_t;
       k: integer;
 
@@ -2551,19 +2553,22 @@ var
 
       function sort_data_init_thread: il_$node_ptr_t;
       var
-        a: unix_objmod_$pairs_ptr_t;
-        range: il_$node_ptr_t;
-        range_end: integer32;
-        pos: integer32;
-        head: il_$node_ptr_t;
-        tail: il_$node_ptr_t;
+        q: il_$node_ptr_t;
         temp: unix_objmod_$pair_t;
+        tail: il_$node_ptr_t;
+        head: il_$node_ptr_t;
+        pos: integer32;
+        range_end: integer32;
+        range: il_$node_ptr_t;
+        a: unix_objmod_$pairs_ptr_t;
+        f: il_$node_ptr_t;
         n: integer32;
         i: integer32;
+        k: integer32;
         d: integer32;
+        nd: integer32;
+        p: unix_objmod_$pairs_ptr_t;
         sorted: boolean;
-        q: il_$node_ptr_t;
-        f: il_$node_ptr_t;
 
         { qsort - sort a[lo..hi] by displacement, a kind 221 after the
           others of its displacement.
@@ -2736,10 +2741,10 @@ var
         while q <> nil do begin
           n := n + 1;
           if sorted then begin
-            i := ddisp(q);
-            if (i < d) or else (q^.kind = fdata_default_seq) then
+            nd := ddisp(q);
+            if (nd < d) or else (q^.kind = fdata_default_seq) then
               sorted := false;
-            d := i;
+            d := nd;
           end;
           q := q^.xp[1];
         end;
@@ -2747,23 +2752,24 @@ var
         if a = nil then
           cgerr_no_source(9, 0);
         q := thread;
-        for i := 1 to n do begin
-          a^[i].elem := q;
-          a^[i].disp := ddisp(q);
+        for k := 1 to n do begin
+          a^[k].elem := q;
+          a^[k].disp := ddisp(q);
           q := q^.xp[1];
         end;
         if not sorted and then (n > 1) then
           qsort(1, n);
+        p := a;
         i := 1;
         head := nil;
         tail := nil;
         range := nil;
-        pos := a^[1].elem^.xl[3];
+        pos := p^[1].elem^.xl[3];
         range_end := pos;
         while i <= n do begin
-          q := a^[i].elem;
+          q := p^[i].elem;
           if (q^.kind = fdata_default_seq) and then (range = nil) then begin
-            with a^[i]: e do begin
+            with p^[i]: e do begin
               range := e.elem;
               pos := e.elem^.xl[3];
               range_end := e.elem^.xl[6];
@@ -2773,16 +2779,18 @@ var
           else if (pos <> q^.xl[3]) or else (q^.kind = fdata_default_seq) then begin
             f := gspace32(24);
             f^.kind := fdata_nlist;
-            f^.xp[1] := nil;
-            f^.xl[2] := range^.xl[2];
-            f^.xl[3] := pos;
-            f^.xl[4] := range^.xl[4];
-            f^.xl[5] := range^.xl[5];
-            link_and_update_offset(f, a^[i].elem^.xl[3]);
+            with f^: g, range^: r do begin
+              g.xp[1] := nil;
+              g.xl[2] := r.xl[2];
+              g.xl[3] := pos;
+              unix_objmod_$pair_ptr_t(addr(g.xl[4]))^ :=
+                unix_objmod_$pair_ptr_t(addr(r.xl[4]))^;
+            end;
+            link_and_update_offset(f, p^[i].elem^.xl[3]);
           end
           else begin
             if i < n then
-              link_and_update_offset(q, a^[i + 1].elem^.xl[3])
+              link_and_update_offset(q, p^[i + 1].elem^.xl[3])
             else
               link_and_update_offset(q, 0);
             i := i + 1;
@@ -2791,21 +2799,23 @@ var
         if range <> nil then begin
           f := gspace32(24);
           f^.kind := fdata_nlist;
-          f^.xp[1] := nil;
-          f^.xl[2] := range^.xl[2];
-          f^.xl[3] := pos;
-          if pos <> range^.xl[6] then begin
-            repeat_node := gspace(16);
-            repeat_node^.kind := fdata_clist;
-            repeat_node^.xl[1] := 0;
-            repeat_node^.xl[3] := (range^.xl[6] - pos) div range^.xl[5] + 1;
-            repeat_node^.xp[2] := range^.xp[4];
-            f^.xp[4] := repeat_node;
-            f^.xl[5] := range^.xl[5] * repeat_node^.xl[3];
-          end
-          else begin
-            f^.xl[4] := range^.xl[4];
-            f^.xl[5] := range^.xl[5];
+          with f^: g, range^: r do begin
+            g.xp[1] := nil;
+            g.xl[2] := r.xl[2];
+            g.xl[3] := pos;
+            if pos <> r.xl[6] then begin
+              repeat_node := gspace(16);
+              repeat_node^.kind := fdata_clist;
+              repeat_node^.xl[1] := 0;
+              repeat_node^.xl[3] := (r.xl[6] - pos) div r.xl[5] + 1;
+              repeat_node^.xp[2] := r.xp[4];
+              g.xp[4] := repeat_node;
+              g.xl[5] := r.xl[5] * repeat_node^.xl[3];
+            end
+            else begin
+              unix_objmod_$pair_ptr_t(addr(g.xl[4]))^ :=
+                unix_objmod_$pair_ptr_t(addr(r.xl[4]))^;
+            end;
           end;
           adjust_head_and_tail(f);
         end;
@@ -2821,42 +2831,44 @@ var
         if e^.kind = fdata_default_seq then
           cgerr_no_source(28, integer32(idntk(id_ob, 'ELSE clause failure',
                                               19)));
-        t := e^.xp[2];
-        k := -1;
-        if t^.kind = fortran_symbol then begin
-          if t^.xp2[14] <> nil then
-            init_data(t^.xp2[14]^.xw[13], e^.xl[3] + t^.xl[3])
+        with e^: w do begin
+          t := w.xp[2];
+          if t^.kind = fortran_symbol then begin
+            if t^.xp2[14] <> nil then
+              init_data(t^.xp2[14]^.xw[13], w.xl[3] + t^.xl[3])
+            else begin
+              k := t^.xn[5].n2;
+              if k = 1 then
+                init_data(il_$node_ptr_t(il_184)^.xp[48]^.xw[20],
+                          w.xl[3] + t^.xl[3] - il_$node_ptr_t(il_184)^.xp[48]^.xl[4])
+              else if k = 7 then
+                init_data(il_$node_ptr_t(il_184)^.xp[48]^.xw[20],
+                          w.xl[3] + t^.xl[3] + il_$node_ptr_t(il_184)^.xp[48]^.xl[5] -
+                          il_$node_ptr_t(il_184)^.xp[48]^.xl[4])
+              else
+                goto 10;
+            end;
+          end
           else begin
-            k := t^.xn[5].n2;
-            s := il_$node_ptr_t(il_184)^.xp[48];
-            if k = 1 then
-              init_data(s^.xw[20], e^.xl[3] + t^.xl[3] - s^.xl[4])
-            else if k = 7 then
-              init_data(s^.xw[20], e^.xl[3] + t^.xl[3] + s^.xl[5] - s^.xl[4])
+            k := ord(t^.vr_vat);
+            if (k = 1) or else (k = 4) then begin
+              init_data(t^.xp[5]^.xp[48]^.xw[20],
+                        w.xl[3] + t^.xl[14] - t^.xp[5]^.xp[48]^.xl[4]);
+            end
+            else if (k = 7) or else (k = 8) then begin
+              init_data(t^.xp[5]^.xp[48]^.xw[20],
+                        w.xl[3] + t^.xl[14] + t^.xp[5]^.xp[48]^.xl[5] -
+                        t^.xp[5]^.xp[48]^.xl[4]);
+            end
+            else if k = 10 then
+              init_data(t^.xp[20]^.xw[13], w.xl[3] + t^.xl[14])
             else
-              k := -2;
+              goto 10;
           end;
-        end
-        else begin
-          k := ord(t^.vr_vat);
-          if (k = 1) or else (k = 4) then begin
-            s := t^.xp[5]^.xp[48];
-            init_data(s^.xw[20], e^.xl[3] + t^.xl[14] - s^.xl[4]);
-          end
-          else if (k = 7) or else (k = 8) then begin
-            s := t^.xp[5]^.xp[48];
-            init_data(s^.xw[20], e^.xl[3] + t^.xl[14] + s^.xl[5] - s^.xl[4]);
-          end
-          else if k = 10 then
-            init_data(t^.xp[20]^.xw[13], e^.xl[3] + t^.xl[14])
-          else
-            k := -2;
-        end;
-        if k <> -2 then begin
           line := spos_$null_position;
-          if e^.xp[2]^.kind = var_name then
-            line := e^.xp[2]^.xw[4];
-          c := e^.xp[4];
+          if w.xp[2]^.kind = var_name then
+            line := w.xp[2]^.xw[4];
+          c := w.xp[4];
           if c^.kind = fdata_clist then begin
             clist := c;
             repeat
@@ -2877,6 +2889,7 @@ var
           else
             cgerr(20, line, idntk(id_ob, 'initial_value', 13));
         end;
+  10:
         e := e^.xp[1];
       end;
     end;

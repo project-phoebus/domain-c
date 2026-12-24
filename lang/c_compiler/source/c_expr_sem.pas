@@ -1869,6 +1869,7 @@ end;
 procedure double_coerce;
 var
   hi, lo: integer32;                    { -8, -12 }
+  ta, tb: c_type_ptr_t;
 
 { fixup_bounds - after a conversion, a constant first operand and a
   second that is not keep the saved (wider) bounds.
@@ -2028,64 +2029,68 @@ begin
 end;
 
 begin { double_coerce }
-  case cexs_stack[ia].typ.base^.kind of
-    enum_type:
-      case cexs_stack[ib].typ.base^.kind of
-        enum_type:
-          if cargs_$options.xansi then begin
-            value_preserve;
-            return;
-          end;
-        integer_type:
-          if cargs_$options.xansi then begin
-            value_preserve;
-            return;
-          end;
-        ptr_type:
-          if not (cexs_stack[ia].node^.kind in
-                  [sinteger_ob..ubinteger_ob, binteger_ob]) or else
-              (cexs_stack[ia].node^.int_value <> 0) then
-            error3(78, name^.line, cexs_stack[ia].sym, cexs_stack[ib].sym,
-                   name^.id);
-        otherwise ;
-      end;
-    integer_type:
-      case cexs_stack[ib].typ.base^.kind of
-        enum_type:
-          if cargs_$options.xansi then begin
-            value_preserve;
-            return;
-          end;
-        integer_type:
-          if cargs_$options.xansi then begin
-            value_preserve;
-            return;
-          end;
-        ptr_type:
-          if not (cexs_stack[ia].node^.kind in
-                  [sinteger_ob..ubinteger_ob, binteger_ob]) or else
-              (cexs_stack[ia].node^.int_value <> 0) then
-            error3(78, name^.line, cexs_stack[ia].sym, cexs_stack[ib].sym,
-                   name^.id);
-        otherwise ;
-      end;
-    ptr_type:
-      case cexs_stack[ib].typ.base^.kind of
-        enum_type:
-          if not (cexs_stack[ib].node^.kind in
-                  [sinteger_ob..ubinteger_ob, binteger_ob]) or else
-              (cexs_stack[ib].node^.int_value <> 0) then
-            error3(78, name^.line, cexs_stack[ia].sym, cexs_stack[ib].sym,
-                   name^.id);
-        integer_type:
-          if not (cexs_stack[ib].node^.kind in
-                  [sinteger_ob..ubinteger_ob, binteger_ob]) or else
-              (cexs_stack[ib].node^.int_value <> 0) then
-            error3(78, name^.line, cexs_stack[ia].sym, cexs_stack[ib].sym,
-                   name^.id);
-        otherwise ;
-      end;
-    otherwise ;
+  with cexs_stack[ia]: a, cexs_stack[ib]: b do begin
+    ta := a.typ.base;
+    tb := b.typ.base;
+    case ta^.kind of
+      enum_type:
+        case tb^.kind of
+          enum_type:
+            if cargs_$options.xansi then begin
+              value_preserve;
+              return;
+            end;
+          integer_type:
+            if cargs_$options.xansi then begin
+              value_preserve;
+              return;
+            end;
+          ptr_type:
+            if not (a.node^.kind in
+                    [sinteger_ob..ubinteger_ob, binteger_ob]) or else
+                (a.node^.int_value <> 0) then
+              error3(78, name^.line, a.sym, b.sym,
+                     name^.id);
+          otherwise ;
+        end;
+      integer_type:
+        case tb^.kind of
+          enum_type:
+            if cargs_$options.xansi then begin
+              value_preserve;
+              return;
+            end;
+          integer_type:
+            if cargs_$options.xansi then begin
+              value_preserve;
+              return;
+            end;
+          ptr_type:
+            if not (a.node^.kind in
+                    [sinteger_ob..ubinteger_ob, binteger_ob]) or else
+                (a.node^.int_value <> 0) then
+              error3(78, name^.line, a.sym, b.sym,
+                     name^.id);
+          otherwise ;
+        end;
+      ptr_type:
+        case tb^.kind of
+          enum_type:
+            if not (b.node^.kind in
+                    [sinteger_ob..ubinteger_ob, binteger_ob]) or else
+                (b.node^.int_value <> 0) then
+              error3(78, name^.line, a.sym, b.sym,
+                     name^.id);
+          integer_type:
+            if not (b.node^.kind in
+                    [sinteger_ob..ubinteger_ob, binteger_ob]) or else
+                (b.node^.int_value <> 0) then
+              error3(78, name^.line, a.sym, b.sym,
+                     name^.id);
+          otherwise ;
+        end;
+      otherwise ;
+    end;
   end;
   coerce_as_usual;
 end;
@@ -3628,39 +3633,39 @@ procedure test_ne_zero;
 var
   nm: c_name_t;                         { -8 }
   desc: c_desc_t;                       { -24 }
-  n, m, x: il_$node_ptr_t;
+  m, x, y: il_$node_ptr_t;
   op: il_$top_t;                        { -38 }
-  y, c: il_$node_ptr_t;
+  c: il_$node_ptr_t;
 begin
-  n := cexs_stack[cexs_23bc].node;
-  if (n^.kind = tree_node) and then (c_tree_ptr_t(n)^.op = extend_top) then begin
-    m := c_tree_ptr_t(n)^.opnd[1];
-    if (m^.kind = tree_node) and then
-       ((c_tree_ptr_t(m)^.op = arshf_top) or else (c_tree_ptr_t(m)^.op = rshf_top)) then begin
-      x := c_tree_ptr_t(m)^.opnd[1];
-      y := c_tree_ptr_t(m)^.opnd[2];
-      if x^.kind = integer_ob then
-        c := x
-      else if y^.kind = integer_ob then
-        c := y
-      else
-        c := nil;
-      if (c <> nil) and then (c^.int_value = 7) then begin
-        if c = x then
-          x := y;
-        if (x^.kind <> tree_node) or else
-           not (c_tree_ptr_t(x)^.op in [compare_top, set_compare_top,
-                                        agg_compare_top, f_compare_top]) then
+  with cexs_stack[cexs_23bc] do
+    if (node^.kind = tree_node) and then (c_tree_ptr_t(node)^.op = extend_top) then begin
+      m := c_tree_ptr_t(node)^.opnd[1];
+      if (m^.kind = tree_node) and then
+         ((c_tree_ptr_t(m)^.op = arshf_top) or else (c_tree_ptr_t(m)^.op = rshf_top)) then begin
+        x := c_tree_ptr_t(m)^.opnd[1];
+        y := c_tree_ptr_t(m)^.opnd[2];
+        if x^.kind = integer_ob then
+          c := x
+        else if y^.kind = integer_ob then
+          c := y
+        else
+          c := nil;
+        if (c <> nil) and then (c^.int_value = 7) then begin
+          if c = x then
+            x := y;
+          if (x^.kind <> tree_node) or else
+             not (c_tree_ptr_t(x)^.op in [compare_top, set_compare_top,
+                                          agg_compare_top, f_compare_top]) then
+            x := nil;
+        end
+        else
           x := nil;
-      end
-      else
-        x := nil;
-      if x <> nil then begin
-        cexs_stack[cexs_23bc].node := x;
-        return;
+        if x <> nil then begin
+          node := x;
+          return;
+        end;
       end;
     end;
-  end;
   nm.id := il_178;
   expr_op(22, addr(nm), 1);
   init_aux(desc, cexs_stack[cexs_23bc].typ);
@@ -3672,9 +3677,9 @@ begin
     push_con(0);
     op := compare_top;
   end;
-  with cexs_stack[cexs_23bc - 1] do begin
+  with cexs_stack[cexs_23bc - 1], cexs_stack[cexs_23bc]: b do begin
     if typ.base^.kind = record_type then
-      error3(70, line, sym, cexs_stack[cexs_23bc].sym, lex_tokens[ctk_ne])
+      error3(70, line, sym, b.sym, lex_tokens[ctk_ne])
     else if (typ.base^.kind = function_blk) and then
             (c_blk_ptr_t(typ.base)^.result^.kind = void_type) then
       error0(251, lex_line)

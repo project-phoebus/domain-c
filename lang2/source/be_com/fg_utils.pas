@@ -2648,10 +2648,11 @@ procedure fg_utils_$recompute_ssa_form_for_lr(
     lr: lr_ptr_t);
 var
   s, prev: lts_ptr_t;
-  created: boolean;
   n, f: lts_ptr_t;
   j: instr_ptr_t;
   list, b: bb_ptr_t;
+  l: lts_ptr_t;
+  created: boolean;
 begin
   if lr^.ltss = nil then
     return;
@@ -2683,13 +2684,13 @@ begin
         end;
     s := n;
   until s = nil;
-  s := lr^.ltss;
-  while s <> nil do begin
-    s^.l28 := nil;
-    s^.l44 := nil;
-    s^.l28 := nil;
-    s^.l44 := nil;
-    s := s^.next;
+  l := lr^.ltss;
+  while l <> nil do begin
+    l^.l28 := nil;
+    l^.l44 := nil;
+    l^.l28 := nil;
+    l^.l44 := nil;
+    l := l^.next;
   end;
   if lr^.ltss = nil then
     return;
