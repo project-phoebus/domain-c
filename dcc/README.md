@@ -14,8 +14,8 @@ There are two builds:
 - The trees equal Apollo's for all 13 files of `ref/`, 13,473 lines.
 - Over the source repository's 1519 C files, at `-opt 0` and `-opt 3`, the macOS
   program was compared with Apollo's own `cc.m68k` in the emulator: 2370 objects are
-  equal, 8 differ, and both refuse the other 660 compilations. Most of those lack a
-  header here, or are not C for cc 6.9.
+  equal, 8 differ, and both refuse the other 660 compilations (330 files).
+  For 240 or so of these files the preprocessor stops, at a header not found in 160.
 - The 8 are all at `-opt 3`: Apollo's code compares records with unset fields there
   (see "The macOS build"). With cleared frames on both sides, none differs.
 
