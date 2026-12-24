@@ -852,7 +852,6 @@ var
   xs: g_opt_stmt_ptr_t;
   m: integer;
   r, p, q, lhs: il_$node_ptr_t;
-  sz: integer32;
   mark: g_opt_block_ptr_t;
 begin
   serial := 0;
@@ -1014,10 +1013,10 @@ begin
           alias_$basic_alias_desc(xs^.asg_lhs, da);
           db := da;
           alias_$basic_alias_desc(xs^.asg_lhs, da);
-          sz := class_size[xs^.asg_rlen];
-          if sz = 0 then
-            sz := xs^.asg_size;
-          db.size := sz;
+          da.size := class_size[xs^.asg_rlen];
+          if da.size = 0 then
+            da.size := xs^.asg_size;
+          db.size := da.size;
           if assert_disp_over_ptr(t) then
             extra := 1
           else

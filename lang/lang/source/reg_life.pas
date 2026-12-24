@@ -962,13 +962,16 @@ end;
 { reg_life_$bnum_of_head_for_prehead - the number of the loop header
   whose preheader is block b: for a strength reduction temporary t,
   the loop header of the block of its record (a variable's +52, a
-  Fortran variable's +46) or of the statements on its list (+8) whose
-  preheader is b; otherwise the successor of b that is a loop header
+  Fortran variable's +46) or of the statements on its list (+8), or
+  the first of the loops around the last of these, whose preheader is
+  b; otherwise the successor of b that is a loop header
   with b as preheader; else reported (cgerr 28 'bad block flow graph'
   at b's first statement's line; the result not set).
 
   0x0C852E, 0xE6 bytes, link #-24: the record's block +16 and its loop
-  header +12; the search loop has no other end; the successors by
+  header +12; the record and then the header in A1, so after the list
+  the search goes on to the loop its preheader is in (the record's +16
+  is read as a preheader, as the image reads both); it has no other end; the successors by
   `dbf'; strtk's string after the routine (20 characters). }
 
 function reg_life_$bnum_of_head_for_prehead(
@@ -989,9 +992,10 @@ begin
     else
       x := t^.xp2[11];
     l := rl_cell_ptr_t(x^.xp[2]);
+    h := g_opt_block_ptr_t(x);
     repeat
       if l = nil then
-        h := g_opt_block_ptr_t(x^.xp[4])^.loop
+        h := h^.preheader^.loop
       else begin
         h := g_opt_block_ptr_t(l^.item^.xp[4])^.loop;
         l := l^.next;

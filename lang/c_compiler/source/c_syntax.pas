@@ -1844,9 +1844,10 @@ end;
 { function_def - a function's definition after its declarator: the
   parameter declarations of an old-style definition (declaration_stmts
   with ctx 2), the parameters made variables (def_blk_params; promote
-  for an old-style definition) and the body (follow empty).
+  for an old-style definition) and the body (followed by a token that
+  can begin a declaration, or the end of the source).
 
-  0x062E88, 0x34 bytes, link #-8: body's follow set an empty 14-byte
+  0x062E88, 0x34 bytes, link #-8: body's follow set a 14-byte
   constant after the routine.
 
   Not known from the original:
@@ -1861,7 +1862,10 @@ begin
     declaration_stmts(2, true, more);
   until not more;
   def_blk_params(promote);
-  body([]);
+  body([ctk_enum, ctk_void, ctk_int, ctk_char, ctk_float, ctk_double,
+        ctk_union, ctk_struct, ctk_auto, ctk_register, ctk_typedef,
+        ctk_std_call, ctk_static, ctk_extern, ctk_long, ctk_short,
+        ctk_unsigned, ctk_eof, ctk_identifier, 102..104]);
 end;
 
 { array_decl - `[' [bound] `]' and the dimensions after it: dst is src
