@@ -424,6 +424,7 @@ var
   a: double;                            { -496 }
   status: status_$t;                    { -512 }
   uv: kf_unsigned_t;                    { -508 }
+  ul: 0..4294967295;                    { D6 }
   sv: kf_signed_t;                      { -504 }
   v1: integer32;                        { -528 }
   s1: il_$node_ptr_t;                   { -544 }
@@ -810,7 +811,12 @@ begin { kfold_$general }
         if (t^.desc.w6 < 0) or (t^.desc.w6 > 4) then
           goto 90;
         v1 := dfetch(v1, t^.desc.w6, t^.desc.flags.signed);
-        if sgn then r := v1 else if v1 < 0 then r := v1 + 4294967296.0 else r := v1;
+        if sgn then
+          r := v1
+        else begin
+          ul := v1;
+          r := ul;
+        end;
         a := r;
         if t^.desc.rlen = rlen_r8 then begin
           res := dpcontk(a);

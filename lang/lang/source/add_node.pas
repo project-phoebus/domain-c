@@ -1207,6 +1207,7 @@ var
   res: il_$node_ptr_t;                  { -204 }
   v1: integer32;                        { -200 }
   uv: an_unsigned_t;                    { -184 }
+  ul: 0..4294967295;                    { D6 }
   sv: an_signed_t;                      { -180 }
   status: status_$t;                    { -176 }
   a: double;                            { -168 }
@@ -1671,7 +1672,12 @@ begin { add_tn }
           otherwise
             return;
         end;
-      if d.flags.signed then rr := v1 else if v1 < 0 then rr := v1 + 4294967296.0 else rr := v1;
+      if d.flags.signed then
+        rr := v1
+      else begin
+        ul := v1;
+        rr := ul;
+      end;
       a := rr;
       if d.rlen = rlen_r8 then
         res := dpcontk(a)

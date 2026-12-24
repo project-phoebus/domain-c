@@ -120,6 +120,14 @@ m68k, big-endian, and a pointer is the lower half of the host address.
 - `kfold` and `c_expr_sem` rely on floating-point faults. `mac.c` turns arm64's traps
   on. macOS delivers them as SIGILL, and the handler makes `fault_$` statuses of them.
 
+- `fpp.s` signals its errors with `trap #14` and the status in `d0`; `emu.c` runs the
+  clean-up handler then. `floatop` relies on it for a constant no longword holds.
+- `LIB_$CV_FP_IN`, a constant's digits to a double, is `rt.c`'s in both builds. The
+  library's works in the 68881's registers, whose fractions have 64 bits, and the last
+  digit depends on that: cc 6.9's `1e289` is not the nearest double.
+- `SYSTYPE` in the environment (`bsd4.3`) goes into the object's `.sri`. The object's
+  `.mir` has the time 0, as cc 6.9's has.
+
 ## The heap's place matters
 
 cc 6.9 has a slip that both images show: `distribute` in `add_node.pas` tests a
@@ -130,8 +138,8 @@ bit 21 of a heap address, on Domain/OS too. The source keeps the slip. `RT_HEAP`
 
 ## Open
 
-- **Overflow while folding** (`1e300*1e300`): dcc gives an error on macOS, and the
-  m68k build stops. cc 6.9 under MAME gives infinity, but that is no reference: a
+- **Overflow while folding** (`1e300*1e300`): dcc gives an error in both builds.
+  cc 6.9 under MAME gives infinity, but that is no reference: a
   Domain/OS program starts with the overflow trap enabled (FPCR `F400`), and MAME
   seems not to raise it. What a real node did is not known.
 - **`-tree af` leaves an empty `.bin`.** The next run then refuses to replace it, as

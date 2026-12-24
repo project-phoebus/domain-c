@@ -29,12 +29,22 @@ def compile_unit(f, rules):
     assemble(s)
 
 
+def table():
+    """The names rt.c has."""
+    return re.findall(r'^    \{ "([^"]+)", "', open(b.HERE + '/rt/rt.c').read(), re.M)
+
+
 def library_unit(u):
     s = b.OUT + '/lib/' + os.path.basename(u).replace('$', '_') + '.s'
     src = b.SOURCE + '/' + u + '.pas'
     if b.older(s[:-2] + '.o', src):
         b.sh(*DPC, '-I', b.SOURCE, '-I', b.SOURCE + '/lib/streams', '-I', b.SOURCE + '/domain_os',
              '-o', s, src, cwd=os.path.dirname(src))
+        # rt.c's own routine takes the place of the library's.
+        x = open(s).read()
+        for n in table():
+            x = x.replace('\t.globl\t"_%s"\n' % n, '')
+        open(s, 'w').write(x)
         assemble(s)
     return s[:-2] + '.o'
 
@@ -115,7 +125,7 @@ def main():
     libs = [o for o, _ in lib] + [data_unit(b.SOURCE + '/' + u, os.path.basename(u)[:-2]) for u in ASSEMBLY]
 
     # rt.c's names, and a stop for those it lacks
-    table = [n for n in re.findall(r'^    \{ "([^"]+)", "', open(b.HERE + '/rt/rt.c').read(), re.M)]
+    names = table()
     d, u = symbols(objs + libs)
     units_define, _ = symbols(objs)         # rt.c goes before the library
     cc = ['clang', '-O2', '-Wall', '-Wextra', '-Wno-dollar-in-identifier-extension', '-I', b.HERE + '/rt', '-c', '-o']
@@ -123,20 +133,18 @@ def main():
     for f in ('mac', 'rt'):
         b.sh(*cc, b.OUT + '/' + f + '.o', b.HERE + '/rt/' + f + '.c')
         own.append(b.OUT + '/' + f + '.o')
-    start = b.OUT + '/m68k_data.o'          # dpc's start-up code
-    b.sh('clang', '-O2', '-c', '-o', start,
-         os.path.join(os.path.dirname(b.DPC), '../runtime/aarch64/m68k_data.c'))
+    start = os.path.join(os.path.dirname(b.DPC), '../runtime/aarch64/m68k_data.o')  # dpc's start-up code
     d2, _ = symbols(own)
     data = {'ERRNO': 0, 'PM_$UNIX_ENV': 0, 'PM_$ERROUT': 2, 'PM_$LEVEL': 0, 'FPU_$TYPE': 0,
             'PFM_$ERROR_MASK': 3, 'FPP_$CONTROL': 0}
     glue = ['#include "rt.h"', 'void rt_lacks(const char *);']
     P = ', '.join('uint32_t a%d' % i for i in range(8))
     lacks = []
-    for i, n in enumerate(table):
+    for i, n in enumerate(names):
         if n not in BY_HAND and n not in units_define and n not in d2:
             glue.append('uint32_t g%d(%s) __asm("_%s");\nuint32_t g%d(%s)\n{ uint32_t a[] = { a0, a1, a2, a3, '
                         'a4, a5, a6, a7 }; return rt_names[%d].fn(a); }' % (i, P, n, i, P, i))
-    for k, n in enumerate(sorted(x for x in u - d - d2 - set(table) if x == x.upper() and '$DI' not in x)):
+    for k, n in enumerate(sorted(x for x in u - d - d2 - set(names) if x == x.upper() and '$DI' not in x)):
         if n in data:
             v = [0, data[n]] if n == 'PFM_$ERROR_MASK' else [data[n], 0]
             glue.append('uint8_t d%d[8] __asm("_%s") = { 0, %d, 0, %d };' % (k, n, v[0], v[1]))

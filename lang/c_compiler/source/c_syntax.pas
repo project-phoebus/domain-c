@@ -3125,7 +3125,7 @@ end;
   (101: local, dynm, param, xdynm); check_addr_init given name too.
 
   Not known from the original:
-  - the names; the conversion of an unsigned integer to a double. }
+  - the names. }
 
 procedure get_constant(
     in follow: c_tokset_t;
@@ -3150,6 +3150,7 @@ var
   n, a, b: il_$node_ptr_t;
   disp: integer32;
   v: integer32;
+  uv: 0..4294967295;                    { D6 }
 
   { address_exposed - the variable v's address is taken (its flag 12);
     anything else is diagnostic 294.
@@ -3248,8 +3249,10 @@ begin
                         binteger_ob] then begin
       if cx.ctype^.signed then
         tmp := n^.int_value
-      else
-        tmp := n^.int_value;
+      else begin
+        uv := n^.int_value;
+        tmp := uv;
+      end;
       r := tmp;
     end
     else

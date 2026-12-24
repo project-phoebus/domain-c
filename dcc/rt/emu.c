@@ -235,6 +235,11 @@ int main(int argc, char **argv)
             if (!at_stub[(pc - stubs) / 4]) rt_stop("called a name the run time lacks");
             call_stub(pc);
         } else if (pc < BASE || pc >= image_end) rt_stop("jump to %#x", pc);
+        else if (rd16(pc) == 0x4e4e) {          /* trap #14: fpp.s signals the status in d0 */
+            rt_unwind(reg(M68K_REG_D0));
+            unwound = 0;
+            continue;
+        }
         m68k_execute(1);
     }
     rt_severity = 0;

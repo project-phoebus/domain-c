@@ -6,6 +6,7 @@
  * and dpc's m68k_data.c has checked at the start that the code, the data
  * and the stack are between 4 and 6 GB.  So the arena begins at 4 GB. */
 #include "rt.h"
+#include <dlfcn.h>
 #include <math.h>
 #include <signal.h>
 #include <stdarg.h>
@@ -121,8 +122,14 @@ static void on_fault(int sig, siginfo_t *si, void *p)
         status = esr & 2 ? FAULT_FP_DIV_ZERO : esr & 4 ? FAULT_FP_OVRFLO : FAULT_FP_OP_ERR;
     else if (esr >> 26 == 0x3c)                 /* brk: dpc's test of a divisor */
         status = FAULT_ZERO_DIVIDE;
-    else
-        rt_stop("fault at %#llx, esr %#x", (unsigned long long)u->uc_mcontext->__ss.__pc, esr);
+    else {
+        /* A call to nil (the arena's first address) leaves the caller in lr. */
+        uint64_t pc = __darwin_arm_thread_state64_get_pc(u->uc_mcontext->__ss);
+        uint64_t at = (uint32_t)pc ? pc : __darwin_arm_thread_state64_get_lr(u->uc_mcontext->__ss);
+        Dl_info d;
+        const char *n = dladdr((void *)at, &d) && d.dli_sname ? d.dli_sname : "?";
+        rt_stop("%s %s, esr %#x", (uint32_t)pc ? "fault in" : "call to nil from", n, esr);
+    }
     u->uc_mcontext->__ss.__x[0] = status;       /* rt_unwind(status), after the handler */
     __darwin_arm_thread_state64_set_pc_fptr(u->uc_mcontext->__ss, (void *)rt_unwind);
 }
@@ -182,6 +189,8 @@ int dcc_main(int argc, char **argv)
     struct sigaction sa = { .sa_sigaction = on_fault, .sa_flags = SA_SIGINFO | SA_NODEFER };
     sigaction(SIGILL, &sa, NULL);
     sigaction(SIGTRAP, &sa, NULL);
+    sigaction(SIGSEGV, &sa, NULL);
+    sigaction(SIGBUS, &sa, NULL);
     set_fpcr(fpcr() | TRAPS);
     CC();
     rt_severity = 0;

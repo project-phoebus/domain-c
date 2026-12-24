@@ -2541,4 +2541,4 @@ an_kind_t(...), '>')', PAS_$WRITE with the run time's name table).
     basic_block_of_def; addq.w #4,sp; pea (a0); jsr dom').  As a
     procedure statement dpc's code is right.  Found by running the
     program: every counted loop stopped it at -opt 3.  Reported
-    2026-12-24 (99547d64).
+    2026-12-24 (99547d64).  Fixed in 8e05e791.

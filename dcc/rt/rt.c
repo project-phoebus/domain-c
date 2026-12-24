@@ -576,7 +576,7 @@ static uint32_t read_lock(const uint32_t *a) { wr32(a[2], 0x000f0005); return 0;
  * stamp is the compiler's edit number. */
 #define EDIT 691
 #define MAGIC 0x197                             /* coff_$magic */
-#define DATED 675864099                         /* 1991 June 2 12:01:39 */
+#define DATED 0                                 /* as cc 6.9 writes it into .mir */
 static uint32_t my_uid(const uint32_t *a)
 {
     static int mine = -1;
@@ -781,6 +781,106 @@ static uint32_t dlog10(const uint32_t *a) { wr_double(a[0], log10(rd_double(a[1]
 static uint32_t dpow(const uint32_t *a) { wr_double(a[0], pow(rd_double(a[1]), rd_double(a[2]))); return 0; }
 static uint32_t dpowi(const uint32_t *a) { wr_double(a[0], pow(rd_double(a[1]), (int32_t)rd32(a[2]))); return 0; }
 
+/* LIB_$CV_FP_IN: decimal digits to a double, step by step as syslib.881's
+ * lib_$cvfp_io.pas does it in the 68881's registers, whose fractions have 64
+ * bits.  The last digit of a constant depends on it (cc 6.9's 1e289 is not the
+ * nearest double), and arm64 has no such arithmetic.
+ * Here a number is m * 2**e, m with its top bit set, or 0. */
+struct x { uint64_t m; int e; };
+
+static struct x x_round(unsigned __int128 v, int e, int sticky, int bits)
+{
+    struct x r = { 0, 0 };
+    if (!v) return r;
+    int n = (uint64_t)(v >> 64) ? 128 - __builtin_clzll((uint64_t)(v >> 64)) : 64 - __builtin_clzll((uint64_t)v);
+    int s = n - bits;
+    if (s > 0) {
+        unsigned __int128 low = v & (((unsigned __int128)1 << s) - 1), half = (unsigned __int128)1 << (s - 1);
+        v >>= s;
+        if (low > half || (low == half && (sticky || (v & 1)))) v++;
+        if (v >> bits) { v >>= 1; s++; }
+    } else v <<= -s;
+    r.m = (uint64_t)v << (64 - bits);
+    r.e = e + s - (64 - bits);
+    return r;
+}
+static struct x x_mul(struct x a, struct x b) { return x_round((unsigned __int128)a.m * b.m, a.e + b.e, 0, 64); }
+static struct x x_div(struct x a, struct x b)
+{
+    if (!a.m) return a;
+    unsigned __int128 n = (unsigned __int128)a.m << 63, q = n / b.m, r = n % b.m;   /* 63 or 64 bits */
+    q = q << 64 | (r << 64) / b.m;
+    r = (r << 64) % b.m;
+    return x_round(q, a.e - b.e - 127, r != 0, 64);
+}
+static struct x x_double(struct x a) { return x_round(a.m, a.e, 0, 53); }
+static struct x x_of(double d)
+{
+    int e;
+    d = frexp(d, &e);
+    return x_round((uint64_t)ldexp(d, 53), e - 53, 0, 64);
+}
+
+static uint32_t cv_fp_in(const uint32_t *a)     /* s, len, exp, neg, dbl, result, overflow */
+{
+    const uint8_t *s = arena + a[0];
+    int len = (int16_t)a[1], e = (int16_t)a[2], neg = (a[3] & 0x80) != 0, dbl = (a[4] & 0x80) != 0;
+    int i = 0, nd = 0;
+    struct x v = { 0, 0 };
+    arena[a[6]] = 0;
+    while (i < len && (s[i] == '0' || s[i] == ' ')) i++;
+    for (; i < len; i++) {
+        if (nd == 18) { e++; continue; }
+        /* 18 digits are less than 2**64: exact. */
+        uint64_t whole = v.m ? v.m >> -v.e : 0;
+        v = x_round((unsigned __int128)whole * 10 + (s[i] == ' ' ? 0 : s[i] - '0'), 0, 0, 64);
+        nd++;
+    }
+    if (e < -327) v.m = 0;
+    int n = e < 0 ? -e : e;
+    uint32_t hi = 0, lo = 0;
+    int x = 0;                                  /* the result's exponent as a double's field */
+    if (v.m && e) {
+        if (n > 327) { arena[a[6]] = 0xff; return 0; }
+        if (n > 307) { n -= 20; v = x_mul(v, x_of(e > 0 ? 1e20 : 1e-20)); }
+        int k = n & ~31;
+        static const double tens[] = {
+            1e0, 1e1, 1e2, 1e3, 1e4, 1e5, 1e6, 1e7, 1e8, 1e9, 1e10, 1e11, 1e12, 1e13, 1e14, 1e15, 1e16,
+            1e17, 1e18, 1e19, 1e20, 1e21, 1e22, 1e23, 1e24, 1e25, 1e26, 1e27, 1e28, 1e29, 1e30, 1e31, 1e32 };
+        struct x f = x_of(tens[n - k]);
+        if (k) {
+            struct x p = x_of(tens[32]), q = p;
+            for (int j = k / 32; j > 1; j--) q = x_mul(q, p);
+            q = x_double(q);
+            if (n > 290) q = x_mul(q, x_of(0.9999999999999996));
+            f = x_mul(q, f);
+        }
+        f = x_double(f);
+        v = e > 0 ? x_mul(v, f) : x_div(v, f);
+    }
+    if (v.m) { v = x_double(v); x = v.e + 63 + 1023; }
+    if (dbl) {
+        if (x > 2047) { arena[a[6]] = 0xff; return 0; }
+        if (x == 2047) { hi = 0x7fefffff; lo = 0xffffffff; }
+        else if (v.m && x > 0) {
+            uint64_t d = (uint64_t)x << 52 | (v.m >> 11 & 0xfffffffffffffull);
+            hi = (uint32_t)(d >> 32);
+            lo = (uint32_t)d;
+        }
+        wr32(a[5], neg && (hi | lo) ? hi | 0x80000000 : hi);
+        wr32(a[5] + 4, lo);
+        return 0;
+    }
+    if (x > 1151) { arena[a[6]] = 0xff; return 0; }
+    if (x == 1151) hi = 0x7f7fffff;
+    else if (v.m && x >= 897) {
+        struct x f = x_round(v.m, v.e, 0, 24);
+        hi = (uint32_t)(f.e + 63 + 127) << 23 | (uint32_t)(f.m >> 40 & 0x7fffff);
+    }
+    wr32(a[5], neg && hi ? hi | 0x80000000 : hi);
+    return 0;
+}
+
 /* ---- the preprocessor ----
  * Apollo's is a program of its own (/usr/apollo/lib/cpp INPUT OUTPUT
  * options).  Here: $DCC_CPP, called the same way, or clang's. */
@@ -878,6 +978,14 @@ static void kgt_read(void)
     fclose(f);
 }
 
+/* KG_$LOOKUP: a routine's address by its name, 32 characters.  unix_objmod.pas
+ * asks only whether these two are there, then calls them by name. */
+static uint32_t kg_address(const uint32_t *a)
+{
+    const char *name = (char *)arena + a[0];
+    return !memcmp(name, "EV_$GET_VAR ", 12) || !memcmp(name, "C_$DECODE_VERSION ", 18) ? 4 : 0;
+}
+
 static uint32_t kg_lookup(const uint32_t *a)        /* name, len, section size, options, address */
 {
     enum { KNOWN = 1 << 1, FUNCTION = 1 << 3, DATA = 1 << 4, SECTION = 1 << 5, F_ONLY = 1 << 2, D_ONLY = 1 << 3 };
@@ -962,12 +1070,13 @@ const struct rt_name rt_names[] = {
     { "R8_EXPON", "lll", dpow },
     { "R8I4_EXPON", "lll", dpowi },
     { "CVFP_$E61", "lll", dpowi },
+    { "LIB_$CV_FP_IN", "lwwbbll", cv_fp_in },
     { "COMPILER_$WRITE_REPORT", "lllllll", nothing },
     { "C_CPP_PRESENT", "ll", cpp_present },
     { "C_DELETE_TEMP", "l", cpp_delete },
     { "C_RUN_ACPP", "ll", run_cpp },
     { "LOADER_$KG_LOOKUP", "lllll", kg_lookup },
-    { "KG_$LOOKUP", "l", nothing },
+    { "KG_$LOOKUP", "l", kg_address },
     { "MST_$GET_UID", "llll", my_uid },
     { "MS_$MAPL_UID", "llllllll", mapl_uid },
     { "FILE_$SET_LEN", "lll", set_len },
