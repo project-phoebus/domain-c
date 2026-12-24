@@ -93,9 +93,7 @@
   to spos_$apply_over_marked_source_files and spos_$apply_over_source_
   files as routine parameters: Rev 8.89 builds a trampoline for each in
   the parent's frame (docs/rev889-patterns.md 12), the nested routine
-  takes the parent's frame from A1 and loads A5 itself.  dpc refuses
-  the routine parameter (docs/dpc-gaps.md 21); tools/cc_gap_rewrites.txt
-  checks a copy that passes nil.
+  takes the parent's frame from A1 and loads A5 itself.
 
   The IL nodes are read through il.ins.pas's views by offset (kind 109
   a variable, 110 a Fortran symbol, 116 a constant, 117 a label, 118 a

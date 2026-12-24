@@ -609,7 +609,9 @@ def check(f, binkey, img, obj, verbose=False):
                 continue
             base_of[s.index] = sec[1]
             what[s.index] = 'overlay'
-            if s.size != sec[2]:
+            # dpc ends a named section with its last variable; Apollo's
+            # linker starts the next one at a multiple of 4
+            if (s.size + 3) & ~3 != sec[2]:
                 out.append(('error', '%s %s %s: %d bytes, the image section 0x%X'
                             % (f, binkey, s.name, s.size, sec[2])))
         else:

@@ -673,14 +673,14 @@ end;
   0x072CC2, 0x52 bytes: D2 from 0; each pass `cmp.l (36,A0),D2'
   (the region its own root) then `jsr (A1)' with D2 pushed; then `cmp.l
   (2,A2),D2; beq' (the last region, read again each pass: not a `for')
-  and `addq.l #1'.  proc is a routine parameter (spos.ins.pas;
-  docs/dpc-gaps.md 21: the gate checks a copy with a routine pointer).
+  and `addq.l #1'.  proc is a routine parameter (spos.ins.pas).
 
   Not known from the original:
   - the local's name; the loop's form. }
 
 procedure spos_$apply_over_source_files(
-    procedure proc(region: integer32));
+    procedure proc(
+        region: integer32); options(val_param)); options(val_param);
 var
   r: spos_$region_t;
 begin
@@ -702,7 +702,9 @@ end;
   the region. }
 
 procedure spos_$apply_over_marked_source_files(
-    procedure proc(region: integer32; mark: integer32));
+    procedure proc(
+        region: integer32;
+        mark: integer32); options(val_param)); options(val_param);
 var
   r: spos_$region_t;
 begin

@@ -68,10 +68,6 @@ module reg_color_68k;
 type
   { A register, tested in a set with no range check: our name. }
   rc_reg_t = 0..31;
-  { walkconflicts' routine as a routine pointer (the gate's form,
-    docs/dpc-gaps.md 21: tools/cc_gap_rewrites.txt). }
-  rc_walk_t = ^procedure(
-      var x: reg_range_t);
 
 var
   temp_regs: reg_regset_t;              { +0 }

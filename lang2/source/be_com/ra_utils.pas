@@ -2531,7 +2531,7 @@ end;
   (14) in D6.  new_db_lts is passed to lir_utils_$flesh_out_new_load_
   or_store as a routine (an 18-byte trampoline in the frame at -148:
   `lea abs,A0' A5, `lea abs,A1' the frame, `jmp new_db_lts', with
-  cache_$clear after it; docs/dpc-gaps.md 21).  The instruction loop
+  cache_$clear after it).  The instruction loop
   keeps the block at -100, the previous unmarked instruction at -96
   (new reloads go after it), the DB register's segment at -92 (set when
   an operand reads it), the reader at -72; the operand loop counts in

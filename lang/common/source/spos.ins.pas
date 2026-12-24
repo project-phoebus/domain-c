@@ -167,17 +167,20 @@ function spos_$number_of_marked_source_files: integer32; extern;
   docs/rev889-patterns.md 12), which a routine pointer cannot hold
   (the address of a nested routine cannot be taken, reference 3.13.3);
   spos calls it with the values pushed (`jsr (A0)' of the parameter's
-  value).  dpc refuses routine parameters (docs/dpc-gaps.md 21): the
-  gate checks a copy with spos_$region_proc_t and
-  spos_$marked_region_proc_t (tools/cc_gap_rewrites.txt).
+  value).
 
-  TODO(pascal) the passed routines take their parameters by value
-  (val_param); the reference gives no syntax for a routine parameter's
-  options (only the error "Incompatible routine OPTIONS"). }
+  Not known from the original: how the headings said that the passed
+  routines take their parameters by value.  The reference gives no
+  syntax for a routine parameter's options (only the error
+  "Incompatible routine OPTIONS"); options(val_param) in the
+  parameter's heading is dpc's. }
 procedure spos_$apply_over_source_files(
-    procedure proc(region: integer32)); extern;
+    procedure proc(
+        region: integer32); options(val_param)); options(val_param); extern;
 procedure spos_$apply_over_marked_source_files(
-    procedure proc(region: integer32; mark: integer32)); extern;
+    procedure proc(
+        region: integer32;
+        mark: integer32); options(val_param)); options(val_param); extern;
 
 { SPOS_$CAPTURE_FILE_MARKS - the marks kept as the base table.
   0x072D68. }

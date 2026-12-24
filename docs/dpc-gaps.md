@@ -643,6 +643,10 @@ issue per gap; this file keeps the evidence and the fix history.
    (the image's 18-byte trampoline at -148, then cache_$clear), as in
    lir_utils' fix_store_through_lrs: "the address of a nested routine
    cannot be taken"; the check passes a module-level stand-in.
+   **Fixed in 78f475b (module-level routines) and 4079c697 (nested
+   ones: a trampoline in the frame and cache_$clear, as the image).**
+   Its rules are removed.  spos_$apply_over_*'s routines take their
+   parameters by value: options(val_param) in the parameter's heading.
 22. **`ord` of a boolean.**  attributes.pas attr_curr_align_env
    (cc.m68k 0x0A63F6: `moveq #1,D0; and.b 0x2C3677,D0', the packed
    boolean cargs_$options.b28b_0 as 0 or 1 in a word result).  The
