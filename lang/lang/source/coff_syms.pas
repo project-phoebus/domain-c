@@ -663,14 +663,15 @@ var
   var
     i: integer;
   begin
-    if id^.idnt_len <= 8 then begin
-      for i := 1 to id^.idnt_len do
-        map^.n_name.chars[i] := id^.idnt_name[i];
-      if id^.idnt_len < 8 then
-        map^.n_name.chars[id^.idnt_len + 1] := chr(0);
-    end
-    else
-      string_table(map^.n_name, id);
+    with map^: m do
+      if id^.idnt_len <= 8 then begin
+        for i := 1 to id^.idnt_len do
+          m.n_name.chars[i] := id^.idnt_name[i];
+        if id^.idnt_len < 8 then
+          m.n_name.chars[id^.idnt_len + 1] := chr(0);
+      end
+      else
+        string_table(m.n_name, id);
   end;
 
   { put_sect_sym - the symbol of section n named name (static, one

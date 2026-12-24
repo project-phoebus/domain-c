@@ -858,10 +858,12 @@ procedure emit_32(
     in l: integer32);
 var
   t: unix_objmod_$long_bytes_t;
+  n: integer32;
 begin
+  n := l;
   if data_count > 999996 then
     dump_data;
-  t.l := l;
+  t.l := n;
   emit_8(t.c[1]);
   emit_8(t.c[2]);
   emit_8(t.c[3]);

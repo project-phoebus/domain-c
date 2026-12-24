@@ -1502,18 +1502,20 @@ end;
 procedure delparent(
     in p: g_opt_cse_ptr_t);
 var
+  c: g_opt_cse_ptr_t;
   s: g_opt_stmt_ptr_t;
   q, r: g_opt_cse_ptr_t;
 begin
-  s := p^.p_stmt;
+  c := p;
+  s := c^.p_stmt;
   q := g_opt_cse_ptr_t(s^.cses);
   if q <> nil then
-    if q = p then
-      s^.cses := il_$node_ptr_t(p^.p_next)
+    if q = c then
+      s^.cses := il_$node_ptr_t(c^.p_next)
     else
       while q <> nil do begin
         r := q^.p_next;
-        if r = p then begin
+        if r = c then begin
           q^.p_next := r^.p_next;
           exit;
         end;

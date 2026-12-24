@@ -562,15 +562,16 @@ procedure mem_$empty_pool(
 var
   p: pool_ptr_t;
 begin
-  p := pool;
-  if p = nil then
+  if pool = nil then
     ass_$precondition_fail('MEM_$EMPTY_POOL -- NIL pool descriptor%$');
-  if p^.use_rws then
-    rws_empty_pool(p^.rws, p^.name)
-  else begin
-    mrh_empty_pool(p^.mrh, p^.name);
-    rws_empty_pool(p^.big_rws, p^.name);
-  end;
+  p := pool;
+  with p^ do
+    if use_rws then
+      rws_empty_pool(rws, name)
+    else begin
+      mrh_empty_pool(mrh, name);
+      rws_empty_pool(big_rws, name);
+    end;
 end;
 
 { mem_$dispose - the item back to an RWS pool.
@@ -587,13 +588,15 @@ procedure mem_$dispose(
 var
   d: pool_ptr_t;
 begin
-  d := pool;
-  if d = nil then
+  if pool = nil then
     ass_$precondition_fail('MEM_$DISPOSE -- NIL pool descriptor%$');
-  if not d^.use_rws then
-    ass_$precondition_fail(
-      'MEM_$DISPOSE -- requested pool %lsd is not the item pool%$', pool);
-  rws_dispose(d^.rws, d^.name, p);
+  d := pool;
+  with d^ do begin
+    if not use_rws then
+      ass_$precondition_fail(
+        'MEM_$DISPOSE -- requested pool %lsd is not the item pool%$', pool);
+    rws_dispose(rws, name, p);
+  end;
 end;
 
 { mem_$mark - a mark of the pool.

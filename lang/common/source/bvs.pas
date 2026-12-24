@@ -205,10 +205,13 @@ end;
 
 function bvs_$bit_vector_bit_count(
     v: bvs_$t): integer;
+var
+  b: bvs_$t;
 begin
-  if v = nil then
+  b := v;
+  if b = nil then
     ass_$precondition_fail('BVS_$BIT_VECTOR_BIT_COUNT -- NIL bit vector%$');
-  bvs_$bit_vector_bit_count := v^.last_bit + 1;
+  bvs_$bit_vector_bit_count := b^.last_bit + 1;
 end;
 
 { bvs_$reset_bit_vector - every longword all ones or zero.
@@ -221,17 +224,21 @@ procedure bvs_$reset_bit_vector(
     v: bvs_$t;
     value: boolean);
 var
+  bv: bvs_$t;
   fill: bvs_$word_t;
-  i: integer;
+  i: 0..2047;
 begin
-  if v = nil then
+  bv := v;
+  if bv = nil then
     ass_$precondition_fail('BVS_$RESET_BIT_VECTOR -- NIL bit vector%$');
-  if value then
-    fill := [0..31]
-  else
-    fill := [];
-  for i := 0 to v^.last_word do
-    v^.words[i] := fill;
+  with bv^: r do begin
+    if value then
+      fill := [0..31]
+    else
+      fill := [];
+    for i := 0 to r.last_word do
+      r.words[i] := fill;
+  end;
 end;
 
 { bvs_$test_bit_vector - whether every longword is all ones (value) or
@@ -245,20 +252,24 @@ function bvs_$test_bit_vector(
     v: bvs_$t;
     value: boolean): boolean;
 var
+  bv: bvs_$t;
   fill: bvs_$word_t;
-  i: integer;
+  i: 0..2047;
 begin
-  if v = nil then
+  bv := v;
+  if bv = nil then
     ass_$precondition_fail('BVS_$TEST_BIT_VECTOR -- NIL bit vector%$');
-  if value then
-    fill := [0..31]
-  else
-    fill := [];
-  for i := 0 to v^.last_word do
-    if v^.words[i] <> fill then begin
-      bvs_$test_bit_vector := false;
-      return;
-    end;
+  with bv^: r do begin
+    if value then
+      fill := [0..31]
+    else
+      fill := [];
+    for i := 0 to r.last_word do
+      if r.words[i] <> fill then begin
+        bvs_$test_bit_vector := false;
+        return;
+      end;
+  end;
   bvs_$test_bit_vector := true;
 end;
 
@@ -270,9 +281,12 @@ end;
 function bvs_$test(
     v: bvs_$t;
     bit: bvs_$bit_t): boolean;
+var
+  b: bvs_$t;
 begin
-  check(v, bit);
-  bvs_$test := (bit & 31) in v^.words[bit div 32];
+  b := v;
+  check(b, bit);
+  bvs_$test := (bit & 31) in b^.words[bit div 32];
 end;
 
 { bvs_$test_and_set - bit's value, then bit set.
@@ -340,11 +354,15 @@ procedure bvs_$copy(
     src: bvs_$t;
     dst: bvs_$t);
 var
-  i: integer;
+  s: bvs_$t;
+  d: bvs_$t;
+  i: 0..2047;
 begin
-  check_same_size(src, dst);
-  for i := 0 to src^.last_word do
-    dst^.words[i] := src^.words[i];
+  s := src;
+  d := dst;
+  check_same_size(s, d);
+  for i := 0 to s^.last_word do
+    d^.words[i] := s^.words[i];
 end;
 
 { bvs_$copy_and_test - dst := src; whether src has a bit set.
@@ -356,14 +374,18 @@ function bvs_$copy_and_test(
     src: bvs_$t;
     dst: bvs_$t): boolean;
 var
+  s: bvs_$t;
+  d: bvs_$t;
   any: boolean;
-  i: integer;
+  i: 0..2047;
 begin
-  check_same_size(src, dst);
+  s := src;
+  d := dst;
+  check_same_size(s, d);
   any := false;
-  for i := 0 to src^.last_word do begin
-    dst^.words[i] := src^.words[i];
-    if src^.words[i] <> [] then
+  for i := 0 to s^.last_word do begin
+    d^.words[i] := s^.words[i];
+    if s^.words[i] <> [] then
       any := true;
   end;
   bvs_$copy_and_test := any;
@@ -378,11 +400,15 @@ function bvs_$equal(
     a: bvs_$t;
     b: bvs_$t): boolean;
 var
-  i: integer;
+  v1: bvs_$t;
+  v2: bvs_$t;
+  i: 0..2047;
 begin
-  check_same_size(a, b);
-  for i := 0 to a^.last_word do
-    if a^.words[i] <> b^.words[i] then begin
+  v1 := a;
+  v2 := b;
+  check_same_size(v1, v2);
+  for i := 0 to v1^.last_word do
+    if v1^.words[i] <> v2^.words[i] then begin
       bvs_$equal := false;
       return;
     end;
@@ -395,11 +421,15 @@ procedure bvs_$or(
     src: bvs_$t;
     dst: bvs_$t);
 var
-  i: integer;
+  s: bvs_$t;
+  d: bvs_$t;
+  i: 0..2047;
 begin
-  check_same_size(src, dst);
-  for i := 0 to src^.last_word do
-    dst^.words[i] := dst^.words[i] + src^.words[i];
+  s := src;
+  d := dst;
+  check_same_size(s, d);
+  for i := 0 to s^.last_word do
+    d^.words[i] := d^.words[i] + s^.words[i];
 end;
 
 { bvs_$and - dst := dst * src (`and.l').  0x0681A0, 0x44 bytes. }
@@ -408,11 +438,15 @@ procedure bvs_$and(
     src: bvs_$t;
     dst: bvs_$t);
 var
-  i: integer;
+  s: bvs_$t;
+  d: bvs_$t;
+  i: 0..2047;
 begin
-  check_same_size(src, dst);
-  for i := 0 to src^.last_word do
-    dst^.words[i] := dst^.words[i] * src^.words[i];
+  s := src;
+  d := dst;
+  check_same_size(s, d);
+  for i := 0 to s^.last_word do
+    d^.words[i] := d^.words[i] * s^.words[i];
 end;
 
 { bvs_$or_and_test - dst := dst + src; whether src has a bit set (`tst.l
@@ -422,14 +456,18 @@ function bvs_$or_and_test(
     src: bvs_$t;
     dst: bvs_$t): boolean;
 var
+  s: bvs_$t;
+  d: bvs_$t;
   any: boolean;
-  i: integer;
+  i: 0..2047;
 begin
-  check_same_size(src, dst);
+  s := src;
+  d := dst;
+  check_same_size(s, d);
   any := false;
-  for i := 0 to src^.last_word do begin
-    dst^.words[i] := dst^.words[i] + src^.words[i];
-    if src^.words[i] <> [] then
+  for i := 0 to s^.last_word do begin
+    d^.words[i] := d^.words[i] + s^.words[i];
+    if s^.words[i] <> [] then
       any := true;
   end;
   bvs_$or_and_test := any;
@@ -445,14 +483,18 @@ function bvs_$and_and_test(
     src: bvs_$t;
     dst: bvs_$t): boolean;
 var
+  s: bvs_$t;
+  d: bvs_$t;
   any: boolean;
-  i: integer;
+  i: 0..2047;
 begin
-  check_same_size(src, dst);
+  s := src;
+  d := dst;
+  check_same_size(s, d);
   any := false;
-  for i := 0 to src^.last_word do begin
-    dst^.words[i] := dst^.words[i] * src^.words[i];
-    if src^.words[i] <> [] then
+  for i := 0 to s^.last_word do begin
+    d^.words[i] := d^.words[i] * s^.words[i];
+    if s^.words[i] <> [] then
       any := true;
   end;
   bvs_$and_and_test := any;
@@ -466,11 +508,17 @@ procedure bvs_$and_to(
     src2: bvs_$t;
     dst: bvs_$t);
 var
-  i: integer;
+  s1: bvs_$t;
+  s2: bvs_$t;
+  d: bvs_$t;
+  i: 0..2047;
 begin
-  check2_same_size(src1, src2, dst);
-  for i := 0 to src1^.last_word do
-    dst^.words[i] := src1^.words[i] * src2^.words[i];
+  s1 := src1;
+  s2 := src2;
+  d := dst;
+  check2_same_size(s1, s2, d);
+  for i := 0 to s1^.last_word do
+    d^.words[i] := s1^.words[i] * s2^.words[i];
 end;
 
 { bvs_$subtract - dst := dst - src (`not.l; and.l').  0x0682D2, 0x44
@@ -480,11 +528,15 @@ procedure bvs_$subtract(
     src: bvs_$t;
     dst: bvs_$t);
 var
-  i: integer;
+  s: bvs_$t;
+  d: bvs_$t;
+  i: 0..2047;
 begin
-  check_same_size(src, dst);
-  for i := 0 to src^.last_word do
-    dst^.words[i] := dst^.words[i] - src^.words[i];
+  s := src;
+  d := dst;
+  check_same_size(s, d);
+  for i := 0 to s^.last_word do
+    d^.words[i] := d^.words[i] - s^.words[i];
 end;
 
 { bvs_$set1_subsumes_set2 - whether every bit of set2 is in set1.
@@ -496,14 +548,21 @@ function bvs_$set1_subsumes_set2(
     set1: bvs_$t;
     set2: bvs_$t): boolean;
 var
-  i: integer;
+  s1: bvs_$t;
+  s2: bvs_$t;
+  i: 0..2047;
+  w: bvs_$word_t;
 begin
-  check_same_size(set1, set2);
-  for i := 0 to set1^.last_word do
-    if (set2^.words[i] - set1^.words[i]) <> [] then begin
+  s1 := set1;
+  s2 := set2;
+  check_same_size(s1, s2);
+  for i := 0 to s1^.last_word do begin
+    w := s2^.words[i] - s1^.words[i];
+    if w <> [] then begin
       bvs_$set1_subsumes_set2 := false;
       return;
     end;
+  end;
   bvs_$set1_subsumes_set2 := true;
 end;
 
@@ -527,32 +586,39 @@ function bvs_$find_next(
     v: bvs_$t;
     bit: integer32): integer32;
 var
+  bv: bvs_$t;
   next: integer32;
   last: integer32;
   w: 0..2047;
   b: 0..31;
+  hi: integer;
+  x: bvs_$word_t;
 begin
-  if v = nil then
+  bv := v;
+  if bv = nil then
     ass_$precondition_fail('BVS_$FIND_NEXT_VAL -- NIL bit vector%$');
   bvs_$find_next := bvs_$none;
   if bit = bvs_$none then
     return;
   next := bit + 1;
-  last := v^.last_bit;
+  last := bv^.last_bit;
   if last < next then
     return;
+  hi := bv^.last_word;
   w := rshft(next, 5);
   b := next & 31;
-  if (masks[b] * v^.words[w]) = [] then begin
+  x := masks[b] * bv^.words[w];
+  if x = [] then begin
     repeat
-      if w = v^.last_word then
+      if w = hi then
         return;
       w := w + 1;
-    until v^.words[w] <> [];
+      x := bv^.words[w];
+    until x <> [];
     b := 0;
   end;
   while true do begin
-    if (lshft(1, b) & integer32(v^.words[w])) <> 0 then begin
+    if (lshft(1, b) & integer32(x)) <> 0 then begin
       next := w * 32 + b;
       if next > last then
         bvs_$find_next := bvs_$none

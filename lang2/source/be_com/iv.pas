@@ -2366,8 +2366,10 @@ var
   p: ^iv_addr_ptr_t;
   x: iv_addr_ptr_t;
 begin
-  p := addr(a^.iexpr^.addrs);
-  x := p^;
+  with a^.iexpr^: e do begin
+    x := e.addrs;
+    p := addr(e.addrs);
+  end;
   while x <> a do begin
     p := addr(x^.next);
     x := x^.next;
@@ -5283,8 +5285,11 @@ end;
 
 procedure iv_$locate_induction_variables_for_basic_block(
     var bb: bb_ptr_t);
+var
+  b: bb_ptr_t;
 begin
-  ivr_$propagate_induction_into_basic_block(bb);
+  b := bb;
+  ivr_$propagate_induction_into_basic_block(b);
 end;
 
 { iv_$locate_induction_variables_at_loop_end - the walk's exit from the

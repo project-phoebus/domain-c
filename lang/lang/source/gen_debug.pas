@@ -664,9 +664,12 @@ end;
 procedure gen_debug_$set_active_buffer(
     range: gen_debug_$range_ptr_t;
     pc: integer32);
+var
+  old: gen_debug_$range_ptr_t;
 begin
-  if range <> cur_range then begin
-    if cur_range <> nil then
+  old := cur_range;
+  if range <> old then begin
+    if old <> nil then
       gen_debug_$lines_stmt_end(pc - 1);
     cur_range := range;
   end;

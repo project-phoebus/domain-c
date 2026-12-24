@@ -203,15 +203,18 @@ procedure str_slide(
     from: integer;
     dest: integer);
 var
+  p, q: ^pp_$line_t;
   i: integer;
 begin
   if from <> dest then begin
+    p := addr(s[from]);
+    q := addr(s[dest]);
     if dest > from then
       for i := len - from + 1 downto 1 do
-        s[dest - 1 + i] := s[from - 1 + i]
+        q^[i] := p^[i]
     else
       for i := 1 to len - from + 1 do
-        s[dest - 1 + i] := s[from - 1 + i];
+        q^[i] := p^[i];
     len := len + (dest - from);
   end;
 end;
