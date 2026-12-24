@@ -2149,23 +2149,24 @@ var
   s: c_tag_ptr_t;
 begin
   p := cdef_fwd_ptrs;
-  while p <> nil do begin
-    nm.id := il_$node_ptr_t(p^.ptr_to);
-    nm.line := p^.ptr_line;
-    s := lookup_su(nm.id);
-    if (s <> nil) and then
-       (s^.body.stype <> c_type_ptr_t(il_178)) and then
-       (s^.body.stype <> nil) and then
-       (s^.body.stype^.kind = record_type) then
-      p^.ptr_to := s^.body.stype
-    else
-      p^.ptr_to := void_ptype;
-    a.flags := [];
-    discard(merge_attribs(a, il_$node_ptr_t(p^.ptr_to)));
-    attr_tattr_to_vattr(a, p^.ptr_attr);
-    attr_validate(a, il_$node_ptr_t(p));
-    p := p^.ptr_fwd_next;
-  end;
+  while p <> nil do
+    with p^: q do begin
+      nm.id := il_$node_ptr_t(q.ptr_to);
+      nm.line := q.ptr_line;
+      s := lookup_su(nm.id);
+      if (s <> nil) and then
+         (s^.body.stype <> c_type_ptr_t(il_178)) and then
+         (s^.body.stype <> nil) and then
+         (s^.body.stype^.kind = record_type) then
+        q.ptr_to := s^.body.stype
+      else
+        q.ptr_to := void_ptype;
+      a.flags := [];
+      discard(merge_attribs(a, il_$node_ptr_t(q.ptr_to)));
+      attr_tattr_to_vattr(a, q.ptr_attr);
+      attr_validate(a, il_$node_ptr_t(p));
+      p := q.ptr_fwd_next;
+    end;
   cdef_fwd_ptrs := nil;
 end;
 

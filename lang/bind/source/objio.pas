@@ -318,6 +318,8 @@ end;
 procedure obj_$remove_free(
     var m: objio_map_ptr_t;
     out status: status_$t); internal;
+var
+  x: objio_map_ptr_t;
 begin
   check_init;
   if free_count <> 0 then
@@ -326,12 +328,15 @@ begin
     free_count := 0;
   if free_head^.free_next = free_tail then
     free_tail^.free_prev := free_head
-  else if (m^.free_next <> nil) and then (m^.free_prev <> nil) then
-    with m^ do begin
-      free_next^.free_prev := free_prev;
-      free_prev^.free_next := free_next;
-      free_next := nil; free_prev := nil;
-    end;
+  else begin
+    x := m;
+    if (x^.free_next <> nil) and then (x^.free_prev <> nil) then
+      with x^ do begin
+        free_next^.free_prev := free_prev;
+        free_prev^.free_next := free_next;
+        free_next := nil; free_prev := nil;
+      end;
+  end;
   status.all := status_$ok;
 end;
 

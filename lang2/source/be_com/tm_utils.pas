@@ -433,10 +433,11 @@ function tm_utils_$interaction_distance_forward(
     instr: instr_ptr_t): integer32;
 begin
   tm_utils_$interaction_distance_forward := 0;
-  if instruction_attributes[instr^.opc].interaction in [7, 13, 14] then
-    tm_utils_$interaction_distance_forward := 1
-  else if instruction_attributes[instr^.opc].interaction in [2, 3] then
-    tm_utils_$interaction_distance_forward := 3;
+  with instruction_attributes[instr^.opc]: a do
+    if a.interaction in [7, 13, 14] then
+      tm_utils_$interaction_distance_forward := 1
+    else if a.interaction in [2, 3] then
+      tm_utils_$interaction_distance_forward := 3;
 end;
 
 { tm_utils_$minimum_distance - the cycles b must follow a by: when a is

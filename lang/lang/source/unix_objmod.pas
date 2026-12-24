@@ -701,13 +701,17 @@ var
 begin
   if for_relocs then begin
     h := putobj(uobj_reloc_scnhdr_pos, 40);
-    h^.s_relptr := ptr;
-    h^.s_nreloc := n;
+    with h^ do begin
+      s_relptr := ptr;
+      s_nreloc := n;
+    end;
   end
   else begin
     h := putobj(uobj_lnno_scnhdr_pos, 40);
-    h^.s_lnnoptr := ptr;
-    h^.s_nlnno := n;
+    with h^ do begin
+      s_lnnoptr := ptr;
+      s_nlnno := n;
+    end;
   end;
   freeobj(h);
 end;
@@ -4374,8 +4378,10 @@ begin
   p := putobj(obj_start, 20);
   p^ := 0;
   freeobj(p);
-  emit_108.e108 := 0;
-  emit_108.e10c := 0;
-  emit_108.e110 := 0;
-  emit_108.e118 := 0;
+  with emit_108: c do begin
+    c.e108 := 0;
+    c.e10c := 0;
+    c.e110 := 0;
+    c.e118 := 0;
+  end;
 end;

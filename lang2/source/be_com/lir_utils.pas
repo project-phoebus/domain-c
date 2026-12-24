@@ -885,15 +885,17 @@ procedure nolonger_exposed(
 var
   lts: lts_ptr_t;
   nx: lts_ptr_t;
+  prev: lts_ptr_t;
 begin
   lts := utils_$find_exposed_lts(lr, bb);
   if lts <> nil then begin
     lts^.f2.exposed := false;
     nx := lts^.next_exposed;
-    if lr^.exposed_prev = nil then
+    prev := lts_ptr_t(lr^.exposed_prev);
+    if prev = nil then
       lr^.exposed := nx
     else
-      lr^.exposed_prev^.next_exposed := nx;
+      prev^.next_exposed := nx;
     lr^.exposed_hint := nx;
   end;
   bv_$clear(bb^.live_in, lr);

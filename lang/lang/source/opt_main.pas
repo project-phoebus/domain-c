@@ -2896,7 +2896,8 @@ begin
   s := opt_4009c[opt_region];
   while s <> nil do begin
     if s^.kind = use_def_ob then begin
-      s^.hdr.stmt_eliminated := true;
+      with s^: x do
+        x.hdr.stmt_eliminated := true;
       if s^.line <> spos_$null_position then
         if s^.next^.line = spos_$null_position then
           s^.next^.line := s^.line;

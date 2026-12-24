@@ -2341,20 +2341,23 @@ var
   count: integer32;
   depth: integer32;
   e: fg_edge_ptr_t;
+  s: bb_ptr_t;
 begin
   count := 48;
   depth := bb^.f.depth;
   e := bb^.preds;
   while e <> nil do begin
-    if e^.source^.f.depth >= depth then
-      ra_$protected_final_lrs_this_bb(e^.source, classes, bb^.live_in,
+    s := e^.source;
+    if s^.f.depth >= depth then
+      ra_$protected_final_lrs_this_bb(s, classes, bb^.live_in,
           count);
     e := e^.next_pred;
   end;
   e := bb^.preds;
   while e <> nil do begin
-    if e^.source^.f.depth < depth then
-      ra_$protected_final_lrs_this_bb(e^.source, classes, bb^.live_in,
+    s := e^.source;
+    if s^.f.depth < depth then
+      ra_$protected_final_lrs_this_bb(s, classes, bb^.live_in,
           count);
     e := e^.next_pred;
   end;
@@ -3858,10 +3861,11 @@ function ra_$open_another_ip_register(
     out reg: integer32;
     out paired: boolean): boolean; options(val_param); internal;
 var
-  na, c: bv_word_t;
+  u, na, c: bv_word_t;
   r: integer32;
 begin
-  na := [0..31] - (regs.lo + ra_ip_unalloc);
+  u := regs.lo + ra_ip_unalloc;
+  na := [0..31] - u;
   c := na * bv_word_t(conv^.ip_clobbered);
   if c <> [] then
     paired := true

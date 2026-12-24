@@ -1929,6 +1929,7 @@ procedure add_operand_to_segment(
     kind: integer); options(val_param); internal;
 var
   p: ^opnd_ptr_t;
+  q: ^opnd_ptr_t;
 begin
   s^.rrp := s^.rrp + rrp;
   o^.h.rrp := rrp;
@@ -1939,8 +1940,10 @@ begin
   s^.lr^.rrp := s^.lr^.rrp + rrp;
   p := addr(s^.refs);
   if rrp$intend_to_modify in rrp then begin
-    while p^ <> nil do
-      p := addr(p^^.link);
+    while p^ <> nil do begin
+      q := addr(p^^.link);
+      p := q;
+    end;
   end
   else if rrp$read in rrp then
     if p^ <> nil then

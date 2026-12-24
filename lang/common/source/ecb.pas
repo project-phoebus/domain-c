@@ -62,16 +62,18 @@ begin
       ass_$precondition_fail('ECB_$ALLOCATE_ECB -- block has no dsect (%a)%$',
                              b^.name^.name, name_length);
     end;
-    dsect := b^.dsect;
-    if 6 in cargs_$options.cpu then
-      dsect^.size := dsect^.size - 24
-    else begin
-      dsect^.size := dsect^.size - 12;
-      if cargs_$options.db <> 0 then
-        dsect^.size := dsect^.size - 4;
+    with b^: q do begin
+      dsect := q.dsect;
+      if 6 in cargs_$options.cpu then
+        dsect^.size := dsect^.size - 24
+      else begin
+        dsect^.size := dsect^.size - 12;
+        if cargs_$options.db <> 0 then
+          dsect^.size := dsect^.size - 4;
+      end;
+      q.ecb_offset := dsect^.size;
+      q.next_ecb_block := dsect^.ecb_blocks;
+      dsect^.ecb_blocks := b;
     end;
-    b^.ecb_offset := dsect^.size;
-    b^.next_ecb_block := dsect^.ecb_blocks;
-    dsect^.ecb_blocks := b;
   end;
 end;

@@ -530,6 +530,7 @@ procedure add_final_edges(
     bb: bb_ptr_t); options(val_param, internal);
 var
   e: fg_edge_ptr_t;
+  p: fg_edge_ptr_t;
 begin
   bb^.f.b19_3 := true;
   e := bb^.succs;
@@ -539,14 +540,14 @@ begin
     e := e^.next_succ;
   end;
   if bb^.f14.kind = 0 then begin
-    e := bb^.preds;
-    while e <> nil do begin
-      if bb^.order >= e^.source^.order then begin
+    p := bb^.preds;
+    while p <> nil do begin
+      if bb^.order >= p^.source^.order then begin
         bb^.f.hidden_successor_edges := true;
         discard(lir_$add_flow_graph_edge(bb, final_bb));
         return;
       end;
-      e := e^.next_pred;
+      p := p^.next_pred;
     end;
   end;
 end;
