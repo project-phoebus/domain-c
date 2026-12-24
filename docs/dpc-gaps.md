@@ -2532,3 +2532,13 @@ an_kind_t(...), '>')', PAS_$WRITE with the run time's name table).
     tr_utils_$relative_instr_position differs in registers only.
     The wide counter had hidden a missing result local in
     number_of_rightmost_ones and number_of_leftmost_ones.
+
+133. **An inner call's arguments left on the stack before `unlk'** (wrong
+    code).  `f := h(g(v), t)' as a routine's last statement: dpc leaves
+    out every pop, as `unlk' restores the stack, but g's argument then
+    lies between h's first and second.  The image pops it
+    (assert_def_dominates_use, opt_reachdef.pas: `bsr
+    basic_block_of_def; addq.w #4,sp; pea (a0); jsr dom').  As a
+    procedure statement dpc's code is right.  Found by running the
+    program: every counted loop stopped it at -opt 3.  Reported
+    2026-12-24 (99547d64).

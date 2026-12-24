@@ -81,7 +81,7 @@ type
           regs: 0..65535;               { +10: its class once delayed }
           l12: integer32;               { +12 }
           uses: integer;                { +16 }
-          w18: integer;                 { +18 }
+          unused_18: integer;           { +18 }
           desc: add_node_$desc_t;       { +20 }
           op: il_$top_t;                { +36 }
           count: integer;               { +38 }

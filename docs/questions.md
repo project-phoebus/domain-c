@@ -1202,14 +1202,11 @@ answered by this policy and needs no reply.
    std_lib.pas's header), and std_lib's longword k points at
    descriptor k (so std_lib_rtns[17] is pas_$nlg2, [18] and [21]
    fpp_$, [19] fpp_$eslv, [20] fpp_$esla, [22] fpp_$eslc: question
-   75's cg_fp elements).  std_lib.pas writes libdsc's bytes as one
-   word array (std_lib_dsc, a name of ours); the std_lib pointers are
-   not initialized because the prelude's globals_from_backend.ins.pas
-   declares the section (std_lib_rtns) without initializers, and
-   std_lib.pas opens the prelude.  Should the section's declaration
-   move out of the prelude into std_lib.pas (one variable per routine,
-   named after it, initialized with addr() of its descriptor), the
-   other units declaring what they use?  The .blocks record also names
+   75's cg_fp elements).  std_lib.pas has a record for each
+   descriptor, named after its routine, and fills std_lib_rtns with
+   their addresses in a `define'; the section and the pointers are the
+   image's.  (Until 2026-12-24 the pointers were missing: floating to
+   integer conversion stopped the program.)  The .blocks record also names
    `stdlib_dummy', not a routine: what was it?
 148. Translator LL, opinfo.pas: the unit's .blocks record names its
    public tables: insind (0x2CE8D8, the generic operations' lists),
