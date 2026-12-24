@@ -39,6 +39,7 @@ which is not kept here.
 | `rt/rt.c`, `rt/rt.h` | the run time: Domain/OS's names, in C on macOS |
 | `rt/mac.c` | the macOS frame: start-up, clean-up handlers, floating-point faults, the library's few assembly routines |
 | `rt/emu.c`, `rt/m68k.ld` | the m68k frame: loads the program, turns a call of an outside name into a call of `rt.c` |
+| `a64/` | the aarch64_be back end, its command and its tests |
 | `kgt.py`, `kgt.txt` | the names SR10.2's installed libraries define |
 
 ## The references
@@ -125,8 +126,45 @@ m68k, big-endian, and a pointer is the lower half of the host address.
 - `LIB_$CV_FP_IN`, a constant's digits to a double, is `rt.c`'s in both builds. The
   library's works in the 68881's registers, whose fractions have 64 bits, and the last
   digit depends on that: cc 6.9's `1e289` is not the nearest double.
+- A file to read that this machine lacks is looked for under `$DCC_ROOT`.
 - `SYSTYPE` in the environment (`bsd4.3`) goes into the object's `.sri`. The object's
   `.mir` has the time 0, as cc 6.9's has.
+
+## Native code: aarch64_be
+
+    dcc/a64/dcc64 FILE.c -o FILE.o -nbss -pic
+
+makes an ELF object for Domain/OS on SAU31, in the format of the source
+repository's `docs/sau31-native-format.md`. Only the macOS build has this back end.
+
+- `a64/a64_gen.pas` takes `run_backend`'s place when `$DCC_TARGET` is set. It gets the
+  same trees as the m68k back end, before any optimization. `build_mac.py` renames
+  `runbackend.pas`'s routine for it; the reconstruction itself is unchanged.
+- It writes assembler text to `$DCC_S`. A construct it cannot do is reported
+  (`aarch64 back end: ROUTINE: cannot do ...`) and leaves no file.
+- It reads nodes, not C. What a tree does not say (does the heading end in `...`, what
+  is in a structure) it asks `a64/a64_c.pas`. Another front end brings its own.
+- There is no optimizer: every variable is in the frame, at the m68k's displacement.
+- `a64/cpp.py` is the preprocessor: clang's, with SR10.2's `/sys/ins` from `$DCC_ROOT`.
+
+`a64/test/run.py` runs its programs on QEMU, with and without `-bss`, and compares the
+output with clang's for this machine. `--random N` does the same with random programs.
+
+The code does what cc 6.9's trees say, so its rules and its faults are the m68k's too:
+
+- A short unsigned operand makes an expression `unsigned`, and so does a shift count.
+- An `int` bit field is unsigned.
+- `(7 - uc) * (3 - uc)`, unsigned, is one multiplication of the low halves (`mulu.w`),
+  and wrong when a difference is below 0. Apollo's cc 6.9 makes the same.
+- `(unsigned short)x` and `(unsigned char)x` keep the sign when `x` is a call's result,
+  or an array or structure whose address was taken before. cc 6.9 makes `ext.l` too.
+- In `x = !(2 > !c)` or `x = !(a ? b : c)` the variable `x` is the temporary for the inner
+  value, and is read as a longword (or, a bit field, as its whole word) even when it is
+  narrower. cc 6.9 makes `cmpi.l #2` of a `short` too. Assign through an `int`.
+
+Known limit: a structure of 4 bytes that is an argument of a routine without a
+prototype, reached through more than a pointer variable (`*p->q`), passes as a longword,
+because the tree does not have its type.
 
 ## The heap's place matters
 

@@ -209,6 +209,16 @@ static int new_stream(void)
     return -1;
 }
 
+/* A file to read that this machine does not have is looked for under
+ * $DCC_ROOT: Apollo's sources include "/sys/ins/base.ins.c". */
+static void under_root(char *path)              /* PATH_MAX bytes */
+{
+    const char *root = getenv("DCC_ROOT");
+    char p[PATH_MAX];
+    if (path[0] != '/' || !root || access(path, F_OK) == 0) return;
+    if (snprintf(p, sizeof p, "%s%s", root, path) < (int)sizeof p && access(p, F_OK) == 0) strcpy(path, p);
+}
+
 static uint32_t ios_open(const uint32_t *a)
 {
     int i = new_stream();
@@ -216,6 +226,7 @@ static uint32_t ios_open(const uint32_t *a)
     struct stream *s = &st[i];
     struct stat sb;
     path_of(s->path, a[0], (int16_t)rd16(a[1]));
+    under_root(s->path);
     s->writing = (rd16(a[2]) & OPT_WRITE) != 0;
     if (stat(s->path, &sb) < 0) { wr32(a[3], status_of_errno()); return 0x7fff; }
     s->is_dir = S_ISDIR(sb.st_mode);
@@ -473,6 +484,7 @@ static uint32_t name_get_path(const uint32_t *a)    /* name, len, room, out, out
 {
     char p[PATH_MAX], full[PATH_MAX];
     path_of(p, a[0], (int16_t)rd16(a[1]));
+    under_root(p);
     if (!realpath(p, full)) { wr32(a[5], status_of_errno()); return 0; }
     give(a[3], a[4], full, (int16_t)rd16(a[2]));
     wr32(a[5], 0);
@@ -722,6 +734,53 @@ static uint32_t pgm_exit(const uint32_t *a) { (void)a; rt_unwind((uint32_t)rt_se
 static uint32_t pfm_signal(const uint32_t *a) { rt_unwind(rd32(a[0])); return 0; }
 static uint32_t static_cleanup(const uint32_t *a) { wr32(a[1], 0); return 0; }
 static uint32_t nothing(const uint32_t *a) { (void)a; return 0; }
+
+/* ---- the aarch64 back end's text (a64/a64_gen.pas) ---- */
+
+/* It is kept until its end: a failed compilation leaves no file. */
+static char *asm_text;
+static size_t asm_len, asm_room;
+
+static uint32_t asm_line(const uint32_t *a)     /* text, len */
+{
+    size_t n = (size_t)(uint16_t)a[1];
+    if (asm_len + n + 1 > asm_room) {
+        asm_room = 2 * asm_room + n + 65536;
+        asm_text = realloc(asm_text, asm_room);
+        if (!asm_text) rt_stop("no memory for the assembler text");
+    }
+    memcpy(asm_text + asm_len, arena + a[0], n);
+    asm_len += n;
+    asm_text[asm_len++] = '\n';
+    return 0;
+}
+
+/* $DCC_S, or the source's name with .s for .c in the working directory. */
+static uint32_t asm_close(const uint32_t *a)    /* keep */
+{
+    char p[PATH_MAX] = "";
+    const char *out = getenv("DCC_S");
+    if (out) snprintf(p, sizeof p, "%s", out);
+    for (int i = 1; !out && i < nargs; i++) {
+        addr r = rd32(args + 4 * (uint32_t)i);
+        int n = (int)rd16(r);
+        const char *s = (char *)arena + r + 2;
+        if (n > 2 && s[0] != '-' && s[n - 2] == '.' && s[n - 1] == 'c') {
+            int leaf = n;
+            while (leaf > 0 && s[leaf - 1] != '/') leaf--;
+            snprintf(p, sizeof p, "%.*ss", n - 1 - leaf, s + leaf);
+            break;
+        }
+    }
+    if (!p[0]) rt_stop("no name for the assembler text: set DCC_S");
+    if (a[0] & 0xff) {
+        FILE *f = fopen(p, "w");
+        if (!f || fwrite(asm_text, 1, asm_len, f) != asm_len || fclose(f)) rt_stop("cannot write %s", p);
+    } else
+        unlink(p);                              /* not an older one's */
+    asm_len = 0;
+    return 0;
+}
 
 static uint32_t get_var(const uint32_t *a)
 {
@@ -1085,6 +1144,8 @@ const struct rt_name rt_names[] = {
     { "IOS_$INQ_OBJ_UID", "lll", ios_obj_uid },
     { "IOS_$CHANGE_PATH_NAME", "llll", ios_change_name },
     { "NAME_$FORCE_MIXCASE", "l", mixcase },
+    { "A64_$LINE", "lw", asm_line },
+    { "A64_$CLOSE", "b", asm_close },
     { NULL, NULL, NULL }
 };
 

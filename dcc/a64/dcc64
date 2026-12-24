@@ -1,0 +1,60 @@
+#!/usr/bin/env python3
+"""dcc64 FILE.c [-o OUT] [cc's options] - C for Domain/OS on aarch64_be.
+
+OUT is assembler text, or an ELF object when its name ends in .o (FILE.s).
+The format is the source repository's docs/sau31-native-format.md.
+
+The source goes through clang's preprocessor with SR10.2's /sys/ins.
+Options are cc 6.9's: -bss or -nbss, -D, -I, -config ...  -W0,X as cc has
+them is X.  Its -O and -A do nothing here.
+
+Environment: DCC, the compiler (../build-mac/dcc); DCC_ROOT, the tree that
+has sys/ins; LLVM, clang's directory."""
+import os, subprocess, sys, tempfile
+
+HERE = os.path.dirname(os.path.realpath(__file__))
+E = os.environ.get
+ROOT = E('DCC_ROOT', os.path.expanduser('~/src/domainos-archeology/sr10.2-install/install/ri.apollo.os.v.10.2'))
+DCC = E('DCC', HERE + '/../build-mac/dcc')
+CLANG = E('LLVM', '/opt/homebrew/opt/llvm/bin') + '/clang'
+
+
+def main():
+    out, src, opts, a = None, None, [], sys.argv[1:]
+    while a:
+        x = a.pop(0)
+        if x == '-o':
+            out = a.pop(0)
+        elif x == '-O' or x == '-c':
+            pass
+        elif x == '-A':
+            a.pop(0)
+        elif x.startswith('-W0,'):
+            opts += x[4:].split(',')
+        elif x[:2] in ('-I', '-D'):         # the cc command's names for them
+            opts += [{'I': '-idir', 'D': '-def'}[x[1]], x[2:] or a.pop(0)]
+        elif x.endswith('.c') and x[0] != '-' and not src:
+            src = x
+        else:
+            opts.append(x)
+    if not src:
+        sys.exit(__doc__)
+    out = out or os.path.basename(src)[:-2] + '.s'
+    if os.path.exists(out):
+        os.remove(out)
+    with tempfile.TemporaryDirectory(prefix='dcc64') as t:
+        text = out if not out.endswith('.o') else t + '/text.s'
+        p = subprocess.run([DCC, src, '-b', t + '/unused', '-umsg', *opts],
+                           env=dict(os.environ, DCC_TARGET='aarch64_be', DCC_S=text, DCC_ROOT=ROOT,
+                                    DCC_CPP=HERE + '/cpp.py'), capture_output=True, encoding='latin-1')
+        said = '\n'.join(l for l in (p.stdout + p.stderr).split('\n')
+                         if l.strip() and not l.startswith('No errors'))
+        if said:
+            print(said, file=sys.stderr)
+        if not os.path.exists(text):
+            sys.exit('%s: no code' % src)
+        if text != out:
+            sys.exit(subprocess.run([CLANG, '--target=aarch64_be-none-elf', '-c', '-o', out, text]).returncode)
+
+
+main()

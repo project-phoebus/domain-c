@@ -10,6 +10,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 DPC = [b.DPC, '--target=arm64-apple-darwin', '--m68k-data', '--root', b.ROOT]
 ASSEMBLY = ['lib/pmlib/uid_list.s', 'lib/ftnlib/pas_static.s']      # data only
+A64 = ['dcc/a64/a64_gen.pas', 'dcc/a64/a64_c.pas']      # the aarch64_be back end
 BY_HAND = {'FTN_$DLOG10', 'XDLOG10', 'CVFP_$E61'}       # results in d0: mac.c
 
 
@@ -26,6 +27,10 @@ def compile_unit(f, rules):
             b.sh('perl', '-pi', '-e', r, src)
     s = b.OUT + '/units/' + b.unit_name(f) + '.s'
     b.sh(*DPC, '-I', b.TREE, '-o', s, src, cwd=b.TREE)
+    if b.unit_name(f) == 'runbackend':          # a64_gen.pas's comes before it
+        x = open(s).read()
+        assert x.count('"_RUN_BACKEND"') == 2
+        open(s, 'w').write(x.replace('"_RUN_BACKEND"', '"_RUN_BACKEND_M68K"'))
     assemble(s)
 
 
@@ -95,7 +100,7 @@ def symbols(files):
 def main():
     for x in ('', '/units', '/src', '/lib'):
         os.makedirs(b.OUT + x, exist_ok=True)
-    units = open(b.HERE + '/units.txt').read().split()
+    units = open(b.HERE + '/units.txt').read().split() + A64
     args = [a for a in sys.argv[1:] if a != '--all']
     if args:
         todo = [f for f in units if b.unit_name(f) in args or f in args]

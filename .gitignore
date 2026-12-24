@@ -8,3 +8,4 @@ __pycache__/
 dcc/build/
 dcc/build-mac/
 dcc/musashi/
+dcc/build-a64/
