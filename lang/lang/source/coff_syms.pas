@@ -546,7 +546,6 @@ var
   pos: integer32;
   n, size, db, i: integer;
   add_underscore: boolean;
-  te: coff_syms_$type_exp_t;
   refs: coff_syms_$refs_ptr_t;
   s: il_$node_ptr_t;
 
@@ -717,7 +716,8 @@ var
     value.  For the kinds in [105, 107..111, 159, 167, 208] (a bit set
     after the routine) only a name find_extern does not know (result
     not 0: the first time) is written (159 and 208 through the next
-    entry of unix_objmod's tables).  The name: a routine's +296 (folded
+    entry of unix_objmod's tables); a Modula-2 native name asks for the
+    index (true), so a known one is written again.  The name: a routine's +296 (folded
     unless -U by map_name; with -UC a '_' added when it has no '$' and
     neither begins nor ends with '_'; the Modula-2 native name for a
     class 6 module); 159 and 208 their names (section 0); 110 its +72
@@ -736,34 +736,36 @@ var
       p: il_$node_ptr_t;
       defined: boolean); options(val_param);
   var
+    te: coff_syms_$type_exp_t;          { -32 }
+    id: il_$node_ptr_t;
+    nid: il_$node_ptr_t;                { -40 }
     r: integer32;
     sec: integer32;
     h: unix_objmod_$scnhdr_ptr_t;
-    id: il_$node_ptr_t;
     s: il_$node_ptr_t;
     j: integer;
     found: boolean;
   begin
-    r := 1;
-    if p^.kind in [program_blk, procedure_blk, function_blk, var_name,
+    with p^: pp do begin
+    if pp.kind in [program_blk, procedure_blk, function_blk, var_name,
                    fortran_symbol, common_block_name, lib_dsc, entry_blk,
                    at_lib_dsc] then begin
-      case p^.kind of
+      case pp.kind of
         var_name:
           if (il_184^.blk_atts.call = 6) and then
-             ((p^.xw[12] & 16#200) <> 0) then
-            r := find_extern(false, modify_m2_native_external_name(addr(p)))
+             ((pp.xw[12] & 16#200) <> 0) then
+            r := find_extern(true, modify_m2_native_external_name(addr(p)))
           else
-            r := find_extern(false, p^.xp[1]);
+            r := find_extern(false, pp.xp[1]);
         entry_blk, program_blk, procedure_blk, function_blk:
           if il_184^.blk_atts.call = 6 then
-            r := find_extern(false, modify_m2_native_external_name(addr(p)))
+            r := find_extern(true, modify_m2_native_external_name(addr(p)))
           else
-            r := find_extern(false, p^.xp[74]);
+            r := find_extern(false, pp.xp[74]);
         fortran_symbol:
           r := find_extern(false, p);
         common_block_name:
-          r := find_extern(false, p^.xp[1]);
+          r := find_extern(false, pp.xp[1]);
         lib_dsc: begin
           uobj_global_name_count := uobj_global_name_count + 1;
           if uobj_global_name_count > 256 then
@@ -785,17 +787,17 @@ var
     pos := pos + size;
     map := putobj(pos, size);
     if defined then begin
-      if p^.kind in [program_blk, procedure_blk, function_blk, entry_blk] then
-        sec := get_section_no(p^.xw[133])
-      else if p^.kind = common_block_name then begin
-        sec := p^.xw[17];
+      if pp.kind in [program_blk, procedure_blk, function_blk, entry_blk] then
+        sec := get_section_no(pp.xw[133])
+      else if pp.kind = common_block_name then begin
+        sec := pp.xw[17];
         map^.n_scnum := sec;
       end
       else begin
-        if p^.kind = fortran_symbol then
+        if pp.kind = fortran_symbol then
           s := il_184
         else
-          s := p^.xp[5];
+          s := pp.xp[5];
         sec := s^.xp[48]^.xw[23];
       end;
       h := get_section_hdr(sec);
@@ -808,132 +810,133 @@ var
       map^.n_value := 0;
       map^.n_type := 0;
     end;
-    map^.n_sclass := chr(2);
-    map^.n_numaux := chr(0);
-    case p^.kind of
+    with map^: m do begin
+    m.n_sclass := chr(2);
+    m.n_numaux := chr(0);
+    case pp.kind of
       entry_blk, function_blk, procedure_blk, program_blk:
         if not cargs_$options.u then begin
-          id := idntk(id_ob, p^.xp[74]^.idnt_name, p^.xp[74]^.idnt_len);
+          id := idntk(id_ob, pp.xp[74]^.idnt_name, pp.xp[74]^.idnt_len);
           map_name(id^.idnt_name, id^.idnt_len);
           put_name(id);
         end
         else if cargs_$options.uc then begin
           found := false;
-          for j := 1 to p^.xp[74]^.idnt_len do
-            if p^.xp[74]^.idnt_name[j] = '$' then begin
+          for j := 1 to pp.xp[74]^.idnt_len do
+            if pp.xp[74]^.idnt_name[j] = '$' then begin
               found := true;
               exit;
             end;
           if not found then
-            if (p^.xp[74]^.idnt_name[p^.xp[74]^.idnt_len] <> '_') and then
-               (p^.xp[74]^.idnt_name[1] <> '_') then
+            if (pp.xp[74]^.idnt_name[pp.xp[74]^.idnt_len] <> '_') and then
+               (pp.xp[74]^.idnt_name[1] <> '_') then
               add_underscore := true;
           if add_underscore then begin
-            id := idntk(id_ob, p^.xp[74]^.idnt_name, p^.xp[74]^.idnt_len + 1);
+            id := idntk(id_ob, pp.xp[74]^.idnt_name, pp.xp[74]^.idnt_len + 1);
             id^.idnt_name[id^.idnt_len] := '_';
           end
           else
-            id := idntk(id_ob, p^.xp[74]^.idnt_name, p^.xp[74]^.idnt_len);
+            id := idntk(id_ob, pp.xp[74]^.idnt_name, pp.xp[74]^.idnt_len);
           put_name(id);
           add_underscore := false;
         end
         else if il_184^.blk_atts.call = 6 then
           put_name(modify_m2_native_external_name(addr(p)))
         else
-          put_name(p^.xp[74]);
+          put_name(pp.xp[74]);
       lib_dsc: begin
         if not cargs_$options.u then begin
-          id := idntk(id_ob, p^.xc[12 + 2 * p^.lib_nparms], p^.lib_name_len);
+          id := idntk(id_ob, pp.xc[12 + 2 * pp.lib_nparms], pp.lib_name_len);
           map_name(id^.idnt_name, id^.idnt_len);
           put_name(id);
         end
         else
-          put_name(idntk(id_ob, p^.xc[12 + 2 * p^.lib_nparms], p^.lib_name_len));
-        map^.n_scnum := 0;
+          put_name(idntk(id_ob, pp.xc[12 + 2 * pp.lib_nparms], pp.lib_name_len));
+        m.n_scnum := 0;
       end;
       at_lib_dsc: begin
         if not cargs_$options.u then begin
-          id := idntk(id_ob, p^.xc[50], ord(p^.xc[49]));
-          map_name(id^.idnt_name, id^.idnt_len);
-          put_name(id);
+          nid := idntk(id_ob, pp.xc[50], ord(pp.xc[49]));
+          map_name(nid^.idnt_name, nid^.idnt_len);
+          put_name(nid);
         end
         else
-          put_name(idntk(id_ob, p^.xc[50], ord(p^.xc[49])));
-        map^.n_scnum := 0;
+          put_name(idntk(id_ob, pp.xc[50], ord(pp.xc[49])));
+        m.n_scnum := 0;
       end;
       fortran_symbol: begin
         if not cargs_$options.uc then
-          id := idntk(id_ob, p^.xc[72], p^.xw[35])
+          id := idntk(id_ob, pp.xc[72], pp.xw[35])
         else begin
           found := false;
-          for j := 1 to p^.xw[35] do
-            if p^.xc[71 + j] = '$' then begin
+          for j := 1 to pp.xw[35] do
+            if pp.xc[71 + j] = '$' then begin
               found := true;
               exit;
             end;
           if not found then
-            if (p^.xc[71 + p^.xw[35]] <> '_') and then (p^.xc[72] <> '_') then
+            if (pp.xc[71 + pp.xw[35]] <> '_') and then (pp.xc[72] <> '_') then
               add_underscore := true;
-          if var_$temporary in p^.fs_attr then
+          if var_$temporary in pp.fs_attr then
             add_underscore := false;
           if add_underscore then begin
-            id := idntk(id_ob, p^.xc[72], p^.xw[35] + 1);
+            id := idntk(id_ob, pp.xc[72], pp.xw[35] + 1);
             id^.idnt_name[id^.idnt_len] := '_';
           end
           else
-            id := idntk(id_ob, p^.xc[72], p^.xw[35]);
+            id := idntk(id_ob, pp.xc[72], pp.xw[35]);
           add_underscore := false;
         end;
         if not cargs_$options.u then
           map_name(id^.idnt_name, id^.idnt_len);
         put_name(id);
-        map^.n_scnum := 0;
-        if p^.xn[5].n2 = 7 then
-          map^.n_value := map^.n_value + il_184^.xp[48]^.xl[5] -
+        m.n_scnum := 0;
+        if pp.xn[5].n2 = 7 then
+          m.n_value := m.n_value + il_184^.xp[48]^.xl[5] -
                           il_184^.xp[48]^.xl[4]
-        else if p^.xn[5].n2 = 1 then
-          map^.n_value := map^.n_value - il_184^.xp[48]^.xl[4];
+        else if pp.xn[5].n2 = 1 then
+          m.n_value := m.n_value - il_184^.xp[48]^.xl[4];
       end;
       var_name: begin
         if not cargs_$options.u then begin
-          id := idntk(id_ob, p^.xp[1]^.idnt_name, p^.xp[1]^.idnt_len);
-          map_name(id^.idnt_name, id^.idnt_len);
-          put_name(id);
+          nid := idntk(id_ob, pp.xp[1]^.idnt_name, pp.xp[1]^.idnt_len);
+          map_name(nid^.idnt_name, nid^.idnt_len);
+          put_name(nid);
         end
         else if (il_184^.blk_atts.call = 6) and then
-                ((p^.xw[12] & 16#200) <> 0) then
+                ((pp.xw[12] & 16#200) <> 0) then
           put_name(modify_m2_native_external_name(addr(p)))
         else
-          put_name(p^.xp[1]);
-        case p^.vr_vat of
+          put_name(pp.xp[1]);
+        case pp.vr_vat of
           xstatic_vat: begin
-            s := p^.xp[5]^.xp[48];
-            map^.n_scnum := s^.xw[23];
-            map^.n_value := map^.n_value + p^.xl[14] + s^.xl[5] - s^.xl[4];
-            map^.n_sclass := chr(3);
+            s := pp.xp[5]^.xp[48];
+            m.n_scnum := s^.xw[23];
+            m.n_value := m.n_value + pp.xl[14] + s^.xl[5] - s^.xl[4];
+            m.n_sclass := chr(3);
           end;
           static_vat: begin
-            s := p^.xp[5]^.xp[48];
-            map^.n_scnum := s^.xw[23];
-            map^.n_value := map^.n_value + p^.xl[14] - s^.xl[4];
-            map^.n_sclass := chr(3);
+            s := pp.xp[5]^.xp[48];
+            m.n_scnum := s^.xw[23];
+            m.n_value := m.n_value + pp.xl[14] - s^.xl[4];
+            m.n_sclass := chr(3);
           end;
           sect_vat:
-            map^.n_scnum := p^.xp[20]^.xw[17];
+            m.n_scnum := pp.xp[20]^.xw[17];
           extern_vat: begin
-            map^.n_scnum := 0;
-            if var_$bss in p^.vr_attr then begin
+            m.n_scnum := 0;
+            if var_$bss in pp.vr_attr then begin
               type_exp(p, addr(te));
-              map^.n_value := te.size;
+              m.n_value := te.size;
             end;
           end;
           externdef_vat, xextrndef_vat: begin
-            s := p^.xp[5]^.xp[48];
-            map^.n_scnum := s^.xw[23];
-            if p^.vr_vat = externdef_vat then
-              map^.n_value := map^.n_value + p^.xl[14] - s^.xl[4]
+            s := pp.xp[5]^.xp[48];
+            m.n_scnum := s^.xw[23];
+            if pp.vr_vat = externdef_vat then
+              m.n_value := m.n_value + pp.xl[14] - s^.xl[4]
             else
-              map^.n_value := map^.n_value + p^.xl[14] + s^.xl[5] - s^.xl[4];
+              m.n_value := m.n_value + pp.xl[14] + s^.xl[5] - s^.xl[4];
           end;
           otherwise
             ;
@@ -941,16 +944,18 @@ var
       end;
       common_block_name:
         if not cargs_$options.u then begin
-          id := idntk(id_ob, p^.xp[1]^.idnt_name, p^.xp[1]^.idnt_len);
-          map_name(id^.idnt_name, id^.idnt_len);
-          put_name(id);
+          nid := idntk(id_ob, pp.xp[1]^.idnt_name, pp.xp[1]^.idnt_len);
+          map_name(nid^.idnt_name, nid^.idnt_len);
+          put_name(nid);
         end
         else
-          put_name(p^.xp[1]);
+          put_name(pp.xp[1]);
       otherwise
         ;
     end;
+    end;
     freeobj(map);
+    end;
   end;
 
   { put_tvs - put_global_sym (undefined) for each distinct transfer

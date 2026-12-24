@@ -4093,7 +4093,6 @@ var
   procedure add_interior_node_to_postorder_node_list(
       t: il_$node_ptr_t); options(val_param);
   var
-    m: g_opt_tree_ptr_t;
     x: il_$node_ptr_t;
     n: il_$node_ptr_t;
     e: g_opt_stmt_ptr_t;
@@ -4102,46 +4101,51 @@ var
   begin
     if t = nil then
       return;
-    m := g_opt_tree_ptr_t(t);
     if t^.kind in [tree_node..gen_tree_node, cmp_tree_node,
                    dindex_node..disp_node, cs_node, cc_call, pf_call,
                    cse_use_ob, sym_disp_node] then
-      if not (phase_vis in m^.flags) then
+      if not (phase_vis in g_opt_tree_ptr_t(t)^.flags) then
         return;
     case t^.kind of
       cmp_tree_node, tree_node: begin
         e := opt_4009c[om_stmt_num];
-        if (m^.op = func_call_top) or else (m^.op = call_top) then begin
-          for j := m^.count downto 2 do begin
-            x := m^.opnd[j];
+        if (g_opt_tree_ptr_t(t)^.op = func_call_top) or else
+           (g_opt_tree_ptr_t(t)^.op = call_top) then begin
+          for j := g_opt_tree_ptr_t(t)^.count downto 2 do begin
+            x := g_opt_tree_ptr_t(t)^.opnd[j];
             if x^.kind in [var_name, fortran_symbol, ptr_node] then begin
               n := gspace(12);
               n^.kind := actparam;
               n^.xw[3] := j;
               n^.xp[2] := t;
               new_postorder_node_list_entry(cnt, n);
-              if m^.opnd[j]^.kind = ptr_node then
-                add_interior_node_to_postorder_node_list(m^.opnd[j]);
+              if g_opt_tree_ptr_t(t)^.opnd[j]^.kind = ptr_node then
+                add_interior_node_to_postorder_node_list(g_opt_tree_ptr_t(t)^.opnd[j]);
               e^.hdr.contains_call_w_simple_p := true;
             end
             else
               add_interior_node_to_postorder_node_list(x);
           end;
           e^.hdr.contains_user_call := true;
-          add_interior_node_to_postorder_node_list(m^.opnd[1]);
+          add_interior_node_to_postorder_node_list(g_opt_tree_ptr_t(t)^.opnd[1]);
         end
         else begin
-          if m^.rlen in [rlen_r4..rlen_c8, rlen_c16] then
+          if (g_opt_tree_ptr_t(t)^.rlen = rlen_r4) or else
+             (g_opt_tree_ptr_t(t)^.rlen = rlen_r8) or else
+             (g_opt_tree_ptr_t(t)^.rlen = rlen_c16) or else
+             (g_opt_tree_ptr_t(t)^.rlen = rlen_c8) then
             e^.hdr.contains_fp_expr := true;
-          if m^.op in [sub_top, div_top..mod_top, bit_test_top, call_top..func_call_top, set_diff_top, f_sub_top, f_div_top] then
-            for j := m^.count downto 1 do begin
-              add_interior_node_to_postorder_node_list(m^.opnd[j]);
-              note_variable_use(m^.opnd[j], e^.vset);
+          if g_opt_tree_ptr_t(t)^.op in
+              [sub_top, div_top..mod_top, bit_test_top, call_top..func_call_top,
+               set_diff_top, f_sub_top, f_div_top] then
+            for j := g_opt_tree_ptr_t(t)^.count downto 1 do begin
+              add_interior_node_to_postorder_node_list(g_opt_tree_ptr_t(t)^.opnd[j]);
+              note_variable_use(g_opt_tree_ptr_t(t)^.opnd[j], e^.vset);
             end
           else
-            for j := 1 to m^.count do begin
-              add_interior_node_to_postorder_node_list(m^.opnd[j]);
-              note_variable_use(m^.opnd[j], e^.vset);
+            for j := 1 to g_opt_tree_ptr_t(t)^.count do begin
+              add_interior_node_to_postorder_node_list(g_opt_tree_ptr_t(t)^.opnd[j]);
+              note_variable_use(g_opt_tree_ptr_t(t)^.opnd[j], e^.vset);
             end;
         end;
         new_postorder_node_list_entry(cnt, t);
@@ -4195,13 +4199,16 @@ var
             e := opt_4009c[om_stmt_num];
             opt_4009c[opt_region]^.vars^[v]^.count :=
               opt_4009c[opt_region]^.vars^[v]^.count + 1;
-            if (cur^.kind <> assign_node) or else not in_asg then
-              note_variable_use(t, e^.vset)
-            else if cur^.asg_lhs = t then
-              e^.hdr.vnum := v
-            else if (cur^.asg_lhs^.kind = disp_node) and then
-                    (cur^.asg_lhs^.xp[6] = t) then
-              e^.hdr.vnum := v
+            if cur^.kind = assign_node then begin
+              if not in_asg then
+                note_variable_use(t, e^.vset)
+              else if (cur^.asg_lhs = t) or else
+                      ((cur^.asg_lhs^.kind = disp_node) and then
+                       (cur^.asg_lhs^.xp[6] = t)) then
+                e^.hdr.vnum := v
+              else
+                note_variable_use(t, e^.vset);
+            end
             else
               note_variable_use(t, e^.vset);
           end;
@@ -4212,13 +4219,13 @@ var
     if t^.kind in [tree_node..gen_tree_node, cmp_tree_node,
                    dindex_node..disp_node, cs_node, cc_call, pf_call,
                    cse_use_ob, sym_disp_node] then
-      if phase_vis in m^.flags then begin
-        m^.flags := m^.flags - [phase_vis];
-        m^.owner := opt_4009c[om_stmt_num];
+      if phase_vis in g_opt_tree_ptr_t(t)^.flags then begin
+        g_opt_tree_ptr_t(t)^.flags := g_opt_tree_ptr_t(t)^.flags - [phase_vis];
+        g_opt_tree_ptr_t(t)^.owner := opt_4009c[om_stmt_num];
         if t^.kind = cse_use_ob then
-          m^.stmt := t^.xp[5]^.xw[5]
+          g_opt_tree_ptr_t(t)^.stmt := t^.xp[5]^.xw[5]
         else
-          m^.stmt := cnt;
+          g_opt_tree_ptr_t(t)^.stmt := cnt;
       end;
   end;
 

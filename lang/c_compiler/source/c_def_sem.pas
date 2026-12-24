@@ -2234,19 +2234,24 @@ end;
 
 procedure def_fld;
 var
-  te: type_exp_t;
-  a: c_dattr_t;
-  fflags: c_flags_t;
-  tmp: integer32;
-  ftype: c_type_ptr_t;
-  isbf, straddle, neg: boolean;
-  w: il_$node_ptr_t;
-  al, fal: integer;
-  nbit: 0..65535;
-  off, x, nsz: integer32;
-  bitoff: 0..65535;
+  te: type_exp_t;                       { -32 }
+  x: integer32;
+  off: integer32;
   f, p: c_field_ptr_t;
   id: il_$node_ptr_t;
+  tot: integer32;
+  lim: 0..16#7FFFFFFF;
+  a: c_dattr_t;
+  fflags: c_flags_t;
+  nbit: 0..65535;
+  nsz: integer32;
+  ftype: c_type_ptr_t;
+  tmp: integer32;
+  bitoff: 0..65535;
+  al, fal: integer;
+  neg: boolean;
+  straddle: boolean;                    { -134 }
+  isbf: boolean;                        { -136 }
 begin
   ftype := decl.dtype;
   a := decl.attr;
@@ -2254,20 +2259,19 @@ begin
   straddle := false;
   type_exp(ftype, addr(te));
   fflags := c_flags_t(merge_attribs_natural(a, decl.dtype));
-  w := width.value;
   al := a.w10;
-  if (w <> nil) and then (w <> il_178) then
-    if not (w^.kind in [sinteger_ob..ubinteger_ob, binteger_ob]) then
+  if (width.value <> nil) and then (width.value <> il_178) then
+    if not (width.value^.kind in [sinteger_ob..ubinteger_ob, binteger_ob]) then
       error1(66, width.line, width.sym)
-    else if w^.int_value < 0 then
-      error1(160, width.line, w)
-    else if w^.int_value > 32 then
+    else if width.value^.int_value < 0 then
+      error1(160, width.line, width.value)
+    else if width.value^.int_value > 32 then
       error1(238, width.line, width.sym)
-    else if (w^.int_value = 0) and then (name.id <> id_at) then
+    else if (width.value^.int_value = 0) and then (name.id <> id_at) then
       error1(84, name.line, name.id)
     else begin
       isbf := true;
-      a.size_bits := w^.int_value;
+      a.size_bits := width.value^.int_value;
     end;
   if isbf and then not te.flags.ranged then begin
     isbf := false;
@@ -2316,14 +2320,17 @@ begin
   if isbf then begin
     if te.base^.kind = enum_type then begin
       neg := te.base^.enum_low < 0;
-      if w^.int_value < 32 then
+      if width.value^.int_value < 32 then
         if neg then begin
-          if (lshft(-1, w^.int_value - 1) > te.base^.enum_low) or else
-             (lshft(1, w^.int_value - 1) <= te.base^.enum_high) then
+          if (lshft(-1, width.value^.int_value - 1) > te.base^.enum_low) or else
+             (lshft(1, width.value^.int_value - 1) <= te.base^.enum_high) then
             error0(317, name.line);
         end
-        else if lshft(1, w^.int_value) <= te.base^.enum_uhigh then
-          error0(317, name.line);
+        else begin
+          lim := lshft(1, width.value^.int_value);
+          if lim <= te.base^.enum_uhigh then
+            error0(317, name.line);
+        end;
     end
     else if 20 in a.flags then
       neg := true
@@ -2364,12 +2371,13 @@ begin
     else if straddle and then (fal < 2) then
       error1(235, lex_line, name.id);
   if isbf then
-    if (((bitoff = 0) and then ((w^.int_value = 16) or else (w^.int_value = 8))) or else
-        ((w^.int_value = 32) and then not odd(off)) or else
-        ((bitoff = 8) and then (w^.int_value = 8))) and then
+    if (((bitoff = 0) and then ((width.value^.int_value = 16) or else
+                                (width.value^.int_value = 8))) or else
+        ((width.value^.int_value = 32) and then not odd(off)) or else
+        ((bitoff = 8) and then (width.value^.int_value = 8))) and then
        (te.base^.kind = integer_type) then begin
       isbf := false;
-      if w^.int_value = 8 then begin
+      if width.value^.int_value = 8 then begin
         if neg then
           ftype := char_ptype
         else
@@ -2377,7 +2385,7 @@ begin
         if bitoff = 8 then
           off := off + 1;
       end
-      else if w^.int_value = 16 then
+      else if width.value^.int_value = 16 then
         if neg then
           ftype := short_type
         else
@@ -2399,30 +2407,33 @@ begin
   if (ftype^.kind = array_type) or else (ftype^.kind = char_array_type) then
     st.has_arr := true;
   f := gspace(52);
-  f^.name := name.id;
-  f^.line := name.line;
-  f^.ftype := ftype;
-  f^.offset := off;
-  f^.flags := fflags;
-  f^.attr.size_bits := a.size_bits;
-  f^.attr.align := a.w10;
-  f^.attr.unused_10 := a.w10;
-  f^.attr.unused_12 := a.x12;
-  f^.attr.bits := a.flags;
-  if isbf then begin
-    f^.kind := pfield_name;
-    f^.bits.width := bitoff;
-    f^.bits.at := a.size_bits;
-    f^.bits.signed := neg;
-  end
-  else
-    f^.kind := field_name;
+  with f^: fld do begin
+    fld.name := name.id;
+    fld.line := name.line;
+    fld.ftype := ftype;
+    fld.offset := off;
+    fld.flags := fflags;
+    fld.attr.size_bits := a.size_bits;
+    fld.attr.align := a.w10;
+    fld.attr.unused_10 := a.w10;
+    fld.attr.unused_12 := a.x12;
+    fld.attr.bits := a.flags;
+    if isbf then begin
+      fld.kind := pfield_name;
+      fld.bits.width := bitoff;
+      fld.bits.at := a.size_bits;
+      fld.bits.signed := neg;
+    end
+    else
+      fld.kind := field_name;
+  end;
   if odd(off) then begin
     off := off - 1;
     bitoff := 8;
   end;
-  nsz := off + ((bitoff + a.size_bits) div 16) * 2;
-  nbit := (bitoff + a.size_bits) mod 16;
+  tot := bitoff + a.size_bits;
+  nsz := off + (tot div 16) * 2;
+  nbit := tot mod 16;
   if kind = 16 then begin
     if (nsz > st.size) or else ((nsz = st.size) and then (nbit > st.bitoff)) then begin
       st.size := nsz;

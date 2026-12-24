@@ -868,8 +868,8 @@ var
   desc: c_desc_t;                       { -40 }
   v: c_sym_ptr_t;
   off: integer32;                       { -48 }
+  n, sub, q: il_$node_ptr_t;
   len: integer;                         { -62 }
-  n, sub: il_$node_ptr_t;
   hit: boolean;
 begin
   attr_check_align(cexs_23bc);
@@ -932,27 +932,27 @@ begin
     if not bits.is_addr then begin
       if (offset > 32700) or else (index <> nil) or else (offset < -32700) then begin
         n := node;
-        v := c_sym_ptr_t(n);
-        if (n^.kind = var_name) and then (v^.var_vat <> vat_abs) then begin
-          if v^.var_vat = vat_dynm then begin
+        if (n^.kind = var_name) and then
+           (c_sym_ptr_t(n)^.var_vat <> vat_abs) then begin
+          if c_sym_ptr_t(n)^.var_vat = vat_dynm then begin
             if 6 in cargs_$options.cpu then begin
               base := n;
-              if v^.var_offset > 0 then
+              if c_sym_ptr_t(n)^.var_offset > 0 then
                 node := il_node_211
               else
                 node := il_node_153;
             end
             else begin
-              if (v^.var_offset > 0) and then
+              if (c_sym_ptr_t(n)^.var_offset > 0) and then
                  (cargs_$options.cpu * [2, 4, 8, 9, 10] <> []) then
                 base := n
               else
-                offset := offset + v^.var_offset;
+                offset := offset + c_sym_ptr_t(n)^.var_offset;
               node := il_node_153;
             end;
           end
           else begin
-            offset := offset + v^.var_offset;
+            offset := offset + c_sym_ptr_t(n)^.var_offset;
             node := il_node_154;
           end;
         end
@@ -977,25 +977,25 @@ begin
           (offset + n^.xl[8] < 96)) then
         goto 20;
 10:
-      n := node;
-      offset := offset + n^.xl[8];
+      q := node;
+      offset := offset + q^.xl[8];
       init_aux(desc, typ);
-      if bits.long_index or else c_tree_ptr_t(n)^.bits.post then
+      if bits.long_index or else c_tree_ptr_t(q)^.bits.post then
         desc.w6 := 4
       else
         desc.w6 := 2;
       desc.size := 0;
       desc.rlen := rlen_addr;
-      sub := n^.xp[8];
-      node := n^.xp[6];
+      sub := q^.xp[8];
+      node := q^.xp[6];
       cexs_23bc := cexs_23bc + 1;
       cexs_stack[cexs_23bc].node := sub;
-      if n^.xu[20] <> 0 then begin
-        if n^.xw[21] = 2 then
+      if q^.xu[20] <> 0 then begin
+        if q^.xw[21] = 2 then
           type_exp(short_type, addr(cexs_stack[cexs_23bc].typ))
         else
           type_exp(int_type, addr(cexs_stack[cexs_23bc].typ));
-        push_con(n^.xu[20]);
+        push_con(q^.xu[20]);
         init_aux(desc2, cexs_stack[cexs_23bc - 1].typ);
         add_tn(lshf_top, desc2, cexs_23bc - 1, cexs_23bc);
       end;
@@ -1068,8 +1068,10 @@ begin
         n := node;
         if (n^.kind = ptr_node) and then
            ((n^.xp[6]^.kind = linteger_ob)
-            or else (n^.xp[6]^.kind = integer_ob)) then
-          n^.xp[6] := smcontk(integer_ob, n^.xp[6]^.int_value + offset)
+            or else (n^.xp[6]^.kind = integer_ob)) then begin
+          n := n^.xp[6];
+          node^.xp[6] := smcontk(integer_ob, n^.int_value + offset);
+        end
         else
           node := add_dn(n, sym, offset);
         offset := 0;

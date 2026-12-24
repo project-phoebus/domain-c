@@ -2459,13 +2459,10 @@ label
   10, 90, 99;
 var
   s, it, lim: integer32;
-  cls: instr_class_t;
-  j: instr_ptr_t;
 begin
   s := slot;
   it := iter;
-  cls := instruction_attributes[i.opc].class;
-  if cls = class$fp_control then begin
+  if instruction_attributes[i.opc].class = class$fp_control then begin
     repeat
       if oli_sched[s, 1] = nil then
         if oli_sched[s, 0] = nil then
@@ -2479,7 +2476,7 @@ begin
     until s = slot;
     goto 90;
   end;
-  if cls in oli_markers then
+  if instruction_attributes[i.opc].class in oli_markers then
     goto 10;
   case i.opc of
     181: begin                          { muls }
@@ -2491,12 +2488,11 @@ begin
               lim := lim + oli_ii;
             repeat
               if oli_sched[s, 1] = nil then begin
-                j := oli_sched[s, 2];
-                if j <> nil then
-                  if oli_5op[j^.num] then
-                    if instruction_attributes[j^.opc].class = class$fp_single
+                if oli_sched[s, 2] <> nil then
+                  if oli_5op[oli_sched[s, 2]^.num] then
+                    if instruction_attributes[oli_sched[s, 2]^.opc].class = class$fp_single
                         then
-                      if is_5op_candidate(j) then
+                      if is_5op_candidate(oli_sched[s, 2]) then
                         goto 10;
               end;
               s := s - 1;
@@ -2532,12 +2528,11 @@ begin
               lim := lim + oli_ii;
             repeat
               if oli_sched[s, 1] = nil then begin
-                j := oli_sched[s, 2];
-                if j <> nil then
-                  if oli_5op[j^.num] then
-                    if instruction_attributes[j^.opc].class = class$fp_single
+                if oli_sched[s, 2] <> nil then
+                  if oli_5op[oli_sched[s, 2]^.num] then
+                    if instruction_attributes[oli_sched[s, 2]^.opc].class = class$fp_single
                         then
-                      if is_5op_candidate(j) then
+                      if is_5op_candidate(oli_sched[s, 2]) then
                         goto 10;
               end;
               s := s - 1;
@@ -2574,10 +2569,9 @@ begin
                 lim := lim + oli_ii;
               repeat
                 if oli_sched[s, 2] = nil then begin
-                  j := oli_sched[s, 1];
-                  if j <> nil then
-                    if j^.opc = 181 then
-                      if not j^.h.fp_ccs then
+                  if oli_sched[s, 1] <> nil then
+                    if oli_sched[s, 1]^.opc = 181 then
+                      if not oli_sched[s, 1]^.h.fp_ccs then
                         goto 10;
                 end;
                 s := s - 1;
@@ -2615,10 +2609,9 @@ begin
                 lim := lim + oli_ii;
               repeat
                 if oli_sched[s, 2] = nil then begin
-                  j := oli_sched[s, 1];
-                  if j <> nil then
-                    if j^.opc = 184 then
-                      if not j^.h.fp_ccs then
+                  if oli_sched[s, 1] <> nil then
+                    if oli_sched[s, 1]^.opc = 184 then
+                      if not oli_sched[s, 1]^.h.fp_ccs then
                         goto 10;
                 end;
                 s := s - 1;
@@ -2656,10 +2649,9 @@ begin
                 lim := lim + oli_ii;
               repeat
                 if oli_sched[s, 2] = nil then begin
-                  j := oli_sched[s, 1];
-                  if j <> nil then
-                    if j^.opc = 181 then
-                      if not j^.h.fp_ccs then
+                  if oli_sched[s, 1] <> nil then
+                    if oli_sched[s, 1]^.opc = 181 then
+                      if not oli_sched[s, 1]^.h.fp_ccs then
                         goto 10;
                 end;
                 s := s - 1;
@@ -2697,10 +2689,9 @@ begin
                 lim := lim + oli_ii;
               repeat
                 if oli_sched[s, 2] = nil then begin
-                  j := oli_sched[s, 1];
-                  if j <> nil then
-                    if j^.opc = 184 then
-                      if not j^.h.fp_ccs then
+                  if oli_sched[s, 1] <> nil then
+                    if oli_sched[s, 1]^.opc = 184 then
+                      if not oli_sched[s, 1]^.h.fp_ccs then
                         goto 10;
                 end;
                 s := s - 1;
@@ -2736,10 +2727,9 @@ begin
             lim := lim + oli_ii;
           repeat
             if oli_sched[s, 2] = nil then begin
-              j := oli_sched[s, 1];
-              if j <> nil then
-                if j^.opc = 181 then
-                  if not j^.h.fp_ccs then
+              if oli_sched[s, 1] <> nil then
+                if oli_sched[s, 1]^.opc = 181 then
+                  if not oli_sched[s, 1]^.h.fp_ccs then
                     goto 10;
             end;
             s := s - 1;
@@ -2773,10 +2763,9 @@ begin
             lim := lim + oli_ii;
           repeat
             if oli_sched[s, 2] = nil then begin
-              j := oli_sched[s, 1];
-              if j <> nil then
-                if j^.opc = 184 then
-                  if not j^.h.fp_ccs then
+              if oli_sched[s, 1] <> nil then
+                if oli_sched[s, 1]^.opc = 184 then
+                  if not oli_sched[s, 1]^.h.fp_ccs then
                     goto 10;
             end;
             s := s - 1;
@@ -2802,7 +2791,8 @@ begin
       goto 90;
     end;
     otherwise
-      if cls in [class$fp_double, class$immediate, class$fp_single] then begin
+      if instruction_attributes[i.opc].class in
+          [class$fp_double, class$immediate, class$fp_single] then begin
         repeat
           if oli_sched[s, 2] = nil then
             if oli_sched[s, 1] = nil then
@@ -4708,16 +4698,24 @@ function get_write_lr(
 label
   10, 20, 30;
 var
-  i, j: instr_ptr_t;
-  f: opnd_ptr_t;
-  c, a: integer32;
-  d, x: instr_ptr_t;
-  t, t2, b, b2, n, m: integer32;
-  p: integer32;
-  later: boolean;
-  lr: lr_ptr_t;
-  u, q: opnd_ptr_t;
+  y: instr_ptr_t;                       { -8 }
+  d: instr_ptr_t;
+  f: opnd_ptr_t;                        { -16 }
+  c: integer32;                         { -20 }
+  q: opnd_ptr_t;
+  u: opnd_ptr_t;                        { -28 }
   s: lts_ptr_t;
+  x: instr_ptr_t;
+  lr: lr_ptr_t;
+  j: instr_ptr_t;                       { -44 }
+  t2, b2: integer32;
+  b: integer32;                         { -56 }
+  a: integer32;                         { -60 }
+  i: instr_ptr_t;                       { -64 }
+  t, n, n1: integer32;                  { n1 not used }
+  m: integer32;                         { -80 }
+  m1, m2, p1, p2: integer32;
+  later: boolean;                       { -98 }
 begin
   i := utils_ins_$operands_instruction(o);
   t := ticks_to_most_remote_consumer(i, o, o^.lts, false);
@@ -4727,18 +4725,18 @@ begin
   later := false;
   if o^.h.kind = operand$fp_reg_pair then begin
     n := o^.h.num;
-    for m := 1 to n - 1 do
-      if i^.opnds[m].h.kind = operand$fp_reg_pair then
-        if i^.opnds[m].lts^.lr^.mate = o^.lts^.lr then begin
+    for m1 := 1 to n - 1 do
+      if i^.opnds[m1].h.kind = operand$fp_reg_pair then
+        if i^.opnds[m1].lts^.lr^.mate = o^.lts^.lr then begin
           lr := lr_ptr_t(oli_copies^[oli_instr_v_ptr_t(i)^.unum - 1]^.
-              opnds[m].ptr)^.mate;
+              opnds[m1].ptr)^.mate;
           goto 30;
         end;
-    for m := n + 1 to i^.h.nopnds do
-      if i^.opnds[m].h.kind = operand$fp_reg_pair then
-        if i^.opnds[m].lts^.lr^.mate = o^.lts^.lr then begin
-          t2 := ticks_to_most_remote_consumer(i, addr(i^.opnds[m]),
-              i^.opnds[m].lts, false);
+    for m2 := n + 1 to i^.h.nopnds do
+      if i^.opnds[m2].h.kind = operand$fp_reg_pair then
+        if i^.opnds[m2].lts^.lr^.mate = o^.lts^.lr then begin
+          t2 := ticks_to_most_remote_consumer(i, addr(i^.opnds[m2]),
+              i^.opnds[m2].lts, false);
           if t2 <= t then
             exit;
           b2 := ((oli_iter[i^.num] - 1) * oli_ii + t2 + oli_slot[i^.num] - 1)
@@ -4789,26 +4787,26 @@ begin
             f := j^.opnds[m].lts^.refs;
             d := utils_ins_$operands_instruction(f);
             if precedes_in_schedule(d, i) then begin
-              for p := 1 to d^.h.nopnds do
-                if d^.opnds[p].lts = j^.opnds[m].lts then begin
+              for p1 := 1 to d^.h.nopnds do
+                if d^.opnds[p1].lts = j^.opnds[m].lts then begin
                   lr := lr_ptr_t(oli_copies^[oli_instr_v_ptr_t(d)^.unum - 1]^.
-                      opnds[p].ptr)^.mate;
+                      opnds[p1].ptr)^.mate;
                   goto 30;
                 end;
               goto 20;
             end;
             if oli_paired[d^.num] then begin
-              x := nil;
+              y := nil;
               q := find_new_intend_to_modify_operand(d, new^.bb);
               if q <> nil then
                 if q^.lts^.refs^.h.rrp * [rrp$modify, rrp$write] <> [] then
-                  x := utils_ins_$operands_instruction(q^.lts^.refs);
-              if x <> nil then
-                if precedes_in_schedule(x, i) then begin
-                  for p := 1 to x^.h.nopnds do
-                    if x^.opnds[p].lts = q^.lts then begin
-                      lr := lr_ptr_t(oli_copies^[oli_instr_v_ptr_t(x)^.unum
-                          - 1]^.opnds[p].ptr)^.mate;
+                  y := utils_ins_$operands_instruction(q^.lts^.refs);
+              if y <> nil then
+                if precedes_in_schedule(y, i) then begin
+                  for p2 := 1 to y^.h.nopnds do
+                    if y^.opnds[p2].lts = q^.lts then begin
+                      lr := lr_ptr_t(oli_copies^[oli_instr_v_ptr_t(y)^.unum
+                          - 1]^.opnds[p2].ptr)^.mate;
                       goto 30;
                     end;
                   goto 20;
@@ -4886,99 +4884,101 @@ begin
         else if m = 5 then
           q := addr(new^.opnds[4]);
       end;
-      case i^.opnds[m].h.kind of
-        operand$ip_condition_codes:
-          q^.ptr := oli_rtn_v_ptr_t(oli_rtn)^.ip_cc;
-        operand$fp_condition_codes:
-          q^.ptr := oli_rtn_v_ptr_t(oli_rtn)^.fp_cc;
-        operand$argument_block_memory, operand$inscrutable_memory,
-        operand$well_behaved_memory: begin
-          s := i^.opnds[m].lts;
-          if s^.f2.exposed and then s^.f2.first_in_bb then
-            q^.ptr := s^.lr
-          else
-            q^.ptr := oli_mem_lr;
-        end;
-        otherwise
-          if q^.h.read then begin
-            if is_exposed_or_produced_by_jbi(i^.opnds[m].lts) then begin
-              mv := get_exposed_operand(addr(i^.opnds[m]), it, new, k);
-              if mv.kind = 1 then begin
-                if mv.ptr <> nil then
-                  q^.ptr := mv.ptr
-                else begin
-                  q^.value := lir_main_c4c;
-                  q^.h.kind := operand$ip_reg_like;
-                end;
+      with i^.opnds[m]: o do begin
+        case o.h.kind of
+          operand$ip_condition_codes:
+            q^.ptr := oli_rtn_v_ptr_t(oli_rtn)^.ip_cc;
+          operand$fp_condition_codes:
+            q^.ptr := oli_rtn_v_ptr_t(oli_rtn)^.fp_cc;
+          operand$argument_block_memory, operand$inscrutable_memory,
+          operand$well_behaved_memory: begin
+            s := o.lts;
+            if s^.f2.exposed and then s^.f2.first_in_bb then
+              q^.ptr := s^.lr
+            else
+              q^.ptr := oli_mem_lr;
+          end;
+          otherwise
+            if q^.h.read then begin
+              if is_exposed_or_produced_by_jbi(o.lts) then begin
+                mv := get_exposed_operand(addr(o), it, new, k);
+                if mv.kind = 1 then begin
+                  if mv.ptr <> nil then
+                    q^.ptr := mv.ptr
+                  else begin
+                    q^.value := lir_main_c4c;
+                    q^.h.kind := operand$ip_reg_like;
+                  end;
+                end
+                else if mv.kind = 3 then begin
+                  q^.h.kind := operand$immediate;
+                  q^.value := mv.value;
+                end
+                else
+                  bug_check('OLI:fill_in_live_range - unexpected materialized value kind%$');
               end
-              else if mv.kind = 3 then begin
-                q^.h.kind := operand$immediate;
-                q^.value := mv.value;
-              end
-              else
-                bug_check('OLI:fill_in_live_range - unexpected materialized value kind%$');
+              else begin
+                s := o.lts;
+                d := utils_ins_$operands_instruction(s^.refs);
+                q^.ptr := oli_copies^[oli_instr_v_ptr_t(d)^.unum - 1]^.
+                    opnds[s^.refs^.h.num].ptr;
+              end;
             end
-            else begin
-              s := i^.opnds[m].lts;
-              d := utils_ins_$operands_instruction(s^.refs);
-              q^.ptr := oli_copies^[oli_instr_v_ptr_t(d)^.unum - 1]^.
-                  opnds[s^.refs^.h.num].ptr;
-            end;
-          end
-          else if q^.h.modify then begin
-            if oli_paired[i^.num] then
-              case i^.opc of
-                155, 154:               { subs, adds }
-                  q^.ptr := new^.opnds[2].ptr;
-                172, 171:               { subd, addd }
-                  if m = 6 then
-                    q^.ptr := new^.opnds[5].ptr
-                  else if m = 3 then
+            else if q^.h.modify then begin
+              if oli_paired[i^.num] then
+                case i^.opc of
+                  155, 154:               { subs, adds }
                     q^.ptr := new^.opnds[2].ptr;
-                152:                    { truncsi }
-                  q^.ptr := new^.opnds[1].ptr;
-                169:                    { truncdi }
-                  if m = 4 then
-                    q^.ptr := new^.opnds[3].ptr
-                  else if m = 2 then
+                  172, 171:               { subd, addd }
+                    if m = 6 then
+                      q^.ptr := new^.opnds[5].ptr
+                    else if m = 3 then
+                      q^.ptr := new^.opnds[2].ptr;
+                  152:                    { truncsi }
                     q^.ptr := new^.opnds[1].ptr;
-                otherwise
-              end
-            else begin
-              for n := m - 1 downto 1 do
-                if i^.opnds[n].lts^.lr = i^.opnds[m].lts^.lr then begin
-                  r := n;
-                  exit;
-                end;
-              q^.ptr := new^.opnds[r].ptr;
+                  169:                    { truncdi }
+                    if m = 4 then
+                      q^.ptr := new^.opnds[3].ptr
+                    else if m = 2 then
+                      q^.ptr := new^.opnds[1].ptr;
+                  otherwise
+                end
+              else begin
+                for n := m - 1 downto 1 do
+                  if i^.opnds[n].lts^.lr = o.lts^.lr then begin
+                    r := n;
+                    exit;
+                  end;
+                q^.ptr := new^.opnds[r].ptr;
+              end;
+            end
+            else if q^.h.write then begin
+              q^.ptr := get_write_lr(addr(o), it, new, k);
+              for n := 1 to q^.h.num - 1 do
+                if new^.opnds[n].h.read then
+                  if new^.opnds[n].ptr = q^.ptr then begin
+                    new^.opnds[n].h.intend_to_modify := true;
+                    q^.h.rrp :=
+                        q^.h.rrp - [rrp$write] + [rrp$modify];
+                    exit;
+                  end;
             end;
-          end
-          else if q^.h.write then begin
-            q^.ptr := get_write_lr(addr(i^.opnds[m]), it, new, k);
-            for n := 1 to q^.h.num - 1 do
-              if new^.opnds[n].h.read then
-                if new^.opnds[n].ptr = q^.ptr then begin
-                  new^.opnds[n].h.intend_to_modify := true;
-                  q^.h.rrp :=
-                      q^.h.rrp - [rrp$write] + [rrp$modify];
-                  exit;
-                end;
+        end;
+        s := o.lts;
+        if s^.f2.first_in_bb then
+          if s^.l24 <> 0 then begin
+            red := oli_red_ptr_t(s^.l24);
+            if red^.h.kind = 5 then
+              if (q^.h.kind <> operand$fp_reg_pair) or else q^.h.fp_reg_even_only
+                  then
+                if k = 0 then
+                  for n := 0 to oli_niters - 1 do
+                    red^.sums^[oli_niters * oli_2e00 + n] := integer32(q^.ptr)
+                else
+                  red^.sums^[oli_niters * oli_2e00 + k - 1] :=
+                      integer32(q^.ptr);
           end;
       end;
-      s := i^.opnds[m].lts;
-      if s^.f2.first_in_bb then
-        if s^.l24 <> 0 then begin
-          red := oli_red_ptr_t(s^.l24);
-          if red^.h.kind = 5 then
-            if (q^.h.kind <> operand$fp_reg_pair) or else q^.h.fp_reg_even_only
-                then
-              if k = 0 then
-                for n := 0 to oli_niters - 1 do
-                  red^.sums^[oli_niters * oli_2e00 + n] := integer32(q^.ptr)
-              else
-                red^.sums^[oli_niters * oli_2e00 + k - 1] :=
-                    integer32(q^.ptr);
-        end;
     end;
 end;
 

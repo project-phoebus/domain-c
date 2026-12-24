@@ -1151,15 +1151,16 @@ function test_p1_call_lock(
 label
   20, 30, 99;
 var
-  locked: boolean;
-  regs: sc_regs_t;
-  k, n: integer32;
+  regs: sc_regs_t;                      { -16 }
+  i: sc_instr_ptr_t;                    { -20 }
+  k, j: integer32;
+  n: integer32;                         { -32 }
   lts: sc_lts_ptr_t;
   lr: sc_lr_ptr_t;
   r: sc_opnd_ptr_t;
-  i: sc_instr_ptr_t;
-  j: integer32;
+  c: integer32;
   ip_phys, fp_phys: sc_phys_ptr_t;
+  locked: boolean;                      { -58 }
 begin
   locked := true;
   if op^.link = nil then begin
@@ -1242,11 +1243,11 @@ begin
               goto 99;
             end;
             for j := k + 1 to i^.h.nopnds do begin
-              r := addr(i^.opnds[j]);
-              if r^.h.kind in sc_regs_and_memory then
-                if r^.h.rrp * [rrp$read, rrp$unconsumed] = [] then
-                  if r^.lts^.lr = lr then
-                    goto 30;
+              with i^.opnds[j]: p do
+                if p.h.kind in sc_regs_and_memory then
+                  if p.h.rrp * [rrp$read, rrp$unconsumed] = [] then
+                    if p.lts^.lr = lr then
+                      goto 30;
             end;
             goto 99;
           end;
@@ -1270,18 +1271,18 @@ begin
     with i^.opnds[i^.h.nopnds + 1]: clob do begin
       fp_phys := sc_phys_ptr_t(addr(lir_3f90));
       ip_phys := sc_phys_ptr_t(addr(lir_4090));
-      for k := 0 to 31 do begin
-        if (k in clob.ip) and then (k < 30) then
-          if ip_phys^[k]^.f2.locked then
-            if not (k in regs) then
+      for c := 0 to 31 do begin
+        if (c in clob.ip) and then (c < 30) then
+          if ip_phys^[c]^.f2.locked then
+            if not (c in regs) then
               goto 99;
-        if k in clob.fp_lo then
-          if fp_phys^[k]^.f2.locked then
-            if not (k + 32 in regs) then
+        if c in clob.fp_lo then
+          if fp_phys^[c]^.f2.locked then
+            if not (c + 32 in regs) then
               goto 99;
-        if k in clob.fp_hi then
-          if fp_phys^[k + 32]^.f2.locked then
-            if not (k + 64 in regs) then
+        if c in clob.fp_hi then
+          if fp_phys^[c + 32]^.f2.locked then
+            if not (c + 64 in regs) then
               goto 99;
       end;
     end;
@@ -2151,12 +2152,16 @@ end;
 function test_p2_lock(
     i: sc_instr_ptr_t): boolean; options(val_param, internal);
 var
-  locked, ip_read, fp_read: boolean;
   r: sc_opnd_ptr_t;
   rmw: sc_instr_ptr_t;
   lts: sc_lts_ptr_t;
-  lr: sc_lr_ptr_t;
-  k, n: integer32;
+  lr: sc_lr_ptr_t;                      { -20 }
+  q: sc_opnd_ptr_t;
+  n: integer32;                         { -28 }
+  k: integer32;                         { -32 }
+  fp_read: boolean;                     { -34 }
+  ip_read: boolean;                     { -36 }
+  locked: boolean;
 begin
   ip_read := false;
   fp_read := false;
@@ -2178,8 +2183,8 @@ begin
           fp_read := true;
         rmw := nil;
         if not op.h.intend_to_modify then begin
-          r := op.link;
-          if r <> nil then begin
+          if op.link <> nil then begin
+            r := op.link;
             while r^.link <> nil do
               r := r^.link;
             if r^.h.intend_to_modify then
@@ -2222,11 +2227,13 @@ begin
           end
           else begin
             sc_ip_cc_live := true;
-            r := op.link;
-            while r <> nil do begin
-              if not all_inputs_available(r, i) then
-                locked := true;
-              r := r^.link;
+            if op.link <> nil then begin
+              q := op.link;
+              repeat
+                if not all_inputs_available(q, i) then
+                  locked := true;
+                q := q^.link;
+              until q = nil;
             end;
           end;
         if op.h.kind = operand$fp_condition_codes then
@@ -2236,11 +2243,13 @@ begin
           end
           else begin
             sc_fp_cc_live := true;
-            r := op.link;
-            while r <> nil do begin
-              if not all_inputs_available(r, i) then
-                locked := true;
-              r := r^.link;
+            if op.link <> nil then begin
+              q := op.link;
+              repeat
+                if not all_inputs_available(q, i) then
+                  locked := true;
+                q := q^.link;
+              until q = nil;
             end;
           end;
         if lr^.f2.locked then
