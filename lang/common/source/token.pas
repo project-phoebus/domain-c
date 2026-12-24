@@ -62,32 +62,33 @@ begin
   node := t;
   if node = nil then
     ass_$precondition_fail('TOKEN_$CONSTANT_BYTE_SIZE -- nil node%$');
-  case node^.kind of
-    92:
-      token_$constant_byte_size := node^.idnt_len;
-    77, 87:
-      token_$constant_byte_size := 1;
-    78, 80, 81:
-      token_$constant_byte_size := 2;
-    195, 88, 79, 82:
-      token_$constant_byte_size := 4;
-    163:
-      if (node^.ref_class = chr(11)) and then (node^.ref_node^.kind = 92) then
-        token_$constant_byte_size := (node^.ref_node^.idnt_len + 3) & (~3)
-      else
+  with node^: q do
+    case q.kind of
+      92:
+        token_$constant_byte_size := q.idnt_len;
+      77, 87:
+        token_$constant_byte_size := 1;
+      78, 80, 81:
+        token_$constant_byte_size := 2;
+      195, 88, 79, 82:
         token_$constant_byte_size := 4;
-    90, 89:
-      token_$constant_byte_size := 8;
-    198:
-      token_$constant_byte_size := 16;
-    156:
-      token_$constant_byte_size := node^.idnt_len;
-    176:
-      token_$constant_byte_size := node^.sized_bytes;
-    otherwise
-      ass_$precondition_fail(
-        'TOKEN_$CONSTANT_BYTE_SIZE -- node is not a constant%$');
-  end;
+      163:
+        if (q.ref_class = chr(11)) and then (q.ref_node^.kind = 92) then
+          token_$constant_byte_size := (q.ref_node^.idnt_len + 3) & (~3)
+        else
+          token_$constant_byte_size := 4;
+      90, 89:
+        token_$constant_byte_size := 8;
+      198:
+        token_$constant_byte_size := 16;
+      156:
+        token_$constant_byte_size := q.idnt_len;
+      176:
+        token_$constant_byte_size := q.sized_bytes;
+      otherwise
+        ass_$precondition_fail(
+          'TOKEN_$CONSTANT_BYTE_SIZE -- node is not a constant%$');
+    end;
 end;
 
 { token_$discrete_scalar - the integer constant of value, of the scalar

@@ -1171,37 +1171,40 @@ var
   e: fg_edge_ptr_t;
   b: bb_ptr_t;
   list: fg_edge_ptr_t;
-  nb, m, prev: bb_ptr_t;
+  nb, m, prev, h: bb_ptr_t;
+  x: fg_edge_ptr_t;
 begin
-  list := fg_utils_$separate_loop_header_edges(hdr, hdr, true);
+  h := hdr;
+  list := fg_utils_$separate_loop_header_edges(h, h, true);
   if list = nil then
     bug_check('FG_UTILS_$build_loop_header: loop entry with no incoming loop edges%$');
-  e := hdr^.succs;
-  if hdr <> e^.target^.l70 then
-    e := e^.next_succ;
+  x := h^.succs;
+  if h = x^.target^.l70 then
+    e := x
+  else
+    e := x^.next_succ;
   if (n_edges(list, false) > 3) or else an_exit_has_multiple_successors(list) then begin
     nb := build_exit(rtn, list);
     nb^.mark146 := mark;
   end;
   b := e^.target;
-  if hdr <> b^.l70 then
+  if h <> b^.l70 then
     bug_check('FG_UTILS_$build_loop_header: can''t locate new header%$');
   if b^.preds = nil then
     b^.preds := list
   else begin
-    e := b^.preds;
-    while e^.next_pred <> nil do
-      e := e^.next_pred;
-    e^.next_pred := list;
+    x := b^.preds;
+    while x^.next_pred <> nil do
+      x := x^.next_pred;
+    x^.next_pred := list;
   end;
-  e := list;
   repeat
-    e^.target := b;
-    copy_bb_contents(hdr, e);
-    e := e^.next_pred;
-  until e = nil;
+    list^.target := b;
+    copy_bb_contents(hdr, list);
+    list := list^.next_pred;
+  until list = nil;
   prev := nil;
-  m := hdr^.l74;
+  m := h^.l74;
   while m <> nil do begin
     if m <> b then begin
       m^.l70 := b;
@@ -1209,24 +1212,24 @@ begin
     end
     else begin
       if prev = nil then
-        hdr^.l74 := m^.l78
+        h^.l74 := m^.l78
       else
         prev^.l78 := m^.l78;
     end;
     m := m^.l78;
   end;
-  b^.l74 := hdr^.l74;
-  hdr^.l74 := nil;
-  b^.l78 := hdr^.l78;
-  hdr^.l78 := b;
-  b^.l70 := hdr^.l70;
-  hdr^.f.distinguished_entry := false;
-  hdr^.f.conditional_entry := false;
-  hdr^.f.loop_exit := false;
-  if hdr^.l70 = nil then
-    hdr^.f.depth := 0
+  b^.l74 := h^.l74;
+  h^.l74 := nil;
+  b^.l78 := h^.l78;
+  h^.l78 := b;
+  b^.l70 := h^.l70;
+  h^.f.distinguished_entry := false;
+  h^.f.conditional_entry := false;
+  h^.f.loop_exit := false;
+  if h^.l70 = nil then
+    h^.f.depth := 0
   else
-    hdr^.f.depth := hdr^.l70^.f.depth;
+    h^.f.depth := h^.l70^.f.depth;
   b^.f.distinguished_entry := true;
   b^.f.irreducible := false;
   b^.f.additional_entry := false;

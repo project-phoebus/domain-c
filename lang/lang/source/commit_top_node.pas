@@ -442,15 +442,16 @@ begin
     if op in [scalar_aop, agg_aop, pack_aop, fp_aop] then
       if not (op in [add_to_aop..eor_to_aop, set_and_to_aop..set_diff_from_aop,
                      not_to_aop..div_by_aop]) then begin
-        if (op = pack_aop) or else (op = agg_aop) then begin
-          l := t^.xp[17];
-          case l^.kind of
-            var_name: l^.xb[16].b5 := true;
-            fortran_symbol: l^.xb[12].b5 := true;
-            otherwise
-              ;
+        if (op = pack_aop) or else (op = agg_aop) then
+          with t^: q do begin
+            l := q.xp[17];
+            case l^.kind of
+              var_name: l^.xb[16].b5 := true;
+              fortran_symbol: l^.xb[12].b5 := true;
+              otherwise
+                ;
+            end;
           end;
-        end;
         if op = pack_aop then
           pack_aop_to_mem(t)
         else

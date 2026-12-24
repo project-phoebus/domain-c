@@ -78,11 +78,11 @@ var
   s: prtsub_$line_t;
 begin
   nlen := 1;
-  while name[nlen] <> chr(0) do
+  while ord(name[nlen]) <> 0 do
     nlen := nlen + 1;
   nlen := nlen - 1;
   mlen := 1;
-  while msg[mlen] <> chr(0) do
+  while ord(msg[mlen]) <> 0 do
     mlen := mlen + 1;
   mlen := mlen - 1;
   s.length := 0;

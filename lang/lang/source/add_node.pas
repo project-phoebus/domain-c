@@ -877,7 +877,8 @@ end;
 function add_disp_node;
 var
   ph: add_node_$phase_t;
-  x: an_ptr_t;
+  x: il_$node_ptr_t;
+  y: an_ptr_t;
 begin
   ph := (getphase(base) + getphase(sym)) - [phase_vis, phase_indx_lng, phase_dly];
   if (base^.kind = disp_node)
@@ -891,18 +892,19 @@ begin
   end;
   x := gspace(36);
   x^.kind := disp_node;
-  x^.rf_phase := ph;
-  if phase_volexpr in x^.rf_phase then
-    x^.rf_phase := x^.rf_phase + [phase_vol];
-  x^.rf_phase := (getphase(base) + getphase(sym)) - [phase_vis, phase_indx_lng, phase_dly];
-  x^.xl2[2] := 0;
-  x^.xl2[3] := 0;
-  x^.base := base;
-  x^.sym := sym;
-  x^.disp := disp;
-  x^.align := chr(0);
-  x^.b23 := chr(0);
-  add_disp_node := il_$node_ptr_t(x);
+  y := an_ptr_t(x);
+  y^.rf_phase := ph;
+  if phase_volexpr in y^.rf_phase then
+    y^.rf_phase := y^.rf_phase + [phase_vol];
+  y^.rf_phase := (getphase(base) + getphase(sym)) - [phase_vis, phase_indx_lng, phase_dly];
+  y^.xl2[2] := 0;
+  y^.xl2[3] := 0;
+  y^.base := base;
+  y^.sym := sym;
+  y^.disp := disp;
+  y^.align := chr(0);
+  y^.b23 := chr(0);
+  add_disp_node := il_$node_ptr_t(y);
 end;
 
 { add_dn - see add_node.ins.pas.

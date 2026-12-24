@@ -484,8 +484,10 @@ begin
       else if b^.kind = parray_type then
         bits := b^.xl[4]
       else if b^.kind = array_type then begin
-        type_exp(b^.xp[2], addr(r));
-        bits := (r.high - r.low + 1) * b^.xl[3] * 8;
+        with b^: q do begin
+          type_exp(q.xp[2], addr(r));
+          bits := (r.high - r.low + 1) * q.xl[3] * 8;
+        end;
       end
       else
         bits := texp.size * 8;

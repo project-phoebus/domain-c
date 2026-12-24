@@ -746,6 +746,7 @@ end;
 procedure delete_unreferenced_blocks; internal;
 var
   b: il_$node_ptr_t;
+  x: il_$node_ptr_t;
   p: il_$node_ptr_t;
   n: il_$node_ptr_t;
   first: il_$node_ptr_t;
@@ -763,19 +764,20 @@ begin
         if not b^.blk_atts.inlined then
           if not assert_is_inlineable_utility_routine_in_include_file(b) then
             cgerr(46, b^.xw[150], b^.xp[74]);
-      p := b^.xp[2];
-      while p^.xp[1] <> b do
+      x := b;
+      p := x^.xp[2];
+      while p^.xp[1] <> x do
         p := p^.xp[1];
-      n := b;
+      n := x;
       repeat
         n := n^.xp[1];
       until (n = nil) or else
-            (n^.slevel < b^.slevel) or
-            ((n^.slevel = b^.slevel) and then
+            (n^.slevel < x^.slevel) or else
+            ((n^.slevel = x^.slevel) and then
              (n^.kind <> entry_blk));
-      first := b^.xp[25];
+      first := x^.xp[25];
       prev_stmt := first^.xp[1];
-      next_stmt := b^.xp[26]^.xp[2];
+      next_stmt := x^.xp[26]^.xp[2];
       if prev_stmt <> nil then
         prev_stmt^.xp[2] := next_stmt;
       if next_stmt <> nil then

@@ -112,7 +112,6 @@ procedure check_lts(
     prev: opnd_ptr_t); options(val_param); internal;
 var
   instr: instr_ptr_t;
-  nx: opnd_ptr_t;
 begin
   if lts^.f2.b3_3 then begin
     phase_bug_check('[%M12A]\CHECK_LTS: Doubly marked LTS %3ZWD.%2ZLD%$',
@@ -143,12 +142,11 @@ begin
     end;
     if instr^.h.b2_6 then
       prev := op;
-    nx := op^.link;
+    op := op^.link;
     if prev <> nil then
-      prev^.link := nx
+      prev^.link := op
     else
-      lts^.refs := nx;
-    op := nx;
+      lts^.refs := op;
   end;
 end;
 

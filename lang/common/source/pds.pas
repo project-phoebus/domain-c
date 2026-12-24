@@ -3904,22 +3904,26 @@ var
   i: integer;
   start: integer32;
   node: lf_node_p_t;
+  size: 0..65535;
 begin
   if cargs_$options.cd then begin
     if b^.local_file_count = 0 then
       b^.header^.hdr_local_files := make_relative_ref(0, 0)
     else begin
+      size := b^.local_file_count * 8 + 4;
       start := pos;
-      r := allocate_dst_rec(b, pos, b^.local_file_count * 8 + 4);
+      r := allocate_dst_rec(b, pos, size);
       r^.kind := dst_$local_file_table;
       r^.lft_count := b^.local_file_count;
       for i := 0 to 255 do begin
         node := b^.local_files[i];
         while node <> nil do begin
-          r^.lft[node^.index].id := node^.entry.id;
-          if node^.entry.name = nil then
-            bug_check('\\PDS_\DUMP_LOCAL_FILE_TABLE -- name_p is NIL.%$');
-          r^.lft[node^.index].name := make_relative_ref(start, node^.entry.name^.offset);
+          with r^.lft[node^.index]: e do begin
+            e.id := node^.entry.id;
+            if node^.entry.name = nil then
+              bug_check('\\PDS_\DUMP_LOCAL_FILE_TABLE -- name_p is NIL.%$');
+            e.name := make_relative_ref(start, node^.entry.name^.offset);
+          end;
           node := node^.next;
         end;
       end;

@@ -1783,7 +1783,8 @@ function ra_$enter_a_p(
     which: ra_which_t): ra_ap_ptr_t; options(val_param); internal;
 var
   t: ra_lr_ptr_t;
-  r, pa, pb: ra_ap_ptr_t;
+  r, qa, pb, pa, qb: ra_ap_ptr_t;
+  found: boolean;
 begin
   if a^.id <> 0 then begin
     t := a;
@@ -1791,8 +1792,11 @@ begin
     b := t;
   end;
   r := ra_$lookup_a_p(a, b, depth, pa);
+  qa := pa;
   if r = nil then begin
-    if ra_$lookup_a_p(b, a, depth, pb) <> nil then
+    found := ra_$lookup_a_p(b, a, depth, pb) <> nil;
+    qb := pb;
+    if found then
       bug_check('RA_$ENTER_A_P:  Aversion/preference relationship not reflexive for LRs %3ZWD and %3ZWD%$',
           a^.num, b^.num);
     r := mrh_$alloc_fixed(ra_ap_heaps[which]);
@@ -1802,29 +1806,29 @@ begin
     r^.avoid := 0;
     r^.pref := 0;
     r^.depth := chr(depth);
-    if pa = nil then begin
+    if qa = nil then begin
       r^.next_a := a^.aps;
       a^.aps := r;
     end
-    else if pa^.a = a then begin
-      r^.next_a := pa^.next_a;
-      pa^.next_a := r;
+    else if qa^.a = a then begin
+      r^.next_a := qa^.next_a;
+      qa^.next_a := r;
     end
     else begin
-      r^.next_a := pa^.next_b;
-      pa^.next_b := r;
+      r^.next_a := qa^.next_b;
+      qa^.next_b := r;
     end;
-    if pb = nil then begin
+    if qb = nil then begin
       r^.next_b := b^.aps;
       b^.aps := r;
     end
-    else if pb^.a = b then begin
-      r^.next_b := pb^.next_a;
-      pb^.next_a := r;
+    else if qb^.a = b then begin
+      r^.next_b := qb^.next_a;
+      qb^.next_a := r;
     end
     else begin
-      r^.next_b := pb^.next_b;
-      pb^.next_b := r;
+      r^.next_b := qb^.next_b;
+      qb^.next_b := r;
     end;
   end;
   ra_$enter_a_p := r;
@@ -3190,7 +3194,8 @@ var
   other: ra_lr_ptr_t;
   n: integer32;
 begin
-  c := ra_conf_ptr_t(integer32(lr^.x44.conf) & (~3));
+  c := ra_conf_ptr_t(lr^.x44.conf);
+  c := ra_conf_ptr_t(integer32(c) & (~3));
   n := lr^.w56;
   while c <> nil do with c^ do begin
     if a = lr then begin

@@ -965,34 +965,32 @@ function utils_$get_new_lts(
     bb: bb_ptr_t;
     at_end: boolean): lts_ptr_t;
 var
-  new, p, l: lts_ptr_t;
+  new, p, l, q: lts_ptr_t;
   ord: integer32;
 begin
   new := lir_$new_lifetime_segment(lr);
   new^.bb := bb;
   l := utils_$find_last_lts_in_bb(lr, bb, p);
+  q := p;
   if at_end then begin
     ord := bb^.order;
     while l <> nil do begin
       if l^.bb^.order > ord then
         exit;
-      p := l;
+      q := l;
       l := l^.next;
     end;
   end;
-  if p = nil then begin
+  if q = nil then begin
     new^.next := lr^.ltss;
     lr^.ltss := new;
   end
   else begin
-    new^.next := p^.next;
-    p^.next := new;
+    new^.next := q^.next;
+    q^.next := new;
   end;
   if lr^.id <> 0 then begin
-    if p <> nil then
-      new^.f2.first_in_bb := p^.bb <> new^.bb
-    else
-      new^.f2.first_in_bb := true;
+    new^.f2.first_in_bb := (q = nil) or else (q^.bb <> new^.bb);
     if new^.next <> nil then
       if new^.next^.bb = new^.bb then
         new^.next^.f2.first_in_bb := false;

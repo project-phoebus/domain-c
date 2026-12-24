@@ -689,18 +689,22 @@ var
     h := get_section_hdr(n);
     pos := pos + size;
     map := putobj(pos, size);
-    put_name(name);
-    map^.n_value := h^.s_paddr;
-    map^.n_scnum := n;
-    map^.n_type := 0;
-    map^.n_sclass := chr(3);
-    map^.n_numaux := chr(1);
+    with map^ do begin
+      put_name(name);
+      n_value := h^.s_paddr;
+      n_scnum := n;
+      n_type := 0;
+      n_sclass := chr(3);
+      n_numaux := chr(1);
+    end;
     freeobj(map);
     pos := pos + size;
     map := putobj(pos, size);
-    map^.x_scnlen := h^.s_size;
-    map^.x_nreloc := h^.s_nreloc;
-    map^.x_nlinno := h^.s_nlnno;
+    with map^ do begin
+      x_scnlen := h^.s_size;
+      x_nreloc := h^.s_nreloc;
+      x_nlinno := h^.s_nlnno;
+    end;
     freeobj(h);
     freeobj(map);
   end;

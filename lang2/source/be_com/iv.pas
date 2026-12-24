@@ -565,24 +565,25 @@ function order_expressions(
 var
   d: integer32;
   ia, ib, i: instr_ptr_t;
+  ra, rb: opnd_ptr_t;
 begin
   d := a^.kind - b^.kind;
   if d = 0 then
     case a^.kind of
       iv_value: ;
-      iv_operand: begin
-        d := ord(a^.opnd.h.kind) - ord(b^.opnd.h.kind);
+      iv_operand: with a^.opnd: x, b^.opnd: y do begin
+        d := ord(x.h.kind) - ord(y.h.kind);
         if d = 0 then
-          case a^.opnd.h.kind of
+          case x.h.kind of
             operand$displacement_arg_block, operand$displacement_stack_frame,
             operand$displacement_literal_pool: begin
-              d := integer32(a^.opnd.link) - integer32(b^.opnd.link);
+              d := integer32(x.link) - integer32(y.link);
               if d = 0 then
-                d := a^.opnd.value - b^.opnd.value;
+                d := x.value - y.value;
             end;
             operand$ip_reg_like, operand$fp_reg_like,
             operand$fp_reg_pair_like:
-              d := a^.opnd.lts^.lr^.num - b^.opnd.lts^.lr^.num;
+              d := x.lts^.lr^.num - y.lts^.lr^.num;
             otherwise
               d := 1;
           end;
@@ -590,13 +591,15 @@ begin
       iv_lts:
         if a^.lts = b^.lts then
           d := 0
-        else begin
-          d := a^.lts^.bb^.order - b^.lts^.bb^.order;
+        else with a^.lts^: x, b^.lts^: y do begin
+          d := x.bb^.order - y.bb^.order;
           if d = 0 then begin
-            ia := utils_ins_$operands_instruction(a^.lts^.refs);
-            ib := utils_ins_$operands_instruction(b^.lts^.refs);
+            ra := x.refs;
+            rb := y.refs;
+            ia := utils_ins_$operands_instruction(ra);
+            ib := utils_ins_$operands_instruction(rb);
             if ia = ib then
-              d := a^.lts^.refs^.h.num - b^.lts^.refs^.h.num
+              d := ra^.h.num - rb^.h.num
             else begin
               i := a^.lts^.bb^.first;
               while i <> nil do begin
@@ -1551,41 +1554,42 @@ begin
   if (a = nil) and then (b = nil) then
     iv_utils_$compare_expressions := true
   else if (a <> nil) and then (b <> nil) then
-    if a^.kind = b^.kind then
-      if iv_nchildren[a^.kind] > 0 then begin
-        for k := 1 to iv_nchildren[a^.kind] do
-          if not iv_utils_$compare_expressions(a^.child[k], b^.child[k]) then begin
-            iv_utils_$compare_expressions := false;
-            return;
+    with a^: x, b^: y do
+      if x.kind = y.kind then
+        if iv_nchildren[x.kind] > 0 then begin
+          for k := 1 to iv_nchildren[x.kind] do
+            if not iv_utils_$compare_expressions(x.child[k], y.child[k]) then begin
+              iv_utils_$compare_expressions := false;
+              return;
+            end;
+          iv_utils_$compare_expressions := true;
+        end
+        else
+          case x.kind of
+            iv_value:
+              if x.value = y.value then
+                iv_utils_$compare_expressions := true;
+            iv_lts:
+              if x.lts = y.lts then
+                iv_utils_$compare_expressions := true;
+            iv_operand:
+              if x.opnd.h.kind = y.opnd.h.kind then
+                case x.opnd.h.kind of
+                  operand$displacement_arg_block, operand$displacement_stack_frame,
+                  operand$displacement_literal_pool:
+                    if (x.opnd.link = y.opnd.link) and then
+                       (x.opnd.value = y.opnd.value) then
+                      iv_utils_$compare_expressions := true;
+                  operand$ip_reg_like, operand$fp_reg_like,
+                  operand$fp_reg_pair_like:
+                    if x.opnd.lts = y.opnd.lts then
+                      iv_utils_$compare_expressions := true;
+                  otherwise
+                    ;
+                end;
+            otherwise
+              ;
           end;
-        iv_utils_$compare_expressions := true;
-      end
-      else
-        case a^.kind of
-          iv_value:
-            if a^.value = b^.value then
-              iv_utils_$compare_expressions := true;
-          iv_lts:
-            if a^.lts = b^.lts then
-              iv_utils_$compare_expressions := true;
-          iv_operand:
-            if a^.opnd.h.kind = b^.opnd.h.kind then
-              case a^.opnd.h.kind of
-                operand$displacement_arg_block, operand$displacement_stack_frame,
-                operand$displacement_literal_pool:
-                  if (a^.opnd.link = b^.opnd.link) and then
-                     (a^.opnd.value = b^.opnd.value) then
-                    iv_utils_$compare_expressions := true;
-                operand$ip_reg_like, operand$fp_reg_like,
-                operand$fp_reg_pair_like:
-                  if a^.opnd.lts = b^.opnd.lts then
-                    iv_utils_$compare_expressions := true;
-                otherwise
-                  ;
-              end;
-          otherwise
-            ;
-        end;
 end;
 
 { propagate_up_cost - the cost of computing e in each register file (1
@@ -2316,7 +2320,7 @@ begin
       iv_utils_$delete_expression(l^.incr);
       iv_utils_$delete_expression(l^.step);
       p := addr(l^.ivar^.ltss);
-      x := p^;
+      x := l^.ivar^.ltss;
       while x <> nil do begin
         if x = l then begin
           p^ := x^.next;
@@ -2328,7 +2332,7 @@ begin
     end;
     4: begin
       p := addr(l^.iexpr^.ltss);
-      x := p^;
+      x := l^.iexpr^.ltss;
       while x <> nil do begin
         if x = l then begin
           p^ := x^.next;
@@ -3624,7 +3628,7 @@ label
 var
   i, j: instr_ptr_t;
   bb, c: bb_ptr_t;
-  s: lts_ptr_t;
+  s, t: lts_ptr_t;
   l, x, r, y: iv_lts_ptr_t;
 begin
   i := utils_ins_$operands_instruction(o);
@@ -3646,13 +3650,13 @@ begin
       if x^.lts^.bb <> bb then
         goto 9;
       r := x;
-      j := utils_ins_$operands_instruction(x^.lts^.refs);
+      j := utils_ins_$operands_instruction(r^.lts^.refs);
       if j^.num < i^.num then
         goto 9;
       if j^.num = i^.num then
-        if x^.lts^.refs^.h.num <= o^.h.num then
+        if r^.lts^.refs^.h.num <= o^.h.num then
           goto 9;
-      x := x^.next;
+      x := r^.next;
     end;
   end
   else begin
@@ -3684,9 +3688,11 @@ begin
     if r = nil then
       bug_check('IV_$FIND_CURRENT_LTS_FOR_IV: No Creation Segment was Found%.');
     s := r^.lts;
-    if s^.f2.exposed then
-      if s^.l44 <> nil then
-        s := s^.l44;
+    if s^.f2.exposed then begin
+      t := s^.l44;
+      if t <> nil then
+        s := t;
+    end;
     if (s = nil) or else (s^.l24 = 0) then
       bug_check('IV_$FIND_CURRENT_LTS_FOR_IV: No Creation Segment was Found%.');
     r := iv_lts_ptr_t(s^.l24);

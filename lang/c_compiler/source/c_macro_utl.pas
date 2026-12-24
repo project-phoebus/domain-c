@@ -385,18 +385,20 @@ var
 begin
   p := list;
   while p <> nil do begin
-    i := 1;
-    repeat
-      i := str_locate_c_id(i, false, false, false, p^.len, p^.text, n);
-      if i = 0 then
-        exit;
-      if str_eql(formal_len, formal, min(n, 4096), p^.text[i]) then begin
-        p^.text[i] := chr(index + 128);
-        for j := i + 1 to i + n - 1 do
-          p^.text[j] := chr(128);
-      end;
-      i := i + n;
-    until false;
+    with p^: q do begin
+      i := 1;
+      repeat
+        i := str_locate_c_id(i, false, false, false, q.len, q.text, n);
+        if i = 0 then
+          exit;
+        if str_eql(formal_len, formal, min(n, 4096), q.text[i]) then begin
+          q.text[i] := chr(index + 128);
+          for j := i + 1 to i + n - 1 do
+            q.text[j] := chr(128);
+        end;
+        i := i + n;
+      until false;
+    end;
     p := p^.next;
   end;
 end;
@@ -487,26 +489,27 @@ end;
 
 function mu_$alloc_tle: mu_$tle_ptr_t;
 var
-  last, b: mu_block_ptr_t;
+  last, b, a: mu_block_ptr_t;
   w, i: integer;
   t: mu_$tle_ptr_t;
 begin
-  if alloc_block <> nil then
-    b := alloc_block
+  a := alloc_block;
+  if a <> nil then
+    b := a
   else
     b := first_block;
-  while b <> nil do begin
-    if b^.flags.full then begin
+  while b <> nil do with b^: q do begin
+    if q.flags.full then begin
       last := b;
-      b := b^.next;
+      b := q.next;
     end
     else begin
       for w := 15 downto 0 do
-        if b^.used_words[w] <> -1 then
+        if q.used_words[w] <> -1 then
           for i := (15 - w) * 16 to (15 - w) * 16 + 15 do
-            if not (i in b^.used) then begin
-              b^.used := b^.used + [i];
-              t := addr(b^.tles[i]);
+            if not (i in q.used) then begin
+              q.used := q.used + [i];
+              t := addr(q.tles[i]);
               t^.len := 0;
               t^.next := nil;
               t^.kind := 0;
@@ -514,7 +517,7 @@ begin
               mu_$alloc_tle := t;
               return;
             end;
-      b^.flags.full := true;
+      q.flags.full := true;
       if b = alloc_block then begin
         b := first_block;
         alloc_block := nil;
@@ -561,25 +564,28 @@ procedure mu_$free_tle(
 label
   found;
 var
-  b: mu_block_ptr_t;
+  b, f: mu_block_ptr_t;
   n: integer;
   first, last: mu_$tle_ptr_t;
 begin
-  if free_block <> nil then
-    b := free_block
+  f := free_block;
+  if f <> nil then
+    b := f
   else
     b := first_block;
   n := -1;
   while b <> nil do begin
-    first := addr(b^.tles[0]);
-    last := addr(b^.tles[255]);
-    if (integer32(first) <= integer32(p)) and then
-       (integer32(last) >= integer32(p)) then begin
-      n := (integer32(p) - integer32(first)) div 524;
-      b^.used := b^.used - [n];
-      b^.flags.full := false;
-      free_block := b;
-      goto found;
+    with b^: q do begin
+      first := addr(q.tles[0]);
+      last := addr(q.tles[255]);
+      if (integer32(first) <= integer32(p)) and then
+         (integer32(last) >= integer32(p)) then begin
+        n := (integer32(p) - integer32(first)) div 524;
+        q.used := q.used - [n];
+        q.flags.full := false;
+        free_block := b;
+        goto found;
+      end;
     end;
     if b = free_block then begin
       b := first_block;
@@ -635,13 +641,16 @@ function mu_$find_hash_word(
     strip: boolean): boolean;
 var
   found: boolean;
-  p: integer;
+  p, i: integer;
 begin
   found := false;
   if (word_len < len) and then (line[1] = '#') then begin
-    for p := 2 to len do
-      if not ((line[p] = ' ') or (line[p] = chr(9))) then
-        exit;
+    for i := 2 to len do begin
+      p := i;
+      if (line[i] = ' ') or (line[i] = chr(9)) then
+        next;
+      exit;
+    end;
     if str_eql(word_len, word, min(word_len, len - p + 1), line[p]) then begin
       p := p + word_len;
       if (p > len) or else
@@ -737,8 +746,9 @@ function mu_$merge_line_tlp(
     last: integer;
     list: mu_$tle_ptr_t): mu_$tle_ptr_t;
 var
+  tmp: mu_$tle_ptr_t;
   n: integer;
-  t, q, tmp: mu_$tle_ptr_t;
+  t, q: mu_$tle_ptr_t;
   more: boolean;
   k: integer;
 begin

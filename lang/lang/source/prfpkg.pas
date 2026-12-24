@@ -434,10 +434,11 @@ begin
     p := p^.xp[1];
   end;
   p := il_118;
-  while p <> nil do begin
-    prtsection(p^.xp[1], p^.xl[5]);
-    p := p^.xp[2];
-  end;
+  while p <> nil do
+    with p^: q do begin
+      prtsection(q.xp[1], q.xl[5]);
+      p := q.xp[2];
+    end;
   listln(line);
 end;
 

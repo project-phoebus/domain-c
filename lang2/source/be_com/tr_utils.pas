@@ -436,10 +436,12 @@ procedure tr_utils_$guarantee_operand_order(
 var
   o, first, before, m, p, prev: opnd_ptr_t;
   i2, i1: instr_ptr_t;
+  r: opnd_ptr_t;
 begin
-  if lts^.refs = nil then
+  r := lts^.refs;
+  if r = nil then
     return;
-  o := lts^.refs;
+  o := r;
   if o^.h.rrp * [rrp$modify, rrp$write] = [] then begin
     first := o;
     before := nil;

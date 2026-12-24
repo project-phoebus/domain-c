@@ -1879,21 +1879,23 @@ procedure complete_epilog_load(
 var
   n: integer;
   b: bb_ptr_t;
+  r: opnd_ptr_t;
 begin
   n := instr^.h.nopnds;
   if instruction_attributes[instr^.opc].b14_0 then
     n := n - 1;
-  instr^.opnds[n].h.kind := operand$inscrutable_memory;
-  instr^.opnds[n].h.rrp := [rrp$read];
-  instr^.opnds[n].h.num := n;
-  instr^.opnds[n].lts := lm_mem_lts;
-  instr^.opnds[n].link := nil;
   with instr^.opnds[n]: op do begin
+    op.h.kind := operand$inscrutable_memory;
+    op.h.rrp := [rrp$read];
+    op.h.num := n;
+    op.lts := lm_mem_lts;
+    op.link := nil;
+    r := addr(op);
     if lm_last_ref <> nil then
-      lm_last_ref^.link := addr(op)
+      lm_last_ref^.link := r
     else
-      lm_mem_lts^.refs := addr(op);
-    lm_last_ref := addr(op);
+      lm_mem_lts^.refs := r;
+    lm_last_ref := r;
   end;
   b := lm_ret_bb;
   instr^.bb := b;

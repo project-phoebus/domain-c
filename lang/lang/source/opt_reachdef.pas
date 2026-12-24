@@ -595,6 +595,7 @@ procedure add_def_stmt(
     v: g_opt_varnum_t); options(val_param); internal;
 var
   p: rd_def_ptr_t;
+  q: ^rd_def_ptr_t;
 begin
   if defs^[v]^.stmt = 0 then
     defs^[v]^.stmt := cur
@@ -611,9 +612,11 @@ begin
     p^.stmt := cur;
   end
   else begin
-    defs^[v]^.next := mem_$alloc(opt_main_14, 6);
-    defs^[v]^.next^.stmt := cur;
-    defs^[v]^.next^.next := nil;
+    q := addr(defs^[v]);
+    q^^.next := mem_$alloc(opt_main_14, 6);
+    p := defs^[v]^.next;
+    p^.stmt := cur;
+    p^.next := nil;
   end;
 end;
 

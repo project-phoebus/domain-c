@@ -902,6 +902,7 @@ var
   t: c_type_ptr_t;
   ok, ell: boolean;
   n, i: integer;
+  p: c_parm_ptr_t;
 begin
   ok := true;
   if l <> nil then begin
@@ -922,15 +923,16 @@ begin
       ok := false;
     end
     else begin
-      for i := 1 to cnt do begin
+      p := parms;
+      for i := 1 to cnt do with p^: q do begin
         if l^.types[i]^.kind = label_ob then
           exit;
-        t := promote_type(parms^.ptype);
+        t := promote_type(q.ptype);
         if not check_types(t, l^.types[i], false) then begin
           error3(211, lex_line, smcontk(integer_ob, i), t, l^.types[i]);
           ok := false;
         end;
-        parms := parms^.next;
+        p := p^.next;
       end;
     end;
   end;
@@ -2106,34 +2108,35 @@ var
 begin
   prev := nil;
   p := cdef_fwd_ptrs;
-  while p <> nil do begin
-    next := p^.ptr_fwd_next;
-    tgt := p^.ptr_to;
-    if tgt^.kind = id_ob then begin
-      nm.id := il_$node_ptr_t(tgt);
-      nm.line := p^.ptr_line;
-      s := lookup_su(il_$node_ptr_t(tgt));
-      if s <> nil then
-        tgt := s^.body.stype;
-    end;
-    u := def_drop_tnames(tgt);
-    if (u <> nil) and then (u^.kind = record_type) and then
-       (u^.su_fields <> nil) and then
-       (u^.su_fields <> c_field_ptr_t(il_178)) then begin
-      p^.ptr_to := tgt;
-      a.flags := [];
-      discard(merge_attribs(a, il_$node_ptr_t(p^.ptr_to)));
-      attr_tattr_to_vattr(a, p^.ptr_attr);
-      attr_validate(a, il_$node_ptr_t(p));
-      if prev <> nil then
-        prev^.ptr_fwd_next := next
+  while p <> nil do
+    with p^: q do begin
+      next := q.ptr_fwd_next;
+      tgt := q.ptr_to;
+      if q.ptr_to^.kind = id_ob then begin
+        nm.id := il_$node_ptr_t(q.ptr_to);
+        nm.line := q.ptr_line;
+        s := lookup_su(il_$node_ptr_t(q.ptr_to));
+        if s <> nil then
+          tgt := s^.body.stype;
+      end;
+      u := def_drop_tnames(tgt);
+      if (u <> nil) and then (u^.kind = record_type) and then
+         (u^.su_fields <> nil) and then
+         (u^.su_fields <> c_field_ptr_t(il_178)) then begin
+        q.ptr_to := tgt;
+        a.flags := [];
+        discard(merge_attribs(a, il_$node_ptr_t(q.ptr_to)));
+        attr_tattr_to_vattr(a, q.ptr_attr);
+        attr_validate(a, il_$node_ptr_t(p));
+        if prev <> nil then
+          prev^.ptr_fwd_next := next
+        else
+          cdef_fwd_ptrs := next;
+      end
       else
-        cdef_fwd_ptrs := next;
-    end
-    else
-      prev := p;
-    p := next;
-  end;
+        prev := p;
+      p := next;
+    end;
 end;
 
 { def_final_res_fwd_ptrs - see c_externs.ins.pas.

@@ -2406,6 +2406,7 @@ procedure swap_inputs(
 var
   t: opnd_t;
   o: opnd_ptr_t;
+  l: lts_ptr_t;
 begin
   t := i^.opnds[2];
   i^.opnds[2] := i^.opnds[1];
@@ -2413,17 +2414,19 @@ begin
   i^.opnds[1].h.num := 1;
   i^.opnds[2].h.num := 2;
   if i^.opc = 171 then begin            { addd }
-    o := i^.opnds[4].lts^.refs;
+    l := i^.opnds[4].lts;
+    o := l^.refs;
     if o = addr(i^.opnds[4]) then
-      i^.opnds[4].lts^.refs := addr(i^.opnds[5])
+      l^.refs := addr(i^.opnds[5])
     else begin
       while o^.link <> addr(i^.opnds[4]) do
         o := o^.link;
       o^.link := addr(i^.opnds[5]);
     end;
-    o := i^.opnds[5].lts^.refs;
+    l := i^.opnds[5].lts;
+    o := l^.refs;
     if o = addr(i^.opnds[5]) then
-      i^.opnds[5].lts^.refs := addr(i^.opnds[4])
+      l^.refs := addr(i^.opnds[4])
     else begin
       while o^.link <> addr(i^.opnds[5]) do
         o := o^.link;

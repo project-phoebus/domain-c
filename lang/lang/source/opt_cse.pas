@@ -150,7 +150,8 @@ function make_cse_parent(
 var
   orig: il_$node_ptr_t;
   p: g_opt_cse_ptr_t;
-  s: g_opt_stmt_ptr_t;
+  s, t: g_opt_stmt_ptr_t;
+  c: g_opt_cse_ptr_t;
   r: g_opt_num_t;
 begin
   orig := g_opt_nodes_ptr_t(il_120)^[idx];
@@ -160,9 +161,11 @@ begin
   p^.kind := cse_parent_ob;
   r := stmt^.hdr.region;
   if r = 0 then begin
-    s := stmt;
+    s := nil;
+    t := stmt;
     repeat
-      s := s^.prev;
+      t := t^.prev;
+      s := t;
       r := s^.hdr.region;
     until r <> 0;
   end
@@ -180,8 +183,9 @@ begin
   p^.p_uses := nil;
   p^.p_24 := 0;
   g_opt_nodes_ptr_t(il_120)^[idx] := il_$node_ptr_t(p);
-  if g_opt_cse_ptr_t(s^.cses) <> nil then
-    p^.p_next := g_opt_cse_ptr_t(s^.cses);
+  c := g_opt_cse_ptr_t(s^.cses);
+  if c <> nil then
+    p^.p_next := c;
   s^.cses := il_$node_ptr_t(p);
   s^.hdr.contains_cse := true;
   make_cse_parent := il_$node_ptr_t(p);

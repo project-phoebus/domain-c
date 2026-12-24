@@ -1582,26 +1582,31 @@ procedure build_not_expr(
 var
   pos: boolean;
   n, o: c_tree_ptr_t;
-  a: c_tree_t;
+  x, c, p: il_$node_ptr_t;
   aux: c_desc_t;
+  a: c_tree_t;
 begin
   pos := true;
   n := c_tree_ptr_t(t);
   repeat
-    o := c_tree_ptr_t(n^.opnd[1]);
-    if (o^.kind = tree_node) and then (o^.op = compare_top) and then
-       (o^.desc.w8 = 6) and then
-       (o^.opnd[2]^.kind in [sinteger_ob..linteger_ob]) and then
-       (o^.opnd[2]^.int_value = 0) and then
-       (o^.opnd[1]^.kind = tree_node) and then
-       (c_tree_ptr_t(o^.opnd[1])^.op = cc_lognot_ptop) then begin
-      pos := not pos;
-      n := c_tree_ptr_t(o^.opnd[1]);
-    end
-    else
+    x := n^.opnd[1];
+    if x^.kind <> tree_node then
       exit;
+    o := c_tree_ptr_t(x);
+    if (o^.op <> compare_top) or else (o^.desc.w8 <> 6) then
+      exit;
+    c := o^.opnd[2];
+    if not (c^.kind in [sinteger_ob..linteger_ob]) or else
+       (c^.int_value <> 0) then
+      exit;
+    p := o^.opnd[1];
+    if (p^.kind <> tree_node) or else
+       (c_tree_ptr_t(p)^.op <> cc_lognot_ptop) then
+      exit;
+    pos := not pos;
+    n := c_tree_ptr_t(p);
   until false;
-  n^.opnd[1] := walk_tree(n^.opnd[1], parent, nil);
+  n^.opnd[1] := walk_tree(x, parent, nil);
   a.kind := tree_node;
   a.op := cc_assign_ptop;
   if (parent <> nil) and then (parent^.kind = tree_node) and then

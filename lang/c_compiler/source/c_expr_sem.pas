@@ -1151,17 +1151,18 @@ type
     field: c_field_ptr_t;               { +0 }
     offset: integer32;                  { +4 }
     depth: integer;                     { +8 }
+    x10: integer;                       { +10, not used here }
   end;
 var
   cands: array [0..16] of cand_t;       { -208 }
   sum: integer32;                       { -212 }
-  depth: integer;                       { -228 }
-  count: 0..16;                         { -232 }
   res: c_field_ptr_t;
   m: c_field_ptr_t;
   s: c_type_ptr_t;
   best: integer;
+  depth: integer;                       { -228 }
   i: integer;
+  count: 0..16;                         { -232 }
 
 { find_field_partial - enter the fields of m's structure type s named
   name^.id as candidates (at most 16), recursing into its unnamed
@@ -1809,42 +1810,45 @@ procedure do_coerce;
 var
   lo, hi: integer32;
   z: il_$node_ptr_t;
+  ta, tb: c_type_ptr_t;
 begin
-  with cexs_stack[ia] do begin
-    if (typ.base^.kind = ptr_type)
-        or else (cexs_stack[ib].typ.base^.kind = ptr_type) then
-      if (cexs_stack[ib].typ.base^.kind = enum_type)
-          or else (typ.base^.kind = enum_type) or else
-         (typ.base^.kind = integer_type) or else
-         (cexs_stack[ib].typ.base^.kind = integer_type) then begin
-        if typ.base^.kind = ptr_type then
-          z := cexs_stack[ib].node
+  with cexs_stack[ia]: a, cexs_stack[ib]: b do begin
+    ta := a.typ.base;
+    tb := b.typ.base;
+    if (ta^.kind = ptr_type)
+        or else (tb^.kind = ptr_type) then
+      if (tb^.kind = enum_type)
+          or else (ta^.kind = enum_type) or else
+         (ta^.kind = integer_type) or else
+         (tb^.kind = integer_type) then begin
+        if ta^.kind = ptr_type then
+          z := b.node
         else
-          z := node;
+          z := a.node;
         if not (z^.kind in [sinteger_ob..ubinteger_ob, binteger_ob])
             or else (z^.int_value <> 0) then
-          error3(78, name^.line, sym, cexs_stack[ib].sym, name^.id);
+          error3(78, name^.line, a.sym, b.sym, name^.id);
       end;
-    lo := cexs_stack[ib].typ.low;
-    hi := cexs_stack[ib].typ.high;
-    if not coerce(typ, ib, true) then begin
-      error3(70, name^.line, sym, cexs_stack[ib].sym, name^.id);
+    lo := b.typ.low;
+    hi := b.typ.high;
+    if not coerce(a.typ, ib, true) then begin
+      error3(70, name^.line, a.sym, b.sym, name^.id);
       goto 99;  { non-local }
     end;
     if cexs_23be then begin
-      error3(205, name^.line, sym, cexs_stack[ib].sym, name^.id);
+      error3(205, name^.line, a.sym, b.sym, name^.id);
       cexs_23be := false;
     end;
-    if (node^.kind in [sinteger_ob..linteger_ob]) and then
-       not ((cexs_stack[ib].node^.kind = linteger_ob) or
-            (cexs_stack[ib].node^.kind = integer_ob) or
-            (cexs_stack[ib].node^.kind = sinteger_ob)) then begin
-      if lo < typ.low then begin
-        typ.low := lo;
-        cexs_stack[ib].typ.low := lo;
+    if (a.node^.kind in [sinteger_ob..linteger_ob]) and then
+       not ((b.node^.kind = linteger_ob) or
+            (b.node^.kind = integer_ob) or
+            (b.node^.kind = sinteger_ob)) then begin
+      if lo < a.typ.low then begin
+        a.typ.low := lo;
+        b.typ.low := lo;
       end;
-      if hi > typ.high then
-        typ.high := hi;
+      if hi > a.typ.high then
+        a.typ.high := hi;
     end;
   end;
 end;
@@ -1864,7 +1868,7 @@ end;
 
 procedure double_coerce;
 var
-  lo, hi: integer32;                    { -12, -8 }
+  hi, lo: integer32;                    { -8, -12 }
 
 { fixup_bounds - after a conversion, a constant first operand and a
   second that is not keep the saved (wider) bounds.
@@ -1877,17 +1881,16 @@ var
 
 procedure fixup_bounds;
 begin
-  with cexs_stack[ia] do
-    if (node^.kind in [sinteger_ob..ubinteger_ob, binteger_ob]) and then
-       not (cexs_stack[ib].node^.kind in [sinteger_ob..ubinteger_ob,
-                                          binteger_ob]) then begin
-      if lo < typ.low then begin
-        typ.low := lo;
-        cexs_stack[ib].typ.low := lo;
+  with cexs_stack[ia]: a, cexs_stack[ib]: b do
+    if (a.node^.kind in [sinteger_ob..ubinteger_ob, binteger_ob]) and then
+       not (b.node^.kind in [sinteger_ob..ubinteger_ob, binteger_ob]) then begin
+      if lo < a.typ.low then begin
+        a.typ.low := lo;
+        b.typ.low := lo;
       end;
-      if hi > typ.high then begin
-        typ.high := hi;
-        typ.high := hi;
+      if hi > a.typ.high then begin
+        a.typ.high := hi;
+        a.typ.high := hi;
       end;
     end;
 end;
@@ -1902,16 +1905,17 @@ end;
 
 procedure coerce_as_usual;
 begin
-  lo := cexs_stack[ib].typ.low;
-  hi := cexs_stack[ib].typ.high;
-  if not coerce(cexs_stack[ia].typ, ib, true) then begin
-    error3(70, name^.line, cexs_stack[ia].sym, cexs_stack[ib].sym, name^.id);
-    goto 99;  { non-local }
-  end;
-  if cexs_23be then begin
-    error3(205, name^.line, cexs_stack[ia].sym, cexs_stack[ib].sym,
-           name^.id);
-    cexs_23be := false;
+  with cexs_stack[ia]: a, cexs_stack[ib]: b do begin
+    lo := b.typ.low;
+    hi := b.typ.high;
+    if not coerce(a.typ, ib, true) then begin
+      error3(70, name^.line, a.sym, b.sym, name^.id);
+      goto 99;  { non-local }
+    end;
+    if cexs_23be then begin
+      error3(205, name^.line, a.sym, b.sym, name^.id);
+      cexs_23be := false;
+    end;
   end;
   fixup_bounds;
 end;

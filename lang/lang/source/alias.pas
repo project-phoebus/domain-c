@@ -846,25 +846,29 @@ function formal_may_alias_actual(
 var
   ra: il_$node_ptr_t;
   rb: il_$node_ptr_t;
+  pa: il_$node_ptr_t;
+  pb: il_$node_ptr_t;
 begin
-  if a.base^.kind = var_name then
-    ra := a.base^.xp[5]
-  else if a.base^.kind = fortran_symbol then
-    ra := a.base^.xp[10]
+  pa := a.base;
+  if pa^.kind = var_name then
+    ra := pa^.xp[5]
+  else if pa^.kind = fortran_symbol then
+    ra := pa^.xp[10]
   else
     bug_check('\\alias_\formal_may_alias_actual -- unknown kind for formal parameter%.');
-  if b.base^.kind = var_name then
-    rb := b.base^.xp[5]
-  else if b.base^.kind = fortran_symbol then
-    rb := b.base^.xp[10]
-  else if b.base^.kind = cs_temp then
-    rb := b.base^.xp[2]
-  else if b.base^.kind = alloc_temp then
+  pb := b.base;
+  if pb^.kind = var_name then
+    rb := pb^.xp[5]
+  else if pb^.kind = fortran_symbol then
+    rb := pb^.xp[10]
+  else if pb^.kind = cs_temp then
+    rb := pb^.xp[2]
+  else if pb^.kind = alloc_temp then
     rb := il_180
   else
     bug_check('\\alias_\formal_may_alias_actual -- unknown actual kind parameter%.');
-  if assert_is_fortran_external_routine_parameter(a.base) or else
-      assert_is_fortran_external_routine_parameter(b.base) then
+  if assert_is_fortran_external_routine_parameter(pa) or else
+      assert_is_fortran_external_routine_parameter(pb) then
     formal_may_alias_actual := true
   else if ra^.slevel > rb^.slevel then begin
     if (b.class in [0, 4, 6, 8, 10]) and then not b.f19_3 then
