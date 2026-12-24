@@ -138,10 +138,10 @@ def main():
     for f in 'm68kcpu m68kops m68kopac m68kopdm m68kopnz m68kdasm'.split():
         o = OUT + '/emu/' + f + '.o'
         if older(o, MUSASHI + '/' + f + '.c'):
-            sh('clang', '-O2', '-w', '-I', MUSASHI, '-c', '-o', o, MUSASHI + '/' + f + '.c')
+            sh('clang', '-O2', '-flto', '-w', '-I', MUSASHI, '-c', '-o', o, MUSASHI + '/' + f + '.c')
         cpu.append(o)
-    sh('clang', '-O2', '-Wall', '-Wextra', '-I', MUSASHI, '-o', OUT + '/emu/emu',
-       HERE + '/rt/emu.c', HERE + '/rt/rt.c', *cpu)
+    sh('clang', '-O2', '-flto', '-Wall', '-Wextra', '-I', MUSASHI, '-o', OUT + '/emu/emu',
+       HERE + '/rt/emu.c', HERE + '/rt/rt.c', HERE + '/rt/heap.c', *cpu)
     names = sh(OUT + '/emu/emu', '--names').split()
 
     sh('m68k-elf-as', '-m68020', '-o', OUT + '/c_data.lc.o',

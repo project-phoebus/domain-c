@@ -35,12 +35,12 @@ void wr_double(addr a, double d)
 
 /* ---- storage ---- */
 
+/* The heap is heap.c's.  The rest, mapped files and the run time's own, is
+ * above it and never freed.  A file is mapped at a segment's start, as on
+ * the node: mrh_$alloc's pools step through one with a word's addition, so
+ * a window of 32 KB must not cross a multiple of 64 KB. */
+#define SEGMENT 32768u
 static addr heap_next, heap_limit;
-static int fill = -1;                       /* DCC_FILL: the byte new storage holds */
-
-struct freed { addr p; struct freed *next; };
-#define NCLASS 256
-static struct freed *freed[NCLASS];
 
 static addr fresh(uint32_t n, uint32_t align)
 {
@@ -50,49 +50,22 @@ static addr fresh(uint32_t n, uint32_t align)
     return p;
 }
 
-/* A block is preceded by its size. */
-static addr get_block(uint32_t n)
+static uint32_t pas_new(const uint32_t *a) { wr32(a[0], pas_alloc(a[1])); return 0; }
+static uint32_t pas_dispose(const uint32_t *a)
 {
-    n = (n + 7) & ~7u;
-    if (n < 8) n = 8;
-    addr p = 0;
-    if (n / 8 < NCLASS && freed[n / 8]) {
-        struct freed *f = freed[n / 8];
-        freed[n / 8] = f->next;
-        p = f->p;
-        free(f);
-    } else {
-        p = fresh(n + 8, 8) + 8;
-        wr32(p - 8, n);
-        wr32(p - 4, 0x68656170);
-    }
-    if (fill >= 0) memset(arena + p, fill, n);
-    return p;
+    addr p = rd32(a[0]);
+    wr32(a[0], 0);
+    pas_free(p, a[1]);
+    return 0;
 }
-
-static void release_block(addr p)
-{
-    if (p < 8 || p >= heap_limit || rd32(p - 4) != 0x68656170)
-        rt_stop("release of %#x, not a heap block", p);
-    uint32_t n = rd32(p - 8);
-    if (n / 8 < NCLASS) {
-        struct freed *f = malloc(sizeof *f);
-        f->p = p;
-        f->next = freed[n / 8];
-        freed[n / 8] = f;
-    }
-}
-
-static uint32_t pas_new(const uint32_t *a) { wr32(a[0], get_block(a[1])); return 0; }
-static uint32_t pas_dispose(const uint32_t *a) { release_block(rd32(a[0])); wr32(a[0], 0); return 0; }
-static uint32_t rws_alloc(const uint32_t *a) { return get_block(rd32(a[0])); }
-static uint32_t rws_release(const uint32_t *a) { release_block(rd32(a[0])); wr32(a[1], 0); return 0; }
-static uint32_t rws_alloc_pool(const uint32_t *a) { return get_block(rd32(a[1])); }
+static uint32_t rws_alloc(const uint32_t *a) { return pool_alloc(rd32(a[0])); }
+static uint32_t rws_release(const uint32_t *a) { pool_free(rd32(a[0])); wr32(a[1], 0); return 0; }
+static uint32_t rws_alloc_pool(const uint32_t *a) { return pool_alloc(rd32(a[1])); }
 
 static uint32_t ms_crtemp(const uint32_t *a)
 {
     uint32_t n = (rd32(a[3]) + 1023) & ~1023u;
-    addr p = fresh(n, 1024);
+    addr p = fresh(n, SEGMENT);
     memset(arena + p, 0, n);
     wr32(a[5], 0);
     return p;
@@ -101,7 +74,7 @@ static uint32_t ms_crtemp(const uint32_t *a)
 static uint32_t ms_addmap(const uint32_t *a)
 {
     uint32_t n = (rd32(a[2]) + 1023) & ~1023u;
-    addr p = fresh(n, 1024);
+    addr p = fresh(n, SEGMENT);
     memset(arena + p, 0, n);
     wr32(a[3], n);
     wr32(a[4], 0);
@@ -184,6 +157,9 @@ static void path_of(char *out, addr s, int n)
     while (n > 0 && arena[s + n - 1] == ' ') n--;
     memcpy(out, arena + s, n);
     out[n] = 0;
+    const char *as = getenv("DCC_DIR");         /* a name of full_path's */
+    size_t k = as ? strlen(as) : 0;
+    if (k && !strncmp(out, as, k) && out[k] == '/') memmove(out, out + k + 1, strlen(out + k));
 }
 
 static uint32_t status_of_errno(void)
@@ -429,6 +405,19 @@ static uint32_t ios_inq_name(const uint32_t *a)
     return 0;
 }
 
+/* The full path of `path'.  $DCC_DIR, if set, is what the listing and the object
+ * call the working directory: a reference made elsewhere can then be equal. */
+static int full_path(const char *path, char *full)
+{
+    const char *as = getenv("DCC_DIR");
+    char cwd[PATH_MAX], p[PATH_MAX];
+    if (!realpath(path, full)) return 0;
+    size_t n = as && getcwd(cwd, sizeof cwd) ? strlen(cwd) : 0;
+    if (n && !strncmp(full, cwd, n) && full[n] == '/' && snprintf(p, sizeof p, "%s%s", as, full + n) < (int)sizeof p)
+        strcpy(full, p);
+    return 1;
+}
+
 static void path_name(struct stream *s, unsigned kind, addr out, addr len, int max)
 {
     char full[PATH_MAX];
@@ -441,7 +430,7 @@ static void path_name(struct stream *s, unsigned kind, addr out, addr len, int m
     }
     case 6: wr16(len, 0); break;                /* residue */
     default:
-        if (!realpath(r, full)) snprintf(full, sizeof full, "%s", r);
+        if (!full_path(r, full)) snprintf(full, sizeof full, "%s", r);
         give(out, len, full, max);
     }
 }
@@ -485,7 +474,7 @@ static uint32_t name_get_path(const uint32_t *a)    /* name, len, room, out, out
     char p[PATH_MAX], full[PATH_MAX];
     path_of(p, a[0], (int16_t)rd16(a[1]));
     under_root(p);
-    if (!realpath(p, full)) { wr32(a[5], status_of_errno()); return 0; }
+    if (!full_path(p, full)) { wr32(a[5], status_of_errno()); return 0; }
     give(a[3], a[4], full, (int16_t)rd16(a[2]));
     wr32(a[5], 0);
     return 0;
@@ -548,7 +537,7 @@ static uint32_t mapl_uid(const uint32_t *a)
     int write = rd16(a[4]) == 2 || rd16(a[4]) == 3;
     if (!o->base) {
         o->room = write ? ROOM : (o->len + 1024) & ~1023u;
-        o->base = fresh(o->room, 1024);
+        o->base = fresh(o->room, SEGMENT);
         memset(arena + o->base, 0, o->room);
         if (!write && o->len) {
             FILE *f = fopen(o->path, "rb");
@@ -598,7 +587,7 @@ static uint32_t my_uid(const uint32_t *a)
         memset(o, 0, sizeof *o);
         o->len = 1024;
         o->room = 1024;
-        o->base = fresh(1024, 1024);
+        o->base = fresh(1024, SEGMENT);
         memset(arena + o->base, 0, 1024);
         wr16(o->base, MAGIC);
         wr32(o->base + 4, DATED);
@@ -792,7 +781,7 @@ static uint32_t get_var(const uint32_t *a)
     const char *v = getenv(n);
     if (!v) { wr32(a[2], 0); wr16(a[3], 0); return 0; }
     int l = (int)strlen(v);
-    addr p = get_block((uint32_t)l + 1);
+    addr p = fresh((uint32_t)l + 1, 8);
     memcpy(arena + p, v, l + 1);
     wr32(a[2], p);
     wr16(a[3], (uint32_t)l);
@@ -985,7 +974,7 @@ static uint32_t run_cpp(const uint32_t *a)          /* argv, a pointer to the st
         int t = mkstemp(cpp_output);
         if (t < 0) { wr32(rd32(a[1]), 1); return 1; }
         close(t);
-        addr p = get_block((uint32_t)strlen(cpp_output) + 1);
+        addr p = fresh((uint32_t)strlen(cpp_output) + 1, 8);
         strcpy((char *)arena + p, cpp_output);
         wr32(argv + 8, p);
     }
@@ -1118,6 +1107,7 @@ const struct rt_name rt_names[] = {
     { "PGM_$EXIT", "", pgm_exit },
     { "PFM_$SIGNAL", "l", pfm_signal },
     { "PFM_$ERROR_TRAP", "l", pfm_signal },
+    { "CACHE_$CLEAR", "", nothing },             /* after a trampoline is made on the stack */
     { "PFM_$ENABLE", "", nothing },
     { "PFM_$INHIBIT", "", nothing },
     { "PFM_$STATIC_CLEANUP", "ll", static_cleanup },
@@ -1149,12 +1139,11 @@ const struct rt_name rt_names[] = {
     { NULL, NULL, NULL }
 };
 
-void rt_init(addr heap, addr heap_end, int argc, char **argv)
+void rt_init(addr low, addr heap_top, addr end, int argc, char **argv)
 {
-    heap_next = heap;
-    heap_limit = heap_end;
-    const char *f = getenv("DCC_FILL");
-    if (f) fill = (int)strtol(f, NULL, 0) & 255;
+    heap_init(low, heap_top);
+    heap_next = heap_top;
+    heap_limit = end;
     unsetenv("DCC_FILL");
     for (int i = 0; i < 4; i++) st[i].open = st[i].tty = 1;
     nargs = argc;

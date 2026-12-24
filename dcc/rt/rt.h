@@ -11,14 +11,16 @@ typedef uint32_t addr;
 extern uint8_t *arena;
 extern uint32_t arena_size;
 
-/* Where the heap starts.  It matters: add_node's DISTRIBUTE reads a phase
- * bit from a node before it looks at the node's kind, and for a variable
- * that is bit 21 of its type's address.  So how `(a + 1)[i]' is arranged
- * depends on the heap's place.  On the SR10.2 node that made ref/ the tree
- * nodes began at 3B200000; the compiler takes 8 MB before them.  A heap
- * elsewhere must agree with this modulo RT_HEAP_PERIOD. */
-#define RT_HEAP 0x3aa10000u
+/* The top of the heap, which grows down (heap.c).  It matters: add_node's
+ * DISTRIBUTE reads a phase bit from a node before it looks at the node's
+ * kind, and for a variable that is bit 21 of its type's address.  So how
+ * `(a + 1)[i]' is arranged depends on the heap's place.
+ * With this top the tree nodes begin where they do in cc 6.9 on an SR10.2
+ * node, 3B218004.  A heap elsewhere must agree with it modulo
+ * RT_HEAP_PERIOD. */
+#define RT_HEAP 0x3b23c000u
 #define RT_HEAP_PERIOD 0x400000u
+#define RT_HEAP_ROOM 0x08000000u        /* the most the heap may grow: 128 MB */
 
 static inline uint32_t rd8(addr a) { return arena[a]; }
 static inline uint32_t rd16(addr a) { return arena[a] << 8 | arena[a + 1]; }
@@ -45,7 +47,14 @@ void rt_stop(const char *fmt, ...) __attribute__((noreturn, format(printf, 1, 2)
 void rt_unwind(uint32_t status);            /* go to the last clean-up handler */
 
 /* What the run time gives the adapter. */
-void rt_init(addr heap, addr heap_end, int argc, char **argv);
+void rt_init(addr low, addr heap_top, addr end, int argc, char **argv);
 void rt_flush(void);
 extern int rt_severity;
+
+/* heap.c */
+void heap_init(addr low, addr top);
+addr pool_alloc(uint32_t n);
+void pool_free(addr p);
+addr pas_alloc(uint32_t n);
+void pas_free(addr p, uint32_t n);
 #endif

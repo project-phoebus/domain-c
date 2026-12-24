@@ -14,17 +14,59 @@ A64 = ['dcc/a64/a64_gen.pas', 'dcc/a64/a64_c.pas']      # the aarch64_be back en
 BY_HAND = {'FTN_$DLOG10', 'XDLOG10', 'CVFP_$E61'}       # results in d0: mac.c
 
 
+def zero_frames(t):
+    """Assembly t with each routine's frame cleared.  Apollo's code in places reads
+    a local variable it has not set, and compares records with unset fields; it
+    then finds what an earlier call left on the stack, which in the m68k program
+    is often the same each time.  Here it is 0 each time."""
+    def clear(m):
+        n = m[2]
+        assert n == 'x16' or int(n[1:]) % 16 == 0
+        return (m[1] + '\tsub\tsp, sp, ' + n + '\n\tadd\tx17, sp, ' + n + '\n\tmov\tx16, sp\n'
+                '97:\tstp\txzr, xzr, [x17, #-16]!\n\tcmp\tx17, x16\n\tb.ne\t97b\n')
+    # from the frame's start to its first change of sp, no label or branch between
+    return re.sub(r'(\tmov\tx29, sp\n(?:\t(?!b|cb|tb|sub\tsp|ret)[^\n]*\n)*)\tsub\tsp, sp, (#\d+|x16)\n', clear, t)
+
+
 def assemble(s):
+    t = open(s).read()
+    if '97b' not in t:
+        open(s, 'w').write(zero_frames(t))
     b.sh('clang', '-c', '-o', s[:-2] + '.o', s)
 
 
+def in_order(t):
+    """t with `and then' for `and', `or else' for `or' (boolean operators only, in
+    Domain Pascal).  The sources rely on what the m68k compiler makes of the plain
+    ones: it skips the right side when the left decides.  arm64's evaluates both,
+    and the right side often goes through a pointer the left one tests."""
+    word = r"\{[^}]*\}|\(\*.*?\*\)|'[^'\n]*'|^%[^\n]*|\b(and|or)\b(?!\s+(?:then|else)\b)"
+    return re.sub(word, lambda m: {'and': 'and then', 'or': 'or else'}.get((m[1] or '').lower(), m[0]),
+                  t, flags=re.S | re.M | re.I)
+
+
+# The variables read before they are set for which 0 (zero_frames) is wrong.
+# {unit: (text, what goes before it)}
+UNSET = {
+    # opt_str_$product_of: smuggle_constants asks by the sign whether a constant
+    # fits a word
+    'lang/lang/source/opt_strength.pas': (
+        "  r := opt_str_$product_of_consts(op, a, b);\n  if r <> nil then begin\n",
+        "  d.flags.signed := sgn;\n"),
+}
+
+
 def compile_unit(f, rules):
-    src = b.TREE + '/' + f
-    if f in rules:
-        src = b.OUT + '/src/' + os.path.basename(f)
-        open(src, 'wb').write(open(b.TREE + '/' + f, 'rb').read())
-        for r in rules[f]:
-            b.sh('perl', '-pi', '-e', r, src)
+    src = b.OUT + '/src/' + os.path.basename(f)
+    text = open(b.TREE + '/' + f, encoding='latin-1', newline='').read()
+    if f in UNSET:
+        old, new = UNSET[f]
+        assert text.count(old) == 1, f
+        text = text.replace(old, new + old)
+    text = in_order(text)
+    open(src, 'w', encoding='latin-1', newline='').write(text)
+    for r in rules.get(f, []):
+        b.sh('perl', '-pi', '-e', r, src)
     s = b.OUT + '/units/' + b.unit_name(f) + '.s'
     b.sh(*DPC, '-I', b.TREE, '-o', s, src, cwd=b.TREE)
     if b.unit_name(f) == 'runbackend':          # a64_gen.pas's comes before it
@@ -135,7 +177,7 @@ def main():
     units_define, _ = symbols(objs)         # rt.c goes before the library
     cc = ['clang', '-O2', '-Wall', '-Wextra', '-Wno-dollar-in-identifier-extension', '-I', b.HERE + '/rt', '-c', '-o']
     own = []
-    for f in ('mac', 'rt'):
+    for f in ('mac', 'rt', 'heap'):
         b.sh(*cc, b.OUT + '/' + f + '.o', b.HERE + '/rt/' + f + '.c')
         own.append(b.OUT + '/' + f + '.o')
     start = os.path.join(os.path.dirname(b.DPC), '../runtime/aarch64/m68k_data.o')  # dpc's start-up code

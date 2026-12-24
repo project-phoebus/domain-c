@@ -17,7 +17,7 @@
 
 #define ARENA 0x100000000ull
 #define HINT 0x120000000ull
-#define HEAP_SIZE 0x10000000u           /* 256 MB */
+#define FILE_ROOM 0x08000000u           /* above the heap: 128 MB */
 
 #define CLEANUP_SET 0x03040003u
 #define FAULT_ZERO_DIVIDE 0x00120003u           /* fim.ins.pas */
@@ -177,15 +177,16 @@ void rt_lacks(const char *name) { rt_stop("called %s, which the run time lacks",
 int dcc_main(int argc, char **argv)
 {
     arena = (uint8_t *)ARENA;
-    size_t room = HEAP_SIZE + RT_HEAP_PERIOD;
+    size_t room = RT_HEAP_ROOM + RT_HEAP_PERIOD + FILE_ROOM;
     uint8_t *h = mmap((void *)HINT, room, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANON, -1, 0);
     if (h == MAP_FAILED || (uint64_t)h < ARENA || (uint64_t)h + room > ARENA + 0x80000000u)
         rt_stop("no heap between 4 and 6 GB");
-    addr heap = (addr)((uint64_t)h - ARENA);
-    heap += (RT_HEAP - heap) % RT_HEAP_PERIOD;
-    arena_size = heap + HEAP_SIZE;
+    addr low = (addr)((uint64_t)h - ARENA);
+    addr top = low + RT_HEAP_ROOM;
+    top += (RT_HEAP - top) % RT_HEAP_PERIOD;
+    arena_size = low + (uint32_t)room;
     argv[0] = "cc";                     /* the messages name the program */
-    rt_init(heap, heap + HEAP_SIZE, argc, argv);
+    rt_init(low, top, arena_size, argc, argv);
     struct sigaction sa = { .sa_sigaction = on_fault, .sa_flags = SA_SIGINFO | SA_NODEFER };
     sigaction(SIGILL, &sa, NULL);
     sigaction(SIGTRAP, &sa, NULL);

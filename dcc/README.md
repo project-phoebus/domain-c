@@ -37,6 +37,7 @@ which is not kept here.
 | `check.py` | runs dcc on `ref/*.c` and compares the listings |
 | `ref/` | C files, and Apollo's own cc 6.9 listing of each |
 | `rt/rt.c`, `rt/rt.h` | the run time: Domain/OS's names, in C on macOS |
+| `rt/heap.c` | the heap: SR10.2's own algorithm, as the compiler's work depends on addresses |
 | `rt/mac.c` | the macOS frame: start-up, clean-up handlers, floating-point faults, the library's few assembly routines |
 | `rt/emu.c`, `rt/m68k.ld` | the m68k frame: loads the program, turns a call of an outside name into a call of `rt.c` |
 | `a64/` | the aarch64_be back end, its command and its tests |
@@ -120,13 +121,27 @@ m68k, big-endian, and a pointer is the lower half of the host address.
   of 64 bytes is too small for them.
 - `kfold` and `c_expr_sem` rely on floating-point faults. `mac.c` turns arm64's traps
   on. macOS delivers them as SIGILL, and the handler makes `fault_$` statuses of them.
-
+- `build_mac.py` compiles a copy of each unit that says `and then` for `and` and `or else`
+  for `or`. The m68k compiler skips the right side of the plain ones when the left
+  decides, and the sources rely on it (`(p.f1 = 3) and q^.ok`).
+- It also clears each routine's frame. Apollo's code reads a few local variables before
+  they are set, and compares records with unset fields. The m68k program finds what an
+  earlier call left on its stack. That is usually the same each time, but part of it is
+  an address, so cc 6.9 itself can make other code for the same file in another place.
+  The native build always finds 0, or the value in `UNSET` where 0 would be wrong.
+- The heap is laid out as on SR10.2 (`rt/heap.c`), and files are mapped on 32 KB
+  segments. `mrh_$alloc` adds to the lower word of its pointer alone, so a mapped window
+  must not cross 64 KB.
 - `fpp.s` signals its errors with `trap #14` and the status in `d0`; `emu.c` runs the
   clean-up handler then. `floatop` relies on it for a constant no longword holds.
 - `LIB_$CV_FP_IN`, a constant's digits to a double, is `rt.c`'s in both builds. The
   library's works in the 68881's registers, whose fractions have 64 bits, and the last
   digit depends on that: cc 6.9's `1e289` is not the nearest double.
 - A file to read that this machine lacks is looked for under `$DCC_ROOT`.
+- `$DCC_DIR` is the name the object and the listing give the working directory.
+- In the test build, `$DCC_AT=HEX,...` prints the registers whenever one of these
+  addresses is reached, and `$DCC_MEM=HEX,LENGTH` the memory there too. `$DCC_FILL`
+  is the byte that new storage and the stack hold at first.
 - `SYSTYPE` in the environment (`bsd4.3`) goes into the object's `.sri`. The object's
   `.mir` has the time 0, as cc 6.9's has.
 

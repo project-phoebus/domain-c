@@ -18,7 +18,7 @@ static struct sym { addr a; char *name; } *syms;
 static int nsyms, tracing;
 static addr stubs, stubs_end;
 static const struct rt_name **at_stub;
-static uint32_t text_end, image_end;
+static uint32_t text_end, image_end, stack_low;     /* a trampoline is code on the stack */
 
 static uint32_t reg(m68k_register_t r) { return m68k_get_reg(NULL, r); }
 static void setreg(m68k_register_t r, uint32_t v) { m68k_set_reg(r, v); }
@@ -61,7 +61,22 @@ static void bad(const char *k, addr a) { rt_stop("%s at %#x", k, a); }
 #define CHECK(k, n) if (a < BASE || a > SIZE - (n)) bad(k, a)
 #define CHECKW(k, n) if (a < text_end || a > SIZE - (n)) bad(k, a)
 unsigned int m68k_read_memory_8(unsigned int a) { CHECK("read.b", 1); return rd8(a); }
-unsigned int m68k_read_memory_16(unsigned int a) { CHECK("read.w", 2); return rd16(a); }
+/* The instructions run in long slices.  Fetched from a stub, the end's address or
+ * where fpp.s has its trap #14, one is a `nop' that ends the slice for main. */
+static addr stop_at, done_at;                      /* done_at: this stub was called, its `rts' runs */
+unsigned int m68k_read_memory_16(unsigned int a)
+{
+    unsigned int v = 0;
+    if ((a - stubs < stubs_end - stubs && a != done_at) || a == DONE) goto stop;
+    CHECK("read.w", 2);
+    v = rd16(a);
+    if (v != 0x4e4e || a >= image_end) return v;
+stop:
+    if (reg(M68K_REG_PPC) != a) return v;        /* not an instruction's first word */
+    stop_at = a;
+    m68k_end_timeslice();
+    return 0x4e71;
+}
 unsigned int m68k_read_memory_32(unsigned int a)
 {
     if (a < 1024) rt_stop("exception %u", a / 4);
@@ -171,6 +186,26 @@ static void trace_call(addr pc)
     fprintf(stderr, "\n");
 }
 
+/* DCC_AT=HEX,HEX...: the registers each time one of these addresses is reached;
+ * DCC_MEM=HEX,LENGTH: and this memory. */
+static addr at[32];
+static int nat;
+static void show_at(addr pc)
+{
+    for (int i = 0; i < nat; i++)
+        if (at[i] == pc) {
+            fprintf(stderr, "at %x d:", pc);
+            for (int j = 0; j < 16; j++) fprintf(stderr, "%s%x", j == 8 ? " a:" : " ", reg(M68K_REG_D0 + j));
+            fprintf(stderr, " ccr:%x\n", reg(M68K_REG_SR) & 31);
+            const char *m = getenv("DCC_MEM");
+            unsigned b, n;
+            if (m && sscanf(m, "%x,%u", &b, &n) == 2 && b > BASE && n < SIZE - b) {
+                for (unsigned j = 0; j < n; j += 2) fprintf(stderr, "%s%04x", j % 32 ? " " : "\n    ", rd16(b + j));
+                fprintf(stderr, "\n");
+            }
+        }
+}
+
 int main(int argc, char **argv)
 {
     if (argc == 2 && !strcmp(argv[1], "--names")) {
@@ -212,10 +247,12 @@ int main(int argc, char **argv)
         }
     calls = getenv("DCC_CALLS");
     tracing = getenv("DCC_TRACE") != NULL;
+    for (char *s = getenv("DCC_AT"), *e; s && *s && nat < 32; s = *e ? e + 1 : e) at[nat++] = (addr)strtoul(s, &e, 16);
     const char *fl = getenv("DCC_FILL");
     addr top = SIZE - 0x1000;
     if (fl) memset(arena + top - STACK, (int)strtol(fl, NULL, 0), STACK);
-    rt_init(RT_HEAP, top - STACK, argc - 4, argv + 4);
+    stack_low = top - STACK;
+    rt_init(RT_HEAP - RT_HEAP_ROOM, RT_HEAP, top - STACK, argc - 4, argv + 4);
 
     m68k_init();
     m68k_set_cpu_type(M68K_CPU_TYPE_68020);
@@ -230,17 +267,21 @@ int main(int argc, char **argv)
     for (;;) {
         addr pc = reg(M68K_REG_PC);
         if (pc == DONE) break;
+        if (nat) show_at(pc);
         if (calls) trace_call(pc);
         if (pc - stubs < stubs_end - stubs) {
             if (!at_stub[(pc - stubs) / 4]) rt_stop("called a name the run time lacks");
             call_stub(pc);
-        } else if (pc < BASE || pc >= image_end) rt_stop("jump to %#x", pc);
+            done_at = pc;
+        } else if ((pc < BASE || pc >= image_end) && (pc < stack_low || pc >= stack_low + STACK)) rt_stop("jump to %#x", pc);
         else if (rd16(pc) == 0x4e4e) {          /* trap #14: fpp.s signals the status in d0 */
             rt_unwind(reg(M68K_REG_D0));
             unwound = 0;
             continue;
         }
-        m68k_execute(1);
+        m68k_execute(done_at || nat || calls ? 1 : 1000000);
+        if (stop_at) setreg(M68K_REG_PC, stop_at);
+        stop_at = done_at = 0;
     }
     rt_severity = 0;
     finish();
