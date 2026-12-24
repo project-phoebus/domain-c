@@ -48,7 +48,7 @@ module opt_assign;
 var
   { delay.pas's data (cc.m68k 0x169968, absolute): a word for each
     register class, the bytes. }
-  delay_378: extern array [0..15] of 0..255;
+  class_size: extern array [0..15] of 0..255;
 
 { DBL_TO_REAL - kfold.pas 0x0ACDC2 (cc.a88k 0x0AE7A2): the real
   constant n as a single (line for a diagnostic). }
@@ -117,8 +117,8 @@ begin
   if t^.asg_op in [scalar_aop..eor_to_aop, pack_aop, lshft_to_aop] then
     w := t^.asg_rhs^.int_value;
   v := s^.asg_rhs^.int_value;
-  ssize := delay_378[s^.asg_rlen];
-  tsize := delay_378[t^.asg_rlen];
+  ssize := class_size[s^.asg_rlen];
+  tsize := class_size[t^.asg_rlen];
   shift := (ssize - tsize - off) * 8;
   v := rshft(v, shift);
   case t^.asg_op of
@@ -519,7 +519,7 @@ begin
   if (cur^.asg_op = agg_len_aop) or else (cur^.asg_op = agg_aop) then
     size := cur^.asg_size
   else
-    size := delay_378[cur^.asg_rlen];
+    size := class_size[cur^.asg_rlen];
   n := 1;
   t := cur^.next;
   prev := cur;
@@ -543,7 +543,7 @@ begin
   if (t^.asg_op = agg_len_aop) or else (t^.asg_op = agg_aop) then
     tsize := t^.asg_size
   else
-    tsize := delay_378[t^.asg_rlen];
+    tsize := class_size[t^.asg_rlen];
   if both and then (t^.asg_op in [scalar_aop..eor_to_aop, pack_aop, not_to_aop..lshft_to_aop]) then begin
     if not assert_merge_would_produce_misleading_aliasing(prev, t) then
       if at_offset(prev^.asg_lhs, size_a, t^.asg_lhs, tsize, diff) = 2 then begin

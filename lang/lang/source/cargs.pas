@@ -1189,7 +1189,11 @@ procedure cargs_$identify_self;
     capacity := 256;
     length := 10;
     encode_it('%MA %$', 'C compiler', length);
+%if cc_a88k %then
+    encode_it('68K=>PRISM%$');
+%else
     encode_it('68K%$');
+%endif
     encode_it(' Rev %JULD.%JULD%$', 6, 9);
     if edit_number <> 0 then
       encode_it('(%JUWD)%$', edit_number);

@@ -201,7 +201,7 @@ function idntk(
     in s: univ strings_$bytes_t;
     len: integer): il_$node_ptr_t;
 var
-  hash: 0..255;
+  hash: [byte] 0..255;                  { D3: the sum wraps at 256 }
   i: integer;
   p: il_$node_ptr_t;
   found: boolean;

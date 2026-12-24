@@ -411,7 +411,7 @@ type
       27: (xu: array [2..189] of 0..65535);         { +4 }
       13: (xw: array [2..189] of integer);          { +4 }
       14: (xc: array [4..379] of char);             { +4 }
-      15: (xb: array [4..379] of -128..127);        { +4 }
+      15: (xb: packed array [4..379] of -128..127);       { +4 }
       16: (xs: array [4..379] of lt_bits_t);        { +4 }
   end;
 
@@ -870,7 +870,7 @@ end;
 
 { print_opmod_use - an operand modifier v as use u says it is used to
   s: ',op/' (',op1/' for the second) and the use's name and value;
-  nothing for the first when u is 0 (not used) or 18.
+  nothing when v is 0 and u is 0 (not used) or 18.
 
   0x07F43A, 0x29E bytes: the test `move.l #0x40001,D1; btst u,D1'; a
   `case' of 19 entries; 0 and 18 print v raw ('??NOT USED ', '??USE '),
@@ -883,7 +883,7 @@ procedure print_opmod_use(
     u: integer;
     second: boolean); internal; options(val_param);
 begin
-  if not second and then (u in [0, 18]) then
+  if (v = 0) and then (u in [0, 18]) then
     return;
   if second then
     prtcats(s, ',op1/', 5)

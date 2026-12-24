@@ -80,7 +80,7 @@ var
 
   { delay.pas's data (cc.m68k 0x169968, absolute): a word for each
     register class, the bytes. }
-  delay_378: extern array [0..15] of 0..255;
+  class_size: extern array [0..15] of 0..255;
 
 define
   cse_limit, csecleanup, moved_check, cse;
@@ -645,7 +645,7 @@ begin
                                               sr_top, align_top, cache_top]) then
               if g_opt_tree_ptr_t(t)^.count <= 4 then begin
                 cse_$is_cseable := true;
-                sz := delay_378[g_opt_tree_ptr_t(t)^.rlen];
+                sz := class_size[g_opt_tree_ptr_t(t)^.rlen];
                 if sz = 0 then
                   sz := g_opt_tree_ptr_t(t)^.size;
                 nopnds := g_opt_tree_ptr_t(t)^.count;
@@ -687,7 +687,7 @@ begin
                             rel := j;
                 case g_opt_tree_ptr_t(t)^.op of
                   f_extend_top:
-                    descs[1].d.size := delay_378[g_opt_tree_ptr_t(t)^.w26];
+                    descs[1].d.size := class_size[g_opt_tree_ptr_t(t)^.w26];
                   mod_top, divide_top, mul_top: begin
                     descs[1].d.size := g_opt_tree_ptr_t(t)^.w26;
                     descs[2].d.size := g_opt_tree_ptr_t(t)^.w28;
@@ -1014,7 +1014,7 @@ begin
           alias_$basic_alias_desc(xs^.asg_lhs, da);
           db := da;
           alias_$basic_alias_desc(xs^.asg_lhs, da);
-          sz := delay_378[xs^.asg_rlen];
+          sz := class_size[xs^.asg_rlen];
           if sz = 0 then
             sz := xs^.asg_size;
           db.size := sz;

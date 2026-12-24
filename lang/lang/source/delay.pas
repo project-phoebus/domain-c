@@ -137,6 +137,9 @@ function dfetch(
     len: integer;
     sgn: boolean): integer32; options(val_param); extern;
 
+define
+  class_size, type_class;
+
 var
   div_strategies: array [1..13] of dl_strategy_t := [
     [[8, 8, 4, 3, 2, 3, 2, 2, 2, 2, 3, 2, 2, 2, 2, 5, 4, 3, 2, 0, 2, 2, 2,
@@ -424,7 +427,7 @@ begin { delay_$divide_attributes }
         rsize := w[18];
         w34 := w[19];
       end
-      else if target_properties.p_85 >= chr(128) then begin
+      else if target_properties.p_85 then begin
         if op = div_top then begin
           w66 := w[22];
           w70 := w[23];
@@ -585,7 +588,7 @@ begin
     end;
     mul_top: begin
       w := max(delay_$rlen_t(t^.desc.w6), delay_$rlen_t(t^.desc.w8));
-      if target_properties.p_85 >= chr(128) then
+      if target_properties.p_85 then
         w := 4;
       if w > t^.desc.w6 then
         if dl_ptr_t(t^.opnd[1])^.kind = tree_node then

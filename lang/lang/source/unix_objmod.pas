@@ -1499,35 +1499,34 @@ var
     value := offset + p^.xl[3];
     case ord(p^.xc[20]) of
       2: begin
-        t := p^.xp[2];
-        if (t^.kind = var_name) and then (t^.vr_vat = externdef_vat) then begin
-          value := value + t^.xl[14];
-          s := t^.xp[5]^.xp[48];
-          value := value - s^.xl[4];
-          sym := get_reloc_symndx(s, sym);
-          if direct then
-            store_fixup_info(p^.xp[2]^.xp[5]^.xp[48], uobj_direct_index +
-                uobj_direct_base, value)
-          else
-            store_fixup_info(p^.xp[2]^.xp[5]^.xp[48], uobj_obj_pos +
-                data_count + 10, value);
-        end
-        else if (t^.kind = var_name) and then (t^.vr_vat = extern_vat) and then
-                (11 in cargs_$options.flags_286) and then
-                (var_$bss in t^.vr_attr) then
-          value := value + t^.xl[14];
-        t := p^.xp[2];
-        if (t^.kind = var_name) and then (t^.vr_vat = sect_vat) then begin
-          if direct then
-            store_fixup_info(t^.xp[20], uobj_direct_index + uobj_direct_base,
-                value)
-          else
-            store_fixup_info(t^.xp[20], uobj_obj_pos + data_count + 10, value);
-        end;
+        with p^.xp[2]^: n do
+          if (n.kind = var_name) and then (n.vr_vat = externdef_vat) then begin
+            value := value + n.xl[14];
+            s := n.xp[5]^.xp[48];
+            value := value - s^.xl[4];
+            sym := get_reloc_symndx(s, sym);
+            if direct then
+              store_fixup_info(p^.xp[2]^.xp[5]^.xp[48], uobj_direct_index +
+                  uobj_direct_base, value)
+            else
+              store_fixup_info(p^.xp[2]^.xp[5]^.xp[48], uobj_obj_pos +
+                  data_count + 10, value);
+          end
+          else if (n.kind = var_name) and then (n.vr_vat = extern_vat) and then
+                  (11 in cargs_$options.flags_286) and then
+                  (var_$bss in n.vr_attr) then
+            value := value + n.xl[14];
+        with p^.xp[2]^: n do
+          if (n.kind = var_name) and then (n.vr_vat = sect_vat) then begin
+            if direct then
+              store_fixup_info(n.xp[20], uobj_direct_index + uobj_direct_base,
+                  value)
+            else
+              store_fixup_info(n.xp[20], uobj_obj_pos + data_count + 10, value);
+          end;
       end;
-      1: begin
-        t := p^.xp[2];
-        value := value + t^.xl[5] - t^.xl[4];
+      1: with p^.xp[2]^: n do begin
+        value := value + n.xl[5] - n.xl[4];
         if direct then
           store_fixup_info(p^.xp[2], uobj_direct_index + uobj_direct_base,
               value)
@@ -1549,73 +1548,67 @@ var
         else
           store_fixup_info(p^.xp[2], uobj_obj_pos + data_count + 10, value);
       end;
-      4: begin
-        t := p^.xp[2];
-        if ((t^.kind = entry_blk) or else (t^.kind = function_blk)
-            or else (t^.kind = procedure_blk)) and then
-           (t^.blk_atts.bat = local_bat) then
-          if has_ecb(t) then begin
-            t := p^.xp[2];
-            value := t^.xl[27] - t^.xp[48]^.xl[4];
+      4: with p^.xp[2]^: n do begin
+        if ((n.kind = entry_blk) or else (n.kind = function_blk)
+            or else (n.kind = procedure_blk)) and then
+           (n.blk_atts.bat = local_bat) then
+          if has_ecb(addr(n)) then with p^.xp[2]^: n do begin
+            value := n.xl[27] - n.xp[48]^.xl[4];
             if direct then
-              store_fixup_info(t^.xp[48], uobj_direct_index +
+              store_fixup_info(n.xp[48], uobj_direct_index +
                   uobj_direct_base, value)
             else
-              store_fixup_info(t^.xp[48], uobj_obj_pos + data_count + 10,
+              store_fixup_info(n.xp[48], uobj_obj_pos + data_count + 10,
                   value);
           end
-          else begin
-            t := p^.xp[2];
-            value := t^.xp[25]^.xl[14];
+          else with p^.xp[2]^: n do begin
+            value := n.xp[25]^.xl[14];
             if direct then
-              store_fixup_info(t^.xp[47], uobj_direct_index +
+              store_fixup_info(n.xp[47], uobj_direct_index +
                   uobj_direct_base, value)
             else
-              store_fixup_info(t^.xp[47], uobj_obj_pos + data_count + 10,
+              store_fixup_info(n.xp[47], uobj_obj_pos + data_count + 10,
                   value);
           end;
       end;
       5:
-        if has_ecb(p^.xp[2]) then begin
-          t := p^.xp[2];
-          value := t^.xl[27] - t^.xp[48]^.xl[4];
+        if has_ecb(p^.xp[2]) then with p^.xp[2]^: n do begin
+          value := n.xl[27] - n.xp[48]^.xl[4];
           if direct then
-            store_fixup_info(t^.xp[48], uobj_direct_index + uobj_direct_base,
+            store_fixup_info(n.xp[48], uobj_direct_index + uobj_direct_base,
                 value)
           else
-            store_fixup_info(t^.xp[48], uobj_obj_pos + data_count + 10, value);
+            store_fixup_info(n.xp[48], uobj_obj_pos + data_count + 10, value);
         end
-        else begin
-          t := p^.xp[2];
-          value := t^.xp[25]^.xl[14];
+        else with p^.xp[2]^: n do begin
+          value := n.xp[25]^.xl[14];
           if direct then
-            store_fixup_info(t^.xp[47], uobj_direct_index + uobj_direct_base,
+            store_fixup_info(n.xp[47], uobj_direct_index + uobj_direct_base,
                 value)
           else
-            store_fixup_info(t^.xp[47], uobj_obj_pos + data_count + 10, value);
+            store_fixup_info(n.xp[47], uobj_obj_pos + data_count + 10, value);
         end;
-      6: begin
-        t := p^.xp[2];
-        if (t^.kind = procedure_blk) or else (t^.kind = function_blk) then begin
-          value := t^.xp[25]^.xl[14];
-          sym := t^.xp[47]^.xw[32];
+      6: with p^.xp[2]^: n do begin
+        if (n.kind = procedure_blk) or else (n.kind = function_blk) then begin
+          value := n.xp[25]^.xl[14];
+          sym := n.xp[47]^.xw[32];
           if direct then
-            store_fixup_info(t^.xp[47], uobj_direct_index + uobj_direct_base,
+            store_fixup_info(n.xp[47], uobj_direct_index + uobj_direct_base,
                 value)
           else
-            store_fixup_info(t^.xp[47], uobj_obj_pos + data_count + 10, value);
+            store_fixup_info(n.xp[47], uobj_obj_pos + data_count + 10, value);
         end
         else begin
-          if (t^.kind = label_node) or else (t^.kind = case_node_range_check)
-              or else (t^.kind = case_node_no_range_check) then
+          if (n.kind = label_node) or else (n.kind = case_node_range_check)
+              or else (n.kind = case_node_no_range_check) then
             if target_properties.p_7f then
-              value := sym_$displacement(t)
+              value := sym_$displacement(addr(n))
             else
-              value := t^.xl[14]
-          else if t^.kind = inline_constant then
-            value := t^.xp[2]^.xl[3]
+              value := n.xl[14]
+          else if n.kind = inline_constant then
+            value := n.xp[2]^.xl[3]
           else
-            cgerr(7, il_d0, t);
+            cgerr(7, il_d0, addr(n));
           if direct then
             store_fixup_info(p^.xp[6], uobj_direct_index + uobj_direct_base,
                 value)
@@ -1625,17 +1618,18 @@ var
       end;
       7: begin
         emit_16(16#4EF9);
-        emit_32(p^.xp[2]^.xl[14]);
+        value := p^.xp[2]^.xl[14];
+        emit_32(value);
         if direct then begin
           store_fixup_info(p^.xp[6], uobj_direct_index + uobj_direct_base - 4,
-                           p^.xp[2]^.xl[14]);
+                           value);
           store_rel_info(data_section_node, uobj_direct_index +
               uobj_direct_base - 4,
                          sym)
         end
         else begin
           store_fixup_info(p^.xp[6], uobj_obj_pos + data_count + 6,
-                           p^.xp[2]^.xl[14]);
+                           value);
           store_rel_info(data_section_node, uobj_obj_pos + data_count + 6,
                          sym)
         end;
@@ -1648,35 +1642,32 @@ var
         return;
       end;
       9:
-        if has_ecb(p^.xp[2]) then begin
-          t := p^.xp[2];
-          value := t^.xl[27] - t^.xp[48]^.xl[4];
+        if has_ecb(p^.xp[2]) then with p^.xp[2]^: n do begin
+          value := n.xl[27] - n.xp[48]^.xl[4];
           if direct then
-            store_fixup_info(t^.xp[48], uobj_direct_index + uobj_direct_base,
+            store_fixup_info(n.xp[48], uobj_direct_index + uobj_direct_base,
                 value)
           else
-            store_fixup_info(t^.xp[48], uobj_obj_pos + data_count + 10, value);
+            store_fixup_info(n.xp[48], uobj_obj_pos + data_count + 10, value);
         end
-        else begin
-          t := p^.xp[2];
-          value := t^.xp[25]^.xl[14];
+        else with p^.xp[2]^: n do begin
+          value := n.xp[25]^.xl[14];
           if direct then
-            store_fixup_info(t^.xp[47], uobj_direct_index + uobj_direct_base,
+            store_fixup_info(n.xp[47], uobj_direct_index + uobj_direct_base,
                 value)
           else
-            store_fixup_info(t^.xp[47], uobj_obj_pos + data_count + 10, value);
+            store_fixup_info(n.xp[47], uobj_obj_pos + data_count + 10, value);
         end;
-      11: begin
-        t := p^.xp[2];
-        if t^.kind = char_ob then begin
-          emit_8(t^.xc[11]);
+      11: with p^.xp[2]^: n do begin
+        if n.kind = char_ob then begin
+          emit_8(n.xc[11]);
           emit_8(chr(0));
           emit_16(0);
         end
         else begin
-          emit_data(t^.str_chars, t^.str_len, 1);
-          if (t^.str_len & 3) <> 0 then
-            for k := 1 to 4 - (t^.str_len & 3) do
+          emit_data(n.str_chars, n.str_len, 1);
+          if (n.str_len & 3) <> 0 then
+            for k := 1 to 4 - (n.str_len & 3) do
               emit_8(chr(0));
         end;
         return;

@@ -44,7 +44,7 @@
   77, 83): 0 move, 1 add, 2 subtract, 3 and, 4 or, 12 not, 13 a shift
   (x its kind: 2 logical right, 3 left), 16 bchg, 63 bfins; operand
   modes (f1) 1 a register, 2 d(An), 8 (An)+, 13 a floating register.
-  delay.pas's word table at 0x169968 (delay_378: a class's width in
+  delay.pas's word table at 0x169968 (class_size: a class's width in
   bytes) as cg_fp.pas declares it.
 
   Not known from the original: the names of the module's variables, the
@@ -71,7 +71,7 @@ type
 var
   { delay.pas's data (cc.m68k 0x169968, absolute): a word for each
     register class, its width in bytes. }
-  delay_378: extern array [0..15] of 0..255;
+  class_size: extern array [0..15] of 0..255;
 
   opa: codegen_$uads_t;                 { +0 }
   opb: codegen_$uads_t;                 { +24 }
@@ -758,7 +758,7 @@ begin
     end;
     bit := lshft(bit, 1);
   end;
-  width := delay_378[s.desc.rlen];
+  width := class_size[s.desc.rlen];
   byte := (width * 8 - 1 - pos) div 8;
   address(s.left, 0, opa);
   if opa.f1 = 2 then begin
@@ -1628,7 +1628,7 @@ memory:
       address(s.left, 0, opb);
       emit(0, rlen, opb, opa, rlen);
       unlock(opb);
-      invalidate(opb, delay_378[rlen]);
+      invalidate(opb, class_size[rlen]);
       setresult(opa.f2, s.left, rlen);
     end;
     22, 20: begin
@@ -1656,7 +1656,7 @@ memory:
       release(opa);
       address(s.left, 0, opa);
       emit(0, rlen, opa, opb, rlen);
-      invalidate(opb, delay_378[rlen]);
+      invalidate(opb, class_size[rlen]);
       goto done;
     end;
     11:

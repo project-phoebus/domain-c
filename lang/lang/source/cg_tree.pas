@@ -135,7 +135,7 @@ type
 var
   { delay.pas's data (cc.m68k 0x169968, absolute): a word for each
     register class, its width in bytes. }
-  delay_378: extern array [0..15] of 0..255;
+  class_size: extern array [0..15] of 0..255;
 
   { add_node.pas's swap_cc (cc.m68k 0x2C2080, absolute): a comparison's
     condition with its operands swapped. }
@@ -2758,7 +2758,7 @@ var
         address(n, 0, m)
       else begin
         if t^.kind <> alloc_temp then
-          t := allocate_temp(delay_378[size], true, n);
+          t := allocate_temp(class_size[size], true, n);
         address(t, size, m);
       end;
       emit(0, size, m, a, 0);
@@ -3312,13 +3312,13 @@ begin
       cg_assign's +6 bit 14) or a cleared register; wider signed by
       s_extend; narrower the operand as it is in the narrower class. }
     extend_top:
-      if delay_378[n^.desc.rlen] > delay_378[n^.desc.w6] then begin
+      if class_size[n^.desc.rlen] > class_size[n^.desc.w6] then begin
         if not n^.desc.flags.signed then begin
           if (14 in il_$node_ptr_t(n)^.xs[1]) then begin
             tree_rlen := n^.desc.rlen;
             n^.desc.rlen := n^.desc.w6;
             load_result(il_$node_ptr_t(n), 1, opr);
-            anyconst(rshft(-1, 32 - delay_378[n^.desc.rlen] * 8),
+            anyconst(rshft(-1, 32 - class_size[n^.desc.rlen] * 8),
                 tree_rlen, ops);
             emit(3, tree_rlen, opr, ops, 0);
             n^.desc.rlen := tree_rlen;
@@ -4536,7 +4536,7 @@ end;
   0x1085B4, 0x376 bytes: cg_addr_2ba counted up first; the size at -54
   for loadcse; the statement's word at +43 (`andi.l #0xFFFF00' of the
   longword at +42) and at_backend_506 (0x35645C); the class table
-  0x169968 (delay_378) for the temporary's size.
+  0x169968 (class_size) for the temporary's size.
 
   Not known from the original:
   - the statement's field at +43, a 189's tree's +18 flag. }
@@ -4631,7 +4631,7 @@ begin
       end
       else if r = 31 then
         if t^.xp[10]^.kind <> alloc_temp then
-          t^.xp[10] := allocate_temp(delay_378[size], true, t^.xp[10]);
+          t^.xp[10] := allocate_temp(class_size[size], true, t^.xp[10]);
     end;
     cse_use_ob: begin
       t := p^.xp[5];
@@ -4647,7 +4647,7 @@ begin
           if t^.xp[10]^.kind <> alloc_temp then
             if at_backend_506 then
               if t^.xw[9] < 0 then
-                t^.xp[10] := allocate_temp(delay_378[size], true,
+                t^.xp[10] := allocate_temp(class_size[size], true,
                     t^.xp[10]);
         if r <> 31 then
           if t^.xp[3] <> p^.xp[6] then begin

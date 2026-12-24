@@ -1675,7 +1675,7 @@ begin
   b := lir_41fc;
   b^.f14.kind := ord(block$return);
   b^.f14.path_to := ord(block$return);
-  if ord(target_properties.p_bf[2]) >= 128 then begin
+  if target_properties.p_c1 then begin
     exs_$start_all_exception_handlers_of_routine_enquiry;
     h := exs_$routines_next_exception_handler;
     while h <> nil do begin

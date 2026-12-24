@@ -1320,7 +1320,7 @@ begin
     q4 := typ.flags.b25_4;
     sym := il_$node_ptr_t(f);
     line := name^.line;
-    type_exp(f^.ftype, addr(typ));
+    type_exp(f, addr(typ));
     offset := offset + f^.offset;
     bf_done := false;
     typ.flags.b25_5 := q5 or typ.flags.b25_5;
@@ -1428,7 +1428,7 @@ begin { body_opr }
         if mode = 11 then
           s := name^.id
         else
-          s := fnd_name(name, false, true);
+          s := fnd_name(name^, false, true);
         if s^.kind = const_name then
           if mode = 0 then begin
             error1(52, name^.line, name^.id);
@@ -3481,16 +3481,20 @@ begin { expr_op }
       swap_top;
       test_ne_zero;
       x260 := 0;
-      type_exp(int_type, addr(cexs_stack[cexs_23bc].typ));
-      init_aux(desc, cexs_stack[cexs_23bc].typ);
+      with cexs_stack[bas] do begin
+        type_exp(int_type, addr(typ));
+        init_aux(desc, typ);
+      end;
     end;
 
     { Logical not. }
     16: begin
       test_ne_zero;
       x260 := 0;
-      type_exp(int_type, addr(cexs_stack[cexs_23bc].typ));
-      init_aux(desc, cexs_stack[cexs_23bc].typ);
+      with cexs_stack[bas] do begin
+        type_exp(int_type, addr(typ));
+        init_aux(desc, typ);
+      end;
     end;
 
     { Conditional: the result the wider of the two values' types. }

@@ -81,7 +81,7 @@
   2 getphase 3 or 4; f6 the absolute's form; x the node, y the
   displacement).  emit's generic instructions as numbers (questions
   77): 0 move, 1 add, 22 lea.  delay.pas's word table at 0x169968
-  (delay_378: a class's width) as cg_fp.pas declares it.
+  (class_size: a class's width) as cg_fp.pas declares it.
 
   Not known from the original: the names of the module's variables
   (cg.ins.pas's), of the locals and the parameters; the IL nodes'
@@ -106,7 +106,7 @@ type
 var
   { delay.pas's data (cc.m68k 0x169968, absolute): a word for each
     register class, its width in bytes. }
-  delay_378: extern array [0..15] of 0..255;
+  class_size: extern array [0..15] of 0..255;
 
 define
   cg_addr_cache, cg_addr_used, cg_addr_locks, cg_addr_regs,
@@ -535,7 +535,7 @@ end;
 
 { chk_assign - the register that is variable n's home (cg_addr_cache)
   for class size: the marked register (getobjcache) first, else the
-  first entry; the classes of the same width (delay_378), and an
+  first entry; the classes of the same width (class_size), and an
   address register exactly when size is 5.
 
   0x0EF6F8, 0xDA bytes: `seq' of size = 5 against `sne' of the
@@ -557,14 +557,14 @@ begin
     r := getobjcache(n);
     if r <> 31 then
       if cg_addr_cache[r].obj = n then
-        if delay_378[cg_addr_cache[r].size] = delay_378[size] then
+        if class_size[cg_addr_cache[r].size] = class_size[size] then
           if (size = 5) = (r in [8..15]) then begin
             chk_assign := r;
             return;
           end;
     for i := 0 to 23 do
       if cg_addr_cache[i].obj = n then
-        if delay_378[cg_addr_cache[i].size] = delay_378[size] then
+        if class_size[cg_addr_cache[i].size] = class_size[size] then
           if (size = 5) = (i in [8..15]) then begin
             chk_assign := i;
             return;
@@ -717,7 +717,7 @@ begin
   end;
   r := chk_assign(n, size);
   if r <> 31 then
-    if delay_378[cg_addr_regs[r].size] = delay_378[size] then
+    if class_size[cg_addr_regs[r].size] = class_size[size] then
       if (cg_addr_regs[r].obj = n) or else (cg_addr_regs[r].obj2 = n) then begin
         if ((size = 7) or (size = 6)) and (r in [16..23]) then begin
           peek := r;
@@ -898,7 +898,7 @@ end;
   or 4; not for a 138) and x the node.
 
   0x0EFE7E, 0x238 bytes: peek's result stored to a.f2 at once; the
-  offset test zero-extends delay_378's words (`clr.l; move.w') before
+  offset test zero-extends class_size's words (`clr.l; move.w') before
   adding +32; `andi.l #6', `andi.l #0x18' of getphase's set; `bset
   #0/#2,(9,A3)'. }
 
@@ -924,7 +924,7 @@ begin
     o := cg_addr_regs[a.f2].obj;
     if (o = m) or else
         ((m^.xp[6] = o) and then
-         (delay_378[size] + m^.xl[8] = delay_378[cg_addr_regs[a.f2].size]) and then
+         (class_size[size] + m^.xl[8] = class_size[cg_addr_regs[a.f2].size]) and then
          (m^.kind = disp_node)) then begin
       if cg_addr_regs[a.f2].w14 = 2 then begin
         r := 31;
@@ -1011,7 +1011,7 @@ end;
   temporary's (152) owner is hidden from the alias descriptor.
 
   0x0F011C, 0x274 bytes: the entries and records stepped together
-  (`dbf' of 24); delay_378's words zero-extended as the sizes; getphase
+  (`dbf' of 24); class_size's words zero-extended as the sizes; getphase
   is called for an object already set nil (its result then tested). }
 
 procedure invalidate;
@@ -1052,7 +1052,7 @@ begin
         if not ((cg_addr_cache[r].obj <> nil) and then
                 (cg_addr_cache[r].obj^.kind = cse_parent_ob) and then
                 (cg_addr_cache[r].obj^.xp[1] = obj)) then begin
-          alias_$alias_desc_with_size(obj, delay_378[size], d);
+          alias_$alias_desc_with_size(obj, class_size[size], d);
           if alias_$related(ad, d) then
             obj := nil;
           ph := getphase(obj);
@@ -1067,7 +1067,7 @@ begin
         if not ((cg_addr_cache[r].obj <> nil) and then
                 (cg_addr_cache[r].obj^.kind = cse_parent_ob) and then
                 (cg_addr_cache[r].obj^.xp[1] = obj2)) then begin
-          alias_$alias_desc_with_size(obj2, delay_378[size], d);
+          alias_$alias_desc_with_size(obj2, class_size[size], d);
           if alias_$related(ad, d) then
             obj2 := nil;
           ph := getphase(obj2);
@@ -1208,7 +1208,7 @@ begin
   if (k = 11) or else (k = 9) then
     len := cg_tree_ptr_t(d)^.desc.size
   else
-    len := delay_378[k];
+    len := class_size[k];
   if not ((k = 11) or (k = 9)) then begin
     load_operand(c, k, t);
     if cg_tree_ptr_t(n)^.opnd[1]^.kind <> alloc_temp then
@@ -1295,7 +1295,7 @@ begin
   if (k = 11) or else (k = 9) then
     len := cg_tree_ptr_t(n)^.desc.size
   else
-    len := delay_378[k];
+    len := class_size[k];
   if cg_tree_ptr_t(n)^.op = addr_top then
     if cg_tree_ptr_t(n)^.opnd[1]^.kind = gen_tree_node then
       if cg_tree_ptr_t(cg_tree_ptr_t(n)^.opnd[1])^.op = addr_top then
@@ -2164,7 +2164,7 @@ begin
       if at_backend_506 then begin
         m := cg_tree_ptr_t(n)^.opnd[1];
         if (m^.kind <> alloc_temp) or else
-            ((delay_378[size] > m^.xl[2]) and then ((size <= 8) or else (size = 12))) then
+            ((class_size[size] > m^.xl[2]) and then ((size <= 8) or else (size = 12))) then
           cgerr(14, cg_line, n);
         a.y := cg_tree_ptr_t(n)^.opnd[1]^.xl[1];
       end
@@ -2177,7 +2177,7 @@ begin
       if at_backend_506 then begin
         m := cg_tree_ptr_t(n)^.opnd[1];
         if (m^.kind <> alloc_temp) or else
-            ((delay_378[size] > m^.xl[2]) and then ((size <= 8) or else (size = 12))) then
+            ((class_size[size] > m^.xl[2]) and then ((size <= 8) or else (size = 12))) then
           cgerr(14, cg_line, n);
         a.y := cg_tree_ptr_t(n)^.opnd[1]^.xl[1];
       end

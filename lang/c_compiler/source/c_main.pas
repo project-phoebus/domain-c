@@ -984,7 +984,7 @@ begin
         prtint(summary, lex_infos, 4, false);
         prtcats(summary, ' info msgs', 10);
       end;
-      prtcats(summary, ', ', 2);
+      prtcats(summary, '  ', 2);
       prtcats(summary, cargs_$version_string, cargs_$version_length);
       len := summary.length;
       if (iosub_$object_open in iosub_$state) and then (lex_errors = 0) then begin

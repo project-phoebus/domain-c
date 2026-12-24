@@ -2648,7 +2648,7 @@ var
   i, jump, b, last, anchor, nx: instr_ptr_t;
   after: boolean;
 begin
-  trace_pass_start('POST_$FORWARD_EMPTY_BLOCK', 25);
+  trace_pass_start('POST_$FORWARD_ENPTY_BLOCK', 25);
   bb := post_rtn^.bbs;
   while bb <> nil do begin
     trace_block_entry(bb);

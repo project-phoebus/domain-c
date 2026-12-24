@@ -466,8 +466,8 @@ answered by this policy and needs no reply.
 66. Translator Q: outbin.pas declares other units' cells it reaches
    absolutely, as unix_objmod.pas did with emit's: emit_108 (emit.pas
    +0x108..+0x11B; +0x110 here a count_t for its low word),
-   cg_top_130 (cg_top.pas +0x130, the block's line table), delay_378
-   and delay_398 (delay.pas +0x378, +0x398: two word tables ln_end
+   cg_top_130 (cg_top.pas +0x130, the block's line table), class_size
+   and type_class (delay.pas +0x378, +0x398: two word tables ln_end
    indexes), opinfo_opword and opinfo_names (opinfo.pas, the unit with
    no code: 0x2CF9E2 and 0x2D05C4) and dbl_to_real (kfold).  The names
    are by offset; the owners' units (or a back-end insert, codegen or
@@ -545,8 +545,8 @@ answered by this policy and needs no reply.
    original probably had one variable per library routine.  Which
    routine each is is not known (opt_vector and cg_tree read others).
 
-76. Translator T: delay.pas's word tables at +0x378 and +0x398 (delay_378,
-   delay_398) are declared again in cg_fp.pas and cg_call.pas, as
+76. Translator T: delay.pas's word tables at +0x378 and +0x398 (class_size,
+   type_class) are declared again in cg_fp.pas and cg_call.pas, as
    outbin.pas does (question 66).  cg_tree opens
    lang/lang/source/delay.ins.pas, the likely home; it does not exist yet.
 

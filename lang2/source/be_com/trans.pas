@@ -1195,7 +1195,7 @@ begin
                                    operand$fp_reg_pair_physical,
                                    operand$fp_reg_pair_like]) then
                 if lr^.mate <> nil then
-                  merge_mate_lr(o.lts, blr);
+                  merge_mate_lr(o.lts, blr^.mate);
             o.lts^.f2.final := true;
             split_lts_for_merge(o.lts, rest);
             tr_utils_$merge_lrs(blr, o.lts^.lr^, nil, false, true);
@@ -1589,7 +1589,7 @@ begin
                                    operand$fp_reg_pair_physical,
                                    operand$fp_reg_pair_like]) then
                 if lr^.mate <> nil then
-                  merge_mate_lr(o.lts, blr);
+                  merge_mate_lr(o.lts, blr^.mate);
             split_lts_for_merge(o.lts, rest);
             tr_utils_$merge_lrs(blr, lr^, base^.bb, false, true);
             reattach_split_lts(rest);

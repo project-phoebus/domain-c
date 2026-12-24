@@ -445,7 +445,7 @@ begin
   if at_backend_switches.sw11 then
     vfmt_$write('ADD_EXECEPTION_TABLE_ENTRY:  frame=%8lh   start_PC=%4lh   size=%4lh%.',
                 frame, start, len);
-  gen_unwind_$add_exception_table_entry(frame, -1, start, len, frame);
+  gen_unwind_$add_exception_table_entry(addr(frame), -1, start, len, frame);
 end;
 
 { bin_$put_cc_long_to_pure_text - a code cell's instruction word, with

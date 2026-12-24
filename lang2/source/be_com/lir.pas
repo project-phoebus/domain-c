@@ -2542,7 +2542,7 @@ begin
         i^.h.lsq := i^.h.lsq ! 2;
     end;
     isbr := a.class = class$call;
-    if ord(target_properties.p_bf[2]) >= 128 then
+    if target_properties.p_c1 then
       if isbr or else hw.h.may_generate_an_exception then begin
         k := utils_$find_unused_operand_slot(i, 1);
         with i^.opnds[k]: xop do begin
@@ -3311,7 +3311,7 @@ var
   i: instr_ptr_t;
 begin
   begin_instruction(addr(lir_3b80), opc, 0, nil, 2 * lir_41f4 + nargs);
-  if ord(target_properties.p_bf[2]) >= 128 then begin
+  if target_properties.p_c1 then begin
     lir_2f58.h.nopnds := lir_2f58.h.nopnds + 1;
     lir_41a4.l := lir_41a4.l + 12;
   end;

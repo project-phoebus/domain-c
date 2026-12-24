@@ -1381,7 +1381,9 @@ begin { kfold_$general }
     adjust_uc(n, -1);
     adjust_uc(res, 1);
   end;
-  if (res^.kind in [sinteger_ob..ubinteger_ob, binteger_ob])
+  if (res^.kind in [tree_node, gen_tree_node, cmp_tree_node,
+                    dindex_node..disp_node, cs_node, cc_call, pf_call,
+                    cse_use_ob, sym_disp_node])
       and then (stmt <> nil) then begin
     x := kf_nodes_ptr_t(il_120)^[res^.xw[5]];
     if (x^.kind = cmp_tree_node) or else (x^.kind = tree_node)

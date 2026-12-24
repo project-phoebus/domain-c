@@ -1236,7 +1236,7 @@ end;
 
   0x26F488, 0x266 bytes: rtn (8), level (12); D0.  The registers there
   are the words at target_properties +0x26 and +0x46 (the low words of
-  p_14[4] and p_14[12], pattern 129); the tenth taken off with the FPP
+  p_14[4] and p_38[3], pattern 129); the tenth taken off with the FPP
   (0x00BC, 0x00A0 0.9, 0x0154 0x0068: round, docs/dpc-gaps.md 7);
   lir_main_c89 and _c88 (bytes) are the most of each live at once.
   `addql #2,SP' after bv_$release_availability_bit_vectors leaves
@@ -1291,7 +1291,7 @@ begin
     lr := lr^.next;
   end;
   ru_nip := target_properties.p_14[4];
-  ru_nfp := target_properties.p_14[12];
+  ru_nfp := target_properties.p_38[3];
   if lir_main_da4 then begin
     ru_nip := round(ru_nip * 0.9);
     ru_nfp := round(ru_nfp * 0.9);
@@ -2257,7 +2257,7 @@ begin
   end
   else begin
     bound := ru_bb_ptr_t(instr^.bb)^.max_fp;
-    nregs := target_properties.p_14[12];
+    nregs := target_properties.p_38[3];
   end;
   bound := round(bound * 0.75);
   nregs := nregs - 2;
@@ -2388,7 +2388,7 @@ begin
   end
   else begin
     bound := ord(ru_instr_ptr_t(k)^.fp_live);
-    n := target_properties.p_14[12];
+    n := target_properties.p_38[3];
   end;
   bound := bound + 4;
   if n - 2 > bound then

@@ -3867,7 +3867,7 @@ var
               m^.flags := m^.flags - [phase_vol] + [phase_volexpr];
           end
         else begin
-          if (target_properties.p_85 < chr(128)) and then not opt_track_lines and then
+          if (not target_properties.p_85) and then not opt_track_lines and then
              (m^.op = mul_top) then begin
             if (m^.opnd[1]^.kind = tree_node) and then
                (g_opt_tree_ptr_t(m^.opnd[1])^.op = extend_top) and then (m^.w26 = 4) and then

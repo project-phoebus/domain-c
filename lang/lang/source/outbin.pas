@@ -300,8 +300,8 @@ var
   { delay.pas's data (A5 0x1695F0) +0x378 and +0x398 (0x169968,
     0x169988, absolute): two tables of words ln_end indexes, a register
     class by an argument's kind and the class's code. }
-  delay_378: extern array [0..15] of 0..255;
-  delay_398: extern array [0..15] of 0..15;
+  class_size: extern array [0..15] of 0..255;
+  type_class: extern array [0..15] of 0..15;
 
   { The module's data, in the image's order. }
   fp_names: array [16..23] of outbin_fp_name_t := [
@@ -1233,7 +1233,7 @@ begin
       put_ln_index(ord(blk^.xc[293]) * 2);
       for i := 1 to ord(blk^.xc[293]) do begin
         if blk^.blk_parm_class[i] < 6 then
-          put_ln_index(delay_378[delay_398[blk^.blk_parm_class[i]]])
+          put_ln_index(class_size[type_class[blk^.blk_parm_class[i]]])
         else
           put_ln_index(0);
       end;

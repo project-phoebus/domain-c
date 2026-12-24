@@ -643,11 +643,11 @@ var
   f: ra_set64_t;
 begin
   ra_ip_zero := target_properties.p_14[0];
-  ra_fp_zero := target_properties.p_14[9];
+  ra_fp_zero := target_properties.p_38[0];
   ra_ip_unalloc := [0..31] - [target_properties.p_14[2] ..
       target_properties.p_14[2] + target_properties.p_14[4] - 1];
-  f.s := [0..63] - [target_properties.p_14[10] ..
-      target_properties.p_14[10] + target_properties.p_14[12] - 1];
+  f.s := [0..63] - [target_properties.p_38[1] ..
+      target_properties.p_38[1] + target_properties.p_38[3] - 1];
   ra_fp_unalloc.hi := f.hi;
   ra_fp_unalloc.lo := f.lo;
   if ra_ip_zero >= 0 then
@@ -3965,7 +3965,7 @@ begin
   ra_ip_alloc := [0..31] - ra_ip_unalloc;
   f.hi := bv_word_t(conv^.fp60[0]);
   f.lo := bv_word_t(conv^.fp60[1]);
-  ra_fp_zero := target_properties.p_14[9];
+  ra_fp_zero := target_properties.p_38[0];
   if ra_fp_zero >= 0 then begin
     g.s := [ra_fp_zero];
     f.s := f.s + g.s;
@@ -3974,8 +3974,8 @@ begin
   ra_fp_reserved.lo := f.lo;
   f.hi := f.hi + bv_word_t(lir_4208);
   f.lo := f.lo + bv_word_t(lir_4204);
-  g.s := [0..63] - [target_properties.p_14[10] ..
-      target_properties.p_14[10] + target_properties.p_14[12] - 1];
+  g.s := [0..63] - [target_properties.p_38[1] ..
+      target_properties.p_38[1] + target_properties.p_38[3] - 1];
   f.s := f.s + g.s;
   ra_fp_unalloc.hi := f.hi;
   ra_fp_alloc.hi := [0..31] - ra_fp_unalloc.hi;

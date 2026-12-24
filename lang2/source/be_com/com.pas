@@ -2219,7 +2219,7 @@ var
   lr: lr_ptr_t;
   ex, s: lts_ptr_t;
 begin
-  if contents = nil then
+  if exits = nil then
     return;
   if com_bb_v_ptr_t(exits)^.next142 <> nil then
     return;

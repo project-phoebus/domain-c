@@ -130,7 +130,7 @@ type
   at_words_ptr_t = ^at_words_t;
   at_words_t = array [0..16#3FFFFFF] of 0..65535;
   at_bytes_ptr_t = ^at_bytes_t;
-  at_bytes_t = array [0..16#7FFFFFF] of 0..255;
+  at_bytes_t = packed array [0..16#7FFFFFF] of 0..255;
   at_ptrs_ptr_t = ^at_ptrs_t;
   at_ptrs_t = array [0..16#3FFFFFF] of univ_ptr;
 

@@ -74,8 +74,8 @@ var
     declares them the same way): words by register class, the bytes of
     a class (+0x378) and the size an argument of a class is pushed in
     (+0x398). }
-  delay_378: extern array [0..15] of 0..255;
-  delay_398: extern array [0..15] of 0..15;
+  class_size: extern array [0..15] of 0..255;
+  type_class: extern array [0..15] of 0..15;
 
 { cg_call_$is_a_nint - n is a conversion (41) of class 11 (a 138 or 137
   tree).
@@ -164,7 +164,7 @@ end;
   size.
 
   0x0F6A46, 0xD2 bytes, no A5: the class tables at 0x2C33C8
-  (runbackend_18) and 0x169968 (delay_378), absolute. }
+  (runbackend_18) and 0x169968 (class_size), absolute. }
 
 procedure cg_call_$alias_size_expand(
     n: il_$node_ptr_t;
@@ -177,14 +177,14 @@ begin
     if d.class = 1 then begin
       if d.sym <> nil then
         if d.sym^.kind = fortran_symbol then
-          d.size := delay_378[runbackend_18[d.sym^.xn[5].n1]];
+          d.size := class_size[runbackend_18[d.sym^.xn[5].n1]];
     end
     else if d.base <> nil then begin
       v := d.base;
       if v^.kind = fortran_symbol then
-        d.size := delay_378[runbackend_18[v^.xn[5].n1]]
+        d.size := class_size[runbackend_18[v^.xn[5].n1]]
       else if v^.kind in [tree_node, gen_tree_node, cmp_tree_node] then
-        d.size := delay_378[v^.tr_rlen];
+        d.size := class_size[v^.tr_rlen];
     end;
   end
   else begin
@@ -254,7 +254,7 @@ end;
   arguments copied with their sizes from its +20 words; each argument's
   class (D5) from the callee (a routine type's flags and nibbles, a
   block's words at +394 or +396, a routine variable type's at +80) or
-  from the constant's kind; classes below 6 pushed in delay_398's size
+  from the constant's kind; classes below 6 pushed in type_class's size
   (4 and 5 swapped when the other is in a register), 6 copied (its
   parameter's +28 bits rounded to even bytes), else an address (a
   register locked and moved, a 109 variable's value moved to a new
@@ -667,7 +667,7 @@ begin
         end;
       end;
       if cls < 6 then begin
-        w := delay_398[cls];
+        w := type_class[cls];
         if peek(arg, w) = 31 then
           case w of
             5:
@@ -767,8 +767,8 @@ begin
             end;
           end;
           w := 5;
-          if delay_398[cls] < 5 then
-            w := delay_398[cls];
+          if type_class[cls] < 5 then
+            w := type_class[cls];
           emit(23, w, op1, cg_null_ads, 0);
         end;
       end;
@@ -984,7 +984,7 @@ begin
       with cg_addr_regs[r] do begin
         if (obj <> nil) and then (obj <> il_178) then
           if cg_call_$obj_is_modifiable_by_param(obj) then begin
-            alias_$alias_desc_with_size(obj, delay_378[size], d);
+            alias_$alias_desc_with_size(obj, class_size[size], d);
             if (cg_addr_cache[r].obj <> nil) and then
                 (cg_addr_cache[r].obj = obj) and then
                 (cg_addr_cache[r].size = size) and then
@@ -996,7 +996,7 @@ begin
           end;
         if (obj2 <> nil) and then (obj2 <> il_178) then
           if cg_call_$obj_is_modifiable_by_param(obj2) then begin
-            alias_$alias_desc_with_size(obj2, delay_378[size], d);
+            alias_$alias_desc_with_size(obj2, class_size[size], d);
             if (cg_addr_cache[r].obj <> nil) and then
                 (cg_addr_cache[r].obj = obj2) and then
                 (cg_addr_cache[r].size = size) and then
@@ -1010,7 +1010,7 @@ begin
       with cg_addr_cache[r] do
         if (obj <> nil) and then live then
           if cg_call_$obj_is_modifiable_by_param(obj) then begin
-            alias_$alias_desc_with_size(obj, delay_378[size], d);
+            alias_$alias_desc_with_size(obj, class_size[size], d);
             cg_call_$kill_any_param_alias(n, d, live, dummy);
           end;
     end;

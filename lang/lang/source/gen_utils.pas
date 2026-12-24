@@ -363,7 +363,7 @@ function make_new_addr_con(
 label
   in_section;
 var
-  name: cargs_$chars_t;
+  name: array [1..4096] of char;
   info: array [1..280] of char;
   flags: integer;
   opt: integer;

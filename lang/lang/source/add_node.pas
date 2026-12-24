@@ -188,6 +188,9 @@ type
       4: (l: integer32);                { +0 }
   end;
 
+define
+  swap_cc;
+
 var
   { +0: the condition code of a comparison whose operands add_tn
     swaps, by the code (a code of a word less, 6 and 7 equal and not
@@ -1230,6 +1233,8 @@ var
   (y + z).  The other two operands are combined first (add_tn on the
   stack's top two), then add_tn goes on with the shared operand, the
   inner operator and its descriptor.  Nothing when either has phase 21.
+  The phases are read before the kinds: of a variable that is not a
+  phase but its type's address (+4), so bit 21 of a heap address decides.
 
   0x0A18C2, 0x1FA bytes, link #-16: add_tn's frame from (A6); the
   entries indexed `lsl.w #6' (16-bit).

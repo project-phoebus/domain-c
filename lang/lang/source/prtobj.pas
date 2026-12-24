@@ -286,11 +286,11 @@ begin
         end;
       field_name: begin
         prtobj(s, il_$node_ptr_t(obj)^.xp[2]);
-        add_kind_if_full('(pfield)');
+        add_kind_if_full('(field)');
       end;
       pfield_name: begin
         prtobj(s, il_$node_ptr_t(obj)^.xp[2]);
-        add_kind_if_full('(field)');
+        add_kind_if_full('(pfield)');
       end;
       procedure_blk: begin
         prtobj(s, il_$node_ptr_t(obj)^.xp[74]);
