@@ -3,3 +3,8 @@ ctape
 __pycache__/
 *.pyc
 .DS_Store
+
+# dcc: build directories, and the emulator if it is put here
+dcc/build/
+dcc/build-mac/
+dcc/musashi/
