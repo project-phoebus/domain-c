@@ -130,8 +130,10 @@ bit 21 of a heap address, on Domain/OS too. The source keeps the slip. `RT_HEAP`
 
 ## Open
 
-- **Overflow while folding** (`1e300*1e300`) gives a diagnostic on macOS and stops the
-  m68k build. There is no reference yet for what cc 6.9 does.
+- **Overflow while folding** (`1e300*1e300`): dcc gives an error on macOS, and the
+  m68k build stops. cc 6.9 under MAME gives infinity, but that is no reference: a
+  Domain/OS program starts with the overflow trap enabled (FPCR `F400`), and MAME
+  seems not to raise it. What a real node did is not known.
 - **`-tree af` leaves an empty `.bin`.** The next run then refuses to replace it, as
   it is not an object module. Delete it first; `check.py` does.
 - **The back end:** the names of `LOC_BUILD__` and others have no function yet.
