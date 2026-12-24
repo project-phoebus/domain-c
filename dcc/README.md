@@ -9,10 +9,15 @@ There are two builds:
   the test build. Where the two differ, the fault is in dpc or in the run time;
   where both differ from Apollo's cc 6.9, it is in the reconstruction.
 
-**State, 2026-12-24.** The front end works in both. Their trees equal Apollo's for
-all 13 files of `ref/`, 13,473 lines. The back end
-runs but writes no object yet: dpc refuses nested routines as parameters
-(`docs/dpc-gaps.md` 21), and every object needs one.
+**State, 2026-12-24.** Both make trees, listings and m68k objects.
+
+- The trees equal Apollo's for all 13 files of `ref/`, 13,473 lines.
+- Over the source repository's 1519 C files, at `-opt 0` and `-opt 3`, the macOS
+  program was compared with Apollo's own `cc.m68k` in the emulator: 2370 objects are
+  equal, 8 differ, and both refuse the other 660 compilations. Most of those lack a
+  header here, or are not C for cc 6.9.
+- The 8 are all at `-opt 3`: Apollo's code compares records with unset fields there
+  (see "The macOS build"). With cleared frames on both sides, none differs.
 
 ```sh
 python3 dcc/build_mac.py                    # the macOS program: dcc/build-mac/dcc
@@ -40,6 +45,7 @@ which is not kept here.
 | `rt/heap.c` | the heap: SR10.2's own algorithm, as the compiler's work depends on addresses |
 | `rt/mac.c` | the macOS frame: start-up, clean-up handlers, floating-point faults, the library's few assembly routines |
 | `rt/emu.c`, `rt/m68k.ld` | the m68k frame: loads the program, turns a call of an outside name into a call of `rt.c` |
+| `compare/` | runs Apollo's own cc 6.9 in the emulator, and compares objects |
 | `a64/` | the aarch64_be back end, its command and its tests |
 | `kgt.py`, `kgt.txt` | the names SR10.2's installed libraries define |
 
@@ -64,6 +70,22 @@ which is not kept here.
   has a syntax error on line 5, left in: the messages are compared too.
 - `check.py` numbers node addresses in order of appearance and leaves out the
   summary of times. Nothing else is adjusted.
+
+## Comparing objects
+
+```sh
+python3 dcc/build.py                 # the emulator, the library, the stubs
+python3 dcc/compare/apollo.py        # Apollo's cc.m68k: dcc/build/apollo/dcc
+python3 dcc/compare/duel.py gen 60 1000     # random programs, from seed 1000
+python3 dcc/compare/duel.py files LIST      # C files of the source repository
+```
+
+- `apollo.py` runs the bytes of Apollo's image, not a reconstruction of them, so it is
+  a quick reference: seconds, where MAME takes a minute or two to start.
+- When it disagrees with dcc, suspect the run time first: both use `rt.c`.
+- One known difference: the last bit of a folded floating-point constant. In the
+  emulator the library's software arithmetic does the folding (`0.1 * 0.1` ends in
+  `7b`). A 68881 gives `7c`, and so does the macOS program.
 
 ## What the program needs from outside
 
@@ -197,5 +219,3 @@ bit 21 of a heap address, on Domain/OS too. The source keeps the slip. `RT_HEAP`
   seems not to raise it. What a real node did is not known.
 - **`-tree af` leaves an empty `.bin`.** The next run then refuses to replace it, as
   it is not an object module. Delete it first; `check.py` does.
-- **The back end:** the names of `LOC_BUILD__` and others have no function yet.
-- **The preprocessor** has no reconstruction.
