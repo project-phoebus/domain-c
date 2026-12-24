@@ -435,6 +435,12 @@ begin
     signed := true;
     return;
   end;
+  if (p^.kind = addr_con) or else (p^.kind = reloc_absolute_addr_con) then begin
+    { type_exp gives the type of what is at the address }
+    class_of := rlen_addr;
+    size := 4;
+    return;
+  end;
   type_exp(p, addr(t));
   size := t.size;
   signed := t.low < 0;
