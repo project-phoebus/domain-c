@@ -212,6 +212,10 @@ register. The tree does not have it: the front end notes it when it builds the c
 (`a64_$note`). `build_mac.py` puts these lines into its copies of `c_expr_sem.pas` and
 `add_node.pas`; the reconstruction is unchanged, and so are the m68k objects.
 
+Of such an argument of 4 bytes, not a real number, both halves of the register (or of the
+8 bytes on the stack) have the value. Old C lets a longword meet a parameter that is a
+structure of 4 bytes (`leave("vcomp", SH_$INTERNAL)`), which on the m68k is the same.
+
 ## The heap's place matters
 
 cc 6.9 has a slip that both images show: `distribute` in `add_node.pas` tests a

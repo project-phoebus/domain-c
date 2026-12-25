@@ -1321,11 +1321,11 @@ procedure call;
 var
   a: args_t;
   r: regs_t;
-  callee, desig, g, v: np;
+  callee, desig, g, v, v_known: np;
   i, j, count, first: integer;
   cls, heading, k: integer;
   size, sz, target, hidden, blk, pos, sig: integer32;
-  cc, by_address, variable, here, to_block, to_regs, signed: boolean;
+  cc, by_address, variable, here, to_block, to_regs, signed, twice: boolean;
   flags, kind, nr: integer;
 begin
   callee := p^.tr_opnd[1];
@@ -1446,6 +1446,7 @@ begin
         v := nil;
         if callee^.kind in [procedure_blk, function_blk, entry_blk] then
           v := a64_$param_type(callee, i - 1);
+        v_known := v;
         if v = nil then begin
           { The front end's: a tree does not say which member it reaches. }
           v := a64_$noted(desig, i - 1);
@@ -1459,7 +1460,21 @@ begin
             (a64_$param_type(callee, i - 1) = nil)))) then
           kind := 8;
       end;
-      if kind <> 0 then begin
+      { Without a heading C lets a longword meet a parameter that is a
+        structure of 4 bytes, or the reverse; on the 68k they are the same.
+        So the 4 bytes go into both halves: the format gives one no meaning. }
+      twice := cc and then (v_known = nil) and then (size = 4) and then (kind in [0, 8]) and then
+               (k <> rlen_r4);
+      if twice and then (kind = 8) then begin
+        a[j].kind := 8;
+        a[j].n := nr;
+        a[j].slot := temp(8);
+        adr(g);
+        l('	ldr	w0, [x0]~');
+        l('	bfi	x0, x0, #32, #32~');
+        temp_op('str~', 'x', 0, a[j].slot);
+      end
+      else if kind <> 0 then begin
         a[j].kind := kind;
         a[j].n := nr;
         a[j].slot := temp(size);
@@ -1497,7 +1512,12 @@ begin
               end
               else
                 val(g, rlen_long);
-              keep(rlen_long, a[j].slot);
+              if twice then begin
+                l('	bfi	x0, x0, #32, #32~');
+                temp_op('str~', 'x', 0, a[j].slot);
+              end
+              else
+                keep(rlen_long, a[j].slot);
             end;
           otherwise
             nope('an argument of size~', size);
