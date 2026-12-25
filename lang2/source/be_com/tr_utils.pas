@@ -2630,7 +2630,7 @@ begin
     while p <> nil do begin
       ok := false;
       if try_both
-         and can_adjust_creation_point(p, add^.opnds[2].lts, add, disp, 0)
+         and then can_adjust_creation_point(p, add^.opnds[2].lts, add, disp, 0)
       then begin
         ok := true;
         b := add^.opnds[2].lts^.refs;
@@ -2800,7 +2800,7 @@ begin
       if (b <> nil) and then (x <> nil) then
         if (b^.lts = lts) and then (x^.h.kind = operand$immediate) then begin
           offset := -x^.value;
-          if not retry and mem_ref_positioned_for_postincrement(
+          if not retry and then mem_ref_positioned_for_postincrement(
                                cur^, nil, true, disp, offset) then begin
             ok := true;
             twiddle := offset <> 0;

@@ -3206,7 +3206,7 @@ begin { expr_op }
             cexs_stack[bas + 1].typ.base^.signed,
             cexs_stack[bas + 1].typ.size, cargs_$options.xansi);
         mult_div_mod_prep;
-        if not cexs_stack[bas].typ.base^.signed and power_of_two then begin
+        if not cexs_stack[bas].typ.base^.signed and then power_of_two then begin
           cexs_23bc := cexs_23bc - 1;
           push_con(shift);
           expr_op(43, name, 2);

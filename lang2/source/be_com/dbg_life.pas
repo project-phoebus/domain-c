@@ -1239,7 +1239,7 @@ begin
                 v^.flast_bb := bb;
             end;
             if o.h.write or else o.h.modify then
-              if not pm or interesting_variable(o.ptr) then begin
+              if not pm or else interesting_variable(o.ptr) then begin
                 dbg_life_$close_pc_range(instr^.l28, ord(o.h.kind), o.h.num);
                 lr := o.ptr;
                 if lr^.mate <> nil then

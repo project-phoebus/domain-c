@@ -5878,7 +5878,7 @@ var
         end;
         done := done or (p = fn_sect^.head);
       until found or done;
-      if found and not has_untouchable_mem_attrs(p^.ads1) and then
+      if found and then not has_untouchable_mem_attrs(p^.ads1) and then
          not has_untouchable_mem_attrs(c^.ads1) then begin
         c^.ads1 := p^.ads2;
         c^.kind := m68881_reg_reg_instyp;
