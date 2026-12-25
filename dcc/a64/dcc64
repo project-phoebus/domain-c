@@ -9,7 +9,10 @@ Options are cc 6.9's: -bss or -nbss, -D, -I, -config ...  -W0,X as cc has
 them is X.  Its -O and -A do nothing here.
 
 Environment: DCC, the compiler (../build-mac/dcc); DCC_ROOT, the tree that
-has sys/ins; LLVM, clang's directory."""
+has sys/ins; LLVM, clang's directory.
+
+dcc64 -returns FILE.c [cc's options] makes no code.  It lists the functions
+that are not void and can end without a return value (returns.py)."""
 import os, subprocess, sys, tempfile
 
 HERE = os.path.dirname(os.path.realpath(__file__))
@@ -20,13 +23,15 @@ CLANG = E('LLVM', '/opt/homebrew/opt/llvm/bin') + '/clang'
 
 
 def main():
-    out, src, opts, a = None, None, [], sys.argv[1:]
+    out, src, opts, a, listing = None, None, [], sys.argv[1:], False
     while a:
         x = a.pop(0)
         if x == '-o':
             out = a.pop(0)
         elif x == '-O' or x == '-c':
             pass
+        elif x == '-returns':
+            listing = True
         elif x == '-A':
             a.pop(0)
         elif x.startswith('-W0,'):
@@ -39,6 +44,19 @@ def main():
             opts.append(x)
     if not src:
         sys.exit(__doc__)
+    if listing:
+        sys.path.insert(0, HERE)
+        import returns
+        with tempfile.TemporaryDirectory(prefix='dcc64') as t:
+            p = subprocess.run([DCC, src, '-b', t + '/unused', '-umsg', *opts, '-l', t + '/list', '-tree', 'af', '-opt', '0'],
+                               env=dict(os.environ, DCC_ROOT=ROOT, DCC_CPP=HERE + '/cpp.py'),
+                               capture_output=True, encoding='latin-1')
+            if p.returncode:
+                print((p.stdout + p.stderr).strip(), file=sys.stderr)
+            else:
+                for x in returns.report(open(t + '/list.lst', encoding='latin-1').read(), src):
+                    print(x)
+        sys.exit(p.returncode)
     out = out or os.path.basename(src)[:-2] + '.s'
     if os.path.exists(out):
         os.remove(out)

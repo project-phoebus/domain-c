@@ -184,6 +184,14 @@ repository's `docs/sau31-native-format.md`. Only the macOS build has this back e
 - There is no optimizer: every variable is in the frame, at the m68k's displacement.
 - `a64/cpp.py` is the preprocessor: clang's, with SR10.2's `/sys/ins` from `$DCC_ROOT`.
 
+`dcc64 -returns FILE.c` makes no code. It lists the functions that are not void and can
+end without a return value, whether they return one elsewhere, and where the file uses
+the value (`a64/returns.py`). An old-style function without a type counts as `int`, so
+most of the list is harmless; look at those whose value is used. Uses in other files are
+not known. Conditions are not evaluated. In 437 files of the source repository it was
+compared with clang's `-Wreturn-type`; they agree but for a function that ends in
+`_exit` or `abort`, which is not listed.
+
 `a64/test/run.py` runs its programs on QEMU, with and without `-bss`, and compares the
 output with clang's for this machine. `--random N` does the same with random programs.
 
