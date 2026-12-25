@@ -118,6 +118,9 @@ var
   known_r, known_size, known_base: static integer := 0;
   known_off, known_line: static integer32 := -1;
   half_loose: static boolean := false;  { a call's x0 was not cut to 32 bits }
+  { The routine calls alloca, found in the first walk: SP moves, and the frame
+    is reached from x29. }
+  sp_moves: static boolean := false;
   skipped: static np := nil;            { a branch that was reversed }
   n_cells: static integer := 0;
   cells: static array [1..max_cells] of cell_t;
@@ -399,7 +402,11 @@ end;
 
 procedure temp_op(in op: univ text_t; reg: char; r: integer; slot: integer32); options(val_param); internal;
 begin
-  if out_max + slot > 4080 then begin
+  if sp_moves then begin
+    near(17, 29, out_max + slot - (frame - 16));
+    c(chr(9)); s(op); c(chr(9)); c(reg); n(r); l(', [x17]~');
+  end
+  else if out_max + slot > 4080 then begin
     near(17, 31, out_max + slot);
     c(chr(9)); s(op); c(chr(9)); c(reg); n(r); l(', [x17]~');
   end
@@ -855,7 +862,8 @@ begin
   if m.base = on_a6 then begin
     o := m.off - a6_off;
     { x29 is frame - 16 above SP. }
-    if (frame - 16 + o >= 0) and then ((frame - 16 + o) mod size = 0) then begin
+    if not sp_moves and then (frame - 16 + o >= 0) and then
+       ((frame - 16 + o) mod size = 0) then begin
       m.base := on_sp;
       m.off := frame - 16 + o;
     end
@@ -978,6 +986,10 @@ begin
   m.base := on_sp;
   m.off := out_max + slot;
   m.sect := nil;
+  if sp_moves then begin
+    m.base := on_x29;
+    m.off := m.off - (frame - 16);
+  end;
   slot_place := m;
 end;
 
@@ -1095,7 +1107,7 @@ var
     if m.base = on_a6 then begin
       m.off := m.off - a6_off;
       m.base := on_x29;
-      if (m.off < -200) and then (frame - 16 + m.off >= 0) and then
+      if not sp_moves and then (m.off < -200) and then (frame - 16 + m.off >= 0) and then
          (frame - 16 + m.off < 400) then begin
         m.off := frame - 16 + m.off;
         m.base := on_sp;
@@ -2353,6 +2365,46 @@ begin
   end;
 end;
 
+{ is_alloca - tree p calls alloca, C's, which the unit does not define. }
+
+function is_alloca(p: np): boolean; options(val_param); internal;
+var
+  f: np;
+begin
+  is_alloca := false;
+  f := p^.tr_opnd[1];
+  if (f^.kind = cc_call) and then (p^.tr_count = 2) and then (p^.tr_rlen <= rlen_addr) then begin
+    f := f^.xp[4];
+    if f^.kind in [procedure_blk, function_blk, entry_blk] then
+      if (f^.blk_atts.bat = extern_bat) or else (f^.blk_atts.bat = forward_bat) then
+        is_alloca := same_name(f^.xp[74], 'alloca~');
+  end;
+end;
+
+{ make_room - alloca(size) in register r: SP goes down by the size, up to a
+  multiple of 16.  The room is above the arguments of later calls, and ends
+  with the routine, as its frame does.  No bytes give 0. }
+
+procedure make_room(size: np; r: integer); options(val_param); internal;
+var
+  k: integer;
+  sz, none: integer32;
+  signed: boolean;
+begin
+  sp_moves := true;
+  k := class_of(size, sz, signed);
+  valx(size, k, ext_of(signed), 0);
+  none := new_label;
+  s('	cbz	w0, ~'); lab(none); eol;
+  l('	add	w0, w0, #15~');
+  l('	and	w0, w0, #0xfffffff0~');
+  l('	sub	sp, sp, w0, uxtw~');
+  near(0, 31, out_max);
+  lab(none); l(':~');
+  if r <> 0 then
+    op2('mov~', rlen_long, r, 0);
+end;
+
 { call - the call of tree p: its value in register r, an aggregate's
   address in x register r.  The arguments are evaluated last first, as
   Apollo's back end does, up to the last one with a call in it; what is left
@@ -2370,6 +2422,10 @@ var
   flags, kind, nr: integer;
   m, f: place_t;
 begin
+  if is_alloca(p) then begin
+    make_room(p^.tr_opnd[2], r);
+    return;
+  end;
   callee := p^.tr_opnd[1];
   desig := callee;
   cc := false;
@@ -2671,7 +2727,7 @@ begin
           st(rlen_long, a[j].reg, m)
         else if (a[j].reg >= 0) and then (a[j].kind <= 7) then begin
           if (a[j].kind = 1) and then (j < count) and then (m.off <= 248) and then
-             (m.off mod 4 = 0) then
+             (m.off >= -256) and then (m.off mod 4 = 0) then
             done_two := (a[j + 1].kind = 1) and then (a[j + 1].reg >= 0);
           if done_two then begin
             s('	stp	w~'); n(a[j].reg); s(', w~'); n(a[j + 1].reg); s(', ~'); mem(m); eol;
@@ -2699,10 +2755,16 @@ begin
         end;
       end;
   end;
-  if variable and then (target < 0) then
-    adr(callee, 8);
+  if variable then
+    if target < 0 then
+      adr(callee, 8)
+    else if sp_moves or else (out_max + target > 32760) then begin
+      { Far away its load would change x16, the cell's address. }
+      back(rlen_addr, 8, target);
+      target := -1;
+    end;
   if to_block then begin
-    near(9, 31, out_max + blk);
+    address(slot_place(blk), 9);
     imm(10, size);
   end;
 
@@ -3469,6 +3531,7 @@ begin
   temp_area := 0;
   frame := 16;
   first_label := next_label;
+  sp_moves := false;
   body(b, a, disp, count);
   out_max := up(out_now, 16);
   temp_area := temp_max;

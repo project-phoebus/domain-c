@@ -213,6 +213,10 @@ format). Give it where the function is defined and where it is called. `lists_la
 `regcmp`, `regex` and `ftn_$cs_concat`. A name of one program goes by the option, as another
 program may have a plain function of that name.
 
+`alloca` is a built-in when the unit does not define it: the stack goes down by the size,
+rounded up to 16, until the function returns; a size of 0 gives 0. In such a function
+the frame is reached from x29.
+
 `a64/test/run.py` runs its programs on QEMU, with `-bss`, `-nbss` and `-nbss -pic`, and compares the
 output with clang's for this machine. `--random N` does the same with random programs,
 and `--calls N` with random argument lists: each goes to functions that take it from the
@@ -232,6 +236,7 @@ The code does what cc 6.9's trees say, so its rules and its faults are the m68k'
 - Two values of `&&`, `||` or `!` in one operation can share a temporary:
   `(a && b) * (c || 5)`, inside a further `||`, multiplies the second by itself. Apollo's
   cc 6.9 makes the same object.
+- `-c` of a `char` is done in a byte (`neg.b`): for -128 it is -128 again.
 - `static int t[];`, then a routine with another data section (`#section`) that uses `t`,
   and only then its size: the routine gets the start of the file's data, not `t`.
   Apollo's cc 6.9 makes the same object. It warns that the size of `t` was zero.
