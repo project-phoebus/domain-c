@@ -197,8 +197,9 @@ itself) names a function that takes the address of its last parameter for a list
 arguments, though its heading does not say so. Its arguments go in a block (4.3 of the
 format). Give it where the function is defined and where it is called. `lists_last` in
 `a64_gen.pas` has the libraries' own: `glb_print`, `glb_print_st`, `drml_printf`,
-`rpc_$printf`, `strlog`, `execl`, `execle`, `execlp`, `invokel`, `invokele`, `invokelp`
-and `regcmp`.
+`rpc_$printf`, `strlog`, `execl`, `execle`, `execlp`, `invokel`, `invokele`, `invokelp`,
+`regcmp`, `regex` and `ftn_$cs_concat`. A name of one program goes by the option, as another
+program may have a plain function of that name.
 
 `a64/test/run.py` runs its programs on QEMU, with and without `-bss`, and compares the
 output with clang's for this machine. `--random N` does the same with random programs.

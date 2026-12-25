@@ -1138,7 +1138,8 @@ begin
       or else same_name(p, 'execl~') or else same_name(p, 'execle~')
       or else same_name(p, 'execlp~') or else same_name(p, 'invokel~')
       or else same_name(p, 'invokele~') or else same_name(p, 'invokelp~')
-      or else same_name(p, 'regcmp~') then
+      or else same_name(p, 'regcmp~') or else same_name(p, 'regex~')
+      or else same_name(p, 'ftn_$cs_concat~') then
     return;
   i := 1;
   while i <= more_len do begin
