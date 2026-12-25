@@ -82,7 +82,7 @@ var
 
 function a64_$heading(b: np): integer; options(val_param); extern;
 function a64_$param_type(b: np; i: integer): np; options(val_param); extern;
-function a64_$target(t: np): np; options(val_param); extern;
+function a64_$noted(n: np; i: integer): np; options(val_param); extern;
 function a64_$structure(t: np; out n: integer): integer; options(val_param); extern;
 procedure run_backend_m68k(
     in lang: univ integer;
@@ -1327,7 +1327,6 @@ var
   size, sz, target, hidden, blk, pos, sig: integer32;
   cc, by_address, variable, here, to_block, to_regs, signed: boolean;
   flags, kind, nr: integer;
-  te: texp_t;
 begin
   callee := p^.tr_opnd[1];
   desig := callee;
@@ -1447,14 +1446,11 @@ begin
         v := nil;
         if callee^.kind in [procedure_blk, function_blk, entry_blk] then
           v := a64_$param_type(callee, i - 1);
-        if (v = nil) and then not (is_int(g) or else (g^.kind = dpreal_ob) or else (g^.kind = real_ob)) then begin
-          { A PTR node does not know what it leads to; its variable does. }
-          if (g^.kind = ptr_node) and then (g^.xp[6]^.kind = var_name) then
-            v := a64_$target(g^.xp[6]^.xp[7])
-          else begin
-            type_exp(g, addr(te));
-            v := te.base;
-          end;
+        if v = nil then begin
+          { The front end's: a tree does not say which member it reaches. }
+          v := a64_$noted(desig, i - 1);
+          if v = nil then
+            nope('an argument of unknown type, number~', i - 1);
         end;
         kind := a64_$structure(v, nr);
         { Without a heading C makes a longword of all but structures. }

@@ -199,9 +199,10 @@ The code does what cc 6.9's trees say, so its rules and its faults are the m68k'
   value, and is read as a longword (or, a bit field, as its whole word) even when it is
   narrower. cc 6.9 makes `cmpi.l #2` of a `short` too. Assign through an `int`.
 
-Known limit: a structure of 4 bytes that is an argument of a routine without a
-prototype, reached through more than a pointer variable (`*p->q`), passes as a longword,
-because the tree does not have its type.
+Arguments of routines without a prototype go by their C type, which decides the
+register. The tree does not have it: the front end notes it when it builds the call
+(`a64_$note`). `build_mac.py` puts these lines into its copies of `c_expr_sem.pas` and
+`add_node.pas`; the reconstruction is unchanged, and so are the m68k objects.
 
 ## The heap's place matters
 

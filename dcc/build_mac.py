@@ -56,11 +56,26 @@ UNSET = {
 }
 
 
+# What a64_gen.pas has to know and no tree keeps: {unit: ((text, what goes before it), ...)}
+NOTES = {
+    # each argument's type; the call's node has its size and register class
+    'lang/c_compiler/source/c_expr_sem.pas': (
+        ("procedure init_aux;\n",
+         "procedure a64_$note(n: il_$node_ptr_t; t: c_type_ptr_t; i: integer); options(val_param); extern;\n\n"),
+        ("          n^.xw[10 + j] := cexs_stack[i].typ.size;\n",
+         "          a64_$note(n, cexs_stack[i].typ.base, j div 2 + 1);\n")),
+    'lang/lang/source/add_node.pas': (
+        ("function copy_tree;\n",
+         "procedure a64_$copied(n, m: il_$node_ptr_t; count: integer32); options(val_param); extern;\n\n"),
+        ("      n := tmp;\n      an_ptr_t(tmp)^.xp[4] := copy_tree(",
+         "      a64_$copied(n, tmp, cc_call_len div 4);\n")),
+}
+
+
 def compile_unit(f, rules):
     src = b.OUT + '/src/' + os.path.basename(f)
     text = open(b.TREE + '/' + f, encoding='latin-1', newline='').read()
-    if f in UNSET:
-        old, new = UNSET[f]
+    for old, new in NOTES.get(f, ()) + ((UNSET[f],) if f in UNSET else ()):
         assert text.count(old) == 1, f
         text = text.replace(old, new + old)
     text = in_order(text)
@@ -150,7 +165,7 @@ def main():
             sys.exit('not one unit each: ' + ' '.join(args))
     else:
         todo = [f for f in units if '--all' in sys.argv or
-                b.older(b.OUT + '/units/' + b.unit_name(f) + '.o', b.TREE + '/' + f)]
+                b.older(b.OUT + '/units/' + b.unit_name(f) + '.o', b.TREE + '/' + f, __file__)]
     rules = b.rewrites()
 
     def attempt(g, x):

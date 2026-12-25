@@ -1,12 +1,31 @@
 { a64_c - what a64_gen has to ask the C front end: the trees do not say
-  whether a routine's heading ends in an ellipsis, nor what a structure
-  has in it.  Another front end brings its own unit with these names. }
+  whether a routine's heading ends in an ellipsis, what a structure has
+  in it, nor what type an argument was.  Another front end brings its own unit with these names. }
 module a64_c;
 
 %include 'lang/lang/source/globals.ins.pas';
 %include 'lang/c_compiler/source/c_objtype.ins.pas';
+%include '/sys/ins/base.ins.pas';
+%include '/sys/ins/ev.ins.pas';
 
-define a64_$heading, a64_$param_type, a64_$structure, a64_$target;
+define a64_$heading, a64_$param_type, a64_$structure, a64_$note, a64_$noted, a64_$copied;
+
+type
+  note_ptr_t = ^note_t;
+  note_t = record                       { argument i of the call at n has type t }
+    next: note_ptr_t;
+    n: il_$node_ptr_t;
+    t: c_type_ptr_t;
+    i: integer;
+  end;
+
+const
+  buckets = 1024;
+
+var
+  asked: static boolean := false;
+  native: static boolean := false;
+  notes: static array [0..1023] of note_ptr_t;
 
 { a64_$heading - what is known of routine block b's arguments: 0 nothing
   (no heading, or one without a list), 1 all of them, 2 an ellipsis
@@ -128,17 +147,70 @@ begin
   end;
 end;
 
-{ a64_$target - what a pointer of type t points to; nil when t is none. }
+{ a64_$note - the front end has made the node of a call, n, whose argument
+  i has type t.  build_mac.py puts the call into c_expr_sem.  Without
+  $DCC_TARGET nothing is kept, for the heap to stay as cc 6.9 has it. }
 
-function a64_$target(
-    t: il_$node_ptr_t): il_$node_ptr_t; options(val_param);
+procedure a64_$note(
+    n: il_$node_ptr_t;
+    t: c_type_ptr_t;
+    i: integer); options(val_param);
 var
-  s: c_type_ptr_t;
+  p: note_ptr_t;
+  v: ev_$string_ptr_t;
+  len, k: integer;
 begin
-  a64_$target := nil;
-  if t = nil then
+  if not asked then begin
+    asked := true;
+    native := ev_$get_var('DCC_TARGET', 10, v, len);
+    for k := 0 to buckets - 1 do
+      notes[k] := nil;
+  end;
+  if not native then
     return;
-  s := bare(c_type_ptr_t(t));
-  if s^.kind = ptr_type then
-    a64_$target := il_$node_ptr_t(s^.ptr_to);
+  k := (integer32(n) div 4) mod buckets;
+  new(p);
+  p^.next := notes[k];
+  p^.n := n;
+  p^.t := t;
+  p^.i := i;
+  notes[k] := p;
+end;
+
+{ a64_$noted - the type of argument i of the call at n; nil if there is
+  none. }
+
+function a64_$noted(
+    n: il_$node_ptr_t;
+    i: integer): il_$node_ptr_t; options(val_param);
+var
+  p: note_ptr_t;
+begin
+  a64_$noted := nil;
+  p := notes[(integer32(n) div 4) mod buckets];
+  while p <> nil do begin
+    if (p^.n = n) and then (p^.i = i) then begin
+      a64_$noted := il_$node_ptr_t(p^.t);
+      return;
+    end;
+    p := p^.next;
+  end;
+end;
+
+{ a64_$copied - the node of a call of `count' arguments, n, has a copy m.
+  build_mac.py puts the call into copy_tree. }
+
+procedure a64_$copied(
+    n, m: il_$node_ptr_t;
+    count: integer32); options(val_param);
+var
+  i: integer;
+  t: il_$node_ptr_t;
+begin
+  if native then
+    for i := 1 to count do begin
+      t := a64_$noted(n, i);
+      if t <> nil then
+        a64_$note(m, c_type_ptr_t(t), i);
+    end;
 end;
