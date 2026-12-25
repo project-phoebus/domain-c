@@ -73,6 +73,8 @@ var
   a6_off: static integer32 := 0;        { x29 - A6 }
   in_block: static boolean := false;    { arguments in a block (4.3) }
   block_slot: static integer32 := 0;
+  more_names: static ev_$string_ptr_t := nil;  { $DCC_BLOCK }
+  more_len: static integer := 0;
   saves_all: static boolean := false;   { 6.4 }
   n_memo: static integer := 0;
   memo_node: static array [1..max_memo] of np;
@@ -1118,17 +1120,41 @@ begin
   same_name := t[p^.idnt_len + 1] = '~';
 end;
 
-{ is_printer - a routine that takes the address of its last parameter for
-  a list, though its heading does not say so (4.3). }
+{ lists_last - a routine that takes the address of its last parameter for
+  a list, though its heading does not say so (4.3).  $DCC_BLOCK, names with
+  commas between them, has further ones. }
 
-function is_printer(b: np): boolean; options(val_param); internal;
+function lists_last(b: np): boolean; options(val_param); internal;
 var
   p: np;
+  i, k: integer;
+  same: boolean;
 begin
   p := b^.xp[74];
-  is_printer := same_name(p, 'glb_print~') or else same_name(p, 'glb_print_st~')
+  lists_last := true;
+  if same_name(p, 'glb_print~') or else same_name(p, 'glb_print_st~')
       or else same_name(p, 'drml_printf~') or else same_name(p, 'rpc_$printf~')
-      or else same_name(p, 'strlog~');
+      or else same_name(p, 'strlog~')
+      or else same_name(p, 'execl~') or else same_name(p, 'execle~')
+      or else same_name(p, 'execlp~') or else same_name(p, 'invokel~')
+      or else same_name(p, 'invokele~') or else same_name(p, 'invokelp~')
+      or else same_name(p, 'regcmp~') then
+    return;
+  i := 1;
+  while i <= more_len do begin
+    k := 0;
+    same := true;
+    while (i <= more_len) and then (more_names^[i] <> ',') do begin
+      k := k + 1;
+      if (k > p^.idnt_len) or else (p^.idnt_name[k] <> more_names^[i]) then
+        same := false;
+      i := i + 1;
+    end;
+    if same and then (k = p^.idnt_len) then
+      return;
+    i := i + 1;
+  end;
+  lists_last := false;
 end;
 
 { takes_block - routine b, defined here, reads its arguments from a block
@@ -1139,7 +1165,7 @@ var
   v: np;
 begin
   takes_block := true;
-  if (a64_$heading(b) = 2) or else is_printer(b) then
+  if (a64_$heading(b) = 2) or else lists_last(b) then
     return;
   v := b^.xp[4];
   while v <> nil do begin
@@ -1560,7 +1586,7 @@ begin
   if cc then
     if variable then
       heading := 0
-    else if is_printer(callee) then
+    else if lists_last(callee) then
       heading := 2
     else
       heading := a64_$heading(callee);
@@ -2539,6 +2565,8 @@ begin
     run_backend_m68k(lang, do_lex, line, hook);
     return;
   end;
+  if not ev_$get_var('DCC_BLOCK', 9, more_names, more_len) then
+    more_len := 0;
   if (cargs_$options.tree <> 0) then
     do_lex^;
   l('// by dcc~');

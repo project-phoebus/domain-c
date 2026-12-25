@@ -39,7 +39,8 @@ def test(n):
             os.remove(o + x)
     try:
         said = sh(DCC, src, '-b', o, *bss.split(), cwd=OUT,
-                  env=dict(os.environ, DCC_TARGET='aarch64_be', DCC_S=o + '.s'))
+                  env=dict(os.environ, DCC_TARGET='aarch64_be', DCC_S=o + '.s',
+                           DCC_BLOCK='list_sum,last_list'))
         if not os.path.exists(o + '.s'):
             return n + ' ' + bss, 'dcc: ' + said[-600:]
         sh(*A64, '-o', o + '.o', o + '.s')

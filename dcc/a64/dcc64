@@ -11,6 +11,11 @@ them is X.  Its -O and -A do nothing here.
 Environment: DCC, the compiler (../build-mac/dcc); DCC_ROOT, the tree that
 has sys/ins; LLVM, clang's directory.
 
+-block NAME (or NAME,NAME...) names a function that takes the address of its
+last parameter for a list of arguments, though its heading does not say so.
+Give it where NAME is defined and where it is called.  The compiler knows
+execl and the libraries' others (lists_last in a64_gen.pas).
+
 dcc64 -returns FILE.c [cc's options] makes no code.  It lists the functions
 that are not void and can end without a return value (returns.py)."""
 import os, subprocess, sys, tempfile
@@ -24,6 +29,7 @@ CLANG = E('LLVM', '/opt/homebrew/opt/llvm/bin') + '/clang'
 
 def main():
     out, src, opts, a, listing = None, None, [], sys.argv[1:], False
+    block = [E('DCC_BLOCK')] if E('DCC_BLOCK') else []
     while a:
         x = a.pop(0)
         if x == '-o':
@@ -32,6 +38,10 @@ def main():
             pass
         elif x == '-returns':
             listing = True
+        elif x == '-block':
+            if not a or a[0][0] == '-':
+                sys.exit('dcc64: -block needs a name')
+            block.append(a.pop(0))
         elif x == '-A':
             a.pop(0)
         elif x.startswith('-W0,'):
@@ -64,7 +74,7 @@ def main():
         text = out if not out.endswith('.o') else t + '/text.s'
         p = subprocess.run([DCC, src, '-b', t + '/unused', '-umsg', *opts],
                            env=dict(os.environ, DCC_TARGET='aarch64_be', DCC_S=text, DCC_ROOT=ROOT,
-                                    DCC_CPP=HERE + '/cpp.py'), capture_output=True, encoding='latin-1')
+                                    DCC_BLOCK=','.join(block), DCC_CPP=HERE + '/cpp.py'), capture_output=True, encoding='latin-1')
         said = '\n'.join(l for l in (p.stdout + p.stderr).split('\n')
                          if l.strip() and not l.startswith('No errors'))
         if said:

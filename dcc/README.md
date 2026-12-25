@@ -192,6 +192,14 @@ not known. Conditions are not evaluated. In 437 files of the source repository i
 compared with clang's `-Wreturn-type`; they agree but for a function that ends in
 `_exit` or `abort`, which is not listed.
 
+`dcc64 -block NAME` (or `NAME,NAME`, or more than once; `$DCC_BLOCK` for the compiler
+itself) names a function that takes the address of its last parameter for a list of
+arguments, though its heading does not say so. Its arguments go in a block (4.3 of the
+format). Give it where the function is defined and where it is called. `lists_last` in
+`a64_gen.pas` has the libraries' own: `glb_print`, `glb_print_st`, `drml_printf`,
+`rpc_$printf`, `strlog`, `execl`, `execle`, `execlp`, `invokel`, `invokele`, `invokelp`
+and `regcmp`.
+
 `a64/test/run.py` runs its programs on QEMU, with and without `-bss`, and compares the
 output with clang's for this machine. `--random N` does the same with random programs.
 
