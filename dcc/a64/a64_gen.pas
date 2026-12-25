@@ -75,6 +75,7 @@ var
   block_slot: static integer32 := 0;
   more_names: static ev_$string_ptr_t := nil;  { $DCC_BLOCK }
   more_len: static integer := 0;
+  n_start: static integer := 0;         { data sections written }
   saves_all: static boolean := false;   { 6.4 }
   n_memo: static integer := 0;
   memo_node: static array [1..max_memo] of np;
@@ -336,10 +337,23 @@ begin
     near(r, 29, disp - a6_off);
 end;
 
-{ cell - the longword that leads to symbol p (3.3); its address's contents
-  into w register r. }
+{ same_name - identifier p is t, which ends in a tilde. }
 
-procedure cell(r: integer; p: np); options(val_param); internal;
+function same_name(p: np; in t: univ text_t): boolean; options(val_param); internal;
+var
+  i: integer;
+begin
+  same_name := false;
+  for i := 1 to p^.idnt_len do
+    if p^.idnt_name[i] <> t[i] then
+      return;
+  same_name := t[p^.idnt_len + 1] = '~';
+end;
+
+{ cell_start, cell_end - before and after the contents of a cell (3.3),
+  which cell_end loads into w register r. }
+
+function cell_start: integer32; internal;
 var
   k: integer32;
 begin
@@ -347,41 +361,184 @@ begin
   l('	.pushsection ".data","aw",@progbits~');
   l('	.p2align 2~');
   lab(k); l(':~');
-  s('	.word	~'); name(p); eol;
+  cell_start := k;
+end;
+
+procedure cell_end(r: integer; k: integer32); options(val_param); internal;
+begin
   l('	.popsection~');
   s('	adrp	x~'); n(r); s(', ~'); lab(k); eol;
   s('	ldr	w~'); n(r); s(', [x~'); n(r); s(', :lo12:~'); lab(k); l(']~');
 end;
 
-{ data_addr - x register r := the module's own data plus off. }
+{ cell - the longword that leads to symbol p (3.3); its address's contents
+  into w register r. }
 
-procedure data_addr(r: integer; off: integer32); options(val_param); internal;
+procedure cell(r: integer; p: np); options(val_param); internal;
+var
+  k: integer32;
 begin
-  s('	adrp	x~'); n(r); l(', .Ldcc.data~');
-  s('	add	x~'); n(r); s(', x~'); n(r); l(', :lo12:.Ldcc.data~');
+  k := cell_start;
+  s('	.word	~'); name(p); eol;
+  cell_end(r, k);
+end;
+
+{ ---- the unit's sections (#section) ---- }
+
+{ is_named - code or data section sect is not the unit's own, .text or
+  .data. }
+
+function is_named(sect: np): boolean; options(val_param); internal;
+var
+  p: np;
+begin
+  p := sect^.xp[2];
+  is_named := not same_name(p, '.text~') and then not same_name(p, '.data~');
+end;
+
+{ is_pure - data section sect is pure (10.2): at a fixed distance from the
+  text.  Capitals and small letters count as the same. }
+
+function is_pure(sect: np): boolean; options(val_param); internal;
+var
+  p: np;
+  t: string;
+  i, k: integer;
+  ch: char;
+begin
+  p := sect^.xp[2];
+  is_pure := true;
+  if not is_named(sect) or else same_name(p, 'data$~') or else same_name(p, 'DATA$~') then
+    return;
+  t := '_pure_data$';
+  k := p^.idnt_len - 11;
+  if k >= 0 then begin
+    for i := 1 to 11 do begin
+      ch := p^.idnt_name[k + i];
+      if (ch >= 'A') and then (ch <= 'Z') then
+        ch := chr(ord(ch) + 32);
+      if ch <> t[i] then
+        is_pure := false;
+    end;
+  end
+  else
+    is_pure := false;
+end;
+
+{ section_name - .DCC.NAME, or .DCC for the unit's own: what follows the
+  kind of section in an output section's name. }
+
+procedure section_name(sect: np); options(val_param); internal;
+var
+  i: integer;
+begin
+  s('.DCC~');
+  if is_named(sect) then begin
+    c('.');
+    for i := 1 to sect^.xp[2]^.idnt_len do
+      c(sect^.xp[2]^.idnt_name[i]);
+  end;
+end;
+
+{ data_label - the label from which displacements in data section sect
+  count. }
+
+procedure data_label(sect: np); options(val_param); internal;
+var
+  i: integer;
+begin
+  if is_named(sect) then begin
+    s('".Ldcc.data.~');
+    for i := 1 to sect^.xp[2]^.idnt_len do
+      c(sect^.xp[2]^.idnt_name[i]);
+    c('"');
+  end
+  else
+    s('.Ldcc.data~');
+end;
+
+{ data_addr - x register r := the unit's data section sect plus off; one
+  that is not pure through a cell (3.3). }
+
+procedure data_addr(r: integer; sect: np; off: integer32); options(val_param); internal;
+var
+  k: integer32;
+begin
+  if is_pure(sect) then begin
+    s('	adrp	x~'); n(r); s(', ~'); data_label(sect); eol;
+    s('	add	x~'); n(r); s(', x~'); n(r); s(', :lo12:~'); data_label(sect); eol;
+  end
+  else begin
+    k := cell_start;
+    s('	.word	~'); data_label(sect); eol;
+    cell_end(r, k);
+  end;
   if off <> 0 then
     near(r, r, off);
 end;
 
 { x_part - a section's variables of the x kinds lie behind the others.
-  The displacements count from .Ldcc.data, which has the section's xl[4]
-  (0 or less) before it. }
+  The displacements count from the section's label, which has the section's
+  xl[4] (0 or less) before it. }
 
 function x_part(sect: np): integer32; options(val_param); internal;
 begin
   x_part := sect^.xl[5];
 end;
 
-{ static_off - where the module's variable v is in the module's data. }
+{ section_of - the data section of the unit's variable v. }
+
+function section_of(v: np): np; options(val_param); internal;
+begin
+  section_of := v^.xp[5]^.xp[48];
+end;
+
+{ static_off - where the unit's variable v is in its section. }
 
 function static_off(v: np): integer32; options(val_param); internal;
 begin
-  if v^.xp[5]^.xp[48] <> il_110 then
-    nope('data in another section, variable~', v^.xl[14]);
   if (v^.vr_vat = xstatic_vat) or else (v^.vr_vat = xextrndef_vat) then
-    static_off := v^.xl[14] + x_part(v^.xp[5]^.xp[48])
+    static_off := v^.xl[14] + x_part(section_of(v))
   else
     static_off := v^.xl[14];
+end;
+
+{ in_data - address constant p, relative or absolute (without -PIC), is of
+  the unit's own data: then sect is the section and off the displacement
+  there. }
+
+function in_data(p: np; out sect: np; out off: integer32): boolean; options(val_param); internal;
+var
+  v: np;
+  k: integer;
+begin
+  in_data := false;
+  if p^.kind = addr_con then begin
+    k := ord(p^.xc[20]);
+    v := p^.xp[2];
+    off := p^.xl[3];
+  end
+  else begin
+    k := p^.xw[10];
+    v := p^.xp[3];
+    off := p^.xl[4];
+  end;
+  if v^.kind = data_section then begin
+    sect := v;
+    if k = 1 then
+      off := off + x_part(sect);
+    in_data := true;
+  end
+  else if v^.kind = var_name then
+    if (v^.vr_vat = static_vat) or else (v^.vr_vat = xstatic_vat) then begin
+      { One that had no size yet, or was declared extern first. }
+      sect := section_of(v);
+      if (k <> 1) and then (k <> 10) then
+        off := off + static_off(v)
+      else if k = 1 then
+        off := off + x_part(sect);
+      in_data := true;
+    end;
 end;
 
 { ---- types ---- }
@@ -1008,7 +1165,7 @@ begin
             frame_addr(0, p^.xl[14]);
         end;
         static_vat, xstatic_vat:
-          data_addr(0, static_off(p));
+          data_addr(0, section_of(p), static_off(p));
         extern_vat, externdef_vat, xextrndef_vat:
           cell(0, p^.xp[1]);
         otherwise
@@ -1027,8 +1184,11 @@ begin
       case v^.vr_vat of
         local_vat, dynm_vat, param_vat, xdynm_vat:
           add_disp(p^.xp[6], v^.xl[14]);
-        static_vat, xstatic_vat, externdef_vat, xextrndef_vat:
+        static_vat, xstatic_vat, externdef_vat, xextrndef_vat: begin
+          if (p^.xp[6]^.kind = db_register) and then (section_of(v) <> routine^.xp[48]) then
+            nope('a variable by the base of another section, at~', v^.xl[14]);
           add_disp(p^.xp[6], static_off(v));
+        end;
         otherwise
           nope('SYM_DISP of allocation~', ord(v^.vr_vat));
       end;
@@ -1066,14 +1226,12 @@ begin
       temp_now := saved;
     end;
     db_register:
-      data_addr(0, 0);
+      data_addr(0, routine^.xp[48], 0);
     sb_register:
       frame_addr(0, 0);
     addr_con: begin
-      if p^.xc[20] = chr(1) then
-        data_addr(0, p^.xl[3] + x_part(p^.xp[2]))
-      else if p^.xc[20] = chr(10) then
-        data_addr(0, p^.xl[3])
+      if in_data(p, v, t) then
+        data_addr(0, v, t)
       else if not (ord(p^.xc[20]) in [0, 2, 3, 4, 5, 9]) then
         nope('an address constant of type~', ord(p^.xc[20]))
       else begin
@@ -1082,11 +1240,14 @@ begin
           near(0, 0, p^.xl[3]);
       end;
     end;
-    reloc_absolute_addr_con: begin
-      cell(0, get_name(p^.xp[3]));
-      if p^.xl[4] <> 0 then
-        near(0, 0, p^.xl[4]);
-    end;
+    reloc_absolute_addr_con:
+      if in_data(p, v, t) then
+        data_addr(0, v, t)
+      else begin
+        cell(0, get_name(p^.xp[3]));
+        if p^.xl[4] <> 0 then
+          near(0, 0, p^.xl[4]);
+      end;
     function_blk, procedure_blk, entry_blk:
       cell(0, p^.xp[74]);
     tree_node, gen_tree_node:
@@ -1108,17 +1269,6 @@ begin
 end;
 
 { ---- calls ---- }
-
-function same_name(p: np; in t: univ text_t): boolean; options(val_param); internal;
-var
-  i: integer;
-begin
-  same_name := false;
-  for i := 1 to p^.idnt_len do
-    if p^.idnt_name[i] <> t[i] then
-      return;
-  same_name := t[p^.idnt_len + 1] = '~';
-end;
 
 { lists_last - a routine that takes the address of its last parameter for
   a list, though its heading does not say so (4.3).  $DCC_BLOCK, names with
@@ -2178,7 +2328,11 @@ begin
   if saves_all or else not writing then
     save_slot := perm(144);
   if writing then begin
-    l('	.text~');
+    if is_named(b^.xp[47]) then begin
+      s('	.section ".text~'); section_name(b^.xp[47]); l('","ax",@progbits~');
+    end
+    else
+      l('	.text~');
     l('	.p2align 2~');
     if not b^.blk_atts.local_name_only then begin
       s('	.globl	~'); entry_name(b); eol;
@@ -2291,7 +2445,7 @@ end;
 procedure place(v: np); options(val_param); internal;
 begin
   if (v^.kind = var_name) and then ((v^.vr_vat = static_vat) or else (v^.vr_vat = xstatic_vat)) then begin
-    s('.Ldcc.data+~');
+    data_label(section_of(v)); c('+');
     n(static_off(v));
   end
   else
@@ -2300,7 +2454,8 @@ end;
 
 procedure pointer_const(p: np; off: integer32); options(val_param); internal;
 var
-  t: np;
+  t, sect: np;
+  at: integer32;
 begin
   t := p;
   if is_tree(t) and then (t^.tr_op = addr_top) then
@@ -2321,22 +2476,23 @@ begin
   case t^.kind of
     var_name, function_blk, procedure_blk: place(t);
     addr_con:
-      if t^.xc[20] = chr(1) then begin
-        s('.Ldcc.data~');
-        off := off + t^.xl[3] + x_part(t^.xp[2]);
-      end
-      else if t^.xc[20] = chr(10) then begin
-        s('.Ldcc.data~');
-        off := off + t^.xl[3];
+      if in_data(t, sect, at) then begin
+        data_label(sect);
+        off := off + at;
       end
       else begin
         place(t^.xp[2]);
         off := off + t^.xl[3];
       end;
-    reloc_absolute_addr_con: begin
-      place(t^.xp[3]);
-      off := off + t^.xl[4];
-    end;
+    reloc_absolute_addr_con:
+      if in_data(t, sect, at) then begin
+        data_label(sect);
+        off := off + at;
+      end
+      else begin
+        place(t^.xp[3]);
+        off := off + t^.xl[4];
+      end;
     otherwise nope('an address in initial data, kind~', ord(t^.kind));
   end;
   if off <> 0 then begin
@@ -2493,6 +2649,24 @@ begin
   end;
 end;
 
+{ put_section - the unit's data section p. }
+
+procedure put_section(p: np); options(val_param); internal;
+begin
+  if p^.xp[7] = nil then begin
+    s('	.section ".bss.moddata~'); section_name(p); l('","aw",@nobits~');
+  end
+  else begin
+    s('	.section ".moddata~'); section_name(p); l('","aw",@progbits~');
+  end;
+  l('	.p2align 3~');
+  n_start := n_start + 1;
+  s('.Ldcc.start~'); if n_start > 1 then n(n_start); l(':~');
+  s('	.set	~'); data_label(p); s(', .Ldcc.start~'); if n_start > 1 then n(n_start);
+  c('+'); n(-p^.xl[4]); eol;
+  initial(p^.xp[7], p^.xl[4], p^.xl[5] - p^.xl[4] + p^.xl[6], true);
+end;
+
 procedure data; internal;
 var
   b: np;
@@ -2500,20 +2674,18 @@ var
   i: integer;
   p: np;
 begin
+  { The unit's own section, then the named ones with something in them. }
   p := il_110;
-  if (p = nil) or else (p^.xp[7] = nil) then
-    l('	.section ".bss.moddata.DCC","aw",@nobits~')
-  else
-    l('	.section ".moddata.DCC","aw",@progbits~');
-  l('	.p2align 3~');
-  l('.Ldcc.start:~');
-  s('	.set	.Ldcc.data, .Ldcc.start+~');
-  if p = nil then n(0) else n(-p^.xl[4]);
-  eol;
-  if p <> nil then begin
-    if p^.xp[1] <> nil then
-      nope('more than one section of data~', 0);
-    initial(p^.xp[7], p^.xl[4], p^.xl[5] - p^.xl[4] + p^.xl[6], true);
+  while p <> nil do begin
+    if not is_named(p) then
+      put_section(p);
+    p := p^.xp[1];
+  end;
+  p := il_110;
+  while p <> nil do begin
+    if is_named(p) and then ((p^.xp[7] <> nil) or else (p^.xl[5] + p^.xl[6] > 0)) then
+      put_section(p);
+    p := p^.xp[1];
   end;
   { Global names in it, and those without a value (-BSS). }
   b := il_184;
@@ -2523,7 +2695,7 @@ begin
       if p^.kind = var_name then
         if (p^.vr_vat = externdef_vat) or else (p^.vr_vat = xextrndef_vat) then begin
           s('	.globl	~'); name(p^.xp[1]); eol;
-          s('	.set	~'); name(p^.xp[1]); s(', .Ldcc.data+~'); n(static_off(p)); eol;
+          s('	.set	~'); name(p^.xp[1]); s(', ~'); data_label(section_of(p)); c('+'); n(static_off(p)); eol;
         end
         else if (p^.vr_vat = extern_vat) and then (var_$bss in p^.vr_attr) then begin
           type_exp(p, addr(te));

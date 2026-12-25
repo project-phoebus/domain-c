@@ -192,6 +192,14 @@ not known. Conditions are not evaluated. In 437 files of the source repository i
 compared with clang's `-Wreturn-type`; they agree but for a function that ends in
 `_exit` or `abort`, which is not listed.
 
+`#section (code, data)` and `#module name, code, data` work as in cc 6.9: a routine after
+the line goes to the code section, its static variables, strings and other constants to
+the data section. A variable of the file stays in the unit's own section. The output has
+dpc's names and flags for them: `.text.DCC.CODE`, `.moddata.DCC.DATA` with initial values
+or `.bss.moddata.DCC.DATA` without. A section that is not pure (10.2 of the format) is
+reached through a cell. clang's preprocessor refuses these lines, so `cpp.py` carries
+them past it as pragmas.
+
 `dcc64 -block NAME` (or `NAME,NAME`, or more than once; `$DCC_BLOCK` for the compiler
 itself) names a function that takes the address of its last parameter for a list of
 arguments, though its heading does not say so. Its arguments go in a block (4.3 of the
@@ -201,7 +209,7 @@ format). Give it where the function is defined and where it is called. `lists_la
 `regcmp`, `regex` and `ftn_$cs_concat`. A name of one program goes by the option, as another
 program may have a plain function of that name.
 
-`a64/test/run.py` runs its programs on QEMU, with and without `-bss`, and compares the
+`a64/test/run.py` runs its programs on QEMU, with `-bss`, `-nbss` and `-nbss -pic`, and compares the
 output with clang's for this machine. `--random N` does the same with random programs.
 
 The code does what cc 6.9's trees say, so its rules and its faults are the m68k's too:
@@ -215,6 +223,10 @@ The code does what cc 6.9's trees say, so its rules and its faults are the m68k'
 - In `x = !(2 > !c)` or `x = !(a ? b : c)` the variable `x` is the temporary for the inner
   value, and is read as a longword (or, a bit field, as its whole word) even when it is
   narrower. cc 6.9 makes `cmpi.l #2` of a `short` too. Assign through an `int`.
+
+- `static int t[];`, then a routine with another data section (`#section`) that uses `t`,
+  and only then its size: the routine gets the start of the file's data, not `t`.
+  Apollo's cc 6.9 makes the same object. It warns that the size of `t` was zero.
 
 Arguments of routines without a prototype go by their C type, which decides the
 register. The tree does not have it: the front end notes it when it builds the call

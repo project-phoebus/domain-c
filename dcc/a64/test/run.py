@@ -5,7 +5,7 @@ QEMU's virt machine and compares what it prints with the same source
 compiled by clang for this machine.
 
 Environment: DCC, the dcc to test (build-mac/dcc); LLVM, clang and lld's
-directory; OUT, a directory for the files (dcc/build-a64)."""
+directory; DCC_ROOT, the tree with sys/ins; OUT, a directory for the files (dcc/build-a64)."""
 import os, subprocess, sys
 import random_c
 from concurrent.futures import ThreadPoolExecutor
@@ -16,14 +16,15 @@ OUT = os.path.abspath(E('OUT', HERE + '/../../build-a64'))
 DCC = os.path.abspath(E('DCC', HERE + '/../../build-mac/dcc'))
 LLVM = E('LLVM', '/opt/homebrew/opt/llvm/bin')
 LLD = E('LLD', '/opt/homebrew/opt/lld/bin/ld.lld')
+ROOT = E('DCC_ROOT', os.path.expanduser('~/src/domainos-archeology/sr10.2-install/install/ri.apollo.os.v.10.2'))
 A64 = [LLVM + '/clang', '--target=aarch64_be-none-elf', '-c']
 
 
-def sh(*c, **k):
+def sh(*c, warns=False, **k):
     p = subprocess.run(c, capture_output=True, text=True, errors='replace', timeout=60, **k)
-    if p.returncode:
+    if p.returncode and not warns:
         raise RuntimeError('%s\n%s%s' % (' '.join(c)[:200], p.stdout[-1500:], p.stderr[-1500:]))
-    return p.stdout
+    return p.stdout + (p.stderr if warns else '')
 
 
 def test(n):
@@ -38,9 +39,10 @@ def test(n):
         if os.path.exists(o + x):
             os.remove(o + x)
     try:
-        said = sh(DCC, src, '-b', o, *bss.split(), cwd=OUT,
+        said = sh(DCC, src, '-b', o, *bss.split(), cwd=OUT, warns=True,
                   env=dict(os.environ, DCC_TARGET='aarch64_be', DCC_S=o + '.s',
-                           DCC_BLOCK='list_sum,last_list'))
+                           DCC_BLOCK='list_sum,last_list',
+                           DCC_CPP=HERE + '/../cpp.py', DCC_ROOT=ROOT))
         if not os.path.exists(o + '.s'):
             return n + ' ' + bss, 'dcc: ' + said[-600:]
         sh(*A64, '-o', o + '.o', o + '.s')
@@ -71,7 +73,7 @@ def main():
         k = [int(x) for x in a[a.index('--random') + 1:]] + [1]
         a = ['#%d' % s for s in range(k[1], k[1] + k[0])]
     names = a or sorted(f[:-2] for f in os.listdir(HERE) if f.endswith('.c') and f != 'rt.c')
-    modes = ['-bss', '-nbss'] if len(names) < 100 else ['-bss']
+    modes = ['-bss', '-nbss', '-nbss -pic'] if len(names) < 100 else ['-bss']
     with ThreadPoolExecutor(2) as ex:
         r = list(ex.map(test, [(n, m) for n in names for m in modes]))
     for n, e in r:
