@@ -1848,6 +1848,7 @@ procedure where;
 var
   v, sect: np;
   t: integer32;
+  k: integer;
 begin
   m.base := r;
   m.off := 0;
@@ -1939,7 +1940,21 @@ begin
         st(p^.tr_rlen, r, m);
       end;
     otherwise
-      nope('the address of kind~', ord(p^.kind));
+      if is_int(p) or else (p^.kind in [real_ob, dpreal_ob, nil_ob]) then begin
+        { A constant for a parameter `&x': a copy of its kind's size. }
+        case p^.kind of
+          blogical_ob, ubinteger_ob, binteger_ob, char_ob: k := rlen_byte;
+          slogical_ob, usinteger_ob, sinteger_ob: k := rlen_word;
+          real_ob: k := rlen_r4;
+          dpreal_ob: k := rlen_r8;
+          otherwise k := rlen_long;
+        end;
+        val(p, k, r);
+        m := slot_place(perm(8));
+        st(k, r, m);
+      end
+      else
+        nope('the address of kind~', ord(p^.kind));
   end;
 end;
 { ---- calls ---- }
@@ -2613,6 +2628,9 @@ begin
         m := slot_place(blk + a[j].pos);
         if done_two then
           done_two := false
+        else if (j > first) and then not a[j].done and then (a[j].how = how_word) then
+          { A record of 4 bytes went straight to its register: both halves have it. }
+          st(rlen_long, a[j].reg, m)
         else if (a[j].reg >= 0) and then (a[j].kind <= 7) then begin
           if (a[j].kind = 1) and then (j < count) and then (m.off <= 248) and then
              (m.off mod 4 = 0) then
@@ -2625,6 +2643,8 @@ begin
         end
         else begin
           { Its slot has 8 bytes of a longword, a word or a byte. }
+          if (j <= first) or else not a[j].done then
+            nope('an argument that has no slot, number~', j);
           f := slot_place(a[j].slot);
           sz := a[j].size;
           case a[j].kind of

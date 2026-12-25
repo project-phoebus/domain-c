@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
-"""run.py [NAME...] [--random N [FIRST]] - runs test/NAME.c (all, unless named),
-or N programs of random_c.py from seed FIRST, compiled by dcc for aarch64_be, on
+"""run.py [NAME...] [--random N [FIRST]] [--calls N [FIRST]] - runs test/NAME.c
+(all, unless named), or N programs of random_c.py or random_call.py from seed FIRST, compiled by dcc for aarch64_be, on
 QEMU's virt machine and compares what it prints with the same source
 compiled by clang for this machine.
 
 Environment: DCC, the dcc to test (build-mac/dcc); LLVM, clang and lld's
 directory; DCC_ROOT, the tree with sys/ins; OUT, a directory for the files (dcc/build-a64)."""
 import os, subprocess, sys
-import random_c
+import random_c, random_call
 from concurrent.futures import ThreadPoolExecutor
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -35,6 +35,10 @@ def test(n):
         o = OUT + '/random' + n[1:] + bss.replace(' ', '')
         src = o + '.c'
         open(src, 'w').write(random_c.main(int(n[1:])))
+    if n[0] == '%':
+        o = OUT + '/calls' + n[1:] + bss.replace(' ', '')
+        src = o + '.c'
+        open(src, 'w').write(random_call.main(int(n[1:])))
     for x in ('.s', '.elf', '.bin'):
         if os.path.exists(o + x):
             os.remove(o + x)
@@ -72,6 +76,9 @@ def main():
     if '--random' in a:
         k = [int(x) for x in a[a.index('--random') + 1:]] + [1]
         a = ['#%d' % s for s in range(k[1], k[1] + k[0])]
+    if '--calls' in a:
+        k = [int(x) for x in a[a.index('--calls') + 1:]] + [1]
+        a = ['%%%d' % s for s in range(k[1], k[1] + k[0])]
     names = a or sorted(f[:-2] for f in os.listdir(HERE) if f.endswith('.c') and f != 'rt.c')
     modes = ['-bss', '-nbss', '-nbss -pic'] if len(names) < 100 else ['-bss']
     with ThreadPoolExecutor(2) as ex:

@@ -214,7 +214,9 @@ format). Give it where the function is defined and where it is called. `lists_la
 program may have a plain function of that name.
 
 `a64/test/run.py` runs its programs on QEMU, with `-bss`, `-nbss` and `-nbss -pic`, and compares the
-output with clang's for this machine. `--random N` does the same with random programs.
+output with clang's for this machine. `--random N` does the same with random programs,
+and `--calls N` with random argument lists: each goes to functions that take it from the
+registers and from the block, with and without a heading. Run both after a change to calls.
 
 The code does what cc 6.9's trees say, so its rules and its faults are the m68k's too:
 
