@@ -186,6 +186,10 @@ repository's `docs/sau31-native-format.md`. Only the macOS build has this back e
   where it is needed, an address is part of the load or store, a constant part of the
   operation, and cells (3.1 to 3.3 of the format) are shared in a unit. A longword that
   was just stored in the frame is not loaded again, unless the object is volatile.
+- Without `-bss` or `-nbss` it is `-nbss`, as in Apollo's compiler proper; the `cc` command
+  gives that one `-bss`.
+- A call under a heading with `...` has its arguments in the block and in the registers, for
+  a routine that is defined without the `...`.
 - `a64/cpp.py` is the preprocessor: clang's, with SR10.2's `/sys/ins` from `$DCC_ROOT`.
   Like SR10.2's `/usr/lib/cpp` it puts a macro's argument inside quotes too (`'x'`, `"x"`):
   as written, with its blanks, not expanded. `_IOR`, `CTRL` and the old `assert` need it.

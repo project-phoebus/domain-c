@@ -2684,8 +2684,11 @@ begin
       heading := 2
     else
       heading := a64_$heading(callee);
+  { Under an ellipsis the registers have them too: the routine may be defined
+    without one, as sys5.3's <fcntl.h> and clib have open.  Only one that is
+    known to read the block gets no more than that. }
   to_block := heading <> 1;
-  to_regs := heading <> 2;
+  to_regs := (heading <> 2) or else not lists_last(callee);
   if here then begin
     to_block := takes_block(callee);
     to_regs := not to_block;

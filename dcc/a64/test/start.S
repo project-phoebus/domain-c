@@ -127,6 +127,19 @@ page:	.org	page + 0x20
 	routine	same_sc, c_same, 1
 	routine	same_uc, c_same, 1
 	.text
+	.macro plain name, flags		// dots.c's: the routine with a _ more
+	.data
+	routine	\name, 1f, \flags
+	.text
+	.weak	"\name\()_.entry"
+1:	b	"\name\()_.entry"
+	.endm
+	plain	plain3, 1
+	plain	plain_d, 0
+	plain	plain12, 1
+	plain	plain_f, 1
+	plain	plain_s, 0
+	plain	plain_t, 1
 c_same:	ret				// the argument's register as it came
 	.weak	"<apollo_c_startup>.entry"
 c_startup:					// what cc adds to a file with `main'
