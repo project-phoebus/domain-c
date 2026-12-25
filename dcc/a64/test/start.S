@@ -121,7 +121,11 @@ page:	.org	page + 0x20
 	routine	sqrt, sqrt_hidden, 0
 	routine	setjmp, c_setjmp, 0x11
 	routine	longjmp, c_longjmp, 0x10
+	routine	startup, c_startup, 0
 	.text
+	.weak	"<apollo_c_startup>.entry"
+c_startup:					// what cc adds to a file with `main'
+	b	"<apollo_c_startup>.entry"
 printf_block:
 	mov	x0, x9
 	b	c_printf

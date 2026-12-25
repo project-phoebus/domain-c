@@ -474,10 +474,10 @@ begin
   s('	ldr	w~'); n(r); s(', [x~'); n(r); s(', :lo12:~'); lab(k); l(']~');
 end;
 
-{ cell - the longword that leads to symbol p (3.3); its address's contents
-  into w register r. }
+{ cell_of - the longword that leads to symbol p (3.3): its label; cell -
+  its contents into w register r. }
 
-procedure cell(r: integer; p: np); options(val_param); internal;
+function cell_of(p: np): integer32; options(val_param); internal;
 var
   k: integer32;
 begin
@@ -489,7 +489,12 @@ begin
     l('	.popsection~');
     new_cell(1, p, 0, 0, 0, k);
   end;
-  load_cell(r, k);
+  cell_of := k;
+end;
+
+procedure cell(r: integer; p: np); options(val_param); internal;
+begin
+  load_cell(r, cell_of(p));
 end;
 
 { ---- the unit's sections (#section) ---- }
@@ -1326,6 +1331,43 @@ begin
   m.sect := nil;
 end;
 
+{ is_address - p is an address constant, a value and no object. }
+
+function is_address(p: np): boolean; options(val_param); internal;
+begin
+  is_address := (p^.kind = addr_con) or else (p^.kind = reloc_absolute_addr_con);
+end;
+
+{ address_of_address - x register r := where address constant p is: its
+  cell, as cc's `pea cell', or a copy when it has none. }
+
+procedure address_of_address(p: np; r: integer); options(val_param); internal;
+var
+  sect, sym: np;
+  t: integer32;
+  m: place_t;
+begin
+  if p^.kind = addr_con then begin
+    sym := p^.xp[2];
+    t := p^.xl[3];
+  end
+  else begin
+    sym := p^.xp[3];
+    t := p^.xl[4];
+  end;
+  if (t = 0) and then not in_data(p, sect, t) then begin
+    t := cell_of(get_name(sym));
+    s('	adrp	x~'); n(r); s(', ~'); lab(t); eol;
+    s('	add	x~'); n(r); s(', x~'); n(r); s(', :lo12:~'); lab(t); eol;
+  end
+  else begin
+    val(p, rlen_addr, r);
+    m := slot_place(perm(8));
+    st(rlen_addr, r, m);
+    address(m, r);
+  end;
+end;
+
 { pointed - the place that value p, an address, points to. }
 
 procedure pointed;
@@ -1336,7 +1378,14 @@ begin
   if is_tree(p) and then (p^.xw[8] <= 1) and then (p^.tr_rlen in [rlen_long, rlen_addr]) then
     case p^.tr_op of
       addr_top: begin
-        where(p^.tr_opnd[1], r, m);
+        if is_address(p^.tr_opnd[1]) then begin
+          address_of_address(p^.tr_opnd[1], r);
+          m.base := r;
+          m.off := 0;
+          m.sect := nil;
+        end
+        else
+          where(p^.tr_opnd[1], r, m);
         return;
       end;
       index_top: begin
@@ -1631,7 +1680,7 @@ begin
       else
         val(x, k, r);
     addr_top:
-      adr(x, r);
+      if is_address(x) then address_of_address(x, r) else adr(x, r);
     extend_top:
       valx(x, a, sx, r);
     add_top, sub_top, and_top, or_top, eor_top, set_and_top, set_or_top: begin
