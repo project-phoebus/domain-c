@@ -8,7 +8,8 @@ module a64_c;
 %include '/sys/ins/base.ins.pas';
 %include '/sys/ins/ev.ins.pas';
 
-define a64_$heading, a64_$param_type, a64_$structure, a64_$note, a64_$noted, a64_$copied;
+define a64_$heading, a64_$param_type, a64_$structure, a64_$note, a64_$noted, a64_$listed,
+    a64_$copied;
 
 type
   note_ptr_t = ^note_t;
@@ -16,6 +17,7 @@ type
     next: note_ptr_t;
     n: il_$node_ptr_t;
     t: c_type_ptr_t;
+    p: c_type_ptr_t;                    { the parameter's in the heading, or nil }
     i: integer;
   end;
 
@@ -148,15 +150,16 @@ begin
 end;
 
 { a64_$note - the front end has made the node of a call, n, whose argument
-  i has type t.  build_mac.py puts the call into c_expr_sem.  Without
+  i has type t, and p as a parameter.  build_mac.py puts the call into
+  c_expr_sem.  Without
   $DCC_TARGET nothing is kept, for the heap to stay as cc 6.9 has it. }
 
 procedure a64_$note(
     n: il_$node_ptr_t;
-    t: c_type_ptr_t;
+    t, p: c_type_ptr_t;
     i: integer); options(val_param);
 var
-  p: note_ptr_t;
+  q: note_ptr_t;
   v: ev_$string_ptr_t;
   len, k: integer;
 begin
@@ -169,20 +172,34 @@ begin
   if not native then
     return;
   k := (integer32(n) div 4) mod buckets;
-  new(p);
-  p^.next := notes[k];
-  p^.n := n;
-  p^.t := t;
-  p^.i := i;
-  notes[k] := p;
+  new(q);
+  q^.next := notes[k];
+  q^.n := n;
+  q^.t := t;
+  q^.p := p;
+  q^.i := i;
+  notes[k] := q;
 end;
 
-{ a64_$noted - the type of argument i of the call at n; nil if there is
-  none. }
+{ a64_$listed - parameter i of list l; nil if it has none, or l is nil. }
+
+function a64_$listed(
+    l: c_parlist_ptr_t;
+    i: integer): c_type_ptr_t; options(val_param);
+begin
+  a64_$listed := nil;
+  if (l <> nil) and then (i <= l^.count) and then
+     not (l^.types[i]^.kind in [label_ob, void_type]) then
+    a64_$listed := l^.types[i];
+end;
+
+{ a64_$noted - the type of argument i of the call at n, or with `param' the
+  parameter's; nil if there is none. }
 
 function a64_$noted(
     n: il_$node_ptr_t;
-    i: integer): il_$node_ptr_t; options(val_param);
+    i: integer;
+    param: boolean): il_$node_ptr_t; options(val_param);
 var
   p: note_ptr_t;
 begin
@@ -190,7 +207,10 @@ begin
   p := notes[(integer32(n) div 4) mod buckets];
   while p <> nil do begin
     if (p^.n = n) and then (p^.i = i) then begin
-      a64_$noted := il_$node_ptr_t(p^.t);
+      if param then
+        a64_$noted := il_$node_ptr_t(p^.p)
+      else
+        a64_$noted := il_$node_ptr_t(p^.t);
       return;
     end;
     p := p^.next;
@@ -209,8 +229,8 @@ var
 begin
   if native then
     for i := 1 to count do begin
-      t := a64_$noted(n, i);
+      t := a64_$noted(n, i, false);
       if t <> nil then
-        a64_$note(m, c_type_ptr_t(t), i);
+        a64_$note(m, c_type_ptr_t(t), c_type_ptr_t(a64_$noted(n, i, true)), i);
     end;
 end;

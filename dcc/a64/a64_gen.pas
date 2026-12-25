@@ -132,7 +132,7 @@ var
 
 function a64_$heading(b: np): integer; options(val_param); extern;
 function a64_$param_type(b: np; i: integer): np; options(val_param); extern;
-function a64_$noted(n: np; i: integer): np; options(val_param); extern;
+function a64_$noted(n: np; i: integer; param: boolean): np; options(val_param); extern;
 function a64_$structure(t: np; out n: integer): integer; options(val_param); extern;
 procedure run_backend_m68k(
     in lang: univ integer;
@@ -2463,7 +2463,8 @@ procedure call;
 var
   a: args_t;
   regs: regs_t;
-  callee, desig, g, v, v_known: np;
+  callee, desig, g, v, v_known, listed: np;
+  te: texp_t;
   i, j, count, first, low, t: integer;
   cls, heading, k: integer;
   size, sz, target, hidden, blk, pos, sig, stack: integer32;
@@ -2596,13 +2597,21 @@ begin
         v_known := v;
         if v = nil then begin
           { The front end's: a tree does not say which member it reaches. }
-          v := a64_$noted(desig, i - 1);
+          v := a64_$noted(desig, i - 1, false);
           if v = nil then
             nope('an argument of unknown type, number~', i - 1);
         end;
+        { Under a heading, a pointer's too, a short one has its parameter's sign. }
+        listed := a64_$noted(desig, i - 1, true);
+        if listed <> nil then begin
+          type_exp(listed, addr(te));
+          if (te.size = size) and then (size < 4) then
+            signed := te.low < 0;
+        end;
         kind := a64_$structure(v, nr);
         { Without a heading C makes a longword of all but structures. }
-        if (kind = 0) and then not is_int(g) and then ((k = rlen_agg) or else ((size < 4) and then
+        if (kind = 0) and then not is_int(g) and then ((k = rlen_agg) or else
+           ((size < 4) and then (listed = nil) and then
            (not (callee^.kind in [procedure_blk, function_blk, entry_blk]) or else
             (a64_$param_type(callee, i - 1) = nil)))) then
           kind := 8;

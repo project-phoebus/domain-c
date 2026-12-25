@@ -122,7 +122,12 @@ page:	.org	page + 0x20
 	routine	setjmp, c_setjmp, 0x11
 	routine	longjmp, c_longjmp, 0x10
 	routine	startup, c_startup, 0
+	routine	same_ss, c_same, 1
+	routine	same_us, c_same, 1
+	routine	same_sc, c_same, 1
+	routine	same_uc, c_same, 1
 	.text
+c_same:	ret				// the argument's register as it came
 	.weak	"<apollo_c_startup>.entry"
 c_startup:					// what cc adds to a file with `main'
 	b	"<apollo_c_startup>.entry"
