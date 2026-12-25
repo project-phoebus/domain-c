@@ -39,10 +39,22 @@ def in_order(t):
     """t with `and then' for `and', `or else' for `or' (boolean operators only, in
     Domain Pascal).  The sources rely on what the m68k compiler makes of the plain
     ones: it skips the right side when the left decides.  arm64's evaluates both,
-    and the right side often goes through a pointer the left one tests."""
-    word = r"\{[^}]*\}|\(\*.*?\*\)|'[^'\n]*'|^%[^\n]*|\b(and|or)\b(?!\s+(?:then|else)\b)"
-    return re.sub(word, lambda m: {'and': 'and then', 'or': 'or else'}.get((m[1] or '').lower(), m[0]),
-                  t, flags=re.S | re.M | re.I)
+    and the right side often goes through a pointer the left one tests.
+
+    But a call on the right in an assigned value is made each time, as in
+    `ok := ok and backov(p)', and backov moves cells: that one stays."""
+    word = r"\{[^}]*\}|\(\*.*?\*\)|'[^'\n]*'|^%[^\n]*|(:=)|(;|\b(?:then|else|do|end|until|begin)\b)|" \
+           r"\b(and|or)\b(?!\s+(?:then|else)\b)(\s+(?:not\s+)?\(?(?!in_range\b|(?:lint|int)eger\b|\w+_t\b)[\w$]+\()?"
+    value = False
+
+    def one(m):
+        nonlocal value
+        if m[1] or m[2]:
+            value = bool(m[1])
+        if not m[3] or m[4] and value:
+            return m[0]
+        return {'and': 'and then', 'or': 'or else'}[m[3].lower()] + (m[4] or '')
+    return re.sub(word, one, t, flags=re.S | re.M | re.I)
 
 
 # The variables read before they are set for which 0 (zero_frames) is wrong.
