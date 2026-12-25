@@ -187,6 +187,9 @@ repository's `docs/sau31-native-format.md`. Only the macOS build has this back e
   operation, and cells (3.1 to 3.3 of the format) are shared in a unit. A longword that
   was just stored in the frame is not loaded again, unless the object is volatile.
 - `a64/cpp.py` is the preprocessor: clang's, with SR10.2's `/sys/ins` from `$DCC_ROOT`.
+  Like SR10.2's `/usr/lib/cpp` it puts a macro's argument inside quotes too (`'x'`, `"x"`):
+  as written, with its blanks, not expanded. `_IOR`, `CTRL` and the old `assert` need it.
+  So does the `n` of `"\n"` when a parameter is called `n`, as there.
 
 `dcc64 -returns FILE.c` makes no code. It lists the functions that are not void and can
 end without a return value, whether they return one elsewhere, and where the file uses
