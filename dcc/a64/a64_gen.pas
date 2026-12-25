@@ -758,6 +758,54 @@ begin
   c(chr(9)); s(op); s('	w~'); n(r); s(', w~'); n(ra); s(', #~'); n(v); eol;
 end;
 
+{ shift_by, shift - w register r shifted by the constant v, or by register
+  r + 1: to the left (ext_none), or to the right as ext says how r was
+  widened.  The 68020 takes a count modulo 64, and a longword is empty (or
+  all sign) from 32 on; so the variable ones are done in the x registers. }
+
+procedure shift_by(ext, r: integer; v: integer32); options(val_param); internal;
+begin
+  v := v & 63;
+  if v = 0 then
+    return;
+  if ext = ext_signed then begin
+    if v > 31 then
+      v := 31;
+    opi('asr~', r, r, v);
+  end
+  else if v > 31 then
+    imm(r, 0)
+  else if ext = ext_unsigned then
+    opi('lsr~', r, r, v)
+  else
+    opi('lsl~', r, r, v);
+end;
+
+procedure shift(ext, r: integer); options(val_param); internal;
+
+  procedure x_regs(in op: univ text_t);
+  begin
+    c(chr(9)); s(op); s('	x~'); n(r); s(', x~'); n(r); s(', x~'); n(r + 1); eol;
+  end;
+
+begin
+  case ext of
+    ext_signed: begin
+      s('	sxtw	x~'); n(r); s(', w~'); n(r); eol;
+      x_regs('asr~');
+    end;
+    ext_unsigned: begin
+      op2('mov~', rlen_long, r, r);
+      x_regs('lsr~');
+    end;
+    otherwise
+      x_regs('lsl~');
+  end;
+  { The upper half is empty, as in any w register. }
+  if ext <> ext_unsigned then
+    op2('mov~', rlen_long, r, r);
+end;
+
 procedure move(k, r, ra: integer); options(val_param); internal;
 begin
   if r <> ra then
@@ -1649,21 +1697,11 @@ begin
       if p^.tr_op = arshf_top then sx := ext_signed;
       if is_int(y) then begin
         valx(x, a, sx, r);
-        w := y^.int_value & 31;
-        if w <> 0 then
-          case p^.tr_op of
-            arshf_top: opi('asr~', r, r, w);
-            rshf_top: opi('lsr~', r, r, w);
-            otherwise opi('lsl~', r, r, w);
-          end;
+        shift_by(sx, r, y^.int_value);
       end
       else begin
         two(x, a, sx, y, b, ext_none, r);
-        case p^.tr_op of
-          arshf_top: op3('asr~', rlen_long, r, r, r + 1);
-          rshf_top: op3('lsr~', rlen_long, r, r, r + 1);
-          otherwise op3('lsl~', rlen_long, r, r, r + 1);
-        end;
+        shift(sx, r);
       end;
     end;
     compare_top, f_compare_top, agg_compare_top: begin
@@ -2852,13 +2890,11 @@ begin
           return;
         end;
       lshft_to_aop, rshft_to_aop: begin
-        w := w & 31;
         if t^.asg_op = rshft_to_aop then
-          widen(k, v, x);
-        if w <> 0 then
-          if t^.asg_op = lshft_to_aop then opi('lsl~', v, v, w)
-          else if x = ext_signed then opi('asr~', v, v, w)
-          else opi('lsr~', v, v, w);
+          widen(k, v, x)
+        else
+          x := ext_none;
+        shift_by(x, v, w);
         return;
       end;
       otherwise ;
@@ -2877,10 +2913,10 @@ begin
     eor_to_aop: plain('eor~');
     set_diff_from_aop: plain('bic~');
     mul_to_aop: plain('mul~');
-    lshft_to_aop: plain('lsl~');
+    lshft_to_aop: shift(ext_none, v);
     rshft_to_aop: begin
       widen(k, v, x);
-      if x = ext_signed then plain('asr~') else plain('lsr~');
+      shift(x, v);
     end;
     div_by_aop: begin
       widen(k, v, x);
