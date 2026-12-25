@@ -181,7 +181,11 @@ repository's `docs/sau31-native-format.md`. Only the macOS build has this back e
   (`aarch64 back end: ROUTINE: cannot do ...`) and leaves no file.
 - It reads nodes, not C. What a tree does not say (does the heading end in `...`, what
   is in a structure) it asks `a64/a64_c.pas`. Another front end brings its own.
-- There is no optimizer: every variable is in the frame, at the m68k's displacement.
+- There is no optimizer: every variable is in the frame, at the m68k's displacement. The
+  code is short by the choice of instructions: a value goes straight to the register
+  where it is needed, an address is part of the load or store, a constant part of the
+  operation, and cells (3.1 to 3.3 of the format) are shared in a unit. A longword that
+  was just stored in the frame is not loaded again, unless the object is volatile.
 - `a64/cpp.py` is the preprocessor: clang's, with SR10.2's `/sys/ins` from `$DCC_ROOT`.
 
 `dcc64 -returns FILE.c` makes no code. It lists the functions that are not void and can
@@ -223,7 +227,9 @@ The code does what cc 6.9's trees say, so its rules and its faults are the m68k'
 - In `x = !(2 > !c)` or `x = !(a ? b : c)` the variable `x` is the temporary for the inner
   value, and is read as a longword (or, a bit field, as its whole word) even when it is
   narrower. cc 6.9 makes `cmpi.l #2` of a `short` too. Assign through an `int`.
-
+- Two values of `&&`, `||` or `!` in one operation can share a temporary:
+  `(a && b) * (c || 5)`, inside a further `||`, multiplies the second by itself. Apollo's
+  cc 6.9 makes the same object.
 - `static int t[];`, then a routine with another data section (`#section`) that uses `t`,
   and only then its size: the routine gets the start of the file's data, not `t`.
   Apollo's cc 6.9 makes the same object. It warns that the size of `t` was zero.

@@ -42,15 +42,47 @@ type
     size: integer32;                    { its bytes }
     kind: integer;                      { its byte in a signature (2.2) }
     n: integer;                         { 9, 10: so many real numbers }
+    reg: integer;                       { its first register, -1 if none }
+    pos: integer32;                     { its place in a block (4.3) }
+    g: np;                              { a call's: the tree, }
+    how: integer;                       { how_, the class and the widening }
+    k, ext: integer;                    { of its value; }
+    twice: boolean;                     { in both halves of the register; }
+    done: boolean;                      { evaluated, and in its slot }
   end;
   args_t = array [1..64] of arg_t;
   { The registers and the stack given out so far. }
   regs_t = record
     x, v: integer;
-    stack: integer32;
+  end;
+  { An address before it is needed in a register: register base, or on_, plus
+    off. }
+  place_t = record
+    base: integer;
+    off: integer32;
+    sect: np;                           { on_data: the section }
+  end;
+  cell_t = record                       { a cell that was written }
+    key: np;
+    kind, flags, count: integer;
+    sig, where: integer32;
   end;
 
 const
+  on_a6 = -2;                           { a displacement from A6 }
+  on_data = -1;                         { in a pure section }
+  on_x29 = 29;
+  on_sp = 31;
+  ext_none = 0;
+  ext_signed = 1;
+  ext_unsigned = 2;
+  how_address = 1;                      { the object's address }
+  how_constant = 2;                     { that of a copy of the value }
+  how_scalar = 3;
+  how_word = 4;                         { 4 bytes of an aggregate }
+  how_copy = 5;                         { an aggregate }
+  max_cells = 4000;
+  max_sigs = 1000;
   max_memo = 400;
   max_data = 20000;
 
@@ -80,6 +112,18 @@ var
   n_memo: static integer := 0;
   memo_node: static array [1..max_memo] of np;
   memo_slot: static array [1..max_memo] of integer32;
+  line_count: static integer32 := 0;    { lines so far, in either walk }
+  { Register `known_r' has the longword (4) or doubleword (8) that is in the
+    frame at known_base, known_off, if line_count is still known_line. }
+  known_r, known_size, known_base: static integer := 0;
+  known_off, known_line: static integer32 := -1;
+  half_loose: static boolean := false;  { a call's x0 was not cut to 32 bits }
+  skipped: static np := nil;            { a branch that was reversed }
+  n_cells: static integer := 0;
+  cells: static array [1..max_cells] of cell_t;
+  n_sigs: static integer := 0;
+  sig_text: static array [1..max_sigs] of string;
+  sig_label: static array [1..max_sigs] of integer32;
   n_data: static integer32 := 0;
   data_node: static array [1..max_data] of np;
 
@@ -162,6 +206,7 @@ procedure eol; internal;
 begin
   if writing and then not failed then
     a64_$line(line, line_len);
+  line_count := line_count + 1;
   line_len := 0;
 end;
 
@@ -278,13 +323,50 @@ begin
   end;
 end;
 
+{ is_mask - v can be the constant of a w register's and, orr or eor: a run of
+  ones, turned, repeated every 2, 4, 8, 16 or 32 bits. }
+
+function is_mask(v: integer32): boolean; options(val_param); internal;
+var
+  size, i: integer;
+  b, low: integer32;
+begin
+  is_mask := false;
+  if (v = 0) or else (v = -1) then
+    return;
+  size := 32;
+  repeat
+    { As it repeats at half the size, the run is looked for there. }
+    i := size div 2;
+    b := lshft(1, i) - 1;
+    if i = 16 then b := 16#FFFF;
+    if (v & b) <> (rshft(v, i) & b) then
+      exit;
+    size := i;
+  until size = 2;
+  { The changes from bit to bit, around the element: two. }
+  low := 0;
+  for i := 0 to size - 1 do
+    if (rshft(v, i) & 1) <> (rshft(v, (i + 1) mod size) & 1) then
+      low := low + 1;
+  is_mask := low = 2;
+end;
+
 { imm - constant v into w register r. }
 
 procedure imm(r: integer; v: integer32); options(val_param); internal;
+var
+  high, low: integer32;
 begin
-  s('	mov	w~'); n(r); s(', #~'); n(v & 16#FFFF); eol;
-  if (rshft(v, 16) & 16#FFFF) <> 0 then begin
-    s('	movk	w~'); n(r); s(', #~'); n(rshft(v, 16) & 16#FFFF); l(', lsl #16~');
+  high := rshft(v, 16) & 16#FFFF;
+  low := v & 16#FFFF;
+  if (high = 0) or else (low = 0) or else (high = 16#FFFF) or else
+     (low = 16#FFFF) or else is_mask(v) then begin
+    s('	mov	w~'); n(r); s(', #~'); n(v); eol;
+  end
+  else begin
+    s('	mov	w~'); n(r); s(', #~'); n(low); eol;
+    s('	movk	w~'); n(r); s(', #~'); n(high); l(', lsl #16~');
   end;
 end;
 
@@ -295,6 +377,8 @@ var
   a: integer32;
 begin
   a := abs(off);
+  if (a = 0) and then (r = from) then
+    return;
   if a < 4096 then begin
     if off < 0 then s('	sub	x~') else s('	add	x~');
     n(r);
@@ -324,19 +408,6 @@ begin
   end;
 end;
 
-{ frame_addr - x register r := the address of displacement disp from A6. }
-
-procedure frame_addr(r: integer; disp: integer32); options(val_param); internal;
-begin
-  if in_block and then (disp >= 8) then begin
-    temp_op('ldr~', 'x', r, block_slot);
-    if disp <> 8 then
-      near(r, r, disp - 8);
-  end
-  else
-    near(r, 29, disp - a6_off);
-end;
-
 { same_name - identifier p is t, which ends in a tilde. }
 
 function same_name(p: np; in t: univ text_t): boolean; options(val_param); internal;
@@ -350,23 +421,48 @@ begin
   same_name := t[p^.idnt_len + 1] = '~';
 end;
 
-{ cell_start, cell_end - before and after the contents of a cell (3.3),
-  which cell_end loads into w register r. }
+{ old_cell - the label of a cell like this that the unit has, or 0;
+  new_cell - notes it as written at label k. }
 
-function cell_start: integer32; internal;
+function old_cell(kind: integer; key: np; flags, count: integer; sig: integer32): integer32;
+    options(val_param); internal;
 var
-  k: integer32;
+  i: integer;
 begin
-  k := new_label;
+  old_cell := 0;
+  if writing then
+    for i := 1 to n_cells do
+      if (cells[i].key = key) and then (cells[i].kind = kind) and then
+         (cells[i].flags = flags) and then
+         (cells[i].count = count) and then (cells[i].sig = sig) then
+        old_cell := cells[i].where;
+end;
+
+procedure new_cell(kind: integer; key: np; flags, count: integer; sig, k: integer32);
+    options(val_param); internal;
+begin
+  if writing and then (n_cells < max_cells) then begin
+    n_cells := n_cells + 1;
+    cells[n_cells].kind := kind;
+    cells[n_cells].key := key;
+    cells[n_cells].flags := flags;
+    cells[n_cells].count := count;
+    cells[n_cells].sig := sig;
+    cells[n_cells].where := k;
+  end;
+end;
+
+procedure cell_start(k: integer32); options(val_param); internal;
+begin
   l('	.pushsection ".data","aw",@progbits~');
   l('	.p2align 2~');
   lab(k); l(':~');
-  cell_start := k;
 end;
 
-procedure cell_end(r: integer; k: integer32); options(val_param); internal;
+{ load_cell - the contents of cell k into w register r. }
+
+procedure load_cell(r: integer; k: integer32); options(val_param); internal;
 begin
-  l('	.popsection~');
   s('	adrp	x~'); n(r); s(', ~'); lab(k); eol;
   s('	ldr	w~'); n(r); s(', [x~'); n(r); s(', :lo12:~'); lab(k); l(']~');
 end;
@@ -378,9 +474,15 @@ procedure cell(r: integer; p: np); options(val_param); internal;
 var
   k: integer32;
 begin
-  k := cell_start;
-  s('	.word	~'); name(p); eol;
-  cell_end(r, k);
+  k := old_cell(1, p, 0, 0, 0);
+  if k = 0 then begin
+    k := new_label;
+    cell_start(k);
+    s('	.word	~'); name(p); eol;
+    l('	.popsection~');
+    new_cell(1, p, 0, 0, 0, k);
+  end;
+  load_cell(r, k);
 end;
 
 { ---- the unit's sections (#section) ---- }
@@ -457,24 +559,22 @@ begin
     s('.Ldcc.data~');
 end;
 
-{ data_addr - x register r := the unit's data section sect plus off; one
-  that is not pure through a cell (3.3). }
+{ data_cell - w register r := the start of data section sect, which is not
+  pure, from its cell (3.3). }
 
-procedure data_addr(r: integer; sect: np; off: integer32); options(val_param); internal;
+procedure data_cell(r: integer; sect: np); options(val_param); internal;
 var
   k: integer32;
 begin
-  if is_pure(sect) then begin
-    s('	adrp	x~'); n(r); s(', ~'); data_label(sect); eol;
-    s('	add	x~'); n(r); s(', x~'); n(r); s(', :lo12:~'); data_label(sect); eol;
-  end
-  else begin
-    k := cell_start;
+  k := old_cell(2, sect, 0, 0, 0);
+  if k = 0 then begin
+    k := new_label;
+    cell_start(k);
     s('	.word	~'); data_label(sect); eol;
-    cell_end(r, k);
+    l('	.popsection~');
+    new_cell(2, sect, 0, 0, 0, k);
   end;
-  if off <> 0 then
-    near(r, r, off);
+  load_cell(r, k);
 end;
 
 { x_part - a section's variables of the x kinds lie behind the others.
@@ -622,134 +722,589 @@ begin
     end;
 end;
 
-{ ---- evaluation ---- }
+{ ---- registers and places ---- }
 
-procedure val(p: np; k: integer); options(val_param); internal; forward;
-procedure adr(p: np); options(val_param); internal; forward;
-procedure call(p: np); options(val_param); internal; forward;
+{ rg - register r for class k: w, s or d.  31 is the zero register.  Real
+  numbers' 8 to 15 are 16 to 23, as a callee has to keep d8 to d15. }
 
-{ ld, st - class k at [x`a'] into or from register 0 (w, s or d; w `r'). }
-
-procedure ld(k, r, a: integer); options(val_param); internal;
+procedure rg(k, r: integer); options(val_param); internal;
 begin
+  if (k = rlen_r4) or else (k = rlen_r8) then begin
+    if k = rlen_r4 then c('s') else c('d');
+    if r > 7 then n(r + 8) else n(r);
+  end
+  else if r = 31 then
+    s('wzr~')
+  else begin
+    c('w');
+    n(r);
+  end;
+end;
+
+{ op2, op3 - `op r, ra' and `op r, ra, rb' of class k; opi - with a constant. }
+
+procedure op2(in op: univ text_t; k, r, ra: integer); options(val_param); internal;
+begin
+  c(chr(9)); s(op); c(chr(9)); rg(k, r); s(', ~'); rg(k, ra); eol;
+end;
+
+procedure op3(in op: univ text_t; k, r, ra, rb: integer); options(val_param); internal;
+begin
+  c(chr(9)); s(op); c(chr(9)); rg(k, r); s(', ~'); rg(k, ra); s(', ~'); rg(k, rb); eol;
+end;
+
+procedure opi(in op: univ text_t; r, ra: integer; v: integer32); options(val_param); internal;
+begin
+  c(chr(9)); s(op); s('	w~'); n(r); s(', w~'); n(ra); s(', #~'); n(v); eol;
+end;
+
+procedure move(k, r, ra: integer); options(val_param); internal;
+begin
+  if r <> ra then
+    if (k = rlen_r4) or else (k = rlen_r8) then
+      op2('fmov~', k, r, ra)
+    else begin
+      s('	mov	x~'); n(r); s(', x~'); n(ra); eol;
+    end;
+end;
+
+{ add_const - w register r := ra + v. }
+
+procedure add_const(r, ra: integer; v: integer32); options(val_param); internal;
+var
+  a: integer32;
+begin
+  a := abs(v);
+  if (v = 0) and then (r = ra) then
+    return;
+  if (a >= 0) and then (a < 4096) then
+    if v < 0 then opi('sub~', r, ra, a) else opi('add~', r, ra, a)
+  else begin
+    imm(16, v);
+    op3('add~', rlen_long, r, ra, 16);
+  end;
+end;
+
+{ power_of - the n for which v is 2 ** n, or -1. }
+
+function power_of(v: integer32): integer; options(val_param); internal;
+var
+  i: integer;
+begin
+  power_of := -1;
+  for i := 0 to 30 do
+    if v = lshft(1, i) then
+      power_of := i;
+end;
+
+{ reach - m as one load or store of size bytes can have it; x16 and x17
+  lost. }
+
+procedure reach(var m: place_t; size: integer32); internal;
+var
+  o: integer32;
+begin
+  if m.base = on_a6 then begin
+    o := m.off - a6_off;
+    { x29 is frame - 16 above SP. }
+    if (frame - 16 + o >= 0) and then ((frame - 16 + o) mod size = 0) then begin
+      m.base := on_sp;
+      m.off := frame - 16 + o;
+    end
+    else begin
+      m.base := on_x29;
+      m.off := o;
+    end;
+  end;
+  if m.base = on_data then begin
+    s('	adrp	x17, ~'); data_label(m.sect); if m.off >= 0 then c('+'); n(m.off); eol;
+    if (m.off - m.sect^.xl[4]) mod size = 0 then
+      return;
+    s('	add	x17, x17, :lo12:~'); data_label(m.sect); if m.off >= 0 then c('+'); n(m.off); eol;
+    m.base := 17;
+    m.off := 0;
+  end;
+  if (m.off >= 0) and then (m.off mod size = 0) and then (m.off div size < 4096) then
+    return;
+  if (m.off >= -256) and then (m.off < 256) then
+    return;
+  near(17, m.base, m.off);
+  m.base := 17;
+  m.off := 0;
+end;
+
+{ mem - the operand that reach made. }
+
+procedure mem(var m: place_t); internal;
+begin
+  if m.base = on_data then begin
+    s('[x17, :lo12:~'); data_label(m.sect); if m.off >= 0 then c('+'); n(m.off);
+  end
+  else begin
+    if m.base = on_sp then s('[sp~') else begin s('[x~'); n(m.base); end;
+    if m.off <> 0 then begin
+      s(', #~'); n(m.off);
+    end;
+  end;
+  c(']');
+end;
+
+{ is_known - register r has what is at m already; note_known - it has now. }
+
+function is_known(r, size: integer; var m: place_t): boolean; options(val_param); internal;
+begin
+  is_known := (known_line = line_count) and then (known_r = r) and then (known_size = size) and then
+              (known_base = m.base) and then (known_off = m.off);
+end;
+
+procedure note_known(r, size: integer; var m: place_t); options(val_param); internal;
+begin
+  if ((m.base = on_sp) or else (m.base = on_x29)) and then (r <> 31) then begin
+    known_r := r;
+    known_size := size;
+    known_base := m.base;
+    known_off := m.off;
+    known_line := line_count;
+  end;
+end;
+
+{ ld, st - register r, class k, from or to place m; widened to 32 bits when
+  ext says so.  ldx, stx - all 64 bits of x register r. }
+
+procedure ld(k, r: integer; m: place_t; ext: integer); options(val_param); internal;
+var
+  whole: boolean;
+begin
+  reach(m, size_of_class(k));
+  whole := (k = rlen_long) or else (k = rlen_addr);
+  if whole and then is_known(r, 4, m) then
+    return;
   case k of
-    rlen_byte: s('	ldrb	w~');
-    rlen_word: s('	ldrh	w~');
-    rlen_long, rlen_addr: s('	ldr	w~');
-    rlen_r4: s('	ldr	s~');
-    rlen_r8: s('	ldr	d~');
+    rlen_byte: if ext = ext_signed then s('	ldrsb	~') else s('	ldrb	~');
+    rlen_word: if ext = ext_signed then s('	ldrsh	~') else s('	ldrh	~');
+    rlen_long, rlen_addr, rlen_r4, rlen_r8: s('	ldr	~');
     otherwise nope('a load of class~', k);
   end;
-  n(r); s(', [x~'); n(a); l(']~');
+  rg(k, r); s(', ~'); mem(m); eol;
+  if whole then
+    note_known(r, 4, m);
 end;
 
-procedure st(k, r, a: integer); options(val_param); internal;
+procedure st(k, r: integer; m: place_t); options(val_param); internal;
 begin
+  reach(m, size_of_class(k));
   case k of
-    rlen_byte: s('	strb	w~');
-    rlen_word: s('	strh	w~');
-    rlen_long, rlen_addr: s('	str	w~');
-    rlen_r4: s('	str	s~');
-    rlen_r8: s('	str	d~');
+    rlen_byte: s('	strb	~');
+    rlen_word: s('	strh	~');
+    rlen_long, rlen_addr, rlen_r4, rlen_r8: s('	str	~');
     otherwise nope('a store of class~', k);
   end;
-  n(r); s(', [x~'); n(a); l(']~');
+  rg(k, r); s(', ~'); mem(m); eol;
+  if ((k = rlen_long) or else (k = rlen_addr)) and then not half_loose then
+    note_known(r, 4, m);
 end;
 
-{ keep, back - the value of class k in register 0 to and from the frame. }
-
-procedure keep(k: integer; slot: integer32); options(val_param); internal;
+procedure ldx(r: integer; m: place_t); options(val_param); internal;
 begin
-  case k of
-    rlen_r4: temp_op('str~', 's', 0, slot);
-    rlen_r8: temp_op('str~', 'd', 0, slot);
-    otherwise temp_op('str~', 'x', 0, slot);
-  end;
+  reach(m, 8);
+  if is_known(r, 8, m) then
+    return;
+  s('	ldr	x~'); n(r); s(', ~'); mem(m); eol;
+  note_known(r, 8, m);
+end;
+
+procedure stx(r: integer; m: place_t); options(val_param); internal;
+begin
+  reach(m, 8);
+  s('	str	x~'); n(r); s(', ~'); mem(m); eol;
+  note_known(r, 8, m);
+end;
+
+{ slot_place - a temporary; keep, back - the value of class k in register r
+  to and from one, all 64 bits of an x register. }
+
+function slot_place(slot: integer32): place_t; options(val_param); internal;
+var
+  m: place_t;
+begin
+  m.base := on_sp;
+  m.off := out_max + slot;
+  m.sect := nil;
+  slot_place := m;
+end;
+
+procedure keep(k, r: integer; slot: integer32); options(val_param); internal;
+begin
+  if (k = rlen_r4) or else (k = rlen_r8) then
+    st(k, r, slot_place(slot))
+  else
+    stx(r, slot_place(slot));
 end;
 
 procedure back(k, r: integer; slot: integer32); options(val_param); internal;
 begin
-  case k of
-    rlen_r4: temp_op('ldr~', 's', r, slot);
-    rlen_r8: temp_op('ldr~', 'd', r, slot);
-    otherwise temp_op('ldr~', 'x', r, slot);
+  if (k = rlen_r4) or else (k = rlen_r8) then
+    ld(k, r, slot_place(slot), ext_none)
+  else
+    ldx(r, slot_place(slot));
+end;
+
+{ frame_place - displacement disp from A6; r may be lost. }
+
+procedure frame_place(disp: integer32; r: integer; out m: place_t); options(val_param); internal;
+begin
+  m.sect := nil;
+  if in_block and then (disp >= 8) then begin
+    ldx(r, slot_place(block_slot));
+    m.base := r;
+    m.off := disp - 8;
+  end
+  else begin
+    m.base := on_a6;
+    m.off := disp;
   end;
+end;
+
+procedure data_place(sect: np; off: integer32; r: integer; out m: place_t);
+    options(val_param); internal;
+begin
+  if is_pure(sect) then begin
+    m.base := on_data;
+    m.sect := sect;
+    m.off := off;
+  end
+  else begin
+    data_cell(r, sect);
+    m.base := r;
+    m.sect := nil;
+    m.off := off;
+  end;
+end;
+
+{ address - x register r := the address of place m; 32 bits. }
+
+procedure address(m: place_t; r: integer); options(val_param); internal;
+begin
+  if m.base = on_a6 then
+    near(r, 29, m.off - a6_off)
+  else if m.base = on_data then begin
+    s('	adrp	x~'); n(r); s(', ~'); data_label(m.sect); if m.off >= 0 then c('+'); n(m.off); eol;
+    s('	add	x~'); n(r); s(', x~'); n(r); s(', :lo12:~'); data_label(m.sect);
+    if m.off >= 0 then c('+'); n(m.off); eol;
+  end
+  else if (m.base = on_sp) or else (m.base = on_x29) then
+    near(r, m.base, m.off)
+  else
+    add_const(r, m.base, m.off);
 end;
 
 { widen - w register r, a value of class k, to 32 bits. }
 
-procedure widen(k, r: integer; signed: boolean); options(val_param); internal;
+procedure widen(k, r, ext: integer); options(val_param); internal;
 begin
-  if (k <> rlen_byte) and then (k <> rlen_word) then
-    return;
-  if signed then s('	sxt~') else s('	uxt~');
-  if k = rlen_byte then c('b') else c('h');
-  s('	w~'); n(r); s(', w~'); n(r); eol;
+  if ext <> ext_none then
+    if k = rlen_byte then begin
+      if ext = ext_signed then op2('sxtb~', rlen_long, r, r) else op2('uxtb~', rlen_long, r, r);
+    end
+    else if k = rlen_word then begin
+      if ext = ext_signed then op2('sxth~', rlen_long, r, r) else op2('uxth~', rlen_long, r, r);
+    end;
 end;
 
-{ copy_bytes - size bytes from [x1] to [x0]; w2 and w3 lost. }
+{ widened - constant v of class k likewise. }
 
-procedure copy_bytes(size: integer32); options(val_param); internal;
+function widened(v: integer32; k, ext: integer): integer32; options(val_param); internal;
 var
-  k: integer32;
-  at: integer32;
+  m: integer32;
+begin
+  widened := v;
+  if (k <> rlen_byte) and then (k <> rlen_word) then
+    return;
+  if ext = ext_none then
+    return;
+  if k = rlen_byte then m := 16#80 else m := 16#8000;
+  v := v & (2 * m - 1);
+  if (ext = ext_signed) and then (v >= m) then
+    v := v - 2 * m;
+  widened := v;
+end;
+
+function ext_of(signed: boolean): integer; options(val_param); internal;
+begin
+  if signed then ext_of := ext_signed else ext_of := ext_unsigned;
+end;
+
+{ copy_bytes - size bytes from place f to place t; x registers r to r + 3
+  lost. }
+
+procedure copy_bytes(t, f: place_t; size: integer32; r: integer); options(val_param); internal;
+var
+  k, at: integer32;
+  pairs: boolean;
+
+  procedure settle(var m: place_t; r: integer);
+  begin
+    if m.base = on_a6 then begin
+      m.off := m.off - a6_off;
+      m.base := on_x29;
+      if (m.off < -200) and then (frame - 16 + m.off >= 0) and then
+         (frame - 16 + m.off < 400) then begin
+        m.off := frame - 16 + m.off;
+        m.base := on_sp;
+      end;
+    end;
+    if (m.base = on_data) or else (m.off < -200) or else (m.off >= 400) then begin
+      address(m, r);
+      m.base := r;
+      m.off := 0;
+    end;
+  end;
+
 begin
   at := 0;
-  if size > 256 then begin
-    imm(3, size);
+  if size > 96 then begin
+    address(f, r + 3);
+    address(t, r + 2);
+    imm(r + 1, size div 8);
     k := new_label;
     lab(k); l(':~');
-    l('	ldrb	w2, [x1], #1~');
-    l('	strb	w2, [x0], #1~');
-    l('	subs	w3, w3, #1~');
+    s('	ldr	x~'); n(r); s(', [x~'); n(r + 3); l('], #8~');
+    s('	str	x~'); n(r); s(', [x~'); n(r + 2); l('], #8~');
+    s('	subs	w~'); n(r + 1); s(', w~'); n(r + 1); l(', #1~');
     s('	b.ne	~'); lab(k); eol;
-    return;
+    f.base := r + 3;
+    f.off := 0;
+    t.base := r + 2;
+    t.off := 0;
+    size := size mod 8;
+  end
+  else if size > 8 then begin
+    settle(f, r + 3);
+    settle(t, r + 2);
+  end;
+  pairs := (f.off mod 8 = 0) and then (t.off mod 8 = 0) and then (f.base <> on_data) and then
+           (t.base <> on_data);
+  while pairs and then (size - at >= 16) do begin
+    s('	ldp	x~'); n(r); s(', x~'); n(r + 1); s(', ~'); mem(f); eol;
+    s('	stp	x~'); n(r); s(', x~'); n(r + 1); s(', ~'); mem(t); eol;
+    f.off := f.off + 16;
+    t.off := t.off + 16;
+    at := at + 16;
   end;
   while size - at >= 8 do begin
-    s('	ldr	x2, [x1, #~'); n(at); l(']~');
-    s('	str	x2, [x0, #~'); n(at); l(']~');
+    ldx(r, f);
+    stx(r, t);
+    f.off := f.off + 8;
+    t.off := t.off + 8;
     at := at + 8;
   end;
   if size - at >= 4 then begin
-    s('	ldr	w2, [x1, #~'); n(at); l(']~');
-    s('	str	w2, [x0, #~'); n(at); l(']~');
+    ld(rlen_long, r, f, ext_none);
+    st(rlen_long, r, t);
+    f.off := f.off + 4;
+    t.off := t.off + 4;
     at := at + 4;
   end;
   if size - at >= 2 then begin
-    s('	ldrh	w2, [x1, #~'); n(at); l(']~');
-    s('	strh	w2, [x0, #~'); n(at); l(']~');
+    ld(rlen_word, r, f, ext_none);
+    st(rlen_word, r, t);
+    f.off := f.off + 2;
+    t.off := t.off + 2;
     at := at + 2;
   end;
   if size - at >= 1 then begin
-    s('	ldrb	w2, [x1, #~'); n(at); l(']~');
-    s('	strb	w2, [x0, #~'); n(at); l(']~');
+    ld(rlen_byte, r, f, ext_none);
+    st(rlen_byte, r, t);
   end;
 end;
 
-{ two - the values of a and b, of classes ka and kb, in registers 0 and 1. }
+{ ---- evaluation ----
 
-procedure two(a: np; ka: integer; b: np; kb: integer); options(val_param); internal;
+  A value goes to a register r that the caller names, w, s or d by its class;
+  its evaluation may change registers r and above up to 15 and x16, x17, and
+  none below.  A call changes them all: what is needed after one is kept in
+  the frame (`calls').  Variables are never in a register from one statement
+  to the next. }
+
+procedure val(p: np; k, r: integer); options(val_param); internal; forward;
+procedure valx(p: np; k, ext, r: integer); options(val_param); internal; forward;
+procedure where(p: np; r: integer; out m: place_t); options(val_param); internal; forward;
+procedure call(p: np; r: integer; loose: boolean); options(val_param); internal; forward;
+procedure pointed(p: np; r: integer; out m: place_t); options(val_param); internal; forward;
+
+{ memo_of - the number of shared value p, once it was evaluated; else 0. }
+
+function memo_of(p: np): integer; options(val_param); internal;
 var
-  t: integer32;
-  saved: integer32;
+  i: integer;
 begin
-  saved := temp_now;
-  val(a, ka);
-  if is_int(b) and then (kb <> rlen_r4) and then (kb <> rlen_r8) then
-    imm(1, b^.int_value)
-  else begin
+  i := n_memo;
+  while (i > 0) and then (memo_node[i] <> p) do
+    i := i - 1;
+  memo_of := i;
+end;
+
+{ calls - there is a call to make for p. }
+
+function calls(p: np): boolean; options(val_param); internal;
+var
+  i: integer;
+begin
+  calls := false;
+  if is_tree(p) then begin
+    if (p^.xw[8] > 1) and then (memo_of(p) > 0) then
+      return;
+    if (p^.tr_op = call_top) or else (p^.tr_op = func_call_top) then begin
+      calls := true;
+      return;
+    end;
+    for i := 1 to p^.tr_count do
+      if calls(p^.tr_opnd[i]) then begin
+        calls := true;
+        return;
+      end;
+  end
+  else
+    case p^.kind of
+      ptr_node, disp_node, sym_disp_node: calls := calls(p^.xp[6]);
+      dindex_node: calls := calls(p^.xp[6]) or else calls(p^.xp[9]);
+      otherwise ;
+    end;
+end;
+
+{ still - p is an object at an address that nothing changes. }
+
+function still(p: np): boolean; options(val_param); internal;
+begin
+  while (p^.kind = disp_node) or else (p^.kind = sym_disp_node) do
+    p := p^.xp[6];
+  still := (p^.kind in [db_register, sb_register, addr_con, reloc_absolute_addr_con, function_blk,
+               procedure_blk, entry_blk]) or else
+           ((p^.kind = var_name) and then (p^.vr_vat <> param_vat));
+end;
+
+procedure adr(p: np; r: integer); options(val_param); internal;
+var
+  m: place_t;
+begin
+  where(p, r, m);
+  address(m, r);
+end;
+
+{ two - the values of a and b, of classes ka and kb, widened as xa and xb
+  say, in registers r and r + 1. }
+
+procedure two(a: np; ka, xa: integer; b: np; kb, xb, r: integer); options(val_param); internal;
+var
+  t, saved: integer32;
+begin
+  if calls(b) or else (r > 8) then begin
+    saved := temp_now;
+    valx(a, ka, xa, r);
     t := temp(8);
-    keep(ka, t);
-    val(b, kb);
-    if kb = rlen_r4 then
-      l('	fmov	s1, s0~')
-    else if kb = rlen_r8 then
-      l('	fmov	d1, d0~')
-    else
-      l('	mov	x1, x0~');
-    back(ka, 0, t);
+    keep(ka, r, t);
+    valx(b, kb, xb, r);
+    move(kb, r + 1, r);
+    back(ka, r, t);
+    temp_now := saved;
+  end
+  else begin
+    valx(a, ka, xa, r);
+    valx(b, kb, xb, r + 1);
   end;
-  temp_now := saved;
+end;
+
+{ index - m := the place that value b points to, further by value i of class
+  k times 2 ** scale. }
+
+procedure index(b, i: np; k, scale, r: integer; out m: place_t); options(val_param); internal;
+var
+  t, saved: integer32;
+begin
+  pointed(b, r, m);
+  if is_int(i) then begin
+    t := i^.int_value;
+    if k <> rlen_long then
+      t := widened(t, rlen_word, ext_signed);
+    m.off := m.off + lshft(t, scale);
+    return;
+  end;
+  if k <> rlen_long then
+    k := rlen_word;
+  if (m.base = on_a6) and then not calls(i) then begin
+    valx(i, k, ext_signed, r);
+    s('	add	w~'); n(r); s(', w29, w~'); n(r);
+    m.off := m.off - a6_off;
+  end
+  else begin
+    if m.base < 0 then begin
+      address(m, r);
+      m.off := 0;
+    end
+    else if m.base > 15 then begin
+      address(m, r);
+      m.off := 0;
+    end;
+    if calls(i) or else (r > 8) then begin
+      saved := temp_now;
+      t := temp(8);
+      keep(rlen_addr, r, t);
+      valx(i, k, ext_signed, r);
+      move(k, r + 1, r);
+      back(rlen_addr, r, t);
+      temp_now := saved;
+    end
+    else
+      valx(i, k, ext_signed, r + 1);
+    s('	add	w~'); n(r); s(', w~'); n(r); s(', w~'); n(r + 1);
+  end;
+  if scale <> 0 then begin
+    s(', lsl #~'); n(scale);
+  end;
+  eol;
+  m.base := r;
+  m.sect := nil;
+end;
+
+{ pointed - the place that value p, an address, points to. }
+
+procedure pointed;
+var
+  y: np;
+  v: integer32;
+begin
+  if is_tree(p) and then (p^.xw[8] <= 1) and then (p^.tr_rlen in [rlen_long, rlen_addr]) then
+    case p^.tr_op of
+      addr_top: begin
+        where(p^.tr_opnd[1], r, m);
+        return;
+      end;
+      index_top: begin
+        index(p^.tr_opnd[1], p^.tr_opnd[2], p^.tr_w26, 0, r, m);
+        return;
+      end;
+      add_top, sub_top: begin
+        y := p^.tr_opnd[2];
+        if is_int(y) and then (abs(y^.int_value) < 4096) and then (y^.int_value > -4096) then begin
+          v := y^.int_value;
+          if p^.tr_op = sub_top then
+            v := -v;
+          pointed(p^.tr_opnd[1], r, m);
+          m.off := m.off + v;
+          return;
+        end;
+      end;
+      otherwise ;
+    end
+  else if p^.kind in [addr_con, reloc_absolute_addr_con, db_register, sb_register, function_blk,
+                      procedure_blk, entry_blk] then begin
+    where(p, r, m);
+    return;
+  end;
+  val(p, rlen_addr, r);
+  m.base := r;
+  m.off := 0;
+  m.sect := nil;
 end;
 
 { cond - condition code k (il.ins.pas's cond_) as aarch64's; for real
@@ -793,47 +1348,75 @@ begin
     end;
 end;
 
-{ compare - the flags of comparison p. }
+{ compare - the flags of comparison p; or true when they are those of
+  comparing w register r with 0 for equality, which is left to do. }
 
-procedure compare(p: np); options(val_param); internal;
+function compare(p: np; r: integer): boolean; options(val_param); internal;
 var
-  k: integer;
-  signed: boolean;
-  again, out: integer32;
+  k, x: integer;
+  again, out, v: integer32;
+  a, b: np;
+  same: boolean;
 begin
+  compare := false;
   k := p^.tr_w26;
+  a := p^.tr_opnd[1];
+  b := p^.tr_opnd[2];
   if p^.tr_op = agg_compare_top then begin
-    { Byte by byte: x2 counts. }
-    again := temp(8);
-    adr(p^.tr_opnd[1]);
-    keep(rlen_addr, again);
-    adr(p^.tr_opnd[2]);
-    l('	mov	x1, x0~');
-    back(rlen_addr, 0, again);
-    imm(2, p^.xl[5]);
+    { Byte by byte: the third register counts. }
+    if r > 11 then
+      nope('a comparison so deep as~', r);
+    if calls(b) then begin
+      again := temp(8);
+      adr(a, r);
+      keep(rlen_addr, r, again);
+      adr(b, r + 1);
+      back(rlen_addr, r, again);
+    end
+    else begin
+      adr(a, r);
+      adr(b, r + 1);
+    end;
+    imm(r + 2, p^.xl[5]);
     again := new_label;
     out := new_label;
     lab(again); l(':~');
-    l('	ldrb	w3, [x0], #1~');
-    l('	ldrb	w4, [x1], #1~');
-    l('	cmp	w3, w4~');
+    s('	ldrb	w~'); n(r + 3); s(', [x~'); n(r); l('], #1~');
+    s('	ldrb	w~'); n(r + 4); s(', [x~'); n(r + 1); l('], #1~');
+    s('	cmp	w~'); n(r + 3); s(', w~'); n(r + 4); eol;
     s('	b.ne	~'); lab(out); eol;
-    l('	sub	w2, w2, #1~');
-    s('	cbnz	w2, ~'); lab(again); eol;
+    opi('sub~', r + 2, r + 2, 1);
+    s('	cbnz	w~'); n(r + 2); s(', ~'); lab(again); eol;
     lab(out); l(':~');
   end
   else if p^.tr_op = f_compare_top then begin
-    two(p^.tr_opnd[1], k, p^.tr_opnd[2], k);
-    if k = rlen_r4 then l('	fcmp	s0, s1~') else l('	fcmp	d0, d1~');
+    two(a, k, ext_none, b, k, ext_none, r);
+    op2('fcmp~', k, r, r + 1);
   end
   else begin
     if (k = rlen_r4) or else (k = rlen_r8) or else (k > rlen_r8) then
       nope('a comparison of class~', k);
-    signed := p^.tr_w28 >= cond_pl;
-    two(p^.tr_opnd[1], k, p^.tr_opnd[2], k);
-    widen(k, 0, signed);
-    widen(k, 1, signed);
-    l('	cmp	w0, w1~');
+    x := ext_of(p^.tr_w28 >= cond_pl);
+    if is_int(b) or else (b^.kind = nil_ob) then begin
+      v := 0;
+      if b^.kind <> nil_ob then
+        v := widened(b^.int_value, k, x);
+      if (v > -4096) and then (v < 4096) then begin
+        valx(a, k, x, r);
+        if (v = 0) and then ((p^.tr_w28 = cond_eq) or else (p^.tr_w28 = cond_ne)) then
+          compare := true
+        else begin
+          same := known_line = line_count;
+          if v < 0 then s('	cmn	w~') else s('	cmp	w~');
+          n(r); s(', #~'); n(abs(v)); eol;
+          if same then
+            known_line := line_count;
+        end;
+        return;
+      end;
+    end;
+    two(a, k, x, b, k, x, r);
+    op2('cmp~', rlen_long, r, r + 1);
   end;
 end;
 
@@ -842,90 +1425,137 @@ begin
   is_compare := is_tree(p) and then (p^.tr_op in [compare_top, f_compare_top, agg_compare_top]);
 end;
 
-{ divide - w0 by w1, for a quotient or a remainder. }
+{ divide - w register r by r + 1, for a quotient or a remainder; r + 2 lost. }
 
-procedure divide(signed, rest, known: boolean); options(val_param); internal;
+procedure divide(signed, rest, known: boolean; r: integer); options(val_param); internal;
 var
   k: integer32;
+  q: integer;
 begin
   if not known then begin
     k := new_label;
-    s('	cbnz	w1, ~'); lab(k); eol;
+    s('	cbnz	w~'); n(r + 1); s(', ~'); lab(k); eol;
     l('	brk	#5~');
     lab(k); l(':~');
   end;
-  if signed then l('	sdiv	w2, w0, w1~') else l('	udiv	w2, w0, w1~');
-  if rest then
-    l('	msub	w0, w2, w1, w0~')
-  else
-    l('	mov	w0, w2~');
-end;
-
-{ arith - register 0 := register 0 op register 1, class k. }
-
-procedure arith(in op: univ text_t; k: integer); options(val_param); internal;
-var
-  r: char;
-begin
-  r := 'w';
-  if k = rlen_r4 then r := 's';
-  if k = rlen_r8 then r := 'd';
-  c(chr(9)); s(op); c(chr(9));
-  c(r); s('0, ~'); c(r); s('0, ~'); c(r); l('1~');
-end;
-
-{ convert - register 0 from class k to class t, one of them real.  Only a
-  longword is ever unsigned here, as in cg_tree_$needs_lib_support. }
-
-procedure convert(k, t: integer; signed: boolean); options(val_param); internal;
-begin
-  if k = t then
-    return;
-  case k of
-    rlen_r4:
-      if t = rlen_r8 then l('	fcvt	d0, s0~')
-      else if signed or else (t <> rlen_long) then l('	fcvtzs	w0, s0~')
-      else l('	fcvtzu	w0, s0~');
-    rlen_r8:
-      if t = rlen_r4 then l('	fcvt	s0, d0~')
-      else if signed or else (t <> rlen_long) then l('	fcvtzs	w0, d0~')
-      else l('	fcvtzu	w0, d0~');
-    otherwise begin
-      widen(k, 0, true);
-      if signed or else (k <> rlen_long) then s('	scvtf	~') else s('	ucvtf	~');
-      if t = rlen_r4 then l('s0, w0~') else l('d0, w0~');
-    end;
+  if rest then q := r + 2 else q := r;
+  if signed then op3('sdiv~', rlen_long, q, r, r + 1) else op3('udiv~', rlen_long, q, r, r + 1);
+  if rest then begin
+    s('	msub	w~'); n(r); s(', w~'); n(q); s(', w~'); n(r + 1); s(', w~'); n(r); eol;
   end;
 end;
 
-{ real_const - the double p holds as class k. }
+{ convert - register r from class k to class t, one of them real.  Only a
+  longword is ever unsigned here, as in cg_tree_$needs_lib_support. }
 
-procedure real_const(p: np; k: integer); options(val_param); internal;
+procedure convert(k, t: integer; signed: boolean; r: integer); options(val_param); internal;
 begin
-  imm(0, p^.bits[2]);
-  s('	movk	x0, #~'); n(p^.bits[1] & 16#FFFF); l(', lsl #32~');
-  s('	movk	x0, #~'); n(rshft(p^.bits[1], 16) & 16#FFFF); l(', lsl #48~');
-  l('	fmov	d0, x0~');
+  if k = t then
+    return;
+  if (k = rlen_r4) or else (k = rlen_r8) then begin
+    if (t = rlen_r4) or else (t = rlen_r8) then
+      s('	fcvt	~')
+    else if signed or else (t <> rlen_long) then
+      s('	fcvtzs	~')
+    else
+      s('	fcvtzu	~');
+  end
+  else begin
+    widen(k, r, ext_signed);
+    if signed or else (k <> rlen_long) then s('	scvtf	~') else s('	ucvtf	~');
+  end;
+  rg(t, r); s(', ~'); rg(k, r); eol;
+end;
+
+{ real_const - the double p holds as class k in register r. }
+
+procedure real_const(p: np; k, r: integer); options(val_param); internal;
+var
+  i: integer;
+  part: array [0..3] of integer32;
+  begun: boolean;
+begin
+  part[0] := p^.bits[2] & 16#FFFF;
+  part[1] := rshft(p^.bits[2], 16) & 16#FFFF;
+  part[2] := p^.bits[1] & 16#FFFF;
+  part[3] := rshft(p^.bits[1], 16) & 16#FFFF;
+  begun := false;
+  for i := 0 to 3 do
+    if part[i] <> 0 then begin
+      if begun then s('	movk	x~') else s('	movz	x~');
+      n(r); s(', #~'); n(part[i]);
+      if i > 0 then begin s(', lsl #~'); n(16 * i); end;
+      eol;
+      begun := true;
+    end;
+  s('	fmov	~'); rg(rlen_r8, r);
+  if begun then begin s(', x~'); n(r); end else s(', xzr~');
+  eol;
   if k = rlen_r4 then
-    l('	fcvt	s0, d0~')
+    convert(rlen_r8, rlen_r4, true, r)
   else if k <> rlen_r8 then
     nope('a real constant as class~', k);
 end;
 
-{ operator - the value of tree p, of its own class, in register 0; an
-  aggregate's address in x0. }
+{ with_const - register r := value x of class k op constant v, when one
+  instruction can do that. }
 
-procedure operator(p: np); options(val_param); internal;
+function with_const(op: il_$top_t; x: np; k: integer; v: integer32; r: integer): boolean;
+    options(val_param);
+    internal;
 var
-  k, a, b: integer;
-  signed: boolean;
-  x, y: np;
-  w: integer32;
+  a: integer32;
+begin
+  with_const := false;
+  a := abs(v);
+  case op of
+    add_top, sub_top: begin
+      if (a < 0) or else (a >= 4096) then
+        return;
+      val(x, k, r);
+      if op = sub_top then
+        v := -v;
+      if v < 0 then opi('sub~', r, r, a) else if v > 0 then opi('add~', r, r, a);
+    end;
+    and_top, or_top, eor_top, set_and_top, set_or_top: begin
+      if not is_mask(v) then
+        return;
+      val(x, k, r);
+      if (op = and_top) or else (op = set_and_top) then s('	and	w~')
+      else if op = eor_top then s('	eor	w~')
+      else s('	orr	w~');
+      n(r); s(', w~'); n(r); s(', #0x~'); h(v, 8); eol;
+    end;
+    otherwise
+      return;
+  end;
+  with_const := true;
+end;
+
+{ operator - the value of tree p, of its own class, in register r; an
+  aggregate's address in x register r.  loose: the upper half of a call's x0
+  does not matter. }
+
+procedure operator(p: np; r: integer; loose: boolean); options(val_param); internal;
+var
+  k, a, b, sx: integer;
+  signed, rest: boolean;
+  x, y, z: np;
+  w, v: integer32;
+  m: place_t;
+
+  procedure plain(in op: univ text_t);
+  begin
+    two(x, k, ext_none, y, k, ext_none, r);
+    op3(op, k, r, r, r + 1);
+  end;
+
 begin
   k := p^.tr_rlen;
   a := p^.tr_w26;
   b := p^.tr_w28;
   signed := p^.xb[15].b14;
+  sx := ext_of(signed);
   x := nil;
   y := nil;
   if p^.tr_count >= 1 then
@@ -934,66 +1564,113 @@ begin
     y := p^.tr_opnd[2];
   case p^.tr_op of
     nop_top, value_top:
-      if k = rlen_agg then adr(x) else val(x, k);
+      if k = rlen_agg then
+        adr(x, r)
+      else if loose and then is_tree(x) and then (x^.xw[8] <= 1) and then (x^.tr_rlen = k) then
+        operator(x, r, true)
+      else
+        val(x, k, r);
     addr_top:
-      adr(x);
-    extend_top: begin
-      val(x, a);
-      widen(a, 0, signed);
+      adr(x, r);
+    extend_top:
+      valx(x, a, sx, r);
+    add_top, sub_top, and_top, or_top, eor_top, set_and_top, set_or_top: begin
+      if (p^.tr_op <> sub_top) and then is_int(x) then begin
+        z := x;
+        x := y;
+        y := z;
+      end;
+      if is_int(y) then
+        if with_const(p^.tr_op, x, k, y^.int_value, r) then
+          return;
+      case p^.tr_op of
+        add_top: plain('add~');
+        sub_top: plain('sub~');
+        and_top, set_and_top: plain('and~');
+        or_top, set_or_top: plain('orr~');
+        eor_top: plain('eor~');
+      end;
     end;
-    add_top: begin two(x, k, y, k); arith('add~', k); end;
-    sub_top: begin two(x, k, y, k); arith('sub~', k); end;
-    and_top, set_and_top: begin two(x, k, y, k); arith('and~', k); end;
-    or_top, set_or_top: begin two(x, k, y, k); arith('orr~', k); end;
-    set_diff_top: begin two(x, k, y, k); arith('bic~', k); end;
-    eor_top: begin two(x, k, y, k); arith('eor~', k); end;
-    neg_top: begin val(x, k); l('	neg	w0, w0~'); end;
-    not_top: begin val(x, k); l('	mvn	w0, w0~'); end;
+    set_diff_top: plain('bic~');
+    neg_top: begin val(x, k, r); op2('neg~', k, r, r); end;
+    not_top: begin val(x, k, r); op2('mvn~', k, r, r); end;
     abs_top: begin
-      val(x, k);
-      widen(k, 0, true);
-      l('	cmp	w0, #0~');
-      l('	cneg	w0, w0, mi~');
+      valx(x, k, ext_signed, r);
+      s('	cmp	w~'); n(r); l(', #0~');
+      s('	cneg	w~'); n(r); s(', w~'); n(r); l(', mi~');
     end;
     max_top, min_top: begin
-      two(x, k, y, k);
-      widen(k, 0, signed);
-      widen(k, 1, signed);
-      l('	cmp	w0, w1~');
+      two(x, k, sx, y, k, sx, r);
+      op2('cmp~', rlen_long, r, r + 1);
+      s('	csel	w~'); n(r); s(', w~'); n(r); s(', w~'); n(r + 1);
       if p^.tr_op = max_top then
-        if signed then l('	csel	w0, w0, w1, gt~') else l('	csel	w0, w0, w1, hi~')
+        if signed then l(', gt~') else l(', hi~')
       else
-        if signed then l('	csel	w0, w0, w1, lt~') else l('	csel	w0, w0, w1, lo~');
+        if signed then l(', lt~') else l(', lo~');
     end;
     mul_top: begin
-      two(x, a, y, b);
-      widen(a, 0, signed);
-      widen(b, 1, signed);
-      arith('mul~', rlen_long);
+      if is_int(y) then begin
+        w := power_of(widened(y^.int_value, b, sx));
+        if w >= 0 then begin
+          valx(x, a, sx, r);
+          if w > 0 then opi('lsl~', r, r, w);
+          return;
+        end;
+      end;
+      two(x, a, sx, y, b, sx, r);
+      op3('mul~', rlen_long, r, r, r + 1);
     end;
     divide_top, div_top, mod_top, signed_div_top, unsigned_div_top, signed_mod_top, unsigned_mod_top: begin
       if p^.tr_op in [signed_div_top, signed_mod_top] then signed := true;
       if p^.tr_op in [unsigned_div_top, unsigned_mod_top] then signed := false;
-      two(x, a, y, b);
-      widen(a, 0, signed);
-      widen(b, 1, signed);
-      divide(signed, p^.tr_op in [mod_top, signed_mod_top, unsigned_mod_top],
-          is_int(y) and then (y^.int_value <> 0));
+      sx := ext_of(signed);
+      rest := p^.tr_op in [mod_top, signed_mod_top, unsigned_mod_top];
+      if is_int(y) and then not signed then begin
+        v := widened(y^.int_value, b, sx);
+        w := power_of(v);
+        if w >= 0 then begin
+          valx(x, a, sx, r);
+          if not rest then begin
+            if w > 0 then opi('lsr~', r, r, w);
+          end
+          else if w = 0 then
+            imm(r, 0)
+          else
+            opi('and~', r, r, v - 1);
+          return;
+        end;
+      end;
+      two(x, a, sx, y, b, sx, r);
+      divide(signed, rest, is_int(y) and then (y^.int_value <> 0), r);
     end;
-    lshf_top, alshf_top: begin
-      two(x, a, y, b);
-      widen(b, 1, false);
-      arith('lsl~', rlen_long);
-    end;
-    rshf_top, arshf_top: begin
-      two(x, a, y, b);
-      widen(a, 0, p^.tr_op = arshf_top);
-      widen(b, 1, false);
-      if p^.tr_op = arshf_top then arith('asr~', rlen_long) else arith('lsr~', rlen_long);
+    lshf_top, alshf_top, rshf_top, arshf_top: begin
+      sx := ext_none;
+      if p^.tr_op = rshf_top then sx := ext_unsigned;
+      if p^.tr_op = arshf_top then sx := ext_signed;
+      if is_int(y) then begin
+        valx(x, a, sx, r);
+        w := y^.int_value & 31;
+        if w <> 0 then
+          case p^.tr_op of
+            arshf_top: opi('asr~', r, r, w);
+            rshf_top: opi('lsr~', r, r, w);
+            otherwise opi('lsl~', r, r, w);
+          end;
+      end
+      else begin
+        two(x, a, sx, y, b, ext_none, r);
+        case p^.tr_op of
+          arshf_top: op3('asr~', rlen_long, r, r, r + 1);
+          rshf_top: op3('lsr~', rlen_long, r, r, r + 1);
+          otherwise op3('lsl~', rlen_long, r, r, r + 1);
+        end;
+      end;
     end;
     compare_top, f_compare_top, agg_compare_top: begin
-      compare(p);
-      s('	csetm	w0, ~');
+      if compare(p, r) then begin
+        s('	cmp	w~'); n(r); l(', #0~');
+      end;
+      s('	csetm	w~'); n(r); s(', ~');
       cond(b, p^.tr_op = f_compare_top, false);
       eol;
     end;
@@ -1002,115 +1679,131 @@ begin
       if not is_int(y) then
         nope('a bit field at a variable place, UNPACK~', 0)
       else begin
-        val(x, a);
+        val(x, a, r);
         w := 8 * size_of_class(a) - y^.int_value - b;
-        if signed then s('	sbfx	w0, w0, #~') else s('	ubfx	w0, w0, #~');
-        n(w); s(', #~'); n(b); eol;
+        if signed then s('	sbfx	w~') else s('	ubfx	w~');
+        n(r); s(', w~'); n(r); s(', #~'); n(w); s(', #~'); n(b); eol;
       end;
     end;
-    f_add_top: begin two(x, k, y, k); arith('fadd~', k); end;
-    f_sub_top: begin two(x, k, y, k); arith('fsub~', k); end;
-    f_mul_top: begin two(x, k, y, k); arith('fmul~', k); end;
-    f_div_top: begin two(x, k, y, k); arith('fdiv~', k); end;
-    f_neg_top: begin
-      val(x, k);
-      if k = rlen_r4 then l('	fneg	s0, s0~') else l('	fneg	d0, d0~');
-    end;
+    f_add_top: plain('fadd~');
+    f_sub_top: plain('fsub~');
+    f_mul_top: plain('fmul~');
+    f_div_top: plain('fdiv~');
+    f_neg_top: begin val(x, k, r); op2('fneg~', k, r, r); end;
     f_extend_top: begin
-      val(x, a);
-      convert(a, k, signed);
+      val(x, a, r);
+      convert(a, k, signed, r);
     end;
     f_math_top:
       if (a = math_abs) or else (a = math_sqrt) then begin
-        val(x, k);
-        if a = math_abs then s('	fabs	~') else s('	fsqrt	~');
-        if k = rlen_r4 then l('s0, s0~') else l('d0, d0~');
+        val(x, k, r);
+        if a = math_abs then op2('fabs~', k, r, r) else op2('fsqrt~', k, r, r);
       end
       else
         nope('the function F_MATH~', a);
     index_top: begin
-      two(x, rlen_addr, y, a);
-      if a <> rlen_long then
-        widen(rlen_word, 1, true);
-      l('	add	w0, w0, w1~');
+      index(x, y, a, 0, r, m);
+      address(m, r);
     end;
     call_top, func_call_top:
-      call(p);
+      call(p, r, loose);
     otherwise
       nope('the operator~', ord(p^.tr_op));
   end;
 end;
 
-{ val - see above: the value of p as class k.  A tree used more than once
-  is evaluated the first time and kept (`uc=' in the listing). }
+{ evaluate - the value of p as class k, widened as ext says.  A tree used
+  more than once is evaluated the first time and kept (`uc=' in the
+  listing). }
 
-procedure val;
+procedure evaluate(p: np; k, ext, r: integer; loose: boolean); options(val_param); internal;
 var
   i: integer;
   own: integer;
   size: integer32;
   signed: boolean;
+  m: place_t;
 begin
   if is_int(p) or else (p^.kind = nil_ob) then begin
-    if (k = rlen_r4) or else (k = rlen_r8) then begin
-      imm(0, p^.int_value);
-      convert(rlen_long, k, true);
-    end
-    else if p^.kind = nil_ob then
-      imm(0, 0)
+    if p^.kind = nil_ob then
+      i := 0
     else
-      imm(0, p^.int_value);
+      i := 1;
+    size := 0;
+    if i = 1 then
+      size := p^.int_value;
+    if (k = rlen_r4) or else (k = rlen_r8) then begin
+      imm(r, size);
+      convert(rlen_long, k, true, r);
+    end
+    else
+      imm(r, widened(size, k, ext));
   end
   else if (p^.kind = real_ob) or else (p^.kind = dpreal_ob) then
-    real_const(p, k)
+    real_const(p, k, r)
   else if is_tree(p) then begin
     own := p^.tr_rlen;
     if own = rlen_agg then
       own := rlen_addr;
     if p^.xw[8] > 1 then begin
-      i := n_memo;
-      while (i > 0) and then (memo_node[i] <> p) do
-        i := i - 1;
+      i := memo_of(p);
       if i > 0 then
-        back(own, 0, memo_slot[i])
-      else
-        operator(p);
-      if i > 0 then
-      else if n_memo = max_memo then
-        nope('so many shared values as~', max_memo)
+        back(own, r, memo_slot[i])
       else begin
-        n_memo := n_memo + 1;
-        memo_node[n_memo] := p;
-        memo_slot[n_memo] := perm(8);
-        keep(own, memo_slot[n_memo]);
+        operator(p, r, false);
+        if n_memo = max_memo then
+          nope('so many shared values as~', max_memo)
+        else begin
+          n_memo := n_memo + 1;
+          memo_node[n_memo] := p;
+          memo_slot[n_memo] := perm(8);
+          keep(own, r, memo_slot[n_memo]);
+        end;
       end;
     end
     else
-      operator(p);
+      operator(p, r, loose);
     if ((own = rlen_r4) or else (own = rlen_r8)) and then (k <> own) then
-      convert(own, k, true);
+      convert(own, k, true, r);
+    widen(k, r, ext);
   end
   else
     case p^.kind of
       addr_con, reloc_absolute_addr_con, db_register, sb_register, function_blk, procedure_blk,
           entry_blk:
-        adr(p);
+        adr(p, r);
       var_name, ptr_node, disp_node, dindex_node, sym_disp_node: begin
-        adr(p);
-        if k <> rlen_agg then begin
+        where(p, r, m);
+        if k = rlen_agg then
+          address(m, r)
+        else begin
+          if phase_voldecl in getphase(p) then
+            known_line := -1;
           { A longer object than wanted is cut, as its lower end counts. }
           own := class_of(p, size, signed);
           if (own <> k) and then (own in [rlen_byte, rlen_word, rlen_long, rlen_addr]) and then
              (k in [rlen_byte, rlen_word, rlen_long, rlen_addr]) and then
-             (p^.kind = var_name) and then (size > size_of_class(k)) then
-            ld(own, 0, 0)
+             (p^.kind = var_name) and then (size > size_of_class(k)) then begin
+            ld(own, r, m, ext_none);
+            widen(k, r, ext);
+          end
           else
-            ld(k, 0, 0);
+            ld(k, r, m, ext);
         end;
       end;
       otherwise
         nope('a value of kind~', ord(p^.kind));
     end;
+end;
+
+procedure val;
+begin
+  evaluate(p, k, ext_none, r, false);
+end;
+
+procedure valx;
+begin
+  evaluate(p, k, ext, r, false);
 end;
 
 { on_frame - an address made from the frame's register. }
@@ -1126,31 +1819,39 @@ begin
   on_frame := p^.kind = sb_register;
 end;
 
-{ add_disp - x0 := x0 plus displacement d, base what x0 was made from.  A
-  parameter in a block has another distance from A6 than the trees think. }
+{ add_disp - place m, made of `base', plus displacement d.  A parameter in a
+  block has another distance from A6 than the trees think. }
 
-procedure add_disp(base: np; d: integer32); options(val_param); internal;
+procedure add_disp(base: np; d: integer32; r: integer; var m: place_t);
+    options(val_param); internal;
 begin
   if in_block and then (d >= 8) and then on_frame(base) then begin
-    frame_addr(1, d);
-    frame_addr(2, 0);
-    l('	add	x0, x0, x1~');
-    l('	sub	x0, x0, x2~');
+    if base^.kind = sb_register then
+      frame_place(d, r, m)
+    else begin
+      address(m, r);
+      ldx(r + 1, slot_place(block_slot));
+      s('	add	x~'); n(r); s(', x~'); n(r); s(', x~'); n(r + 1); eol;
+      s('	sub	x~'); n(r); s(', x~'); n(r); l(', x29~');
+      m.base := r;
+      m.off := d - 8 + a6_off;
+      m.sect := nil;
+    end;
   end
-  else if d <> 0 then
-    near(0, 0, d);
-  { An address has 32 bits. }
-  l('	mov	w0, w0~');
+  else
+    m.off := m.off + d;
 end;
 
-{ adr - the address of object p in x0. }
+{ where - the place of object p. }
 
-procedure adr;
+procedure where;
 var
+  v, sect: np;
   t: integer32;
-  saved: integer32;
-  v: np;
 begin
+  m.base := r;
+  m.off := 0;
+  m.sect := nil;
   case p^.kind of
     var_name:
       case p^.vr_vat of
@@ -1162,112 +1863,85 @@ begin
           if v <> routine then
             nope('a variable of an enclosing routine, level~', p^.xp[5]^.slevel)
           else
-            frame_addr(0, p^.xl[14]);
+            frame_place(p^.xl[14], r, m);
         end;
         static_vat, xstatic_vat:
-          data_addr(0, section_of(p), static_off(p));
+          data_place(section_of(p), static_off(p), r, m);
         extern_vat, externdef_vat, xextrndef_vat:
-          cell(0, p^.xp[1]);
+          cell(r, p^.xp[1]);
         otherwise
           nope('a variable of allocation~', ord(p^.vr_vat));
       end;
     ptr_node:
-      val(p^.xp[6], rlen_addr);
+      pointed(p^.xp[6], r, m);
     disp_node: begin
-      adr(p^.xp[6]);
+      where(p^.xp[6], r, m);
       if p^.xl[8] <> 0 then
-        add_disp(p^.xp[6], p^.xl[8]);
+        add_disp(p^.xp[6], p^.xl[8], r, m);
     end;
     sym_disp_node: begin
-      adr(p^.xp[6]);
+      where(p^.xp[6], r, m);
       v := p^.xp[8];
       case v^.vr_vat of
         local_vat, dynm_vat, param_vat, xdynm_vat:
-          add_disp(p^.xp[6], v^.xl[14]);
+          add_disp(p^.xp[6], v^.xl[14], r, m);
         static_vat, xstatic_vat, externdef_vat, xextrndef_vat: begin
           if (p^.xp[6]^.kind = db_register) and then (section_of(v) <> routine^.xp[48]) then
             nope('a variable by the base of another section, at~', v^.xl[14]);
-          add_disp(p^.xp[6], static_off(v));
+          add_disp(p^.xp[6], static_off(v), r, m);
         end;
         otherwise
           nope('SYM_DISP of allocation~', ord(v^.vr_vat));
       end;
     end;
     dindex_node: begin
-      saved := temp_now;
       if p^.xl[8] <> 0 then
         nope('a DINDEX node with a displacement~', p^.xl[8]);
-      if is_int(p^.xp[9]) then begin
-        val(p^.xp[6], rlen_addr);
-        t := lshft(p^.xp[9]^.int_value, p^.xw[20]);
-        if t <> 0 then begin
-          imm(1, t);
-          l('	add	w0, w0, w1~');
-        end;
-      end
-      else begin
-        val(p^.xp[6], rlen_addr);
-        t := temp(8);
-        keep(rlen_addr, t);
-        if p^.xw[21] = 4 then
-          val(p^.xp[9], rlen_long)
-        else begin
-          val(p^.xp[9], rlen_word);
-          widen(rlen_word, 0, true);
-        end;
-        back(rlen_addr, 1, t);
-        s('	add	w0, w1, w0~');
-        if p^.xw[20] <> 0 then begin
-          s(', lsl #~');
-          n(p^.xw[20]);
-        end;
-        eol;
-      end;
-      temp_now := saved;
+      if p^.xw[21] = 4 then
+        index(p^.xp[6], p^.xp[9], rlen_long, p^.xw[20], r, m)
+      else
+        index(p^.xp[6], p^.xp[9], rlen_word, p^.xw[20], r, m);
     end;
     db_register:
-      data_addr(0, routine^.xp[48], 0);
-    sb_register:
-      frame_addr(0, 0);
+      data_place(routine^.xp[48], 0, r, m);
+    sb_register: begin
+      m.base := on_a6;
+      m.off := 0;
+    end;
     addr_con: begin
-      if in_data(p, v, t) then
-        data_addr(0, v, t)
+      if in_data(p, sect, t) then
+        data_place(sect, t, r, m)
       else if not (ord(p^.xc[20]) in [0, 2, 3, 4, 5, 9]) then
         nope('an address constant of type~', ord(p^.xc[20]))
       else begin
-        cell(0, get_name(p^.xp[2]));
-        if p^.xl[3] <> 0 then
-          near(0, 0, p^.xl[3]);
+        cell(r, get_name(p^.xp[2]));
+        m.off := p^.xl[3];
       end;
     end;
     reloc_absolute_addr_con:
-      if in_data(p, v, t) then
-        data_addr(0, v, t)
+      if in_data(p, sect, t) then
+        data_place(sect, t, r, m)
       else begin
-        cell(0, get_name(p^.xp[3]));
-        if p^.xl[4] <> 0 then
-          near(0, 0, p^.xl[4]);
+        cell(r, get_name(p^.xp[3]));
+        m.off := p^.xl[4];
       end;
     function_blk, procedure_blk, entry_blk:
-      cell(0, p^.xp[74]);
+      cell(r, p^.xp[74]);
     tree_node, gen_tree_node:
       if p^.tr_rlen = rlen_agg then
-        val(p, rlen_agg)
+        val(p, rlen_agg, r)
       else if (p^.tr_op = nop_top) or else (p^.tr_op = value_top) then
-        adr(p^.tr_opnd[1])
+        where(p^.tr_opnd[1], r, m)
       else begin
         { A value, as a structure of 2 or 4 bytes that a call gave. }
-        val(p, p^.tr_rlen);
-        t := perm(8);
-        near(1, 31, out_max + t);
-        st(p^.tr_rlen, 0, 1);
-        l('	mov	x0, x1~');
+        val(p, p^.tr_rlen, r);
+        m := slot_place(perm(8));
+        st(p^.tr_rlen, r, m);
       end;
     otherwise
       nope('the address of kind~', ord(p^.kind));
   end;
 end;
-
 { ---- calls ---- }
 
 { lists_last - a routine that takes the address of its last parameter for
@@ -1341,69 +2015,106 @@ begin
       or else same_name(p, 'pfm_$cleanup~') or else same_name(p, 'pfm_$nl_mark~');
 end;
 
-{ signature - a's n1 arguments as a string of bytes (2.2) at a new label,
-  the answer; 0 when each is a longword. }
+{ signature - the label of a's n1 arguments as a string of bytes (2.2); 0
+  when each is a longword. }
 
 function signature(var a: args_t; n1: integer): integer32; internal;
 var
-  i: integer;
+  i, len: integer;
   k: integer32;
   plain: boolean;
+  text: string;
+
+  procedure byte(v: integer32); options(val_param);
+  begin
+    if len < 78 then begin
+      len := len + 1;
+      text[len] := chr(v);
+    end
+    else
+      len := 80;
+  end;
+
 begin
   plain := true;
-  for i := 1 to n1 do
+  len := 0;
+  text := '';
+  for i := 1 to n1 do begin
     if a[i].kind <> 1 then
       plain := false;
-  if plain then
-    signature := 0
-  else begin
-    k := new_label;
-    signature := k;
-    l('	.pushsection ".rodata","a",@progbits~');
-    lab(k); l(':~');
-    for i := 1 to n1 do begin
-      s('	.byte	~');
-      n(a[i].kind);
-      if a[i].kind = 8 then begin
-        s(', ~'); n(a[i].size div 256); s(', ~'); n(a[i].size mod 256);
-      end
-      else if a[i].kind > 8 then begin
-        s(', ~'); n(a[i].n);
-      end;
-      eol;
-    end;
-    l('	.byte	0~');
-    l('	.popsection~');
+    byte(a[i].kind);
+    if a[i].kind = 8 then begin
+      byte(a[i].size div 256);
+      byte(a[i].size mod 256);
+    end
+    else if a[i].kind > 8 then
+      byte(a[i].n);
   end;
+  signature := 0;
+  if plain then
+    return;
+  if len = 80 then begin
+    nope('a signature so long as~', n1);
+    return;
+  end;
+  byte(0);
+  if len < 80 then
+    text[80] := chr(len);
+  if writing then
+    for i := 1 to n_sigs do
+      if sig_text[i] = text then begin
+        signature := sig_label[i];
+        return;
+      end;
+  k := new_label;
+  signature := k;
+  if writing and then (n_sigs < max_sigs) then begin
+    n_sigs := n_sigs + 1;
+    sig_text[n_sigs] := text;
+    sig_label[n_sigs] := k;
+  end;
+  l('	.pushsection ".rodata","a",@progbits~');
+  lab(k); l(':~');
+  s('	.byte	~');
+  for i := 1 to len do begin
+    if i > 1 then c(',');
+    n(ord(text[i]));
+  end;
+  eol;
+  l('	.popsection~');
 end;
 
-{ call_cell - a cell for calls (3.1), for a procedure variable (3.2) when
-  p is nil; x16 its address. }
+{ call_cell - x16 := the address of a cell for calls (3.1), for a procedure
+  variable (3.2) when p is nil. }
 
 procedure call_cell(p: np; flags: integer; sig: integer32; count: integer); options(val_param); internal;
 var
   k: integer32;
 begin
-  k := new_label;
-  if p <> nil then
-    l('	.pushsection ".cells","aw",@progbits~')
-  else
-    l('	.pushsection ".data","aw",@progbits~');
-  l('	.p2align 2~');
-  lab(k); l(':~');
-  if p <> nil then begin
-    l('	.word	0x3c3ff020~');
-    s('	.word	~'); name(p); eol;
-  end
-  else
-    l('	.word	0, 0~');
-  s('	.word	~');
-  if sig = 0 then c('0') else lab(sig);
-  eol;
-  s('	.hword	~'); n(flags); s(', ~');
-  if sig = 0 then n(count) else c('0');
-  eol;
-  l('	.popsection~');
+  if sig <> 0 then
+    count := 0;
+  k := old_cell(3, p, flags, count, sig);
+  if k = 0 then begin
+    k := new_label;
+    if p <> nil then
+      l('	.pushsection ".cells","aw",@progbits~')
+    else
+      l('	.pushsection ".data","aw",@progbits~');
+    l('	.p2align 2~');
+    lab(k); l(':~');
+    if p <> nil then begin
+      l('	.word	0x3c3ff020~');
+      s('	.word	~'); name(p); eol;
+    end
+    else
+      l('	.word	0, 0~');
+    s('	.word	~');
+    if sig = 0 then c('0') else lab(sig);
+    eol;
+    s('	.hword	~'); n(flags); s(', ~'); n(count); eol;
+    l('	.popsection~');
+    new_cell(3, p, flags, count, sig, k);
+  end;
   s('	adrp	x16, ~'); lab(k); eol;
   s('	add	x16, x16, :lo12:~'); lab(k); eol;
 end;
@@ -1415,95 +2126,196 @@ begin
   if size > 16 then words := 1 else words := (size + 7) div 8;
 end;
 
-{ pass - argument a to its registers, or to the stack (4). }
+{ takes - counts argument a's registers in r (4).  In a.reg the first, or -1
+  when it goes to the stack. }
 
-procedure pass(var a: arg_t; var r: regs_t); internal;
+procedure takes(var a: arg_t; var r: regs_t); internal;
 var
-  k, w: integer;
+  w: integer;
 begin
+  a.reg := -1;
   case a.kind of
     1, 2, 3, 4, 5:
       if r.x < 8 then begin
-        temp_op('ldr~', 'x', r.x, a.slot);
+        a.reg := r.x;
         r.x := r.x + 1;
-        return;
-      end
-      else
-        temp_op('ldr~', 'x', 11, a.slot);
-    6:
+      end;
+    6, 7:
       if r.v < 8 then begin
-        temp_op('ldr~', 's', r.v, a.slot);
+        a.reg := r.v;
         r.v := r.v + 1;
-        return;
-      end
-      else
-        temp_op('ldr~', 'w', 11, a.slot);
-    7:
-      if r.v < 8 then begin
-        temp_op('ldr~', 'd', r.v, a.slot);
-        r.v := r.v + 1;
-        return;
-      end
-      else
-        temp_op('ldr~', 'x', 11, a.slot);
+      end;
     8: begin
       w := words(a.size);
       if r.x + w > 8 then
-        r.x := 8;
-      for k := 0 to w - 1 do begin
-        if a.size > 16 then
-          near(11, 31, out_max + a.slot)
-        else
-          temp_op('ldr~', 'x', 11, a.slot + 8 * k);
-        if r.x < 8 then begin
-          s('	mov	x~'); n(r.x); l(', x11~');
-          r.x := r.x + 1;
-        end
-        else begin
-          s('	str	x11, [sp, #~'); n(r.stack); l(']~');
-          r.stack := r.stack + 8;
-        end;
+        r.x := 8
+      else begin
+        a.reg := r.x;
+        r.x := r.x + w;
       end;
-      return;
     end;
-    9, 10: begin
-      if r.v + a.n > 8 then begin
-        r.v := 8;
-        for k := 0 to (integer(a.size) + 7) div 8 - 1 do begin
-          temp_op('ldr~', 'x', 11, a.slot + 8 * k);
-          s('	str	x11, [sp, #~'); n(r.stack); l(']~');
-          r.stack := r.stack + 8;
-        end;
-      end
+    9, 10:
+      if r.v + a.n > 8 then
+        r.v := 8
+      else begin
+        a.reg := r.v;
+        r.v := r.v + a.n;
+      end;
+  end;
+end;
+
+{ pass - argument a from its slot to its registers, or to the stack. }
+
+procedure pass(var a: arg_t; var stack: integer32); internal;
+var
+  k, w: integer;
+
+  procedure on_stack(r: integer);
+  begin
+    s('	str	x~'); n(r); s(', [sp, #~'); n(stack); l(']~');
+    stack := stack + 8;
+  end;
+
+begin
+  case a.kind of
+    1, 2, 3, 4, 5:
+      if a.reg >= 0 then
+        back(rlen_long, a.reg, a.slot)
+      else begin
+        back(rlen_long, 11, a.slot);
+        on_stack(11);
+      end;
+    6:
+      if a.reg >= 0 then
+        back(rlen_r4, a.reg, a.slot)
+      else begin
+        ld(rlen_long, 11, slot_place(a.slot), ext_none);
+        on_stack(11);
+      end;
+    7:
+      if a.reg >= 0 then
+        back(rlen_r8, a.reg, a.slot)
+      else begin
+        back(rlen_long, 11, a.slot);
+        on_stack(11);
+      end;
+    8:
+      if a.size > 16 then
+        if a.reg >= 0 then
+          address(slot_place(a.slot), a.reg)
+        else begin
+          address(slot_place(a.slot), 11);
+          on_stack(11);
+        end
       else
-        for k := 0 to a.n - 1 do begin
+        for k := 0 to words(a.size) - 1 do
+          if a.reg >= 0 then
+            back(rlen_long, a.reg + k, a.slot + 8 * k)
+          else begin
+            back(rlen_long, 11, a.slot + 8 * k);
+            on_stack(11);
+          end;
+    9, 10:
+      if a.reg >= 0 then
+        for k := 0 to a.n - 1 do
           if a.kind = 9 then
-            temp_op('ldr~', 's', r.v, a.slot + 4 * k)
+            back(rlen_r4, a.reg + k, a.slot + 4 * k)
           else
-            temp_op('ldr~', 'd', r.v, a.slot + 8 * k);
-          r.v := r.v + 1;
+            back(rlen_r8, a.reg + k, a.slot + 8 * k)
+      else
+        for k := 0 to (integer(a.size) + 7) div 8 - 1 do begin
+          back(rlen_long, 11, a.slot + 8 * k);
+          on_stack(11);
         end;
+  end;
+end;
+
+{ class_of_kind - the class in which an argument of a kind up to 7 is stored
+  in a block. }
+
+function class_of_kind(kind: integer): integer; options(val_param); internal;
+begin
+  case kind of
+    2, 3: class_of_kind := rlen_word;
+    4, 5: class_of_kind := rlen_byte;
+    6: class_of_kind := rlen_r4;
+    7: class_of_kind := rlen_r8;
+    otherwise class_of_kind := rlen_long;
+  end;
+end;
+
+{ argument - argument a, not one that is copied, in register r. }
+
+procedure argument(var a: arg_t; r: integer); internal;
+var
+  m: place_t;
+  v: integer32;
+begin
+  if a.twice and then (a.how = how_scalar) and then is_int(a.g) then begin
+    v := a.g^.int_value;
+    if (v = 0) or else (v = -1) or else is_mask(v) then begin
+      if v = 0 then begin
+        s('	mov	w~'); n(r); s(', #0~');
+      end
+      else begin
+        s('	mov	x~'); n(r); s(', #0x~'); h(v, 8); h(v, 8);
+      end;
+      eol;
       return;
     end;
   end;
-  s('	str	x11, [sp, #~'); n(r.stack); l(']~');
-  r.stack := r.stack + 8;
+  case a.how of
+    how_address:
+      adr(a.g, r);
+    how_constant: begin
+      { A constant's or an expression's value has a place of its own. }
+      val(a.g, a.k, r);
+      if a.k <> rlen_agg then begin
+        m := slot_place(perm(8));
+        st(a.k, r, m);
+        address(m, r);
+      end;
+    end;
+    how_scalar:
+      valx(a.g, a.k, a.ext, r);
+    how_word: begin
+      where(a.g, r, m);
+      ld(rlen_long, r, m, ext_none);
+    end;
+  end;
+  if a.twice then begin
+    s('	bfi	x~'); n(r); s(', x~'); n(r); l(', #32, #32~');
+  end;
 end;
 
-{ call - the call of tree p: its value in register 0, an aggregate's
-  address in x0.  The arguments are evaluated last first, as Apollo's
-  back end does. }
+{ fixed - argument a is the same before and after any call. }
+
+function fixed(var a: arg_t): boolean; internal;
+begin
+  case a.how of
+    how_address: fixed := still(a.g);
+    how_constant, how_scalar: fixed := is_int(a.g) or else (a.g^.kind = nil_ob) or else
+        (a.g^.kind = addr_con) or else (a.g^.kind = reloc_absolute_addr_con);
+    otherwise fixed := false;
+  end;
+end;
+
+{ call - the call of tree p: its value in register r, an aggregate's
+  address in x register r.  The arguments are evaluated last first, as
+  Apollo's back end does, up to the last one with a call in it; what is left
+  goes straight to its register. }
 
 procedure call;
 var
   a: args_t;
-  r: regs_t;
+  regs: regs_t;
   callee, desig, g, v, v_known: np;
-  i, j, count, first: integer;
+  i, j, count, first, low, t: integer;
   cls, heading, k: integer;
-  size, sz, target, hidden, blk, pos, sig: integer32;
-  cc, by_address, variable, here, to_block, to_regs, signed, twice: boolean;
+  size, sz, target, hidden, blk, pos, sig, stack: integer32;
+  cc, by_address, variable, here, to_block, to_regs, signed, direct, done_two: boolean;
   flags, kind, nr: integer;
+  m, f: place_t;
 begin
   callee := p^.tr_opnd[1];
   desig := callee;
@@ -1534,6 +2346,10 @@ begin
     first := 1;
     if p^.tr_rlen = rlen_r8 then size := 8 else size := p^.xl[5];
     hidden := perm(size);
+    a[1].kind := 1;
+    a[1].size := 4;
+    a[1].n := 0;
+    a[1].twice := false;
   end;
   count := p^.tr_count - 1 + first;
   if count > 64 then begin
@@ -1541,9 +2357,15 @@ begin
     return;
   end;
 
+  { What each argument is. }
   for i := p^.tr_count downto 2 do begin
     g := p^.tr_opnd[i];
     j := i - 1 + first;
+    a[j].g := g;
+    a[j].twice := false;
+    a[j].ext := ext_none;
+    a[j].n := 0;
+    a[j].k := rlen_long;
     by_address := false;
     cls := 0;
     if cc then
@@ -1591,9 +2413,9 @@ begin
       a[j].kind := 1;
       a[j].size := 4;
       if (g^.kind in [var_name, ptr_node, disp_node, dindex_node, sym_disp_node]) then
-        adr(g)
+        a[j].how := how_address
       else begin
-        { A constant's or an expression's value has a place of its own. }
+        a[j].how := how_constant;
         k := class_of(g, sz, signed);
         if is_int(g) then
           case cls of
@@ -1601,18 +2423,8 @@ begin
             8: k := rlen_word;
             otherwise k := rlen_long;
           end;
-        if k = rlen_agg then
-          val(g, k)
-        else begin
-          val(g, k);
-          pos := perm(8);
-          near(1, 31, out_max + pos);
-          st(k, 0, 1);
-          l('	mov	x0, x1~');
-        end;
+        a[j].k := k;
       end;
-      a[j].slot := temp(8);
-      keep(rlen_addr, a[j].slot);
     end
     else begin
       a[j].size := size;
@@ -1640,61 +2452,35 @@ begin
       { Without a heading C lets a longword meet a parameter that is a
         structure of 4 bytes, or the reverse; on the 68k they are the same.
         So the 4 bytes go into both halves: the format gives one no meaning. }
-      twice := cc and then (v_known = nil) and then (size = 4) and then (kind in [0, 8]) and then
-               (k <> rlen_r4);
-      if twice and then (kind = 8) then begin
-        a[j].kind := 8;
-        a[j].n := nr;
-        a[j].slot := temp(8);
-        adr(g);
-        l('	ldr	w0, [x0]~');
-        l('	bfi	x0, x0, #32, #32~');
-        temp_op('str~', 'x', 0, a[j].slot);
-      end
-      else if kind <> 0 then begin
+      a[j].twice := cc and then (v_known = nil) and then (size = 4) and then
+                    (kind in [0, 8]) and then
+                    (k <> rlen_r4);
+      if kind <> 0 then begin
         a[j].kind := kind;
         a[j].n := nr;
-        a[j].slot := temp(size);
-        adr(g);
-        l('	mov	x1, x0~');
-        near(0, 31, out_max + a[j].slot);
-        copy_bytes(size);
+        if a[j].twice then a[j].how := how_word else a[j].how := how_copy;
       end
       else if size <= 4 then begin
-        a[j].slot := temp(8);
+        a[j].how := how_scalar;
+        a[j].ext := ext_of(signed);
         case size of
           1: begin
             if signed then a[j].kind := 4 else a[j].kind := 5;
-            val(g, rlen_byte);
-            widen(rlen_byte, 0, signed);
-            keep(rlen_long, a[j].slot);
+            a[j].k := rlen_byte;
           end;
           2: begin
             if signed then a[j].kind := 2 else a[j].kind := 3;
-            val(g, rlen_word);
-            widen(rlen_word, 0, signed);
-            keep(rlen_long, a[j].slot);
+            a[j].k := rlen_word;
           end;
           4:
             if k = rlen_r4 then begin
               a[j].kind := 6;
-              val(g, rlen_r4);
-              keep(rlen_r4, a[j].slot);
+              a[j].k := rlen_r4;
             end
             else begin
               a[j].kind := 1;
-              if k = rlen_agg then begin
-                adr(g);
-                l('	ldr	w0, [x0]~');
-              end
-              else
-                val(g, rlen_long);
-              if twice then begin
-                l('	bfi	x0, x0, #32, #32~');
-                temp_op('str~', 'x', 0, a[j].slot);
-              end
-              else
-                keep(rlen_long, a[j].slot);
+              if k = rlen_agg then
+                a[j].how := how_word;
             end;
           otherwise
             nope('an argument of size~', size);
@@ -1702,31 +2488,21 @@ begin
       end
       else if (size = 8) and then (k = rlen_r8) then begin
         a[j].kind := 7;
-        a[j].slot := temp(8);
-        val(g, rlen_r8);
-        keep(rlen_r8, a[j].slot);
+        a[j].how := how_scalar;
+        a[j].k := rlen_r8;
       end
       else begin
         if k <> rlen_agg then
           nope('a scalar argument of size~', size);
         a[j].kind := 8;
-        a[j].slot := temp(size);
-        adr(g);
-        l('	mov	x1, x0~');
-        near(0, 31, out_max + a[j].slot);
-        copy_bytes(size);
+        a[j].how := how_copy;
       end;
     end;
   end;
-  if first = 1 then begin
-    a[1].kind := 1;
-    a[1].size := 4;
-    a[1].slot := temp(8);
-    near(0, 31, out_max + hidden);
-    keep(rlen_addr, a[1].slot);
-  end;
+  if failed then
+    return;
 
-  { Which way the arguments go (4.3). }
+  { Which way they go (4.3). }
   heading := 1;
   here := false;
   if not variable then begin
@@ -1747,73 +2523,126 @@ begin
     to_block := takes_block(callee);
     to_regs := not to_block;
   end;
-
-  target := 0;
-  if variable then begin
-    target := temp(8);
-    if callee^.kind in [procedure_blk, function_blk, entry_blk] then
-      nope('a call of a routine parameter~', 0)
-    else
-      adr(callee);
-    keep(rlen_addr, target);
-  end;
-  if to_block then begin
-    size := 0;
-    for i := 1 to count do
-      case a[i].kind of
-        2, 3, 4, 5: size := size + 2;
-        1, 6: size := size + 4;
-        7: size := size + 8;
-        otherwise size := size + up(a[i].size, 2);
-      end;
-    blk := temp(size);
-    pos := 0;
-    for i := 1 to count do begin
-      near(0, 31, out_max + blk + pos);
-      case a[i].kind of
-        2, 3: begin
-          temp_op('ldr~', 'x', 1, a[i].slot);
-          l('	strh	w1, [x0]~');
-          pos := pos + 2;
-        end;
-        4, 5: begin
-          temp_op('ldr~', 'x', 1, a[i].slot);
-          l('	strb	w1, [x0]~');
-          pos := pos + 2;
-        end;
-        1: begin
-          temp_op('ldr~', 'x', 1, a[i].slot);
-          l('	str	w1, [x0]~');
-          pos := pos + 4;
-        end;
-        6: begin
-          temp_op('ldr~', 'w', 1, a[i].slot);
-          l('	str	w1, [x0]~');
-          pos := pos + 4;
-        end;
-        7: begin
-          temp_op('ldr~', 'x', 1, a[i].slot);
-          l('	str	x1, [x0]~');
-          pos := pos + 8;
-        end;
-        otherwise begin
-          near(1, 31, out_max + a[i].slot);
-          copy_bytes(a[i].size);
-          pos := pos + up(a[i].size, 2);
-        end;
-      end;
+  regs.x := 0;
+  regs.v := 0;
+  size := 0;
+  for j := 1 to count do begin
+    takes(a[j], regs);
+    if not to_regs then
+      a[j].reg := -1;
+    a[j].pos := size;
+    case a[j].kind of
+      2, 3, 4, 5: size := size + 2;
+      1, 6: size := size + 4;
+      7: size := size + 8;
+      otherwise size := size + up(a[j].size, 2);
     end;
   end;
-  r.x := 0;
-  r.v := 0;
-  r.stack := 0;
+  blk := 0;
+  if to_block then
+    blk := temp(size);
+
+  low := 0;
+  for j := count downto first + 1 do
+    if calls(a[j].g) then
+      low := j;
+
+  { Those that wait in the frame: for a call that is still to come, for the
+    stack, and copies.  When there is only the block they go there. }
+  for j := count downto first + 1 do begin
+    direct := to_regs and then (a[j].reg >= 0) and then (a[j].how <> how_copy) and then
+              ((j < low) or else (low = 0) or else fixed(a[j]));
+    a[j].done := not direct;
+    if direct then
+    else if a[j].how = how_copy then begin
+      if to_regs then
+        a[j].slot := temp(a[j].size)
+      else
+        a[j].slot := blk + a[j].pos;
+      where(a[j].g, 0, m);
+      copy_bytes(slot_place(a[j].slot), m, a[j].size, 1);
+    end
+    else begin
+      argument(a[j], 0);
+      if to_regs then begin
+        a[j].slot := temp(8);
+        keep(class_of_kind(a[j].kind), 0, a[j].slot);
+      end
+      else
+        st(class_of_kind(a[j].kind), 0, slot_place(blk + a[j].pos));
+    end;
+  end;
+  target := -1;
+  if variable then
+    if callee^.kind in [procedure_blk, function_blk, entry_blk] then
+      nope('a call of a routine parameter~', 0)
+    else if calls(callee) then begin
+      target := temp(8);
+      adr(callee, 0);
+      keep(rlen_addr, 0, target);
+    end;
+
+  { The rest, in registers. }
+  regs.x := 0;
+  regs.v := 0;
+  stack := 0;
   if to_regs then
-    for i := 1 to count do
-      pass(a[i], r)
-  else if first = 1 then
-    pass(a[1], r);
-  if r.stack > out_now then
-    out_now := r.stack;
+    for j := 1 to count do begin
+      if j <= first then
+        address(slot_place(hidden), 0)
+      else if a[j].done then
+        pass(a[j], stack)
+      else begin
+        if regs.x > regs.v then t := regs.x else t := regs.v;
+        argument(a[j], t);
+        move(class_of_kind(a[j].kind), a[j].reg, t);
+      end;
+      takes(a[j], regs);
+    end;
+  if stack > out_now then
+    out_now := stack;
+  if to_block then begin
+    { From the registers to the block; two longwords at a time. }
+    if (first = 1) and then not to_regs then begin
+      address(slot_place(hidden), 0);
+      st(rlen_long, 0, slot_place(blk));
+    end;
+    done_two := false;
+    if to_regs then
+      for j := 1 to count do begin
+        m := slot_place(blk + a[j].pos);
+        if done_two then
+          done_two := false
+        else if (a[j].reg >= 0) and then (a[j].kind <= 7) then begin
+          if (a[j].kind = 1) and then (j < count) and then (m.off <= 248) and then
+             (m.off mod 4 = 0) then
+            done_two := (a[j + 1].kind = 1) and then (a[j + 1].reg >= 0);
+          if done_two then begin
+            s('	stp	w~'); n(a[j].reg); s(', w~'); n(a[j + 1].reg); s(', ~'); mem(m); eol;
+          end
+          else
+            st(class_of_kind(a[j].kind), a[j].reg, m);
+        end
+        else begin
+          { Its slot has 8 bytes of a longword, a word or a byte. }
+          f := slot_place(a[j].slot);
+          sz := a[j].size;
+          case a[j].kind of
+            1: sz := 4;
+            2, 3: sz := 2;
+            4, 5: sz := 1;
+            6: sz := 4;
+            7: sz := 8;
+            otherwise ;
+          end;
+          if a[j].kind <= 5 then
+            f.off := f.off + 8 - sz;
+          copy_bytes(m, f, sz, 11);
+        end;
+      end;
+  end;
+  if variable and then (target < 0) then
+    adr(callee, 8);
   if to_block then begin
     near(9, 31, out_max + blk);
     imm(10, size);
@@ -1845,7 +2674,10 @@ begin
   end
   else if variable then begin
     call_cell(nil, flags, sig, count);
-    temp_op('ldr~', 'x', 17, target);
+    if target < 0 then
+      l('	mov	w17, w8~')
+    else
+      back(rlen_addr, 17, target);
     imm(11, 16#3C3FF040);
     l('	blr	x11~');
   end
@@ -1856,12 +2688,18 @@ begin
   end;
 
   if first = 1 then begin
-    near(0, 31, out_max + hidden);
     if p^.tr_rlen = rlen_r8 then
-      l('	ldr	d0, [x0]~');
+      ld(rlen_r8, r, slot_place(hidden), ext_none)
+    else
+      address(slot_place(hidden), r);
   end
-  else if (p^.tr_rlen <> rlen_null) and then (p^.tr_rlen <> rlen_r4) then
-    l('	mov	w0, w0~');
+  else if p^.tr_rlen = rlen_r4 then
+    move(rlen_r4, r, 0)
+  else if p^.tr_rlen <> rlen_null then
+    if not loose or else (r <> 0) then
+      op2('mov~', rlen_long, r, 0)
+    else
+      half_loose := true;
 end;
 
 { ---- statements ---- }
@@ -1887,7 +2725,7 @@ end;
 
 function counted(t: np): boolean; options(val_param); internal;
 var
-  k, op: integer;
+  k, op, r: integer;
   dst, src: np;
   slot: integer32;
   negate, invert: boolean;
@@ -1927,115 +2765,271 @@ begin
   if op < 0 then
     return;
   counted := true;
-  val(src, k);
-  if negate then l('	neg	w0, w0~');
-  if invert then l('	mvn	w0, w0~');
-  slot := temp(8);
-  keep(k, slot);
-  adr(dst);
-  back(k, 1, slot);
+  { The object's address after the operand, or before it when that is free of
+    calls. }
+  if calls(dst) or else calls(src) then
+    r := 0
+  else begin
+    r := 1;
+    adr(dst, 0);
+  end;
+  if is_int(src) then begin
+    slot := src^.int_value;
+    if negate then slot := -slot;
+    if invert then slot := -1 - slot;
+    imm(r, slot);
+  end
+  else begin
+    val(src, k, r);
+    if negate then op2('neg~', k, r, r);
+    if invert then op2('mvn~', k, r, r);
+  end;
+  if r = 0 then begin
+    slot := temp(8);
+    keep(k, 0, slot);
+    adr(dst, 0);
+    back(k, 1, slot);
+  end;
   counter(k, op);
+end;
+
+{ change - w or real register v := v op src, for the assignments `op='; the
+  value of src, unless it is a constant that the instruction has, is in
+  register v + 1 if ready, and is evaluated there if not. }
+
+procedure change(t: np; v: integer; ready: boolean); options(val_param); internal;
+var
+  k, x: integer;
+  src: np;
+  w: integer32;
+
+  procedure plain(in op: univ text_t);
+  begin
+    op3(op, k, v, v, v + 1);
+  end;
+
+begin
+  k := t^.xw[26];
+  src := t^.xp[17];
+  x := ext_of(t^.xb[29].b14);
+  if is_int(src) and then (k <> rlen_r4) and then (k <> rlen_r8) then begin
+    w := src^.int_value;
+    case t^.asg_op of
+      add_to_aop, sub_from_aop:
+        if (w > -4096) and then (w < 4096) then begin
+          if t^.asg_op = sub_from_aop then w := -w;
+          add_const(v, v, w);
+          return;
+        end;
+      and_to_aop, or_to_aop, eor_to_aop, set_and_to_aop, set_or_to_aop:
+        if is_mask(w) then begin
+          case t^.asg_op of
+            and_to_aop, set_and_to_aop: s('	and	w~');
+            eor_to_aop: s('	eor	w~');
+            otherwise s('	orr	w~');
+          end;
+          n(v); s(', w~'); n(v); s(', #0x~'); h(w, 8); eol;
+          return;
+        end;
+      lshft_to_aop, rshft_to_aop: begin
+        w := w & 31;
+        if t^.asg_op = rshft_to_aop then
+          widen(k, v, x);
+        if w <> 0 then
+          if t^.asg_op = lshft_to_aop then opi('lsl~', v, v, w)
+          else if x = ext_signed then opi('asr~', v, v, w)
+          else opi('lsr~', v, v, w);
+        return;
+      end;
+      otherwise ;
+    end;
+  end;
+  if not ready then
+    if t^.asg_op in [lshft_to_aop, rshft_to_aop, div_by_aop] then
+      valx(src, t^.asg_w56, x, v + 1)
+    else
+      val(src, k, v + 1);
+  case t^.asg_op of
+    add_to_aop: plain('add~');
+    sub_from_aop: plain('sub~');
+    and_to_aop, set_and_to_aop: plain('and~');
+    or_to_aop, set_or_to_aop: plain('orr~');
+    eor_to_aop: plain('eor~');
+    set_diff_from_aop: plain('bic~');
+    mul_to_aop: plain('mul~');
+    lshft_to_aop: plain('lsl~');
+    rshft_to_aop: begin
+      widen(k, v, x);
+      if x = ext_signed then plain('asr~') else plain('lsr~');
+    end;
+    div_by_aop: begin
+      widen(k, v, x);
+      divide(x = ext_signed, false, is_int(src) and then (src^.int_value <> 0), v);
+    end;
+    f_add_to_aop: plain('fadd~');
+    f_sub_from_aop: plain('fsub~');
+    f_mul_to_aop: plain('fmul~');
+    f_div_by_aop: plain('fdiv~');
+  end;
 end;
 
 procedure assign(t: np); options(val_param); internal;
 var
-  k: integer;
+  k, r: integer;
   slot, w: integer32;
   dst, src: np;
-  signed: boolean;
+  m, f: place_t;
 begin
   if counted(t) then
     return;
   k := t^.xw[26];
   dst := t^.xp[16];
   src := t^.xp[17];
-  signed := t^.xb[29].b14;
-  slot := temp(8);
   case t^.asg_op of
     scalar_aop, fp_aop: begin
-      val(src, k);
-      keep(k, slot);
-      adr(dst);
-      l('	mov	x1, x0~');
-      back(k, 0, slot);
-      st(k, 0, 1);
+      if (is_int(src) or else (src^.kind = nil_ob)) and then (k <> rlen_r4) and then
+         (k <> rlen_r8) then begin
+        w := 0;
+        if src^.kind <> nil_ob then
+          w := widened(src^.int_value, k, ext_unsigned);
+        where(dst, 0, m);
+        r := 31;
+        if w <> 0 then begin
+          r := 1;
+          imm(1, w);
+        end;
+        st(k, r, m);
+        return;
+      end;
+      evaluate(src, k, ext_none, 0, true);
+      if calls(dst) then begin
+        slot := temp(8);
+        keep(k, 0, slot);
+        where(dst, 0, m);
+        back(k, 1, slot);
+        st(k, 1, m);
+      end
+      else begin
+        where(dst, 1, m);
+        st(k, 0, m);
+      end;
     end;
     agg_aop: begin
       if t^.asg_w56 <> 0 then
         nope('an aggregate filled up by~', t^.asg_w56);
-      adr(src);
-      keep(rlen_addr, slot);
-      adr(dst);
-      back(rlen_addr, 1, slot);
-      copy_bytes(t^.xl[12]);
+      if calls(dst) then begin
+        slot := temp(8);
+        adr(src, 0);
+        keep(rlen_addr, 0, slot);
+        where(dst, 0, m);
+        back(rlen_addr, 1, slot);
+        f.base := 1;
+        f.off := 0;
+        f.sect := nil;
+      end
+      else begin
+        where(src, 0, f);
+        where(dst, 1, m);
+      end;
+      copy_bytes(m, f, t^.xl[12], 2);
     end;
     add_to_aop, sub_from_aop, and_to_aop, or_to_aop, eor_to_aop, mul_to_aop, lshft_to_aop,
         rshft_to_aop, f_add_to_aop, f_sub_from_aop, f_mul_to_aop, f_div_by_aop, set_and_to_aop,
-        set_or_to_aop, set_diff_from_aop, div_by_aop: begin
-      adr(dst);
-      keep(rlen_addr, slot);
-      if t^.asg_op in [lshft_to_aop, rshft_to_aop, div_by_aop] then begin
-        val(src, t^.asg_w56);
-        widen(t^.asg_w56, 0, signed);
+        set_or_to_aop, set_diff_from_aop, div_by_aop:
+      if not calls(src) then begin
+        where(dst, 0, m);
+        if phase_voldecl in getphase(dst) then
+          known_line := -1;
+        ld(k, 1, m, ext_none);
+        change(t, 1, false);
+        st(k, 1, m);
+      end
+      else begin
+        slot := 0;
+        if not still(dst) then begin
+          slot := temp(8);
+          adr(dst, 0);
+          keep(rlen_addr, 0, slot);
+        end;
+        if t^.asg_op in [lshft_to_aop, rshft_to_aop, div_by_aop] then
+          valx(src, t^.asg_w56, ext_of(t^.xb[29].b14), 2)
+        else
+          val(src, k, 2);
+        if still(dst) then
+          { Only x3 or none for the address: the operand is in register 2. }
+          where(dst, 3, m)
+        else begin
+          back(rlen_addr, 3, slot);
+          m.base := 3;
+          m.off := 0;
+          m.sect := nil;
+        end;
+        ld(k, 1, m, ext_none);
+        change(t, 1, true);
+        st(k, 1, m);
+      end;
+    pack_aop, field_aop: begin
+      r := 0;
+      if (is_int(src) and then (src^.int_value = 0)) and then not calls(dst) then
+        r := 31
+      else
+        val(src, k, 0);
+      if calls(dst) then begin
+        slot := temp(8);
+        keep(rlen_long, 0, slot);
+        adr(dst, 1);
+        back(rlen_long, 0, slot);
+        m.base := 1;
+        m.off := 0;
+        m.sect := nil;
       end
       else
-        val(src, k);
-      if k = rlen_r4 then
-        l('	fmov	s1, s0~')
-      else if k = rlen_r8 then
-        l('	fmov	d1, d0~')
-      else
-        l('	mov	w1, w0~');
-      back(rlen_addr, 0, slot);
-      ld(k, 0, 0);
-      case t^.asg_op of
-        add_to_aop: arith('add~', k);
-        sub_from_aop: arith('sub~', k);
-        and_to_aop, set_and_to_aop: arith('and~', k);
-        or_to_aop, set_or_to_aop: arith('orr~', k);
-        eor_to_aop: arith('eor~', k);
-        set_diff_from_aop: arith('bic~', k);
-        mul_to_aop: arith('mul~', k);
-        lshft_to_aop: arith('lsl~', k);
-        rshft_to_aop: begin
-          widen(k, 0, signed);
-          if signed then arith('asr~', k) else arith('lsr~', k);
-        end;
-        div_by_aop: begin
-          widen(k, 0, signed);
-          divide(signed, false, is_int(src) and then (src^.int_value <> 0));
-        end;
-        f_add_to_aop: arith('fadd~', k);
-        f_sub_from_aop: arith('fsub~', k);
-        f_mul_to_aop: arith('fmul~', k);
-        f_div_by_aop: arith('fdiv~', k);
-      end;
-      temp_op('ldr~', 'x', 1, slot);
-      st(k, 0, 1);
-    end;
-    pack_aop, field_aop: begin
-      val(src, k);
-      keep(rlen_long, slot);
-      adr(dst);
-      l('	mov	x2, x0~');
-      back(rlen_long, 1, slot);
-      ld(k, 0, 2);
+        where(dst, 1, m);
+      ld(k, 2, m, ext_none);
       w := 8 * size_of_class(k) - t^.asg_w54 - t^.asg_w56;
-      s('	bfi	w0, w1, #~'); n(w); s(', #~'); n(t^.asg_w56); eol;
-      st(k, 0, 2);
+      s('	bfi	w2, ~'); rg(rlen_long, r); s(', #~'); n(w); s(', #~'); n(t^.asg_w56); eol;
+      st(k, 2, m);
     end;
     otherwise
       nope('the assignment~', ord(t^.asg_op));
   end;
 end;
 
+{ goes_to - control goes from statement t straight to label node `to', or
+  with nil to the routine's end, without a branch. }
+
+function goes_to(t, to_node: np): boolean; options(val_param); internal;
+begin
+  goes_to := false;
+  t := t^.xp[2];
+  while t <> nil do begin
+    if t = to_node then begin
+      goes_to := true;
+      return;
+    end;
+    case t^.kind of
+      label_node, block_entry_node, spine_mark: ;
+      blk_end_node:
+        if t^.xp[12] = routine then begin
+          goes_to := to_node = nil;
+          return;
+        end;
+      otherwise
+        return;
+    end;
+    t := t^.xp[2];
+  end;
+  goes_to := to_node = nil;
+end;
+
 procedure statement(t: np); options(val_param); internal;
 var
   i: integer;
-  p: np;
-  when_true: boolean;
+  p, q, dest: np;
+  when_true, zero, same: boolean;
 begin
   temp_now := 0;
+  half_loose := false;
   case t^.kind of
     label_node: begin
       if t^.nlgoto then
@@ -2048,35 +3042,63 @@ begin
       for i := 1 to t^.xw[25] do begin
         p := t^.xp[12 + i];
         if is_tree(p) then
-          val(p, p^.tr_rlen);
+          evaluate(p, p^.tr_rlen, ext_none, 0, true);
       end;
     assign_node:
       assign(t);
-    branch_node: begin
-      s('	b	~'); node_label(t^.xp[12]); eol;
-    end;
+    branch_node:
+      if (t <> skipped) and then not goes_to(t, t^.xp[12]) then begin
+        s('	b	~'); node_label(t^.xp[12]); eol;
+      end;
     cbranch_node: begin
       p := t^.xp[14];
       when_true := t^.xb[30].b15;
+      dest := t^.xp[12];
+      { Over a branch: the reverse, to that one's label. }
+      q := t^.xp[2];
+      while (q <> nil) and then (q^.kind = spine_mark) do
+        q := q^.xp[2];
+      if q <> nil then
+        if q^.kind = branch_node then
+          if goes_to(q, dest) then begin
+            skipped := q;
+            dest := q^.xp[12];
+            when_true := not when_true;
+          end;
+      { A conditional branch reaches 1 MB only. }
       if is_compare(p) then begin
-        compare(p);
-        s('	b.~');
-        cond(p^.tr_w28, p^.tr_op = f_compare_top, not when_true);
+        zero := compare(p, 0);
+        if zero then
+          if (p^.tr_w28 = cond_eq) = when_true then s('	cbz	w0, ~') else s('	cbnz	w0, ~')
+        else begin
+          s('	b.~');
+          cond(p^.tr_w28, p^.tr_op = f_compare_top, not when_true);
+          c(chr(9));
+        end;
+      end
+      else if is_tree(p) then begin
+        val(p, rlen_byte, 0);
+        l('	tst	w0, #0xff~');
+        if when_true then s('	b.ne	~') else s('	b.eq	~');
       end
       else begin
-        val(p, rlen_byte);
-        l('	tst	w0, #0xff~');
-        if when_true then s('	b.ne~') else s('	b.eq~');
+        valx(p, rlen_byte, ext_unsigned, 0);
+        if when_true then s('	cbnz	w0, ~') else s('	cbz	w0, ~');
       end;
-      { The branch over a jump: a conditional one reaches 1 MB only. }
-      c(chr(9)); node_label(t^.xp[12]); eol;
+      node_label(dest);
+      same := known_line = line_count;
+      eol;
+      if same then
+        known_line := line_count;
     end;
     return_node: begin
       if t^.xp[12] <> nil then begin
         ret_class := t^.xw[26];
-        val(t^.xp[12], ret_class);
+        evaluate(t^.xp[12], ret_class, ext_none, 0, true);
       end;
-      s('	b	.Lend.~'); n(rtn_no); eol;
+      if not goes_to(t, nil) then begin
+        s('	b	.Lend.~'); n(rtn_no); eol;
+      end;
     end;
     otherwise
       nope('the statement of kind~', ord(t^.kind));
@@ -2189,114 +3211,109 @@ type
   disps_ptr_t = ^disps_t;
 var
   d: disps_ptr_t;
-  i, k, w, x, v: integer;
-  spill, copy, at: integer32;
-  aggregates: boolean;
+  i, k, first: integer;
+  r: regs_t;
+  at, slot: integer32;
+  m, f, t: place_t;
+
+  procedure from_stack(out f: place_t);
+  begin
+    f.base := on_x29;
+    f.off := at;
+    f.sect := nil;
+  end;
+
 begin
   d := addr(disp);
-  aggregates := false;
-  for i := 1 to count do
-    if a[i].kind >= 8 then
-      aggregates := true;
-  if aggregates then begin
-    { Copying takes registers: all are put away first. }
-    spill := temp(128);
-    copy := temp(16);
-    for i := 0 to 7 do begin
-      temp_op('str~', 'x', i, spill + 8 * i);
-      temp_op('str~', 'd', i, spill + 64 + 8 * i);
-    end;
-  end;
-  x := 0;
-  v := 0;
+  r.x := 0;
+  r.v := 0;
   at := 16;
-  for i := 1 to count do
-    if a[i].kind = 8 then begin
-      w := words(a[i].size);
-      if x + w > 8 then
-        x := 8;
-      for k := 0 to w - 1 do begin
-        if x < 8 then begin
-          temp_op('ldr~', 'x', 11, spill + 8 * x);
-          x := x + 1;
+  { What is in one register first: copying, below, changes others. }
+  for i := 1 to count do begin
+    takes(a[i], r);
+    frame_place(d^[i], 12, m);
+    if a[i].kind <= 7 then begin
+      if a[i].reg >= 0 then
+        st(class_of_kind(a[i].kind), a[i].reg, m);
+    end
+    else if a[i].reg >= 0 then
+      if (a[i].kind = 8) and then (a[i].size <= 16) then begin
+        if a[i].size mod 8 = 0 then
+          for k := 0 to words(a[i].size) - 1 do begin
+            t := m;
+            t.off := t.off + 8 * k;
+            stx(a[i].reg + k, t);
+          end
+        else if a[i].size = 4 then begin
+          s('	lsr	x~'); n(a[i].reg); s(', x~'); n(a[i].reg); l(', #32~');
+          st(rlen_long, a[i].reg, m);
         end
         else begin
-          near(17, 29, at);
-          l('	ldr	x11, [x17]~');
-          at := at + 8;
+          a[i].slot := temp(16);
+          for k := 0 to words(a[i].size) - 1 do
+            stx(a[i].reg + k, slot_place(a[i].slot + 8 * k));
         end;
-        if a[i].size <= 16 then
-          temp_op('str~', 'x', 11, copy + 8 * k);
-      end;
-      if a[i].size <= 16 then
-        near(1, 31, out_max + copy)
-      else
-        l('	mov	w1, w11~');
-      frame_addr(0, d^[i]);
-      copy_bytes(a[i].size);
-    end
-    else if a[i].kind > 8 then begin
-      frame_addr(0, d^[i]);
-      if v + a[i].n > 8 then begin
-        v := 8;
-        near(1, 29, at);
-        copy_bytes(a[i].size);
-        at := at + up(a[i].size, 8);
       end
-      else
+      else if a[i].kind >= 9 then
         for k := 0 to a[i].n - 1 do begin
+          t := m;
           if a[i].kind = 9 then begin
-            temp_op('ldr~', 'w', 11, spill + 68 + 8 * v);
-            s('	str	w11, [x0, #~'); n(4 * k); l(']~');
+            t.off := t.off + 4 * k;
+            st(rlen_r4, a[i].reg + k, t);
           end
           else begin
-            temp_op('ldr~', 'x', 11, spill + 64 + 8 * v);
-            s('	str	x11, [x0, #~'); n(8 * k); l(']~');
+            t.off := t.off + 8 * k;
+            st(rlen_r8, a[i].reg + k, t);
           end;
-          v := v + 1;
-        end;
-    end
-    else begin
-      frame_addr(12, d^[i]);
-      if (a[i].kind = 6) or else (a[i].kind = 7) then begin
-        if v < 8 then begin
-          if aggregates then begin
-            near(17, 31, out_max + spill + 64 + 8 * v);
-            l('	ldr	d16, [x17]~');
-          end
-          else begin
-            s('	fmov	d16, d~'); n(v); eol;
-          end;
-          v := v + 1;
         end
-        else begin
-          if a[i].kind = 6 then near(17, 29, at + 4) else near(17, 29, at);
-          if a[i].kind = 6 then l('	ldr	s16, [x17]~') else l('	ldr	d16, [x17]~');
-          at := at + 8;
-        end;
-        if a[i].kind = 6 then l('	str	s16, [x12]~') else l('	str	d16, [x12]~');
+      else begin
+        a[i].slot := temp(8);
+        stx(a[i].reg, slot_place(a[i].slot));
+      end;
+  end;
+  { Then those from the stack, and copies. }
+  for i := 1 to count do begin
+    frame_place(d^[i], 12, m);
+    if a[i].reg < 0 then begin
+      from_stack(f);
+      at := at + 8;
+      if a[i].kind <= 5 then begin
+        ldx(11, f);
+        st(class_of_kind(a[i].kind), 11, m);
+      end
+      else if a[i].kind = 6 then begin
+        f.off := f.off + 4;
+        ld(rlen_long, 11, f, ext_none);
+        st(rlen_long, 11, m);
+      end
+      else if a[i].kind = 7 then begin
+        ldx(11, f);
+        stx(11, m);
+      end
+      else if (a[i].kind = 8) and then (a[i].size > 16) then begin
+        ldx(11, f);
+        f.base := 11;
+        f.off := 0;
+        copy_bytes(m, f, a[i].size, 0);
       end
       else begin
-        if x < 8 then begin
-          if aggregates then
-            temp_op('ldr~', 'x', 11, spill + 8 * x)
-          else begin
-            s('	mov	x11, x~'); n(x); eol;
-          end;
-          x := x + 1;
-        end
-        else begin
-          near(17, 29, at);
-          l('	ldr	x11, [x17]~');
-          at := at + 8;
-        end;
-        case a[i].kind of
-          1: l('	str	w11, [x12]~');
-          2, 3: l('	strh	w11, [x12]~');
-          otherwise l('	strb	w11, [x12]~');
-        end;
+        copy_bytes(m, f, a[i].size, 0);
+        at := at - 8 + up(a[i].size, 8);
       end;
-    end;
+    end
+    else if a[i].kind = 8 then
+      if a[i].size > 16 then begin
+        ldx(11, slot_place(a[i].slot));
+        f.base := 11;
+        f.off := 0;
+        f.sect := nil;
+        copy_bytes(m, f, a[i].size, 0);
+      end
+      else if (a[i].size mod 8 <> 0) and then (a[i].size <> 4) then
+        copy_bytes(m, slot_place(a[i].slot), a[i].size, 0);
+  end;
+  { The upper halves of the registers are the caller's leavings (4.2). }
+  known_line := -1;
 end;
 
 { saved - x19 to x28 and d8 to d15, `str' or `ldr' (6.4). }
